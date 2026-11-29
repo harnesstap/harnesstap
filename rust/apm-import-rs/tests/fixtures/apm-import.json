@@ -1,0 +1,3726 @@
+{
+ "home": "/tmp/ht-apm-import-fixture",
+ "scenarios": [
+  {
+   "name": "local packages",
+   "calls": [
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      []
+     ],
+     "result": {
+      "result": {
+       "imported": {},
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/a/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"./c\"\n    - \"/tmp/ht-apm-import-fixture/proj/pkgs/b\"\n    - \"./c/\"\n    - \"./deep\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/a/NAME",
+      "alpha\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj/pkgs/b"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/a/c/apm.yml",
+      "license: ' MIT '\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/a/c/NAME",
+      "cee"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/a/deep/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"./leaf\"\n    - \"named-lib\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj/pkgs/a/deep/leaf"
+     ],
+     "result": null
+    },
+    {
+     "fn": "createPlugin",
+     "args": [
+      "named-lib",
+      "4.0.0"
+     ],
+     "result": {
+      "id": "01KDVDNJS8FWWYKJAA6MVHNZCJ",
+      "name": "named-lib",
+      "version": "4.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z"
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./pkgs/a",
+       "./pkgs/b",
+       ".\\pkgs\\a\\c"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./pkgs/a": {
+         "name": "alpha",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGDFS8PN882EZ0JEY9"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a": {
+         "name": "alpha",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGDFS8PN882EZ0JEY9"
+        },
+        "./pkgs/b": {
+         "name": "b",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG6A6425WSS30R06DT"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/b": {
+         "name": "b",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG6A6425WSS30R06DT"
+        },
+        ".\\pkgs\\a\\c": {
+         "name": "cee",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG2FD8STX8JZN36R07"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/c": {
+         "name": "cee",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG2FD8STX8JZN36R07"
+        },
+        "./deep": {
+         "name": "deep",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGHK7H3Z0K03J7A11M"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/deep": {
+         "name": "deep",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGHK7H3Z0K03J7A11M"
+        },
+        "./leaf": {
+         "name": "leaf",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGYQS4ZA31EXWGTKDM"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/deep/leaf": {
+         "name": "leaf",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGYQS4ZA31EXWGTKDM"
+        },
+        "named-lib": {
+         "name": "named-lib",
+         "version": "4.0.0",
+         "pluginId": "01KDVDNJS8FWWYKJAA6MVHNZCJ"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/pkgs/a",
+      "importLocal:a:./pkgs/a:true",
+      "peek:proj/pkgs/b",
+      "importLocal:b:./pkgs/b:false",
+      "peek:proj/pkgs/a/c",
+      "importLocal:c:.\\pkgs\\a\\c:false",
+      "peek:proj/pkgs/a/deep",
+      "importLocal:deep:./deep:true",
+      "peek:proj/pkgs/a/deep/leaf",
+      "importLocal:leaf:./leaf:false"
+     ]
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "alpha",
+       "b",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "cee",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "deep",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "leaf",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "named-lib",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"4.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./pkgs/a"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./pkgs/a": {
+         "name": "alpha",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGDFS8PN882EZ0JEY9"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a": {
+         "name": "alpha",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGDFS8PN882EZ0JEY9"
+        },
+        "./c": {
+         "name": "cee",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG2FD8STX8JZN36R07"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/c": {
+         "name": "cee",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG2FD8STX8JZN36R07"
+        },
+        "/tmp/ht-apm-import-fixture/proj/pkgs/b": {
+         "name": "b",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG6A6425WSS30R06DT"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/b": {
+         "name": "b",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRG6A6425WSS30R06DT"
+        },
+        "./deep": {
+         "name": "deep",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGHK7H3Z0K03J7A11M"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/deep": {
+         "name": "deep",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGHK7H3Z0K03J7A11M"
+        },
+        "./leaf": {
+         "name": "leaf",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGYQS4ZA31EXWGTKDM"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/a/deep/leaf": {
+         "name": "leaf",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNKRGYQS4ZA31EXWGTKDM"
+        },
+        "named-lib": {
+         "name": "named-lib",
+         "version": "4.0.0",
+         "pluginId": "01KDVDNJS8FWWYKJAA6MVHNZCJ"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/pkgs/a",
+      "importLocal:a:./pkgs/a:true",
+      "peek:proj/pkgs/a/c",
+      "importLocal:c:./c:false",
+      "peek:proj/pkgs/b",
+      "importLocal:b:/tmp/ht-apm-import-fixture/proj/pkgs/b:false",
+      "peek:proj/pkgs/a/deep",
+      "importLocal:deep:./deep:true",
+      "peek:proj/pkgs/a/deep/leaf",
+      "importLocal:leaf:./leaf:false"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/twin1/NAME",
+      "same"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/twin2/NAME",
+      "same"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/twins/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"/tmp/ht-apm-import-fixture/proj/pkgs/twin1\"\n    - \"/tmp/ht-apm-import-fixture/proj/pkgs/twin2\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./pkgs/twins"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./pkgs/twins": {
+         "name": "twins",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGBFME779AT8VTYHQX"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/twins": {
+         "name": "twins",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGBFME779AT8VTYHQX"
+        },
+        "/tmp/ht-apm-import-fixture/proj/pkgs/twin1": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/twin1": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/pkgs/twins",
+      "importLocal:twins:./pkgs/twins:true",
+      "peek:proj/pkgs/twin1",
+      "importLocal:twin1:/tmp/ht-apm-import-fixture/proj/pkgs/twin1:false",
+      "peek:proj/pkgs/twin2"
+     ]
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "alpha",
+       "b",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "cee",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "deep",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "leaf",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "named-lib",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"4.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "twins",
+       "same",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./pkgs/twin2",
+       "./pkgs/twin1"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./pkgs/twin2": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/twin2": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/pkgs/twin2",
+      "importLocal:twin2:./pkgs/twin2:false",
+      "peek:proj/pkgs/twin1"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/pkgs/late/IMPORTNAME",
+      "same"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./pkgs/twin1",
+       "./pkgs/late"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./pkgs/twin1": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/pkgs/twin1": {
+         "name": "same",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNVJGDFDKFBAS34Y29Q45"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/pkgs/twin1",
+      "importLocal:twin1:./pkgs/twin1:false",
+      "peek:proj/pkgs/late",
+      "importLocal:late:./pkgs/late:false"
+     ]
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "alpha",
+       "b",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "cee",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "alpha",
+       "deep",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "leaf",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "deep",
+       "named-lib",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"4.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "twins",
+       "same",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    }
+   ],
+   "dump": {
+    "plugin_resources": [
+     {
+      "plugin_id": "01KDVDNKRGDFS8PN882EZ0JEY9",
+      "resource_id": "01KDVDNKRG7WRWDXHTTQZ2K6RS",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNKRGDFS8PN882EZ0JEY9",
+      "resource_id": "01KDVDNKRGCXART2VV4RAWAVE1",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNKRGDFS8PN882EZ0JEY9",
+      "resource_id": "01KDVDNKRG4GCQBQZ1FTX2P8ZC",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNKRGHK7H3Z0K03J7A11M",
+      "resource_id": "01KDVDNKRGNVNNKKS8JCHHTC6M",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNKRGHK7H3Z0K03J7A11M",
+      "resource_id": "01KDVDNKRGQDEKG5R3FAN0HHWR",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNVJGBFME779AT8VTYHQX",
+      "resource_id": "01KDVDNVJG0R2PA5J83HCQSA2T",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugin_working_snapshots": [
+     {
+      "plugin_id": "01KDVDNKRGDFS8PN882EZ0JEY9",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "plugin_id": "01KDVDNKRGHK7H3Z0K03J7A11M",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "plugin_id": "01KDVDNVJGBFME779AT8VTYHQX",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:18.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01KDVDNJS8FWWYKJAA6MVHNZCJ",
+      "name": "named-lib",
+      "version": "4.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRGDFS8PN882EZ0JEY9",
+      "name": "alpha",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRG6A6425WSS30R06DT",
+      "name": "b",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRG2FD8STX8JZN36R07",
+      "name": "cee",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRGHK7H3Z0K03J7A11M",
+      "name": "deep",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRGYQS4ZA31EXWGTKDM",
+      "name": "leaf",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNVJGBFME779AT8VTYHQX",
+      "name": "twins",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:18.000Z",
+      "updated_at": "2026-01-01T00:00:18.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNVJGDFDKFBAS34Y29Q45",
+      "name": "same",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:18.000Z",
+      "updated_at": "2026-01-01T00:00:18.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01KDVDNKRG7WRWDXHTTQZ2K6RS",
+      "type": "plugin",
+      "name": "cee",
+      "description": "Dependency: cee",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "cee",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "id": "01KDVDNKRGCXART2VV4RAWAVE1",
+      "type": "plugin",
+      "name": "b",
+      "description": "Dependency: b",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "b",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "id": "01KDVDNKRG4GCQBQZ1FTX2P8ZC",
+      "type": "plugin",
+      "name": "deep",
+      "description": "Dependency: deep",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "deep",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "id": "01KDVDNKRGNVNNKKS8JCHHTC6M",
+      "type": "plugin",
+      "name": "leaf",
+      "description": "Dependency: leaf",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "leaf",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "id": "01KDVDNKRGQDEKG5R3FAN0HHWR",
+      "type": "plugin",
+      "name": "named-lib",
+      "description": "Dependency: named-lib",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"4.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "4.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "named-lib",
+      "content_hash": "sha256:52d3409ff8282cd9de222c4394deb2676ef0ff82d14f65c7e17384c2b4f38d30",
+      "content_blob_ref": "blobs/sha256/52/52d3409ff8282cd9de222c4394deb2676ef0ff82d14f65c7e17384c2b4f38d30",
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z"
+     },
+     {
+      "id": "01KDVDNVJG0R2PA5J83HCQSA2T",
+      "type": "plugin",
+      "name": "same",
+      "description": "Dependency: same",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "same",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:18.000Z",
+      "updated_at": "2026-01-01T00:00:18.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "local errors",
+   "calls": [
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./nope"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package ./nope is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "../outside"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "PathEscapeError",
+       "message": "Path escapes the package root: ../outside (root: /tmp/ht-apm-import-fixture/proj)"
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./a/../../x"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "PathEscapeError",
+       "message": "Path escapes the package root: a/../../x (root: /tmp/ht-apm-import-fixture/proj)"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "home-pkg/NAME",
+      "homey"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "~/home-pkg"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "~/home-pkg": {
+         "name": "homey",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNEW8Y362ND2190QAH55V"
+        },
+        "path:/tmp/ht-apm-import-fixture/home-pkg": {
+         "name": "homey",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNEW8Y362ND2190QAH55V"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "/tmp/ht-apm-import-fixture/home-pkg/"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "/tmp/ht-apm-import-fixture/home-pkg/": {
+         "name": "homey",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNEW8Y362ND2190QAH55V"
+        },
+        "path:/tmp/ht-apm-import-fixture/home-pkg": {
+         "name": "homey",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNEW8Y362ND2190QAH55V"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:home-pkg",
+      "importLocal:home-pkg:~/home-pkg:false",
+      "peek:home-pkg",
+      "importLocal:home-pkg:/tmp/ht-apm-import-fixture/home-pkg/:false"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/file-pkg",
+      "not a folder"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./file-pkg"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package ./file-pkg is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "real"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-apm-import-fixture/real",
+      "proj/link"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./link"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package ./link is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/cyc/a/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"/tmp/ht-apm-import-fixture/proj/cyc/b\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/cyc/b/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"/tmp/ht-apm-import-fixture/proj/cyc/a\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./cyc/b"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM dependency cycle: path:/tmp/ht-apm-import-fixture/proj/cyc/b → path:/tmp/ht-apm-import-fixture/proj/cyc/a → path:/tmp/ht-apm-import-fixture/proj/cyc/b: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/esc/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"../a\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./esc"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "PathEscapeError",
+       "message": "Path escapes the package root: ../a (root: /tmp/ht-apm-import-fixture/proj/esc)"
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./cyc/a"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM dependency cycle: path:/tmp/ht-apm-import-fixture/proj/cyc/a → path:/tmp/ht-apm-import-fixture/proj/cyc/b → path:/tmp/ht-apm-import-fixture/proj/cyc/a: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/cyc/b",
+      "importLocal:b:./cyc/b:true",
+      "peek:proj/cyc/a",
+      "importLocal:a:/tmp/ht-apm-import-fixture/proj/cyc/a:true",
+      "peek:proj/esc",
+      "importLocal:esc:./esc:true",
+      "peek:proj/cyc/a",
+      "importLocal:a:./cyc/a:true",
+      "peek:proj/cyc/b",
+      "importLocal:b:/tmp/ht-apm-import-fixture/proj/cyc/b:true"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/notlist/apm.yml",
+      "dependencies:\n  apm: 3\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./notlist"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "Error",
+       "message": "dependencies.apm must be a list"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/noimport/apm.yml",
+      "name: x\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./noimport"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "Error",
+       "message": "cannot import noimport"
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/notlist",
+      "peek:proj/noimport",
+      "importLocal:noimport:./noimport:false"
+     ]
+    }
+   ],
+   "dump": {
+    "plugin_resources": [
+     {
+      "plugin_id": "01KDVDNRMRPP2GMRSE9CDJ3EW4",
+      "resource_id": "01KDVDNRMRRMY4MEFQ28TG8X34",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNRMR6K15QRSKFW5K1ZFD",
+      "resource_id": "01KDVDNVJGCAWDWF4H83H6XG59",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugin_working_snapshots": [
+     {
+      "plugin_id": "01KDVDNRMRPP2GMRSE9CDJ3EW4",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:15.000Z"
+     },
+     {
+      "plugin_id": "01KDVDNRMR6K15QRSKFW5K1ZFD",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:18.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01KDVDNEW8Y362ND2190QAH55V",
+      "name": "homey",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:05.000Z",
+      "updated_at": "2026-01-01T00:00:05.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNRMRPP2GMRSE9CDJ3EW4",
+      "name": "b",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:15.000Z",
+      "updated_at": "2026-01-01T00:00:15.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNRMR6K15QRSKFW5K1ZFD",
+      "name": "a",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:15.000Z",
+      "updated_at": "2026-01-01T00:00:18.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNTK8GVT3FWR3M9RJVZK8",
+      "name": "esc",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:17.000Z",
+      "updated_at": "2026-01-01T00:00:17.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01KDVDNRMRRMY4MEFQ28TG8X34",
+      "type": "plugin",
+      "name": "a",
+      "description": "Dependency: a",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "a",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:15.000Z",
+      "updated_at": "2026-01-01T00:00:15.000Z"
+     },
+     {
+      "id": "01KDVDNVJGCAWDWF4H83H6XG59",
+      "type": "plugin",
+      "name": "b",
+      "description": "Dependency: b",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "b",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:18.000Z",
+      "updated_at": "2026-01-01T00:00:18.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "library packages",
+   "calls": [
+    {
+     "fn": "createPlugin",
+     "args": [
+      "libx",
+      "2.0.0"
+     ],
+     "result": {
+      "id": "01KDVDNA008DV8BJ8JB95Y4WNY",
+      "name": "libx",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    },
+    {
+     "fn": "createPlugin",
+     "args": [
+      "n",
+      "1.1.0"
+     ],
+     "result": {
+      "id": "01KDVDNAZ8XWMVYP1MCSKNW3XS",
+      "name": "n",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:01.000Z",
+      "updated_at": "2026-01-01T00:00:01.000Z"
+     }
+    },
+    {
+     "fn": "createPlugin",
+     "args": [
+      "mk",
+      "3.0.0"
+     ],
+     "result": {
+      "id": "01KDVDNBYGQEMTH8W8CJYR8HZA",
+      "name": "mk",
+      "version": "3.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:02.000Z",
+      "updated_at": "2026-01-01T00:00:02.000Z"
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/host/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"libx\"\n    - \"o/c/n@1\"\n    - \"mk@market\"\n    - \"libx\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "libx",
+       "o/c/n",
+       "mk@market",
+       "./host"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./host": {
+         "name": "host",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNDX0W2FDG0P8ZV9GCHVH"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/host": {
+         "name": "host",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNDX0W2FDG0P8ZV9GCHVH"
+        },
+        "libx": {
+         "name": "libx",
+         "version": "2.0.0",
+         "pluginId": "01KDVDNA008DV8BJ8JB95Y4WNY"
+        },
+        "o/c/n@1": {
+         "name": "n",
+         "version": "1.1.0",
+         "pluginId": "01KDVDNAZ8XWMVYP1MCSKNW3XS"
+        },
+        "mk@market": {
+         "name": "mk",
+         "version": "3.0.0",
+         "pluginId": "01KDVDNBYGQEMTH8W8CJYR8HZA"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/host",
+      "importLocal:host:./host:true"
+     ]
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "host",
+       "libx",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"2.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "host",
+       "mk",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"3.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "host",
+       "n",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.1.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/host2/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"nothere\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./host2"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package nothere is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/host3/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"o/c/absent\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./host3"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package o/c/absent is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/host4/NAME",
+      "libx"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./host4",
+       "./host"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./host4": {
+         "name": "libx",
+         "version": "2.0.0",
+         "pluginId": "01KDVDNA008DV8BJ8JB95Y4WNY"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/host4": {
+         "name": "libx",
+         "version": "2.0.0",
+         "pluginId": "01KDVDNA008DV8BJ8JB95Y4WNY"
+        },
+        "./host": {
+         "name": "host",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNDX0W2FDG0P8ZV9GCHVH"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/host": {
+         "name": "host",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNDX0W2FDG0P8ZV9GCHVH"
+        },
+        "o/c/n@1": {
+         "name": "n",
+         "version": "1.1.0",
+         "pluginId": "01KDVDNAZ8XWMVYP1MCSKNW3XS"
+        },
+        "mk@market": {
+         "name": "mk",
+         "version": "3.0.0",
+         "pluginId": "01KDVDNBYGQEMTH8W8CJYR8HZA"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "peek:proj/host2",
+      "importLocal:host2:./host2:true",
+      "peek:proj/host3",
+      "importLocal:host3:./host3:true",
+      "peek:proj/host4",
+      "importLocal:host4:./host4:false",
+      "peek:proj/host",
+      "importLocal:host:./host:true"
+     ]
+    },
+    {
+     "fn": "createPlugin",
+     "args": [
+      "o/c/q",
+      "5.0.0"
+     ],
+     "result": {
+      "id": "01KDVDNQNGP5FV8JE1Z79H3JQK",
+      "name": "o/c/q",
+      "version": "5.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:14.000Z",
+      "updated_at": "2026-01-01T00:00:14.000Z"
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/host5/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"o/c/q\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "./host5"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "./host5": {
+         "name": "host5",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNSM0Q4SF1TZ1GYVEY7TV"
+        },
+        "path:/tmp/ht-apm-import-fixture/proj/host5": {
+         "name": "host5",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNSM0Q4SF1TZ1GYVEY7TV"
+        },
+        "o/c/q": {
+         "name": "o/c/q",
+         "version": "5.0.0",
+         "pluginId": "01KDVDNQNGP5FV8JE1Z79H3JQK"
+        }
+       },
+       "gitLocks": []
+      }
+     }
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "host",
+       "libx",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"2.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "host",
+       "mk",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"3.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "host",
+       "n",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.1.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "host5",
+       "q",
+       "{\"source_kind\":\"catalog\",\"marketplace_name\":\"o/c\",\"version_constraint\":\"5.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    }
+   ],
+   "dump": {
+    "plugin_resources": [
+     {
+      "plugin_id": "01KDVDNDX0W2FDG0P8ZV9GCHVH",
+      "resource_id": "01KDVDNDX0NQWJX61TEP2VNQV8",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNDX0W2FDG0P8ZV9GCHVH",
+      "resource_id": "01KDVDNDX038RKRNC32DZ8EM69",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNDX0W2FDG0P8ZV9GCHVH",
+      "resource_id": "01KDVDNDX01F87JQV1AKVF19E7",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNSM0Q4SF1TZ1GYVEY7TV",
+      "resource_id": "01KDVDNSM0X3941NAG45A4T5TX",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugin_working_snapshots": [
+     {
+      "plugin_id": "01KDVDNDX0W2FDG0P8ZV9GCHVH",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:04.000Z"
+     },
+     {
+      "plugin_id": "01KDVDNSM0Q4SF1TZ1GYVEY7TV",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:16.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01KDVDNA008DV8BJ8JB95Y4WNY",
+      "name": "libx",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNAZ8XWMVYP1MCSKNW3XS",
+      "name": "n",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:01.000Z",
+      "updated_at": "2026-01-01T00:00:01.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNBYGQEMTH8W8CJYR8HZA",
+      "name": "mk",
+      "version": "3.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:02.000Z",
+      "updated_at": "2026-01-01T00:00:02.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNDX0W2FDG0P8ZV9GCHVH",
+      "name": "host",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNHT0BAPNAE4PZXBWWZ51",
+      "name": "host2",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:08.000Z",
+      "updated_at": "2026-01-01T00:00:08.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNKRG7ZP27JB6FYX66YE2",
+      "name": "host3",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:10.000Z",
+      "updated_at": "2026-01-01T00:00:10.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNQNGP5FV8JE1Z79H3JQK",
+      "name": "o/c/q",
+      "version": "5.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:14.000Z",
+      "updated_at": "2026-01-01T00:00:14.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNSM0Q4SF1TZ1GYVEY7TV",
+      "name": "host5",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:16.000Z",
+      "updated_at": "2026-01-01T00:00:16.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01KDVDNDX0NQWJX61TEP2VNQV8",
+      "type": "plugin",
+      "name": "libx",
+      "description": "Dependency: libx",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"2.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "2.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "libx",
+      "content_hash": "sha256:9c2e5e9af17eec4ce2d02afc0db9bc22c75be6e84b6a114046d897ec6b130e8d",
+      "content_blob_ref": "blobs/sha256/9c/9c2e5e9af17eec4ce2d02afc0db9bc22c75be6e84b6a114046d897ec6b130e8d",
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z"
+     },
+     {
+      "id": "01KDVDNDX038RKRNC32DZ8EM69",
+      "type": "plugin",
+      "name": "n",
+      "description": "Dependency: n",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.1.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.1.0",
+      "origin_kind": "manual",
+      "origin_ref": "n",
+      "content_hash": "sha256:2642bfa541b3eda7fb89892a721792fb0fb65531baa2f14d31249b0a023cca43",
+      "content_blob_ref": "blobs/sha256/26/2642bfa541b3eda7fb89892a721792fb0fb65531baa2f14d31249b0a023cca43",
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z"
+     },
+     {
+      "id": "01KDVDNDX01F87JQV1AKVF19E7",
+      "type": "plugin",
+      "name": "mk",
+      "description": "Dependency: mk",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"3.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "3.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "mk",
+      "content_hash": "sha256:387242d9e916a12cd315be8d7043487014dbb3a6dabe535112d6bdd223867802",
+      "content_blob_ref": "blobs/sha256/38/387242d9e916a12cd315be8d7043487014dbb3a6dabe535112d6bdd223867802",
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z"
+     },
+     {
+      "id": "01KDVDNSM0X3941NAG45A4T5TX",
+      "type": "plugin",
+      "name": "q",
+      "description": "Dependency: o/c/q",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"catalog\",\"marketplace_name\":\"o/c\",\"version_constraint\":\"5.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "o/c#5.0.0",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "o/c/q",
+      "content_hash": "sha256:bcca84251b19b234c81beb1062c4aea17a1a547c46c57f332dba1b44d811ec57",
+      "content_blob_ref": "blobs/sha256/bc/bcca84251b19b234c81beb1062c4aea17a1a547c46c57f332dba1b44d811ec57",
+      "created_at": "2026-01-01T00:00:16.000Z",
+      "updated_at": "2026-01-01T00:00:16.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "git packages",
+   "calls": [
+    {
+     "fn": "createPlugin",
+     "args": [
+      "libz",
+      "0.3.0"
+     ],
+     "result": {
+      "id": "01KDVDNA00SZ6EH6JX4HX27KB1",
+      "name": "libz",
+      "version": "0.3.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "origin": "authored",
+      "description": "",
+      "tags": [],
+      "dirty": false,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/repo/apm.yml",
+      "license: Apache-2.0\ndependencies:\n  apm:\n    - \"libz\"\n    - \"o/inner\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/inner/NAME",
+      "inner-pkg"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/mono/pkgs/x/apm.yml",
+      "license: MIT\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/mono/pkgs/x/NAME",
+      "mono-x"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/files/agents/a.agent.md",
+      "# agent\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/files/apm.yml",
+      "license: ISC\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/withjson/plugin.json",
+      "{\"license\": \"BSD-3-Clause\"}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo",
+       {
+        "git": "https://h.com/o/mono.git",
+        "path": "pkgs/x",
+        "ref": "v1.2.0"
+       },
+       {
+        "git": "o/files",
+        "path": "agents/a.agent.md",
+        "ref": "main"
+       },
+       "https://h.com/o/withjson.git#v2"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "https://h.com/o/mono.git#pkgs/x": {
+         "name": "mono-x",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8E740E5RDZHE6VHBF"
+        },
+        "https://github.com/o/files.git#agents/a.agent.md": {
+         "name": "files",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8T8EW095HZPWKRJNA"
+        },
+        "https://h.com/o/withjson.git": {
+         "name": "withjson",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS87T768VY83HCKXJ83"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "mono-x",
+         "repo_url": "h.com/o/mono",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "resolved_ref": "v1.2.0",
+         "constraint": "v1.2.0",
+         "resolved_tag": "v1.2.0",
+         "virtual_path": "pkgs/x",
+         "declared_license": "MIT"
+        },
+        {
+         "name": "files",
+         "repo_url": "github.com/o/files",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "resolved_ref": "main",
+         "virtual_path": "agents/a.agent.md"
+        },
+        {
+         "name": "withjson",
+         "repo_url": "h.com/o/withjson",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "resolved_ref": "v2",
+         "constraint": "v2",
+         "resolved_tag": "v2",
+         "declared_license": "BSD-3-Clause"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://h.com/o/mono.git|pkgs/x|/tmp/ht-apm-import-fixture|0|-",
+      "root:pkgs/x",
+      "peek:co/mono/pkgs/x",
+      "importGit:mono:false",
+      "fetch:https://github.com/o/files.git|agents/a.agent.md|/tmp/ht-apm-import-fixture|0|-",
+      "importGit:files:false",
+      "fetch:https://h.com/o/withjson.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/withjson",
+      "importGit:withjson:false",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false"
+     ]
+    },
+    {
+     "fn": "__query",
+     "args": [
+      "SELECT p.name AS parent, r.name AS dep, r.metadata FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id WHERE r.type = 'plugin' ORDER BY p.name, r.name"
+     ],
+     "result": [
+      [
+       "repo",
+       "inner-pkg",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ],
+      [
+       "repo",
+       "libz",
+       "{\"source_kind\":\"local\",\"version_constraint\":\"0.3.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}"
+      ]
+     ]
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo",
+       "https://github.com/o/repo.git"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/late/IMPORTNAME",
+      "repo"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo",
+       "o/late"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/late.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/late",
+      "importGit:late:false",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/apm.lock.yaml",
+      "lockfile_version: '1'\nroot: proj-root\nresolved_at: '2026-01-01T00:00:00.000Z'\nplugins: []\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo"
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo"
+      ],
+      {
+       "update": true
+      }
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo"
+      ],
+      {
+       "harnesstapDir": "custom-dir"
+      }
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|0|proj-root",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|0|proj-root",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false",
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|1|-",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|1|-",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false",
+      "fetch:https://github.com/o/repo.git||custom-dir|0|proj-root",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/inner.git||custom-dir|0|proj-root",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false"
+     ]
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "proj/apm.lock.yaml",
+      "lockfile_version: '9'\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "Error",
+       "message": "Unsupported lockfile_version: 9. Expected \"1\". Delete apm.lock.yaml and re-run apply to regenerate it."
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/repo"
+      ],
+      {
+       "update": true
+      }
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/repo.git": {
+         "name": "repo",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8741XFKTNNPPSGHAT"
+        },
+        "libz": {
+         "name": "libz",
+         "version": "0.3.0",
+         "pluginId": "01KDVDNA00SZ6EH6JX4HX27KB1"
+        },
+        "https://github.com/o/inner.git": {
+         "name": "inner-pkg",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNJS8Y009CH24NG3SVZE6"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "repo",
+         "repo_url": "github.com/o/repo",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "declared_license": "Apache-2.0"
+        },
+        {
+         "name": "inner-pkg",
+         "repo_url": "github.com/o/inner",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/repo.git||/tmp/ht-apm-import-fixture|1|-",
+      "root:",
+      "peek:co/repo",
+      "importGit:repo:true",
+      "fetch:https://github.com/o/inner.git||/tmp/ht-apm-import-fixture|1|-",
+      "root:",
+      "peek:co/inner",
+      "importGit:inner:false"
+     ]
+    }
+   ],
+   "dump": {
+    "plugin_resources": [
+     {
+      "plugin_id": "01KDVDNJS8741XFKTNNPPSGHAT",
+      "resource_id": "01KDVDNJS86QTZBDYFBDNHCBK5",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01KDVDNJS8741XFKTNNPPSGHAT",
+      "resource_id": "01KDVDNJS8YJXCGMAPRNSTSBQT",
+      "order": 1,
+      "harness_scope": "all"
+     }
+    ],
+    "plugin_working_snapshots": [
+     {
+      "plugin_id": "01KDVDNJS8741XFKTNNPPSGHAT",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-01-01T00:00:09.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01KDVDNA00SZ6EH6JX4HX27KB1",
+      "name": "libz",
+      "version": "0.3.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS8741XFKTNNPPSGHAT",
+      "name": "repo",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS8E740E5RDZHE6VHBF",
+      "name": "mono-x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS8T8EW095HZPWKRJNA",
+      "name": "files",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS87T768VY83HCKXJ83",
+      "name": "withjson",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS8Y009CH24NG3SVZE6",
+      "name": "inner-pkg",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01KDVDNJS86QTZBDYFBDNHCBK5",
+      "type": "plugin",
+      "name": "libz",
+      "description": "Dependency: libz",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"0.3.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "0.3.0",
+      "origin_kind": "manual",
+      "origin_ref": "libz",
+      "content_hash": "sha256:7d5f52a3a4a941c7014ca3f432de0db382f7fa9d057021c8e73d3ea97ae866bb",
+      "content_blob_ref": "blobs/sha256/7d/7d5f52a3a4a941c7014ca3f432de0db382f7fa9d057021c8e73d3ea97ae866bb",
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z"
+     },
+     {
+      "id": "01KDVDNJS8YJXCGMAPRNSTSBQT",
+      "type": "plugin",
+      "name": "inner-pkg",
+      "description": "Dependency: inner-pkg",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "inner-pkg",
+      "content_hash": "sha256:6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "content_blob_ref": "blobs/sha256/6c/6c9f8d20cd86a0f1172f14280afb8d2c0883a2ff5534ec2fa99d9f32b954b50a",
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "git errors",
+   "calls": [
+    {
+     "fn": "__mkdir",
+     "args": [
+      "proj"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/boom"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGitResolveError",
+       "message": "git fetch failed for https://github.com/o/boom.git"
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/absent"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package https://github.com/o/absent.git is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "co/noimport"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/noimport"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "Error",
+       "message": "cannot import noimport"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/vfile/x.prompt.md",
+      "p"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       {
+        "git": "o/vfile",
+        "path": "missing/dir"
+       }
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM package https://github.com/o/vfile.git is missing: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       {
+        "git": "o/vfile",
+        "path": "x.prompt.md"
+       }
+      ]
+     ],
+     "result": {
+      "result": {
+       "imported": {
+        "https://github.com/o/vfile.git#x.prompt.md": {
+         "name": "vfile",
+         "version": "1.0.0",
+         "pluginId": "01KDVDNGTRB536ZDJ89CM4R2AF"
+        }
+       },
+       "gitLocks": [
+        {
+         "name": "vfile",
+         "repo_url": "github.com/o/vfile",
+         "resolved_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "virtual_path": "x.prompt.md"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/gcyc/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"o/gcyc\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/gcyc"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "ApmGraphError",
+       "message": "APM dependency cycle: git:github.com/o/gcyc:: → git:github.com/o/gcyc::: apply aborted closed"
+      }
+     }
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "co/gl/apm.yml",
+      "name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n    - \"../escape\"\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "materialize",
+     "args": [
+      "proj",
+      [
+       "o/gl"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "PathEscapeError",
+       "message": "Path escapes the package root: ../escape (root: /tmp/ht-apm-import-fixture/co/gl)"
+      }
+     }
+    },
+    {
+     "fn": "__hostLog",
+     "args": [],
+     "result": [
+      "fetch:https://github.com/o/boom.git||/tmp/ht-apm-import-fixture|0|-",
+      "fetch:https://github.com/o/absent.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "fetch:https://github.com/o/noimport.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/noimport",
+      "importGit:noimport:false",
+      "fetch:https://github.com/o/vfile.git|missing/dir|/tmp/ht-apm-import-fixture|0|-",
+      "root:missing/dir",
+      "fetch:https://github.com/o/vfile.git|x.prompt.md|/tmp/ht-apm-import-fixture|0|-",
+      "importGit:vfile:false",
+      "fetch:https://github.com/o/gcyc.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/gcyc",
+      "importGit:gcyc:true",
+      "fetch:https://github.com/o/gl.git||/tmp/ht-apm-import-fixture|0|-",
+      "root:",
+      "peek:co/gl",
+      "importGit:gl:true"
+     ]
+    }
+   ],
+   "dump": {
+    "plugins": [
+     {
+      "id": "01KDVDNGTRB536ZDJ89CM4R2AF",
+      "name": "vfile",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:07.000Z",
+      "updated_at": "2026-01-01T00:00:07.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNJS879NEEC9S5GRQBKW3",
+      "name": "gcyc",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:09.000Z",
+      "updated_at": "2026-01-01T00:00:09.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01KDVDNMQRG8KFNM9WMGW2XYZ4",
+      "name": "gl",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:11.000Z",
+      "updated_at": "2026-01-01T00:00:11.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "pure helpers",
+   "calls": [
+    {
+     "fn": "gitDependencyKey",
+     "args": [
+      "o"
+     ],
+     "result": "o"
+    },
+    {
+     "fn": "gitDependencyKey",
+     "args": [
+      "o",
+      ""
+     ],
+     "result": "o"
+    },
+    {
+     "fn": "gitDependencyKey",
+     "args": [
+      "o",
+      "p/q"
+     ],
+     "result": "o#p/q"
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "o/repo",
+      "proj"
+     ],
+     "result": {
+      "result": "git:github.com/o/repo::"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "https://github.com/o/repo.git#v1",
+      "proj"
+     ],
+     "result": {
+      "result": "git:github.com/o/repo::"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      {
+       "git": "o/r",
+       "path": "sub"
+      },
+      "proj"
+     ],
+     "result": {
+      "result": "git:github.com/o/r::sub"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "o/c/n",
+      "proj"
+     ],
+     "result": {
+      "result": "catalog:o/c/n"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "m@mk",
+      "proj"
+     ],
+     "result": {
+      "result": "marketplace:m@mk"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "named",
+      "proj"
+     ],
+     "result": {
+      "result": "local:named"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "./rel",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/tmp/ht-apm-import-fixture/proj/rel"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "~/h",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/tmp/ht-apm-import-fixture/h"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "~\\h\\i",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/tmp/ht-apm-import-fixture/h\\i"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      ".\\w",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/tmp/ht-apm-import-fixture/proj/w"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "/abs/x/",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/abs/x"
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "../up",
+      "proj"
+     ],
+     "result": {
+      "error": {
+       "name": "PathEscapeError",
+       "message": "Path escapes the package root: ../up (root: /tmp/ht-apm-import-fixture/proj)"
+      }
+     }
+    },
+    {
+     "fn": "identity",
+     "args": [
+      "./a\\b",
+      "proj"
+     ],
+     "result": {
+      "result": "path:/tmp/ht-apm-import-fixture/proj/a/b"
+     }
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "lic/both"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/both/apm.yml",
+      "license: '  '\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/both/plugin.json",
+      "{\"license\": \"MIT\"}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/yml/apm.yml",
+      "license: 3\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/yml/plugin.json",
+      "{\"license\": \" GPL-2.0 \"}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/arr/apm.yml",
+      "- license\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/badjson/plugin.json",
+      "{nope"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/arrjson/plugin.json",
+      "[\"MIT\"]"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/file.txt",
+      "x"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "lic/apm.yml",
+      "license: Unlicense\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/both"
+     ],
+     "result": "MIT"
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/yml"
+     ],
+     "result": "GPL-2.0"
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/arr"
+     ],
+     "result": null
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/badjson"
+     ],
+     "result": null
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/arrjson"
+     ],
+     "result": null
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/file.txt"
+     ],
+     "result": "Unlicense"
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic/missing"
+     ],
+     "result": null
+    },
+    {
+     "fn": "readDeclaredLicense",
+     "args": [
+      "lic"
+     ],
+     "result": "Unlicense"
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "a"
+     ],
+     "result": true
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "a/../b"
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "../a"
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "/abs"
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      ""
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "."
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "..a"
+     ],
+     "result": true
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r",
+      "a\\..\\b"
+     ],
+     "result": false
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "/r/",
+      "./x"
+     ],
+     "result": true
+    },
+    {
+     "fn": "isContainedPath",
+     "args": [
+      "r",
+      "x"
+     ],
+     "result": true
+    },
+    {
+     "fn": "hasParentTraversalSegment",
+     "args": [
+      ".."
+     ],
+     "result": true
+    },
+    {
+     "fn": "hasParentTraversalSegment",
+     "args": [
+      "a/.."
+     ],
+     "result": true
+    },
+    {
+     "fn": "hasParentTraversalSegment",
+     "args": [
+      "..x"
+     ],
+     "result": false
+    },
+    {
+     "fn": "hasParentTraversalSegment",
+     "args": [
+      "a\\.."
+     ],
+     "result": true
+    },
+    {
+     "fn": "hasParentTraversalSegment",
+     "args": [
+      "x"
+     ],
+     "result": false
+    }
+   ],
+   "dump": {}
+  }
+ ]
+}
