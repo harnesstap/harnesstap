@@ -7,13 +7,21 @@
 
 use apm_import_rs::git_import::{self, PluginSourceScanner, ResourceInput, ScannedPluginSource};
 use apm_import_rs::graph::{self, ApmGraphHost, FetchedApmGit, MaterializeOptions};
+use apm_import_rs::project_plugin::{
+    self, ManifestApplyOptions, ProfilePullOptions, ProjectPluginHost, ResolvedMcpDependency,
+};
 use apm_import_rs::{ApmError, Result};
+use apm_rs::dependencies::ParsedMcpDependency;
 use apm_rs::dependencies::{ParsedApmDependency, parse_apm_dependency_entry};
 use apm_rs::git_resolve::{ApmGitResolution, canonical_apm_repo_url};
 use apm_rs::license::read_declared_license;
 use apm_rs::path_containment::{has_parent_traversal_segment, is_contained_path};
+use apm_rs::project_config::{
+    ProjectProfileEntry, ResolvedProjectConfig, find_project_config, get_profile_entry,
+};
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
+use indexmap::IndexMap;
 use lockfile_rs::Lockfile;
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
 use plugin_model_rs::{CreatePluginInput, Plugin, create_plugin};
@@ -142,6 +150,66 @@ impl ApmGraphHost for Stand {
     }
 }
 
+impl ProjectPluginHost for Stand {
+    fn resolve_mcp_dependencies(
+        &self,
+        deps: &[ParsedMcpDependency],
+    ) -> Result<Vec<ResolvedMcpDependency>> {
+        let names: Vec<&str> = deps.iter().map(|d| d.name.as_str()).collect();
+        self.push(format!("mcp:{}", names.join(",")));
+        if names.iter().any(|n| n.contains("boom")) {
+            return Err("registry unreachable".to_owned().into());
+        }
+        Ok(deps
+            .iter()
+            .map(|d| {
+                let mut metadata = Map::new();
+                metadata.insert("server".into(), json!(d.name));
+                if let Some(r) = &d.registry_id {
+                    metadata.insert("registry".into(), json!(r));
+                }
+                ResolvedMcpDependency {
+                    name: d.name.clone(),
+                    registry_id: d.registry_id.clone(),
+                    metadata: Value::Object(metadata),
+                }
+            })
+            .collect())
+    }
+
+    fn import_project_config_environments(
+        &self,
+        _ctx: &Ctx,
+        config: &ResolvedProjectConfig,
+    ) -> Result<()> {
+        self.push(format!("envs:{}", config.config.environments.len()));
+        Ok(())
+    }
+
+    fn resolve_project_profile_plugin_name(
+        &self,
+        _ctx: &Ctx,
+        _config: &ResolvedProjectConfig,
+        entry: &ProjectProfileEntry,
+        options: ProfilePullOptions,
+    ) -> Result<String> {
+        self.push(format!(
+            "profile:{}|{}|{}|{}",
+            entry.name,
+            options.pull,
+            options.account.unwrap_or("-"),
+            options.base_url.unwrap_or("-")
+        ));
+        if entry.name.contains("boom") {
+            return Err(format!("cannot install {}", entry.name).into());
+        }
+        Ok(entry
+            .selector
+            .clone()
+            .unwrap_or_else(|| format!("inline-{}", entry.plugin.as_deref().unwrap_or(""))))
+    }
+}
+
 fn error_value(e: &ApmError) -> Value {
     json!({ "error": { "name": e.name, "message": e.message } })
 }
@@ -267,6 +335,81 @@ fn call(ctx: &Ctx, host: &Stand, f: &str, a: &[Value]) -> std::result::Result<Va
                 .map(|p| json!({ "plugin": brief(&p), "same": true })),
             )
         }
+        "resolveSelectors" => {
+            let o = a.get(1).cloned().unwrap_or(Value::Null);
+            result_value(
+                project_plugin::resolve_apply_selectors_from_project_manifest(
+                    ctx,
+                    host,
+                    &path(0),
+                    ManifestApplyOptions {
+                        dry_run: o["dryRun"].as_bool().unwrap_or(false),
+                        pull: o["pull"].as_bool(),
+                        account: o["account"].as_str(),
+                        base_url: o["baseUrl"].as_str(),
+                        update: o["update"].as_bool().unwrap_or(false),
+                    },
+                )
+                .map(|r| match r {
+                    None => Value::Null,
+                    Some(r) => json!({
+                        "selectors": r.selectors,
+                        "gitLocks": serde_json::to_value(&r.git_locks).unwrap(),
+                    }),
+                }),
+            )
+        }
+        "projectPlugin" => {
+            let config = find_project_config(path(0).as_ref()).unwrap().unwrap();
+            let imported: IndexMap<String, graph::ImportedApmPackage> = a[1]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|e| {
+                    (
+                        e[0].as_str().unwrap().to_owned(),
+                        graph::ImportedApmPackage {
+                            name: e[1]["name"].as_str().unwrap().to_owned(),
+                            version: e[1]["version"].as_str().unwrap().to_owned(),
+                            plugin_id: String::new(),
+                        },
+                    )
+                })
+                .collect();
+            result_value(
+                project_plugin::materialize_apm_project_plugin(ctx, host, &config, &imported)
+                    .map(|n| json!(n)),
+            )
+        }
+        "allocateName" => {
+            json!(project_plugin::allocate_apm_project_plugin_name(ctx, s(0)).unwrap())
+        }
+        "expectedName" => {
+            let config = find_project_config(path(0).as_ref()).unwrap().unwrap();
+            result_value(
+                get_profile_entry(&config.config, s(1))
+                    .map_err(ApmError::from)
+                    .and_then(|entry| {
+                        project_plugin::resolve_expected_plugin_name(ctx, &config, entry)
+                    })
+                    .map(|n| json!(n)),
+            )
+        }
+        "createTagged" => brief(&create_plugin(
+            ctx,
+            &CreatePluginInput {
+                name: s(0).to_owned(),
+                version: Some(s(1).to_owned()),
+                tags: Some(
+                    a[2].as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|t| t.as_str().unwrap().to_owned())
+                        .collect(),
+                ),
+                ..Default::default()
+            },
+        )?),
         "peek" => result_value(git_import::peek_apm_package_identity(&path(0)).map(|p| {
             let mut m = Map::new();
             if let Some(n) = p.name {
