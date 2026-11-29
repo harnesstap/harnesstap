@@ -12,5 +12,6 @@ pub mod js;
 pub mod kiro_hooks;
 pub mod minimax_code;
 pub mod muse_code;
+pub mod opencode;
 mod support;
 pub use support::HELD_PREFIX;
