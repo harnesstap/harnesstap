@@ -403,6 +403,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "host-plugins-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "emit-rs",
+ "serde_json",
+]
+
+[[package]]
 name = "icu_collator"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1011,6 +1020,7 @@ dependencies = [
  "emit-rs",
  "frontmatter-rs",
  "harness-scope-rs",
+ "host-plugins-rs",
  "platforms-rs",
  "serde_json",
  "serializer-services-rs",

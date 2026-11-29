@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod base;
+pub mod copilot;
 pub mod gemini_cli;
 pub mod generic_agents;
 pub mod js;
