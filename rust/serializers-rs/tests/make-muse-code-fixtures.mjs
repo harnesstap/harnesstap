@@ -100,6 +100,9 @@ function resources() {
       { transport: "http", headers: {} },
       { url: "https://u", mode: null, enabled: null },
       { transport: "stdio", command: "c", env: "ab" },
+      { transport: "stdio", command: "c", env: ["x"] },
+      { transport: "http", url: "https://a", headers: [] },
+      { transport: "http", url: "https://a", headers: ["h"] },
     ]);
     const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: pick(["~/.config/muse/settings.json", ".mcp.json", "", "~/.claude.json#local:/p"]), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([["muse-code"], ["claude-code"]]);
