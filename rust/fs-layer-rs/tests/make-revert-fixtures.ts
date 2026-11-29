@@ -138,7 +138,8 @@ const fns: Record<string, (...args: never[]) => unknown> = {
       opts,
     );
   }) as never,
-  reconcile: ((home: string) => trees.reconcileMarketplacePluginTrees(home)) as never,
+  reconcile: ((home: string, options?: { applyId?: string; snapshotId?: string | null }) =>
+    trees.reconcileMarketplacePluginTrees(home, options)) as never,
   pruneManifest: ((home: string, mp: string, opts: { applyId: string; snapshotId?: string | null; dryRun?: boolean }) =>
     trees.pruneKeptMarketplaceManifest(home, mp, opts)) as never,
   heldBack: ((files: Array<{ path: string; content: string }>, kept: string[]) => registry.heldBackByRegistry(files, new Set(kept)) ?? null) as never,
@@ -665,6 +666,64 @@ scenarios.push({
     op("reconcile", HOME),
     RM(`${CACHE}/mk/p/1/b.md`),
     op("reconcile", HOME),
+  ],
+});
+
+scenarios.push({
+  name: "tree removals are backed up and paths out of the tree are never touched",
+  ops: [
+    manifest("mk", [entry("p", "1")]),
+    W(`${CACHE}/mk/p/1/a.md`, "a\n"),
+    W(`${CACHE}/mk/p/1/gone.md`, "gone\n"),
+    op("__symlink", "a.md", `${CACHE}/mk/p/1/l.md`),
+    op("reconcile", HOME),
+    // A refresh that replaces a.md (new inode) and drops gone.md and the link.
+    RM(`${CACHE}/mk/p/1/a.md`),
+    W(`${CACHE}/mk/p/1/a.md`, "a2\n"),
+    RM(`${CACHE}/mk/p/1/gone.md`),
+    RM(`${CACHE}/mk/p/1/l.md`),
+    op("reconcile", HOME, { applyId: "apply-tree", snapshotId: "snap-tree" }),
+    // Paths out of the tree in every shape, and trees outside the marketplace folders.
+    W(`${HOME}/abs.md`, "abs\n"),
+    W(`${HOME}/up.md`, "up\n"),
+    W(`${MP}/mk/plugins/up.md`, "near\n"),
+    W(`${MP}/mk/plugins/p/sub/x.md`, "x\n"),
+    // Inside the tree once joined, but named by an absolute or a `..` path: still never touched.
+    W(`${MP}/mk/plugins/p/keep.md`, "keep\n"),
+    W(`${MP}/mk/plugins/p/abs/k.md`, "k\n"),
+    W(`${HOME}/elsewhere/f.md`, "f\n"),
+    W(`${MP}/f.md`, "mp\n"),
+    W(RECORDS, j({ version: 1, trees: {
+      [`${MP}/mk/plugins/p`]: {
+        [`${HOME}/abs.md`]: hashGeneratedContent("abs\n"),
+        "sub/../../../../../../../up.md": hashGeneratedContent("up\n"),
+        "../up.md": hashGeneratedContent("near\n"),
+        "sub\\..\\x.md": hashGeneratedContent("x\n"),
+        "": hashGeneratedContent("x\n"),
+        ".": hashGeneratedContent("x\n"),
+        "sub/./x.md": hashGeneratedContent("x\n"),
+        "sub/../keep.md": hashGeneratedContent("keep\n"),
+        "/abs/k.md": hashGeneratedContent("k\n"),
+      },
+      [`${HOME}/elsewhere`]: { "f.md": hashGeneratedContent("f\n") },
+      [MP]: { "f.md": hashGeneratedContent("mp\n") },
+      "relative/plugins/q": { "f.md": hashGeneratedContent("f\n") },
+    } })),
+    op("reconcile", HOME, { applyId: "apply-escape" }),
+    // A drop with no apply id given: one id made for the whole run.
+    W(`${MP}/gone/plugins/y/f.md`, "f\n"),
+    W(`${MP}/gone/plugins/y/g.md`, "g\n"),
+    W(RECORDS, j({ version: 1, trees: { [`${MP}/gone/plugins/y`]: { "f.md": hashGeneratedContent("f\n"), "g.md": hashGeneratedContent("g\n") } } })),
+    op("reconcile", HOME),
+    // A link whose backup cannot reach the trash: the row is written, the link stays recorded.
+    manifest("mk2", [entry("q", "1")]),
+    op("__symlink", "nowhere", `${CACHE}/mk2/q/1/l`),
+    op("reconcile", HOME),
+    RM(`${CACHE}/mk2/q/1/l`),
+    W(`${CACHE}/mk2/q/1/keep.md`, "k\n"),
+    RM(`${HT}/trash`),
+    W(`${HT}/trash`, "not a folder\n"),
+    op("reconcile", HOME, { applyId: "apply-blocked" }),
   ],
 });
 

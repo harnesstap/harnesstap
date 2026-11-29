@@ -8,19 +8,25 @@
 //! recorded hash. A file the user added, or one that changed since, stays,
 //! and so does the folder around it; a folder is removed only when empty
 //! (`rmdir`). A tree in a folder Claude Code cloned over is forgotten, never
-//! touched.
+//! touched. So is a recorded path that leaves its tree (absolute, or with a
+//! `..` part) and a recorded tree outside the marketplace folders. Every file
+//! removed or replaced is backed up first (a removal backup row and the
+//! apply's trash folder).
 
 use crate::claude_marketplace_registration::{
     HARNESSTAP_CLAUDE_MARKETPLACES_ROOT, MARKETPLACE_PLUGIN_TREE_DIR,
     harness_tap_claude_marketplace_manifest_path, has_harness_tap_marketplace_manifest,
     marketplace_plugin_source,
 };
-use crate::safe_removal::{backup_and_rewrite_file, hash_file_or_link, remove_file_or_link};
+use crate::safe_removal::{
+    backup_and_rewrite_file, backup_file_for_removal, hash_file_or_link, remove_file_or_link,
+};
 use crate::{dirname, join, js_assign, js_sort, parse_json, read_text, relative};
 use db_rs::paths::{harnesstap_dir_for_home_root, posix_join};
 use emit_rs::js::ordered_entries;
 use models_rs::Ctx;
 use serde_json::{Map, Value, json};
+use std::cell::RefCell;
 use std::fs;
 use std::os::unix::fs::{MetadataExt, symlink};
 
@@ -192,9 +198,71 @@ fn record_hash(next: &mut Map<String, Value>, rel: &str, path: &str) {
     }
 }
 
+/// `TreeReconcileOptions`: the apply the removal backups belong to (a new id,
+/// made when first needed, when absent) and its snapshot.
+#[derive(Debug, Clone, Default)]
+pub struct TreeReconcileOptions {
+    pub apply_id: Option<String>,
+    pub snapshot_id: Option<String>,
+}
+
+/// Where tree removals are backed up.
+struct TreeBackup<'a> {
+    ctx: &'a Ctx<'a>,
+    home_root: &'a str,
+    apply_id: RefCell<Option<String>>,
+    snapshot_id: Option<&'a str>,
+}
+
+impl TreeBackup<'_> {
+    fn apply_id(&self) -> String {
+        self.apply_id
+            .borrow_mut()
+            .get_or_insert_with(|| self.ctx.ids.ulid())
+            .clone()
+    }
+}
+
+/// `treeFile`: the file `rel` names in `target`, unless `rel` leaves the tree.
+fn tree_file(target: &str, rel: &str) -> Option<String> {
+    if rel.is_empty() || rel.starts_with('/') || rel.split(['/', '\\']).any(|part| part == "..") {
+        return None;
+    }
+    let full = join(target, rel);
+    full.starts_with(&format!("{target}/")).then_some(full)
+}
+
+/// `backUpAndRemove`: back the file up, then remove it. False (and the file
+/// kept) when it is not under home or the backup fails.
+fn back_up_and_remove(backup: &TreeBackup, full_path: &str) -> Result<bool> {
+    let rel = relative(backup.home_root, full_path);
+    if rel.is_empty() || rel == ".." || rel.starts_with("../") || rel.starts_with('/') {
+        return Ok(false);
+    }
+    let apply_id = backup.apply_id();
+    if backup_file_for_removal(
+        backup.ctx,
+        backup.home_root,
+        &rel,
+        &apply_id,
+        backup.snapshot_id,
+    )
+    .is_err()
+    {
+        return Ok(false);
+    }
+    remove_file_or_link(full_path)?;
+    Ok(true)
+}
+
 /// `syncTree`: make `target` hold twins of the files in `source`, touching
 /// only the files it recorded with their recorded hash.
-fn sync_tree(source: &str, target: &str, recorded: &Value) -> Result<Map<String, Value>> {
+fn sync_tree(
+    source: &str,
+    target: &str,
+    recorded: &Value,
+    backup: &TreeBackup,
+) -> Result<Map<String, Value>> {
     let mut next = Map::new();
     let wanted = list_files(source);
     for rel in &wanted {
@@ -217,7 +285,10 @@ fn sync_tree(source: &str, target: &str, recorded: &Value) -> Result<Map<String,
                 js_assign(&mut next, rel, json!(was));
                 continue;
             }
-            remove_file_or_link(&to)?;
+            if !back_up_and_remove(backup, &to)? {
+                js_assign(&mut next, rel, json!(was));
+                continue;
+            }
             if place_twin(&from, &to) {
                 record_hash(&mut next, rel, &to);
             }
@@ -228,12 +299,17 @@ fn sync_tree(source: &str, target: &str, recorded: &Value) -> Result<Map<String,
         if wanted.contains(&rel) {
             continue;
         }
-        let to = join(target, &rel);
+        // A path out of the tree is forgotten, never touched.
+        let Some(to) = tree_file(target, &rel) else {
+            continue;
+        };
         if !present(&to) {
             continue;
         }
-        if was.as_str().is_some() && hash_file_or_link(&to).as_deref() == was.as_str() {
-            remove_file_or_link(&to)?;
+        if was.as_str().is_some()
+            && hash_file_or_link(&to).as_deref() == was.as_str()
+            && back_up_and_remove(backup, &to)?
+        {
             remove_empty_dirs_up(&dirname(&to), target);
         } else {
             js_assign(&mut next, &rel, was);
@@ -243,19 +319,29 @@ fn sync_tree(source: &str, target: &str, recorded: &Value) -> Result<Map<String,
 }
 
 /// `dropTree`: remove the recorded files that are unchanged, keep the rest.
-fn drop_tree(target: &str, recorded: &Value, stop: &str) -> Result<Map<String, Value>> {
+fn drop_tree(
+    target: &str,
+    recorded: &Value,
+    stop: &str,
+    backup: &TreeBackup,
+) -> Result<Map<String, Value>> {
     if recorded.is_null() {
         // `Object.entries(null)`.
         return Err("Cannot convert undefined or null to object".into());
     }
     let mut kept = Map::new();
     for (rel, was) in entries(recorded) {
-        let to = join(target, &rel);
+        // A path out of the tree is forgotten, never touched.
+        let Some(to) = tree_file(target, &rel) else {
+            continue;
+        };
         if !present(&to) {
             continue;
         }
-        if was.as_str().is_some() && hash_file_or_link(&to).as_deref() == was.as_str() {
-            remove_file_or_link(&to)?;
+        if was.as_str().is_some()
+            && hash_file_or_link(&to).as_deref() == was.as_str()
+            && back_up_and_remove(backup, &to)?
+        {
             remove_empty_dirs_up(&dirname(&to), target);
         } else {
             js_assign(&mut kept, &rel, was);
@@ -320,8 +406,18 @@ fn listed_plugins(manifest_path: &str) -> Vec<(String, String)> {
 /// `reconcileMarketplacePluginTrees`: bring the `plugins/<name>` trees of
 /// every HarnessTap marketplace folder in line with its manifest and the
 /// cache folders. Safe to run any number of times.
-pub fn reconcile_marketplace_plugin_trees(ctx: &Ctx, home_root: &str) -> Result<()> {
+pub fn reconcile_marketplace_plugin_trees(
+    ctx: &Ctx,
+    home_root: &str,
+    options: &TreeReconcileOptions,
+) -> Result<()> {
     let root = join(home_root, HARNESSTAP_CLAUDE_MARKETPLACES_ROOT);
+    let backup = TreeBackup {
+        ctx,
+        home_root,
+        apply_id: RefCell::new(options.apply_id.clone()),
+        snapshot_id: options.snapshot_id.as_deref(),
+    };
     let records = read_records(ctx, home_root);
     let mut next = Trees::new();
     let mut handled: Vec<String> = Vec::new();
@@ -347,7 +443,7 @@ pub fn reconcile_marketplace_plugin_trees(ctx: &Ctx, home_root: &str) -> Result<
             handled.push(target.clone());
             let empty = Value::Object(Map::new());
             let recorded = records.get(&target).unwrap_or(&empty);
-            let files = sync_tree(&view, &target, recorded)?;
+            let files = sync_tree(&view, &target, recorded, &backup)?;
             if !files.is_empty() {
                 js_assign(&mut next, &target, Value::Object(files));
             }
@@ -358,11 +454,15 @@ pub fn reconcile_marketplace_plugin_trees(ctx: &Ctx, home_root: &str) -> Result<
         if handled.contains(target) {
             continue;
         }
+        // A tree outside the marketplace folders is forgotten, never touched.
+        if !target.starts_with(&format!("{root}/")) {
+            continue;
+        }
         // The files there are the clone's now: forget them, touch nothing.
         if is_cloned_marketplace_folder(home_root, target) {
             continue;
         }
-        let kept = drop_tree(target, recorded, &stop)?;
+        let kept = drop_tree(target, recorded, &stop, &backup)?;
         if !kept.is_empty() {
             js_assign(&mut next, target, Value::Object(kept));
         }

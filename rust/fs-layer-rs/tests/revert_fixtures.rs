@@ -17,7 +17,8 @@ use fs_layer_rs::claude_record_owner as owner;
 use fs_layer_rs::host_plugin_views as views;
 use fs_layer_rs::js_bytes::to_base64;
 use fs_layer_rs::marketplace_plugin_trees::{
-    PruneManifestOptions, prune_kept_marketplace_manifest, reconcile_marketplace_plugin_trees,
+    PruneManifestOptions, TreeReconcileOptions, prune_kept_marketplace_manifest,
+    reconcile_marketplace_plugin_trees,
 };
 use fs_layer_rs::removed_ownership as owned;
 use fs_layer_rs::revert_plugin_registry as registry;
@@ -208,7 +209,16 @@ fn call(ctx: &Ctx, f: &str, a: &[Value]) -> Result<Value, String> {
             &revert_options(a.get(1)),
         )?),
         "reconcile" => {
-            reconcile_marketplace_plugin_trees(ctx, s(&a[0]))?;
+            let o = a.get(1).cloned().unwrap_or(Value::Null);
+            let opt = |k: &str| o.get(k).and_then(Value::as_str).map(str::to_string);
+            reconcile_marketplace_plugin_trees(
+                ctx,
+                s(&a[0]),
+                &TreeReconcileOptions {
+                    apply_id: opt("applyId"),
+                    snapshot_id: opt("snapshotId"),
+                },
+            )?;
             Value::Null
         }
         "pruneManifest" => {
@@ -568,5 +578,5 @@ fn snapshot_revert_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(count, 537);
+    assert_eq!(count, 569);
 }

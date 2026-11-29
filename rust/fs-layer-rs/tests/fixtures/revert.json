@@ -2026,7 +2026,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP88RC7TJR0MKMG0Q4CZN",
+        "id": "01KDVDP88R5HRSPZRHWFKQH790",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
@@ -2036,7 +2036,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88R1122PPJ9QZY2QE4E",
+        "id": "01KDVDP88RN28GDNT37S2B9Y13",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
@@ -2046,7 +2046,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88RPV1CMEJ6YTQDAK63",
+        "id": "01KDVDP88R88B1PH5DP5KMTXHR",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
@@ -2056,7 +2056,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88RY5YQNGHC9ECAQZP6",
+        "id": "01KDVDP88RXFPFQB3HKAZV00NW",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
@@ -2500,7 +2500,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP88RC7TJR0MKMG0Q4CZN",
+        "id": "01KDVDP88R5HRSPZRHWFKQH790",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
@@ -2510,7 +2510,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88R1122PPJ9QZY2QE4E",
+        "id": "01KDVDP88RN28GDNT37S2B9Y13",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
@@ -2520,7 +2520,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88RPV1CMEJ6YTQDAK63",
+        "id": "01KDVDP88R88B1PH5DP5KMTXHR",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
@@ -2530,7 +2530,7 @@
         "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP88RY5YQNGHC9ECAQZP6",
+        "id": "01KDVDP88RXFPFQB3HKAZV00NW",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
@@ -3189,7 +3189,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP79G2QEBAKNE4XQY70EX",
+        "id": "01KDVDP79GW7SY6WFEG22MS9TH",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
@@ -3199,7 +3199,7 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP79G6XWK758E8V6VMJEM",
+        "id": "01KDVDP79G54G1AT875GC9WW58",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
@@ -3209,7 +3209,7 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP79GAJ6ZSEZRZEEN07C7",
+        "id": "01KDVDP79G64E72RTB3Q7H9SQA",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-mod.md",
@@ -3219,7 +3219,7 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP79GCQFBV9PZ3BRNVJR1",
+        "id": "01KDVDP79GNMSTRAPXSASDFJ19",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-user.md",
@@ -3229,7 +3229,7 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP79G6SVGZPSS6P7CA59G",
+        "id": "01KDVDP79GC9TC9D9XRAY83ZYV",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
@@ -3239,7 +3239,7 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP79GBKV6G7QDXAVESQR9",
+        "id": "01KDVDP79G8NZ32K9YNWH8KDKQ",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
@@ -4502,7 +4502,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8SES6YETG4Z2ZFRG8",
+        "id": "01KDVDNJS8SHCXJ4JANES9ZDMY",
         "apply_id": "glob-reg-0001",
         "snapshot_id": "glob-reg-0001",
         "relative_path": ".claude/settings.json",
@@ -4988,7 +4988,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRM1WAYHR877TT8CNJ",
+        "id": "01KDVDNGTRQW6HR3VG574WA6JT",
         "apply_id": "again",
         "snapshot_id": "glob-reg-0003",
         "relative_path": ".claude/plugins/installed_plugins.json",
@@ -5297,7 +5297,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGSRJPQCZGN0SNG25W",
+        "id": "01KDVDNFVGG6JZAHQVYXRGQBAP",
         "apply_id": "glob-set-0001",
         "snapshot_id": "glob-set-0001",
         "relative_path": ".claude/settings.json",
@@ -5471,7 +5471,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGYN9XAEM661HM6R6B",
+        "id": "01KDVDNFVGXH8VQ07AVRJMBEE2",
         "apply_id": "glob-set-0001",
         "snapshot_id": "glob-set-0001",
         "relative_path": ".claude/settings.json",
@@ -6629,7 +6629,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQR8R1TMC3CH1MY3E0J",
+        "id": "01KDVDNMQRCJZ0CV5NZ2KG71DE",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -6644,7 +6644,7 @@
         "updated_at": "2026-01-01T00:00:11.000Z"
        },
        {
-        "id": "01KDVDNMQRWKM681QEYTDSEBVS",
+        "id": "01KDVDNMQRAWQF9JKJKNVH68MY",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -8595,10 +8595,67 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgInBsdWdpbi5qc29uIjogInNoYTI1Njo1NjQwNmI1OWJmZWJmMTE2ZmMxYzgwNzcyZjkwY2QzNDA1YTlkMzc4NTk2YTY5NDNkMDg1OWUwZDQzMDJlN2VlIiwKICAgICAgInNraWxscy9zL1NLSUxMLm1kIjogInNoYTI1Njo5YzUzYzA3NGQ3YWM2YTI3MjhiNjM4YWMxZjM3NmM1ZmE5ZWI4ZjcxNjAzMDE3YzNlYTYzOGMyZmQ0MDU0OGRmIiwKICAgICAgInN1Yi9ub2RlX21vZHVsZXMva2VwdC5qcyI6ICJzaGEyNTY6NzlmMDc2YWJkZDE5YTc1MmRiNzI2N2JmZmYyZjkwMjIxNjFkMTIwZGVhOTE5ZmRhY2EyZmZkZmMyNGNhOGM5NiIKICAgIH0KICB9Cn0K"
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCJ9Cg=="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
+        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270227D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:28.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -8933,10 +8990,128 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgInBsdWdpbi5qc29uIjogInNoYTI1Njo1NjQwNmI1OWJmZWJmMTE2ZmMxYzgwNzcyZjkwY2QzNDA1YTlkMzc4NTk2YTY5NDNkMDg1OWUwZDQzMDJlN2VlIiwKICAgICAgInN1Yi9ub2RlX21vZHVsZXMva2VwdC5qcyI6ICJzaGEyNTY6NzlmMDc2YWJkZDE5YTc1MmRiNzI2N2JmZmYyZjkwMjIxNjFkMTIwZGVhOTE5ZmRhY2EyZmZkZmMyNGNhOGM5NiIKICAgIH0KICB9Cn0K"
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCJ9Cg=="
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "c2tpbGwK"
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
+        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270227D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:28.000Z"
+       },
+       {
+        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
+        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+        "content": "736B696C6C0A",
+        "mode": 33261,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:30.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -9250,10 +9425,205 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCJ9Cg=="
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "c2tpbGwK"
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCIsInYiOjJ9Cg=="
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VwdAo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
+        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270227D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:28.000Z"
+       },
+       {
+        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
+        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+        "content": "736B696C6C0A",
+        "mode": 33261,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:30.000Z"
+       },
+       {
+        "id": "01KDVDP9808EE0A2EBHMMTBR4K",
+        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270222C2276223A327D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:32.000Z"
+       },
+       {
+        "id": "01KDVDP980MT29F9KFYQE089WY",
+        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+        "content": "6B6570740A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:32.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -9560,10 +9930,205 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCJ9Cg=="
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "c2tpbGwK"
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eyJuYW1lIjoicCIsInYiOjJ9Cg=="
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VwdAo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
+        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270227D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:28.000Z"
+       },
+       {
+        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
+        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+        "content": "736B696C6C0A",
+        "mode": 33261,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:30.000Z"
+       },
+       {
+        "id": "01KDVDP9808EE0A2EBHMMTBR4K",
+        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+        "content": "7B226E616D65223A2270222C2276223A327D0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:32.000Z"
+       },
+       {
+        "id": "01KDVDP980MT29F9KFYQE089WY",
+        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+        "content": "6B6570740A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:32.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -10177,10 +10742,72 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OmNhOTc4MTEyY2ExYmJkY2FmYWMyMzFiMzlhMjNkYzRkYTc4NmVmZjgxNDdjNGU3MmI5ODA3Nzg1YWZlZTQ4YmIiCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p/d",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p/d/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNGTRGJ39487NY34HEEFE",
+        "apply_id": "01KDVDNGTRG4N8ZK61P9ZD2X8T",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/d/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:07.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -10448,7 +11075,80 @@
        "path": ".ht/cache/marketplace-plugin-trees.json",
        "mode": 420,
        "nlink": 1,
-       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OmNhOTc4MTEyY2ExYmJkY2FmYWMyMzFiMzlhMjNkYzRkYTc4NmVmZjgxNDdjNGU3MmI5ODA3Nzg1YWZlZTQ4YmIiLAogICAgICAiLi4vLi4vLi4vLi4vLi4vLi4vb3V0c2lkZTIubWQiOiAic2hhMjU2OmM0MmZhMjFiYjdkNWQ2MzdmMjNmODk3MDhjODAyOWU3NWZlYTcwMTkyMjcwOTA1MWU4ZTk4M2FjNDE0ZWVlYmYiCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9tay9wbHVnaW5zL2FyciI6IHsKICAgICAgIjAiOiAic2hhMjU2OmY5MTk0ZTczZjllOTQ1OWUzNDUwZWExMGExNzljZGY3N2FhZmE2OTViZWVjZDNiOTM0NGE5OGQxMTE2MjIyNDMiCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9vbGQvcGx1Z2lucy95IjogewogICAgICAiMCI6ICJmIiwKICAgICAgIjIiOiAibSIKICAgIH0KICB9Cn0K"
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OmNhOTc4MTEyY2ExYmJkY2FmYWMyMzFiMzlhMjNkYzRkYTc4NmVmZjgxNDdjNGU3MmI5ODA3Nzg1YWZlZTQ4YmIiCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9tay9wbHVnaW5zL2FyciI6IHsKICAgICAgIjAiOiAic2hhMjU2OmY5MTk0ZTczZjllOTQ1OWUzNDUwZWExMGExNzljZGY3N2FhZmE2OTViZWVjZDNiOTM0NGE5OGQxMTE2MjIyNDMiCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9vbGQvcGx1Z2lucy95IjogewogICAgICAiMCI6ICJmIiwKICAgICAgIjIiOiAibSIKICAgIH0KICB9Cn0K"
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "emVybwo="
+      },
+      {
+       "path": "outside.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "b3V0c2lkZQo="
       },
       {
        "path": "outside2.md",
@@ -10458,7 +11158,28 @@
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       },
+       {
+        "id": "01KDVDNPP875TXKDT8YQDHRED2",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
+        "content": "7A65726F0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -10628,6 +11349,79 @@
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL2dvbmUvcGx1Z2lucy9uIjogbnVsbAogIH0KfQ=="
       },
       {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "emVybwo="
+      },
+      {
+       "path": "outside.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "b3V0c2lkZQo="
+      },
+      {
        "path": "outside2.md",
        "mode": 420,
        "nlink": 1,
@@ -10635,7 +11429,28 @@
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       },
+       {
+        "id": "01KDVDNPP875TXKDT8YQDHRED2",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
+        "content": "7A65726F0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -10805,6 +11620,79 @@
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
       },
       {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "emVybwo="
+      },
+      {
+       "path": "outside.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "b3V0c2lkZQo="
+      },
+      {
        "path": "outside2.md",
        "mode": 420,
        "nlink": 1,
@@ -10812,7 +11700,28 @@
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       },
+       {
+        "id": "01KDVDNPP875TXKDT8YQDHRED2",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
+        "content": "7A65726F0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -10982,6 +11891,79 @@
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
       },
       {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "emVybwo="
+      },
+      {
+       "path": "outside.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "b3V0c2lkZQo="
+      },
+      {
        "path": "outside2.md",
        "mode": 420,
        "nlink": 1,
@@ -10989,7 +11971,28 @@
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       },
+       {
+        "id": "01KDVDNPP875TXKDT8YQDHRED2",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
+        "content": "7A65726F0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -11159,6 +12162,79 @@
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
       },
       {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "emVybwo="
+      },
+      {
+       "path": "outside.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "b3V0c2lkZQo="
+      },
+      {
        "path": "outside2.md",
        "mode": 420,
        "nlink": 1,
@@ -11166,7 +12242,28 @@
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       },
+       {
+        "id": "01KDVDNPP875TXKDT8YQDHRED2",
+        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
+        "content": "7A65726F0A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:13.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -11224,10 +12321,67 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
+        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:02.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -11343,10 +12497,67 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OmNhOTc4MTEyY2ExYmJkY2FmYWMyMzFiMzlhMjNkYzRkYTc4NmVmZjgxNDdjNGU3MmI5ODA3Nzg1YWZlZTQ4YmIiCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
+        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:02.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -11461,10 +12672,118 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImIubWQiOiAic2hhMjU2OjNlMjNlODE2MDAzOTU5NGEzMzg5NGY2NTY0ZTFiMTM0OGJiZDdhMDA4OGQ0MmM0YWNiNzNlZWFlZDU5YzAwOWQiCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
       }
      ],
      "rows": {
-      "backups": [],
+      "backups": [
+       {
+        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
+        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:02.000Z"
+       },
+       {
+        "id": "01KDVDNHT08E2CEY4RZ4RBKVBP",
+        "apply_id": "01KDVDNHT0Z3QYYJGCKS61JGQC",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:08.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -11559,10 +12878,2066 @@
        "mode": 420,
        "nlink": 1,
        "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7fQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Ygo="
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
+        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:02.000Z"
+       },
+       {
+        "id": "01KDVDNHT08E2CEY4RZ4RBKVBP",
+        "apply_id": "01KDVDNHT0Z3QYYJGCKS61JGQC",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:08.000Z"
+       },
+       {
+        "id": "01KDVDNKRGSANY476JR3GDAA9R",
+        "apply_id": "01KDVDNKRG9350MQES4Z7C6H36",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
+        "content": "620A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:10.000Z"
+       }
+      ],
+      "owned": [],
+      "preexisting": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "tree removals are backed up and paths out of the tree are never touched",
+   "calls": [
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+      "{\n  \"name\": \"mk\",\n  \"owner\": {\n    \"name\": \"HarnessTap\"\n  },\n  \"plugins\": [\n    {\n      \"name\": \"p\",\n      \"version\": \"1\",\n      \"source\": \"./plugins/p\"\n    }\n  ]\n}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/a.md",
+      "a\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/gone.md",
+      "gone\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "a.md",
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/l.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture"
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/gone.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/l.md",
+       "link": "a.md"
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+       "link": "a.md"
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OmNhOTc4MTEyY2ExYmJkY2FmYWMyMzFiMzlhMjNkYzRkYTc4NmVmZjgxNDdjNGU3MmI5ODA3Nzg1YWZlZTQ4YmIiLAogICAgICAiZ29uZS5tZCI6ICJzaGEyNTY6MjgzYmI5ZGVlZjAyZTY4NDNhYmZiNTM4ZWZhMWVjYTcwODAxYmQ4YTcwMWMzZjk4MTkxZTEyMzQ5NjMzOTI0NyIsCiAgICAgICJsLm1kIjogInNoYTI1NjowNjMxZTVjNWFkYjE2MWMzYWMyOGE1N2RmNjI3ZTBjMmUzYTYyN2Q0ZDY0YzliMjA3OTlmNTM4NWE2NjAwOTBlIgogICAgfQogIH0KfQo="
       }
      ],
      "rows": {
       "backups": [],
+      "owned": [],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "__rm",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/a.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/a.md",
+      "a2\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__rm",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/gone.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__rm",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk/p/1/l.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture",
+      {
+       "applyId": "apply-tree",
+       "snapshotId": "snap-tree"
+      }
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OjJjM2E0MjQ5ZDc3MDcwMDU4NjQ5ZGJkODIyZGNhZjc5NTc1ODZmY2U0MjhjZmIyY2E4OGI5NDc0MWVkYThiMDciCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/gone.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/l.md",
+       "link": "a.md"
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+        "content": "676F6E650A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+        "content": "612E6D64",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       }
+      ],
+      "owned": [],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/abs.md",
+      "abs\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/up.md",
+      "up\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/plugins/up.md",
+      "near\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+      "x\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/plugins/p/keep.md",
+      "keep\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/plugins/p/abs/k.md",
+      "k\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/elsewhere/f.md",
+      "f\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/f.md",
+      "mp\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.ht/cache/marketplace-plugin-trees.json",
+      "{\n  \"version\": 1,\n  \"trees\": {\n    \"/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk/plugins/p\": {\n      \"/tmp/ht-fs-revert-fixture/abs.md\": \"sha256:78da4a596a88bc5114f071ba590793bf3b37329d761230f33129983a747f414e\",\n      \"sub/../../../../../../../up.md\": \"sha256:75a288c0d6898c5f7b054590845978a82a3ad79fcce3d43ff68a7501e5a91ee9\",\n      \"../up.md\": \"sha256:46ba34770bccfde756708d47d83fb7c8257fe8a4b3a35f25d385a8284021f476\",\n      \"sub\\\\..\\\\x.md\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n      \"\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n      \".\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n      \"sub/./x.md\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n      \"sub/../keep.md\": \"sha256:6ca7ea2feefc88ecb5ed6356ed963f47dc9137f82526fdd25d618ea626d0803f\",\n      \"/abs/k.md\": \"sha256:8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a\"\n    },\n    \"/tmp/ht-fs-revert-fixture/elsewhere\": {\n      \"f.md\": \"sha256:252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111\"\n    },\n    \"/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces\": {\n      \"f.md\": \"sha256:68dbf73d03d3a5107edad3b05676eee240e68c280296e52b6986873c54cef3cb\"\n    },\n    \"relative/plugins/q\": {\n      \"f.md\": \"sha256:252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111\"\n    }\n  }\n}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture",
+      {
+       "applyId": "apply-escape"
+      }
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bXAK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs/k.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/keep.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VlcAo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bmVhcgo="
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OjJjM2E0MjQ5ZDc3MDcwMDU4NjQ5ZGJkODIyZGNhZjc5NTc1ODZmY2U0MjhjZmIyY2E4OGI5NDc0MWVkYThiMDciCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eAo="
+      },
+      {
+       "path": ".ht/trash/apply-tree",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/gone.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/l.md",
+       "link": "a.md"
+      },
+      {
+       "path": "abs.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YWJzCg=="
+      },
+      {
+       "path": "elsewhere",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": "elsewhere/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": "up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "dXAK"
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+        "content": "676F6E650A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+        "content": "612E6D64",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "apply_id": "apply-escape",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+        "content": "780A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:19.000Z"
+       }
+      ],
+      "owned": [],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/gone/plugins/y/f.md",
+      "f\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/gone/plugins/y/g.md",
+      "g\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.ht/cache/marketplace-plugin-trees.json",
+      "{\n  \"version\": 1,\n  \"trees\": {\n    \"/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/gone/plugins/y\": {\n      \"f.md\": \"sha256:252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111\",\n      \"g.md\": \"sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29\"\n    }\n  }\n}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture"
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bXAK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs/k.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/keep.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VlcAo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bmVhcgo="
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OjJjM2E0MjQ5ZDc3MDcwMDU4NjQ5ZGJkODIyZGNhZjc5NTc1ODZmY2U0MjhjZmIyY2E4OGI5NDc0MWVkYThiMDciCiAgICB9CiAgfQp9Cg=="
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/g.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zwo="
+      },
+      {
+       "path": ".ht/trash/apply-escape",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eAo="
+      },
+      {
+       "path": ".ht/trash/apply-tree",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/gone.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/l.md",
+       "link": "a.md"
+      },
+      {
+       "path": "abs.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YWJzCg=="
+      },
+      {
+       "path": "elsewhere",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": "elsewhere/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": "up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "dXAK"
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+        "content": "676F6E650A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+        "content": "612E6D64",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "apply_id": "apply-escape",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+        "content": "780A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:19.000Z"
+       },
+       {
+        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       },
+       {
+        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
+        "content": "670A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       }
+      ],
+      "owned": [],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/marketplaces/mk2/.claude-plugin/marketplace.json",
+      "{\n  \"name\": \"mk2\",\n  \"owner\": {\n    \"name\": \"HarnessTap\"\n  },\n  \"plugins\": [\n    {\n      \"name\": \"q\",\n      \"version\": \"1\",\n      \"source\": \"./plugins/q\"\n    }\n  ]\n}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "nowhere",
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk2/q/1/l"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture"
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/cache/mk2",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q/1/l",
+       "link": "nowhere"
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bXAK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs/k.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/keep.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VlcAo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bmVhcgo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rMiIsCiAgIm93bmVyIjogewogICAgIm5hbWUiOiAiSGFybmVzc1RhcCIKICB9LAogICJwbHVnaW5zIjogWwogICAgewogICAgICAibmFtZSI6ICJxIiwKICAgICAgInZlcnNpb24iOiAiMSIsCiAgICAgICJzb3VyY2UiOiAiLi9wbHVnaW5zL3EiCiAgICB9CiAgXQp9"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins/q",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins/q/l",
+       "link": "nowhere"
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OjJjM2E0MjQ5ZDc3MDcwMDU4NjQ5ZGJkODIyZGNhZjc5NTc1ODZmY2U0MjhjZmIyY2E4OGI5NDc0MWVkYThiMDciCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9tazIvcGx1Z2lucy9xIjogewogICAgICAibCI6ICJzaGEyNTY6NjQ5NThlNTU0ZGNmODk2ZTA2Y2VkOWUwYTczNTQxYWM3NGY5OWI2NDk4OWE5MTZiYWY5NzU1Y2IyZDBhNTg1ZCIKICAgIH0KICB9Cn0K"
+      },
+      {
+       "path": ".ht/trash",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/g.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zwo="
+      },
+      {
+       "path": ".ht/trash/apply-escape",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-escape/.claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "eAo="
+      },
+      {
+       "path": ".ht/trash/apply-tree",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/gone.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Z29uZQo="
+      },
+      {
+       "path": ".ht/trash/apply-tree/.claude/plugins/marketplaces/mk/plugins/p/l.md",
+       "link": "a.md"
+      },
+      {
+       "path": "abs.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YWJzCg=="
+      },
+      {
+       "path": "elsewhere",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": "elsewhere/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": "up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "dXAK"
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+        "content": "676F6E650A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+        "content": "612E6D64",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "apply_id": "apply-escape",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+        "content": "780A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:19.000Z"
+       },
+       {
+        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       },
+       {
+        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
+        "content": "670A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       }
+      ],
+      "owned": [],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "__rm",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk2/q/1/l"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.claude/plugins/cache/mk2/q/1/keep.md",
+      "k\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__rm",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.ht/trash"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__write",
+     "args": [
+      "/tmp/ht-fs-revert-fixture/.ht/trash",
+      "not a folder\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "reconcile",
+     "args": [
+      "/tmp/ht-fs-revert-fixture",
+      {
+       "applyId": "apply-blocked"
+      }
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".claude",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk/p/1/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/cache/mk2",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q/1",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/cache/mk2/q/1/keep.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bXAK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rIiwKICAib3duZXIiOiB7CiAgICAibmFtZSI6ICJIYXJuZXNzVGFwIgogIH0sCiAgInBsdWdpbnMiOiBbCiAgICB7CiAgICAgICJuYW1lIjogInAiLAogICAgICAidmVyc2lvbiI6ICIxIiwKICAgICAgInNvdXJjZSI6ICIuL3BsdWdpbnMvcCIKICAgIH0KICBdCn0="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "YTIK"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/abs/k.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/p/keep.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "a2VlcAo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk/plugins/up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bmVhcgo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/.claude-plugin",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/.claude-plugin/marketplace.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJuYW1lIjogIm1rMiIsCiAgIm93bmVyIjogewogICAgIm5hbWUiOiAiSGFybmVzc1RhcCIKICB9LAogICJwbHVnaW5zIjogWwogICAgewogICAgICAibmFtZSI6ICJxIiwKICAgICAgInZlcnNpb24iOiAiMSIsCiAgICAgICJzb3VyY2UiOiAiLi9wbHVnaW5zL3EiCiAgICB9CiAgXQp9"
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins/q",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins/q/keep.md",
+       "mode": 420,
+       "nlink": 2,
+       "bytes": "awo="
+      },
+      {
+       "path": ".claude/plugins/marketplaces/mk2/plugins/q/l",
+       "link": "nowhere"
+      },
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": ".ht/cache/marketplace-plugin-trees.json",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "ewogICJ2ZXJzaW9uIjogMSwKICAidHJlZXMiOiB7CiAgICAiL3RtcC9odC1mcy1yZXZlcnQtZml4dHVyZS8uY2xhdWRlL3BsdWdpbnMvbWFya2V0cGxhY2VzL21rL3BsdWdpbnMvcCI6IHsKICAgICAgImEubWQiOiAic2hhMjU2OjJjM2E0MjQ5ZDc3MDcwMDU4NjQ5ZGJkODIyZGNhZjc5NTc1ODZmY2U0MjhjZmIyY2E4OGI5NDc0MWVkYThiMDciCiAgICB9LAogICAgIi90bXAvaHQtZnMtcmV2ZXJ0LWZpeHR1cmUvLmNsYXVkZS9wbHVnaW5zL21hcmtldHBsYWNlcy9tazIvcGx1Z2lucy9xIjogewogICAgICAia2VlcC5tZCI6ICJzaGEyNTY6ODI1NGMzMjlhOTI4NTBmNmQ1MzlkZDM3NmY0ODE2ZWUyNzY0NTE3ZGE1ZTAyMzU1MTRhZjQzMzE2NDQ4MGQ3YSIsCiAgICAgICJsIjogInNoYTI1Njo2NDk1OGU1NTRkY2Y4OTZlMDZjZWQ5ZTBhNzM1NDFhYzc0Zjk5YjY0OTg5YTkxNmJhZjk3NTVjYjJkMGE1ODVkIgogICAgfQogIH0KfQo="
+      },
+      {
+       "path": ".ht/trash",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "bm90IGEgZm9sZGVyCg=="
+      },
+      {
+       "path": "abs.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "YWJzCg=="
+      },
+      {
+       "path": "elsewhere",
+       "dir": true,
+       "mode": 493
+      },
+      {
+       "path": "elsewhere/f.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "Zgo="
+      },
+      {
+       "path": "up.md",
+       "mode": 420,
+       "nlink": 1,
+       "bytes": "dXAK"
+      }
+     ],
+     "rows": {
+      "backups": [
+       {
+        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
+        "content": "610A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
+        "content": "676F6E650A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "apply_id": "apply-tree",
+        "snapshot_id": "snap-tree",
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
+        "content": "612E6D64",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:09.000Z"
+       },
+       {
+        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "apply_id": "apply-escape",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
+        "content": "780A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:19.000Z"
+       },
+       {
+        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
+        "content": "660A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       },
+       {
+        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
+        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
+        "content": "670A",
+        "mode": 33188,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:23.000Z"
+       },
+       {
+        "id": "01KDVDP88R5PAZMYE6454MM0F8",
+        "apply_id": "apply-blocked",
+        "snapshot_id": null,
+        "relative_path": ".claude/plugins/marketplaces/mk2/plugins/q/l",
+        "content": "6E6F7768657265",
+        "mode": 41471,
+        "in_trash": 0,
+        "created_at": "2026-01-01T00:00:31.000Z"
+       }
+      ],
       "owned": [],
       "preexisting": []
      }
@@ -12088,7 +15463,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -12236,7 +15611,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -12392,7 +15767,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -12564,7 +15939,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -12752,7 +16127,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -12956,7 +16331,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVG7DHS3RK3FXYGMCR8",
+        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",

@@ -636,7 +636,7 @@ export async function clearGlobalProfileApply(
     },
   );
   warnSkippedRemovals(removed);
-  reconcileMarketplacePluginTrees(homeRoot);
+  reconcileMarketplacePluginTrees(homeRoot, { applyId: snapshot.id, snapshotId: snapshot.id });
 
   return {
     profile_name: CLEARED_GLOBAL_PROFILE_NAME,
@@ -930,7 +930,7 @@ export async function applyProfilePlugin(
       removal = plannedRemoval;
     }
   }
-  if (!applied.cancelled) reconcileMarketplacePluginTrees(homeRoot);
+  if (!applied.cancelled) reconcileMarketplacePluginTrees(homeRoot, { applyId: snapshotId, snapshotId });
   if (!applied.cancelled && defaultEnvironmentName) {
     writeHomeActiveEnvironment(defaultEnvironmentName);
   }

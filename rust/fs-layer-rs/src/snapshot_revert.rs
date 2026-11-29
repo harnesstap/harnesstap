@@ -20,7 +20,7 @@ use crate::capture::{
 use crate::claude_enabled_keys::{is_claude_settings_path, restore_forgotten_enabled_keys};
 use crate::claude_marketplaces::restore_forgotten_settings_marketplaces;
 use crate::hash::hash_generated_content;
-use crate::marketplace_plugin_trees::reconcile_marketplace_plugin_trees;
+use crate::marketplace_plugin_trees::{TreeReconcileOptions, reconcile_marketplace_plugin_trees};
 use crate::removed_ownership::{restore_removed_host_plugin_views, restore_removed_ownership};
 use crate::restore_blocker::{
     RestoreKind, restore_blocked_group_message, restore_blocked_message, restore_blocker,
@@ -593,7 +593,14 @@ pub fn execute_revert(
             restore_forgotten_enabled_keys(ctx, &full, &plan.id);
             restore_forgotten_settings_marketplaces(ctx, &full, &plan.id);
         }
-        reconcile_marketplace_plugin_trees(ctx, root)?;
+        reconcile_marketplace_plugin_trees(
+            ctx,
+            root,
+            &TreeReconcileOptions {
+                apply_id: Some(apply_id.clone()),
+                snapshot_id: Some(plan.id.clone()),
+            },
+        )?;
     }
 
     let mut warnings = skipped_warnings(&skipped);
