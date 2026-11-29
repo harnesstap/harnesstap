@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod git_import;
 pub mod graph;
 
 /// An error the original throws: its class name and message.

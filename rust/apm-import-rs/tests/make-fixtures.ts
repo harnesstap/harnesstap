@@ -1,11 +1,13 @@
-// Records what the original's apm-graph.ts does, as fixtures for tests/fixtures.rs.
+// Records what the original's apm-graph.ts and apm-git-import.ts do, as
+// fixtures for tests/fixtures.rs.
 // Run from the repository root: bun rust/apm-import-rs/tests/make-fixtures.ts
 //
 // Same harness as rust/plugin-model-rs/tests/make-fixtures.ts: each scenario
 // is a list of calls against a fresh database and a fresh folder under HOME,
 // with the clock pinned per call. The git fetch (apm-git-resolve.ts) and the
-// package import (apm-git-import.ts, which runs the scanner) are replaced
-// (spyOn) by stand-ins that tests/fixtures.rs implements behind `ApmGraphHost`.
+// scanner (isPluginInstallRoot, scanPluginSource, persistPluginSourceScanResults)
+// are replaced (spyOn) by stand-ins that tests/fixtures.rs implements behind
+// `ApmGraphHost` and `PluginSourceScanner`.
 import { setSystemTime, spyOn } from "bun:test";
 import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,6 +17,8 @@ import * as model from "../../../src/models/plugin-model.ts";
 import * as graph from "../../../src/services/apm-graph.ts";
 import * as gitImport from "../../../src/services/apm-git-import.ts";
 import * as gitResolve from "../../../src/services/apm-git-resolve.ts";
+import * as sourceImport from "../../../src/services/plugin-source-import.ts";
+import * as scanner from "../../../src/services/scanner.ts";
 import { parseApmDependencyEntry } from "../../../src/services/apm-dependencies.ts";
 import { readDeclaredLicense } from "../../../src/services/export/license.ts";
 import * as containment from "../../../src/utils/path-containment.ts";
@@ -23,17 +27,13 @@ const HOME = "/tmp/ht-apm-import-fixture";
 const BASE = Date.parse("2026-01-01T00:00:00.000Z");
 type Op = { fn: string; args: unknown[] };
 
-// --- The graph host stand-ins (mirrored in tests/fixtures.rs) ---
-// A package's name is its NAME file; the import reads IMPORTNAME first, so a
-// package can import under another name than the peek saw.
+// --- The host stand-ins (mirrored in tests/fixtures.rs) ---
+// A folder with a SCANNED.json is a plugin install root; the scan returns what
+// the file says (or throws when it has "boom").
 const hostLog: string[] = [];
 const rel = (p: string) => (p.startsWith(`${HOME}/`) ? p.slice(HOME.length + 1) : p);
-const readName = (root: string, file_ = "NAME"): string | undefined => {
-  const file = join(root, file_);
-  if (!existsSync(file) || !lstatSync(file).isFile()) return undefined;
-  return readFileSync(file, "utf8").trim() || undefined;
-};
-const upsert = (name: string) => model.getPluginByName(name) ?? model.createPlugin({ name, version: "1.0.0" });
+type Scanned = { name?: string; version?: string; boom?: boolean; resources: Array<Record<string, unknown>> };
+const readScanned = (root: string): Scanned => JSON.parse(readFileSync(join(root, "SCANNED.json"), "utf8")) as Scanned;
 spyOn(gitResolve, "resolveAndFetchApmGitDependency").mockImplementation((async (
   dep: { name: string; originRef: string; ref?: string; path?: string },
   dir: string,
@@ -53,39 +53,24 @@ spyOn(gitResolve, "resolveAndFetchApmGitDependency").mockImplementation((async (
     checkoutRoot: `${HOME}/co/${dep.name}`,
   };
 }) as never);
-spyOn(gitImport, "gitCheckoutPackageRoot").mockImplementation(((res: { virtualPath?: string }, root: string) => {
-  hostLog.push(`root:${res.virtualPath ?? ""}`);
-  return res.virtualPath ? `${root}/${res.virtualPath}` : root;
+spyOn(sourceImport, "isPluginInstallRoot").mockImplementation(((root: string) => {
+  hostLog.push(`installRoot:${rel(root)}`);
+  return existsSync(join(root, "SCANNED.json"));
 }) as never);
-spyOn(gitImport, "peekApmPackageIdentity").mockImplementation(((root: string) => {
-  hostLog.push(`peek:${rel(root)}`);
-  const name = readName(root);
-  return name ? { name } : {};
+spyOn(sourceImport, "scanPluginSource").mockImplementation((async (root: string) => {
+  hostLog.push(`scan:${rel(root)}`);
+  const scanned = readScanned(root);
+  if (scanned.boom) throw new Error(`scan failed for ${rel(root)}`);
+  return [{ plugin_name: scanned.name, plugin_version: scanned.version, resources: scanned.resources }];
 }) as never);
-spyOn(gitImport, "importApmGitCheckout").mockImplementation((async (
-  fetched: { name: string; virtualPath?: string; checkoutRoot: string } & Record<string, unknown>,
-  root: string,
-  opts: { allowEmpty?: boolean },
-) => {
-  hostLog.push(`importGit:${fetched.name}:${opts.allowEmpty === true}`);
-  if (fetched.name.includes("noimport")) throw new Error(`cannot import ${fetched.name}`);
-  const { checkoutRoot: _, ...resolution } = fetched;
-  const at = fetched.virtualPath ? `${root}/${fetched.virtualPath}` : root;
-  const name = readName(at, "IMPORTNAME") ?? readName(at) ?? fetched.name;
-  return { plugin: upsert(name), resolution };
-}) as never);
-spyOn(gitImport, "importApmLocalPackage").mockImplementation((async (
-  root: string,
-  name: string,
-  originRef: string,
-  opts: { allowEmpty?: boolean },
-) => {
-  hostLog.push(`importLocal:${name}:${originRef}:${opts.allowEmpty === true}`);
-  if (name.includes("noimport")) throw new Error(`cannot import ${name}`);
-  return upsert(readName(root, "IMPORTNAME") ?? readName(root) ?? name);
+spyOn(scanner, "persistPluginSourceScanResults").mockImplementation(((scans: Array<{ resources: unknown[] }>) => {
+  hostLog.push(`persist:${scans[0]!.resources.length}`);
+  return { resources: scans[0]!.resources, snapshots: [] };
 }) as never);
 
 const errorInfo = (e: unknown) => ({ name: (e as Error).name, message: (e as Error).message });
+const brief = (p: { id: string; name: string; version: string; description: string }) =>
+  ({ id: p.id, name: p.name, version: p.version, description: p.description });
 
 const fns: Record<string, (...args: never[]) => unknown> = {
   materialize: (async (root: string, entries: unknown[], options: { update?: boolean; harnesstapDir?: string } = {}) => {
@@ -112,6 +97,42 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   isContainedPath: containment.isContainedPath,
   hasParentTraversalSegment: containment.hasParentTraversalSegment,
   createPlugin: ((name: string, version: string) => model.createPlugin({ name, version })) as never,
+  importLocal: (async (root: string, fallback: string, originRef: string, allowEmpty: boolean) => {
+    try {
+      return { result: brief(await gitImport.importApmLocalPackage(`${HOME}/${root}`, fallback, originRef, { allowEmpty })) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  importGit: (async (resolution: Record<string, unknown>, root: string, allowEmpty: boolean) => {
+    try {
+      const r = await gitImport.importApmGitCheckout(resolution as never, `${HOME}/${root}`, { allowEmpty });
+      return { result: { plugin: brief(r.plugin), same: r.resolution === resolution } };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  peek: ((root: string) => {
+    try {
+      return { result: gitImport.peekApmPackageIdentity(`${HOME}/${root}`) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  checkoutPackageRoot: ((resolution: Record<string, unknown>, root: string) => {
+    try {
+      return { result: rel(gitImport.gitCheckoutPackageRoot(resolution as never, `${HOME}/${root}`)) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  assertCheckoutPathSafe: ((root: string, relative: string) => {
+    try {
+      return { result: rel(gitResolve.assertCheckoutPathSafe(`${HOME}/${root}`, relative)) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
   __hostLog: (() => hostLog.splice(0)) as never,
   __mkdir: ((p: string) => {
     mkdirSync(`${HOME}/${p}`, { recursive: true });
@@ -121,12 +142,23 @@ const fns: Record<string, (...args: never[]) => unknown> = {
     writeFileSync(`${HOME}/${p}`, text);
   }) as never,
   __symlink: ((target: string, p: string) => symlinkSync(target, `${HOME}/${p}`)) as never,
+  __mkfifo: ((p: string) => {
+    Bun.spawnSync(["mkfifo", `${HOME}/${p}`]);
+  }) as never,
   __query: ((sql: string) => (getDb().prepare(sql).all() as Record<string, unknown>[]).map((row) => Object.values(row))) as never,
 };
 
 const scenarios: Array<{ name: string; ops: Op[] }> = [];
 const W = (p: string, text: string): Op => ({ fn: "__writeFile", args: [p, text] });
-const deps = (...entries: string[]) => `name: pkg\nversion: 1.0.0\ndependencies:\n  apm:\n${entries.map((e) => `    - ${JSON.stringify(e)}`).join("\n")}\n`;
+// A package's identity is its apm.yml `name:`; one with no nested dependency
+// needs a resource (a skill) to import.
+const SK = (dir: string, skill: string): Op =>
+  W(`${dir}/skills/${skill}/SKILL.md`, `---\nname: ${skill}\ndescription: ${skill} skill\n---\n# ${skill}\n`);
+const NM = (dir: string, name: string, extra = ""): Op => W(`${dir}/apm.yml`, `name: ${name}\n${extra}`);
+const SCAN = (dir: string, scanned: Record<string, unknown>): Op => W(`${dir}/SCANNED.json`, JSON.stringify(scanned));
+const RES = (name: string, extra: Record<string, unknown> = {}) =>
+  ({ type: "skill", name, description: `${name} scanned`, content: `# ${name}\n`, metadata: { k: 1 }, source: `skills/${name}/SKILL.md`, ...extra });
+const deps = (...entries: string[]) => `version: 1.0.0\ndependencies:\n  apm:\n${entries.map((e) => `    - ${JSON.stringify(e)}`).join("\n")}\n`;
 const M = (root: string, entries: unknown[], options?: Record<string, unknown>): Op =>
   ({ fn: "materialize", args: options ? [root, entries, options] : [root, entries] });
 const LOG: Op = { fn: "__hostLog", args: [] };
@@ -137,13 +169,12 @@ scenarios.push({
   ops: [
     { fn: "__mkdir", args: ["proj"] },
     M("proj", []),
-    W("proj/pkgs/a/apm.yml", deps("./c", `${HOME}/proj/pkgs/b`, "./c/", "./deep")),
-    W("proj/pkgs/a/NAME", "alpha\n"),
-    { fn: "__mkdir", args: ["proj/pkgs/b"] },
-    W("proj/pkgs/a/c/apm.yml", "license: ' MIT '\n"),
-    W("proj/pkgs/a/c/NAME", "cee"),
+    NM("proj/pkgs/a", "alpha", deps("./c", `${HOME}/proj/pkgs/b`, "./c/", "./deep")),
+    SK("proj/pkgs/b", "bee-skill"),
+    NM("proj/pkgs/a/c", "cee", "license: ' MIT '\n"),
+    SK("proj/pkgs/a/c", "cee-skill"),
     W("proj/pkgs/a/deep/apm.yml", deps("./leaf", "named-lib")),
-    { fn: "__mkdir", args: ["proj/pkgs/a/deep/leaf"] },
+    SK("proj/pkgs/a/deep/leaf", "leaf-skill"),
     { fn: "createPlugin", args: ["named-lib", "4.0.0"] },
     M("proj", ["./pkgs/a", "./pkgs/b", ".\\pkgs\\a\\c"]),
     LOG,
@@ -151,8 +182,10 @@ scenarios.push({
     M("proj", ["./pkgs/a"]),
     LOG,
     // The second claimant of a name loses without being imported or linked.
-    W("proj/pkgs/twin1/NAME", "same"),
-    W("proj/pkgs/twin2/NAME", "same"),
+    NM("proj/pkgs/twin1", "same"),
+    SK("proj/pkgs/twin1", "twin1-skill"),
+    NM("proj/pkgs/twin2", "same"),
+    SK("proj/pkgs/twin2", "twin2-skill"),
     W("proj/pkgs/twins/apm.yml", deps(`${HOME}/proj/pkgs/twin1`, `${HOME}/proj/pkgs/twin2`)),
     M("proj", ["./pkgs/twins"]),
     LOG,
@@ -160,7 +193,7 @@ scenarios.push({
     M("proj", ["./pkgs/twin2", "./pkgs/twin1"]),
     LOG,
     // The peek sees a free name, the import returns a claimed one.
-    W("proj/pkgs/late/IMPORTNAME", "same"),
+    SCAN("proj/pkgs/late", { name: "same", resources: [RES("late-skill")] }),
     M("proj", ["./pkgs/twin1", "./pkgs/late"]),
     LOG,
     DEPS,
@@ -174,7 +207,8 @@ scenarios.push({
     M("proj", ["./nope"]),
     M("proj", ["../outside"]),
     M("proj", ["./a/../../x"]),
-    W("home-pkg/NAME", "homey"),
+    NM("home-pkg", "homey"),
+    SK("home-pkg", "homey-skill"),
     M("proj", ["~/home-pkg"]),
     M("proj", [`${HOME}/home-pkg/`]),
     LOG,
@@ -195,6 +229,13 @@ scenarios.push({
     M("proj", ["./notlist"]),
     W("proj/noimport/apm.yml", "name: x\n"),
     M("proj", ["./noimport"]),
+    W("proj/badyml/apm.yml", "- x\n"),
+    M("proj", ["./badyml"]),
+    SK("proj/inlink", "inlink-skill"),
+    { fn: "__symlink", args: [`${HOME}/real`, "proj/inlink/skills/linked"] },
+    M("proj", ["./inlink"]),
+    SCAN("proj/scanboom", { boom: true, resources: [] }),
+    M("proj", ["./scanboom"]),
     LOG,
   ],
 });
@@ -214,7 +255,8 @@ scenarios.push({
     M("proj", ["./host2"]),
     W("proj/host3/apm.yml", deps("o/c/absent")),
     M("proj", ["./host3"]),
-    W("proj/host4/NAME", "libx"),
+    NM("proj/host4", "libx"),
+    SK("proj/host4", "host4-skill"),
     M("proj", ["./host4", "./host"]),
     LOG,
     // Found only by its apply selector.
@@ -230,13 +272,15 @@ scenarios.push({
   name: "git packages",
   ops: [
     { fn: "createPlugin", args: ["libz", "0.3.0"] },
-    W("co/repo/apm.yml", `license: Apache-2.0\n${deps("libz", "o/inner").split("\n").slice(2).join("\n")}`),
-    W("co/inner/NAME", "inner-pkg"),
-    W("co/mono/pkgs/x/apm.yml", "license: MIT\n"),
-    W("co/mono/pkgs/x/NAME", "mono-x"),
+    W("co/repo/apm.yml", `license: Apache-2.0\n${deps("libz", "o/inner").split("\n").slice(1).join("\n")}`),
+    NM("co/inner", "inner-pkg"),
+    SK("co/inner", "inner-skill"),
+    NM("co/mono/pkgs/x", "mono-x", "license: MIT\n"),
+    SK("co/mono/pkgs/x", "mono-skill"),
     W("co/files/agents/a.agent.md", "# agent\n"),
     W("co/files/apm.yml", "license: ISC\n"),
     W("co/withjson/plugin.json", '{"license": "BSD-3-Clause"}'),
+    SK("co/withjson", "json-skill"),
     { fn: "__mkdir", args: ["proj"] },
     M("proj", [
       "o/repo",
@@ -249,7 +293,7 @@ scenarios.push({
     M("proj", ["o/repo", "https://github.com/o/repo.git"]),
     LOG,
     // An import under a claimed name records no git lock.
-    W("co/late/IMPORTNAME", "repo"),
+    SCAN("co/late", { name: "repo", resources: [RES("late-git")] }),
     M("proj", ["o/repo", "o/late"]),
     LOG,
     W("proj/apm.lock.yaml", LOCK),
@@ -275,11 +319,184 @@ scenarios.push({
     W("co/vfile/x.prompt.md", "p"),
     M("proj", [{ git: "o/vfile", path: "missing/dir" }]),
     M("proj", [{ git: "o/vfile", path: "x.prompt.md" }]),
+    M("proj", [{ git: "o/vfile", path: "nope.agent.md" }]),
+    { fn: "__mkdir", args: ["co/vfile/d.agent.md"] },
+    M("proj", [{ git: "o/vfile", path: "d.agent.md" }]),
     W("co/gcyc/apm.yml", deps("o/gcyc")),
     M("proj", ["o/gcyc"]),
     W("co/gl/apm.yml", deps("../escape")),
     M("proj", ["o/gl"]),
     LOG,
+  ],
+});
+
+const IL = (root: string, fallback: string, originRef: string, allowEmpty = false): Op =>
+  ({ fn: "importLocal", args: [root, fallback, originRef, allowEmpty] });
+const res = (name: string, extra: Record<string, unknown> = {}) =>
+  ({ name, cloneUrl: `https://h.com/o/${name}.git`, repoUrl: `h.com/o/${name}`, commit: "b".repeat(40), replayed: false, ...extra });
+const IG = (resolution: Record<string, unknown>, root: string, allowEmpty = false): Op =>
+  ({ fn: "importGit", args: [resolution, root, allowEmpty] });
+const ATTACHED: Op = { fn: "__query", args: ["SELECT p.name AS plugin, p.version AS version, r.type AS type, r.name AS name, r.namespace AS ns, r.description AS description, r.source AS source, r.origin_kind AS kind, r.origin_ref AS ref, pr.\"order\" AS ord FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id ORDER BY p.name, p.version, pr.\"order\""] };
+const MD = (name: string, front: string, body = "# body\n") => `---\n${front}---\n${body}`;
+
+scenarios.push({
+  name: "import local",
+  ops: [
+    NM("il/a", " spaced ", "version: ' 2.0.0 '\n"),
+    SK("il/a", "a-skill"),
+    IL("il/a", "fb", "./a"),
+    // Same type and name: the first position, the last value.
+    W("il/dup/.apm/skills/s1/SKILL.md", MD("d", "name: dup\ndescription: first\n")),
+    W("il/dup/.apm/skills/s2/SKILL.md", MD("d", "name: other\ndescription: o\n")),
+    W("il/dup/skills/s3/SKILL.md", MD("d", "name: dup\ndescription: last\n")),
+    IL("il/dup", "dupe", "./dup"),
+    ATTACHED,
+    // A second import replaces the attachments.
+    W("il/dup/skills/s3/SKILL.md", MD("d", "name: third\ndescription: t\n")),
+    IL("il/dup", "dupe", "./dup-again"),
+    ATTACHED,
+    { fn: "createPlugin", args: ["authored", "1.0.0"] },
+    NM("il/auth", "authored"),
+    SK("il/auth", "auth-skill"),
+    IL("il/auth", "x", "./auth"),
+    // Identity: .claude-plugin/plugin.json first, then apm.yml.
+    W("il/pj/.claude-plugin/plugin.json", '{"name": " pj-name ", "version": "3.0.0"}'),
+    NM("il/pj", "yml-name", "version: 9.9.9\n"),
+    IL("il/pj", "x", "./pj", true),
+    IL("il/pj", "x", "./pj"),
+    W("il/pjbad/.claude-plugin/plugin.json", "{nope"),
+    NM("il/pjbad", "from-yml"),
+    IL("il/pjbad", "x", "./pjbad", true),
+    W("il/pjarr/.claude-plugin/plugin.json", '["x"]'),
+    NM("il/pjarr", "arr-yml"),
+    IL("il/pjarr", "x", "./pjarr", true),
+    W("il/pjblank/.claude-plugin/plugin.json", '{"name": "  ", "version": 2}'),
+    NM("il/pjblank", "ignored"),
+    IL("il/pjblank", "blank-fallback", "./pjblank", true),
+    W("il/ymlnum/apm.yml", "name: 5\nversion: ''\n"),
+    IL("il/ymlnum", "num-fallback", "./ymlnum", true),
+    W("il/ymlbad/apm.yml", "- x\n"),
+    SK("il/ymlbad", "ymlbad-skill"),
+    IL("il/ymlbad", "x", "./ymlbad"),
+    { fn: "__mkdir", args: ["il/empty"] },
+    IL("il/empty", "x", "./empty"),
+    IL("il/empty", "empty-ok", "./empty", true),
+    // Symlinks anywhere in the package are refused; .git is skipped.
+    { fn: "__mkdir", args: ["il/target"] },
+    SK("il/top", "top-skill"),
+    { fn: "__symlink", args: [`${HOME}/il/target`, "il/top/linked"] },
+    IL("il/top", "x", "./top"),
+    SK("il/deeplink", "deep-skill"),
+    { fn: "__symlink", args: [`${HOME}/il/target`, "il/deeplink/skills/deep-skill/inner"] },
+    IL("il/deeplink", "x", "./deeplink"),
+    SK("il/gitlink", "git-skill"),
+    { fn: "__symlink", args: [`${HOME}/il/target`, "il/gitlink/.git"] },
+    IL("il/gitlink", "gitlink", "./gitlink"),
+    SK("il/fifo", "fifo-skill"),
+    { fn: "__mkfifo", args: ["il/fifo/pipe"] },
+    IL("il/fifo", "x", "./fifo"),
+    IL("il/missing", "x", "./missing"),
+    W("il/afile", "x"),
+    IL("il/afile", "x", "./afile"),
+    { fn: "__symlink", args: [`${HOME}/il/a`, "il/rootlink"] },
+    IL("il/rootlink", "x", "./rootlink"),
+    // The scanner branch.
+    SCAN("il/scanned", { name: "scanned-name", version: "4.0.0", resources: [RES("s-one"), RES("s-two", { namespace: "ns", type: "command" })] }),
+    NM("il/scanned", "yml-ignored", "version: 0.0.1\n"),
+    IL("il/scanned", "x", "./scanned"),
+    SCAN("il/scanblank", { name: "", resources: [] }),
+    NM("il/scanblank", "blank-yml", "version: 1.2.3\n"),
+    IL("il/scanblank", "x", "./scanblank"),
+    SCAN("il/scanboom", { boom: true, resources: [] }),
+    IL("il/scanboom", "x", "./scanboom"),
+    ATTACHED,
+    LOG,
+  ],
+});
+
+scenarios.push({
+  name: "import git",
+  ops: [
+    SK("gi/plain", "plain-skill"),
+    IG(res("plain", { resolvedRef: "main" }), "gi/plain"),
+    IG(res("plain", { commit: "c".repeat(40) }), "gi/plain"),
+    { fn: "createPlugin", args: ["gauth", "bbbbbbbbbbbb"] },
+    SK("gi/gauth", "gauth-skill"),
+    IG(res("gauth"), "gi/gauth"),
+    NM("gi/mono/pkgs/x", "mono-x", "version: 0.1.0\n"),
+    SK("gi/mono/pkgs/x", "x-skill"),
+    IG(res("mono", { virtualPath: "pkgs/x" }), "gi/mono"),
+    IG(res("mono", { virtualPath: "./pkgs/x/" }), "gi/mono"),
+    IG(res("mono", { virtualPath: "pkgs\\x" }), "gi/mono"),
+    IG(res("mono", { virtualPath: "pkgs/none" }), "gi/mono"),
+    IG(res("mono", { virtualPath: "../x" }), "gi/mono"),
+    IG(res("mono", { virtualPath: "." }), "gi/mono"),
+    { fn: "__symlink", args: [`${HOME}/gi/mono/pkgs/x`, "gi/mono/pkgs/lx"] },
+    IG(res("mono", { virtualPath: "pkgs/lx" }), "gi/mono"),
+    W("gi/mono/pkgs/f", "file"),
+    IG(res("mono", { virtualPath: "pkgs/f" }), "gi/mono"),
+    // Virtual files.
+    W("gi/vf/a.agent.md", MD("a", "name: ' Named '\ndescription: desc\n", "agent body\n")),
+    W("gi/vf/sub/b.prompt.md", "no front matter\n"),
+    W("gi/vf/c.instructions.md", MD("c", "name: '  '\ndescription: 3\n")),
+    W("gi/vf/D.AGENT.MD", MD("d", "- listed\n")),
+    W("gi/vf/e.Prompt.md", MD("e", "name: 7\n")),
+    ...["a.agent.md", "sub/b.prompt.md", "./c.instructions.md", "D.AGENT.MD", "e.Prompt.md"]
+      .map((virtualPath) => IG(res("vf", { virtualPath }), "gi/vf")),
+    IG(res("vf", { virtualPath: "nope.agent.md" }), "gi/vf"),
+    { fn: "__mkdir", args: ["gi/vf/dir.agent.md"] },
+    IG(res("vf", { virtualPath: "dir.agent.md" }), "gi/vf"),
+    { fn: "__symlink", args: [`${HOME}/gi/vf/a.agent.md`, "gi/vf/l.agent.md"] },
+    IG(res("vf", { virtualPath: "l.agent.md" }), "gi/vf"),
+    IG(res("vf", { virtualPath: "../up.agent.md" }), "gi/vf"),
+    // Checkout roots.
+    IG(res("gone"), "gi/gone"),
+    IG(res("gone", { virtualPath: "" }), "gi/gone"),
+    { fn: "__symlink", args: [`${HOME}/gi/plain`, "gi/rootlink"] },
+    IG(res("rootlink"), "gi/rootlink"),
+    W("gi/rootfile", "x"),
+    IG(res("rootfile", { virtualPath: "" }), "gi/rootfile"),
+    { fn: "__mkdir", args: ["gi/empty"] },
+    IG(res("empty"), "gi/empty"),
+    IG(res("empty"), "gi/empty", true),
+    W("gi/emptyyml/apm.yml", "version: 2.0.0\n"),
+    IG(res("emptyyml"), "gi/emptyyml", true),
+    SCAN("gi/scanned", { name: "git-scanned", version: "5.0.0", resources: [RES("gs")] }),
+    NM("gi/scanned", "yml-n", "version: 0.0.9\n"),
+    IG(res("scanned"), "gi/scanned"),
+    SCAN("gi/scanned2", { resources: [RES("gs2")] }),
+    NM("gi/scanned2", "scan-yml"),
+    IG(res("scanned2"), "gi/scanned2"),
+    ATTACHED,
+    LOG,
+  ],
+});
+
+scenarios.push({
+  name: "peek and roots",
+  ops: [
+    { fn: "peek", args: ["pk/none"] },
+    { fn: "__mkdir", args: ["pk/dir/apm.yml"] },
+    { fn: "peek", args: ["pk/dir"] },
+    W("pk/both/.claude-plugin/plugin.json", '{"version": " 1.0 "}'),
+    NM("pk/both", "not-read"),
+    { fn: "peek", args: ["pk/both"] },
+    W("pk/str/.claude-plugin/plugin.json", '"just a string"'),
+    W("pk/str/apm.yml", "name: ' from-yml '\nversion: 1\n"),
+    { fn: "peek", args: ["pk/str"] },
+    W("pk/target/plugin.json", '{"name": "linked"}'),
+    { fn: "__mkdir", args: ["pk/linked/.claude-plugin"] },
+    { fn: "__symlink", args: [`${HOME}/pk/target/plugin.json`, "pk/linked/.claude-plugin/plugin.json"] },
+    { fn: "peek", args: ["pk/linked"] },
+    W("pk/scalar/apm.yml", "just text\n"),
+    { fn: "peek", args: ["pk/scalar"] },
+    ...[{}, { virtualPath: "" }, { virtualPath: "a.agent.md" }, { virtualPath: "missing" }, { virtualPath: "sub" }, { virtualPath: "../sub" }]
+      .map((extra) => ({ fn: "checkoutPackageRoot", args: [res("r", extra), "pk/co"] })),
+    { fn: "__mkdir", args: ["pk/co/sub"] },
+    { fn: "checkoutPackageRoot", args: [res("r", { virtualPath: "sub" }), "pk/co"] },
+    { fn: "checkoutPackageRoot", args: [res("r", { virtualPath: "./sub/./" }), "pk/co"] },
+    ...["sub", "", ".", "/abs", "a/../sub", "sub/../../x", "nothere"]
+      .map((relative) => ({ fn: "assertCheckoutPathSafe", args: ["pk/co", relative] })),
   ],
 });
 
