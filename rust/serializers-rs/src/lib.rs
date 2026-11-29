@@ -7,4 +7,7 @@
 
 pub mod base;
 pub mod gemini_cli;
+pub mod generic_agents;
 pub mod js;
+pub mod kiro_hooks;
+mod support;
