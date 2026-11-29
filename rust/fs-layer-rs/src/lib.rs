@@ -13,19 +13,30 @@
 //! - `merged_host_config`: `src/services/merged-host-config.ts`.
 //! - `safe_removal`: `src/services/safe-file-removal.ts`, with
 //!   `utils/remove-file-or-link.ts` and `utils/home-path.ts`.
+//! - `claude_record_owner`: `src/services/claude-plugin-record-owner.ts`.
+//! - `claude_marketplace_registration`: the paths and manifest check of
+//!   `src/services/claude-marketplace-registration.ts`.
+//! - `marketplace_plugin_trees`: `src/services/claude-marketplace-plugin-trees.ts`.
+//! - `revert_plugin_registry`: `src/services/revert-plugin-registry.ts`.
+//! - `snapshot_revert`: `src/services/snapshot-revert.ts`.
 
 pub mod capture;
 pub mod claude_enabled_keys;
+pub mod claude_marketplace_registration;
 pub mod claude_marketplaces;
+pub mod claude_record_owner;
 pub mod file_mode;
 pub mod hash;
 pub mod host_plugin_views;
 pub mod js_bytes;
+pub mod marketplace_plugin_trees;
 pub mod materialization_ownership;
 pub mod merged_host_config;
 pub mod removed_ownership;
 pub mod restore_blocker;
+pub mod revert_plugin_registry;
 pub mod safe_removal;
+pub mod snapshot_revert;
 
 use serde_json::{Map, Value};
 
@@ -156,6 +167,28 @@ pub(crate) fn js_sort(items: &mut [String]) {
 pub(crate) fn write_json_file(path: &str, value: &Value) -> bool {
     let _ = std::fs::create_dir_all(dirname(path));
     std::fs::write(path, emit_rs::json::to_file_string(value)).is_ok()
+}
+
+/// `Object.keys(value)` for a value `typeof` calls an object: an object's
+/// keys (index keys first), an array's indices, nothing for anything else.
+pub(crate) fn js_keys(value: &Value) -> Vec<String> {
+    js_spread(value).into_iter().map(|(k, _)| k).collect()
+}
+
+/// `{ ...value }` (and `Object.entries`) of an object or an array.
+pub(crate) fn js_spread(value: &Value) -> Vec<(String, Value)> {
+    match value {
+        Value::Object(m) => emit_rs::js::ordered_entries(m)
+            .into_iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+        Value::Array(a) => a
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (i.to_string(), v.clone()))
+            .collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// `readdirSync(dir)`: libuv sorts the names by byte value.
