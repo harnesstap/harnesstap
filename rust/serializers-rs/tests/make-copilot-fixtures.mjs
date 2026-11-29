@@ -106,11 +106,12 @@ function treeOps() {
   return ops;
 }
 
+let onlyAlternate = false;
 function resources(platformId) {
   const out = [];
   let n = 0;
   const add = (r) => out.push({ id: `r${n++}`, description: "", source: "", ...r });
-  for (let i = 0; i < int(3); i++) add({ type: "instruction", name: `i${i}`, content: pick(["# Do this\n", "Second", ""]), metadata: {} });
+  for (let i = 0; i < int(3); i++) add({ type: "instruction", name: `i${i}`, content: pick(["# Do this\n", "Second", ""]), source: chance(0.1) ? ".github/mcp.json" : "", metadata: {} });
   for (let i = 0; i < int(3); i++) {
     const name = pick(["alpha", "skill-x", "../up"]);
     add({ type: "skill", name, content: pick([`---\nname: ${name}\n---\nSkill\n`, "Plain\n"]), source: "", metadata: {} });
@@ -122,7 +123,7 @@ function resources(platformId) {
       name: pick(["style", "tests"]) + i,
       content: pick(["Rule body", "Multi\nline"]),
       description: pick(["", "Describes"]),
-      metadata: chance(0.1) ? pick([null, "str", { globs: "src/**" }, { globs: ["a", "", 5] }, { globs: [null] }]) : pick([{ globs: [], always_apply: true }, { globs: ["src/**", "*.ts"] }, {}]),
+      metadata: chance(0.2) ? pick([null, "str", { globs: "src/**" }, { globs: ["a", "", 5] }, { globs: [null] }]) : pick([{ globs: [], always_apply: true }, { globs: ["src/**", "*.ts"] }, {}]),
     });
   }
   for (let i = 0; i < int(4); i++) {
@@ -135,8 +136,10 @@ function resources(platformId) {
       { url: "https://c", connection_type: "sse", enabled_tools: [] },
       { transport: "http", headers: [] },
       { transport: "stdio", command: "uvx", cwd: "/w" },
+      { transport: "stdio", command: "e", env: ["E"] },
+      { transport: "http", url: "https://a", headers: ["H"] },
     ]);
-    const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: pick([".mcp.json", ".github/mcp.json", ".copilot/mcp-config.json", "~/.copilot/mcp-config.json", "", "~/.claude.json#local:/p", ".vscode/mcp.json"]), metadata };
+    const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: onlyAlternate ? ".github/mcp.json" : pick([".mcp.json", ".github/mcp.json", ".copilot/mcp-config.json", "~/.copilot/mcp-config.json", "", "~/.claude.json#local:/p", ".vscode/mcp.json"]), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([[platformId], ["claude-code"]]);
     add(r);
   }
@@ -155,6 +158,7 @@ for (let i = 0; i < 400; i++) {
     calls.push({ fn: "installPath", args: [HOME, ref], ...(await capture(() => getInstalledCopilotPluginInstallPath(HOME, ref))) });
   }
   for (const target of ["project", "global"]) {
+    onlyAlternate = i % 10 === 3;
     const rs = resources(platform);
     const options = { target, projectRoot: HOME };
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
