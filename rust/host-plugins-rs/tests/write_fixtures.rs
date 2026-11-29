@@ -5,7 +5,9 @@
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::js_bytes::to_base64;
-use host_plugins_rs::claude_installed_write::{WriteOptions, write_installed_plugin_record};
+use host_plugins_rs::claude_installed_write::{
+    WriteOptions, merge_installed_plugin_record_content, write_installed_plugin_record,
+};
 use models_rs::apply_removal_backup::list_apply_removal_backups;
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
 use rusqlite::Connection;
@@ -119,6 +121,47 @@ fn replays_the_recorded_installed_record_writes() {
         "{} of {} differ:\n{}",
         failures.len(),
         cases.len(),
+        failures[..failures.len().min(8)].join("\n")
+    );
+}
+
+#[test]
+fn replays_the_recorded_registry_merges() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/installed-write.json"
+    ))
+    .unwrap();
+    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let merges = fixture["merges"].as_array().unwrap();
+    let mut failures = Vec::new();
+    for (i, case) in merges.iter().enumerate() {
+        let got = match merge_installed_plugin_record_content(
+            case["raw"].as_str(),
+            case["ref"].as_str().unwrap(),
+            case["record"].as_object().unwrap(),
+            "/label/installed_plugins.json",
+        ) {
+            Ok(text) => json!({ "result": text }),
+            Err(e) => json!({ "error": e }),
+        };
+        let want = match case.get("error") {
+            Some(e) => json!({ "error": e }),
+            None => json!({ "result": case["result"] }),
+        };
+        if got != want {
+            failures.push(format!(
+                "merge {i} {}\n  want {want}\n  got  {got}",
+                case["raw"]
+            ));
+        }
+    }
+    assert_eq!(merges.len(), 400);
+    assert!(
+        failures.is_empty(),
+        "{} of {} differ:\n{}",
+        failures.len(),
+        merges.len(),
         failures[..failures.len().min(8)].join("\n")
     );
 }

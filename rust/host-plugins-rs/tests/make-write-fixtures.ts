@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:f
 import { closeDb, getDb } from "../../../src/db/connection.ts";
 import { initializeSchema } from "../../../src/db/schema.ts";
 import { listApplyRemovalBackups } from "../../../src/models/apply-removal-backup.ts";
-import { writeInstalledPluginRecord } from "../../../src/plugins/claude-installed.ts";
+import { mergeInstalledPluginRecordContent, writeInstalledPluginRecord } from "../../../src/plugins/claude-installed.ts";
 
 const HOME = "/tmp/ht-installed-write-fixture";
 const HT = `${HOME}/.ht`;
@@ -123,6 +123,22 @@ for (let i = 0; i < 400; i++) {
 }
 closeDb();
 rmSync(HOME, { recursive: true, force: true });
-writeFileSync(new URL("./fixtures/installed-write.json", import.meta.url), `${JSON.stringify({ home: HOME, cases })}\n`);
+// The shared merge on its own, as the Claude host plugin serializer calls it: the text
+// in, the text out or the refusal.
+const merges: unknown[] = [];
+for (let i = 0; i < 400; i++) {
+  const start = before();
+  const raw = start === null || typeof start === "object" ? undefined : start;
+  const ref = pick(REFS);
+  const rec = record();
+  const out: Record<string, unknown> = { raw: raw ?? null, ref, record: rec };
+  try {
+    out.result = mergeInstalledPluginRecordContent(raw, ref, rec as never, "/label/installed_plugins.json");
+  } catch (error) {
+    out.error = error instanceof Error ? error.message : String(error);
+  }
+  merges.push(out);
+}
+writeFileSync(new URL("./fixtures/installed-write.json", import.meta.url), `${JSON.stringify({ home: HOME, cases, merges })}\n`);
 const errors = cases.filter((c) => (c as { error?: string }).error).length;
-console.log(`${cases.length} cases, ${errors} refused`);
+console.log(`${cases.length} cases, ${errors} refused; ${merges.length} merges, ${merges.filter((m) => (m as { error?: string }).error).length} refused`);

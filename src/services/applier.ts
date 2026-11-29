@@ -15,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
+import { ulid } from "ulid";
 import {
   hostPluginViewWrittenHash,
   isInHostPluginViewCreatedByHarnessTap,
@@ -87,6 +88,7 @@ import {
   type SafeFileRemovalOptions,
   type SafeFileRemovalResult,
   type SafeRemovalSkip,
+  backupAndRewriteFile,
 } from "./safe-file-removal.js";
 import { mergeSharedInstructionEmits, pinSkillEmitsToExistingLivePaths } from "./shared-emit-paths.js";
 import { captureManagedSnapshotState } from "./snapshot-capture.js";
@@ -590,7 +592,21 @@ function applySerializedFileMode(fullPath: string, file: SerializedFile): void {
   }
 }
 
-function writeSerializedFile(fullPath: string, file: SerializedFile): void {
+const CLAUDE_INSTALLED_PLUGINS_PATH = /(^|\/)\.claude\/plugins\/installed_plugins\.json$/;
+
+function writeSerializedFile(rootPath: string, fullPath: string, file: SerializedFile): void {
+  // Claude Code's plugin registry is shared with Claude itself: back it up
+  // (a removal backup row and its trash copy) before it is rewritten.
+  if (CLAUDE_INSTALLED_PLUGINS_PATH.test(file.path.split(sep).join("/")) && existsSync(fullPath)) {
+    backupAndRewriteFile({
+      rootPath,
+      relativePath: file.path,
+      nextContent: serializedFileBytes(file),
+      applyId: ulid(),
+      ...(typeof file.mode === "number" ? { mode: file.mode & 0o777 } : {}),
+    });
+    return;
+  }
   mkdirSync(dirname(fullPath), { recursive: true });
   const settings = isClaudeSettingsPath(file.path);
   const before = settings && existsSync(fullPath) ? readFileSync(fullPath, "utf-8") : undefined;
@@ -629,7 +645,7 @@ export function writeFiles(
     if (semanticallyMatchesExisting(fullPath, file)) {
       continue;
     }
-    writeSerializedFile(fullPath, file);
+    writeSerializedFile(projectRoot, fullPath, file);
   }
 }
 
@@ -885,7 +901,7 @@ export async function materializeFiles(
       skippedFiles.push(file.path);
       continue;
     }
-    writeSerializedFile(fullPath, file);
+    writeSerializedFile(rootPath, fullPath, file);
     writtenFiles.push(file.path);
     noteHostPluginViewWrite(fullPath);
   }
