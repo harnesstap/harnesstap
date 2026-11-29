@@ -1,5 +1,5 @@
 {
- "platform": "darwin",
+ "platform": "linux",
  "selection": [
   {
    "input": {
@@ -39344,9 +39344,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "grok-build"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39377,9 +39375,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "antigravity"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39408,9 +39404,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "antigravity"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39466,9 +39460,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "antigravity"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39530,9 +39522,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "amazon-q"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39561,9 +39551,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "amazon-q"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39592,9 +39580,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "augment"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39623,9 +39609,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "claude-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39654,9 +39638,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "claude-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39685,9 +39667,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "claude-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39718,9 +39698,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "claude-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39749,9 +39727,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "claude-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39842,9 +39818,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "codebuddy"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39873,9 +39847,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "codex"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39906,9 +39878,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "codex"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39939,9 +39909,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "codex"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -39970,9 +39938,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "codex"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40001,9 +39967,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "command-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40034,9 +39998,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "goose"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40067,9 +40029,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "continue"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40098,9 +40058,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "continue"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40129,9 +40087,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "cortex"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40160,9 +40116,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "crush"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40191,9 +40145,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "cursor"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40224,9 +40176,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "cursor"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40257,9 +40207,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "cursor"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40288,9 +40236,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "cursor"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40352,9 +40298,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "devin"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40464,9 +40408,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "deepseek-harness"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40495,9 +40437,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "deepseek-harness"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40528,9 +40468,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "droid"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40559,9 +40497,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "droid"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40592,9 +40528,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "gemini-cli"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40652,9 +40586,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "github-copilot"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40683,9 +40615,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "github-copilot"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40714,9 +40644,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "goose"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40776,9 +40704,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "grok-build"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40809,9 +40735,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "grok-build"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40840,9 +40764,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "grok-build"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40871,9 +40793,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "grok-build"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40902,9 +40822,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "junie"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40933,9 +40851,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kilo"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40964,9 +40880,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kilo"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -40995,9 +40909,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kiro"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41028,9 +40940,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "kiro"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41059,9 +40969,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kiro"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41090,9 +40998,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kiro"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41121,9 +41027,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "kode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41208,9 +41112,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "minimax-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41241,9 +41143,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "muse-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41272,9 +41172,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "mux"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41303,9 +41201,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "neovate"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41334,9 +41230,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "opencode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41365,9 +41259,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "opencode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41396,9 +41288,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "opencode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41427,9 +41317,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "opencode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41458,9 +41346,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "opencode"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41489,9 +41375,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "openhands"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41520,9 +41404,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "qwen-code"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41553,9 +41435,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "roo"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41584,9 +41464,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "roo"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41615,9 +41493,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "roo"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41679,9 +41555,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "trae"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41710,9 +41584,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "trae"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41801,9 +41673,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "windsurf"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41832,9 +41702,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "windsurf"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41896,9 +41764,7 @@
      "kind": "file"
     }
    ],
-   "detected": [
-    "zed"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -41927,9 +41793,7 @@
      "kind": "dir"
     }
    ],
-   "detected": [
-    "zencoder"
-   ]
+   "detected": []
   },
   {
    "entries": [
@@ -44330,23 +44194,23 @@
   },
   {
    "path": "Mixed Case",
-   "normalized": "$BASE/id/mixed case",
-   "pathId": "path:$BASE/id/mixed case",
+   "normalized": "$BASE/id/Mixed Case",
+   "pathId": "path:$BASE/id/Mixed Case",
    "identity": {
     "kind": "path",
     "root": "$BASE/id/Mixed Case",
-    "localId": "path:$BASE/id/mixed case",
+    "localId": "path:$BASE/id/Mixed Case",
     "name": "Mixed Case"
    }
   },
   {
    "path": "Mixed Case/inner/..",
-   "normalized": "$BASE/id/mixed case",
-   "pathId": "path:$BASE/id/mixed case",
+   "normalized": "$BASE/id/Mixed Case",
+   "pathId": "path:$BASE/id/Mixed Case",
    "identity": {
     "kind": "path",
     "root": "$BASE/id/Mixed Case",
-    "localId": "path:$BASE/id/mixed case",
+    "localId": "path:$BASE/id/Mixed Case",
     "name": "Mixed Case"
    }
   },
