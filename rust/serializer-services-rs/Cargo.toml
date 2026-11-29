@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 publish = false
-description = "Services the harness writers (src/platforms/*.ts) call: mcp-target, skill-command-metadata, merge-skill-markdown, agent-bridge"
+description = "Services the harness writers (src/platforms/*.ts) call: mcp-target, skill-command-metadata, merge-skill-markdown, agent-bridge, mcp-config-bridge"
 
 [dependencies]
 collate-rs = { path = "../collate-rs" }
