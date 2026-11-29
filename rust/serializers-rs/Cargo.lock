@@ -1010,6 +1010,7 @@ dependencies = [
  "config-edit-rs",
  "emit-rs",
  "frontmatter-rs",
+ "harness-scope-rs",
  "platforms-rs",
  "serde_json",
  "serializer-services-rs",
