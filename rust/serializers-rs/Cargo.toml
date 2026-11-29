@@ -8,6 +8,7 @@ description = "The harness writers (src/platforms/*.ts): base-serializer.ts firs
 
 [dependencies]
 apm-rs = { path = "../apm-rs" }
+config-edit-rs = { path = "../config-edit-rs" }
 emit-rs = { path = "../emit-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
 platforms-rs = { path = "../platforms-rs" }
