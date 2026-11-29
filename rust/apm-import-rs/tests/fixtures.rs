@@ -1,11 +1,12 @@
 //! Replays the calls `make-fixtures.ts` recorded against the original's
-//! apm-graph.ts and compares results, errors, the host calls and the database
+//! apm-graph.ts and apm-git-import.ts and compares results, errors, the host calls and the database
 //! they leave, with ULIDs renamed in order of appearance.
 //!
 //! `Stand` is the same host the recorder swaps in for the git fetch and the
-//! package import. Both use the same fixed HOME, so paths compare as is.
+//! scanner. Both use the same fixed HOME, so paths compare as is.
 
-use apm_import_rs::graph::{self, ApmGraphHost, FetchedApmGit, MaterializeOptions, PeekedIdentity};
+use apm_import_rs::git_import::{self, PluginSourceScanner, ResourceInput, ScannedPluginSource};
+use apm_import_rs::graph::{self, ApmGraphHost, FetchedApmGit, MaterializeOptions};
 use apm_import_rs::{ApmError, Result};
 use apm_rs::dependencies::{ParsedApmDependency, parse_apm_dependency_entry};
 use apm_rs::git_resolve::{ApmGitResolution, canonical_apm_repo_url};
@@ -15,7 +16,7 @@ use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use lockfile_rs::Lockfile;
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
-use plugin_model_rs::{CreatePluginInput, Plugin, create_plugin, get_plugin_by_name};
+use plugin_model_rs::{CreatePluginInput, Plugin, create_plugin};
 use rusqlite::Connection;
 use rusqlite::types::Value as Sql;
 use serde_json::{Map, Value, json};
@@ -52,32 +53,51 @@ impl Stand {
     }
 }
 
-fn read_name(root: &str, file: &str) -> Option<String> {
-    let file = format!("{root}/{file}");
-    if !fs::symlink_metadata(&file).is_ok_and(|m| m.is_file()) {
-        return None;
-    }
-    let text = fs::read_to_string(&file).ok()?;
-    let name = models_rs::js_trim(&text);
-    (!name.is_empty()).then(|| name.to_owned())
-}
-
-fn upsert(ctx: &Ctx, name: &str) -> Result<Plugin> {
-    if let Some(p) = get_plugin_by_name(ctx, name, None)? {
-        return Ok(p);
-    }
-    Ok(create_plugin(
-        ctx,
-        &CreatePluginInput {
-            name: name.to_owned(),
-            version: Some("1.0.0".to_owned()),
-            ..Default::default()
-        },
-    )?)
-}
-
 fn truthy(v: &Option<String>) -> Option<String> {
     v.clone().filter(|s| !s.is_empty())
+}
+
+fn read_scanned(root: &str) -> Value {
+    serde_json::from_str(&fs::read_to_string(format!("{root}/SCANNED.json")).unwrap()).unwrap()
+}
+
+fn opt_str(v: &Value) -> Option<String> {
+    v.as_str().map(str::to_owned)
+}
+
+impl PluginSourceScanner for Stand {
+    fn is_plugin_install_root(&self, source_path: &str) -> bool {
+        self.push(format!("installRoot:{}", self.rel(source_path)));
+        fs::metadata(format!("{source_path}/SCANNED.json")).is_ok()
+    }
+
+    fn scan_plugin_source(&self, _ctx: &Ctx, source_path: &str) -> Result<ScannedPluginSource> {
+        self.push(format!("scan:{}", self.rel(source_path)));
+        let scanned = read_scanned(source_path);
+        if scanned["boom"].as_bool() == Some(true) {
+            return Err(format!("scan failed for {}", self.rel(source_path)).into());
+        }
+        let resources: Vec<ResourceInput> = scanned["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| ResourceInput {
+                resource_type: r["type"].as_str().unwrap().to_owned(),
+                name: r["name"].as_str().unwrap().to_owned(),
+                namespace: opt_str(&r["namespace"]),
+                description: r["description"].as_str().unwrap().to_owned(),
+                content: r["content"].as_str().unwrap().to_owned(),
+                metadata: r["metadata"].clone(),
+                source: r["source"].as_str().unwrap().to_owned(),
+            })
+            .collect();
+        self.push(format!("persist:{}", resources.len()));
+        Ok(ScannedPluginSource {
+            name: opt_str(&scanned["name"]),
+            version: opt_str(&scanned["version"]),
+            resources,
+        })
+    }
 }
 
 impl ApmGraphHost for Stand {
@@ -120,70 +140,37 @@ impl ApmGraphHost for Stand {
             checkout_root: format!("{}/co/{}", self.home, dep.name),
         })
     }
-
-    fn git_checkout_package_root(
-        &self,
-        resolution: &ApmGitResolution,
-        checkout_root: &str,
-    ) -> Result<String> {
-        let vp = resolution.virtual_path.as_deref().unwrap_or("");
-        self.push(format!("root:{vp}"));
-        Ok(if vp.is_empty() {
-            checkout_root.to_owned()
-        } else {
-            format!("{checkout_root}/{vp}")
-        })
-    }
-
-    fn peek_package_identity(&self, package_root: &str) -> PeekedIdentity {
-        self.push(format!("peek:{}", self.rel(package_root)));
-        PeekedIdentity {
-            name: read_name(package_root, "NAME"),
-            version: None,
-        }
-    }
-
-    fn import_git_checkout(
-        &self,
-        ctx: &Ctx,
-        fetched: &FetchedApmGit,
-        allow_empty: bool,
-    ) -> Result<(Plugin, ApmGitResolution)> {
-        let r = &fetched.resolution;
-        self.push(format!("importGit:{}:{allow_empty}", r.name));
-        if r.name.contains("noimport") {
-            return Err(format!("cannot import {}", r.name).into());
-        }
-        let root = match truthy(&r.virtual_path) {
-            Some(vp) => format!("{}/{vp}", fetched.checkout_root),
-            None => fetched.checkout_root.clone(),
-        };
-        let name = read_name(&root, "IMPORTNAME")
-            .or_else(|| read_name(&root, "NAME"))
-            .unwrap_or_else(|| r.name.clone());
-        Ok((upsert(ctx, &name)?, r.clone()))
-    }
-
-    fn import_local_package(
-        &self,
-        ctx: &Ctx,
-        package_root: &str,
-        name: &str,
-        origin_ref: &str,
-        allow_empty: bool,
-    ) -> Result<Plugin> {
-        self.push(format!("importLocal:{name}:{origin_ref}:{allow_empty}"));
-        if name.contains("noimport") {
-            return Err(format!("cannot import {name}").into());
-        }
-        let found =
-            read_name(package_root, "IMPORTNAME").or_else(|| read_name(package_root, "NAME"));
-        upsert(ctx, &found.unwrap_or_else(|| name.to_owned()))
-    }
 }
 
 fn error_value(e: &ApmError) -> Value {
     json!({ "error": { "name": e.name, "message": e.message } })
+}
+
+fn result_value(r: Result<Value>) -> Value {
+    match r {
+        Ok(v) => json!({ "result": v }),
+        Err(e) => error_value(&e),
+    }
+}
+
+fn brief(p: &Plugin) -> Value {
+    json!({ "id": p.id, "name": p.name, "version": p.version, "description": p.description })
+}
+
+fn resolution(v: &Value) -> ApmGitResolution {
+    let s = |k: &str| v[k].as_str().unwrap().to_owned();
+    ApmGitResolution {
+        name: s("name"),
+        clone_url: s("cloneUrl"),
+        repo_url: s("repoUrl"),
+        commit: s("commit"),
+        resolved_ref: opt_str(&v["resolvedRef"]),
+        constraint: opt_str(&v["constraint"]),
+        resolved_tag: opt_str(&v["resolvedTag"]),
+        resolved_at: opt_str(&v["resolvedAt"]),
+        virtual_path: opt_str(&v["virtualPath"]),
+        replayed: v["replayed"].as_bool().unwrap(),
+    }
 }
 
 fn materialize(ctx: &Ctx, host: &Stand, a: &[Value]) -> Value {
@@ -256,6 +243,47 @@ fn call(ctx: &Ctx, host: &Stand, f: &str, a: &[Value]) -> std::result::Result<Va
             },
         )?)
         .unwrap(),
+        "importLocal" => result_value(
+            git_import::import_apm_local_package(
+                ctx,
+                host,
+                &path(0),
+                s(1),
+                s(2),
+                a[3].as_bool().unwrap(),
+            )
+            .map(|p| brief(&p)),
+        ),
+        "importGit" => {
+            let r = resolution(&a[0]);
+            result_value(
+                git_import::import_apm_git_checkout(
+                    ctx,
+                    host,
+                    &r,
+                    &path(1),
+                    a[2].as_bool().unwrap(),
+                )
+                .map(|p| json!({ "plugin": brief(&p), "same": true })),
+            )
+        }
+        "peek" => result_value(git_import::peek_apm_package_identity(&path(0)).map(|p| {
+            let mut m = Map::new();
+            if let Some(n) = p.name {
+                m.insert("name".into(), json!(n));
+            }
+            if let Some(v) = p.version {
+                m.insert("version".into(), json!(v));
+            }
+            Value::Object(m)
+        })),
+        "checkoutPackageRoot" => result_value(
+            git_import::git_checkout_package_root(&resolution(&a[0]), &path(1))
+                .map(|p| json!(host.rel(&p))),
+        ),
+        "assertCheckoutPathSafe" => result_value(
+            git_import::assert_checkout_path_safe(&path(0), s(1)).map(|p| json!(host.rel(&p))),
+        ),
         "__hostLog" => json!(host.log.borrow_mut().drain(..).collect::<Vec<_>>()),
         "__mkdir" => {
             fs::create_dir_all(path(0)).unwrap();
@@ -269,6 +297,14 @@ fn call(ctx: &Ctx, host: &Stand, f: &str, a: &[Value]) -> std::result::Result<Va
         }
         "__symlink" => {
             std::os::unix::fs::symlink(s(0), path(1)).unwrap();
+            Value::Null
+        }
+        "__mkfifo" => {
+            let status = std::process::Command::new("mkfifo")
+                .arg(path(0))
+                .status()
+                .unwrap();
+            assert!(status.success());
             Value::Null
         }
         "__query" => {
@@ -345,7 +381,9 @@ fn normalize(v: &Value) -> String {
             other => other.clone(),
         }
     }
-    let text = sort(v).to_string();
+    // Bun names the syscall behind `lstatSync` `statx` on Linux; Node and the
+    // port say `lstat`.
+    let text = sort(v).to_string().replace(", statx '", ", lstat '");
     let re = regex::Regex::new(r"\b[0-9A-HJKMNP-TV-Z]{26}\b").unwrap();
     let mut seen: Vec<String> = Vec::new();
     re.replace_all(&text, |c: &regex::Captures| {

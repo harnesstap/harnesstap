@@ -1,8 +1,8 @@
 //! `src/services/apm-graph.ts`: walks `dependencies.apm` breadth first, imports
 //! each package into the plugin model and links it under its parent.
 //!
-//! Fetching a git package goes over the network and importing one runs the
-//! scanner, so both go through [`ApmGraphHost`].
+//! Fetching a git package goes over the network, so it goes through
+//! [`ApmGraphHost`], which also carries the scanner the imports need.
 
 use std::collections::{HashMap, VecDeque};
 use std::fs;
@@ -18,9 +18,13 @@ use lockfile_rs::{ApmGitLockFields, Lockfile, read_lockfile};
 use models_rs::Ctx;
 use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::dependency::{AddDependencyOptions, add_dependency};
-use plugin_model_rs::{Plugin, get_plugin_by_name};
+use plugin_model_rs::get_plugin_by_name;
 use serde::Serialize;
 
+use crate::git_import::{
+    PluginSourceScanner, git_checkout_package_root, import_apm_git_checkout,
+    import_apm_local_package, peek_apm_package_identity,
+};
 use crate::{ApmError, Result};
 
 /// `resolveAndFetchApmGitDependency`'s result: the resolution and where it was
@@ -31,17 +35,9 @@ pub struct FetchedApmGit {
     pub checkout_root: String,
 }
 
-/// `peekApmPackageIdentity`.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct PeekedIdentity {
-    pub name: Option<String>,
-    pub version: Option<String>,
-}
-
 /// What the graph hands to code that is not ported: git over the network
-/// (`apm-git-resolve.ts`) and the package import (`apm-git-import.ts`, which
-/// runs the scanner).
-pub trait ApmGraphHost {
+/// (`apm-git-resolve.ts`) and, through the imports, the scanner.
+pub trait ApmGraphHost: PluginSourceScanner {
     /// `resolveAndFetchApmGitDependency(dependency, harnesstapDir, { update, lock })`.
     fn fetch_git(
         &self,
@@ -50,30 +46,6 @@ pub trait ApmGraphHost {
         update: bool,
         lock: Option<&Lockfile>,
     ) -> Result<FetchedApmGit>;
-    /// `gitCheckoutPackageRoot(resolution, checkoutRoot)`.
-    fn git_checkout_package_root(
-        &self,
-        resolution: &ApmGitResolution,
-        checkout_root: &str,
-    ) -> Result<String>;
-    /// `peekApmPackageIdentity(packageRoot)`.
-    fn peek_package_identity(&self, package_root: &str) -> PeekedIdentity;
-    /// `importApmGitCheckout(fetched, checkoutRoot, { allowEmpty })`.
-    fn import_git_checkout(
-        &self,
-        ctx: &Ctx,
-        fetched: &FetchedApmGit,
-        allow_empty: bool,
-    ) -> Result<(Plugin, ApmGitResolution)>;
-    /// `importApmLocalPackage(packageRoot, name, originRef, { allowEmpty })`.
-    fn import_local_package(
-        &self,
-        ctx: &Ctx,
-        package_root: &str,
-        name: &str,
-        origin_ref: &str,
-        allow_empty: bool,
-    ) -> Result<Plugin>;
 }
 
 /// `ImportedApmPackage`.
@@ -333,11 +305,17 @@ impl Walk<'_, '_> {
         Ok(true)
     }
 
-    fn preview_name(&self, package_root: Option<&str>, dependency: &ParsedApmDependency) -> String {
-        package_root
-            .and_then(|root| self.host.peek_package_identity(root).name)
+    fn preview_name(
+        package_root: Option<&str>,
+        dependency: &ParsedApmDependency,
+    ) -> Result<String> {
+        let peeked = match package_root {
+            Some(root) => peek_apm_package_identity(root)?.name,
+            None => None,
+        };
+        Ok(peeked
             .filter(|n| !n.is_empty())
-            .unwrap_or_else(|| dependency.name.clone())
+            .unwrap_or_else(|| dependency.name.clone()))
     }
 
     fn visit_git(&mut self, frame: &WalkFrame, identity: &str) -> Result<()> {
@@ -355,17 +333,17 @@ impl Walk<'_, '_> {
         let package_root = if virtual_file {
             None
         } else {
-            Some(
-                self.host
-                    .git_checkout_package_root(&fetched.resolution, &fetched.checkout_root)?,
-            )
+            Some(git_checkout_package_root(
+                &fetched.resolution,
+                &fetched.checkout_root,
+            )?)
         };
         if let Some(root) = package_root.as_deref()
             && !is_real_directory(root)
         {
             return Err(fail_closed_missing(&frame.dependency.origin_ref));
         }
-        let preview = self.preview_name(package_root.as_deref(), &frame.dependency);
+        let preview = Self::preview_name(package_root.as_deref(), &frame.dependency)?;
         if self.claimed_by_other(&preview, identity) {
             return Ok(());
         }
@@ -373,9 +351,14 @@ impl Walk<'_, '_> {
             Some(root) => read_package_runtime_apm_dependencies(root.as_ref())?.len(),
             None => 0,
         };
-        let (plugin, resolution) = self
-            .host
-            .import_git_checkout(self.ctx, &fetched, nested > 0)?;
+        let plugin = import_apm_git_checkout(
+            self.ctx,
+            self.host,
+            &fetched.resolution,
+            &fetched.checkout_root,
+            nested > 0,
+        )?;
+        let resolution = &fetched.resolution;
         let name = plugin.name.clone();
         let claimed = self.claim_and_enqueue(
             frame,
@@ -392,7 +375,7 @@ impl Walk<'_, '_> {
             push_git_lock(
                 &mut self.result.git_locks,
                 &name,
-                &resolution,
+                resolution,
                 &fetched.checkout_root,
             );
         }
@@ -411,13 +394,14 @@ impl Walk<'_, '_> {
         }
         // The original checks for a symlink here too, but `lstat` already said
         // directory, so it never is one.
-        let preview = self.preview_name(Some(&package_root), dependency);
+        let preview = Self::preview_name(Some(&package_root), dependency)?;
         if self.claimed_by_other(&preview, identity) {
             return Ok(());
         }
         let nested = read_package_runtime_apm_dependencies(package_root.as_ref())?.len();
-        let plugin = self.host.import_local_package(
+        let plugin = import_apm_local_package(
             self.ctx,
+            self.host,
             &package_root,
             &dependency.name,
             &dependency.origin_ref,

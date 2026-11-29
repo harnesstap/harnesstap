@@ -17,6 +17,8 @@ version = "0.1.0"
 dependencies = [
  "apm-rs",
  "db-rs",
+ "emit-rs",
+ "frontmatter-rs",
  "indexmap",
  "lockfile-rs",
  "models-rs",
