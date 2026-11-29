@@ -1,0 +1,9 @@
+//! The harness writers of `src/platforms/`: what each harness reads into
+//! resources (`scan`) and the files it would write for them (`serialize`).
+//! Serializers return files; they never write, rewrite or remove anything
+//! themselves (the apply engine does, through the safe removal layer).
+
+#![forbid(unsafe_code)]
+
+pub mod base;
+pub mod js;

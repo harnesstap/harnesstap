@@ -1,0 +1,18 @@
+[package]
+name = "serializers-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "The harness writers (src/platforms/*.ts): base-serializer.ts first, then the platform serializers"
+
+[dependencies]
+apm-rs = { path = "../apm-rs" }
+emit-rs = { path = "../emit-rs" }
+frontmatter-rs = { path = "../frontmatter-rs" }
+platforms-rs = { path = "../platforms-rs" }
+serializer-services-rs = { path = "../serializer-services-rs" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
