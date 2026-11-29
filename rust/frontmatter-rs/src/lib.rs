@@ -429,8 +429,10 @@ pub fn parse_frontmatter_lenient(text: &str) -> Result<GrayMatterFile, Frontmatt
 }
 
 /// `Object.assign(target, source)` for a frontmatter object: own enumerable properties in
-/// `Object.keys` order; `__proto__` goes through the setter, so it never becomes a key.
-fn assign(target: &mut Vec<(String, JsValue)>, source: &JsValue) {
+/// `Object.keys` order; `__proto__` goes through the setter, so it never becomes a key. An
+/// object (or `null`) assigned there becomes the target's prototype, kept in `proto`; any
+/// other value is ignored by the setter.
+fn assign(target: &mut Vec<(String, JsValue)>, proto: &mut Option<JsValue>, source: &JsValue) {
     let entries: Vec<(String, JsValue)> = match source {
         JsValue::Object(entries) => entries.clone(),
         JsValue::Array(items) => items
@@ -454,6 +456,16 @@ fn assign(target: &mut Vec<(String, JsValue)>, source: &JsValue) {
     };
     for (key, value) in entries {
         if key == "__proto__" {
+            if matches!(
+                value,
+                JsValue::Null
+                    | JsValue::Array(_)
+                    | JsValue::Object(_)
+                    | JsValue::Date(_)
+                    | JsValue::Buffer(_)
+            ) {
+                *proto = Some(value);
+            }
             continue;
         }
         match target.iter_mut().find(|(k, _)| *k == key) {
@@ -554,8 +566,25 @@ pub fn stringify(content: &str, data: &JsValue) -> Result<String, FrontmatterErr
         }
     }
     let mut merged = Vec::new();
-    assign(&mut merged, &file.data);
-    assign(&mut merged, data);
+    let mut proto = None;
+    assign(&mut merged, &mut proto, &file.data);
+    assign(&mut merged, &mut proto, data);
+    // A `Date` or `Buffer` made the prototype makes the merged object look like one to the
+    // dumper, whose `represent` then throws on it.
+    let incompatible = |what: &str| {
+        Err(FrontmatterError::Type(format!(
+            "Method {what} called on incompatible receiver [object Object]"
+        )))
+    };
+    match (&proto, engine) {
+        (Some(JsValue::Date(_)), Some("json")) => {
+            // `JSON.stringify` calls the inherited `toJSON`.
+            return Err(FrontmatterError::Type("this is not a Date object.".into()));
+        }
+        (Some(JsValue::Date(_)), _) => return incompatible("Date.prototype.toISOString"),
+        (Some(JsValue::Buffer(_)), _) => return incompatible("get TypedArray.prototype.length"),
+        _ => {}
+    }
     let (mut indexed, rest): (Vec<_>, Vec<_>) = merged
         .into_iter()
         .partition(|(k, _)| loader::array_index(&u16s(k)).is_some());
