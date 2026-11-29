@@ -1,6 +1,8 @@
 import { traceSpan } from "../services/status-trace.js";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join } from "node:path";
+import { existsSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import { ulid } from "ulid";
+import { backupAndRewriteFile } from "../services/safe-file-removal.js";
 import { computationSlot } from "../services/status-computation.js";
 import type { ResourceCreateInput } from "../types.js";
 import {
@@ -107,23 +109,66 @@ export function getInstalledPluginInstallPath(
   return null;
 }
 
+export interface InstalledPluginRecordWriteOptions {
+  /** Backup rows go under this apply id; a fresh id when absent. */
+  applyId?: string;
+  snapshotId?: string | null;
+}
+
+const INSTALLED_PLUGINS_RELATIVE_PATH = join(".claude", "plugins", "installed_plugins.json");
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Sets the install record for `ref` and `record.scope`, merged key by key
+ * over the row it replaces, and keeps everything else in the file: unknown
+ * top-level keys, other refs and other scopes' rows. The file on disk is
+ * backed up (a removal backup row and its trash copy) before it is
+ * rewritten. A file that is there but is not a JSON object with a `plugins`
+ * object of arrays is never overwritten: the write throws instead.
+ */
 export function writeInstalledPluginRecord(
   homeRoot: string,
   ref: string,
   record: InstalledPluginRecord,
+  options: InstalledPluginRecordWriteOptions = {},
 ): void {
   const path = join(claudePluginsDir(homeRoot), "installed_plugins.json");
-  const existing = readInstalledPluginsFile(homeRoot);
-  const file: InstalledPluginsFile = {
-    version: existing?.version ?? 2,
-    plugins: { ...(existing?.plugins ?? {}) },
-  };
-  const current = file.plugins[ref] ?? [];
-  const previous = current.find((row) => row.scope === record.scope);
-  const rest = current.filter((row) => row.scope !== record.scope);
-  file.plugins[ref] = [{ ...previous, ...record }, ...rest];
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`);
+  let existing: Record<string, unknown> = {};
+  if (existsSync(path)) {
+    const parsed = readJsonFile<unknown>(path);
+    if (!isPlainRecord(parsed) || (parsed.plugins !== undefined && !isPlainRecord(parsed.plugins))) {
+      throw new Error(`${path} is not a Claude installed plugins file; not rewriting it`);
+    }
+    existing = parsed;
+  }
+  const plugins = isPlainRecord(existing.plugins) ? existing.plugins : {};
+  const own = Object.hasOwn(plugins, ref) ? plugins[ref] : undefined;
+  if (own !== undefined && !Array.isArray(own)) {
+    throw new Error(`${path}: the entry for ${ref} is not a list; not rewriting it`);
+  }
+  const current: unknown[] = own ?? [];
+  const sameScope = (row: unknown) => isPlainRecord(row) && row.scope === record.scope;
+  const previous = current.find(sameScope) as Record<string, unknown> | undefined;
+  const rest = current.filter((row) => !sameScope(row));
+  const nextPlugins: Record<string, unknown> = { ...plugins };
+  // Defined, not assigned: a `__proto__` ref stays an own key.
+  Object.defineProperty(nextPlugins, ref, {
+    value: [{ ...previous, ...record }, ...rest],
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+  const file = { ...existing, version: existing.version ?? 2, plugins: nextPlugins };
+  backupAndRewriteFile({
+    rootPath: homeRoot,
+    relativePath: INSTALLED_PLUGINS_RELATIVE_PATH,
+    nextContent: `${JSON.stringify(file, null, 2)}\n`,
+    applyId: options.applyId ?? ulid(),
+    snapshotId: options.snapshotId ?? null,
+  });
 }
 
 function loadInstalledShared(homeRoot: string): readonly PluginInstall[] {

@@ -6,10 +6,12 @@
 //! `services/agent-plugins/schema-registry.ts`.
 //!
 //! Everything reads the disk fresh: the original's per-computation slots and
-//! the Cursor signature cache are not ported. Nothing here writes or removes:
-//! `writeInstalledPluginRecord` and `pruneManagedCursorLocalPlugins` stay out.
+//! the Cursor signature cache are not ported. The one writer is
+//! `writeInstalledPluginRecord` with the local safety fix (`claude_installed_write`);
+//! `pruneManagedCursorLocalPlugins` stays out.
 
 pub mod claude_installed;
+pub mod claude_installed_write;
 pub mod cursor_enablement;
 pub mod cursor_installed;
 pub mod cursor_inventory;
