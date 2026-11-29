@@ -1621,6 +1621,59 @@ scenarios.push({
   ],
 });
 
+// Edges the graphs above do not reach: a lock over an unsatisfiable override,
+// names that are not selectors, non-semver published versions, an own pin
+// without a marketplace, a marketplace edge to another marketplace, and
+// scopes narrowed down a chain of plugin refs.
+scenarios.push({
+  name: "resolve edges",
+  ops: [
+    { fn: "__writeConfig", args: [JSON.stringify({ plugins: { marketplaces: [
+      { name: "mkt", url: "./local/mkt", platforms: ["claude-code"] },
+      { name: "remote", url: "https://example.com/r.git", platforms: ["cursor"] },
+    ] } })] },
+    insertPlugin("E1", "ex1", "1.0.0"),
+    insertPlugin("XA1", "exa", "1.0.0"),
+    insertPlugin("XA2", "exa", "2.0.0"),
+    dep("E1", "exa", "^1"),
+    overrides("E1", '{"versions":{"exa":"9.9.9"}}'),
+    walk("E1"),
+    walk("E1", { exa: "1.0.0" }),
+    rc(["ex1"], { exa: "1.0.0" }),
+    insertPlugin("BAD", "bad@", "1.0.0"),
+    insertPlugin("E2", "ex2", "1.0.0"),
+    dep("E2", "zzz"),
+    { fn: "__exec", args: ["UPDATE resources SET name = 'bad@' WHERE origin_ref = 'zzz'"] },
+    walk("E2"),
+    insertPlugin("PP1", "pp", "1.0.0", { org_slug: "o", catalog_slug: "c" }),
+    insertPlugin("PPJ", "pp", "junk", { org_slug: "o", catalog_slug: "c" }),
+    insertPlugin("E3", "ex3", "1.0.0"),
+    dep("E3", "o/c/pp", "^1.0.0"),
+    { fn: "__exec", args: ["UPDATE resources SET name = 'o/c/pp' WHERE origin_ref = 'o/c/pp'"] },
+    walk("E3"),
+    overrides("E3", '{"versions":{"o/c/pp":"junk"}}'),
+    rc(["ex3"]),
+    insertPlugin("E4", "hostd", "1.0.0"),
+    dep("E4", "exa"),
+    { fn: "__exec", args: ["UPDATE resources SET name = 'hostd' WHERE id IN (SELECT resource_id FROM plugin_resources WHERE plugin_id = 'E4')"] },
+    rc(["hostd"]),
+    insertPlugin("UP", "up", "1.0.0", { origin_locator: "up@mkt" }),
+    insertPlugin("E5", "hostc", "1.0.0"),
+    dep("E5", "up@remote"),
+    rc(["hostc"]),
+    insertPlugin("S0", "sroot", "1.0.0"),
+    insertPlugin("S1", "smid", "1.0.0"),
+    insertPlugin("S2", "sleaf", "1.0.0"),
+    dep("S0", "smid"),
+    dep("S1", "sleaf"),
+    mat("SK", "skill", "leaf-skill", "body"),
+    att("S2", "SK"),
+    { fn: "__exec", args: [`UPDATE plugin_resources SET harness_scope = '["cursor","claude-code"]' WHERE plugin_id = 'S0'`] },
+    { fn: "__exec", args: [`UPDATE plugin_resources SET harness_scope = '["claude-code","codex"]' WHERE plugin_id = 'S1'`] },
+    rc(["sroot"]),
+  ],
+});
+
 process.env.HARNESSTAP_HOME = HOME;
 process.env.HOME = HOME;
 const out: unknown[] = [];

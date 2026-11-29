@@ -55117,6 +55117,1552 @@
      }
     ]
    }
+  },
+  {
+   "name": "resolve edges",
+   "calls": [
+    {
+     "fn": "__writeConfig",
+     "args": [
+      "{\"plugins\":{\"marketplaces\":[{\"name\":\"mkt\",\"url\":\"./local/mkt\",\"platforms\":[\"claude-code\"]},{\"name\":\"remote\",\"url\":\"https://example.com/r.git\",\"platforms\":[\"cursor\"]}]}}"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('E1', 'ex1', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('XA1', 'exa', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('XA2', 'exa', '2.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "E1",
+      "exa",
+      {
+       "versionConstraint": "^1",
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDNDX03BB65KJASCV1WG5C",
+      "type": "plugin",
+      "name": "exa",
+      "description": "Dependency: exa",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "local",
+       "version_constraint": "^1",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "^1",
+      "origin_kind": "manual",
+      "origin_ref": "exa",
+      "content_hash": "sha256:b44d64b1b8ec414dd369abf7c4a4e385fc4889edc57f98611876bb2f90324c8f",
+      "content_blob_ref": "blobs/sha256/b4/b44d64b1b8ec414dd369abf7c4a4e385fc4889edc57f98611876bb2f90324c8f",
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z"
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE plugins SET overrides = '{\"versions\":{\"exa\":\"9.9.9\"}}' WHERE id = 'E1'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "walkDependencyGraph",
+     "args": [
+      "E1"
+     ],
+     "result": {
+      "error": {
+       "name": "UnsatisfiableConstraintError",
+       "message": "Override requests exa@9.9.9, but that version is not installed.\n  available: 2.0.0, 1.0.0\n  fix: Pick an installed version of exa",
+       "pluginName": "exa",
+       "requirers": [
+        {
+         "constraint": "=9.9.9",
+         "requirer": "ex1 (override)",
+         "path": [
+          "ex1"
+         ]
+        }
+       ],
+       "available": [
+        "2.0.0",
+        "1.0.0"
+       ],
+       "reason": "override-missing",
+       "actions": [
+        {
+         "id": "override-version",
+         "label": "Pick an installed version of exa",
+         "pluginName": "exa",
+         "versions": [
+          "2.0.0",
+          "1.0.0"
+         ],
+         "rootName": "ex1"
+        },
+        {
+         "id": "clear-override",
+         "label": "Clear override for exa",
+         "rootName": "ex1",
+         "pluginName": "exa"
+        }
+       ],
+       "hints": [
+        "ht plugin edit ex1 --override plugin:exa@<version>",
+        "ht plugin edit ex1 --clear-override plugin:exa"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "walkDependencyGraph",
+     "args": [
+      "E1",
+      {
+       "exa": "1.0.0"
+      }
+     ],
+     "result": {
+      "result": {
+       "selected": [
+        {
+         "name": "ex1",
+         "version": "1.0.0",
+         "pluginId": "E1",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "ex1@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "exa",
+         "version": "1.0.0",
+         "pluginId": "XA1",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "^1",
+           "path": [
+            "ex1@1.0.0"
+           ],
+           "requirer": "ex1@1.0.0"
+          }
+         ],
+         "reason": "locked",
+         "path": [
+          "ex1@1.0.0"
+         ],
+         "source": "local"
+        }
+       ],
+       "rootLabel": "ex1@1.0.0"
+      }
+     }
+    },
+    {
+     "fn": "resolveComposition",
+     "args": [
+      [
+       "ex1"
+      ],
+      {
+       "exa": "1.0.0"
+      }
+     ],
+     "result": {
+      "result": {
+       "root": {
+        "name": "ex1",
+        "version": "1.0.0",
+        "pluginId": "E1",
+        "ephemeral": false
+       },
+       "selected": [
+        {
+         "name": "ex1",
+         "version": "1.0.0",
+         "pluginId": "E1",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "ex1@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "exa",
+         "version": "1.0.0",
+         "pluginId": "XA1",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "^1",
+           "path": [
+            "ex1@1.0.0"
+           ],
+           "requirer": "ex1@1.0.0"
+          }
+         ],
+         "reason": "locked",
+         "path": [
+          "ex1@1.0.0"
+         ],
+         "source": "local"
+        }
+       ],
+       "resources": [],
+       "decisions": [],
+       "warnings": []
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('BAD', 'bad@', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('E2', 'ex2', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "E2",
+      "zzz",
+      {
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDNMQR5Y2MKGFWZ93BD3RG",
+      "type": "plugin",
+      "name": "zzz",
+      "description": "Dependency: zzz",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "local",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "zzz",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:11.000Z",
+      "updated_at": "2026-01-01T00:00:11.000Z"
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE resources SET name = 'bad@' WHERE origin_ref = 'zzz'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "walkDependencyGraph",
+     "args": [
+      "E2"
+     ],
+     "result": {
+      "result": {
+       "selected": [
+        {
+         "name": "ex2",
+         "version": "1.0.0",
+         "pluginId": "E2",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "ex2@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "bad@",
+         "version": "1.0.0",
+         "pluginId": "BAD",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "*",
+           "path": [
+            "ex2@1.0.0"
+           ],
+           "requirer": "ex2@1.0.0"
+          }
+         ],
+         "reason": "mediation",
+         "path": [
+          "ex2@1.0.0"
+         ],
+         "source": "local"
+        }
+       ],
+       "rootLabel": "ex2@1.0.0"
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, org_slug, catalog_slug) VALUES ('PP1', 'pp', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'o', 'c')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, org_slug, catalog_slug) VALUES ('PPJ', 'pp', 'junk', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'o', 'c')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('E3', 'ex3', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "E3",
+      "o/c/pp",
+      {
+       "versionConstraint": "^1.0.0",
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDNTK85F9BBSXATX8R678B",
+      "type": "plugin",
+      "name": "pp",
+      "description": "Dependency: o/c/pp",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "catalog",
+       "marketplace_name": "o/c",
+       "version_constraint": "^1.0.0",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "o/c#^1.0.0",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "o/c/pp",
+      "content_hash": "sha256:62186db4f0278212edf4383b706a4996305543196915768b3049330bbf225087",
+      "content_blob_ref": "blobs/sha256/62/62186db4f0278212edf4383b706a4996305543196915768b3049330bbf225087",
+      "created_at": "2026-01-01T00:00:17.000Z",
+      "updated_at": "2026-01-01T00:00:17.000Z"
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE resources SET name = 'o/c/pp' WHERE origin_ref = 'o/c/pp'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "walkDependencyGraph",
+     "args": [
+      "E3"
+     ],
+     "result": {
+      "result": {
+       "selected": [
+        {
+         "name": "ex3",
+         "version": "1.0.0",
+         "pluginId": "E3",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "ex3@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "o/c/pp",
+         "version": "1.0.0",
+         "pluginId": "PP1",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "^1.0.0",
+           "path": [
+            "ex3@1.0.0"
+           ],
+           "requirer": "ex3@1.0.0"
+          }
+         ],
+         "reason": "root-constraint",
+         "path": [
+          "ex3@1.0.0"
+         ],
+         "source": "catalog"
+        }
+       ],
+       "rootLabel": "ex3@1.0.0"
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE plugins SET overrides = '{\"versions\":{\"o/c/pp\":\"junk\"}}' WHERE id = 'E3'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "resolveComposition",
+     "args": [
+      [
+       "ex3"
+      ]
+     ],
+     "result": {
+      "error": {
+       "name": "UnsatisfiableConstraintError",
+       "message": "Override requests o/c/pp@junk, but that version is not installed.\n  available: 1.0.0\n  fix: Pick an installed version of o/c/pp",
+       "pluginName": "o/c/pp",
+       "requirers": [
+        {
+         "constraint": "=junk",
+         "requirer": "ex3 (override)",
+         "path": [
+          "ex3"
+         ]
+        }
+       ],
+       "available": [
+        "1.0.0"
+       ],
+       "reason": "override-missing",
+       "actions": [
+        {
+         "id": "override-version",
+         "label": "Pick an installed version of o/c/pp",
+         "pluginName": "o/c/pp",
+         "versions": [
+          "1.0.0"
+         ],
+         "rootName": "ex3"
+        },
+        {
+         "id": "clear-override",
+         "label": "Clear override for o/c/pp",
+         "rootName": "ex3",
+         "pluginName": "o/c/pp"
+        }
+       ],
+       "hints": [
+        "ht plugin edit ex3 --override plugin:o/c/pp@<version>",
+        "ht plugin edit ex3 --clear-override plugin:o/c/pp"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('E4', 'hostd', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "E4",
+      "exa",
+      {
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDP0ERMGHP2J81EQJ8JNY8",
+      "type": "plugin",
+      "name": "exa",
+      "description": "Dependency: exa",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "local",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "exa",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:23.000Z",
+      "updated_at": "2026-01-01T00:00:23.000Z"
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE resources SET name = 'hostd' WHERE id IN (SELECT resource_id FROM plugin_resources WHERE plugin_id = 'E4')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "resolveComposition",
+     "args": [
+      [
+       "hostd"
+      ]
+     ],
+     "result": {
+      "result": {
+       "root": {
+        "name": "hostd",
+        "version": "1.0.0",
+        "pluginId": "E4",
+        "ephemeral": false
+       },
+       "selected": [
+        {
+         "name": "hostd",
+         "version": "1.0.0",
+         "pluginId": "E4",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "hostd@1.0.0"
+         ],
+         "source": "local"
+        }
+       ],
+       "resources": [],
+       "decisions": [],
+       "warnings": []
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin_locator) VALUES ('UP', 'up', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'up@mkt')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('E5', 'hostc', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "E5",
+      "up@remote",
+      {
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDP5B0QCWPA8ZN0D1SPQSY",
+      "type": "plugin",
+      "name": "up",
+      "description": "Dependency: up@remote",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "marketplace",
+       "marketplace_name": "remote",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "remote",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "up@remote",
+      "content_hash": "sha256:26e924c11c99b90be3c2f6b3483c1fc561fe2ba29df767e258229c7b67e6e4f1",
+      "content_blob_ref": "blobs/sha256/26/26e924c11c99b90be3c2f6b3483c1fc561fe2ba29df767e258229c7b67e6e4f1",
+      "created_at": "2026-01-01T00:00:28.000Z",
+      "updated_at": "2026-01-01T00:00:28.000Z"
+     }
+    },
+    {
+     "fn": "resolveComposition",
+     "args": [
+      [
+       "hostc"
+      ]
+     ],
+     "result": {
+      "result": {
+       "root": {
+        "name": "hostc",
+        "version": "1.0.0",
+        "pluginId": "E5",
+        "ephemeral": false
+       },
+       "selected": [
+        {
+         "name": "hostc",
+         "version": "1.0.0",
+         "pluginId": "E5",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "hostc@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "up",
+         "version": "1.0.0",
+         "pluginId": "UP",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "*",
+           "path": [
+            "hostc@1.0.0"
+           ],
+           "requirer": "hostc@1.0.0"
+          }
+         ],
+         "reason": "mediation",
+         "path": [
+          "hostc@1.0.0"
+         ],
+         "source": "marketplace"
+        }
+       ],
+       "resources": [],
+       "decisions": [],
+       "warnings": []
+      }
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('S0', 'sroot', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('S1', 'smid', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at) VALUES ('S2', 'sleaf', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "S0",
+      "smid",
+      {
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDPA78RD5SV2ZZ0G0VSNJN",
+      "type": "plugin",
+      "name": "smid",
+      "description": "Dependency: smid",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "local",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "smid",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:33.000Z",
+      "updated_at": "2026-01-01T00:00:33.000Z"
+     }
+    },
+    {
+     "fn": "addDependency",
+     "args": [
+      "S1",
+      "sleaf",
+      {
+       "markDirty": false
+      }
+     ],
+     "result": {
+      "id": "01KDVDPB6GY4X2MJMJD1FRVB0B",
+      "type": "plugin",
+      "name": "sleaf",
+      "description": "Dependency: sleaf",
+      "content": "{}",
+      "metadata": {
+       "source_kind": "local",
+       "sync_status": "never_synced",
+       "portable": "reference"
+      },
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "sleaf",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:34.000Z",
+      "updated_at": "2026-01-01T00:00:34.000Z"
+     }
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, content, metadata, created_at, updated_at) VALUES ('SK', 'skill', 'leaf-skill', 'body', '{}', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "S2",
+      "SK"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE plugin_resources SET harness_scope = '[\"cursor\",\"claude-code\"]' WHERE plugin_id = 'S0'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE plugin_resources SET harness_scope = '[\"claude-code\",\"codex\"]' WHERE plugin_id = 'S1'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "resolveComposition",
+     "args": [
+      [
+       "sroot"
+      ]
+     ],
+     "result": {
+      "result": {
+       "root": {
+        "name": "sroot",
+        "version": "1.0.0",
+        "pluginId": "S0",
+        "ephemeral": false
+       },
+       "selected": [
+        {
+         "name": "sroot",
+         "version": "1.0.0",
+         "pluginId": "S0",
+         "depth": 0,
+         "declarationIndex": 0,
+         "constraints": [],
+         "reason": "root",
+         "path": [
+          "sroot@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "smid",
+         "version": "1.0.0",
+         "pluginId": "S1",
+         "depth": 1,
+         "declarationIndex": 1,
+         "constraints": [
+          {
+           "constraint": "*",
+           "path": [
+            "sroot@1.0.0"
+           ],
+           "requirer": "sroot@1.0.0"
+          }
+         ],
+         "reason": "mediation",
+         "path": [
+          "sroot@1.0.0"
+         ],
+         "source": "local"
+        },
+        {
+         "name": "sleaf",
+         "version": "1.0.0",
+         "pluginId": "S2",
+         "depth": 2,
+         "declarationIndex": 2,
+         "constraints": [
+          {
+           "constraint": "*",
+           "path": [
+            "sroot@1.0.0",
+            "smid@1.0.0"
+           ],
+           "requirer": "smid@1.0.0"
+          }
+         ],
+         "reason": "mediation",
+         "path": [
+          "sroot@1.0.0",
+          "smid@1.0.0"
+         ],
+         "source": "local"
+        }
+       ],
+       "resources": [
+        {
+         "id": "SK",
+         "type": "skill",
+         "name": "leaf-skill",
+         "description": "",
+         "content": "body",
+         "metadata": {},
+         "source": "manual",
+         "namespace": "",
+         "origin_kind": "manual",
+         "origin_ref": "",
+         "content_hash": "",
+         "content_blob_ref": "",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z",
+         "order": 0,
+         "harness_scope": {
+          "kind": "subset",
+          "harnesses": [
+           "claude-code"
+          ]
+         }
+        }
+       ],
+       "decisions": [
+        {
+         "key": "skill:leaf-skill",
+         "winner": {
+          "pluginName": "sleaf",
+          "pluginVersion": "1.0.0",
+          "depth": 2,
+          "resourceId": "SK",
+          "source": "manual",
+          "namespace": "",
+          "fingerprint": "9143bc7819a3e4845bb1ed98a89607da621b9071e37eae243c56bdf4dfe632df",
+          "preview": "body"
+         },
+         "losers": [],
+         "reason": "only-candidate"
+        }
+       ],
+       "warnings": []
+      }
+     }
+    }
+   ],
+   "dump": {
+    "environments": [
+     {
+      "id": "env1",
+      "name": "one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e1",
+      "name": "e-one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e2",
+      "name": "e-two",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "E1",
+      "resource_id": "01KDVDNDX03BB65KJASCV1WG5C",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "E2",
+      "resource_id": "01KDVDNMQR5Y2MKGFWZ93BD3RG",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "E3",
+      "resource_id": "01KDVDNTK85F9BBSXATX8R678B",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "E4",
+      "resource_id": "01KDVDP0ERMGHP2J81EQJ8JNY8",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "E5",
+      "resource_id": "01KDVDP5B0QCWPA8ZN0D1SPQSY",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "S0",
+      "resource_id": "01KDVDPA78RD5SV2ZZ0G0VSNJN",
+      "order": 0,
+      "harness_scope": "[\"cursor\",\"claude-code\"]"
+     },
+     {
+      "plugin_id": "S1",
+      "resource_id": "01KDVDPB6GY4X2MJMJD1FRVB0B",
+      "order": 0,
+      "harness_scope": "[\"claude-code\",\"codex\"]"
+     },
+     {
+      "plugin_id": "S2",
+      "resource_id": "SK",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "E1",
+      "name": "ex1",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{\"versions\":{\"exa\":\"9.9.9\"}}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "XA1",
+      "name": "exa",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "XA2",
+      "name": "exa",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "BAD",
+      "name": "bad@",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "E2",
+      "name": "ex2",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "PP1",
+      "name": "pp",
+      "version": "1.0.0",
+      "org_slug": "o",
+      "catalog_slug": "c",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "PPJ",
+      "name": "pp",
+      "version": "junk",
+      "org_slug": "o",
+      "catalog_slug": "c",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "E3",
+      "name": "ex3",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{\"versions\":{\"o/c/pp\":\"junk\"}}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "E4",
+      "name": "hostd",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "UP",
+      "name": "up",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "up@mkt",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "E5",
+      "name": "hostc",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "S0",
+      "name": "sroot",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "S1",
+      "name": "smid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "S2",
+      "name": "sleaf",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01KDVDNDX03BB65KJASCV1WG5C",
+      "type": "plugin",
+      "name": "exa",
+      "description": "Dependency: exa",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "^1",
+      "origin_kind": "manual",
+      "origin_ref": "exa",
+      "content_hash": "sha256:b44d64b1b8ec414dd369abf7c4a4e385fc4889edc57f98611876bb2f90324c8f",
+      "content_blob_ref": "blobs/sha256/b4/b44d64b1b8ec414dd369abf7c4a4e385fc4889edc57f98611876bb2f90324c8f",
+      "created_at": "2026-01-01T00:00:04.000Z",
+      "updated_at": "2026-01-01T00:00:04.000Z"
+     },
+     {
+      "id": "01KDVDNMQR5Y2MKGFWZ93BD3RG",
+      "type": "plugin",
+      "name": "bad@",
+      "description": "Dependency: zzz",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "zzz",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:11.000Z",
+      "updated_at": "2026-01-01T00:00:11.000Z"
+     },
+     {
+      "id": "01KDVDNTK85F9BBSXATX8R678B",
+      "type": "plugin",
+      "name": "o/c/pp",
+      "description": "Dependency: o/c/pp",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"catalog\",\"marketplace_name\":\"o/c\",\"version_constraint\":\"^1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "o/c#^1.0.0",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "o/c/pp",
+      "content_hash": "sha256:62186db4f0278212edf4383b706a4996305543196915768b3049330bbf225087",
+      "content_blob_ref": "blobs/sha256/62/62186db4f0278212edf4383b706a4996305543196915768b3049330bbf225087",
+      "created_at": "2026-01-01T00:00:17.000Z",
+      "updated_at": "2026-01-01T00:00:17.000Z"
+     },
+     {
+      "id": "01KDVDP0ERMGHP2J81EQJ8JNY8",
+      "type": "plugin",
+      "name": "hostd",
+      "description": "Dependency: exa",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "exa",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:23.000Z",
+      "updated_at": "2026-01-01T00:00:23.000Z"
+     },
+     {
+      "id": "01KDVDP5B0QCWPA8ZN0D1SPQSY",
+      "type": "plugin",
+      "name": "up",
+      "description": "Dependency: up@remote",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"marketplace\",\"marketplace_name\":\"remote\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "remote",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "up@remote",
+      "content_hash": "sha256:26e924c11c99b90be3c2f6b3483c1fc561fe2ba29df767e258229c7b67e6e4f1",
+      "content_blob_ref": "blobs/sha256/26/26e924c11c99b90be3c2f6b3483c1fc561fe2ba29df767e258229c7b67e6e4f1",
+      "created_at": "2026-01-01T00:00:28.000Z",
+      "updated_at": "2026-01-01T00:00:28.000Z"
+     },
+     {
+      "id": "01KDVDPA78RD5SV2ZZ0G0VSNJN",
+      "type": "plugin",
+      "name": "smid",
+      "description": "Dependency: smid",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "smid",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:33.000Z",
+      "updated_at": "2026-01-01T00:00:33.000Z"
+     },
+     {
+      "id": "01KDVDPB6GY4X2MJMJD1FRVB0B",
+      "type": "plugin",
+      "name": "sleaf",
+      "description": "Dependency: sleaf",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "sleaf",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-01-01T00:00:34.000Z",
+      "updated_at": "2026-01-01T00:00:34.000Z"
+     },
+     {
+      "id": "SK",
+      "type": "skill",
+      "name": "leaf-skill",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ]
+   }
   }
  ]
 }
