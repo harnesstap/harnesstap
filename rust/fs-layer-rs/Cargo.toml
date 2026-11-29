@@ -8,9 +8,12 @@ description = "The file system layer of apply and revert: snapshot capture, file
 
 [dependencies]
 apm-rs = { path = "../apm-rs" }
+config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 models-rs = { path = "../models-rs" }
+platforms-rs = { path = "../platforms-rs" }
+sha2 = "0.10"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
 
 [dev-dependencies]
