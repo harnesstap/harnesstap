@@ -83,3 +83,49 @@ pub(crate) fn str_field<'a>(resource: &'a Value, key: &str) -> &'a str {
 pub(crate) fn file(path: &str, content: String) -> Value {
     json!({ "path": path, "content": content })
 }
+
+/// A hook resource from `scanHooksFile` / `parseHooksJsonContent`, keys in the original's order.
+pub(crate) fn hook_resource_json(hook: apm_rs::hook_serialization::HookResource) -> Value {
+    json!({
+        "type": "hook",
+        "name": hook.name,
+        "description": hook.description,
+        "content": hook.content,
+        "source": hook.source,
+        "metadata": hook.metadata.to_json(),
+    })
+}
+
+/// The `Held:` error for a file the original writes whole without reading the live one.
+pub(crate) fn held_whole(platform_id: &str, path: &str) -> String {
+    format!(
+        "{HELD_PREFIX}{platform_id} would write {path} whole, without reading the live file; held for a decision"
+    )
+}
+
+/// The prefix of the error a serializer returns for a held branch (a path that would
+/// drop or replace user data the original does not back up; same question as #703).
+pub const HELD_PREFIX: &str = "Held: ";
+
+/// `{ ...metadata, name }` for each resource (the hook objects `buildHooksJson` and
+/// `emitKiroHookFiles` take).
+pub(crate) fn hook_entries(hooks: &[&Value]) -> Vec<Map<String, Value>> {
+    hooks
+        .iter()
+        .map(|r| {
+            let mut entry = spread(r.get("metadata").unwrap_or(&Value::Null));
+            entry.insert("name".into(), r.get("name").cloned().unwrap_or(Value::Null));
+            entry
+        })
+        .collect()
+}
+
+/// `Object.keys(value).length`.
+pub(crate) fn key_count(value: &Value) -> usize {
+    match value {
+        Value::Object(m) => m.len(),
+        Value::Array(a) => a.len(),
+        Value::String(s) => s.encode_utf16().count(),
+        _ => 0,
+    }
+}

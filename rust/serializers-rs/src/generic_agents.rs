@@ -14,7 +14,8 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::kiro_hooks::{KIRO_HOOKS_PLATFORM_ID, emit_kiro_hook_files, scan_kiro_hooks_dir};
-use crate::support::{file, spread, str_field, type_error};
+pub use crate::support::HELD_PREFIX;
+use crate::support::{file, held_whole, hook_entries, hook_resource_json, str_field, type_error};
 use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
@@ -26,9 +27,6 @@ use serializer_services_rs::mcp_config_bridge::{
 use serializer_services_rs::mcp_target::{
     is_claude_local_mcp_resource, source_matches_managed_path,
 };
-
-/// The prefix of the error `serialize` returns for a held branch.
-pub const HELD_PREFIX: &str = "Held: ";
 
 /// `SHARED_MCP_FORMATS`: the wrapper key and the entry emitter of each harness whose
 /// MCP file is a shared config.
@@ -315,16 +313,7 @@ impl GenericAgentsSerializer {
     fn scan_hooks_at(&self, full_path: &str, display_path: &str) -> Vec<Value> {
         apm_rs::hook_serialization::scan_hooks_file(std::path::Path::new(full_path), display_path)
             .into_iter()
-            .map(|h| {
-                json!({
-                    "type": "hook",
-                    "name": h.name,
-                    "description": h.description,
-                    "content": h.content,
-                    "metadata": h.metadata.to_json(),
-                    "source": h.source,
-                })
-            })
+            .map(hook_resource_json)
             .collect()
     }
 
@@ -721,18 +710,9 @@ impl GenericAgentsSerializer {
         let hooks = of_type("hook");
         if let (Some(hooks_path), false) = (&hooks_path, hooks.is_empty()) {
             if id != KIRO_HOOKS_PLATFORM_ID {
-                return Err(format!(
-                    "{HELD_PREFIX}{id} would write {hooks_path} whole, without reading the live file; held for a decision"
-                ));
+                return Err(held_whole(id, hooks_path));
             }
-            let entries: Vec<Map<String, Value>> = hooks
-                .iter()
-                .map(|r| {
-                    let mut entry = spread(r.get("metadata").unwrap_or(&Value::Null));
-                    entry.insert("name".into(), r.get("name").cloned().unwrap_or(Value::Null));
-                    entry
-                })
-                .collect();
+            let entries = hook_entries(&hooks);
             files.extend(emit_kiro_hook_files(&entries, hooks_path)?);
         }
 
@@ -772,9 +752,7 @@ impl GenericAgentsSerializer {
         let mcps = self.mcp_servers_for_target(resources, mcp_path.as_deref())?;
         if let (Some(mcp_path), false) = (&mcp_path, mcps.is_empty()) {
             let Some(wrapper) = shared_mcp_wrapper(id) else {
-                return Err(format!(
-                    "{HELD_PREFIX}{id} would write {mcp_path} whole, without reading the live file; held for a decision"
-                ));
+                return Err(held_whole(id, mcp_path));
             };
             let mut servers = Map::new();
             for r in mcps {

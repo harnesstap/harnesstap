@@ -10,4 +10,6 @@ pub mod gemini_cli;
 pub mod generic_agents;
 pub mod js;
 pub mod kiro_hooks;
+pub mod muse_code;
 mod support;
+pub use support::HELD_PREFIX;
