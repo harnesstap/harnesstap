@@ -119,7 +119,7 @@ function resources() {
     add({ type: "skill", name, content: pick([`---\nname: ${name}\n---\nSkill\n`, "Plain\n"]), source: pick([`.agents/skills/${name}/SKILL.md`, ""]), metadata: {} });
   }
   for (let i = 0; i < int(3); i++) {
-    add({ type: "agent", name: pick(["helper", "planner"]) + i, content: pick(["You help.", "---\nname: x\n---\nLive"]), description: pick(["", "Agent desc"]), source: pick(SOURCES.agent), metadata: pick([{}, { model: "gpt-5", tools: ["read"] }, { temperature: 0.2 }]) });
+    add({ type: "agent", name: pick(["helper", "planner"]) + i, content: pick(["You help.", "---\nname: x\n---\nLive"]), description: pick(["", "Agent desc"]), source: pick(SOURCES.agent), metadata: chance(0.04) ? null : pick([{}, { model: "gpt-5", tools: ["read"] }, { temperature: 0.2 }]) });
   }
   for (let i = 0; i < int(3); i++) {
     add({ type: "command", name: pick(["build", "test"]) + i, content: pick(["Run it", "---\ndescription: d\n---\nCmd"]), source: pick(SOURCES.command), metadata: {} });
