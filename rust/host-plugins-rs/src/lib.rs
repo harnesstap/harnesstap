@@ -2,6 +2,7 @@
 //! `installed_plugins.json` (`claude-installed.ts`), Cursor's plugin folders
 //! (`cursor-inventory.ts`, `cursor-installed.ts`, the MCP folder resolution of
 //! `cursor-enablement.ts`, the sidecar reader of `cursor-local-plugin.ts`),
+//! Copilot CLI's `installed-plugins` folders (`copilot-installed.ts`),
 //! `host-plugin-manifest.ts`, `host-plugin-pins.ts` and
 //! `services/agent-plugins/schema-registry.ts`.
 //!
@@ -10,6 +11,7 @@
 //! `writeInstalledPluginRecord` and `pruneManagedCursorLocalPlugins` stay out.
 
 pub mod claude_installed;
+pub mod copilot_installed;
 pub mod cursor_enablement;
 pub mod cursor_installed;
 pub mod cursor_inventory;
