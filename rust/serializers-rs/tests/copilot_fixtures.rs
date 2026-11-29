@@ -72,6 +72,7 @@ fn replays_the_recorded_copilot_calls() {
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
     let (mut checked, mut mismatched, mut held, mut failures) = (0, 0, 0, Vec::new());
+    let mut skipped = 0;
     for scenario in fixture["scenarios"].as_array().unwrap() {
         let platform = scenario["platform"].as_str().unwrap();
         let id = if platform == "github-copilot" {
@@ -83,6 +84,10 @@ fn replays_the_recorded_copilot_calls() {
         build_tree(home, scenario["tree"].as_array().unwrap());
         for c in scenario["calls"].as_array().unwrap() {
             let f = c["fn"].as_str().unwrap();
+            if f == "installs" {
+                skipped += 1; // `loadInstalledCopilotPlugins`: replayed in host-plugins-rs.
+                continue;
+            }
             let got = call(&serializer, f, c["args"].as_array().unwrap());
             let want = match (c.get("held"), c.get("error")) {
                 (Some(path), _) => {
@@ -109,7 +114,7 @@ fn replays_the_recorded_copilot_calls() {
         }
     }
     let _ = fs::remove_dir_all(home);
-    assert_eq!(checked, fixture["total"].as_u64().unwrap());
+    assert_eq!(checked + skipped, fixture["total"].as_u64().unwrap());
     assert!(held > 0);
     assert!(
         failures.is_empty(),

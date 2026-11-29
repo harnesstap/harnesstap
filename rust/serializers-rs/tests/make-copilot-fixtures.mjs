@@ -8,7 +8,7 @@
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { CopilotSerializer } from "../../../src/platforms/copilot.ts";
-import { getInstalledCopilotPluginInstallPath } from "../../../src/plugins/copilot-installed.ts";
+import { getInstalledCopilotPluginInstallPath, loadInstalledCopilotPlugins } from "../../../src/plugins/copilot-installed.ts";
 
 if (process.env.TZ !== "UTC") throw new Error("run with TZ=UTC");
 const HOME = "/tmp/ht-copilot-fixture";
@@ -157,6 +157,7 @@ for (let i = 0; i < 400; i++) {
   for (const ref of ["p0@mk", "p1@mk", "Zed0@other", "q0", "x@nowhere", "p0@.hidden"]) {
     calls.push({ fn: "installPath", args: [HOME, ref], ...(await capture(() => getInstalledCopilotPluginInstallPath(HOME, ref))) });
   }
+  calls.push({ fn: "installs", args: [HOME], ...(await capture(() => loadInstalledCopilotPlugins(HOME))) });
   for (const target of ["project", "global"]) {
     onlyAlternate = i % 10 === 3;
     const rs = resources(platform);

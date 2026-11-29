@@ -1,11 +1,12 @@
 //! Replays the Copilot CLI plugin calls `serializers-rs/tests/make-copilot-fixtures.mjs`
-//! recorded against `copilot-installed.ts`: `getInstalledCopilotPluginInstallPath`, and
+//! recorded against `copilot-installed.ts`: `getInstalledCopilotPluginInstallPath`, `loadInstalledCopilotPlugins`, and
 //! the plugin pins `scanGlobal` lists (the resources sourced from
 //! `~/.copilot/installed-plugins/`, or the error it threw). The serializer test replays the
 //! rest of that fixture.
 
 use host_plugins_rs::copilot_installed::{
     get_installed_copilot_plugin_install_path, list_installed_copilot_plugin_pin_create_inputs,
+    load_installed_copilot_plugins,
 };
 use serde_json::Value;
 use std::fs;
@@ -46,6 +47,17 @@ fn replays_the_recorded_copilot_plugin_calls() {
                         c["args"][1].as_str().unwrap(),
                     ))),
                     Ok(c["result"].clone()),
+                ),
+                "installs" => (
+                    load_installed_copilot_plugins(home)
+                        .map(|rows| {
+                            Value::from(rows.iter().map(|r| r.to_json()).collect::<Vec<_>>())
+                        })
+                        .map_err(|e| format!("{}: {}", e.name, e.message)),
+                    match c.get("error") {
+                        Some(e) => Err(e.as_str().unwrap().to_owned()),
+                        None => Ok(c["result"].clone()),
+                    },
                 ),
                 "scanGlobal" if scenario["platform"] == "copilot-cli" => {
                     let got = list_installed_copilot_plugin_pin_create_inputs(home)
