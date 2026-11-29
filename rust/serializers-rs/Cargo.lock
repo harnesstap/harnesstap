@@ -1007,6 +1007,7 @@ name = "serializers-rs"
 version = "0.1.0"
 dependencies = [
  "apm-rs",
+ "config-edit-rs",
  "emit-rs",
  "frontmatter-rs",
  "platforms-rs",
