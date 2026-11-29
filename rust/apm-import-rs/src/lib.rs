@@ -6,6 +6,7 @@
 
 pub mod git_import;
 pub mod graph;
+pub mod project_plugin;
 
 /// An error the original throws: its class name and message.
 #[derive(Clone, Debug, PartialEq, Eq)]

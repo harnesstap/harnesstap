@@ -4,10 +4,12 @@
 //
 // Same harness as rust/plugin-model-rs/tests/make-fixtures.ts: each scenario
 // is a list of calls against a fresh database and a fresh folder under HOME,
-// with the clock pinned per call. The git fetch (apm-git-resolve.ts) and the
-// scanner (isPluginInstallRoot, scanPluginSource, persistPluginSourceScanResults)
-// are replaced (spyOn) by stand-ins that tests/fixtures.rs implements behind
-// `ApmGraphHost` and `PluginSourceScanner`.
+// with the clock pinned per call. The git fetch (apm-git-resolve.ts), the
+// scanner (isPluginInstallRoot, scanPluginSource, persistPluginSourceScanResults),
+// the MCP registry (resolveMcpDependencies) and two project-config-use.ts calls
+// (importProjectConfigEnvironments, resolveProjectProfilePluginName) are
+// replaced (spyOn) by stand-ins that tests/fixtures.rs implements behind
+// `ApmGraphHost`, `PluginSourceScanner` and `ProjectPluginHost`.
 import { setSystemTime, spyOn } from "bun:test";
 import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +18,10 @@ import { initializeSchema } from "../../../src/db/schema.ts";
 import * as model from "../../../src/models/plugin-model.ts";
 import * as graph from "../../../src/services/apm-graph.ts";
 import * as gitImport from "../../../src/services/apm-git-import.ts";
+import * as projectPlugin from "../../../src/services/apm-project-plugin.ts";
+import * as mcpRegistry from "../../../src/services/mcp-registry-resolve.ts";
+import * as projectUse from "../../../src/services/project-config-use.ts";
+import { findProjectConfig, getProfileEntry } from "../../../src/services/project-config.ts";
 import * as gitResolve from "../../../src/services/apm-git-resolve.ts";
 import * as sourceImport from "../../../src/services/plugin-source-import.ts";
 import * as scanner from "../../../src/services/scanner.ts";
@@ -68,6 +74,24 @@ spyOn(scanner, "persistPluginSourceScanResults").mockImplementation(((scans: Arr
   return { resources: scans[0]!.resources, snapshots: [] };
 }) as never);
 
+spyOn(mcpRegistry, "resolveMcpDependencies").mockImplementation((async (deps: Array<{ name: string; registryId?: string }>) => {
+  hostLog.push(`mcp:${deps.map((d) => d.name).join(",")}`);
+  if (deps.some((d) => d.name.includes("boom"))) throw new Error("registry unreachable");
+  return deps.map((d) => ({ ...d, metadata: { server: d.name, ...(d.registryId ? { registry: d.registryId } : {}) } }));
+}) as never);
+spyOn(projectUse, "importProjectConfigEnvironments").mockImplementation((async (config: { environments: unknown[] }) => {
+  hostLog.push(`envs:${config.environments.length}`);
+}) as never);
+spyOn(projectUse, "resolveProjectProfilePluginName").mockImplementation((async (
+  _config: unknown,
+  entry: { name: string; selector?: string; plugin?: string },
+  options: { pull?: boolean; account?: string; baseUrl?: string },
+) => {
+  hostLog.push(`profile:${entry.name}|${options.pull}|${options.account ?? "-"}|${options.baseUrl ?? "-"}`);
+  if (entry.name.includes("boom")) throw new Error(`cannot install ${entry.name}`);
+  return entry.selector ?? `inline-${entry.plugin}`;
+}) as never);
+
 const errorInfo = (e: unknown) => ({ name: (e as Error).name, message: (e as Error).message });
 const brief = (p: { id: string; name: string; version: string; description: string }) =>
   ({ id: p.id, name: p.name, version: p.version, description: p.description });
@@ -112,6 +136,32 @@ const fns: Record<string, (...args: never[]) => unknown> = {
       return { error: errorInfo(error) };
     }
   }) as never,
+  resolveSelectors: (async (root: string, options: Record<string, unknown> = {}) => {
+    try {
+      const r = await projectPlugin.resolveApplySelectorsFromProjectManifest(`${HOME}/${root}`, options);
+      return { result: r };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  projectPlugin: (async (root: string, imported: Array<[string, { name: string; version: string }]>) => {
+    try {
+      const config = findProjectConfig(`${HOME}/${root}`)!;
+      return { result: await projectPlugin.materializeApmProjectPlugin(config, new Map(imported)) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  allocateName: ((name: string) => projectPlugin.allocateApmProjectPluginName(name)) as never,
+  expectedName: ((root: string, profile: string) => {
+    try {
+      const config = findProjectConfig(`${HOME}/${root}`)!;
+      return { result: projectUse.resolveExpectedPluginName(config, getProfileEntry(config, profile)) };
+    } catch (error) {
+      return { error: errorInfo(error) };
+    }
+  }) as never,
+  createTagged: ((name: string, version: string, tags: string[]) => brief(model.createPlugin({ name, version, tags }))) as never,
   peek: ((root: string) => {
     try {
       return { result: gitImport.peekApmPackageIdentity(`${HOME}/${root}`) };
@@ -497,6 +547,130 @@ scenarios.push({
     { fn: "checkoutPackageRoot", args: [res("r", { virtualPath: "./sub/./" }), "pk/co"] },
     ...["sub", "", ".", "/abs", "a/../sub", "sub/../../x", "nothere"]
       .map((relative) => ({ fn: "assertCheckoutPathSafe", args: ["pk/co", relative] })),
+  ],
+});
+
+const RS = (root: string, options?: Record<string, unknown>): Op =>
+  ({ fn: "resolveSelectors", args: options ? [root, options] : [root] });
+const PROJ_ATTACHED: Op = { fn: "__query", args: ["SELECT p.name AS plugin, r.type AS type, r.name AS name, r.namespace AS ns, r.description AS description, r.content AS content, r.metadata AS metadata, r.source AS source, r.origin_kind AS kind, r.origin_ref AS ref FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id JOIN resources r ON r.id = pr.resource_id ORDER BY p.name, pr.\"order\""] };
+
+scenarios.push({
+  name: "project plugin",
+  ops: [
+    { fn: "__mkdir", args: ["empty"] },
+    RS("empty"),
+    // Dependencies of every kind, MCP servers and .apm/ primitives.
+    { fn: "createPlugin", args: ["libx", "2.0.0"] },
+    { fn: "createPlugin", args: ["n", "1.1.0"] },
+    SK("p1/pkgs/loc", "loc-skill"),
+    SK("co/remote", "remote-skill"),
+    W("p1/apm.yml", [
+      "name: proj-one",
+      "version: 3.1.0",
+      "description: The first project",
+      "dependencies:",
+      "  apm:",
+      "    - ./pkgs/loc",
+      "    - o/remote",
+      "    - libx",
+      "    - o/c/n@1",
+      "  mcp:",
+      "    - io.github.o/server-a",
+      "    - name: local-srv",
+      "      registry: false",
+      "      command: run",
+      "    - name: named-srv",
+      "",
+    ].join("\n")),
+    W("p1/.apm/agents/helper.agent.md", "---\nname: helper\ndescription: Helps\nwhen: 2024-01-02\n---\nHelp body\n"),
+    W("p1/.apm/instructions/style.instructions.md", "---\napplyTo: '**/*.ts'\n---\nUse tabs\n"),
+    RS("p1"),
+    LOG,
+    PROJ_ATTACHED,
+    DEPS,
+    // Again: the same plugin, its attachments replaced.
+    RS("p1", { update: true, dryRun: true }),
+    LOG,
+    PROJ_ATTACHED,
+    // A profile plugin of the preferred name moves the project plugin aside.
+    { fn: "createTagged", args: ["apm-project", "1.0.0", ["profile"]] },
+    { fn: "allocateName", args: ["apm-project"] },
+    { fn: "allocateName", args: ["libx"] },
+    { fn: "allocateName", args: ["nothing"] },
+    W("p2/apm.yml", "name: p2\nversion: 1.0.0\ndependencies:\n  apm:\n    - libx@2.0.0\n    - marketplace: mk\n      name: mkp\n      version: 1.5.0\n    - id: libx\n      version: 2.0.0\n"),
+    RS("p2"),
+    LOG,
+    DEPS,
+    // Only .apm/ primitives.
+    W("p4/apm.yml", "name: p4\nversion: 1.0.0\n"),
+    W("p4/.apm/agents/solo.agent.md", "---\nname: solo\n---\nSolo\n"),
+    RS("p4"),
+    // A subpath dependency imported under its bare repository key.
+    W("p5/apm.yml", "name: p5\nversion: 1.0.0\ndependencies:\n  apm:\n    - git: o/r\n      path: sub\n"),
+    { fn: "projectPlugin", args: ["p5", [["https://github.com/o/r.git", { name: "rr", version: "2.0.0" }]]] },
+    // Dependencies that were not materialized.
+    { fn: "projectPlugin", args: ["p1", []] },
+    { fn: "projectPlugin", args: ["p1", [["./pkgs/loc", { name: "loc", version: "1.0.0" }], ["https://github.com/o/remote.git", { name: "remote", version: "9.9.9" }]]] },
+    LOG,
+    W("p3/apm.yml", "name: p3\nversion: 1.0.0\ndependencies:\n  mcp:\n    - name: boom-srv\n"),
+    RS("p3"),
+    LOG,
+    PROJ_ATTACHED,
+  ],
+});
+
+scenarios.push({
+  name: "project profiles",
+  ops: [
+    { fn: "createPlugin", args: ["cat-plugin", "1.0.0"] },
+    W("q1/apm.yml", [
+      "name: q1",
+      "version: 1.0.0",
+      "default_profile: work",
+      "profiles:",
+      "  - name: work",
+      "    source: catalog",
+      "    selector: org/cat/cat-plugin@1.0.0",
+      "  - name: mine",
+      "    source: local",
+      "  - name: inl",
+      "    source: inline",
+      "    plugin: inline-key",
+      "  - name: boom-profile",
+      "    source: local",
+      "environments:",
+      "  dev:",
+      "    values:",
+      "      A: '1'",
+      "",
+    ].join("\n")),
+    RS("q1"),
+    RS("q1", { dryRun: true }),
+    RS("q1", { pull: false, account: "acct", baseUrl: "https://b" }),
+    ...["work", "mine", "inl", "nope"].map((p) => ({ fn: "expectedName", args: ["q1", p] })),
+    LOG,
+    // A default profile next to installables becomes a dependency of the project plugin.
+    { fn: "createPlugin", args: ["org/cat/cat-plugin", "1.0.0"] },
+    W("q2/apm.yml", "name: q2\nversion: 1.0.0\ndefault_profile: work\nprofiles:\n  - name: work\n    source: local\n    selector: cat-plugin\ndependencies:\n  apm:\n    - cat-plugin\n"),
+    RS("q2"),
+    W("q2b/apm.yml", "name: cat-plugin\nversion: 1.0.0\ndefault_profile: work\nprofiles:\n  - name: work\n    source: local\n    selector: cat-plugin\ndependencies:\n  apm:\n    - org/cat/cat-plugin\n"),
+    RS("q2b"),
+    DEPS,
+    // Now the full selector names an existing plugin.
+    { fn: "expectedName", args: ["q1", "work"] },
+    W("q3/apm.yml", "name: q3\nversion: 1.0.0\ndefault_profile: boom-p\nprofiles:\n  - name: boom-p\n    source: local\n"),
+    RS("q3"),
+    RS("q3", { dryRun: true }),
+    W("q4/apm.yml", "name: q4\nversion: 1.0.0\ndefault_profile: missing\nprofiles:\n  - name: other\n    source: local\n"),
+    RS("q4"),
+    // One profile and nothing else: its expected name, even without dryRun.
+    W("q5/apm.yml", "name: q5\nversion: 1.0.0\nprofiles:\n  - name: solo\n    source: inline\n    plugin: solo-key\nplugins:\n  - name: solo-key\n"),
+    RS("q5"),
+    W("q6/apm.yml", "name: q6\nversion: 1.0.0\nprofiles:\n  - name: a\n    source: local\n  - name: b\n    source: local\n"),
+    RS("q6"),
+    W("q7/apm.yml", "name: q7\nversion: 1.0.0\nprofiles:\n  - name: c\n    source: catalog\n    selector: o/c/plug\ndependencies:\n  apm:\n    - libnone\n"),
+    RS("q7"),
+    LOG,
   ],
 });
 
