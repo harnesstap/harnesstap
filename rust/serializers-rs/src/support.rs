@@ -129,3 +129,22 @@ pub(crate) fn key_count(value: &Value) -> usize {
         _ => 0,
     }
 }
+
+/// The skills of `found` whose name is not in `seen` yet (`appendSkillsFrom`).
+pub(crate) fn push_unseen_skills(
+    resources: &mut Vec<Value>,
+    seen: &mut Vec<Value>,
+    found: Vec<Value>,
+) {
+    for resource in found {
+        if resource.get("type").and_then(Value::as_str) != Some("skill") {
+            continue;
+        }
+        let name = resource.get("name").cloned().unwrap_or(Value::Null);
+        if seen.contains(&name) {
+            continue;
+        }
+        seen.push(name);
+        resources.push(resource);
+    }
+}

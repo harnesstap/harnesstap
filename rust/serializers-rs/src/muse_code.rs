@@ -14,7 +14,8 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
 use crate::support::{
-    HELD_PREFIX, file, held_whole, hook_entries, hook_resource_json, key_count, read, str_field,
+    HELD_PREFIX, file, held_whole, hook_entries, hook_resource_json, key_count, push_unseen_skills,
+    read, str_field,
 };
 use apm_rs::hook_serialization::{
     BuildHooksJsonOptions, build_hooks_json, parse_hooks_json_content, scan_hooks_file,
@@ -123,20 +124,6 @@ impl MuseCodeSerializer {
         }
     }
 
-    fn push_unseen_skills(resources: &mut Vec<Value>, seen: &mut Vec<Value>, found: Vec<Value>) {
-        for resource in found {
-            if resource.get("type").and_then(Value::as_str) != Some("skill") {
-                continue;
-            }
-            let name = resource.get("name").cloned().unwrap_or(Value::Null);
-            if seen.contains(&name) {
-                continue;
-            }
-            seen.push(name);
-            resources.push(resource);
-        }
-    }
-
     /// `scan`.
     pub fn scan(&self, project_root: &str) -> JsResult<Vec<Value>> {
         let b = &self.base;
@@ -161,7 +148,7 @@ impl MuseCodeSerializer {
         let mut seen = Vec::new();
         for dir in PROJECT_SKILL_DIRS {
             let found = b.scan_skills_dir(project_root, dir)?;
-            Self::push_unseen_skills(&mut resources, &mut seen, found);
+            push_unseen_skills(&mut resources, &mut seen, found);
         }
         let hooks_path = b.platform.project_paths.hooks.unwrap_or(".muse/hooks.json");
         resources.extend(
@@ -182,7 +169,7 @@ impl MuseCodeSerializer {
         let mut seen = Vec::new();
         for (dir, source) in GLOBAL_SKILL_DIRS {
             let found = b.scan_skills_dir_at(&join(&[home_root, dir]), source)?;
-            Self::push_unseen_skills(&mut resources, &mut seen, found);
+            push_unseen_skills(&mut resources, &mut seen, found);
         }
         let Some(content) = b
             .read_file(&join(&[home_root, MUSE_SETTINGS_RELATIVE]))
