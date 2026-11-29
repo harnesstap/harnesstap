@@ -150,7 +150,7 @@ function resourcesFor(p, target) {
       name: pick(["style", "tests", "go"]) + i,
       content: pick(["Rule body", "Multi\nline"]),
       description: pick(["", "Describes the rule"]),
-      metadata: chance(0.05) ? pick([null, "str", { globs: "src/**" }, { globs: 5 }, { globs: [null, 3, "a"] }]) : pick([{ globs: [], always_apply: true }, { globs: ["src/**", "*.ts"] }, { globs: [], always_apply: false }, {}, { always_apply: false }]),
+      metadata: chance(0.15) ? pick([null, "str", { globs: "src/**" }, { globs: "" }, { globs: "", always_apply: false }, { globs: 5 }, { globs: [null, 3, "a"] }]) : pick([{ globs: [], always_apply: true }, { globs: ["src/**", "*.ts"] }, { globs: [], always_apply: false }, {}, { always_apply: false }]),
     });
   }
   for (let i = 0; i < int(3); i++) {
@@ -172,7 +172,7 @@ function resourcesFor(p, target) {
     add({
       type: "command",
       name: pick(["deploy0", "review", "ship"]),
-      content: pick(["Run it.", "---\ndescription: From fm\n---\n\n\nBody", "---\ndescription: 5\n---\nB", ""]),
+      content: pick(["Run it.", "---\ndescription: From fm\n---\n\n\nBody", "---\ndescription: 5\n---\nB", "---\ndescription: \"\"\n---\nEmpty fm description", ""]),
       description: pick(["", "Cmd desc"]),
       metadata: {},
     });
@@ -203,6 +203,8 @@ function resourcesFor(p, target) {
       { transport: "http", url: "https://h/sse", http_transport: "sse" },
       { url: "https://u", http_transport: "sse", disabled_tools: ["a"] },
       { transport: "stdio", command: "uvx", disabled_tools: ["b"], enabled_tools: ["c"] },
+      { transport: "http", http_transport: "sse", headers: { A: "b" } },
+      { transport: "stdio", command: "c", http_transport: "sse" },
     ]);
     const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: pick(mcpSources), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([[p.id], ["claude-code"], []]);
