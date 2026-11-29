@@ -1,0 +1,3021 @@
+{
+ "home": "/tmp/ht-fs-layer-fixture",
+ "scenarios": [
+  {
+   "name": "capture generated",
+   "calls": [
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/text.md",
+      "# text\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/exec.sh",
+      "#!/bin/sh\necho hi\n",
+      493
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/private.json",
+      "{\"a\":1}\n",
+      384
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/sticky.txt",
+      "s",
+      932
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/latin1.txt",
+      "Y2Fm6Qo="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/image.png",
+      "iVBORw0KGgoA//4=",
+      416
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/bom.txt",
+      "77u/aGk="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/cesu.txt",
+      "7aCAQQ=="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/trunc.txt",
+      "QeKC"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/empty.txt",
+      ""
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/crlf.txt",
+      "a\r\nb\r\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/emoji.md",
+      "naïve 🎉\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/nested/deep/file.toml",
+      "x = 1\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/__proto__",
+      "proto\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/1",
+      "one\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/0",
+      "zero\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/target.txt",
+      "target\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/r/target.txt",
+      "r/link-abs"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "target.txt",
+      "r/link-rel"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "nowhere",
+      "r/link-dangling"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "r/folder"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/r/folder",
+      "r/link-folder"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkfifo",
+     "args": [
+      "r/fifo"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "outside.txt",
+      "outside\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "r",
+       "generated": [
+        {
+         "platformId": "claude",
+         "files": [
+          {
+           "path": "text.md",
+           "content": "# generated\n"
+          },
+          {
+           "path": "exec.sh"
+          },
+          {
+           "path": "private.json",
+           "content": "{}"
+          },
+          {
+           "path": "latin1.txt"
+          },
+          {
+           "path": "image.png",
+           "content": "iVBORw0KGgoA//4=",
+           "encoding": "base64"
+          },
+          {
+           "path": "bom.txt",
+           "content": "aGk=",
+           "encoding": "base64"
+          },
+          {
+           "path": "missing.md",
+           "content": "new\n"
+          },
+          {
+           "path": "missing-nocontent.md"
+          },
+          {
+           "path": "link-abs",
+           "content": "via link"
+          },
+          {
+           "path": "link-rel"
+          },
+          {
+           "path": "link-dangling",
+           "content": "QUJD",
+           "encoding": "base64"
+          },
+          {
+           "path": "link-folder"
+          },
+          {
+           "path": "folder",
+           "content": "where a folder is"
+          },
+          {
+           "path": "fifo"
+          },
+          {
+           "path": "nested/deep/file.toml",
+           "content": "x = 2\n",
+           "encoding": "utf8"
+          },
+          {
+           "path": "__proto__",
+           "content": "p"
+          },
+          {
+           "path": "1",
+           "content": "1"
+          },
+          {
+           "path": "0"
+          },
+          {
+           "path": "../outside.txt"
+          },
+          {
+           "path": "nested/../text.md"
+          },
+          {
+           "path": "./sticky.txt"
+          }
+         ]
+        },
+        {
+         "platformId": "cursor",
+         "files": [
+          {
+           "path": "text.md",
+           "content": "dup across platforms"
+          },
+          {
+           "path": "emoji.md"
+          },
+          {
+           "path": "crlf.txt",
+           "content": "a\nb\n"
+          }
+         ]
+        },
+        {
+         "platformId": "claude",
+         "files": [
+          {
+           "path": "empty.txt"
+          },
+          {
+           "path": "exec.sh",
+           "content": "dup in same platform"
+          }
+         ]
+        },
+        {
+         "platformId": "codex",
+         "files": []
+        },
+        {
+         "platformId": "gemini",
+         "files": [
+          {
+           "path": "missing-two.md"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {
+       "claude": {
+        "0": "zero\n",
+        "1": "1",
+        "text.md": "# generated\n",
+        "exec.sh": "#!/bin/sh\necho hi\n",
+        "private.json": "{}",
+        "image.png": "�PNG\r\n\u001a\n\u0000��",
+        "bom.txt": "hi",
+        "missing.md": "new\n",
+        "link-abs": "via link",
+        "link-dangling": "ABC",
+        "folder": "where a folder is",
+        "nested/deep/file.toml": "x = 2\n",
+        "../outside.txt": "outside\n",
+        "nested/../text.md": "# text\n",
+        "./sticky.txt": "s",
+        "empty.txt": ""
+       },
+       "cursor": {
+        "emoji.md": "naïve 🎉\n",
+        "crlf.txt": "a\nb\n"
+       }
+      },
+      "disk_files": {
+       "0": "zero\n",
+       "1": "one\n",
+       "text.md": "# text\n",
+       "exec.sh": "#!/bin/sh\necho hi\n",
+       "private.json": "{\"a\":1}\n",
+       "bom.txt": "﻿hi",
+       "nested/deep/file.toml": "x = 1\n",
+       "../outside.txt": "outside\n",
+       "nested/../text.md": "# text\n",
+       "./sticky.txt": "s",
+       "emoji.md": "naïve 🎉\n",
+       "crlf.txt": "a\r\nb\r\n",
+       "empty.txt": ""
+      },
+      "disk_files_base64": {
+       "latin1.txt": "Y2Fm6Qo=",
+       "image.png": "iVBORw0KGgoA//4="
+      },
+      "disk_modes": {
+       "0": 420,
+       "1": 420,
+       "text.md": 420,
+       "exec.sh": 493,
+       "private.json": 384,
+       "latin1.txt": 420,
+       "image.png": 416,
+       "bom.txt": 420,
+       "nested/deep/file.toml": 420,
+       "../outside.txt": 420,
+       "nested/../text.md": 420,
+       "./sticky.txt": 932,
+       "emoji.md": 420,
+       "crlf.txt": 420,
+       "empty.txt": 420
+      },
+      "absent_paths": [
+       "missing.md",
+       "missing-nocontent.md",
+       "folder",
+       "fifo",
+       "missing-two.md"
+      ],
+      "disk_links": {
+       "link-abs": "/tmp/ht-fs-layer-fixture/r/target.txt",
+       "link-rel": "target.txt",
+       "link-dangling": "nowhere",
+       "link-folder": "/tmp/ht-fs-layer-fixture/r/folder"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capture extra, removal and created",
+   "calls": [
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/text.md",
+      "# text\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/exec.sh",
+      "#!/bin/sh\necho hi\n",
+      493
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/private.json",
+      "{\"a\":1}\n",
+      384
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/sticky.txt",
+      "s",
+      932
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/latin1.txt",
+      "Y2Fm6Qo="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/image.png",
+      "iVBORw0KGgoA//4=",
+      416
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/bom.txt",
+      "77u/aGk="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/cesu.txt",
+      "7aCAQQ=="
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeB64",
+     "args": [
+      "r/trunc.txt",
+      "QeKC"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/empty.txt",
+      ""
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/crlf.txt",
+      "a\r\nb\r\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/emoji.md",
+      "naïve 🎉\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/nested/deep/file.toml",
+      "x = 1\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/__proto__",
+      "proto\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/1",
+      "one\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/0",
+      "zero\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "r/target.txt",
+      "target\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/r/target.txt",
+      "r/link-abs"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "target.txt",
+      "r/link-rel"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "nowhere",
+      "r/link-dangling"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "r/folder"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/r/folder",
+      "r/link-folder"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkfifo",
+     "args": [
+      "r/fifo"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "outside.txt",
+      "outside\n"
+     ],
+     "result": null
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "r",
+       "plugins": [
+        {
+         "id": "p1",
+         "name": "alpha"
+        }
+       ],
+       "resources": [
+        {
+         "id": "r1",
+         "type": "skill",
+         "name": "s"
+        }
+       ],
+       "generated": [
+        {
+         "platformId": "claude",
+         "files": [
+          {
+           "path": "text.md",
+           "content": "gen"
+          },
+          {
+           "path": "created.md",
+           "content": "made"
+          },
+          {
+           "path": "created-nocontent.md"
+          },
+          {
+           "path": "emoji.md",
+           "content": "on disk but created"
+          },
+          {
+           "path": "image.png",
+           "content": "QUJD",
+           "encoding": "base64"
+          },
+          {
+           "path": "link-rel"
+          }
+         ]
+        }
+       ],
+       "createdForApply": [
+        "created.md",
+        "created-nocontent.md",
+        "emoji.md",
+        "image.png",
+        "link-rel",
+        "created-only.md",
+        "exec.sh",
+        "created-only.md"
+       ],
+       "extraPaths": [
+        "",
+        "text.md",
+        "exec.sh",
+        "image.png",
+        "cesu.txt",
+        "link-rel",
+        "link-folder",
+        "folder",
+        "fifo",
+        "gone.md",
+        "crlf.txt",
+        "crlf.txt",
+        "1",
+        "__proto__"
+       ],
+       "removalBackedPaths": [
+        "",
+        "text.md",
+        "emoji.md",
+        "trunc.txt",
+        "link-dangling",
+        "link-abs",
+        "folder",
+        "fifo",
+        "nope.md",
+        "nested/deep/file.toml",
+        "0",
+        "emoji.md",
+        "created-only.md"
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "p1",
+        "name": "alpha"
+       }
+      ],
+      "resources": [
+       {
+        "id": "r1",
+        "type": "skill",
+        "name": "s"
+       }
+      ],
+      "platform_files": {
+       "claude": {
+        "text.md": "gen",
+        "created.md": "made",
+        "emoji.md": "on disk but created",
+        "image.png": "QUJD"
+       }
+      },
+      "disk_files": {
+       "1": "one\n",
+       "text.md": "# text\n",
+       "crlf.txt": "a\r\nb\r\n"
+      },
+      "disk_files_base64": {
+       "cesu.txt": "7aCAQQ=="
+      },
+      "disk_modes": {
+       "1": 420,
+       "text.md": 420,
+       "cesu.txt": 420,
+       "crlf.txt": 420
+      },
+      "absent_paths": [
+       "created.md",
+       "created-nocontent.md",
+       "emoji.md",
+       "image.png",
+       "link-rel",
+       "created-only.md",
+       "exec.sh",
+       "folder",
+       "fifo",
+       "gone.md",
+       "nope.md"
+      ],
+      "disk_links": {
+       "link-folder": "/tmp/ht-fs-layer-fixture/r/folder",
+       "link-dangling": "nowhere",
+       "link-abs": "/tmp/ht-fs-layer-fixture/r/target.txt"
+      },
+      "trashed_files": [
+       "trunc.txt",
+       "nested/deep/file.toml",
+       "0"
+      ]
+     }
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "r",
+       "generated": [],
+       "removalBackedPaths": [
+        "private.json"
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {},
+      "trashed_files": [
+       "private.json"
+      ]
+     }
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "r",
+       "generated": []
+      }
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {}
+     }
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "missing-root",
+       "generated": [
+        {
+         "platformId": "x",
+         "files": [
+          {
+           "path": "a.md",
+           "content": "a"
+          },
+          {
+           "path": "b.md"
+          }
+         ]
+        }
+       ],
+       "extraPaths": [
+        "c.md"
+       ],
+       "removalBackedPaths": [
+        "d.md"
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {
+       "x": {
+        "a.md": "a"
+       }
+      },
+      "absent_paths": [
+       "a.md",
+       "b.md",
+       "c.md",
+       "d.md"
+      ]
+     }
+    },
+    {
+     "fn": "capture",
+     "args": [
+      {
+       "rootPath": "r/nested",
+       "generated": [
+        {
+         "platformId": "x",
+         "files": [
+          {
+           "path": "deep/file.toml"
+          },
+          {
+           "path": "../text.md"
+          }
+         ]
+        }
+       ],
+       "extraPaths": [
+        "../../outside.txt"
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {
+       "x": {
+        "deep/file.toml": "x = 1\n",
+        "../text.md": "# text\n"
+       }
+      },
+      "disk_files": {
+       "deep/file.toml": "x = 1\n",
+       "../text.md": "# text\n",
+       "../../outside.txt": "outside\n"
+      },
+      "disk_modes": {
+       "deep/file.toml": 420,
+       "../text.md": 420,
+       "../../outside.txt": 420
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "restore files",
+   "calls": [
+    {
+     "fn": "empty",
+     "args": [],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "platform_files": {}
+     }
+    },
+    {
+     "fn": "flatten",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "2",
+       "content": "two"
+      },
+      {
+       "path": "CLAUDE.md",
+       "content": "# c\n"
+      },
+      {
+       "path": ".claude/settings.json",
+       "content": "{}"
+      },
+      {
+       "path": "10",
+       "content": "ten"
+      },
+      {
+       "path": "AGENTS.md",
+       "content": "a"
+      },
+      {
+       "path": "codex.toml",
+       "content": "x"
+      }
+     ]
+    },
+    {
+     "fn": "flatten",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "a.md": "generated a"
+        }
+       },
+       "disk_files": {
+        "5": "five",
+        "a.md": "live a",
+        "exec.sh": "#!/bin/sh\n"
+       },
+       "disk_files_base64": {
+        "img.png": "iVBORw0KGgoA//4=",
+        "bad.bin": "QQ"
+       },
+       "disk_modes": {
+        "5": 384,
+        "exec.sh": 493,
+        "img.png": 420
+       },
+       "absent_paths": [
+        "gone.md",
+        "x/y.md",
+        "gone.md"
+       ],
+       "disk_links": {
+        "3": "/abs/target",
+        "link.md": "target.md"
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "content": "generated a"
+      },
+      {
+       "path": "5",
+       "content": "five"
+      },
+      {
+       "path": "exec.sh",
+       "content": "#!/bin/sh\n"
+      },
+      {
+       "path": "img.png",
+       "content": "iVBORw0KGgoA//4=",
+       "encoding": "base64"
+      },
+      {
+       "path": "bad.bin",
+       "content": "QQ",
+       "encoding": "base64"
+      }
+     ]
+    },
+    {
+     "fn": "flatten",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {}
+      }
+     ],
+     "result": []
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "2",
+       "mode": null,
+       "bytes": "dHdv",
+       "content": "two"
+      },
+      {
+       "path": "CLAUDE.md",
+       "mode": null,
+       "bytes": "IyBjCg==",
+       "content": "# c\n"
+      },
+      {
+       "path": ".claude/settings.json",
+       "mode": null,
+       "bytes": "e30=",
+       "content": "{}"
+      },
+      {
+       "path": "10",
+       "mode": null,
+       "bytes": "dGVu",
+       "content": "ten"
+      },
+      {
+       "path": "AGENTS.md",
+       "mode": null,
+       "bytes": "YQ==",
+       "content": "a"
+      },
+      {
+       "path": "codex.toml",
+       "mode": null,
+       "bytes": "eA==",
+       "content": "x"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       }
+      },
+      "snap1"
+     ],
+     "result": [
+      {
+       "path": "2",
+       "mode": null,
+       "bytes": "dHdv",
+       "content": "two"
+      },
+      {
+       "path": "CLAUDE.md",
+       "mode": null,
+       "bytes": "IyBjCg==",
+       "content": "# c\n"
+      },
+      {
+       "path": ".claude/settings.json",
+       "mode": null,
+       "bytes": "e30=",
+       "content": "{}"
+      },
+      {
+       "path": "10",
+       "mode": null,
+       "bytes": "dGVu",
+       "content": "ten"
+      },
+      {
+       "path": "AGENTS.md",
+       "mode": null,
+       "bytes": "YQ==",
+       "content": "a"
+      },
+      {
+       "path": "codex.toml",
+       "mode": null,
+       "bytes": "eA==",
+       "content": "x"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "a.md": "generated a"
+        }
+       },
+       "disk_files": {
+        "5": "five",
+        "a.md": "live a",
+        "exec.sh": "#!/bin/sh\n"
+       },
+       "disk_files_base64": {
+        "img.png": "iVBORw0KGgoA//4=",
+        "bad.bin": "QQ"
+       },
+       "disk_modes": {
+        "5": 384,
+        "exec.sh": 493,
+        "img.png": 420
+       },
+       "absent_paths": [
+        "gone.md",
+        "x/y.md",
+        "gone.md"
+       ],
+       "disk_links": {
+        "3": "/abs/target",
+        "link.md": "target.md"
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "5",
+       "mode": 384,
+       "bytes": "Zml2ZQ==",
+       "content": "five"
+      },
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBh",
+       "content": "live a"
+      },
+      {
+       "path": "exec.sh",
+       "mode": 493,
+       "bytes": "IyEvYmluL3NoCg==",
+       "content": "#!/bin/sh\n"
+      },
+      {
+       "path": "img.png",
+       "mode": 420,
+       "bytes": "iVBORw0KGgoA//4=",
+       "content": "�PNG\r\n\u001a\n\u0000��"
+      },
+      {
+       "path": "bad.bin",
+       "mode": null,
+       "bytes": "QQ==",
+       "content": "A"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "a.md": "generated a"
+        }
+       },
+       "disk_files": {
+        "5": "five",
+        "a.md": "live a",
+        "exec.sh": "#!/bin/sh\n"
+       },
+       "disk_files_base64": {
+        "img.png": "iVBORw0KGgoA//4=",
+        "bad.bin": "QQ"
+       },
+       "disk_modes": {
+        "5": 384,
+        "exec.sh": 493,
+        "img.png": 420
+       },
+       "absent_paths": [
+        "gone.md",
+        "x/y.md",
+        "gone.md"
+       ],
+       "disk_links": {
+        "3": "/abs/target",
+        "link.md": "target.md"
+       }
+      },
+      "snap1"
+     ],
+     "result": [
+      {
+       "path": "5",
+       "mode": 384,
+       "bytes": "Zml2ZQ==",
+       "content": "five"
+      },
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBh",
+       "content": "live a"
+      },
+      {
+       "path": "exec.sh",
+       "mode": 493,
+       "bytes": "IyEvYmluL3NoCg==",
+       "content": "#!/bin/sh\n"
+      },
+      {
+       "path": "img.png",
+       "mode": 420,
+       "bytes": "iVBORw0KGgoA//4=",
+       "content": "�PNG\r\n\u001a\n\u0000��"
+      },
+      {
+       "path": "bad.bin",
+       "mode": null,
+       "bytes": "QQ==",
+       "content": "A"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       },
+       "disk_files": {}
+      }
+     ],
+     "result": [
+      {
+       "path": "2",
+       "mode": null,
+       "bytes": "dHdv",
+       "content": "two"
+      },
+      {
+       "path": "CLAUDE.md",
+       "mode": null,
+       "bytes": "IyBjCg==",
+       "content": "# c\n"
+      },
+      {
+       "path": ".claude/settings.json",
+       "mode": null,
+       "bytes": "e30=",
+       "content": "{}"
+      },
+      {
+       "path": "10",
+       "mode": null,
+       "bytes": "dGVu",
+       "content": "ten"
+      },
+      {
+       "path": "AGENTS.md",
+       "mode": null,
+       "bytes": "YQ==",
+       "content": "a"
+      },
+      {
+       "path": "codex.toml",
+       "mode": null,
+       "bytes": "eA==",
+       "content": "x"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       },
+       "absent_paths": [
+        "only.md"
+       ]
+      }
+     ],
+     "result": []
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       },
+       "disk_links": {
+        "l": "t"
+       }
+      }
+     ],
+     "result": []
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       },
+       "disk_files_base64": {
+        "b.bin": "AAEC"
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "b.bin",
+       "mode": null,
+       "bytes": "AAEC",
+       "content": "\u0000\u0001\u0002"
+      }
+     ]
+    },
+    {
+     "fn": "absent",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "a.md": "generated a"
+        }
+       },
+       "disk_files": {
+        "5": "five",
+        "a.md": "live a",
+        "exec.sh": "#!/bin/sh\n"
+       },
+       "disk_files_base64": {
+        "img.png": "iVBORw0KGgoA//4=",
+        "bad.bin": "QQ"
+       },
+       "disk_modes": {
+        "5": 384,
+        "exec.sh": 493,
+        "img.png": 420
+       },
+       "absent_paths": [
+        "gone.md",
+        "x/y.md",
+        "gone.md"
+       ],
+       "disk_links": {
+        "3": "/abs/target",
+        "link.md": "target.md"
+       }
+      }
+     ],
+     "result": [
+      "gone.md",
+      "x/y.md"
+     ]
+    },
+    {
+     "fn": "absent",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       }
+      }
+     ],
+     "result": []
+    },
+    {
+     "fn": "links",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "a.md": "generated a"
+        }
+       },
+       "disk_files": {
+        "5": "five",
+        "a.md": "live a",
+        "exec.sh": "#!/bin/sh\n"
+       },
+       "disk_files_base64": {
+        "img.png": "iVBORw0KGgoA//4=",
+        "bad.bin": "QQ"
+       },
+       "disk_modes": {
+        "5": 384,
+        "exec.sh": 493,
+        "img.png": 420
+       },
+       "absent_paths": [
+        "gone.md",
+        "x/y.md",
+        "gone.md"
+       ],
+       "disk_links": {
+        "3": "/abs/target",
+        "link.md": "target.md"
+       }
+      }
+     ],
+     "result": [
+      {
+       "path": "3",
+       "target": "/abs/target"
+      },
+      {
+       "path": "link.md",
+       "target": "target.md"
+      }
+     ]
+    },
+    {
+     "fn": "links",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "claude": {
+         "2": "two",
+         "CLAUDE.md": "# c\n",
+         ".claude/settings.json": "{}"
+        },
+        "cursor": {
+         "10": "ten",
+         "CLAUDE.md": "dup",
+         "AGENTS.md": "a"
+        }
+       },
+       "harness_files": {
+        "codex": {
+         "AGENTS.md": "dup harness",
+         "codex.toml": "x"
+        }
+       }
+      }
+     ],
+     "result": []
+    }
+   ]
+  },
+  {
+   "name": "trashed files",
+   "calls": [
+    {
+     "fn": "__writeFile",
+     "args": [
+      "trash/a1/keep.md",
+      "trashed keep\n",
+      416
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "trash/a1/old.md",
+      "old mode from trash\n",
+      488
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "trash/a1/zero.md",
+      "zero mode trash\n",
+      0
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "trash/a2/keep.md",
+      "later trash\n",
+      420
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap1",
+      "inline.md",
+      "aW5saW5lIGJ5dGVzCg==",
+      33188
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap1",
+      "binary.bin",
+      "iVBORw0KGgoA//4=",
+      33261
+     ],
+     "result": null
+    },
+    {
+     "fn": "trashedBackup",
+     "args": [
+      "a1",
+      "snap1",
+      "keep.md",
+      33184
+     ],
+     "result": null
+    },
+    {
+     "fn": "trashedBackup",
+     "args": [
+      "a2",
+      "snap1",
+      "keep.md",
+      33152
+     ],
+     "result": null
+    },
+    {
+     "fn": "trashedBackup",
+     "args": [
+      "a1",
+      "snap1",
+      "old.md",
+      0
+     ],
+     "result": null
+    },
+    {
+     "fn": "trashedBackup",
+     "args": [
+      "a1",
+      "snap1",
+      "zero.md",
+      0
+     ],
+     "result": null
+    },
+    {
+     "fn": "trashedBackup",
+     "args": [
+      "a1",
+      "snap1",
+      "lost.md",
+      33188
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap1",
+      "link.md",
+      "dGFyZ2V0Lm1k",
+      41471
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap1",
+      "nomode.md",
+      "bm8gbW9kZQo=",
+      0
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap1",
+      "a.md",
+      "YmFja3VwIGEK",
+      33188
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      "snap2",
+      "other.md",
+      "b3RoZXIgc25hcHNob3QK",
+      33188
+     ],
+     "result": null
+    },
+    {
+     "fn": "backup",
+     "args": [
+      "a0",
+      null,
+      "unlinked.md",
+      "bm8gc25hcHNob3QK",
+      33188
+     ],
+     "result": null
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {},
+       "disk_files": {
+        "a.md": "live a wins"
+       },
+       "trashed_files": [
+        "inline.md",
+        "binary.bin",
+        "keep.md",
+        "old.md",
+        "lost.md",
+        "link.md",
+        "nomode.md",
+        "a.md",
+        "other.md",
+        "unlinked.md",
+        "never.md"
+       ]
+      }
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBhIHdpbnM=",
+       "content": "live a wins"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {},
+       "disk_files": {
+        "a.md": "live a wins"
+       },
+       "trashed_files": [
+        "inline.md",
+        "binary.bin",
+        "keep.md",
+        "old.md",
+        "lost.md",
+        "link.md",
+        "nomode.md",
+        "a.md",
+        "other.md",
+        "unlinked.md",
+        "never.md"
+       ]
+      },
+      "snap1"
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBhIHdpbnM=",
+       "content": "live a wins"
+      },
+      {
+       "path": "binary.bin",
+       "mode": 493,
+       "bytes": "iVBORw0KGgoA//4=",
+       "content": "�PNG\r\n\u001a\n\u0000��"
+      },
+      {
+       "path": "inline.md",
+       "mode": 420,
+       "bytes": "aW5saW5lIGJ5dGVzCg==",
+       "content": "inline bytes\n"
+      },
+      {
+       "path": "keep.md",
+       "mode": 416,
+       "bytes": "dHJhc2hlZCBrZWVwCg==",
+       "content": "trashed keep\n"
+      },
+      {
+       "path": "link.md",
+       "mode": null,
+       "bytes": "dGFyZ2V0Lm1k",
+       "content": "target.md"
+      },
+      {
+       "path": "nomode.md",
+       "mode": null,
+       "bytes": "bm8gbW9kZQo=",
+       "content": "no mode\n"
+      },
+      {
+       "path": "old.md",
+       "mode": 488,
+       "bytes": "b2xkIG1vZGUgZnJvbSB0cmFzaAo=",
+       "content": "old mode from trash\n"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {},
+       "disk_files": {
+        "a.md": "live a wins"
+       },
+       "trashed_files": [
+        "inline.md",
+        "binary.bin",
+        "keep.md",
+        "old.md",
+        "lost.md",
+        "link.md",
+        "nomode.md",
+        "a.md",
+        "other.md",
+        "unlinked.md",
+        "never.md"
+       ]
+      },
+      "snap2"
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBhIHdpbnM=",
+       "content": "live a wins"
+      },
+      {
+       "path": "other.md",
+       "mode": 420,
+       "bytes": "b3RoZXIgc25hcHNob3QK",
+       "content": "other snapshot\n"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {},
+       "disk_files": {
+        "a.md": "live a wins"
+       },
+       "trashed_files": [
+        "inline.md",
+        "binary.bin",
+        "keep.md",
+        "old.md",
+        "lost.md",
+        "link.md",
+        "nomode.md",
+        "a.md",
+        "other.md",
+        "unlinked.md",
+        "never.md"
+       ]
+      },
+      ""
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBhIHdpbnM=",
+       "content": "live a wins"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {},
+       "disk_files": {
+        "a.md": "live a wins"
+       },
+       "trashed_files": [
+        "inline.md",
+        "binary.bin",
+        "keep.md",
+        "old.md",
+        "lost.md",
+        "link.md",
+        "nomode.md",
+        "a.md",
+        "other.md",
+        "unlinked.md",
+        "never.md"
+       ]
+      },
+      "missing"
+     ],
+     "result": [
+      {
+       "path": "a.md",
+       "mode": null,
+       "bytes": "bGl2ZSBhIHdpbnM=",
+       "content": "live a wins"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "c": {
+         "inline.md": "gen"
+        }
+       },
+       "trashed_files": [
+        "inline.md"
+       ]
+      },
+      "snap1"
+     ],
+     "result": [
+      {
+       "path": "inline.md",
+       "mode": 420,
+       "bytes": "aW5saW5lIGJ5dGVzCg==",
+       "content": "inline bytes\n"
+      }
+     ]
+    },
+    {
+     "fn": "liveRestore",
+     "args": [
+      {
+       "plugins": [],
+       "resources": [],
+       "platform_files": {
+        "c": {
+         "inline.md": "gen"
+        }
+       },
+       "trashed_files": []
+      },
+      "snap1"
+     ],
+     "result": [
+      {
+       "path": "inline.md",
+       "mode": null,
+       "bytes": "Z2Vu",
+       "content": "gen"
+      }
+     ]
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 33188
+      }
+     ],
+     "result": 420
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 33261
+      }
+     ],
+     "result": 493
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 35309
+      }
+     ],
+     "result": 2541
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 41471
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 16877
+      }
+     ],
+     "result": 493
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 0
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a1",
+       "relative_path": "old.md",
+       "mode": 0
+      }
+     ],
+     "result": 488
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a1",
+       "relative_path": "zero.md",
+       "mode": 0
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a1",
+       "relative_path": "nowhere.md",
+       "mode": 0
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a1",
+       "relative_path": "old.md",
+       "mode": 40960
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 61440
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 4095
+      }
+     ],
+     "result": 4095
+    },
+    {
+     "fn": "backupFileMode",
+     "args": [
+      {
+       "in_trash": true,
+       "apply_id": "a9",
+       "relative_path": "x.md",
+       "mode": 4096
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "bytes and modes",
+   "calls": [
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "a",
+       "content": "plain é"
+      }
+     ],
+     "result": "cGxhaW4gw6k="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "a",
+       "content": "plain é"
+      }
+     ],
+     "result": [
+      {
+       "path": "a",
+       "mode": null,
+       "bytes": "cGxhaW4gw6k=",
+       "content": "plain é"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "a",
+       "content": "plain",
+       "encoding": "utf8"
+      }
+     ],
+     "result": "cGxhaW4="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "a",
+       "content": "plain",
+       "encoding": "utf8"
+      }
+     ],
+     "result": [
+      {
+       "path": "a",
+       "mode": null,
+       "bytes": "cGxhaW4=",
+       "content": "plain"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QUJD"
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QUJD",
+       "content": "ABC"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ==",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QQ=="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ==",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QQ==",
+       "content": "A"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QQ=="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QQ==",
+       "content": "A"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUI",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QUI="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUI",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QUI=",
+       "content": "AB"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "Q",
+       "encoding": "base64"
+      }
+     ],
+     "result": ""
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "Q",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "",
+       "content": ""
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "",
+       "encoding": "base64"
+      }
+     ],
+     "result": ""
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "",
+       "content": ""
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QU\nJD\n",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QUJD"
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QU\nJD\n",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QUJD",
+       "content": "ABC"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "-_8",
+       "encoding": "base64"
+      }
+     ],
+     "result": "+/8="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "-_8",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "+/8=",
+       "content": "��"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ==QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QQ=="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QQ==QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QQ==",
+       "content": "A"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUJD=QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QUJD"
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "QUJD=QUJD",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QUJD",
+       "content": "ABC"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "Q!U*J D",
+       "encoding": "base64"
+      }
+     ],
+     "result": "QUJD"
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "Q!U*J D",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "QUJD",
+       "content": "ABC"
+      }
+     ]
+    },
+    {
+     "fn": "toBytes",
+     "args": [
+      {
+       "path": "b",
+       "content": "iVBORw0KGgoA//4=",
+       "encoding": "base64"
+      }
+     ],
+     "result": "iVBORw0KGgoA//4="
+    },
+    {
+     "fn": "asRestore",
+     "args": [
+      {
+       "path": "b",
+       "content": "iVBORw0KGgoA//4=",
+       "encoding": "base64"
+      }
+     ],
+     "result": [
+      {
+       "path": "b",
+       "mode": null,
+       "bytes": "iVBORw0KGgoA//4=",
+       "content": "�PNG\r\n\u001a\n\u0000��"
+      }
+     ]
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      0
+     ],
+     "result": 0
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      420
+     ],
+     "result": 420
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      33188
+     ],
+     "result": 420
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      35309
+     ],
+     "result": 2541
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      65535
+     ],
+     "result": 4095
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      4095
+     ],
+     "result": 4095
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      4096
+     ],
+     "result": 0
+    },
+    {
+     "fn": "permissionBits",
+     "args": [
+      493
+     ],
+     "result": 493
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "m/file.sh",
+      "x",
+      420
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreFileMode",
+     "args": [
+      "m/file.sh",
+      493
+     ],
+     "result": 493
+    },
+    {
+     "fn": "restoreFileMode",
+     "args": [
+      "m/file.sh"
+     ],
+     "result": 493
+    },
+    {
+     "fn": "restoreFileMode",
+     "args": [
+      "m/file.sh",
+      33152
+     ],
+     "result": 384
+    },
+    {
+     "fn": "restoreFileMode",
+     "args": [
+      "m/file.sh",
+      0
+     ],
+     "result": 0
+    },
+    {
+     "fn": "restoreFileMode",
+     "args": [
+      "m/file.sh",
+      420
+     ],
+     "result": 420
+    }
+   ]
+  },
+  {
+   "name": "restore blockers",
+   "calls": [
+    {
+     "fn": "__writeFile",
+     "args": [
+      "b/file",
+      "f"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "b/dir/sub"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__writeFile",
+     "args": [
+      "b/dir/sub/leaf.md",
+      "l"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/b/dir",
+      "b/dirlink"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "/tmp/ht-fs-layer-fixture/b/file",
+      "b/filelink"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__symlink",
+     "args": [
+      "nowhere",
+      "b/dangling"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__mkdir",
+     "args": [
+      "outer"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "free.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "new/deep/free.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "file"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "file/child.md"
+     ],
+     "result": "file"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "file/a/b.md"
+     ],
+     "result": "file"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dir"
+     ],
+     "result": "dir"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dir/sub"
+     ],
+     "result": "dir/sub"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dir/sub/leaf.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dir/sub/new.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dir/sub/leaf.md/x"
+     ],
+     "result": "dir/sub/leaf.md"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dirlink/sub/new.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dirlink"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "filelink/x.md"
+     ],
+     "result": "filelink"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "filelink"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dangling/x.md"
+     ],
+     "result": "dangling"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "dangling"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "../outer"
+     ],
+     "result": "../outer"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "../b/file/x"
+     ],
+     "result": "file"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      "./dir/../file/y"
+     ],
+     "result": "file"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b",
+      ""
+     ],
+     "result": ""
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b/",
+      "dir/sub/"
+     ],
+     "result": "dir/sub"
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "missing",
+      "a/b.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "b/file",
+      "x.md"
+     ],
+     "result": null
+    },
+    {
+     "fn": "restoreBlocker",
+     "args": [
+      "/",
+      "tmp"
+     ],
+     "result": "tmp"
+    },
+    {
+     "fn": "blockedMessage",
+     "args": [
+      "a.md",
+      "a.md"
+     ],
+     "result": "Skipped restoring a.md (a folder is at that path). HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedMessage",
+     "args": [
+      "a/b.md",
+      "a"
+     ],
+     "result": "Skipped restoring a/b.md (a is in the way). HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedMessage",
+     "args": [
+      "a/b.md",
+      "a",
+      "link"
+     ],
+     "result": "Skipped restoring the link a/b.md (a is in the way). HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedMessage",
+     "args": [
+      "a.md",
+      "a.md",
+      "link"
+     ],
+     "result": "Skipped restoring the link a.md (a folder is at that path). HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedMessage",
+     "args": [
+      "a.md",
+      "a.md",
+      "file"
+     ],
+     "result": "Skipped restoring a.md (a folder is at that path). HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedGroupMessage",
+     "args": [
+      "x",
+      [
+       "x/a",
+       "x/b"
+      ]
+     ],
+     "result": "Skipped restoring 2 files (x is in the way): x/a, x/b. HarnessTap never removes it. Move it away, then run the command again."
+    },
+    {
+     "fn": "blockedGroupMessage",
+     "args": [
+      "x",
+      []
+     ],
+     "result": "Skipped restoring 0 files (x is in the way): . HarnessTap never removes it. Move it away, then run the command again."
+    }
+   ]
+  }
+ ]
+}
