@@ -80,7 +80,7 @@ fn replays_the_recorded_goose_calls() {
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
     let (mut checked, mut held, mut warned, mut imported, mut mismatched) = (0, 0, 0, 0, 0);
-    let (mut may_hold, mut may_held, mut urlless) = (0, 0, 0);
+    let (mut may_hold, mut may_held, mut urlless, mut aliased) = (0, 0, 0, 0);
     let mut failures = Vec::new();
     for scenario in fixture["scenarios"].as_array().unwrap() {
         build_tree(home, scenario["tree"].as_array().unwrap());
@@ -109,6 +109,7 @@ fn replays_the_recorded_goose_calls() {
                 warned += usize::from(c.get("warnings").is_some());
                 may_hold += usize::from(c.get("mayHold").is_some());
                 urlless += usize::from(c.get("urlless").is_some());
+                aliased += usize::from(c.get("aliased").is_some());
                 let got = (
                     got.map(|v| emit_rs::json::stringify(&v, "")),
                     Value::Array(warnings.take()),
@@ -137,9 +138,9 @@ fn replays_the_recorded_goose_calls() {
     }
     let _ = fs::remove_dir_all(home);
     assert_eq!(checked, fixture["total"].as_u64().unwrap());
-    assert!(held > 0 && warned > 0 && imported > 0 && urlless > 0);
+    assert!(held > 0 && warned > 0 && imported > 0 && urlless > 0 && aliased > 0);
     println!(
-        "{checked} calls, {held} held, {may_held} of {may_hold} that may hold held, {urlless} with an http server with no url"
+        "{checked} calls, {held} held, {may_held} of {may_hold} that may hold held, {urlless} with an http server with no url, {aliased} into a file with aliases"
     );
     assert!(
         mismatched == 0,

@@ -16,9 +16,10 @@
 //!
 //! Known gaps (recorded in `rust/MAP.md`): `.inf` and `.nan` come back as `null`, because a
 //! `serde_json::Value` cannot hold them; a carriage return outside a CRLF line break returns
-//! [`YamlError::Unsupported`]; collection keys, the YAML 1.1 tags (`!!binary`,
-//! `!!timestamp`, `!!set`, `!!omap`, `!!pairs`) and the alias-count limit are not reproduced, and
-//! the first two return [`YamlError::Unsupported`].
+//! [`YamlError::Unsupported`]; collection keys and the YAML 1.1 tags (`!!binary`,
+//! `!!timestamp`, `!!set`, `!!omap`, `!!pairs`) are not reproduced and return
+//! [`YamlError::Unsupported`], and so does an alias inside the node it names (the original's
+//! value is circular). Aliases count against `maxAliasCount` as in the original.
 
 #![forbid(unsafe_code)]
 
@@ -30,8 +31,8 @@ pub use emit_rs::yaml::{stringify, stringify_default};
 
 mod preserving_edit;
 pub use preserving_edit::{
-    PathStep, edit_yaml_preserving_comments, edit_yaml_preserving_comments_with_undefined,
-    unsupported_source,
+    EmitShared, PathStep, Shared, edit_yaml_preserving_comments,
+    edit_yaml_preserving_comments_with, unsupported_source,
 };
 
 /// Why `parse` failed.
@@ -106,6 +107,22 @@ fn has_lone_carriage_return(source: &str) -> bool {
 
 /// `parse(source)`.
 pub fn parse(source: &str) -> Result<Value, YamlError> {
+    parse_with(source, false).map(|(value, _)| value)
+}
+
+/// The collections a value reaches at more than one path, each as the paths it is reached
+/// at: the original's value holds one object there.
+pub type SharedGroups = Vec<Vec<Vec<PathStep>>>;
+
+/// `parse(source)`, and where its value reaches one collection more than once: an alias is
+/// the anchored node's own object, and so is every collection inside it. Unsupported where
+/// an alias is inside the node it names (the original's value is circular) and where more
+/// than 1000 paths are shared.
+pub fn parse_shared(source: &str) -> Result<(Value, SharedGroups), YamlError> {
+    parse_with(source, true)
+}
+
+fn parse_with(source: &str, shared: bool) -> Result<(Value, SharedGroups), YamlError> {
     // The original's lexer skips a byte order mark at the start; saphyr reads it as content.
     let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
     if has_lone_carriage_return(source) {
@@ -162,12 +179,129 @@ pub fn parse(source: &str) -> Result<Value, YamlError> {
         ));
     }
     match docs.pop().flatten() {
-        None => Ok(Value::Null),
+        None => Ok((Value::Null, Vec::new())),
         Some(node) => {
             let mut anchors = HashMap::new();
-            to_js(&node, &mut anchors)
+            let value = to_js(&node, &mut anchors)?;
+            let groups = if shared {
+                shared_groups(&node)?
+            } else {
+                Vec::new()
+            };
+            Ok((value, groups))
         }
     }
+}
+
+/// Every path each collection node is reached at, aliases followed.
+fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
+    struct Walk<'a> {
+        anchored: HashMap<usize, &'a Node>,
+        /// The paths of each collection, in the order first reached.
+        paths: Vec<Vec<Vec<PathStep>>>,
+        /// Where each collection's paths are in `paths`.
+        index: HashMap<*const Node, usize>,
+        open: Vec<*const Node>,
+        path: Vec<PathStep>,
+        count: usize,
+    }
+    impl<'a> Walk<'a> {
+        fn node(&mut self, node: &'a Node) -> Result<(), YamlError> {
+            let node = match node {
+                Node::Alias(id) => match self.anchored.get(id) {
+                    Some(target) => *target,
+                    None => return Ok(()),
+                },
+                other => {
+                    if let Node::Seq { anchor, .. }
+                    | Node::Map { anchor, .. }
+                    | Node::Scalar { anchor, .. } = other
+                        && *anchor != 0
+                    {
+                        self.anchored.insert(*anchor, other);
+                    }
+                    other
+                }
+            };
+            let at = node as *const Node;
+            if self.open.contains(&at) {
+                return Err(YamlError::Unsupported(
+                    "an alias inside the node it names (the original's value is circular)".into(),
+                ));
+            }
+            match node {
+                Node::Seq { items, .. } => {
+                    self.reach(at)?;
+                    self.open.push(at);
+                    for (i, item) in items.iter().enumerate() {
+                        self.path.push(PathStep::Index(i));
+                        self.node(item)?;
+                        self.path.pop();
+                    }
+                    self.open.pop();
+                }
+                Node::Map { pairs, .. } => {
+                    self.reach(at)?;
+                    self.open.push(at);
+                    for (k, v) in pairs {
+                        // Keys are scalars here (`to_js` refused the rest) and hold no alias
+                        // to a collection.
+                        let key = match to_js(k, &mut HashMap::new()) {
+                            Ok(js_key) => match non_finite_key(k) {
+                                Some(name) => name.to_owned(),
+                                None => string_key(&js_key)?,
+                            },
+                            Err(_) => {
+                                return Err(YamlError::Unsupported(
+                                    "an alias as a mapping key".into(),
+                                ));
+                            }
+                        };
+                        self.path.push(PathStep::Key(key));
+                        self.node(v)?;
+                        self.path.pop();
+                    }
+                    self.open.pop();
+                }
+                _ => {}
+            }
+            Ok(())
+        }
+
+        fn reach(&mut self, at: *const Node) -> Result<(), YamlError> {
+            self.count += 1;
+            if self.count > 100_000 {
+                return Err(YamlError::Unsupported("too many collection paths".into()));
+            }
+            let here = self.path.clone();
+            match self.index.get(&at) {
+                Some(&i) => self.paths[i].push(here),
+                None => {
+                    self.index.insert(at, self.paths.len());
+                    self.paths.push(vec![here]);
+                }
+            }
+            Ok(())
+        }
+    }
+    let mut walk = Walk {
+        anchored: HashMap::new(),
+        paths: Vec::new(),
+        index: HashMap::new(),
+        open: Vec::new(),
+        path: Vec::new(),
+        count: 0,
+    };
+    walk.node(root)?;
+    let groups: SharedGroups = walk
+        .paths
+        .into_iter()
+        .filter(|paths| paths.len() > 1)
+        .collect();
+    if groups.iter().map(Vec::len).sum::<usize>() > 1000 {
+        return Err(YamlError::Unsupported("more than 1000 shared paths".into()));
+    }
+    Ok(groups)
 }
 
 /// Whether `source` reads an alias (`*name`). The original's values keep the identity of
@@ -498,13 +632,64 @@ fn string_key(js_key: &Value) -> Result<String, YamlError> {
     })
 }
 
-fn to_js(node: &Node, anchors: &mut HashMap<usize, Value>) -> Result<Value, YamlError> {
+/// `MAX_ALIAS_COUNT`: `parse`'s default `maxAliasCount`.
+const MAX_ALIAS_COUNT: usize = 100;
+
+/// An anchored node as `toJS` keeps it: its value, how often it was read (`count`) and
+/// `aliasCount`.
+struct Anchor<'a> {
+    node: &'a Node,
+    value: Value,
+    count: usize,
+    alias_count: usize,
+}
+
+/// `getAliasCount(doc, node, anchors)`.
+fn alias_count(node: &Node, anchors: &HashMap<usize, Anchor>) -> usize {
+    match node {
+        Node::Alias(id) => anchors.get(id).map_or(0, |a| a.count * a.alias_count),
+        Node::Seq { items, .. } => items
+            .iter()
+            .map(|i| alias_count(i, anchors))
+            .max()
+            .unwrap_or(0),
+        Node::Map { pairs, .. } => pairs
+            .iter()
+            .map(|(k, v)| alias_count(k, anchors).max(alias_count(v, anchors)))
+            .max()
+            .unwrap_or(0),
+        Node::Scalar { .. } => 1,
+    }
+}
+
+fn to_js<'a>(node: &'a Node, anchors: &mut HashMap<usize, Anchor<'a>>) -> Result<Value, YamlError> {
     let (value, anchor) = match node {
         Node::Alias(id) => {
-            return anchors
-                .get(id)
-                .cloned()
-                .ok_or_else(|| parse_error("BAD_ALIAS", "Aliased anchor not found"));
+            // saphyr refuses an alias to a name not yet seen, so one whose node is not read
+            // yet is inside it: the original's value is circular.
+            if !anchors.contains_key(id) {
+                return Err(YamlError::Unsupported(
+                    "an alias inside the node it names (the original's value is circular)".into(),
+                ));
+            }
+            // `Alias.toJS`: count the read against `maxAliasCount`.
+            let source = anchors[id].node;
+            let count = {
+                let a = anchors.get_mut(id).expect("checked above");
+                a.count += 1;
+                a.count
+            };
+            if anchors[id].alias_count == 0 {
+                let c = alias_count(source, anchors);
+                anchors.get_mut(id).expect("checked above").alias_count = c;
+            }
+            if count * anchors[id].alias_count > MAX_ALIAS_COUNT {
+                return Err(parse_error(
+                    "ALIAS_COUNT",
+                    "Excessive alias count indicates a resource exhaustion attack",
+                ));
+            }
+            return Ok(anchors[id].value.clone());
         }
         Node::Scalar {
             value,
@@ -553,7 +738,15 @@ fn to_js(node: &Node, anchors: &mut HashMap<usize, Value>) -> Result<Value, Yaml
         }
     };
     if anchor != 0 {
-        anchors.insert(anchor, value.clone());
+        anchors.insert(
+            anchor,
+            Anchor {
+                node,
+                value: value.clone(),
+                count: 1,
+                alias_count: 0,
+            },
+        );
     }
     Ok(value)
 }

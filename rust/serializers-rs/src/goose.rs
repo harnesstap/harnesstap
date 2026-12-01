@@ -156,44 +156,61 @@ fn mcp_to_extension(
     meta: &Value,
     live: Option<&Value>,
     live_uri_undefined: bool,
-) -> (Map<String, Value>, bool) {
+) -> (Map<String, Value>, bool, Vec<&'static str>) {
     let mut e = Map::new();
+    // The keys whose value is the live entry's own (the same object in the original).
+    let mut from_live: Vec<&'static str> = Vec::new();
     e.insert("name".into(), name.into());
     if prop(Some(meta), "transport").and_then(Value::as_str) == Some("http") {
         e.insert("type".into(), "streamable_http".into());
         let live_uri = prop(live, "uri").filter(|_| !live_uri_undefined);
-        let uri = nullish(prop(Some(meta), "url")).or(live_uri);
+        let meta_url = nullish(prop(Some(meta), "url"));
+        if meta_url.is_none() && live_uri.is_some() {
+            from_live.push("uri");
+        }
+        let uri = meta_url.or(live_uri);
         e.insert("uri".into(), uri.cloned().unwrap_or(Value::Null));
         e.insert("enabled".into(), true.into());
         e.insert("description".into(), "".into());
         e.insert("timeout".into(), 300.into());
-        return (e, uri.is_none());
+        return (e, uri.is_none(), from_live);
     }
     let live_envs = prop(live, "envs").filter(|v| v.is_object());
     let empty = Value::Object(Map::new());
     let meta_env = nullish(prop(Some(meta), "env"));
     let env = meta_env.or(live_envs).unwrap_or(&empty);
     e.insert("type".into(), "stdio".into());
-    let cmd = nullish(prop(Some(meta), "command"))
-        .or_else(|| nullish(prop(live, "cmd")))
-        .cloned()
-        .unwrap_or_else(|| "".into());
+    let field = |meta_key: &str, live_key: &'static str, from_live: &mut Vec<&'static str>| {
+        let own = nullish(prop(Some(meta), meta_key));
+        let kept = own
+            .is_none()
+            .then(|| nullish(prop(live, live_key)))
+            .flatten();
+        if kept.is_some() {
+            from_live.push(live_key);
+        }
+        own.or(kept).cloned()
+    };
+    let cmd = field("command", "cmd", &mut from_live).unwrap_or_else(|| "".into());
     e.insert("cmd".into(), cmd);
-    let args = nullish(prop(Some(meta), "args"))
-        .or_else(|| nullish(prop(live, "args")))
-        .cloned()
-        .unwrap_or_else(|| Value::Array(Vec::new()));
+    let args = field("args", "args", &mut from_live).unwrap_or_else(|| Value::Array(Vec::new()));
     e.insert("args".into(), args);
+    if meta_env.is_none() && live_envs.is_some() {
+        from_live.push("envs");
+    }
     e.insert("envs".into(), env.clone());
     let env_keys = match (meta_env, prop(live, "env_keys")) {
-        (None, Some(live_keys)) => live_keys.clone(),
+        (None, Some(live_keys)) => {
+            from_live.push("env_keys");
+            live_keys.clone()
+        }
         _ => Value::Array(object_keys(env)),
     };
     e.insert("env_keys".into(), env_keys);
     e.insert("enabled".into(), true.into());
     e.insert("description".into(), "".into());
     e.insert("timeout".into(), 300.into());
-    (e, false)
+    (e, false, from_live)
 }
 
 fn goose_field_key(name: &str, field: &str) -> String {
@@ -284,6 +301,69 @@ fn without_stale_command_fields(
     Ok(next)
 }
 
+fn key_path(keys: &[&str]) -> Vec<yaml_rs::PathStep> {
+    keys.iter()
+        .map(|k| yaml_rs::PathStep::Key((*k).to_owned()))
+        .collect()
+}
+
+/// Whether the original adds its entries to the live `extensions` mapping itself:
+/// `withoutStaleCommandFields` returns it as it is when there is no record.
+fn merged_in_place(existing: &Map<String, Value>, record: Option<&Value>) -> bool {
+    !record.is_some_and(truthy) && existing.get("extensions").is_some_and(Value::is_object)
+}
+
+fn get_at_mut<'a>(value: &'a mut Value, path: &[yaml_rs::PathStep]) -> Option<&'a mut Value> {
+    let mut at = value;
+    for step in path {
+        at = match (step, at) {
+            (yaml_rs::PathStep::Key(k), Value::Object(map)) => map.get_mut(k)?,
+            (yaml_rs::PathStep::Index(i), Value::Array(items)) => items.get_mut(*i)?,
+            _ => return None,
+        };
+    }
+    Some(at)
+}
+
+fn set_at(value: &mut Value, path: &[yaml_rs::PathStep], to: Value) {
+    if let Some(at) = get_at_mut(value, path) {
+        *at = to;
+    }
+}
+
+/// The live file's shared collections (`yaml_rs::parse_shared`), followed through the merge:
+/// a path whose object the merge makes anew leaves its group, and so does every path below a
+/// value it replaces or deletes. The paths left still reach one object in the original.
+#[derive(Default)]
+struct Shared {
+    groups: yaml_rs::SharedGroups,
+}
+
+impl Shared {
+    /// The paths of the object at `path`: its group, or `path` alone.
+    fn group_of(&self, path: &[yaml_rs::PathStep]) -> Vec<Vec<yaml_rs::PathStep>> {
+        self.groups
+            .iter()
+            .find(|g| g.iter().any(|p| p == path))
+            .cloned()
+            .unwrap_or_else(|| vec![path.to_vec()])
+    }
+
+    /// The object at `path` is new; the values inside it are kept.
+    fn drop_at(&mut self, path: &[yaml_rs::PathStep]) {
+        for group in &mut self.groups {
+            group.retain(|p| p != path);
+        }
+    }
+
+    /// The value at `path` is new, and so is everything inside it.
+    fn drop_below(&mut self, path: &[yaml_rs::PathStep]) {
+        for group in &mut self.groups {
+            group.retain(|p| !p.starts_with(path));
+        }
+    }
+}
+
 /// `mergeGooseConfig(existingContent, mcpServers, record)`: the live `config.yaml` with
 /// HarnessTap's extensions merged in.
 fn merge_goose_config(
@@ -294,15 +374,17 @@ fn merge_goose_config(
 ) -> JsResult<String> {
     let existing_content = existing_content.filter(|c| !c.is_empty());
     let mut existing = Map::new();
+    // The collections the live file reaches more than once (aliases): one object each in the
+    // original, written with an anchor where `next` still reaches it twice.
+    let mut shared = Shared::default();
     if let Some(content) = existing_content {
         match parse_goose_yaml(path, content)? {
             None => return Err(UNPARSEABLE_YAML.to_owned()),
             Some(Value::Object(map)) => {
-                // The original writes a collection the file reaches twice with an anchor.
                 if yaml_rs::has_alias(content) {
-                    return Err(format!(
-                        "{HELD_PREFIX}goose would merge into {path}, which uses YAML aliases this port does not keep"
-                    ));
+                    shared.groups = yaml_rs::parse_shared(content)
+                        .map_err(|e| held_yaml(path, &e))?
+                        .1;
                 }
                 existing = map;
             }
@@ -310,9 +392,34 @@ fn merge_goose_config(
             Some(_) => return Err(UNPARSEABLE_YAML.to_owned()),
         }
     }
+    let extensions = key_path(&["extensions"]);
+    // The paths the merged extensions mapping is reached at: with no record the original adds
+    // its entries to the live mapping itself, so every alias of it shows them too.
+    let mirrors: Vec<Vec<yaml_rs::PathStep>> = if merged_in_place(&existing, record) {
+        shared.group_of(&extensions)
+    } else {
+        // A new mapping: a spread of the live one, or `{}` in place of another value.
+        if existing.get("extensions").is_some_and(Value::is_object) {
+            shared.drop_at(&extensions);
+        } else {
+            shared.drop_below(&extensions);
+        }
+        vec![extensions.clone()]
+    };
+    let below = |rest: &[&str]| -> Vec<Vec<yaml_rs::PathStep>> {
+        mirrors
+            .iter()
+            .map(|m| {
+                let mut p = m.clone();
+                p.extend(key_path(rest));
+                p
+            })
+            .collect()
+    };
     let mut merged = spread(&Value::Object(existing));
     let mut current = match merged.get("extensions") {
         Some(Value::Object(extensions)) => {
+            // The entries it copies are new mappings; the server loop below drops them.
             without_stale_command_fields(extensions, servers, record)?
         }
         _ => Map::new(),
@@ -332,7 +439,24 @@ fn merge_goose_config(
         }
         let live = current.get(name).filter(|v| v.is_object()).cloned();
         let was_undefined = live.is_some() && undefined_uri.iter().any(|n| n == name);
-        let (entry, uri_undefined) = mcp_to_extension(name, metadata, live.as_ref(), was_undefined);
+        let (entry, uri_undefined, from_live) =
+            mcp_to_extension(name, metadata, live.as_ref(), was_undefined);
+        // `{ ...live, ...entry }` or `entry`: a new mapping; the entry's own values are new
+        // unless taken from the live entry.
+        for at in below(&[name]) {
+            if live.is_some() {
+                shared.drop_at(&at);
+                for key in entry.keys() {
+                    if !from_live.contains(&key.as_str()) {
+                        let mut inside = at.clone();
+                        inside.push(yaml_rs::PathStep::Key(key.clone()));
+                        shared.drop_below(&inside);
+                    }
+                }
+            } else {
+                shared.drop_below(&at);
+            }
+        }
         let has_uri = entry.contains_key("uri");
         let value = match live {
             Some(live) => {
@@ -348,35 +472,45 @@ fn merge_goose_config(
         }
         current.insert(name.to_owned(), Value::Object(value));
     }
-    merged.insert("extensions".into(), Value::Object(current));
-    let next = Value::Object(merged);
+    let current = Value::Object(current);
+    merged.insert("extensions".into(), current.clone());
+    let mut next = Value::Object(merged);
+    for mirror in mirrors.iter().filter(|m| **m != extensions) {
+        set_at(&mut next, mirror, current.clone());
+    }
+    // A group left with one path is never met twice, so it writes no anchor.
+    let groups = shared.groups;
     // What `stringify` writes of it: the `undefined` keys left out.
     let mut written = next.clone();
-    if let Some(Value::Object(extensions)) = written.get_mut("extensions") {
-        for name in &undefined_uri {
-            if let Some(Value::Object(entry)) = extensions.get_mut(name) {
-                entry.shift_remove("uri");
+    for mirror in &mirrors {
+        if let Some(Value::Object(extensions)) = get_at_mut(&mut written, mirror) {
+            for name in &undefined_uri {
+                if let Some(Value::Object(entry)) = extensions.get_mut(name) {
+                    entry.shift_remove("uri");
+                }
             }
         }
     }
-    let whole = || format!("{}\n", yaml_rs::stringify_default(&written));
+    let whole = || {
+        format!(
+            "{}\n",
+            emit_rs::yaml::stringify_default_shared(&written, &groups)
+        )
+    };
     match existing_content {
         // A live file that reads as `null` gets the editor's fallback, the whole file. The
         // editor counts each `undefined` key as the original does.
         Some(content) => {
             let undefined: Vec<Vec<yaml_rs::PathStep>> = undefined_uri
                 .iter()
-                .map(|name| {
-                    ["extensions", name, "uri"]
-                        .map(|k| yaml_rs::PathStep::Key(k.to_owned()))
-                        .to_vec()
-                })
+                .flat_map(|name| below(&[name, "uri"]))
                 .collect();
-            yaml_rs::edit_yaml_preserving_comments_with_undefined(
+            yaml_rs::edit_yaml_preserving_comments_with(
                 content,
                 &next,
                 &undefined,
-                &|v| yaml_rs::stringify_default(v),
+                &groups,
+                &|v, groups| emit_rs::yaml::stringify_default_shared(v, groups),
                 &whole,
             )
             .map_err(|e| held_yaml(path, &e))

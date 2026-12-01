@@ -7,9 +7,8 @@
 // apply sees it.
 // A call is marked `held` when it scans a YAML file the port refuses (`.inf` or `.nan`
 // spellings, a lone carriage return, or a shape listed below) or a package.json serde_json
-// refuses, or merges into a cordis.patch.yml or settings.yaml that the port refuses, that reads
-// an alias, or that the original fails to parse, or writes a preset whose description is a
-// collection; the port must then return a `Held:` error. A call marked `mayHold` (a merge into
+// refuses, or merges into a cordis.patch.yml or settings.yaml that the port refuses, whose value
+// is circular, or that the original fails to parse; the port must then return a `Held:` error. A call marked `mayHold` (a merge into
 // a CRLF file the editor may refuse) must match or be held.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-deepseek-harness-fixtures.mjs
@@ -95,6 +94,16 @@ function readsAlias(text) {
   }
 }
 
+/** A document whose value is circular (an alias inside the node it names): the port holds it. */
+function circularAlias(text) {
+  try {
+    JSON.stringify(parse(text));
+    return false;
+  } catch (error) {
+    return /circular/i.test(String(error?.message));
+  }
+}
+
 function parses(text) {
   try {
     parse(text);
@@ -121,6 +130,17 @@ const CORDIS_DOCS = [
   "- {insert: [{id: mine, name: \"@deepseek-ai/dsh-mcp-client\", config: {serverName: \"\"}}]}\n",
   "- insert:\n    - name: \"@deepseek-ai/dsh-mcp-client\"\n      config: {serverName: deep, transport: weird}\n  extra: {insert: [{name: \"@deepseek-ai/dsh-mcp-client\", config: {serverName: nested}}]}\n",
   "- &op\n  insert:\n    - id: mine\n      name: x\n- *op\n",
+  "- &op\n  insert:\n    - &it {id: mine, name: x, config: &c {a b: [1]}}\n    - id: harnesstap-mcp-old\n      config: *c\n- *op\n- remove: *it\n",
+  "- insert: &ins\n    - id: harnesstap-x\n      name: y\n    - &k {id: keep, name: z, config: {list: &l [a b, c]}}\n- insert: *ins\n- other: *l\n- *k\n",
+  "# mine\n- &r {remove: a b}\n- insert:\n    - {id: mine, ref: *r}  # keep\n- *r\n",
+  "- &h {id: harnesstap-hooks-claude-code, name: h}\n- insert: [*h, {id: mine, sub: &s {x: y z}}]\n- also: [*s, *s]\n",
+  "- &op\n  insert:\n    - &it {id: mine, n: &c [1]}\n    - {id: other, n: *c}\n    - {id: harnesstap-x}\n- *op\n",
+  "- insert: [{id: harnesstap-a}]\n- &r {remove: x y}\n- *r\n",
+  "- &op {insert: [{id: mine}, {id: harnesstap-z}], meta: &m {k: [v]}}\n- *op\n- x: *m\n",
+  "- insert: [&h {id: harnesstap-a, k: [1]}]\n- insert: [{id: mine, k: [1]}]\n- also: *h\n",
+  "- insert: [{id: harnesstap-a}]\n- {x: &c [1], y: *c}\n- {x: [2], y: [3]}\n",
+  "- insert: [{id: harnesstap-a, x: &c [1], y: *c}]\n- insert: [{id: mine, x: [2], y: [3]}]\n",
+  "- &a [*a]\n",
   "- insert:\n    - id: harnesstap-mcp-a\n      name: \"@deepseek-ai/dsh-mcp-client\"\n      config: {serverName: a, timeout: .inf}\n",
   "- { not: [closed\n",
   "a: 1\na: 2\n",
@@ -142,6 +162,14 @@ const SETTINGS_DOCS = [
   "just text\n",
   "theme: has spaces\nlist:\n  - a b\n",
   "base: &b {provider: p, model: m}\nagent-default-model: *b\n",
+  "agent-default-model: &m {provider: p, model: m, extra: &e [x y]}\npermission: *m\nother: *e\n",
+  "base: &p {defaultPreset: read-only, rules: &r [a, b]}\npermission: *p\nmirror: *p\nrules2: *r\n",
+  "agent-default-model: &s [a b]\npermission: *s\nx: *s\n",
+  "# c\nshared: &x {k: v w}\nagent-default-model:\n  provider: *x\n  model: m  # mine\npermission:\n  defaultPreset: *x\n  keep: *x\n",
+  "base: &p {defaultPreset: r, a: &x [1 2], b: *x}\npermission: *p\n",
+  "x: &x {k: [1]}\nagent-default-model: {provider: *x, model: *x, keep: *x}\nother: *x\npermission: {defaultPreset: *x}\n",
+  "agent-default-model: &s [[a]]\nx: *s\n",
+  "a: &a {b: *a}\n",
   "a: .nan\n",
   "{ broken\n",
   "a: 1\na: 2\n",
@@ -286,7 +314,7 @@ function resources() {
   for (let i = 0; i < int(3); i++) {
     const name = chance(0.04) ? pick([5, null]) : pick(["Reviewer", "reviewer", "My Agent!", "", "!!!", "ÉCRIVAIN", "a--b"]);
     const r = { type: "agent", name, content: pick(["You review.", "multi\nline persona", ""]), metadata: {} };
-    const description = chance(0.04) ? pick([{ a: 1 }, ["x"]]) : pick(["Reviews code", "", undefined, null, 0]);
+    const description = chance(0.04) ? pick([{ a: 1 }, ["x"], [], {}, { k: ["w ".repeat(45)] }, [{ a: "b" }, "c"]]) : pick(["Reviews code", "", undefined, null, 0]);
     if (description === undefined) delete r.description;
     else r.description = description;
     if (chance(0.05)) delete r.content;
@@ -326,7 +354,7 @@ function scanGlobalHeld(tree, dsh) {
     if (!path.startsWith(`${dsh}/`)) continue;
     const rest = path.slice(dsh.length + 1);
     const yaml = rest === "cordis.patch.yml" || rest === "settings.yaml" || /^\.agent-presets\/[^/]+\/(preset|agent\.cordis)\.yml$/.test(rest);
-    if (yaml && text && portRefuses(text)) return true;
+    if (yaml && text && (portRefuses(text) || circularAlias(text))) return true;
     const pkg = /^profiles\/web\/node_modules\/((@[^/.][^/]*\/[^/.][^/]*)|([^/.@][^/]*))\/package\.json$/.test(rest);
     if (pkg && SERDE_REFUSED.some((make) => text === make(text.match(/"name":"([^"]*)"/)?.[1] ?? ""))) return true;
   }
@@ -335,7 +363,7 @@ function scanGlobalHeld(tree, dsh) {
 
 function serializeGlobalFlags(tree, dsh, rs, call) {
   const blank = (t) => t === undefined || t.trim().length === 0;
-  const bad = (t) => !blank(t) && (portRefuses(t) || readsAlias(t) || !parses(t));
+  const bad = (t) => !blank(t) && (portRefuses(t) || circularAlias(t) || !parses(t));
   const cordis = textAt(tree, `${dsh}/cordis.patch.yml`.replace(/^home\/\.\.\//, ""));
   const settings = textAt(tree, `${dsh}/settings.yaml`.replace(/^home\/\.\.\//, ""));
   const err = call.error ?? "";
@@ -345,18 +373,21 @@ function serializeGlobalFlags(tree, dsh, rs, call) {
   const overlay = rs.some((r) => r.type === "model_config") || rs.some((r) => r.type === "permission" && ["workspace-write", "danger-full-access"].includes(r.metadata?.pattern));
   const reachedSettings = overlay && !flags.held && !/reading '(transport|pattern|model)'|cordis\.patch/.test(err);
   if (reachedSettings && bad(settings)) flags.held = true;
+  // A merge into a file that reads an alias: the shared nodes are kept (counted).
+  if (!flags.held && call.result && ((reachedCordis && !blank(cordis) && readsAlias(cordis)) || (reachedSettings && !blank(settings) && readsAlias(settings)))) flags.aliased = true;
   const agents = new Map();
   for (const r of rs) if (r.type === "agent" && typeof r.name === "string") agents.set(sanitizePresetId(r.name), r);
-  if (!flags.held && call.result && [...agents.values()].some((r) => r.description && typeof r.description === "object")) flags.held = true;
-  // A default model with no model name merged into a live mapping: the port holds where its
-  // editor and the original's may differ.
+  // A collection description is the preset's name too, written with an anchor (counted).
+  if (!flags.held && call.result && [...agents.values()].some((r) => r.description && typeof r.description === "object")) flags.sharedDescription = true;
+  // A default model with no model name merged into a live mapping: the original's `next`
+  // holds `model: undefined`, which its editor counts (counted).
   const model = rs.find((r) => r.type === "model_config");
   let liveModel = false;
   try {
     const parsed = parse(settings ?? "");
     liveModel = parsed && typeof parsed === "object" && parsed["agent-default-model"] && typeof parsed["agent-default-model"] === "object" && !Array.isArray(parsed["agent-default-model"]);
   } catch {}
-  if (!flags.held && reachedSettings && liveModel && model?.metadata && typeof model.metadata === "object" && model.metadata.model === undefined) flags.mayHold = true;
+  if (!flags.held && call.result && reachedSettings && liveModel && model?.metadata && typeof model.metadata === "object" && model.metadata.model === undefined) flags.modelUndefined = true;
   if (!flags.held && ((reachedCordis && cordis?.includes("\r\n")) || (reachedSettings && settings?.includes("\r\n")))) flags.mayHold = true;
   return flags;
 }
@@ -410,6 +441,44 @@ for (let i = 0; i < 600; i++) {
     const call = { fn: "serialize", env, args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
     Object.assign(call, serializeGlobalFlags(chainTree, dsh, rs, call));
     scenarios.push({ name: `tree-${i}-chain-${n}`, tree: chainTree, calls: [call] });
+  }
+}
+// Every cordis.patch.yml and settings.yaml with aliases, alone and together, against resource
+// sets that replace HarnessTap's inserts and merge the default model and permission preset.
+{
+  const withAlias = (docs) => docs.filter((t) => t.includes("&") && !circularAlias(t));
+  const r = (type, name, metadata) => ({ id: `${type}-${name}`, type, name, description: "", content: "", source: "", metadata });
+  const SETS = [
+    [],
+    [r("mcp_server", "one", { transport: "stdio", command: "npx", args: ["-y", "a b"] }), r("model_config", "default", { model: "m" })],
+    [r("mcp_server", "two", { transport: "http", url: "https://s" }), r("hook", "lint0", { event: "PreToolUse", script: "lint.sh", matcher: "Bash" }), r("permission", "p0", { action: "allow", pattern: "workspace-write" }), r("model_config", "default", { model: "m", provider: "openai" })],
+    [r("model_config", "default", { provider: "p" })],
+    [r("permission", "p0", { action: "allow", pattern: "danger-full-access" })],
+    [r("model_config", "default", { model: { k: [2] }, provider: { k: [3] } })],
+  ];
+  const cordisDocs = [undefined, ...withAlias(CORDIS_DOCS)];
+  const settingsDocs = [undefined, ...withAlias(SETTINGS_DOCS)];
+  let n = 0;
+  for (const cordis of cordisDocs) {
+    for (const settings of settingsDocs) {
+      if (cordis === undefined && settings === undefined) continue;
+      const dsh = "home/.dsh";
+      const ops = [];
+      if (cordis !== undefined) ops.push(["file", `${dsh}/cordis.patch.yml`, cordis]);
+      if (settings !== undefined) ops.push(["file", `${dsh}/settings.yaml`, settings]);
+      const calls = [];
+      for (const set of SETS) {
+        const tree = buildTree(ops);
+        setEnv(null);
+        const s = new DeepSeekHarnessSerializer();
+        const rs = structuredClone(set);
+        const options = { target: "global", projectRoot: HOME };
+        const call = { fn: "serialize", env: null, args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
+        Object.assign(call, serializeGlobalFlags(tree, dsh, rs, call));
+        calls.push(call);
+      }
+      scenarios.push({ name: `alias-${n++}`, tree: buildTree(ops), calls });
+    }
   }
 }
 delete process.env.DSH_HOME;
