@@ -622,6 +622,27 @@ fn stash_pristine_file(
     Ok(true)
 }
 
+/// `backupFileForRemoval`: back the file or link up before it is removed or
+/// replaced outside the safe removal (a removal backup row, the bytes in the
+/// apply's trash folder).
+pub(crate) fn backup_file_for_removal(
+    ctx: &Ctx,
+    root_path: &str,
+    relative_path: &str,
+    apply_id: &str,
+    snapshot_id: Option<&str>,
+) -> Result<()> {
+    backup_on_disk_file(
+        ctx,
+        root_path,
+        relative_path,
+        apply_id,
+        snapshot_id,
+        false,
+        false,
+    )
+}
+
 /// Backs a file up before it goes. A pristine regular file costs no copy in
 /// the database (its trash file is the backup); anything else keeps the full
 /// copy in the database as well.
