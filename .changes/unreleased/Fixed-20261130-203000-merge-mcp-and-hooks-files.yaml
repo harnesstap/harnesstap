@@ -1,0 +1,3 @@
+kind: Fixed
+body: Applying MCP servers or hooks no longer replaces a whole MCP or hooks file. HarnessTap now merges its servers into the Roo, Continue, Trae, Cline, OpenHands, Antigravity, Amazon Q and Cody MCP files and Copilot's `~/.copilot/mcp-config.json` server by server, and its hooks into Muse `.muse/hooks.json` and the Muse `settings.json` hooks event by event, keeping your other servers, events and settings. Aider no longer receives MCP servers in its `.aider.conf.yml`.
+time: 2026-11-30T20:30:00.000000Z

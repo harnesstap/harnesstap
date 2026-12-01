@@ -189,8 +189,8 @@ export function mergeClaudeUserJsonContent(
 
 /**
  * Overlay Muse user-settings keys onto the live `settings.json`.
- * Always writes `schema_version: 1`. Merges `mcp_servers` key-wise.
- * Replaces `hooks` when present in the overlay. Leaves model defaults, TUI,
+ * Always writes `schema_version: 1`. Merges `mcp_servers` key-wise and
+ * `hooks` event by event, so events HarnessTap does not write are kept. Leaves model defaults, TUI,
  * runtime_capabilities, telemetry, and managed_hooks_path unless overlayed.
  */
 export function mergeMuseSettingsContent(
@@ -204,7 +204,7 @@ export function mergeMuseSettingsContent(
   return overlayJsonPreservingFormat(
     existingRaw,
     { schema_version: 1, ...generated },
-    { mergeObjectKeys: ["mcp_servers"] },
+    { mergeObjectKeys: ["mcp_servers", "hooks"] },
   );
 }
 

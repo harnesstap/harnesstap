@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { managedKeyShape } from "../services/format-preserving-config.js";
+import { managedKeyShape, overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { buildHooksJson, parseHooksJsonContent, scanHooksFile } from "../services/hook-serialization.js";
@@ -216,19 +216,26 @@ export class MuseCodeSerializer extends BaseSerializer {
 
     const hooks = resources.filter((r) => r.type === "hook");
     if (hooks.length > 0) {
-      files.push({
-        path: hooksPath,
-        content: JSON.stringify(
-          buildHooksJson(
-            hooks.map((r) => ({
-              ...(r.metadata as HookMetadata),
-              name: r.name,
-            })),
-          ),
-          null,
-          2,
+      // `.muse/hooks.json` may hold the user's own hooks: merge event by event.
+      const built: Record<string, unknown> = {
+        ...buildHooksJson(
+          hooks.map((r) => ({
+            ...(r.metadata as HookMetadata),
+            name: r.name,
+          })),
         ),
-      });
+      };
+      this.pushSharedConfigFile(
+        files,
+        hooksPath,
+        () => overlayJsonPreservingFormat(
+          this.readFile(join(projectRoot, hooksPath)),
+          built,
+          { mergeObjectKeys: ["hooks"] },
+        ),
+        options,
+        managedKeyShape(built, ["hooks"]),
+      );
     }
 
     return files;
@@ -284,7 +291,7 @@ export class MuseCodeSerializer extends BaseSerializer {
       MUSE_SETTINGS_RELATIVE,
       () => mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
       options,
-      managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers"]),
+      managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers", "hooks"]),
     );
 
     return files;

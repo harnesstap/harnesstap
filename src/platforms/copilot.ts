@@ -365,7 +365,7 @@ export class CopilotSerializer extends BaseSerializer {
         if (meta.transport === "http" || meta.url) {
           mcpServers[r.name] = {
             type: "http",
-            url: meta.url,
+            ...(meta.url !== undefined ? { url: meta.url } : {}),
             tools: meta.enabled_tools ?? ["*"],
             ...(meta.headers && Object.keys(meta.headers).length > 0
               ? { headers: meta.headers }
@@ -374,18 +374,26 @@ export class CopilotSerializer extends BaseSerializer {
         } else {
           mcpServers[r.name] = {
             type: "local",
-            command: meta.command,
-            args: meta.args,
-            env: meta.env,
+            ...(meta.command !== undefined ? { command: meta.command } : {}),
+            ...(meta.args !== undefined ? { args: meta.args } : {}),
+            ...(meta.env !== undefined ? { env: meta.env } : {}),
             tools: meta.enabled_tools ?? ["*"],
             ...(meta.cwd ? { cwd: meta.cwd } : {}),
           };
         }
       }
-      files.push({
-        path: mcpPath,
-        content: JSON.stringify({ mcpServers }, null, 2),
-      });
+      // `mcp-config.json` is the user's too: merge server by server.
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          this.readFile(join(_projectRoot, mcpPath)),
+          { mcpServers },
+          { mergeObjectKeys: ["mcpServers"] },
+        ),
+        options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
+      );
     }
 
     // Path-scoped rules become `<name>.instructions.md` with `applyTo` globs.
