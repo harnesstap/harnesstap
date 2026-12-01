@@ -82,3 +82,23 @@ fn reads_shared_collections_like_the_original() {
         failures[..failures.len().min(4)].join("\n\n")
     );
 }
+
+/// The port's own bounds: more than 1000 shared paths, or more than 100000 collection paths,
+/// are refused (`Unsupported`), never read differently.
+#[test]
+fn refuses_past_its_bounds() {
+    let aliases = |n: usize| format!("a: &s {{}}\nb: [{}]\n", vec!["*s"; n].join(", "));
+    let groups = parse_shared(&aliases(999)).expect("1000 shared paths").1;
+    assert_eq!(groups.iter().map(Vec::len).sum::<usize>(), 1000);
+    assert!(matches!(
+        parse_shared(&aliases(1000)),
+        Err(YamlError::Unsupported(_))
+    ));
+    // The root and its items: one path each.
+    let items = |n: usize| format!("[{}]\n", vec!["[]"; n].join(", "));
+    assert!(parse_shared(&items(99_999)).is_ok());
+    assert!(matches!(
+        parse_shared(&items(100_000)),
+        Err(YamlError::Unsupported(_))
+    ));
+}

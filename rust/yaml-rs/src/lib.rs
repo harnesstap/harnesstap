@@ -197,7 +197,10 @@ fn parse_with(source: &str, shared: bool) -> Result<(Value, SharedGroups), YamlE
 fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
     struct Walk<'a> {
         anchored: HashMap<usize, &'a Node>,
-        paths: Vec<(*const Node, Vec<Vec<PathStep>>)>,
+        /// The paths of each collection, in the order first reached.
+        paths: Vec<Vec<Vec<PathStep>>>,
+        /// Where each collection's paths are in `paths`.
+        index: HashMap<*const Node, usize>,
         open: Vec<*const Node>,
         path: Vec<PathStep>,
         count: usize,
@@ -271,9 +274,12 @@ fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
                 return Err(YamlError::Unsupported("too many collection paths".into()));
             }
             let here = self.path.clone();
-            match self.paths.iter_mut().find(|(n, _)| *n == at) {
-                Some((_, paths)) => paths.push(here),
-                None => self.paths.push((at, vec![here])),
+            match self.index.get(&at) {
+                Some(&i) => self.paths[i].push(here),
+                None => {
+                    self.index.insert(at, self.paths.len());
+                    self.paths.push(vec![here]);
+                }
             }
             Ok(())
         }
@@ -281,6 +287,7 @@ fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
     let mut walk = Walk {
         anchored: HashMap::new(),
         paths: Vec::new(),
+        index: HashMap::new(),
         open: Vec::new(),
         path: Vec::new(),
         count: 0,
@@ -289,7 +296,6 @@ fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
     let groups: SharedGroups = walk
         .paths
         .into_iter()
-        .map(|(_, paths)| paths)
         .filter(|paths| paths.len() > 1)
         .collect();
     if groups.iter().map(Vec::len).sum::<usize>() > 1000 {

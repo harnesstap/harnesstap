@@ -83,10 +83,16 @@ for (const n of [49, 50, 99, 100, 101]) {
   counted.push(`a: &m {k: 1}\nb: [${Array(n).fill("*m").join(", ")}]\n`);
   counted.push(`a: &e []\nb: [${Array(n).fill("*e").join(", ")}]\n`);
 }
-for (const [inner, outer] of [[5, 20], [10, 10], [10, 9], [9, 10], [3, 33], [4, 25], [2, 50], [1, 99]]) {
+for (const [inner, outer] of [[5, 20], [10, 10], [10, 9], [9, 10], [3, 33], [4, 25], [2, 50], [1, 99], [2, 51], [2, 90], [3, 34], [4, 26], [5, 21], [11, 10]]) {
   counted.push(`a: &i {k: 1}\nb: &o [${Array(inner).fill("*i").join(", ")}]\nc: [${Array(outer).fill("*o").join(", ")}]\n`);
 }
 counted.push("a: &i {k: 1}\nb: &o {x: *i, y: [*i, *i]}\nc: &p [*o, *o, *i]\nd: [*p, *p, *o]\n");
+// A grid around the threshold, so the counts that multiply land on both sides of it.
+for (let inner = 1; inner <= 6; inner++) {
+  for (let outer = 2; outer <= 60; outer += 2) {
+    counted.push(`a: &i {k: [1]}\nb: &o [${Array(inner).fill("*i").join(", ")}]\nc: [${Array(outer).fill("*o").join(", ")}]\n`);
+  }
+}
 const cases = [];
 for (let i = 0; i < 4000 + counted.length; i++) {
   const source = i < counted.length ? counted[i] : documentText();
