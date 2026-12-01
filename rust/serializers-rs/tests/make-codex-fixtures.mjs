@@ -192,6 +192,36 @@ for (let i = 0; i < 500; i++) {
     scenarios.push({ name: `tree-${i}-chain-${next.target}-${n}`, tree: chainTree, calls: [call] });
   }
 }
+// Question 2 in Codex: stdio servers HarnessTap wrote, then moved to http. Half the commands
+// and args are edited by the user first: those stay; the untouched ones go.
+const q2Rand = chainRand(0xc0de2);
+const q2Pick = (xs) => xs[Math.floor(q2Rand() * xs.length)];
+for (let i = 0; i < 150; i++) {
+  const live = q2Pick(["", 'model = "o3"\n[mcp_servers.mine]\ncommand = "m"\nargs = ["--x"]\n', '[mcp_servers.one]\ncommand = "user"\n']);
+  const tree = buildTree(live ? [["file", CONFIG, live]] : []);
+  const s = new CodexSerializer();
+  const names = ["one", "two", "three"].filter(() => q2Rand() < 0.7);
+  const first = names.map((name, n) => ({ id: `q${n}`, type: "mcp_server", name, content: "", description: "", source: CONFIG, metadata: q2Pick([{ transport: "stdio", command: "npx", args: ["-y", name] }, { transport: "stdio", command: "uvx" }, { transport: "stdio", command: "npx", args: ["-y", name], env: { K: "v" } }]) }));
+  const options = { target: "project", projectRoot: HOME };
+  const call = { fn: "serialize", args: [first, HOME, options], ...(await capture(() => s.serialize(first, HOME, { ...options, surfaceWarnings: [] }))) };
+  scenarios.push({ name: `q2-${i}`, tree, calls: [call] });
+  const written = call.result?.find((f) => f.path === CONFIG);
+  if (!written) continue;
+  let content = written.content;
+  for (const name of names) {
+    const r = q2Rand();
+    if (r < 0.25) content = content.replace(new RegExp(`(\\[mcp_servers\\.${name}\\]\\ncommand = ")(\\w+)`), "$1$2-mine");
+    else if (r < 0.5) content = content.replace(new RegExp(`(\\[mcp_servers\\.${name}\\]\\ncommand = "\\w+"\\nargs = \\[)`), '$1"--mine", ');
+  }
+  const next = first.filter(() => q2Rand() < 0.9).map((r) => q2Rand() < 0.7 ? { ...r, metadata: { transport: "http", url: `https://${r.name}` } } : r);
+  const records = { [CONFIG]: written.managedEntries ?? {} };
+  const chainOptions = { ...options, managedEntryRecords: q2Rand() < 0.2 ? {} : records };
+  const chainTree = buildTree([["file", CONFIG, content]]);
+  const warnings = [];
+  const chained = { fn: "serialize", args: [next, HOME, chainOptions], ...(await capture(() => s.serialize(next, HOME, { ...chainOptions, surfaceWarnings: warnings }))) };
+  if (warnings.length) chained.warnings = warnings;
+  scenarios.push({ name: `q2-${i}-chain`, tree: chainTree, calls: [chained] });
+}
 rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/codex.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
