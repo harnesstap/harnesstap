@@ -1,0 +1,5 @@
+kind: Fixed
+body: In OpenCode, when an MCP server HarnessTap manages has no URL, command or environment of its own, HarnessTap now keeps the one you set in opencode.json instead of removing it.
+time: 2026-11-30T20:15:00.000000Z
+custom:
+  Issue: ""
