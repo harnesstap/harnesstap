@@ -16,6 +16,7 @@ harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 platforms-rs = { path = "../platforms-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
+yaml-rs = { path = "../yaml-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [lints.clippy]

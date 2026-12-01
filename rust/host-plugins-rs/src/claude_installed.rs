@@ -102,7 +102,11 @@ pub fn get_installed_plugin_record(
     let Some(file) = read_installed_plugins_file(home_root).filter(|f| !f.is_null()) else {
         return Ok(None);
     };
-    Ok(first_record(&file, reference)?
+    // `file?.plugins?.[ref]?.[0]`: a file without `plugins` has no record.
+    let record = js::get(&file, "plugins")
+        .and_then(|plugins| js::get(&plugins, reference))
+        .and_then(|records| js::get(&records, "0"));
+    Ok(record
         .filter(emit_rs::js::truthy)
         .map(|record| js::spread(&record)))
 }
