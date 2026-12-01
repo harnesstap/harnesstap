@@ -715,7 +715,17 @@ export interface SerializedFile {
    * adds do not count as a change.
    */
   managedKeys?: ManagedKeyShape;
+  /**
+   * For a config file shared with the user: per list (`permissions.allow`,
+   * `hooks.Stop`, `mcpServers.github.command`), the hashes of the entries
+   * HarnessTap added there and still manages. Saved with the file's ownership
+   * rows once it is written, and passed back to the next serialize.
+   */
+  managedEntries?: ManagedEntryRecord;
 }
+
+/** Per list in a shared config file, the hashes of the entries HarnessTap added there. */
+export type ManagedEntryRecord = Record<string, string[]>;
 
 /**
  * The keys HarnessTap writes in a shared config file: `true` for a top-level
@@ -753,6 +763,12 @@ export interface SerializeOptions {
   /** When false, SKILL.md emit uses library content (status/dry-run). Default true. */
   mergeLiveSkillMarkdown?: boolean;
   surfaceWarnings?: SurfaceWarning[];
+  /**
+   * Per output path, what HarnessTap recorded the last time it wrote that
+   * shared config (`SerializedFile.managedEntries`). A path with no record
+   * keeps every live entry.
+   */
+  managedEntryRecords?: Record<string, ManagedEntryRecord>;
 }
 
 export interface PlatformSerializer {
