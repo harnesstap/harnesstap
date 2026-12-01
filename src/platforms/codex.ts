@@ -3,7 +3,6 @@ import { parse } from "smol-toml";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import {
-  overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
   managedKeyShape,
 } from "../services/format-preserving-config.js";
@@ -629,16 +628,25 @@ export class CodexSerializer extends BaseSerializer {
         }
       }
 
+      const stale = this.withoutStaleServerFields(
+        configPath,
+        existingContent,
+        "toml",
+        "mcp_servers",
+        (overlay.mcp_servers ?? {}) as Record<string, Record<string, unknown>>,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         configPath,
         () => overlayTomlPreservingFormat(
-          existingContent,
+          stale.existing,
           overlay,
           mergeConfigDocuments,
         ),
         options,
         managedKeyShape(overlay, ["mcp_servers", "permissions", "shell_environment_policy"]),
+        stale.recorded,
       );
     }
 
@@ -659,16 +667,12 @@ export class CodexSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      this.pushSharedConfigFile(
+      this.pushHooksConfigFile(
         files,
         hooksPath,
-        () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          generated as unknown as Record<string, unknown>,
-          { mergeObjectKeys: ["hooks"] },
-        ),
+        this.readFile(join(projectRoot, hooksPath)),
+        generated as unknown as Record<string, unknown>,
         options,
-        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 

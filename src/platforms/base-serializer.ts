@@ -10,9 +10,16 @@ import { filterMcpServersForTargetPath } from "../services/mcp-target.js";
 import {
   UneditableConfigError,
   UnparseableConfigError,
+  managedKeyShape,
+  overlayJsonPreservingFormat,
   uneditableConfigWarning,
   unreadableConfigWarning,
 } from "../services/format-preserving-config.js";
+import {
+  dropStaleServerFields,
+  liveJsonSection,
+  mergeManagedLists,
+} from "../services/managed-entries.js";
 import type {
   PlatformSerializer,
   Resource,
@@ -24,6 +31,7 @@ import type {
   PlatformPaths,
   SerializerTarget,
   SerializeOptions,
+  ManagedEntryRecord,
   ManagedKeyShape,
 } from "../types.js";
 
@@ -343,6 +351,7 @@ export abstract class BaseSerializer implements PlatformSerializer {
     build: () => string,
     options: SerializeOptions,
     managedKeys?: ManagedKeyShape,
+    managedEntries?: ManagedEntryRecord,
   ): void {
     let content: string;
     try {
@@ -356,7 +365,66 @@ export abstract class BaseSerializer implements PlatformSerializer {
       );
       return;
     }
-    files.push({ path, content, ...(managedKeys ? { managedKeys } : {}) });
+    files.push({
+      path,
+      content,
+      ...(managedKeys ? { managedKeys } : {}),
+      ...(managedEntries ? { managedEntries } : {}),
+    });
+  }
+
+  /**
+   * `existing` without the live command and args of servers HarnessTap now writes
+   * without a command, when they are still what HarnessTap last wrote there; and
+   * the record of what HarnessTap writes now. See `dropStaleServerFields`.
+   */
+  protected withoutStaleServerFields(
+    path: string,
+    existing: string | null | undefined,
+    format: "json" | "toml",
+    serversKey: string,
+    servers: Readonly<Record<string, object>>,
+    options: SerializeOptions,
+    fields: readonly string[] = ["command", "args"],
+  ): { existing: string | null | undefined; recorded: ManagedEntryRecord } {
+    return dropStaleServerFields(
+      existing,
+      format,
+      serversKey,
+      servers,
+      options.managedEntryRecords?.[path],
+      fields,
+    );
+  }
+
+  /**
+   * Push a hooks JSON file merged into the live one event by event, and each event's
+   * list entry by entry: the user's entries are kept, and an entry is removed only
+   * when the record says HarnessTap added it and HarnessTap no longer writes it.
+   */
+  protected pushHooksConfigFile(
+    files: SerializedFile[],
+    path: string,
+    existing: string | null | undefined,
+    generated: Record<string, unknown>,
+    options: SerializeOptions,
+  ): void {
+    const events = mergeManagedLists(
+      liveJsonSection(existing, "hooks"),
+      (generated.hooks ?? {}) as Record<string, unknown[]>,
+      options.managedEntryRecords?.[path],
+      "hooks",
+      undefined,
+    );
+    const overlay = { ...generated, hooks: events.section };
+    this.pushSharedConfigFile(
+      files,
+      path,
+      () => overlayJsonPreservingFormat(existing, overlay, { mergeObjectKeys: ["hooks"] }),
+      options,
+      managedKeyShape(generated, ["hooks"]),
+      events.recorded,
+    );
   }
 
   protected emitSkillWithAuxiliary(

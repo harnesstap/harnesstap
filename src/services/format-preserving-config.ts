@@ -211,6 +211,11 @@ function collectChangedPaths(
   return diffs;
 }
 
+/** `raw` without the JSON property at `path`, keeping comments and layout. */
+export function removeJsonPath(raw: string, path: JSONPath): string {
+  return applyEdits(raw, modify(raw, path, undefined, { formattingOptions: detectJsonFormatting(raw) }));
+}
+
 export function applyJsonObjectPreservingFormat(
   existingRaw: string,
   existing: Record<string, unknown>,

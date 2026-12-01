@@ -3,11 +3,14 @@ import { parse } from "smol-toml";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import {
-  overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
   managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
+import {
+  liveTomlSection,
+  mergeManagedLists,
+} from "../services/managed-entries.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
 import type {
   AgentMetadata,
@@ -20,6 +23,7 @@ import type {
   ResourceCreateInput,
   SerializedFile,
   SerializeOptions,
+  ManagedEntryRecord,
 } from "../types.js";
 
 type GrokConfigDocument = Record<string, unknown>;
@@ -554,6 +558,8 @@ export class GrokBuildSerializer extends BaseSerializer {
     const mcps = this.mcpServersForTarget(resources, configPath);
     const permissions = resources.filter((r) => r.type === "permission");
     const modelConfigs = resources.filter((r) => r.type === "model_config");
+    const permissionLists = buildPermissionSection(permissions) as Record<string, string[]>;
+    const configRecord = configPath ? options.managedEntryRecords?.[configPath] : undefined;
     const managedCount =
       mcps.length +
       permissions.length +
@@ -562,28 +568,46 @@ export class GrokBuildSerializer extends BaseSerializer {
     if (managedCount > 0 && configPath) {
       const existingContent = this.readFile(join(projectRoot, configPath));
       const overlay: GrokConfigDocument = {};
+      const recorded: ManagedEntryRecord = {};
 
       if (mcps.length > 0) {
         overlay.mcp_servers = buildMcpServers(mcps);
       }
-      if (permissions.length > 0) {
-        overlay.permission = buildPermissionSection(permissions);
+      const permission = mergeManagedLists(
+        liveTomlSection(existingContent, "permission"),
+        permissionLists,
+        configRecord,
+        "permission",
+        [],
+      );
+      Object.assign(recorded, permission.recorded);
+      if (Object.keys(permission.section).length > 0) {
+        overlay.permission = permission.section;
       }
       if (target === "global" && modelConfigs.length > 0) {
         const metadata = modelConfigs[0]?.metadata as ModelConfigMetadata;
         overlay.models = { default: metadata.model };
       }
 
+      const stale = this.withoutStaleServerFields(
+        configPath,
+        existingContent,
+        "toml",
+        "mcp_servers",
+        (overlay.mcp_servers ?? {}) as Record<string, Record<string, unknown>>,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         configPath,
         () => overlayTomlPreservingFormat(
-          existingContent,
+          stale.existing,
           overlay,
           mergeConfigDocuments,
         ),
         options,
         managedKeyShape(overlay, ["mcp_servers", "permission"]),
+        { ...stale.recorded, ...recorded },
       );
     }
 
@@ -596,16 +620,12 @@ export class GrokBuildSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      this.pushSharedConfigFile(
+      this.pushHooksConfigFile(
         files,
         relativeHooksPath,
-        () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, relativeHooksPath)),
-          generated as unknown as Record<string, unknown>,
-          { mergeObjectKeys: ["hooks"] },
-        ),
+        this.readFile(join(projectRoot, relativeHooksPath)),
+        generated as unknown as Record<string, unknown>,
         options,
-        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 
