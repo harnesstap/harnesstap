@@ -29,7 +29,10 @@ use std::collections::HashMap;
 pub use emit_rs::yaml::{stringify, stringify_default};
 
 mod preserving_edit;
-pub use preserving_edit::{edit_yaml_preserving_comments, unsupported_source};
+pub use preserving_edit::{
+    PathStep, edit_yaml_preserving_comments, edit_yaml_preserving_comments_with_undefined,
+    unsupported_source,
+};
 
 /// Why `parse` failed.
 #[derive(Clone, Debug, PartialEq, Eq)]

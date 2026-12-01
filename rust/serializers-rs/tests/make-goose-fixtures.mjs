@@ -290,10 +290,12 @@ async function serializeCall(s, tree, rs, options) {
   const text = configText(tree, configPath);
   const touched = (call.result ?? []).some((f) => f.path === configPath) || warnings.some((w) => w.path === configPath);
   if (text && (portRefuses(text) || mergesAlias(text)) && touched) call.held = true;
-  // The port may also hold a CRLF file its editor refuses, and an http server with no url
-  // merged into a live entry (the original's entry holds `uri: undefined`).
+  // The port may also hold a CRLF file its editor refuses.
+  if (!call.held && text && touched && text.includes("\r\n")) call.mayHold = true;
+  // An http server with no url merged into a live entry: the original's entry holds
+  // `uri: undefined` (counted for the test's floor).
   const urlless = rs.some((r) => r.type === "mcp_server" && r.metadata?.transport === "http" && r.metadata.url == null);
-  if (!call.held && text && touched && (text.includes("\r\n") || urlless)) call.mayHold = true;
+  if (!call.held && text && touched && urlless) call.urlless = true;
   return call;
 }
 

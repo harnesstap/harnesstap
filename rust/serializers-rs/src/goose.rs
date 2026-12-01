@@ -311,15 +311,6 @@ fn merge_goose_config(
         }
     }
     let mut merged = spread(&Value::Object(existing));
-    // The live file's own extension mappings: the only entries its editor walks into.
-    let live_mappings: Vec<String> = match merged.get("extensions") {
-        Some(Value::Object(extensions)) => extensions
-            .iter()
-            .filter(|(_, v)| v.is_object())
-            .map(|(k, _)| k.clone())
-            .collect(),
-        _ => Vec::new(),
-    };
     let mut current = match merged.get("extensions") {
         Some(Value::Object(extensions)) => {
             without_stale_command_fields(extensions, servers, record)?
@@ -327,7 +318,7 @@ fn merge_goose_config(
         _ => Map::new(),
     };
     // The entries whose `uri` is `undefined` in the original (an own key that holds no value):
-    // here it holds `null` in its place until it is dropped below.
+    // here it holds `null` in its place, and the editor and `stringify` leave it out.
     let mut undefined_uri: Vec<String> = Vec::new();
     for r in servers {
         let Some(metadata) = r.get("metadata").filter(|m| truthy(m)) else {
@@ -357,30 +348,39 @@ fn merge_goose_config(
         }
         current.insert(name.to_owned(), Value::Object(value));
     }
-    for name in &undefined_uri {
-        // The original's editor counts the `undefined` key of a live entry it walks into and
-        // emits it as `{}`, which this port's values cannot carry.
-        if live_mappings.contains(name) {
-            return Err(format!(
-                "{HELD_PREFIX}goose would merge an http server with no url into the live entry {name} of {path}"
-            ));
-        }
-        if let Some(Value::Object(entry)) = current.get_mut(name) {
-            entry.shift_remove("uri");
+    merged.insert("extensions".into(), Value::Object(current));
+    let next = Value::Object(merged);
+    // What `stringify` writes of it: the `undefined` keys left out.
+    let mut written = next.clone();
+    if let Some(Value::Object(extensions)) = written.get_mut("extensions") {
+        for name in &undefined_uri {
+            if let Some(Value::Object(entry)) = extensions.get_mut(name) {
+                entry.shift_remove("uri");
+            }
         }
     }
-    merged.insert("extensions".into(), Value::Object(current));
-    let merged = Value::Object(merged);
-    let whole = || format!("{}\n", yaml_rs::stringify_default(&merged));
+    let whole = || format!("{}\n", yaml_rs::stringify_default(&written));
     match existing_content {
-        // A live file that reads as `null` gets the editor's fallback, the whole file.
-        Some(content) => yaml_rs::edit_yaml_preserving_comments(
-            content,
-            &merged,
-            &|v| yaml_rs::stringify_default(v),
-            &whole,
-        )
-        .map_err(|e| held_yaml(path, &e)),
+        // A live file that reads as `null` gets the editor's fallback, the whole file. The
+        // editor counts each `undefined` key as the original does.
+        Some(content) => {
+            let undefined: Vec<Vec<yaml_rs::PathStep>> = undefined_uri
+                .iter()
+                .map(|name| {
+                    ["extensions", name, "uri"]
+                        .map(|k| yaml_rs::PathStep::Key(k.to_owned()))
+                        .to_vec()
+                })
+                .collect();
+            yaml_rs::edit_yaml_preserving_comments_with_undefined(
+                content,
+                &next,
+                &undefined,
+                &|v| yaml_rs::stringify_default(v),
+                &whole,
+            )
+            .map_err(|e| held_yaml(path, &e))
+        }
         None => Ok(whole()),
     }
 }
