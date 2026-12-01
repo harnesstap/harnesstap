@@ -103,6 +103,12 @@ for (let i = 1500; i < 1800; i++) {
   const [a, b] = pick([["plugins", "kache"], ["plugin", "cache"], ["x", "cache"], ["plugins", "x"], ["plugins", "cache"]]);
   record(`${base}/${a}/${b}/mp/${pick(["p", "q"])}/${pick(VERSION_DIRS)}`);
 }
+// Version folders around the semver suffix pattern `[-+][0-9A-Za-z.-]+`.
+for (let i = 1800; i < 1920; i++) {
+  const base = `${ROOT}/c${i}`;
+  const version = pick(["1.0.0-rc-1", "1.0.0+b-2", "1.0.0-a_b", "1.0.0+\u00e9", "1.0.0-a b", "1.0.0-a/b", "1.0.0--", "1.0.0-.", "1.0.0-a+b", "1.0.0+"]);
+  record(`${base}/plugins/cache/mp/p/${version}`);
+}
 function record(query) {
   const entries = [];
   const state = { mayHold: false };
