@@ -294,7 +294,6 @@ fn merge_goose_config(
 ) -> JsResult<String> {
     let existing_content = existing_content.filter(|c| !c.is_empty());
     let mut existing = Map::new();
-    let mut existing_is_record = false;
     if let Some(content) = existing_content {
         match parse_goose_yaml(path, content)? {
             None => return Err(UNPARSEABLE_YAML.to_owned()),
@@ -306,7 +305,6 @@ fn merge_goose_config(
                     ));
                 }
                 existing = map;
-                existing_is_record = true;
             }
             Some(Value::Null) => {}
             Some(_) => return Err(UNPARSEABLE_YAML.to_owned()),
@@ -375,14 +373,15 @@ fn merge_goose_config(
     let merged = Value::Object(merged);
     let whole = || format!("{}\n", yaml_rs::stringify_default(&merged));
     match existing_content {
-        Some(content) if existing_is_record => yaml_rs::edit_yaml_preserving_comments(
+        // A live file that reads as `null` gets the editor's fallback, the whole file.
+        Some(content) => yaml_rs::edit_yaml_preserving_comments(
             content,
             &merged,
             &|v| yaml_rs::stringify_default(v),
             &whole,
         )
         .map_err(|e| held_yaml(path, &e)),
-        _ => Ok(whole()),
+        None => Ok(whole()),
     }
 }
 
