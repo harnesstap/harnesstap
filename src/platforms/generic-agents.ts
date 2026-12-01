@@ -647,20 +647,27 @@ export class GenericAgentsSerializer extends BaseSerializer {
         ),
       );
     } else if (hooksPath && hooks.length > 0) {
-      files.push({
-        path: hooksPath,
-        content: JSON.stringify(
-          buildHooksJson(
-            hooks.map((r) => ({
-              ...(r.metadata as HookMetadata),
-              name: r.name,
-            })),
-            { version: 1 },
-          ),
-          null,
-          2,
+      // `hooks.json` may hold the user's own hooks: merge event by event.
+      const built: Record<string, unknown> = {
+        ...buildHooksJson(
+          hooks.map((r) => ({
+            ...(r.metadata as HookMetadata),
+            name: r.name,
+          })),
+          { version: 1 },
         ),
-      });
+      };
+      this.pushSharedConfigFile(
+        files,
+        hooksPath,
+        () => overlayJsonPreservingFormat(
+          this.readFile(join(projectRoot, hooksPath)),
+          built,
+          { mergeObjectKeys: ["hooks"] },
+        ),
+        options,
+        managedKeyShape(built, ["hooks"]),
+      );
     }
 
     // Skills
@@ -704,7 +711,11 @@ export class GenericAgentsSerializer extends BaseSerializer {
     }
 
     // MCP
-    const mcpServers = this.mcpServersForTarget(resources, mcpPath);
+    // A harness without MCP support (Aider) has no MCP file: its settings
+    // path is its own config.
+    const mcpServers = this.platform.supports.has("mcp")
+      ? this.mcpServersForTarget(resources, mcpPath)
+      : [];
     const sharedMcpFormat = SHARED_MCP_FORMATS[this.platformId];
     if (mcpPath && mcpServers.length > 0 && sharedMcpFormat) {
       const servers: Record<string, Record<string, unknown>> = {};
@@ -725,6 +736,8 @@ export class GenericAgentsSerializer extends BaseSerializer {
         managedKeyShape({ [sharedMcpFormat.wrapper]: servers }, [sharedMcpFormat.wrapper]),
       );
     } else if (mcpPath && mcpServers.length > 0) {
+      // The MCP file is the user's too: merge server by server, and set only
+      // the fields the server has so a live value HarnessTap does not set stays.
       const servers: Record<string, GenericSerializedMcpEntry> = {};
       for (const r of mcpServers) {
         const meta = r.metadata as McpServerMetadata;
@@ -732,23 +745,30 @@ export class GenericAgentsSerializer extends BaseSerializer {
         if (meta.transport === "http") {
           servers[r.name] = {
             ...remoteTypeField(this.platformId, meta),
-            url: meta.url,
+            ...(meta.url !== undefined ? { url: meta.url } : {}),
             ...(meta.headers && Object.keys(meta.headers).length > 0
               ? { headers: meta.headers }
               : {}),
           };
         } else {
           servers[r.name] = {
-            command: meta.command,
-            args: meta.args,
-            env: meta.env,
+            ...(meta.command !== undefined ? { command: meta.command } : {}),
+            ...(meta.args !== undefined ? { args: meta.args } : {}),
+            ...(meta.env !== undefined ? { env: meta.env } : {}),
           };
         }
       }
-      files.push({
-        path: mcpPath,
-        content: JSON.stringify({ mcpServers: servers }, null, 2),
-      });
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          this.readFile(join(projectRoot, mcpPath)),
+          { mcpServers: servers },
+          { mergeObjectKeys: ["mcpServers"] },
+        ),
+        options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+      );
     }
 
     return files;
