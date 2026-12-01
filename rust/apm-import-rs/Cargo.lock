@@ -118,6 +118,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "config-edit-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "regex",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "convert_case"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -639,6 +649,7 @@ name = "lockfile-rs"
 version = "0.1.0"
 dependencies = [
  "collate-rs",
+ "config-edit-rs",
  "db-rs",
  "emit-rs",
  "models-rs",
