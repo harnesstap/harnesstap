@@ -17,7 +17,7 @@
 //! for the shapes of the few invalid documents `parse` reads where the original throws.
 //!
 //! A key of `next` whose value is `undefined` in the original (a JSON value cannot be) is named
-//! by its path in [`edit_yaml_preserving_comments_with_undefined`]: it counts as a key, as
+//! by its path in [`edit_yaml_preserving_comments_with`]: it counts as a key, as
 //! `Object.keys` and `Object.hasOwn` count it, and is left out wherever the original compares
 //! (`JSON.stringify`) or emits (`stringify` drops it) the value it is in.
 
@@ -32,17 +32,65 @@ pub fn edit_yaml_preserving_comments(
     emit: &dyn Fn(&Value) -> String,
     fallback: &dyn Fn() -> String,
 ) -> Result<String, YamlError> {
-    edit_yaml_preserving_comments_with_undefined(source, next, &[], emit, fallback)
+    edit_yaml_preserving_comments_with(source, next, &[], &[], &|v, _| emit(v), fallback)
 }
 
 pub use emit_rs::yaml::PathStep;
 
-/// The keys of `next` that are `undefined` in the original, by path.
-struct Undefined<'a>(&'a [Vec<PathStep>]);
+/// The collections of `next` that are one object, each as the paths it is reached at.
+pub type Shared = [Vec<Vec<PathStep>>];
+
+/// `emit(value)` for a value whose collections at the paths of each group are one object.
+pub type EmitShared<'a> = &'a dyn Fn(&Value, &Shared) -> String;
+
+/// The keys of `next` that are `undefined` in the original, by path, and its shared
+/// collections.
+struct Undefined<'a>(&'a [Vec<PathStep>], &'a Shared);
 
 impl Undefined<'_> {
     fn is(&self, path: &[PathStep]) -> bool {
         self.0.iter().any(|p| p.as_slice() == path)
+    }
+
+    /// The groups inside the items of the sequence at `at` from position `from` on, for
+    /// those items written as one sequence.
+    fn added_items(&self, at: &[PathStep], from: usize) -> Vec<Vec<Vec<PathStep>>> {
+        self.1
+            .iter()
+            .map(|group| {
+                group
+                    .iter()
+                    .filter_map(|p| match p.get(at.len()) {
+                        Some(PathStep::Index(i)) if p.starts_with(at) && *i >= from => {
+                            let mut out = vec![PathStep::Index(i - from)];
+                            out.extend_from_slice(&p[at.len() + 1..]);
+                            Some(out)
+                        }
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .filter(|group| group.len() > 1)
+            .collect()
+    }
+
+    /// The groups below `at`, for a value emitted with the node at `at` as `head`.
+    fn below(&self, at: &[PathStep], head: PathStep) -> Vec<Vec<Vec<PathStep>>> {
+        self.1
+            .iter()
+            .map(|group| {
+                group
+                    .iter()
+                    .filter(|p| p.starts_with(at))
+                    .map(|p| {
+                        let mut out = vec![head.clone()];
+                        out.extend_from_slice(&p[at.len()..]);
+                        out
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .filter(|group| group.len() > 1)
+            .collect()
     }
 
     /// The value at `path` as `JSON.stringify` and `stringify` see it: `None` when it is
@@ -82,15 +130,18 @@ impl Undefined<'_> {
 }
 
 /// `editYamlPreservingComments(source, next, emit, fallback)` where the keys of `next` at
-/// `undefined` are `undefined`; their values in `next` are ignored.
-pub fn edit_yaml_preserving_comments_with_undefined(
+/// `undefined` are `undefined` (their values in `next` are ignored) and the collections at
+/// the paths of each `shared` group are one object: `emit` gets each value it writes with
+/// the groups inside it.
+pub fn edit_yaml_preserving_comments_with(
     source: &str,
     next: &Value,
     undefined: &[Vec<PathStep>],
-    emit: &dyn Fn(&Value) -> String,
+    shared: &Shared,
+    emit: EmitShared,
     fallback: &dyn Fn() -> String,
 ) -> Result<String, YamlError> {
-    let undef = Undefined(undefined);
+    let undef = Undefined(undefined, shared);
     let seen = undef.strip(next, &mut Vec::new());
     let mut path = Vec::new();
     if let Some(e) = unsupported_source(source) {
@@ -223,8 +274,8 @@ fn is_document_marker(line: &str) -> bool {
 }
 
 /// `value` emitted with `emit`, each non-empty line indented by `indent` spaces.
-fn emit_at(value: &Value, indent: usize, emit: &dyn Fn(&Value) -> String) -> Vec<String> {
-    let text = emit(value);
+fn emit_at(value: &Value, shared: &Shared, indent: usize, emit: EmitShared) -> Vec<String> {
+    let text = emit(value, shared);
     let text = text.trim_end_matches('\n');
     let pad = " ".repeat(indent);
     text.split('\n')
@@ -292,7 +343,7 @@ fn edit_mapping(
     next: &Map<String, Value>,
     undef: &Undefined,
     path: &mut Vec<PathStep>,
-    emit: &dyn Fn(&Value) -> String,
+    emit: EmitShared,
     root: bool,
 ) -> Result<Option<Vec<String>>, YamlError> {
     let mut starts: Vec<usize> = Vec::new();
@@ -421,7 +472,10 @@ fn edit_mapping(
                     out.push(lines[start].to_owned());
                     out.extend(body);
                 }
-                None => out.extend(emit_at(&entry_seen(key, seen), indent, emit)),
+                None => {
+                    let shared = undef.below(path, PathStep::Key(key.to_owned()));
+                    out.extend(emit_at(&entry_seen(key, seen), &shared, indent, emit));
+                }
             }
         }
         path.pop();
@@ -434,8 +488,9 @@ fn edit_mapping(
         for key in added {
             path.push(PathStep::Key((*key).to_owned()));
             let seen = undef.strip(&next[*key], path);
+            let shared = undef.below(path, PathStep::Key((*key).to_owned()));
             path.pop();
-            out.extend(emit_at(&entry_seen(key, seen), indent, emit));
+            out.extend(emit_at(&entry_seen(key, seen), &shared, indent, emit));
         }
         out.extend(tail);
     }
@@ -450,7 +505,7 @@ fn edit_sequence(
     next: &[Value],
     undef: &Undefined,
     path: &mut Vec<PathStep>,
-    emit: &dyn Fn(&Value) -> String,
+    emit: EmitShared,
     root: bool,
 ) -> Result<Option<Vec<String>>, YamlError> {
     let mut starts: Vec<usize> = Vec::new();
@@ -517,11 +572,15 @@ fn edit_sequence(
             }
             match body {
                 Some(body) => out.extend(body),
-                None => out.extend(emit_at(
-                    &Value::Array(vec![seen.unwrap_or(Value::Null)]),
-                    indent,
-                    emit,
-                )),
+                None => {
+                    let shared = undef.below(path, PathStep::Index(0));
+                    out.extend(emit_at(
+                        &Value::Array(vec![seen.unwrap_or(Value::Null)]),
+                        &shared,
+                        indent,
+                        emit,
+                    ));
+                }
             }
         }
         path.pop();
@@ -538,7 +597,9 @@ fn edit_sequence(
                 seen
             })
             .collect();
-        out.extend(emit_at(&Value::Array(added), indent, emit));
+        // One `stringify` writes every added item: a group may span them.
+        let shared = undef.added_items(path, old.len());
+        out.extend(emit_at(&Value::Array(added), &shared, indent, emit));
         out.extend(tail);
     }
     Ok(Some(out))

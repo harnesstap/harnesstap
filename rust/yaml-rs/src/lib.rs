@@ -31,8 +31,8 @@ pub use emit_rs::yaml::{stringify, stringify_default};
 
 mod preserving_edit;
 pub use preserving_edit::{
-    PathStep, edit_yaml_preserving_comments, edit_yaml_preserving_comments_with_undefined,
-    unsupported_source,
+    EmitShared, PathStep, Shared, edit_yaml_preserving_comments,
+    edit_yaml_preserving_comments_with, unsupported_source,
 };
 
 /// Why `parse` failed.

@@ -106,7 +106,7 @@ fn refuses_a_document_parse_cannot_read_like_the_original() {
 /// their place, named by path): they count as keys and are left out where it compares or emits.
 #[test]
 fn edits_with_undefined_keys_like_the_original() {
-    use yaml_rs::{PathStep, edit_yaml_preserving_comments_with_undefined};
+    use yaml_rs::{PathStep, edit_yaml_preserving_comments_with};
     let cases: Vec<Value> = serde_json::from_str(include_str!("fixtures/edit-undefined.json"))
         .expect("fixture is JSON");
     assert_eq!(cases.len(), 1566);
@@ -135,11 +135,12 @@ fn edits_with_undefined_keys_like_the_original() {
         // recorded output carries it.
         let written = want.strip_prefix("FALLBACK\n").unwrap_or("");
         let fallback = || format!("FALLBACK\n{written}");
-        let got = edit_yaml_preserving_comments_with_undefined(
+        let got = edit_yaml_preserving_comments_with(
             source,
             next,
             &undefined,
-            &stringify_default,
+            &[],
+            &|v, _| stringify_default(v),
             &fallback,
         );
         // The value in an `undefined` key's place is ignored, whatever it is.
@@ -151,11 +152,12 @@ fn edits_with_undefined_keys_like_the_original() {
             for path in &undefined {
                 place(&mut placed, path, &placeholder);
             }
-            let again = edit_yaml_preserving_comments_with_undefined(
+            let again = edit_yaml_preserving_comments_with(
                 source,
                 &placed,
                 &undefined,
-                &stringify_default,
+                &[],
+                &|v, _| stringify_default(v),
                 &fallback,
             );
             if format!("{again:?}") != format!("{got:?}") {
