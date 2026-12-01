@@ -454,11 +454,16 @@ pub fn apply_json_object_preserving_format(
 pub const UNPARSEABLE_JSON: &str = "The file is not valid JSON, so HarnessTap left it unchanged";
 /// The same for a TOML file.
 pub const UNPARSEABLE_TOML: &str = "The file is not valid TOML, so HarnessTap left it unchanged";
+/// The same for a YAML file.
+pub const UNPARSEABLE_YAML: &str = "The file is not valid YAML, so HarnessTap left it unchanged";
 
 /// Whether an overlay error is `UnparseableConfigError` (the live file is left alone and the
 /// caller warns), as opposed to an edit error.
 pub fn is_unparseable(error: &str) -> bool {
-    error == UNPARSEABLE_JSON || error == UNPARSEABLE_TOML || is_uneditable(error)
+    error == UNPARSEABLE_JSON
+        || error == UNPARSEABLE_TOML
+        || error == UNPARSEABLE_YAML
+        || is_uneditable(error)
 }
 
 /// `overlayJsonPreservingFormat(existingRaw, overlay, { mergeObjectKeys })`: errors with
@@ -1063,8 +1068,10 @@ mod tests {
         assert!(super::is_uneditable(super::UNEDITABLE_TOML));
         assert!(super::is_unparseable(super::UNEDITABLE_TOML));
         assert!(!super::is_uneditable(super::UNPARSEABLE_TOML));
+        assert!(super::is_unparseable(super::UNPARSEABLE_YAML));
+        assert!(!super::is_uneditable(super::UNPARSEABLE_YAML));
         assert!(!super::is_unparseable(
-            "The file is not valid YAML, so HarnessTap left it unchanged"
+            "The file is not valid INI, so HarnessTap left it unchanged"
         ));
         assert!(!super::is_unparseable(""));
     }

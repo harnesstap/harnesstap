@@ -29,7 +29,7 @@ use std::collections::HashMap;
 pub use emit_rs::yaml::{stringify, stringify_default};
 
 mod preserving_edit;
-pub use preserving_edit::edit_yaml_preserving_comments;
+pub use preserving_edit::{edit_yaml_preserving_comments, unsupported_source};
 
 /// Why `parse` failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -165,6 +165,14 @@ pub fn parse(source: &str) -> Result<Value, YamlError> {
             to_js(&node, &mut anchors)
         }
     }
+}
+
+/// Whether `source` reads an alias (`*name`). The original's values keep the identity of
+/// the aliased node, so its `stringify` writes a collection reached twice with an anchor;
+/// the values `parse` returns are copies.
+pub fn has_alias(source: &str) -> bool {
+    let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
+    read_events(source).is_ok_and(|events| events.iter().any(|e| matches!(e, Event::Alias(_))))
 }
 
 fn read_events(source: &str) -> Result<Vec<Event<'_>>, saphyr_parser::ScanError> {
