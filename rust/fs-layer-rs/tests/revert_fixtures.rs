@@ -143,6 +143,7 @@ fn plan_from_spec(spec: &Value) -> RevertPlan {
                     content: s(&f["b64"]).to_owned(),
                     encoding: Some(Encoding::Base64),
                     managed_keys: None,
+                    managed_entries: None,
                 });
                 file.mode = f["mode"].as_u64().map(|m| m as u32);
                 file
@@ -579,5 +580,5 @@ fn snapshot_revert_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(count, 569);
+    assert_eq!(count, 571);
 }

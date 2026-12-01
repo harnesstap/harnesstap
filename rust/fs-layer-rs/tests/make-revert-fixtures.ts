@@ -206,7 +206,7 @@ const RES = SQL("INSERT INTO resources (id, type, name, created_at, updated_at) 
 /** An apply row saying HarnessTap wrote `content` at `path` under `root`. */
 const OWN = (path: string, content: string, root = R, hash?: string) =>
   SQL(
-    `INSERT INTO resource_materializations VALUES ('m${++rowN}', 'res1', 'project', NULL, ${q(root)}, 'claude', ${q(path)}, 'delete-file', ${q(`skill:s1:${rowN}`)}, ${q(hash ?? hashGeneratedContent(content))}, 0, 't', 't');`,
+    `INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m${++rowN}', 'res1', 'project', NULL, ${q(root)}, 'claude', ${q(path)}, 'delete-file', ${q(`skill:s1:${rowN}`)}, ${q(hash ?? hashGeneratedContent(content))}, 0, 't', 't');`,
   );
 const PROJECT = (id: string, root = R) =>
   SQL(`INSERT INTO projects (id, local_id, name, local_path, created_at) VALUES (${q(id)}, ${q(`local-${id}`)}, 'p', ${q(root)}, 't');`);
@@ -298,6 +298,8 @@ const fileTree: Op[] = [
   OWN("gone-owned.md", "owned\n"),
   W(`${R}/gone-mod.md`, "user edit\n"),
   OWN("gone-mod.md", "owned\n"),
+  // Every row so far records entries HarnessTap added: a restored file's are forgotten.
+  SQL(`UPDATE resource_materializations SET managed_entries = '{"hooks.Stop":["h1"]}';`),
   W(`${R}/gone-user.md`, "user\n"),
   op("__mkdir", `${R}/gone-dir`),
   W(`${R}/gone-dir/x.md`, "x\n"),

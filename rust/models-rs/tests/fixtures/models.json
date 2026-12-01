@@ -1,5 +1,5 @@
 {
- "cwd": "/workspace/rust-port-w0",
+ "cwd": "/workspace/wt-recport",
  "scenarios": [
   {
    "name": "projects",
@@ -21,7 +21,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "name": "b",
       "local_path": "/w/b",
@@ -40,7 +40,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGES1P4HC8RS9V691D",
+      "id": "01KDVDNBYGJB4M6DCFG1GBZ1X6",
       "git_origin": "",
       "local_id": "loc1",
       "name": "a",
@@ -59,7 +59,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "local_id": "",
       "name": "b",
@@ -81,7 +81,7 @@
       "github.com/a/b"
      ],
      "result": {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "local_id": "",
       "name": "b",
@@ -103,7 +103,7 @@
       "loc1"
      ],
      "result": {
-      "id": "01KDVDNBYGES1P4HC8RS9V691D",
+      "id": "01KDVDNBYGJB4M6DCFG1GBZ1X6",
       "git_origin": "",
       "local_id": "loc1",
       "name": "a",
@@ -129,7 +129,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "local_id": "",
       "name": "renamed",
@@ -148,7 +148,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNKRGT5AEXKCR8W8FSQYC",
+      "id": "01KDVDNKRGJC9K5TRES5XBEMMJ",
       "git_origin": "github.com/c/d",
       "name": "d",
       "local_path": "/w/d",
@@ -166,7 +166,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGES1P4HC8RS9V691D",
+      "id": "01KDVDNBYGJB4M6DCFG1GBZ1X6",
       "git_origin": "",
       "local_id": "loc1",
       "name": "a2",
@@ -185,7 +185,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNNQ098JR26A23JVCMXYS",
+      "id": "01KDVDNNQ0SRCZMY5EFWWZYVN2",
       "git_origin": "",
       "local_id": "loc2",
       "name": "c",
@@ -198,7 +198,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNBYGES1P4HC8RS9V691D",
+       "id": "01KDVDNBYGJB4M6DCFG1GBZ1X6",
        "git_origin": "",
        "local_id": "loc1",
        "name": "a2",
@@ -207,7 +207,7 @@
        "created_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNNQ098JR26A23JVCMXYS",
+       "id": "01KDVDNNQ0SRCZMY5EFWWZYVN2",
        "git_origin": "",
        "local_id": "loc2",
        "name": "c",
@@ -216,7 +216,7 @@
        "created_at": "2026-01-01T00:00:12.000Z"
       },
       {
-       "id": "01KDVDNKRGT5AEXKCR8W8FSQYC",
+       "id": "01KDVDNKRGJC9K5TRES5XBEMMJ",
        "git_origin": "github.com/c/d",
        "local_id": "",
        "name": "d",
@@ -225,7 +225,7 @@
        "created_at": "2026-01-01T00:00:10.000Z"
       },
       {
-       "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+       "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
        "git_origin": "github.com/a/b",
        "local_id": "",
        "name": "renamed",
@@ -241,7 +241,7 @@
       "/w/b2/"
      ],
      "result": {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "local_id": "",
       "name": "renamed",
@@ -322,7 +322,7 @@
      ],
      "result": [
       {
-       "project_id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+       "project_id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
        "plugin_id": "p1",
        "platforms": [
         "é\"\n"
@@ -330,7 +330,7 @@
        "applied_at": "2026-01-01T00:00:18.000Z"
       },
       {
-       "project_id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+       "project_id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
        "plugin_id": "p2",
        "platforms": [],
        "applied_at": "2026-01-01T00:00:17.000Z"
@@ -416,13 +416,13 @@
     ],
     "project_plugins": [
      {
-      "project_id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "project_id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "plugin_id": "p2",
       "platforms": "[]",
       "applied_at": "2026-01-01T00:00:17.000Z"
      },
      {
-      "project_id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "project_id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "plugin_id": "p1",
       "platforms": "[\"é\\\"\\n\"]",
       "applied_at": "2026-01-01T00:00:18.000Z"
@@ -430,7 +430,7 @@
     ],
     "projects": [
      {
-      "id": "01KDVDNAZ8Z8HK2V55AEST20H7",
+      "id": "01KDVDNAZ8W4YRX2C6BXENQVK2",
       "git_origin": "github.com/a/b",
       "local_id": "",
       "name": "renamed",
@@ -439,7 +439,7 @@
       "created_at": "2026-01-01T00:00:01.000Z"
      },
      {
-      "id": "01KDVDNBYGES1P4HC8RS9V691D",
+      "id": "01KDVDNBYGJB4M6DCFG1GBZ1X6",
       "git_origin": "",
       "local_id": "loc1",
       "name": "a2",
@@ -448,7 +448,7 @@
       "created_at": "2026-01-01T00:00:02.000Z"
      },
      {
-      "id": "01KDVDNKRGT5AEXKCR8W8FSQYC",
+      "id": "01KDVDNKRGJC9K5TRES5XBEMMJ",
       "git_origin": "github.com/c/d",
       "local_id": "",
       "name": "d",
@@ -457,7 +457,7 @@
       "created_at": "2026-01-01T00:00:10.000Z"
      },
      {
-      "id": "01KDVDNNQ098JR26A23JVCMXYS",
+      "id": "01KDVDNNQ0SRCZMY5EFWWZYVN2",
       "git_origin": "",
       "local_id": "loc2",
       "name": "c",
@@ -481,7 +481,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNA00G8MH973RP82WA4VQ",
       "git_origin": "o",
       "name": "p",
       "local_path": "/p",
@@ -513,8 +513,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8TZDYM4KYYH2YX7GM",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNAZ845FW551W7X0VZTX8",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "first",
       "state": {
        "1": true,
@@ -553,8 +553,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "second",
       "state": {
        "plugins": [
@@ -580,8 +580,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8TZDYM4KYYH2YX7GM",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNAZ845FW551W7X0VZTX8",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "first",
       "state": {
        "1": true,
@@ -614,8 +614,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "second",
       "state": {
        "plugins": [
@@ -655,8 +655,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "second",
       "state": {
        "plugins": [
@@ -697,8 +697,8 @@
      ],
      "result": [
       {
-       "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-       "project_id": "01KDVDNA00YG320C2774QJPA13",
+       "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+       "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
        "label": "second",
        "state": {
         "plugins": [
@@ -713,8 +713,8 @@
        "created_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNAZ8TZDYM4KYYH2YX7GM",
-       "project_id": "01KDVDNA00YG320C2774QJPA13",
+       "id": "01KDVDNAZ845FW551W7X0VZTX8",
+       "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
        "label": "first",
        "state": {
         "1": true,
@@ -748,8 +748,8 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "second",
       "state": {
        "plugins": [
@@ -775,7 +775,7 @@
    "dump": {
     "projects": [
      {
-      "id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNA00G8MH973RP82WA4VQ",
       "git_origin": "o",
       "local_id": "",
       "name": "p",
@@ -786,15 +786,15 @@
     ],
     "snapshots": [
      {
-      "id": "01KDVDNAZ8TZDYM4KYYH2YX7GM",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNAZ845FW551W7X0VZTX8",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "first",
       "state": "{\"1\":true,\"plugins\":[],\"resources\":[],\"platform_files\":{\"claude\":{\"CLAUDE.md\":\"# hi\\n\"}}}",
       "created_at": "2026-01-01T00:00:01.000Z"
      },
      {
-      "id": "01KDVDNBYGJRVQPRR5CZC96WZY",
-      "project_id": "01KDVDNA00YG320C2774QJPA13",
+      "id": "01KDVDNBYG7AM18ZF9WQEFV2MA",
+      "project_id": "01KDVDNA00G8MH973RP82WA4VQ",
       "label": "second",
       "state": "{\"plugins\":[{\"name\":\"x\",\"n\":1.5}],\"resources\":[],\"platform_files\":{}}",
       "created_at": "2026-01-01T00:00:02.000Z"
@@ -814,7 +814,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA000ZWNTRVA0JEZTJBF",
+      "id": "01KDVDNA00HNJHTTD6C85TBXP9",
       "root_path": "/r",
       "path": "b.md",
       "content_hash": "",
@@ -831,7 +831,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8DCP835E4756JH07W",
+      "id": "01KDVDNAZ8MW0ZPFVDNA2PTMA4",
       "root_path": "/r",
       "path": "a.md",
       "content_hash": "h1",
@@ -848,7 +848,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8DCP835E4756JH07W",
+      "id": "01KDVDNAZ8MW0ZPFVDNA2PTMA4",
       "root_path": "/r",
       "path": "a.md",
       "content_hash": "h1",
@@ -865,7 +865,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8DCP835E4756JH07W",
+      "id": "01KDVDNAZ8MW0ZPFVDNA2PTMA4",
       "root_path": "/r",
       "path": "a.md",
       "content_hash": "h2",
@@ -882,7 +882,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8DCP835E4756JH07W",
+      "id": "01KDVDNAZ8MW0ZPFVDNA2PTMA4",
       "root_path": "/r",
       "path": "a.md",
       "content_hash": "h2",
@@ -898,7 +898,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8DCP835E4756JH07W",
+      "id": "01KDVDNAZ8MW0ZPFVDNA2PTMA4",
       "root_path": "/r",
       "path": "a.md",
       "content_hash": "h2",
@@ -994,7 +994,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00KWG8D6ZCVC0A994J",
+      "id": "01KDVDNA002HYVS2DE2E1WVZTV",
       "kind": "apm_git",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1018,7 +1018,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ85QP68Y5V78FCB346",
+      "id": "01KDVDNAZ8PNTFGF6VDF7024XK",
       "kind": "host_plugin",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1041,7 +1041,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00KWG8D6ZCVC0A994J",
+      "id": "01KDVDNA002HYVS2DE2E1WVZTV",
       "kind": "apm_git",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1062,7 +1062,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00KWG8D6ZCVC0A994J",
+      "id": "01KDVDNA002HYVS2DE2E1WVZTV",
       "kind": "apm_git",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1088,7 +1088,7 @@
    "dump": {
     "package_cache_entries": [
      {
-      "id": "01KDVDNA00KWG8D6ZCVC0A994J",
+      "id": "01KDVDNA002HYVS2DE2E1WVZTV",
       "kind": "apm_git",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1099,7 +1099,7 @@
       "updated_at": "2026-01-01T00:00:02.000Z"
      },
      {
-      "id": "01KDVDNAZ85QP68Y5V78FCB346",
+      "id": "01KDVDNAZ8PNTFGF6VDF7024XK",
       "kind": "host_plugin",
       "resource_id": null,
       "origin_ref": "o/r",
@@ -1128,7 +1128,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00BW65WX5P6QN3NEZ5",
+      "id": "01KDVDNA002GKD1TRM9EQ1KNMA",
       "apply_id": "A1",
       "snapshot_id": null,
       "relative_path": "b/x.md",
@@ -1154,7 +1154,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8TKVBZ8BPJ0HCBKHP",
+      "id": "01KDVDNAZ83C8M9NEZHT3NTNF5",
       "apply_id": "A1",
       "snapshot_id": "S1",
       "relative_path": "a.bin",
@@ -1176,7 +1176,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYG05H8QH3Q3E5DBBXX",
+      "id": "01KDVDNBYGE2DH5Z769N4DFC54",
       "apply_id": "A2",
       "snapshot_id": null,
       "relative_path": "dir/kept.md",
@@ -1198,7 +1198,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNCXRX2M40TZ443NA8HKK",
+      "id": "01KDVDNCXR9N7ZAE1PGF9QG840",
       "apply_id": "A2",
       "snapshot_id": null,
       "relative_path": "gone.md",
@@ -1227,7 +1227,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNAZ8TKVBZ8BPJ0HCBKHP",
+       "id": "01KDVDNAZ83C8M9NEZHT3NTNF5",
        "apply_id": "A1",
        "snapshot_id": "S1",
        "relative_path": "a.bin",
@@ -1239,7 +1239,7 @@
        }
       },
       {
-       "id": "01KDVDNA00BW65WX5P6QN3NEZ5",
+       "id": "01KDVDNA002GKD1TRM9EQ1KNMA",
        "apply_id": "A1",
        "snapshot_id": null,
        "relative_path": "b/x.md",
@@ -1262,7 +1262,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNAZ8TKVBZ8BPJ0HCBKHP",
+       "id": "01KDVDNAZ83C8M9NEZHT3NTNF5",
        "apply_id": "A1",
        "snapshot_id": "S1",
        "relative_path": "a.bin",
@@ -1284,7 +1284,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNBYG05H8QH3Q3E5DBBXX",
+       "id": "01KDVDNBYGE2DH5Z769N4DFC54",
        "apply_id": "A2",
        "snapshot_id": null,
        "relative_path": "dir/kept.md",
@@ -1325,7 +1325,7 @@
    "dump": {
     "apply_removal_backups": [
      {
-      "id": "01KDVDNA00BW65WX5P6QN3NEZ5",
+      "id": "01KDVDNA002GKD1TRM9EQ1KNMA",
       "apply_id": "A1",
       "snapshot_id": null,
       "relative_path": "b/x.md",
@@ -1337,7 +1337,7 @@
       }
      },
      {
-      "id": "01KDVDNAZ8TKVBZ8BPJ0HCBKHP",
+      "id": "01KDVDNAZ83C8M9NEZHT3NTNF5",
       "apply_id": "A1",
       "snapshot_id": "S1",
       "relative_path": "a.bin",
@@ -1349,7 +1349,7 @@
       }
      },
      {
-      "id": "01KDVDNBYG05H8QH3Q3E5DBBXX",
+      "id": "01KDVDNBYGE2DH5Z769N4DFC54",
       "apply_id": "A2",
       "snapshot_id": null,
       "relative_path": "dir/kept.md",
@@ -1361,7 +1361,7 @@
       }
      },
      {
-      "id": "01KDVDNCXRX2M40TZ443NA8HKK",
+      "id": "01KDVDNCXR9N7ZAE1PGF9QG840",
       "apply_id": "A2",
       "snapshot_id": null,
       "relative_path": "gone.md",
@@ -1517,7 +1517,7 @@
    "dump": {
     "plugin_pin_materializations": [
      {
-      "id": "01KDVDNAZ8JNSF3F8SEZ0QDZ3H",
+      "id": "01KDVDNAZ845034KY5H7SVP3HY",
       "scope": "global",
       "root_path": "/h",
       "relative_path": "skills/s/SKILL.md",
@@ -1529,7 +1529,7 @@
       "updated_at": "2026-01-01T00:00:02.000Z"
      },
      {
-      "id": "01KDVDNCXRJBFNS9AZZYDX90E9",
+      "id": "01KDVDNCXR7HVTW7M2J1C4BYAT",
       "scope": "project",
       "root_path": "/p",
       "relative_path": "rules/r.md",
@@ -1608,7 +1608,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "profile_name": "default",
       "plugin_ids": [
        "p1",
@@ -1643,7 +1643,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+      "id": "01KDVDNAZ8K80C91NYKSP467J1",
       "profile_name": "default",
       "plugin_ids": [],
       "resolved_set": [
@@ -1678,7 +1678,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGQYH1Q97ME6CY1RNZ",
+      "id": "01KDVDNBYGYHJEE3ZD2YDS82NS",
       "profile_name": "work",
       "plugin_ids": [
        "x"
@@ -1705,7 +1705,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+      "id": "01KDVDNAZ8K80C91NYKSP467J1",
       "profile_name": "default",
       "plugin_ids": [],
       "resolved_set": [
@@ -1738,7 +1738,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYGQYH1Q97ME6CY1RNZ",
+      "id": "01KDVDNBYGYHJEE3ZD2YDS82NS",
       "profile_name": "work",
       "plugin_ids": [
        "x"
@@ -1759,7 +1759,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNBYGQYH1Q97ME6CY1RNZ",
+       "id": "01KDVDNBYGYHJEE3ZD2YDS82NS",
        "profile_name": "work",
        "plugin_ids": [
         "x"
@@ -1768,7 +1768,7 @@
        "created_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+       "id": "01KDVDNAZ8K80C91NYKSP467J1",
        "profile_name": "default",
        "plugin_ids": [],
        "resolved_set": [
@@ -1790,7 +1790,7 @@
        }
       },
       {
-       "id": "01KDVDNA00DC0EMG8KJZA1VACR",
+       "id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
        "profile_name": "default",
        "plugin_ids": [
         "p1",
@@ -1807,7 +1807,7 @@
       "default"
      ],
      "result": {
-      "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+      "id": "01KDVDNAZ8K80C91NYKSP467J1",
       "profile_name": "default",
       "plugin_ids": [],
       "resolved_set": [
@@ -1841,15 +1841,15 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNBYGQYH1Q97ME6CY1RNZ",
+       "id": "01KDVDNBYGYHJEE3ZD2YDS82NS",
        "profile_name": "work"
       },
       {
-       "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+       "id": "01KDVDNAZ8K80C91NYKSP467J1",
        "profile_name": "default"
       },
       {
-       "id": "01KDVDNA00DC0EMG8KJZA1VACR",
+       "id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
        "profile_name": "default"
       }
      ]
@@ -1872,7 +1872,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "platform_id": "claude",
       "files": [
        "a",
@@ -1896,7 +1896,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "platform_id": "cursor",
       "files": [],
       "installed_at": "2026-01-01T00:00:12.000Z"
@@ -1919,7 +1919,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "platform_id": "claude",
       "files": [
        "c"
@@ -1939,7 +1939,7 @@
      ],
      "result": [
       {
-       "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+       "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
        "platform_id": "claude",
        "files": [
         "c"
@@ -1947,7 +1947,7 @@
        "installed_at": "2026-01-01T00:00:13.000Z"
       },
       {
-       "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+       "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
        "platform_id": "cursor",
        "files": [],
        "installed_at": "2026-01-01T00:00:12.000Z"
@@ -1976,7 +1976,7 @@
       "home"
      ],
      "result": {
-      "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+      "id": "01KDVDNAZ8K80C91NYKSP467J1",
       "profile_name": "home",
       "plugin_ids": [],
       "resolved_set": [
@@ -2002,13 +2002,13 @@
    "dump": {
     "global_apply_snapshot_installs": [
      {
-      "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "platform_id": "claude",
       "files": "[\"c\"]",
       "installed_at": "2026-01-01T00:00:13.000Z"
      },
      {
-      "snapshot_id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "snapshot_id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "platform_id": "cursor",
       "files": "[]",
       "installed_at": "2026-01-01T00:00:12.000Z"
@@ -2016,7 +2016,7 @@
     ],
     "global_apply_snapshots": [
      {
-      "id": "01KDVDNA00DC0EMG8KJZA1VACR",
+      "id": "01KDVDNA00ZW46VEF5H0TBQ3KM",
       "profile_name": "home",
       "plugin_ids": "[\"p1\",\"p2\"]",
       "created_at": "2026-01-01T00:00:00.000Z",
@@ -2024,7 +2024,7 @@
       "state": "{}"
      },
      {
-      "id": "01KDVDNAZ8BJMMQMVNWQ74494Z",
+      "id": "01KDVDNAZ8K80C91NYKSP467J1",
       "profile_name": "home",
       "plugin_ids": "[]",
       "created_at": "2026-01-01T00:00:01.000Z",
@@ -2032,7 +2032,7 @@
       "state": "{\"1\":true,\"plugins\":[],\"resources\":[],\"platform_files\":{\"claude\":{\"CLAUDE.md\":\"# hi\\n\"}}}"
      },
      {
-      "id": "01KDVDNBYGQYH1Q97ME6CY1RNZ",
+      "id": "01KDVDNBYGYHJEE3ZD2YDS82NS",
       "profile_name": "work",
       "plugin_ids": "[\"x\"]",
       "created_at": "2026-01-01T00:00:02.000Z",
@@ -2068,7 +2068,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8MSQH7C4ZKQ9W45YT",
+      "id": "01KDVDNAZ8J0HC6G996NT26F4K",
       "resource_id": "R1",
       "scope": "global",
       "project_id": null,
@@ -2098,7 +2098,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8MSQH7C4ZKQ9W45YT",
+      "id": "01KDVDNAZ8J0HC6G996NT26F4K",
       "resource_id": "R1",
       "scope": "global",
       "project_id": null,
@@ -2129,7 +2129,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNCXRYMEFHS1R5JAMFZDP",
+      "id": "01KDVDNCXR900MBZZMW2JRADM4",
       "resource_id": "R2",
       "scope": "project",
       "project_id": null,
@@ -2176,7 +2176,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNEW89RFMQA26NGRC7NA1",
+      "id": "01KDVDNEW8KVFN5JEBA5PSXQ3R",
       "resource_id": "R1",
       "scope": "project",
       "project_id": null,
@@ -2198,7 +2198,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNEW89RFMQA26NGRC7NA1",
+       "id": "01KDVDNEW8KVFN5JEBA5PSXQ3R",
        "resource_id": "R1",
        "scope": "project",
        "project_id": null,
@@ -2213,7 +2213,7 @@
        "updated_at": "2026-01-01T00:00:05.000Z"
       },
       {
-       "id": "01KDVDNCXRYMEFHS1R5JAMFZDP",
+       "id": "01KDVDNCXR900MBZZMW2JRADM4",
        "resource_id": "R2",
        "scope": "project",
        "project_id": null,
@@ -2230,6 +2230,221 @@
      ]
     },
     {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "claude"
+     ],
+     "result": {}
+    },
+    {
+     "fn": "setManagedEntriesAt",
+     "args": [
+      "/p",
+      "claude",
+      "a.md",
+      {
+       "10": [
+        "n"
+       ],
+       "z.list": [
+        "h2",
+        "h1",
+        "h1"
+       ],
+       "a.list": [
+        "h3"
+       ],
+       "empty": []
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "setManagedEntriesAt",
+     "args": [
+      "/p",
+      "cursor",
+      "a.md",
+      {
+       "other": [
+        "c1"
+       ]
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "setManagedEntriesAt",
+     "args": [
+      "/p",
+      "cursor",
+      "rules/b.md",
+      {
+       "other": [
+        "c2"
+       ]
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "setManagedEntriesAt",
+     "args": [
+      "/p",
+      "claude",
+      "none.md",
+      {
+       "k": [
+        "x"
+       ]
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "claude"
+     ],
+     "result": {
+      "a.md": {
+       "10": [
+        "n"
+       ],
+       "a.list": [
+        "h3"
+       ],
+       "z.list": [
+        "h1",
+        "h2"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "cursor"
+     ],
+     "result": {
+      "rules/b.md": {
+       "other": [
+        "c2"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "listMaterializationsForRoot",
+     "args": [
+      "/p"
+     ],
+     "result": [
+      {
+       "id": "01KDVDNEW8KVFN5JEBA5PSXQ3R",
+       "resource_id": "R1",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "a.md",
+       "action": "edit-file",
+       "ownership_key": "k4",
+       "generated_hash": "h6",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:05.000Z",
+       "updated_at": "2026-01-01T00:00:05.000Z"
+      },
+      {
+       "id": "01KDVDNCXR900MBZZMW2JRADM4",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "cursor",
+       "path": "rules/b.md",
+       "action": "delete-directory",
+       "ownership_key": "k2",
+       "generated_hash": "h3",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:03.000Z",
+       "updated_at": "2026-01-01T00:00:03.000Z"
+      }
+     ]
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resource_materializations (id, resource_id, scope, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at, managed_entries) VALUES ('M1', 'R2', 'project', '/p', 'claude', 'a.md', 'edit-file', 'k9', 'h', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '{\"a.list\":[\"h4\",\"h3\"],\"bad\":\"x\",\"mixed\":[1,\"m\"]}'), ('M2', 'R2', 'project', '/p', 'claude', 'b.md', 'edit-file', 'k9', 'h', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'not json'), ('M3', 'R2', 'project', '/p', 'claude', 'c.md', 'edit-file', 'k9', 'h', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[1]'), ('M4', 'R2', 'project', '/p', 'claude', 'd.md', 'edit-file', 'k9', 'h', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '{}'), ('M5', 'R2', 'project', '/p', 'claude', 'e.md', 'edit-file', 'k9', 'h', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "claude"
+     ],
+     "result": {
+      "a.md": {
+       "10": [
+        "n"
+       ],
+       "a.list": [
+        "h3",
+        "h4"
+       ],
+       "z.list": [
+        "h1",
+        "h2"
+       ],
+       "mixed": [
+        "m"
+       ]
+      },
+      "d.md": {}
+     }
+    },
+    {
+     "fn": "clearManagedEntriesAt",
+     "args": [
+      "/p",
+      [
+       "a.md",
+       "a.md",
+       "nope"
+      ]
+     ],
+     "result": null
+    },
+    {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "claude"
+     ],
+     "result": {
+      "d.md": {}
+     }
+    },
+    {
+     "fn": "managedEntryRecordsAt",
+     "args": [
+      "/p",
+      "cursor"
+     ],
+     "result": {
+      "rules/b.md": {
+       "other": [
+        "c2"
+       ]
+      }
+     }
+    },
+    {
      "fn": "listMaterializationsForRootPath",
      "args": [
       "/h",
@@ -2237,7 +2452,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNAZ8MSQH7C4ZKQ9W45YT",
+       "id": "01KDVDNAZ8J0HC6G996NT26F4K",
        "resource_id": "R1",
        "scope": "global",
        "project_id": null,
@@ -2260,7 +2475,82 @@
      ],
      "result": [
       {
-       "id": "01KDVDNCXRYMEFHS1R5JAMFZDP",
+       "id": "M1",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "a.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M2",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "b.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M3",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "c.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M4",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "d.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M5",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "e.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "01KDVDNCXR900MBZZMW2JRADM4",
        "resource_id": "R2",
        "scope": "project",
        "project_id": null,
@@ -2304,7 +2594,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNEW89RFMQA26NGRC7NA1",
+       "id": "01KDVDNEW8KVFN5JEBA5PSXQ3R",
        "resource_id": "R1",
        "scope": "project",
        "project_id": null,
@@ -2319,7 +2609,82 @@
        "updated_at": "2026-01-01T00:00:05.000Z"
       },
       {
-       "id": "01KDVDNCXRYMEFHS1R5JAMFZDP",
+       "id": "M1",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "a.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M2",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "b.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M3",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "c.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M4",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "d.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M5",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "e.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "01KDVDNCXR900MBZZMW2JRADM4",
        "resource_id": "R2",
        "scope": "project",
        "project_id": null,
@@ -2371,7 +2736,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNEW89RFMQA26NGRC7NA1",
+       "id": "01KDVDNEW8KVFN5JEBA5PSXQ3R",
        "resource_id": "R1",
        "scope": "project",
        "project_id": null,
@@ -2386,7 +2751,82 @@
        "updated_at": "2026-01-01T00:00:05.000Z"
       },
       {
-       "id": "01KDVDNMQRAKDMFGMGMW01M43S",
+       "id": "M1",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "a.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M2",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "b.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M3",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "c.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M4",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "d.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "M5",
+       "resource_id": "R2",
+       "scope": "project",
+       "project_id": null,
+       "root_path": "/p",
+       "platform_id": "claude",
+       "path": "e.md",
+       "action": "edit-file",
+       "ownership_key": "k9",
+       "generated_hash": "h",
+       "managed_container": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "01KDVDP1E03J81YXBAF8KZ4C7F",
        "resource_id": "R1",
        "scope": "project",
        "project_id": null,
@@ -2397,8 +2837,8 @@
        "ownership_key": "k3",
        "generated_hash": "h5",
        "managed_container": true,
-       "created_at": "2026-01-01T00:00:11.000Z",
-       "updated_at": "2026-01-01T00:00:11.000Z"
+       "created_at": "2026-01-01T00:00:24.000Z",
+       "updated_at": "2026-01-01T00:00:24.000Z"
       }
      ]
     },
@@ -2449,6 +2889,88 @@
     }
    ],
    "dump": {
+    "resource_materializations": [
+     {
+      "id": "M1",
+      "resource_id": "R2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "/p",
+      "platform_id": "claude",
+      "path": "a.md",
+      "action": "edit-file",
+      "ownership_key": "k9",
+      "generated_hash": "h",
+      "managed_container": 0,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "managed_entries": null
+     },
+     {
+      "id": "M2",
+      "resource_id": "R2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "/p",
+      "platform_id": "claude",
+      "path": "b.md",
+      "action": "edit-file",
+      "ownership_key": "k9",
+      "generated_hash": "h",
+      "managed_container": 0,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "managed_entries": "not json"
+     },
+     {
+      "id": "M3",
+      "resource_id": "R2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "/p",
+      "platform_id": "claude",
+      "path": "c.md",
+      "action": "edit-file",
+      "ownership_key": "k9",
+      "generated_hash": "h",
+      "managed_container": 0,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "managed_entries": "[1]"
+     },
+     {
+      "id": "M4",
+      "resource_id": "R2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "/p",
+      "platform_id": "claude",
+      "path": "d.md",
+      "action": "edit-file",
+      "ownership_key": "k9",
+      "generated_hash": "h",
+      "managed_container": 0,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "managed_entries": "{}"
+     },
+     {
+      "id": "M5",
+      "resource_id": "R2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "/p",
+      "platform_id": "claude",
+      "path": "e.md",
+      "action": "edit-file",
+      "ownership_key": "k9",
+      "generated_hash": "h",
+      "managed_container": 0,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "managed_entries": ""
+     }
+    ],
     "resources": [
      {
       "id": "R1",
@@ -2511,7 +3033,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00099SMS7XHVTVRECX",
+      "id": "01KDVDNA00MX8QE25F2QFZNVDJ",
       "source_kind": "claude-plugin",
       "source_label": "local",
       "plugin_name": "a",
@@ -2543,7 +3065,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+      "id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
       "source_kind": "cursor-plugin",
       "source_label": "x",
       "plugin_name": "a",
@@ -2577,7 +3099,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+      "id": "01KDVDNCXR1J48SG012EXJX73A",
       "source_kind": "skill-package",
       "source_label": "y",
       "plugin_name": "b",
@@ -2591,7 +3113,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+       "id": "01KDVDNCXR1J48SG012EXJX73A",
        "source_kind": "skill-package",
        "source_label": "y",
        "plugin_name": "b",
@@ -2600,7 +3122,7 @@
        "created_at": "2026-01-01T00:00:03.000Z"
       },
       {
-       "id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+       "id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
        "source_kind": "cursor-plugin",
        "source_label": "x",
        "plugin_name": "a",
@@ -2609,7 +3131,7 @@
        "created_at": "2026-01-01T00:00:01.000Z"
       },
       {
-       "id": "01KDVDNA00099SMS7XHVTVRECX",
+       "id": "01KDVDNA00MX8QE25F2QFZNVDJ",
        "source_kind": "claude-plugin",
        "source_label": "local",
        "plugin_name": "a",
@@ -2636,7 +3158,7 @@
       "a"
      ],
      "result": {
-      "id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+      "id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
       "source_kind": "cursor-plugin",
       "source_label": "x",
       "plugin_name": "a",
@@ -2663,7 +3185,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00099SMS7XHVTVRECX",
+      "id": "01KDVDNA00MX8QE25F2QFZNVDJ",
       "source_kind": "claude-plugin",
       "source_label": "local",
       "plugin_name": "a",
@@ -2702,7 +3224,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNA00099SMS7XHVTVRECX",
+      "snapshot_id": "01KDVDNA00MX8QE25F2QFZNVDJ",
       "platform_id": "claude",
       "files": [
        "f1",
@@ -2729,7 +3251,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+      "snapshot_id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
       "platform_id": "cursor",
       "files": [
        "shared"
@@ -2755,7 +3277,7 @@
       }
      ],
      "result": {
-      "snapshot_id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+      "snapshot_id": "01KDVDNCXR1J48SG012EXJX73A",
       "platform_id": "codex",
       "files": [
        "shared",
@@ -2771,18 +3293,18 @@
      ],
      "result": [
       {
-       "snapshot_id": "01KDVDNA00099SMS7XHVTVRECX",
+       "snapshot_id": "01KDVDNA00MX8QE25F2QFZNVDJ",
        "platform_id": "claude",
        "plugin_name": "a",
        "plugin_version": "1.0.0"
       },
       {
-       "snapshot_id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+       "snapshot_id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
        "platform_id": "cursor",
        "plugin_name": "a"
       },
       {
-       "snapshot_id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+       "snapshot_id": "01KDVDNCXR1J48SG012EXJX73A",
        "platform_id": "codex",
        "plugin_name": "b"
       }
@@ -2823,7 +3345,7 @@
      ],
      "result": [
       {
-       "snapshot_id": "01KDVDNA00099SMS7XHVTVRECX",
+       "snapshot_id": "01KDVDNA00MX8QE25F2QFZNVDJ",
        "platform_id": "claude",
        "files": [
         "f2"
@@ -2856,7 +3378,7 @@
      ],
      "result": [
       {
-       "snapshot_id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+       "snapshot_id": "01KDVDNCXR1J48SG012EXJX73A",
        "platform_id": "codex",
        "files": [
         "shared",
@@ -2890,7 +3412,7 @@
      ],
      "result": [
       {
-       "snapshot_id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+       "snapshot_id": "01KDVDNCXR1J48SG012EXJX73A",
        "platform_id": "codex",
        "plugin_name": "b"
       }
@@ -2900,13 +3422,13 @@
    "dump": {
     "imported_snapshot_installs": [
      {
-      "snapshot_id": "01KDVDNA00099SMS7XHVTVRECX",
+      "snapshot_id": "01KDVDNA00MX8QE25F2QFZNVDJ",
       "platform_id": "claude",
       "files": "[\"f2\"]",
       "installed_at": "2026-01-01T00:00:13.000Z"
      },
      {
-      "snapshot_id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+      "snapshot_id": "01KDVDNCXR1J48SG012EXJX73A",
       "platform_id": "codex",
       "files": "[\"shared\"]",
       "installed_at": "2026-01-01T00:00:18.000Z"
@@ -2914,7 +3436,7 @@
     ],
     "imported_snapshots": [
      {
-      "id": "01KDVDNA00099SMS7XHVTVRECX",
+      "id": "01KDVDNA00MX8QE25F2QFZNVDJ",
       "source_kind": "claude-plugin",
       "source_label": "local",
       "plugin_name": "a",
@@ -2924,7 +3446,7 @@
       "created_at": "2026-01-01T00:00:00.000Z"
      },
      {
-      "id": "01KDVDNAZ8H6JTPGTJ5QZ6YVVD",
+      "id": "01KDVDNAZ8V7HRX3QM0V0AKJBP",
       "source_kind": "cursor-plugin",
       "source_label": "x",
       "plugin_name": "a",
@@ -2934,7 +3456,7 @@
       "created_at": "2026-01-01T00:00:01.000Z"
      },
      {
-      "id": "01KDVDNCXR8C64MNCRFXYGGV3N",
+      "id": "01KDVDNCXR1J48SG012EXJX73A",
       "source_kind": "skill-package",
       "source_label": "y",
       "plugin_name": "b",
@@ -3307,7 +3829,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+      "id": "01KDVDNA00Q4C0250BX12K75YF",
       "type": "skill",
       "name": "alpha",
       "description": "first",
@@ -3346,7 +3868,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+      "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
       "type": "rule",
       "name": "alpha",
       "description": "",
@@ -3378,7 +3900,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+      "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
       "type": "rule",
       "name": "alpha",
       "description": "",
@@ -3417,7 +3939,7 @@
      "result": {
       "action": "unchanged",
       "resource": {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "first",
@@ -3456,7 +3978,7 @@
      "result": {
       "action": "skipped",
       "existing": {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "first",
@@ -3537,7 +4059,7 @@
      "result": {
       "action": "updated",
       "resource": {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -3569,7 +4091,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNHT05PV69YA9X2CC5C53",
+      "id": "01KDVDNHT003XFKJS2FK3REGJY",
       "type": "instruction",
       "name": "big",
       "description": "accents",
@@ -3600,7 +4122,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+      "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
       "type": "agent",
       "name": "emoji",
       "description": "",
@@ -3660,7 +4182,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+      "id": "01KDVDNA00Q4C0250BX12K75YF",
       "type": "skill",
       "name": "alpha",
       "description": "big now",
@@ -3694,7 +4216,7 @@
       "status": "ambiguous",
       "matches": [
        {
-        "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+        "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
         "type": "rule",
         "name": "alpha",
         "description": "",
@@ -3710,7 +4232,7 @@
         "updated_at": "2026-01-01T00:00:02.000Z"
        },
        {
-        "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+        "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
         "type": "rule",
         "name": "alpha",
         "description": "",
@@ -3729,7 +4251,7 @@
         "updated_at": "2026-01-01T00:00:01.000Z"
        },
        {
-        "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+        "id": "01KDVDNA00Q4C0250BX12K75YF",
         "type": "skill",
         "name": "alpha",
         "description": "big now",
@@ -3757,7 +4279,7 @@
      "result": {
       "status": "found",
       "resource": {
-       "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+       "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -3786,7 +4308,7 @@
       "status": "ambiguous",
       "matches": [
        {
-        "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+        "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
         "type": "rule",
         "name": "alpha",
         "description": "",
@@ -3802,7 +4324,7 @@
         "updated_at": "2026-01-01T00:00:02.000Z"
        },
        {
-        "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+        "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
         "type": "rule",
         "name": "alpha",
         "description": "",
@@ -3831,7 +4353,7 @@
      "result": {
       "status": "found",
       "resource": {
-       "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+       "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -3898,7 +4420,7 @@
      "result": {
       "status": "found",
       "resource": {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -3935,7 +4457,7 @@
      "result": {
       "status": "found",
       "resource": {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -3977,7 +4499,7 @@
      "fn": "takeSelectorDeprecations",
      "args": [],
      "result": [
-      "plugin_pin: is now plugin:. Use plugin:01KDVDNA00EH4TFM9Z17E0GT37"
+      "plugin_pin: is now plugin:. Use plugin:01KDVDNA00Q4C0250BX12K75YF"
      ]
     },
     {
@@ -3990,7 +4512,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4006,7 +4528,7 @@
        "updated_at": "2026-01-01T00:00:09.000Z"
       },
       {
-       "id": "01KDVDNHT05PV69YA9X2CC5C53",
+       "id": "01KDVDNHT003XFKJS2FK3REGJY",
        "type": "instruction",
        "name": "big",
        "description": "accents",
@@ -4022,7 +4544,7 @@
        "updated_at": "2026-01-01T00:00:08.000Z"
       },
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4040,7 +4562,7 @@
        "updated_at": "2026-01-01T00:00:07.000Z"
       },
       {
-       "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+       "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4056,7 +4578,7 @@
        "updated_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+       "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4085,7 +4607,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+       "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4101,7 +4623,7 @@
        "updated_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+       "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4130,7 +4652,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNHT05PV69YA9X2CC5C53",
+       "id": "01KDVDNHT003XFKJS2FK3REGJY",
        "type": "instruction",
        "name": "big",
        "description": "accents",
@@ -4156,7 +4678,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4172,7 +4694,7 @@
        "updated_at": "2026-01-01T00:00:09.000Z"
       },
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4207,7 +4729,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4223,7 +4745,7 @@
        "updated_at": "2026-01-01T00:00:09.000Z"
       },
       {
-       "id": "01KDVDNHT05PV69YA9X2CC5C53",
+       "id": "01KDVDNHT003XFKJS2FK3REGJY",
        "type": "instruction",
        "name": "big",
        "description": "accents",
@@ -4239,7 +4761,7 @@
        "updated_at": "2026-01-01T00:00:08.000Z"
       },
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4257,7 +4779,7 @@
        "updated_at": "2026-01-01T00:00:07.000Z"
       },
       {
-       "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+       "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4273,7 +4795,7 @@
        "updated_at": "2026-01-01T00:00:02.000Z"
       },
       {
-       "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+       "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
        "type": "rule",
        "name": "alpha",
        "description": "",
@@ -4346,7 +4868,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4362,7 +4884,7 @@
        "updated_at": "2026-01-01T00:00:09.000Z"
       },
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4388,7 +4910,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4421,7 +4943,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4455,7 +4977,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+       "id": "01KDVDNA00Q4C0250BX12K75YF",
        "type": "skill",
        "name": "alpha",
        "description": "big now",
@@ -4473,7 +4995,7 @@
        "updated_at": "2026-01-01T00:00:07.000Z"
       },
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4509,7 +5031,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ83VQYGEHRGTHEB0WW",
+      "id": "01KDVDNAZ8GQ0V0CXX1P09HC64",
       "type": "rule",
       "name": "alpha",
       "description": "d2",
@@ -4542,7 +5064,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDPE48T0DK96264KJYMACS",
+      "id": "01KDVDPE48XTNJ5DF81SSWZHB0",
       "type": "rule",
       "name": "beta",
       "description": "",
@@ -4577,7 +5099,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDPE48T0DK96264KJYMACS",
+      "id": "01KDVDPE48XTNJ5DF81SSWZHB0",
       "type": "rule",
       "name": "gamma",
       "description": "",
@@ -4605,7 +5127,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNHT05PV69YA9X2CC5C53",
+      "id": "01KDVDNHT003XFKJS2FK3REGJY",
       "type": "instruction",
       "name": "big",
       "description": "accents",
@@ -4630,7 +5152,7 @@
       {}
      ],
      "result": {
-      "id": "01KDVDNHT05PV69YA9X2CC5C53",
+      "id": "01KDVDNHT003XFKJS2FK3REGJY",
       "type": "instruction",
       "name": "big",
       "description": "accents",
@@ -4659,7 +5181,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+      "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
       "type": "agent",
       "name": "emoji",
       "description": "",
@@ -4717,7 +5239,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4750,7 +5272,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+       "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
        "type": "agent",
        "name": "emoji",
        "description": "",
@@ -4812,7 +5334,7 @@
       "gamma"
      ],
      "result": {
-      "id": "01KDVDPE48T0DK96264KJYMACS",
+      "id": "01KDVDPE48XTNJ5DF81SSWZHB0",
       "type": "rule",
       "name": "gamma",
       "description": "",
@@ -4869,7 +5391,7 @@
       ""
      ],
      "result": {
-      "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+      "id": "01KDVDNA00Q4C0250BX12K75YF",
       "type": "skill",
       "name": "alpha",
       "description": "big now",
@@ -4915,7 +5437,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDQ1N82C9WDV93953WBYZ7",
+      "id": "01KDVDQ1N8R3ZJ7SCY9TAD8FZD",
       "type": "skill",
       "name": "alpha2",
       "description": "",
@@ -4983,7 +5505,7 @@
    "dump": {
     "resources": [
      {
-      "id": "01KDVDNA00EH4TFM9Z17E0GT37",
+      "id": "01KDVDNA00Q4C0250BX12K75YF",
       "type": "skill",
       "name": "alpha",
       "description": "big now",
@@ -4999,7 +5521,7 @@
       "updated_at": "2026-01-01T00:00:07.000Z"
      },
      {
-      "id": "01KDVDNBYG6JRGE2BF4AHXJK2M",
+      "id": "01KDVDNBYG2P6QBKF0VN6QB62M",
       "type": "rule",
       "name": "alpha",
       "description": "",
@@ -5015,7 +5537,7 @@
       "updated_at": "2026-01-01T00:00:02.000Z"
      },
      {
-      "id": "01KDVDNJS85VT4B9J38MD9AYNZ",
+      "id": "01KDVDNJS8EMRNM97Q5PR7F5CS",
       "type": "agent",
       "name": "emoji",
       "description": "",
@@ -5079,7 +5601,7 @@
       "updated_at": "2026-01-01T00:00:00.000Z"
      },
      {
-      "id": "01KDVDPE48T0DK96264KJYMACS",
+      "id": "01KDVDPE48XTNJ5DF81SSWZHB0",
       "type": "rule",
       "name": "gamma",
       "description": "",
@@ -5095,7 +5617,7 @@
       "updated_at": "2026-01-01T00:00:39.000Z"
      },
      {
-      "id": "01KDVDQ1N82C9WDV93953WBYZ7",
+      "id": "01KDVDQ1N8R3ZJ7SCY9TAD8FZD",
       "type": "skill",
       "name": "alpha2",
       "description": "",
@@ -5125,7 +5647,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "id": "01KDVDNA006824PBNBK86Q7TGW",
       "name": "prod",
       "description": "Production",
       "created_at": "2026-01-01T00:00:00.000Z",
@@ -5140,7 +5662,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+      "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
       "name": "dev",
       "description": "",
       "created_at": "2026-01-01T00:00:01.000Z",
@@ -5161,14 +5683,14 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
        "name": "dev",
        "description": "",
        "created_at": "2026-01-01T00:00:01.000Z",
        "updated_at": "2026-01-01T00:00:01.000Z"
       },
       {
-       "id": "01KDVDNA00RQ53405JJY0QXQGY",
+       "id": "01KDVDNA006824PBNBK86Q7TGW",
        "name": "prod",
        "description": "Production",
        "created_at": "2026-01-01T00:00:00.000Z",
@@ -5187,7 +5709,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "id": "01KDVDNA006824PBNBK86Q7TGW",
       "name": "prod",
       "description": "Production",
       "created_at": "2026-01-01T00:00:00.000Z",
@@ -5200,7 +5722,7 @@
       "dev"
      ],
      "result": {
-      "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+      "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
       "name": "dev",
       "description": "",
       "created_at": "2026-01-01T00:00:01.000Z",
@@ -5227,7 +5749,7 @@
      "result": {
       "status": "found",
       "environment": {
-       "id": "01KDVDNA00RQ53405JJY0QXQGY",
+       "id": "01KDVDNA006824PBNBK86Q7TGW",
        "name": "prod",
        "description": "Production",
        "created_at": "2026-01-01T00:00:00.000Z",
@@ -5243,7 +5765,7 @@
      "result": {
       "status": "found",
       "environment": {
-       "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
        "name": "dev",
        "description": "",
        "created_at": "2026-01-01T00:00:01.000Z",
@@ -5265,7 +5787,7 @@
      "result": {
       "status": "found",
       "environment": {
-       "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
        "name": "dev",
        "description": "",
        "created_at": "2026-01-01T00:00:01.000Z",
@@ -5288,14 +5810,14 @@
       "status": "ambiguous",
       "matches": [
        {
-        "id": "01KDVDNAZ8TB9KDG7KZA84K0W1",
+        "id": "01KDVDNAZ82XWB7JQMEKP9MPBH",
         "name": "dev",
         "description": "",
         "created_at": "2026-01-01T00:00:01.000Z",
         "updated_at": "2026-01-01T00:00:01.000Z"
        },
        {
-        "id": "01KDVDNA00RQ53405JJY0QXQGY",
+        "id": "01KDVDNA006824PBNBK86Q7TGW",
         "name": "prod",
         "description": "Production",
         "created_at": "2026-01-01T00:00:00.000Z",
@@ -5335,7 +5857,7 @@
       "https://x"
      ],
      "result": {
-      "id": "01KDVDNPP8EWGM866DG24936CT",
+      "id": "01KDVDNPP8TDWSYQR2GA627HXM",
       "type": "env_var",
       "name": "API_URL",
       "description": "",
@@ -5347,7 +5869,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:4563a1742b2ea588cda5fcddf96c04a519afa6a11b9a250ad36473c16ec7a6ae",
       "content_blob_ref": "blobs/sha256/45/4563a1742b2ea588cda5fcddf96c04a519afa6a11b9a250ad36473c16ec7a6ae",
       "created_at": "2026-01-01T00:00:13.000Z",
@@ -5367,7 +5889,7 @@
       "t1"
      ],
      "result": {
-      "id": "01KDVDNQNGVBBT6AERQ0KX06AF",
+      "id": "01KDVDNQNG4YCAJAEFAV103Z9J",
       "type": "env_var",
       "name": "TOKEN",
       "description": "",
@@ -5379,7 +5901,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
       "content_blob_ref": "blobs/sha256/dc/dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
       "created_at": "2026-01-01T00:00:14.000Z",
@@ -5399,7 +5921,7 @@
       "https://y"
      ],
      "result": {
-      "id": "01KDVDNPP8EWGM866DG24936CT",
+      "id": "01KDVDNPP8TDWSYQR2GA627HXM",
       "type": "env_var",
       "name": "API_URL",
       "description": "",
@@ -5411,7 +5933,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
       "content_blob_ref": "blobs/sha256/9b/9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
       "created_at": "2026-01-01T00:00:13.000Z",
@@ -5441,7 +5963,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNTK8SVTCZV6CAY1GX4C7",
+      "id": "01KDVDNTK83ESY74EFWJAATQE4",
       "type": "model_config",
       "name": "default",
       "description": "",
@@ -5452,7 +5974,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "created_at": "2026-01-01T00:00:17.000Z",
@@ -5475,7 +5997,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNVJGRCM9NCJSWW29SXH4",
+      "id": "01KDVDNVJG1KQTA69TG8ZG0A5G",
       "type": "model_config",
       "name": "fast",
       "description": "",
@@ -5487,7 +6009,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
       "content_blob_ref": "blobs/sha256/9a/9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
       "created_at": "2026-01-01T00:00:18.000Z",
@@ -5509,7 +6031,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNWHRD84D6HRXG4SR00ZE",
+      "id": "01KDVDNWHRQ1F6KBPW6BM1R340",
       "type": "model_config",
       "name": "default",
       "description": "",
@@ -5520,7 +6042,7 @@
       "source": "environment:dev",
       "namespace": "dev",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNAZ8TB9KDG7KZA84K0W1",
+      "origin_ref": "environment:01KDVDNAZ82XWB7JQMEKP9MPBH",
       "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "created_at": "2026-01-01T00:00:19.000Z",
@@ -5542,7 +6064,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNXH0VPFX08MBN2AVX5BC",
+      "id": "01KDVDNXH066XSTWTJKMJCPXWK",
       "type": "permission",
       "name": "allow-Bash(ls)",
       "description": "",
@@ -5554,7 +6076,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
       "content_blob_ref": "blobs/sha256/47/4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
       "created_at": "2026-01-01T00:00:20.000Z",
@@ -5577,7 +6099,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNYG8HJD581VD0G4BFEXT",
+      "id": "01KDVDNYG8GETCD9QSDAFWTWPE",
       "type": "permission",
       "name": "no-rm",
       "description": "",
@@ -5589,7 +6111,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
       "content_blob_ref": "blobs/sha256/2b/2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
       "created_at": "2026-01-01T00:00:21.000Z",
@@ -5611,7 +6133,7 @@
       }
      ],
      "result": {
-      "id": "01KDVDNZFGBZ2VMMMJNC08Z20Z",
+      "id": "01KDVDNZFG919FMJCDMPRD79PC",
       "type": "permission",
       "name": "allow-Read",
       "description": "",
@@ -5623,7 +6145,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
       "content_blob_ref": "blobs/sha256/d6/d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
       "created_at": "2026-01-01T00:00:22.000Z",
@@ -5642,7 +6164,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNPP8EWGM866DG24936CT",
+       "id": "01KDVDNPP8TDWSYQR2GA627HXM",
        "type": "env_var",
        "name": "API_URL",
        "description": "",
@@ -5654,7 +6176,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "content_blob_ref": "blobs/sha256/9b/9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "created_at": "2026-01-01T00:00:13.000Z",
@@ -5662,7 +6184,7 @@
        "order": 0
       },
       {
-       "id": "01KDVDNQNGVBBT6AERQ0KX06AF",
+       "id": "01KDVDNQNG4YCAJAEFAV103Z9J",
        "type": "env_var",
        "name": "TOKEN",
        "description": "",
@@ -5674,7 +6196,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
        "content_blob_ref": "blobs/sha256/dc/dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
        "created_at": "2026-01-01T00:00:14.000Z",
@@ -5682,7 +6204,7 @@
        "order": 1
       },
       {
-       "id": "01KDVDNTK8SVTCZV6CAY1GX4C7",
+       "id": "01KDVDNTK83ESY74EFWJAATQE4",
        "type": "model_config",
        "name": "default",
        "description": "",
@@ -5693,7 +6215,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "created_at": "2026-01-01T00:00:17.000Z",
@@ -5701,7 +6223,7 @@
        "order": 2
       },
       {
-       "id": "01KDVDNVJGRCM9NCJSWW29SXH4",
+       "id": "01KDVDNVJG1KQTA69TG8ZG0A5G",
        "type": "model_config",
        "name": "fast",
        "description": "",
@@ -5713,7 +6235,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
        "content_blob_ref": "blobs/sha256/9a/9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
        "created_at": "2026-01-01T00:00:18.000Z",
@@ -5721,7 +6243,7 @@
        "order": 3
       },
       {
-       "id": "01KDVDNXH0VPFX08MBN2AVX5BC",
+       "id": "01KDVDNXH066XSTWTJKMJCPXWK",
        "type": "permission",
        "name": "allow-Bash(ls)",
        "description": "",
@@ -5733,7 +6255,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
        "content_blob_ref": "blobs/sha256/47/4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
        "created_at": "2026-01-01T00:00:20.000Z",
@@ -5741,7 +6263,7 @@
        "order": 4
       },
       {
-       "id": "01KDVDNYG8HJD581VD0G4BFEXT",
+       "id": "01KDVDNYG8GETCD9QSDAFWTWPE",
        "type": "permission",
        "name": "no-rm",
        "description": "",
@@ -5753,7 +6275,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
        "content_blob_ref": "blobs/sha256/2b/2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
        "created_at": "2026-01-01T00:00:21.000Z",
@@ -5761,7 +6283,7 @@
        "order": 5
       },
       {
-       "id": "01KDVDNZFGBZ2VMMMJNC08Z20Z",
+       "id": "01KDVDNZFG919FMJCDMPRD79PC",
        "type": "permission",
        "name": "allow-Read",
        "description": "",
@@ -5773,7 +6295,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
        "content_blob_ref": "blobs/sha256/d6/d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
        "created_at": "2026-01-01T00:00:22.000Z",
@@ -5794,7 +6316,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNWHRD84D6HRXG4SR00ZE",
+       "id": "01KDVDNWHRQ1F6KBPW6BM1R340",
        "type": "model_config",
        "name": "default",
        "description": "",
@@ -5805,7 +6327,7 @@
        "source": "environment:dev",
        "namespace": "dev",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "origin_ref": "environment:01KDVDNAZ82XWB7JQMEKP9MPBH",
        "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "created_at": "2026-01-01T00:00:19.000Z",
@@ -5925,7 +6447,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNPP8EWGM866DG24936CT",
+       "id": "01KDVDNPP8TDWSYQR2GA627HXM",
        "type": "env_var",
        "name": "API_URL",
        "description": "",
@@ -5937,7 +6459,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "content_blob_ref": "blobs/sha256/9b/9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "created_at": "2026-01-01T00:00:13.000Z",
@@ -5945,7 +6467,7 @@
        "order": 0
       },
       {
-       "id": "01KDVDNVJGRCM9NCJSWW29SXH4",
+       "id": "01KDVDNVJG1KQTA69TG8ZG0A5G",
        "type": "model_config",
        "name": "fast",
        "description": "",
@@ -5957,7 +6479,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
        "content_blob_ref": "blobs/sha256/9a/9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
        "created_at": "2026-01-01T00:00:18.000Z",
@@ -5979,7 +6501,7 @@
       "1"
      ],
      "result": {
-      "id": "01KDVDPA781GD232T71F2PTQ7M",
+      "id": "01KDVDPA78F1GSQ7HZH92KSFTN",
       "type": "env_var",
       "name": "AFTER",
       "description": "",
@@ -5991,7 +6513,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:178961c2d72ab0d504ee524e999fec6a8445a8bcd960e85cc378abc5921e9a9d",
       "content_blob_ref": "blobs/sha256/17/178961c2d72ab0d504ee524e999fec6a8445a8bcd960e85cc378abc5921e9a9d",
       "created_at": "2026-01-01T00:00:33.000Z",
@@ -6050,7 +6572,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNWHRD84D6HRXG4SR00ZE",
+       "id": "01KDVDNWHRQ1F6KBPW6BM1R340",
        "type": "model_config",
        "name": "default",
        "description": "",
@@ -6061,7 +6583,7 @@
        "source": "environment:dev",
        "namespace": "dev",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "origin_ref": "environment:01KDVDNAZ82XWB7JQMEKP9MPBH",
        "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "created_at": "2026-01-01T00:00:19.000Z",
@@ -6069,7 +6591,7 @@
        "order": 0
       },
       {
-       "id": "01KDVDNPP8EWGM866DG24936CT",
+       "id": "01KDVDNPP8TDWSYQR2GA627HXM",
        "type": "env_var",
        "name": "API_URL",
        "description": "",
@@ -6081,7 +6603,7 @@
        "source": "environment:prod",
        "namespace": "prod",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+       "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
        "content_hash": "sha256:9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "content_blob_ref": "blobs/sha256/9b/9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
        "created_at": "2026-01-01T00:00:13.000Z",
@@ -6120,7 +6642,7 @@
      ],
      "result": [
       {
-       "id": "01KDVDNWHRD84D6HRXG4SR00ZE",
+       "id": "01KDVDNWHRQ1F6KBPW6BM1R340",
        "type": "model_config",
        "name": "default",
        "description": "",
@@ -6131,7 +6653,7 @@
        "source": "environment:dev",
        "namespace": "dev",
        "origin_kind": "manual",
-       "origin_ref": "environment:01KDVDNAZ8TB9KDG7KZA84K0W1",
+       "origin_ref": "environment:01KDVDNAZ82XWB7JQMEKP9MPBH",
        "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
        "created_at": "2026-01-01T00:00:19.000Z",
@@ -6212,13 +6734,13 @@
      ],
      "result": [
       {
-       "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
+       "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
        "key": "A",
        "provider": "env",
        "ref": "A_VAR"
       },
       {
-       "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
+       "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
        "key": "TOKEN",
        "provider": "file",
        "ref": "/s/t"
@@ -6355,7 +6877,7 @@
      "args": [],
      "result": [
       {
-       "id": "01KDVDNA00RQ53405JJY0QXQGY",
+       "id": "01KDVDNA006824PBNBK86Q7TGW",
        "name": "prod",
        "description": "Production",
        "created_at": "2026-01-01T00:00:00.000Z",
@@ -6367,24 +6889,24 @@
    "dump": {
     "environment_resources": [
      {
-      "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
-      "resource_id": "01KDVDNPP8EWGM866DG24936CT",
+      "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
+      "resource_id": "01KDVDNPP8TDWSYQR2GA627HXM",
       "order": 0
      },
      {
-      "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
-      "resource_id": "01KDVDNVJGRCM9NCJSWW29SXH4",
+      "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
+      "resource_id": "01KDVDNVJG1KQTA69TG8ZG0A5G",
       "order": 3
      },
      {
-      "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
-      "resource_id": "01KDVDPA781GD232T71F2PTQ7M",
+      "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
+      "resource_id": "01KDVDPA78F1GSQ7HZH92KSFTN",
       "order": 4
      }
     ],
     "environment_secret_refs": [
      {
-      "environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "environment_id": "01KDVDNA006824PBNBK86Q7TGW",
       "key": "TOKEN",
       "provider": "file",
       "ref": "/s/t"
@@ -6392,7 +6914,7 @@
     ],
     "environments": [
      {
-      "id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "id": "01KDVDNA006824PBNBK86Q7TGW",
       "name": "prod",
       "description": "Production",
       "created_at": "2026-01-01T00:00:00.000Z",
@@ -6410,7 +6932,7 @@
       "tags": "[]",
       "claude_config": "{}",
       "needs_config": "[]",
-      "default_environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "default_environment_id": "01KDVDNA006824PBNBK86Q7TGW",
       "created_at": "2026-01-01T00:00:00.000Z",
       "updated_at": "2026-01-01T00:00:00.000Z",
       "dirty": 0,
@@ -6441,7 +6963,7 @@
       "tags": "[]",
       "claude_config": "{}",
       "needs_config": "[]",
-      "default_environment_id": "01KDVDNA00RQ53405JJY0QXQGY",
+      "default_environment_id": "01KDVDNA006824PBNBK86Q7TGW",
       "created_at": "2026-01-01T00:00:00.000Z",
       "updated_at": "2026-01-01T00:00:00.000Z",
       "dirty": 0,
@@ -6465,7 +6987,7 @@
     ],
     "resources": [
      {
-      "id": "01KDVDNPP8EWGM866DG24936CT",
+      "id": "01KDVDNPP8TDWSYQR2GA627HXM",
       "type": "env_var",
       "name": "API_URL",
       "description": "",
@@ -6474,14 +6996,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
       "content_blob_ref": "blobs/sha256/9b/9bd55832716769d1a5b0e38ced575cdcb635cd2bf767b4d6456f13e42fcb1d43",
       "created_at": "2026-01-01T00:00:13.000Z",
       "updated_at": "2026-01-01T00:00:15.000Z"
      },
      {
-      "id": "01KDVDNQNGVBBT6AERQ0KX06AF",
+      "id": "01KDVDNQNG4YCAJAEFAV103Z9J",
       "type": "env_var",
       "name": "TOKEN",
       "description": "",
@@ -6490,14 +7012,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
       "content_blob_ref": "blobs/sha256/dc/dc951b2a9acbe06504e66647e36b59a85da7423b8fdd9ae49f35d4e5208e0ee2",
       "created_at": "2026-01-01T00:00:14.000Z",
       "updated_at": "2026-01-01T00:00:14.000Z"
      },
      {
-      "id": "01KDVDNTK8SVTCZV6CAY1GX4C7",
+      "id": "01KDVDNTK83ESY74EFWJAATQE4",
       "type": "model_config",
       "name": "default",
       "description": "",
@@ -6506,14 +7028,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "created_at": "2026-01-01T00:00:17.000Z",
       "updated_at": "2026-01-01T00:00:17.000Z"
      },
      {
-      "id": "01KDVDNVJGRCM9NCJSWW29SXH4",
+      "id": "01KDVDNVJG1KQTA69TG8ZG0A5G",
       "type": "model_config",
       "name": "fast",
       "description": "",
@@ -6522,14 +7044,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
       "content_blob_ref": "blobs/sha256/9a/9a33d0bb84020a08380c229c950ce5d15df88de56aafcc9f140bb654722b86c6",
       "created_at": "2026-01-01T00:00:18.000Z",
       "updated_at": "2026-01-01T00:00:18.000Z"
      },
      {
-      "id": "01KDVDNWHRD84D6HRXG4SR00ZE",
+      "id": "01KDVDNWHRQ1F6KBPW6BM1R340",
       "type": "model_config",
       "name": "default",
       "description": "",
@@ -6538,14 +7060,14 @@
       "source": "environment:dev",
       "namespace": "dev",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNAZ8TB9KDG7KZA84K0W1",
+      "origin_ref": "environment:01KDVDNAZ82XWB7JQMEKP9MPBH",
       "content_hash": "sha256:27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "content_blob_ref": "blobs/sha256/27/27bba208f62a6624fe909b0c1e4ade1450284484536471de84454f62c5bef9b6",
       "created_at": "2026-01-01T00:00:19.000Z",
       "updated_at": "2026-01-01T00:00:19.000Z"
      },
      {
-      "id": "01KDVDNXH0VPFX08MBN2AVX5BC",
+      "id": "01KDVDNXH066XSTWTJKMJCPXWK",
       "type": "permission",
       "name": "allow-Bash(ls)",
       "description": "",
@@ -6554,14 +7076,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
       "content_blob_ref": "blobs/sha256/47/4767a1ee0092fe36c820b5ef99a5a50d58a31f34362063d2bbe296edbd16e1f8",
       "created_at": "2026-01-01T00:00:20.000Z",
       "updated_at": "2026-01-01T00:00:20.000Z"
      },
      {
-      "id": "01KDVDNYG8HJD581VD0G4BFEXT",
+      "id": "01KDVDNYG8GETCD9QSDAFWTWPE",
       "type": "permission",
       "name": "no-rm",
       "description": "",
@@ -6570,14 +7092,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
       "content_blob_ref": "blobs/sha256/2b/2bf5f850cc17a140730495cd07392ecaf6452a6d5b8e48fe206bc17caf6c9d7a",
       "created_at": "2026-01-01T00:00:21.000Z",
       "updated_at": "2026-01-01T00:00:21.000Z"
      },
      {
-      "id": "01KDVDNZFGBZ2VMMMJNC08Z20Z",
+      "id": "01KDVDNZFG919FMJCDMPRD79PC",
       "type": "permission",
       "name": "allow-Read",
       "description": "",
@@ -6586,14 +7108,14 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
       "content_blob_ref": "blobs/sha256/d6/d6f8870fe816d58828d324a12428ea7113c2e070fc0e61f9d9355370962c3b3c",
       "created_at": "2026-01-01T00:00:22.000Z",
       "updated_at": "2026-01-01T00:00:22.000Z"
      },
      {
-      "id": "01KDVDPA781GD232T71F2PTQ7M",
+      "id": "01KDVDPA78F1GSQ7HZH92KSFTN",
       "type": "env_var",
       "name": "AFTER",
       "description": "",
@@ -6602,7 +7124,7 @@
       "source": "environment:prod",
       "namespace": "prod",
       "origin_kind": "manual",
-      "origin_ref": "environment:01KDVDNA00RQ53405JJY0QXQGY",
+      "origin_ref": "environment:01KDVDNA006824PBNBK86Q7TGW",
       "content_hash": "sha256:178961c2d72ab0d504ee524e999fec6a8445a8bcd960e85cc378abc5921e9a9d",
       "content_blob_ref": "blobs/sha256/17/178961c2d72ab0d504ee524e999fec6a8445a8bcd960e85cc378abc5921e9a9d",
       "created_at": "2026-01-01T00:00:33.000Z",

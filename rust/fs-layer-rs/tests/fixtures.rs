@@ -62,6 +62,7 @@ fn serialized(v: &Value) -> SerializedFile {
         content: s(&v["content"]).to_owned(),
         encoding: encoding(v),
         managed_keys: v.get("managedKeys").cloned(),
+        managed_entries: v.get("managedEntries").and_then(Value::as_object).cloned(),
     }
 }
 

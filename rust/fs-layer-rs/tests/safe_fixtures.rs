@@ -177,6 +177,7 @@ fn owned_file_from(v: &Value) -> OwnedFile {
                 _ => None,
             },
             managed_keys: v.get("managedKeys").cloned(),
+            managed_entries: v.get("managedEntries").and_then(Value::as_object).cloned(),
         },
         ownership: v["ownership"].as_array().map(|a| {
             a.iter()

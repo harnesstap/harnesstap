@@ -39,6 +39,7 @@ use crate::{dirname, node_error, resolve};
 use models_rs::Ctx;
 use models_rs::global_apply_snapshot::{get_global_apply_snapshot, list_global_apply_snapshots};
 use models_rs::project::get_project;
+use models_rs::resource_materialization::clear_managed_entries_at;
 use models_rs::snapshot::find_snapshot_by_id;
 use serde_json::Value;
 use std::fs;
@@ -585,6 +586,9 @@ pub fn execute_revert(
             Some(merged),
         );
         restore_removed_host_plugin_views(ctx, &plan.id, root, &restored, &hash_file_or_link);
+        // A restored file holds what it held before: forget the entries HarnessTap
+        // recorded adding there, so none of them is removed later as its own.
+        clear_managed_entries_at(ctx, root, &restored).map_err(|e| e.to_string())?;
         for path in unique(&restored) {
             if !is_claude_settings_path(&path) {
                 continue;
