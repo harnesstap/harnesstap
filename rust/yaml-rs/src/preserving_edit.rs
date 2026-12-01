@@ -15,6 +15,11 @@
 //! original would read such a document, or a line of it, this returns
 //! [`YamlError::Unsupported`] instead of taking a path the original would not. The same goes
 //! for the shapes of the few invalid documents `parse` reads where the original throws.
+//!
+//! A key of `next` whose value is `undefined` in the original (a JSON value cannot be) is named
+//! by its path in [`edit_yaml_preserving_comments_with_undefined`]: it counts as a key, as
+//! `Object.keys` and `Object.hasOwn` count it, and is left out wherever the original compares
+//! (`JSON.stringify`) or emits (`stringify` drops it) the value it is in.
 
 use crate::{YamlError, parse};
 use emit_rs::js;
@@ -27,6 +32,72 @@ pub fn edit_yaml_preserving_comments(
     emit: &dyn Fn(&Value) -> String,
     fallback: &dyn Fn() -> String,
 ) -> Result<String, YamlError> {
+    edit_yaml_preserving_comments_with_undefined(source, next, &[], emit, fallback)
+}
+
+/// One step of a path into a value: a mapping key or a sequence position.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PathStep {
+    Key(String),
+    Index(usize),
+}
+
+/// The keys of `next` that are `undefined` in the original, by path.
+struct Undefined<'a>(&'a [Vec<PathStep>]);
+
+impl Undefined<'_> {
+    fn is(&self, path: &[PathStep]) -> bool {
+        self.0.iter().any(|p| p.as_slice() == path)
+    }
+
+    /// The value at `path` as `JSON.stringify` and `stringify` see it: `None` when it is
+    /// `undefined`, and without its `undefined` keys.
+    fn strip(&self, value: &Value, path: &mut Vec<PathStep>) -> Option<Value> {
+        if self.is(path) {
+            return None;
+        }
+        if self.0.is_empty() {
+            return Some(value.clone());
+        }
+        Some(match value {
+            Value::Object(map) => {
+                let mut out = Map::new();
+                for (k, v) in map {
+                    path.push(PathStep::Key(k.clone()));
+                    if let Some(v) = self.strip(v, path) {
+                        out.insert(k.clone(), v);
+                    }
+                    path.pop();
+                }
+                Value::Object(out)
+            }
+            Value::Array(items) => {
+                let mut out = Vec::with_capacity(items.len());
+                for (i, v) in items.iter().enumerate() {
+                    path.push(PathStep::Index(i));
+                    // In a sequence `undefined` is `null` to both.
+                    out.push(self.strip(v, path).unwrap_or(Value::Null));
+                    path.pop();
+                }
+                Value::Array(out)
+            }
+            other => other.clone(),
+        })
+    }
+}
+
+/// `editYamlPreservingComments(source, next, emit, fallback)` where the keys of `next` at
+/// `undefined` are `undefined`; their values in `next` are ignored.
+pub fn edit_yaml_preserving_comments_with_undefined(
+    source: &str,
+    next: &Value,
+    undefined: &[Vec<PathStep>],
+    emit: &dyn Fn(&Value) -> String,
+    fallback: &dyn Fn() -> String,
+) -> Result<String, YamlError> {
+    let undef = Undefined(undefined);
+    let seen = undef.strip(next, &mut Vec::new());
+    let mut path = Vec::new();
     if let Some(e) = unsupported_source(source) {
         return Err(e);
     }
@@ -35,15 +106,17 @@ pub fn edit_yaml_preserving_comments(
         Err(e @ YamlError::Unsupported(_)) => return Err(e),
         Err(YamlError::Parse { .. }) => return Ok(fallback()),
     };
-    if same_value(Some(&old), Some(next)) {
+    if same_value(Some(&old), seen.as_ref()) {
         return Ok(source.to_owned());
     }
     let lines: Vec<&str> = source.split('\n').collect();
     let edited = match (&old, next) {
         (Value::Object(old), Value::Object(next)) => {
-            edit_mapping(&lines, 0, old, next, emit, true)?
+            edit_mapping(&lines, 0, old, next, &undef, &mut path, emit, true)?
         }
-        (Value::Array(old), Value::Array(next)) => edit_sequence(&lines, 0, old, next, emit, true)?,
+        (Value::Array(old), Value::Array(next)) => {
+            edit_sequence(&lines, 0, old, next, &undef, &mut path, emit, true)?
+        }
         _ => None,
     };
     let Some(edited) = edited else {
@@ -51,7 +124,7 @@ pub fn edit_yaml_preserving_comments(
     };
     let text = edited.join("\n");
     match parse(&text) {
-        Ok(parsed) if same_value(Some(&parsed), Some(next)) => Ok(text),
+        Ok(parsed) if same_value(Some(&parsed), seen.as_ref()) => Ok(text),
         Ok(_) | Err(YamlError::Parse { .. }) => Ok(fallback()),
         Err(e @ YamlError::Unsupported(_)) => Err(e),
     }
@@ -207,17 +280,23 @@ fn keys(map: &Map<String, Value>) -> Vec<&str> {
         .collect()
 }
 
-fn one_entry(key: &str, value: &Value) -> Value {
+/// `{ [key]: value }` as `stringify` sees it: `{}` when `value` is `undefined`.
+fn entry_seen(key: &str, value: Option<Value>) -> Value {
     let mut map = Map::new();
-    map.insert(key.to_owned(), value.clone());
+    if let Some(value) = value {
+        map.insert(key.to_owned(), value);
+    }
     Value::Object(map)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn edit_mapping(
     lines: &[&str],
     indent: usize,
     old: &Map<String, Value>,
     next: &Map<String, Value>,
+    undef: &Undefined,
+    path: &mut Vec<PathStep>,
     emit: &dyn Fn(&Value) -> String,
     root: bool,
 ) -> Result<Option<Vec<String>>, YamlError> {
@@ -295,7 +374,9 @@ fn edit_mapping(
             continue;
         };
         let old_value = old.get(key);
-        if same_value(old_value, Some(next_value)) {
+        path.push(PathStep::Key(key.to_owned()));
+        let seen = undef.strip(next_value, path);
+        if same_value(old_value, seen.as_ref()) {
             out.extend(lines[start..stop].iter().map(|l| (*l).to_owned()));
         } else {
             let mut body: Option<Vec<String>> = None;
@@ -306,15 +387,36 @@ fn edit_mapping(
             {
                 let child_indent = indent_of(first_child);
                 match (old_value, next_value) {
-                    (Some(Value::Object(o)), Value::Object(n)) if child_indent > indent => {
-                        body = edit_mapping(child_lines, child_indent, o, n, emit, false)?;
+                    (Some(Value::Object(o)), Value::Object(n))
+                        if child_indent > indent && !undef.is(path) =>
+                    {
+                        body = edit_mapping(
+                            child_lines,
+                            child_indent,
+                            o,
+                            n,
+                            undef,
+                            path,
+                            emit,
+                            false,
+                        )?;
                     }
                     (Some(Value::Array(o)), Value::Array(n))
                         if first_child
                             .trim_start_matches(js::is_space)
-                            .starts_with('-') =>
+                            .starts_with('-')
+                            && !undef.is(path) =>
                     {
-                        body = edit_sequence(child_lines, child_indent, o, n, emit, false)?;
+                        body = edit_sequence(
+                            child_lines,
+                            child_indent,
+                            o,
+                            n,
+                            undef,
+                            path,
+                            emit,
+                            false,
+                        )?;
                     }
                     _ => {}
                 }
@@ -324,9 +426,10 @@ fn edit_mapping(
                     out.push(lines[start].to_owned());
                     out.extend(body);
                 }
-                None => out.extend(emit_at(&one_entry(key, next_value), indent, emit)),
+                None => out.extend(emit_at(&entry_seen(key, seen), indent, emit)),
             }
         }
+        path.pop();
         last_content = out.len();
         out.extend(trailing);
     }
@@ -334,18 +437,24 @@ fn edit_mapping(
     if !added.is_empty() {
         let tail = out.split_off(last_content);
         for key in added {
-            out.extend(emit_at(&one_entry(key, &next[*key]), indent, emit));
+            path.push(PathStep::Key((*key).to_owned()));
+            let seen = undef.strip(&next[*key], path);
+            path.pop();
+            out.extend(emit_at(&entry_seen(key, seen), indent, emit));
         }
         out.extend(tail);
     }
     Ok(Some(out))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn edit_sequence(
     lines: &[&str],
     indent: usize,
     old: &[Value],
     next: &[Value],
+    undef: &Undefined,
+    path: &mut Vec<PathStep>,
     emit: &dyn Fn(&Value) -> String,
     root: bool,
 ) -> Result<Option<Vec<String>>, YamlError> {
@@ -384,7 +493,9 @@ fn edit_sequence(
             out.extend(trailing);
             continue;
         }
-        if same_value(Some(&old[k]), Some(&next[k])) {
+        path.push(PathStep::Index(k));
+        let seen = undef.strip(&next[k], path);
+        if same_value(Some(&old[k]), seen.as_ref()) {
             out.extend(lines[start..stop].iter().map(|l| (*l).to_owned()));
         } else {
             let mut body: Option<Vec<String>> = None;
@@ -398,7 +509,9 @@ fn edit_sequence(
                 let head_line = format!("{}{}", " ".repeat(key_column), &first[key_column..]);
                 let mut item: Vec<&str> = vec![head_line.as_str()];
                 item.extend(&lines[start + 1..stop]);
-                let edited = edit_mapping(&item, key_column, old_item, next_item, emit, false)?;
+                let edited = edit_mapping(
+                    &item, key_column, old_item, next_item, undef, path, emit, false,
+                )?;
                 if let Some(mut edited) = edited
                     && let Some(head) = edited.first()
                     && indent_of(head) == key_column
@@ -409,19 +522,28 @@ fn edit_sequence(
             }
             match body {
                 Some(body) => out.extend(body),
-                None => out.extend(emit_at(&Value::Array(vec![next[k].clone()]), indent, emit)),
+                None => out.extend(emit_at(
+                    &Value::Array(vec![seen.unwrap_or(Value::Null)]),
+                    indent,
+                    emit,
+                )),
             }
         }
+        path.pop();
         last_content = out.len();
         out.extend(trailing);
     }
     if next.len() > old.len() {
         let tail = out.split_off(last_content);
-        out.extend(emit_at(
-            &Value::Array(next[old.len()..].to_vec()),
-            indent,
-            emit,
-        ));
+        let added: Vec<Value> = (old.len()..next.len())
+            .map(|i| {
+                path.push(PathStep::Index(i));
+                let seen = undef.strip(&next[i], path).unwrap_or(Value::Null);
+                path.pop();
+                seen
+            })
+            .collect();
+        out.extend(emit_at(&Value::Array(added), indent, emit));
         out.extend(tail);
     }
     Ok(Some(out))

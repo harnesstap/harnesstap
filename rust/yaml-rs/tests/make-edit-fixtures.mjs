@@ -176,3 +176,91 @@ for (const [source, next] of [
 writeFileSync(new URL("./fixtures/edit.json", import.meta.url), `${JSON.stringify(cases)}\n`);
 const kept = cases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
 console.log(`${cases.length} cases, ${kept} edited in place, ${cases.length - kept} fell back, ${unparsed} sources the original cannot parse`);
+
+// `next` with keys whose value is `undefined` (Goose's http server with no url leaves
+// `uri: undefined` in its entry): written with `null` in their place and their paths, steps
+// as `["k", key]` or `["i", position]`, for tests/edit_fixtures.rs.
+const undefinedCases = [];
+function mappingPaths(v, path, out) {
+  if (!v || typeof v !== "object") return;
+  if (!Array.isArray(v)) out.push(path);
+  for (const [k, child] of Object.entries(v)) {
+    mappingPaths(child, [...path, Array.isArray(v) ? ["i", Number(k)] : ["k", k]], out);
+  }
+}
+const at = (v, path) => path.reduce((o, [, k]) => (o == null ? undefined : o[k]), v);
+function withUndefined(next) {
+  const paths = [];
+  mappingPaths(next, [], paths);
+  if (paths.length === 0) return undefined;
+  const undef = [];
+  const n = 1 + Math.floor(random() * 3);
+  for (let j = 0; j < n; j++) {
+    const path = pick(paths);
+    const map = at(next, path);
+    if (!map || typeof map !== "object" || Array.isArray(map)) continue;
+    const keys = Object.keys(map);
+    const r = random();
+    let key;
+    if (r < 0.4 && keys.length) {
+      key = pick(keys);
+      map[key] = undefined;
+    } else if (r < 0.7 || keys.length === 0) {
+      key = pick(KEYS);
+      map[key] = undefined;
+    } else {
+      // A new key in the middle.
+      const before = pick(keys);
+      key = `${pick(KEYS)}-u`;
+      const rebuilt = {};
+      for (const k of keys) {
+        if (k === before) rebuilt[key] = undefined;
+        rebuilt[k] = map[k];
+      }
+      for (const k of keys) delete map[k];
+      Object.assign(map, rebuilt);
+    }
+    undef.push([...path, ["k", key]]);
+  }
+  // Only the keys still `undefined`, once each.
+  const seen = new Set();
+  const paths2 = undef.filter((p) => {
+    const text = JSON.stringify(p);
+    const parent = at(next, p.slice(0, -1));
+    if (seen.has(text) || !parent || typeof parent !== "object" || parent[p[p.length - 1][1]] !== undefined) return false;
+    seen.add(text);
+    return true;
+  });
+  return paths2;
+}
+const recordUndefined = (source, next, paths) => {
+  const output = editYamlPreservingComments(source, next, (v) => stringify(v), () => `FALLBACK\n${stringify(next)}`);
+  const placed = JSON.parse(JSON.stringify(next, (_, v) => (v === undefined ? null : v)));
+  undefinedCases.push({ source, next: placed, undefined: paths, output });
+};
+for (const source of GOOSE) {
+  const old = parse(source);
+  for (let i = 0; i < 100; i++) {
+    const next = clone(old);
+    const ext = next.extensions;
+    const name = pick(["one", "mine", "developer", "new-one"]);
+    // Goose's merge: the live entry spread, then HarnessTap's with `uri: undefined`.
+    ext[name] = { ...(ext[name] ?? {}), name, type: "streamable_http", uri: undefined, enabled: true, description: "", timeout: 300, ...(chance(0.3) ? { headers: { A: "b" } } : {}) };
+    const paths = [[["k", "extensions"], ["k", name], ["k", "uri"]]];
+    if (chance(0.2)) next[pick(["GOOSE_MODEL", "NEW_KEY"])] = scalarValue();
+    recordUndefined(source, next, paths);
+  }
+}
+for (let i = 0; i < 2000; i++) {
+  const v = value(0);
+  const source = documentText(chance(0.8) && (!v || typeof v !== "object") ? { k: v } : v);
+  let old;
+  try { old = parse(source); } catch { continue; }
+  const next = chance(0.3) ? clone(old) : mutate(clone(old), 0);
+  const paths = withUndefined(next);
+  if (!paths || paths.length === 0) continue;
+  recordUndefined(source, next, paths);
+}
+writeFileSync(new URL("./fixtures/edit-undefined.json", import.meta.url), `${JSON.stringify(undefinedCases)}\n`);
+const keptU = undefinedCases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
+console.log(`${undefinedCases.length} cases with undefined keys, ${keptU} edited in place`);
