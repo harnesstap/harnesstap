@@ -171,6 +171,8 @@ export interface MaterializationResult {
    * created: recorded as owned like written files.
    */
   adoptedFiles?: string[];
+  /** Files left alone because the live bytes already match what HarnessTap generated. */
+  unchangedFiles?: string[];
   conflicts: MaterializationConflict[];
 }
 
@@ -842,6 +844,7 @@ export async function materializeFiles(
   const writtenFiles: string[] = [];
   const skippedFiles: string[] = [];
   const adoptedFiles: string[] = [];
+  const unchangedFiles: string[] = [];
 
   if (options.dryRun) {
     const skippedPreexisting = files.filter((file) => {
@@ -917,6 +920,7 @@ export async function materializeFiles(
       if (htHostViewBytes && !hasCurrentHarnessTapMaterialization(rootPath, file.path)) {
         adoptedFiles.push(file.path);
       }
+      unchangedFiles.push(file.path);
       skippedFiles.push(file.path);
       continue;
     }
@@ -932,6 +936,7 @@ export async function materializeFiles(
     writtenFiles,
     skippedFiles,
     adoptedFiles,
+    unchangedFiles,
     conflicts,
   };
 }
@@ -1032,6 +1037,9 @@ export async function applyToGlobal(
             result.files.some((file) => file.path === filePath),
           ),
         ],
+        unchangedPaths: (materialized.unchangedFiles ?? []).filter((filePath) =>
+          result.files.some((file) => file.path === filePath),
+        ),
       })),
     });
   }

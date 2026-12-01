@@ -1,0 +1,3 @@
+kind: Fixed
+body: HarnessTap no longer overwrites the permissions and hooks you add yourself. In Claude Code's `settings.json`, the `allow`, `deny` and `ask` lists and each hook event are now merged entry by entry, and hooks you set in other events are kept. The same applies to Grok Build's `[permission]` lists and to the hook files of Grok Build, Codex, Cursor, Muse and agents that read `hooks.json`. HarnessTap removes an entry only when it added that entry itself and no longer manages it. When a server moves from a local command to a URL, HarnessTap removes the old `command` and `args` only if they are still what it wrote; values you changed are kept.
+time: 2026-11-30T23:30:00.000000Z

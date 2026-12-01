@@ -27,6 +27,7 @@ import type {
   ModelConfigMetadata,
   PermissionMetadata,
   SerializeOptions,
+  ManagedEntryRecord,
 } from "../types.js";
 
 const CLAUDE_PERMISSION_ACTIONS = ["allow", "deny", "ask"] as const;
@@ -486,13 +487,21 @@ export class ClaudeCodeSerializer extends BaseSerializer {
         mcpConfig[r.name] = emitClaudeMcpServerEntry(r.metadata as McpServerMetadata);
       }
       const generated = JSON.stringify({ mcpServers: mcpConfig }, null, 2);
-      const existing = this.readFile(join(projectRoot, mcpPath));
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpConfig,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
-        () => mergeClaudeUserJsonContent(existing, generated),
+        () => mergeClaudeUserJsonContent(stale.existing, generated),
         options,
         managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["mcpServers"]),
+        stale.recorded,
       );
     }
 
@@ -564,12 +573,19 @@ export class ClaudeCodeSerializer extends BaseSerializer {
       if (Object.keys(settings).length > 0) {
         const generated = JSON.stringify(settings, null, 2);
         const existing = this.readFile(join(projectRoot, settingsPath));
+        const recorded: ManagedEntryRecord = {};
         this.pushSharedConfigFile(
           files,
           settingsPath,
-          () => mergeClaudeSettingsContent(existing, generated),
+          () => mergeClaudeSettingsContent(
+            existing,
+            generated,
+            options.managedEntryRecords?.[settingsPath],
+            recorded,
+          ),
           options,
           managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["env", "permissions", "enabledPlugins"]),
+          recorded,
         );
       }
     }

@@ -657,16 +657,12 @@ export class GenericAgentsSerializer extends BaseSerializer {
           { version: 1 },
         ),
       };
-      this.pushSharedConfigFile(
+      this.pushHooksConfigFile(
         files,
         hooksPath,
-        () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          built,
-          { mergeObjectKeys: ["hooks"] },
-        ),
+        this.readFile(join(projectRoot, hooksPath)),
+        built as unknown as Record<string, unknown>,
         options,
-        managedKeyShape(built, ["hooks"]),
       );
     }
 
@@ -724,16 +720,25 @@ export class GenericAgentsSerializer extends BaseSerializer {
         if (!meta) continue;
         servers[r.name] = sharedMcpFormat.emit(meta);
       }
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        sharedMcpFormat.wrapper,
+        servers,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+          stale.existing,
           { [sharedMcpFormat.wrapper]: servers },
           { mergeObjectKeys: [sharedMcpFormat.wrapper] },
         ),
         options,
         managedKeyShape({ [sharedMcpFormat.wrapper]: servers }, [sharedMcpFormat.wrapper]),
+        stale.recorded,
       );
     } else if (mcpPath && mcpServers.length > 0) {
       // The MCP file is the user's too: merge server by server, and set only
@@ -758,16 +763,25 @@ export class GenericAgentsSerializer extends BaseSerializer {
           };
         }
       }
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        servers,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+          stale.existing,
           { mcpServers: servers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
         managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+        stale.recorded,
       );
     }
 
