@@ -451,7 +451,7 @@ pub const UNPARSEABLE_TOML: &str = "The file is not valid TOML, so HarnessTap le
 /// Whether an overlay error is `UnparseableConfigError` (the live file is left alone and the
 /// caller warns), as opposed to an edit error.
 pub fn is_unparseable(error: &str) -> bool {
-    error == UNPARSEABLE_JSON || error == UNPARSEABLE_TOML
+    error == UNPARSEABLE_JSON || error == UNPARSEABLE_TOML || is_uneditable(error)
 }
 
 /// `overlayJsonPreservingFormat(existingRaw, overlay, { mergeObjectKeys })`: errors with
@@ -592,6 +592,12 @@ fn insert_root_assignment(text: &str, key: &str, value: &Value) -> String {
 /// JavaScript `\s`.
 const JS_SPACE: &str = r"[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
 
+/// `tomlKeyPattern(key)`: the key bare, or in double or single quotes.
+fn toml_key_pattern(key: &str) -> String {
+    let escaped = regex::escape(key);
+    format!("(?:{escaped}|\"{escaped}\"|'{escaped}')")
+}
+
 fn assignment_pattern(key: &str, remove: bool) -> Regex {
     let source = if remove {
         format!(
@@ -601,7 +607,7 @@ fn assignment_pattern(key: &str, remove: bool) -> Regex {
     } else {
         format!(
             r"(^|\n)([ \t]*){}{JS_SPACE}*={JS_SPACE}*(?:\{{[^\n]*\}}|[^\n]+)",
-            regex::escape(key)
+            toml_key_pattern(key)
         )
     };
     // INFALLIBLE: the key is escaped and the rest is fixed.
@@ -721,7 +727,18 @@ fn replace_in_table(
         return append_toml_fragment(text, &path, value);
     };
     let end = section_end(text, start + header.len());
-    let updated = replace_toml_assignment(&text[start..end], key, value);
+    let section = &text[start..end];
+    let mut updated = replace_toml_assignment(section, key, value);
+    if updated == section {
+        // Not in the table yet: add it after the table's last line.
+        let body = section.trim_end_matches('\n');
+        updated = format!(
+            "{body}\n{} = {}{}",
+            quote_toml_key(key),
+            format_toml_scalar(Some(value)),
+            &section[body.len()..]
+        );
+    }
     Ok(format!("{}{updated}{}", &text[..start], &text[end..]))
 }
 
@@ -761,6 +778,64 @@ fn remove_toml_table(text: &str, path: &[String]) -> String {
     remove_toml_assignment(text, path.last().map_or("", String::as_str))
 }
 
+/// `rewriteInlineTable(text, tablePath, key, value)`: `text` with the inline table assigned
+/// to `key` in the table at `tablePath` replaced by `value`, or `None` when that table has
+/// no such assignment.
+fn rewrite_inline_table(
+    text: &str,
+    table_path: &[String],
+    key: &str,
+    value: &Value,
+) -> Option<String> {
+    let (start, end) = if table_path.is_empty() {
+        (0, first_table_line(text).unwrap_or(text.len()))
+    } else {
+        let header = table_header(table_path);
+        let start = text.find(&header)?;
+        (start, section_end(text, start + header.len()))
+    };
+    let section = &text[start..end];
+    // INFALLIBLE: the key is escaped and the rest is fixed.
+    let inline = Regex::new(&format!(
+        r"(^|\n)[ \t]*{}{JS_SPACE}*={JS_SPACE}*\{{",
+        toml_key_pattern(key)
+    ))
+    .expect("valid pattern");
+    if !inline.is_match(section) {
+        return None;
+    }
+    Some(format!(
+        "{}{}{}",
+        &text[..start],
+        replace_toml_assignment(section, key, value),
+        &text[end..]
+    ))
+}
+
+/// `withLiveKeys(existing, merged)`: `merged` plus the live keys it leaves out, at every
+/// depth where both sides are tables.
+fn with_live_keys(
+    existing: &Map<String, Value>,
+    merged: &Map<String, Value>,
+) -> Map<String, Value> {
+    let mut result = spread(existing, merged);
+    for (key, value) in entries(merged) {
+        if let (Value::Object(value), Some(Value::Object(live))) = (value, own(existing, key)) {
+            result.insert(key.clone(), Value::Object(with_live_keys(live, value)));
+        }
+    }
+    result
+}
+
+/// The message of `UneditableConfigError("TOML")`.
+pub const UNEDITABLE_TOML: &str =
+    "HarnessTap cannot update this TOML file in place, so it left it unchanged";
+
+/// Whether `error` is `UneditableConfigError`'s message.
+pub fn is_uneditable(error: &str) -> bool {
+    error == UNEDITABLE_TOML
+}
+
 fn upsert_toml_object(
     text: &str,
     table_path: &[String],
@@ -781,13 +856,23 @@ fn upsert_toml_object(
         }
         match (value, previous) {
             (Value::Object(value), Some(Value::Object(previous))) => {
-                next = upsert_toml_object(
-                    &next,
-                    &child_path(key),
-                    Some(previous),
-                    value,
-                    remove_missing,
-                )?;
+                // Written inline (`key = { ... }`): rewrite that assignment, since a
+                // `[table]` for the same key would define it twice.
+                let inline_value = Value::Object(if remove_missing {
+                    value.clone()
+                } else {
+                    with_live_keys(previous, value)
+                });
+                next = match rewrite_inline_table(&next, table_path, key, &inline_value) {
+                    Some(inline) => inline,
+                    None => upsert_toml_object(
+                        &next,
+                        &child_path(key),
+                        Some(previous),
+                        value,
+                        remove_missing,
+                    )?,
+                };
             }
             // `previous === undefined`: an inherited name reads as a function.
             (Value::Object(_), None) if !(existing.is_some() && inherited(key)) => {
@@ -841,13 +926,24 @@ pub fn overlay_toml_preserving_format(
     ) {
         return Ok(raw.to_owned());
     }
-    Ok(ensure_trailing_newline(&upsert_toml_object(
+    let next = ensure_trailing_newline(&upsert_toml_object(
         raw,
         &[],
         Some(&existing),
         &merged,
         false,
-    )?))
+    )?);
+    // The edit works line by line; check it says what was meant, or leave the file alone.
+    let Ok(written) = parse_toml(&next) else {
+        return Err(UNEDITABLE_TOML.to_owned());
+    };
+    if !json_values_equal(
+        Some(&Value::Object(written)),
+        Some(&Value::Object(with_live_keys(&existing, &merged))),
+    ) {
+        return Err(UNEDITABLE_TOML.to_owned());
+    }
+    Ok(next)
 }
 
 /// `applyTomlObjectUpdatePreservingFormat(existingRaw, next)`.
@@ -893,6 +989,9 @@ mod tests {
     fn is_unparseable_names_only_the_refusals() {
         assert!(super::is_unparseable(super::UNPARSEABLE_JSON));
         assert!(super::is_unparseable(super::UNPARSEABLE_TOML));
+        assert!(super::is_uneditable(super::UNEDITABLE_TOML));
+        assert!(super::is_unparseable(super::UNEDITABLE_TOML));
+        assert!(!super::is_uneditable(super::UNPARSEABLE_TOML));
         assert!(!super::is_unparseable(
             "The file is not valid YAML, so HarnessTap left it unchanged"
         ));
