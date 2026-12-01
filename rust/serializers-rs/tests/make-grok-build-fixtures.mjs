@@ -64,6 +64,7 @@ const CONFIG_DOCS = [
   () => '[models]\ndefault = "grok-4"\nfast = "grok-mini"\n\n[mcp_servers.web]\nurl = "https://w"\nheaders = { A = "b" }\ncwd = "/srv"\n',
   () => '[models]\ndefault = ""\n[mcp_servers]\nbad = 5\n"10" = { command = "ten", cwd = 7 }\nwhen = { url = 1979-05-27T07:32:00Z }\n',
   () => '[permission]\nrules = [{ action = "allow", tool = "A", pattern = [] }, { action = "allow", tool = "B", pattern = ["x", "y"] }, { action = "deny", tool = "C", pattern = false }, { action = "deny", tool = "D", pattern = 0 }, { action = "ask", tool = "E", pattern = { length = 0 } }, { action = "ask", tool = "F", pattern = { length = 2 } }, { action = "ask", tool = "G", pattern = true }]\n',
+  () => '[mcp_servers]\none.command = "old"\nmine.command = "m"\n',
   () => "not = [toml",
   () => "",
   () => "   \n",
