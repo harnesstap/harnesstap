@@ -4,7 +4,9 @@
 //!   schema, unique keys, no merge keys, numbers as doubles, and the result converted to plain
 //!   JavaScript values (`doc.toJS()`), here a `serde_json::Value` built with `preserve_order`.
 //! - [`stringify`] is `emit_rs::yaml::stringify`, the `{ indent: 2, lineWidth: 0,
-//!   defaultKeyType: "PLAIN" }` call every YAML writer in `src/` uses.
+//!   defaultKeyType: "PLAIN" }` call most YAML writers in `src/` use, and
+//!   [`stringify_default`] is `stringify(value)` with the default options.
+//! - [`edit_yaml_preserving_comments`] is `editYamlPreservingComments`.
 //!
 //! The YAML syntax is read by `saphyr-parser` (a YAML 1.2 parser); this crate does what the
 //! `yaml` package's composer and core schema do with it: resolve plain scalars by the same
@@ -13,7 +15,8 @@
 //! line context); each error carries the original's code where there is one.
 //!
 //! Known gaps (recorded in `rust/MAP.md`): `.inf` and `.nan` come back as `null`, because a
-//! `serde_json::Value` cannot hold them; collection keys, the YAML 1.1 tags (`!!binary`,
+//! `serde_json::Value` cannot hold them; a carriage return outside a CRLF line break returns
+//! [`YamlError::Unsupported`]; collection keys, the YAML 1.1 tags (`!!binary`,
 //! `!!timestamp`, `!!set`, `!!omap`, `!!pairs`) and the alias-count limit are not reproduced, and
 //! the first two return [`YamlError::Unsupported`].
 
@@ -23,7 +26,10 @@ use saphyr_parser::{Event, Parser, ScalarStyle, Tag};
 use serde_json::{Map, Number, Value};
 use std::collections::HashMap;
 
-pub use emit_rs::yaml::stringify;
+pub use emit_rs::yaml::{stringify, stringify_default};
+
+mod preserving_edit;
+pub use preserving_edit::edit_yaml_preserving_comments;
 
 /// Why `parse` failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,10 +92,24 @@ fn tag_name(tag: &Tag) -> String {
     }
 }
 
+/// A `\r` not followed by `\n`: the original reads it as part of a scalar (or fails on
+/// it), saphyr as a line break.
+fn has_lone_carriage_return(source: &str) -> bool {
+    let b = source.as_bytes();
+    b.iter()
+        .enumerate()
+        .any(|(i, &c)| c == b'\r' && b.get(i + 1) != Some(&b'\n'))
+}
+
 /// `parse(source)`.
 pub fn parse(source: &str) -> Result<Value, YamlError> {
     // The original's lexer skips a byte order mark at the start; saphyr reads it as content.
     let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
+    if has_lone_carriage_return(source) {
+        return Err(YamlError::Unsupported(
+            "a carriage return outside a CRLF line break (the original reads it as content)".into(),
+        ));
+    }
     if declares_yaml_1_1(source) {
         return Err(YamlError::Unsupported(
             "a %YAML 1.1 document (the original switches to the YAML 1.1 schema)".into(),

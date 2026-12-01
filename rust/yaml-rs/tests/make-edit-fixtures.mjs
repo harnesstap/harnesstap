@@ -1,0 +1,164 @@
+// Records editYamlPreservingComments (src/services/yaml-preserving-edit.ts) with the
+// emitter Goose and DeepSeek pass (`stringify(value)`, default options), as fixtures for
+// tests/edit_fixtures.rs. Run from the repository root:
+//   node --experimental-transform-types rust/yaml-rs/tests/make-edit-fixtures.mjs
+import { writeFileSync } from "node:fs";
+import { parse, stringify } from "yaml";
+import { editYamlPreservingComments } from "../../../src/services/yaml-preserving-edit.ts";
+
+let seed = 0xed17;
+const random = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const pick = (list) => list[Math.floor(random() * list.length)];
+const chance = (p) => random() < p;
+
+const KEYS = ["name", "cmd", "args", "envs", "enabled", "type", "uri", "timeout", "a", "b", "1", "01", "10", "key with space", "x:y", "GOOSE_MODEL", "extensions", "developer", "mine"];
+const SCALARS = ["v", "two words", "npx", "", "true", "1.5", "42", "null", "a: b", "# not a comment", "x #y", "line\nbreak", "  lead", "trail ", "'q'", '"dq"', "é", "w ".repeat(50).trim(), "-", "--flag", "${HOME}/bin", "https://example.com/a?b=c#d"];
+const scalarValue = () => (chance(0.65) ? pick(SCALARS) : pick([0, 1, -1, 300, 2.5, true, false, null]));
+const value = (depth) => {
+  const r = random();
+  if (depth > 3 || r < 0.45) return scalarValue();
+  const n = Math.floor(random() * 4);
+  if (r < 0.75) {
+    const o = {};
+    for (let i = 0; i < n; i++) o[pick(KEYS)] = value(depth + 1);
+    return o;
+  }
+  return Array.from({ length: n }, () => value(depth + 1));
+};
+
+// YAML text for a value, with comments, blank lines and the layouts users write.
+const comment = () => (chance(0.15) ? `# ${pick(["note", "keep me", "TODO: x", ""])}` : null);
+const keyText = (k) => (chance(0.1) ? JSON.stringify(k) : chance(0.05) ? `'${k.replace(/'/g, "''")}'` : stringify({ [k]: null }, { lineWidth: 0 }).replace(/: null\n$/, "").replace(/:\n$/, ""));
+const scalarText = (v) => {
+  const t = stringify(v, { lineWidth: 0 }).replace(/\n$/, "");
+  if (typeof v === "string" && /^[a-z]/.test(v) && !/[:#\n]/.test(v) && chance(0.15)) return `"${v}"`;
+  return t;
+};
+function render(v, indent, out) {
+  const pad = " ".repeat(indent);
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    for (const [k, child] of Object.entries(v)) {
+      const c = comment();
+      if (c) out.push(pad + c);
+      if (chance(0.06)) out.push("");
+      const tail = chance(0.08) ? `  ${pick(["# inline", "#x"])}` : "";
+      if (child && typeof child === "object" && (Array.isArray(child) ? child.length : Object.keys(child).length)) {
+        if (chance(0.12)) {
+          out.push(`${pad}${keyText(k)}: ${JSON.stringify(child)}${tail}`);
+        } else {
+          out.push(`${pad}${keyText(k)}:${tail}`);
+          const indentless = Array.isArray(child) && chance(0.3);
+          render(child, indentless ? indent : indent + pick([2, 2, 4]), out);
+        }
+      } else if (typeof child === "string" && child.includes("\n") && chance(0.5)) {
+        out.push(`${pad}${keyText(k)}: |-`);
+        for (const line of child.split("\n")) out.push(line ? `${pad}  ${line}` : "");
+      } else {
+        out.push(`${pad}${keyText(k)}: ${child && typeof child === "object" ? JSON.stringify(child) : scalarText(child)}${tail}`);
+      }
+    }
+    return;
+  }
+  for (const item of v) {
+    const c = comment();
+    if (c) out.push(pad + c);
+    if (item && typeof item === "object" && !Array.isArray(item) && Object.keys(item).length && chance(0.7)) {
+      const sub = [];
+      render(item, indent + 2, sub);
+      const firstContent = sub.findIndex((l) => l.trim() && !l.trim().startsWith("#"));
+      if (firstContent >= 0) {
+        out.push(...sub.slice(0, firstContent));
+        out.push(`${pad}- ${sub[firstContent].slice(indent + 2)}`);
+        out.push(...sub.slice(firstContent + 1));
+        continue;
+      }
+    }
+    if (item && typeof item === "object" && (Array.isArray(item) ? item.length : Object.keys(item).length) && chance(0.5)) {
+      out.push(`${pad}-`);
+      render(item, indent + 2, out);
+    } else {
+      out.push(`${pad}- ${item && typeof item === "object" ? JSON.stringify(item) : scalarText(item)}`);
+    }
+  }
+}
+const documentText = (v) => {
+  const out = [];
+  if (chance(0.1)) out.push("# top comment");
+  if (chance(0.08)) out.push("---");
+  if (chance(0.03)) out.push("%YAML 1.2", "---");
+  if (v && typeof v === "object") render(v, 0, out);
+  else out.push(scalarText(v));
+  if (chance(0.1)) out.push("# trailing");
+  let text = out.join("\n") + (chance(0.9) ? "\n" : "");
+  if (chance(0.03)) text = text.replace(/\n/g, "\r\n");
+  if (chance(0.03)) text = text.replace(/^(\w+):/m, "? $1\n:");
+  if (chance(0.03)) text = text.replace(/: (\w+)$/m, ": &anc $1");
+  return text;
+};
+
+// `next`: the parsed value with a few changes.
+const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+function mutate(v, depth) {
+  if (!v || typeof v !== "object") return chance(0.5) ? scalarValue() : value(depth);
+  const r = random();
+  if (Array.isArray(v)) {
+    const out = [...v];
+    if (r < 0.3 && out.length) { const i = Math.floor(random() * out.length); out[i] = mutate(out[i], depth + 1); }
+    else if (r < 0.5) out.push(value(depth + 1));
+    else if (r < 0.65 && out.length) out.pop();
+    else if (r < 0.75 && out.length > 1) out.reverse();
+    else if (r < 0.85) out.splice(0, 0, value(depth + 1));
+    else return chance(0.5) ? value(depth) : out;
+    return out;
+  }
+  const keys = Object.keys(v);
+  const out = { ...v };
+  if (r < 0.4 && keys.length) { const k = pick(keys); out[k] = mutate(out[k], depth + 1); return out; }
+  if (r < 0.55) { out[pick(KEYS)] = value(depth + 1); return out; }
+  if (r < 0.7 && keys.length) { delete out[pick(keys)]; return out; }
+  if (r < 0.8 && keys.length > 1) { const rev = {}; for (const k of keys.reverse()) rev[k] = v[k]; return rev; }
+  if (r < 0.88 && keys.length) { const k = pick(keys); const mid = {}; for (const kk of keys) { if (kk === k) mid.inserted = value(depth + 1); mid[kk] = v[kk]; } return mid; }
+  if (r < 0.95) return out;
+  return value(depth);
+}
+
+const GOOSE = [
+  "# Goose config\nGOOSE_PROVIDER: openai\nGOOSE_MODEL: gpt-4o  # my model\n\nextensions:\n  developer:\n    bundled: true\n    enabled: true\n    name: developer\n    timeout: 300\n    type: builtin\n  # mine\n  mine:\n    cmd: my-server\n    args:\n    - --port\n    - '8080'\n    enabled: true\n    envs: {}\n    type: stdio\n",
+  "extensions:\n  one:\n    name: one\n    type: stdio\n    cmd: npx\n    args: [\"-y\", \"pkg\"]\n    envs:\n      A: '1'\n    env_keys:\n      - A\n    enabled: true\n    description: ''\n    timeout: 300\n",
+];
+
+const cases = [];
+const record = (source, next) => {
+  const output = editYamlPreservingComments(source, next, (v) => stringify(v), () => `FALLBACK\n${stringify(next)}`);
+  cases.push({ source, next, output });
+};
+for (const source of GOOSE) {
+  const old = parse(source);
+  for (let i = 0; i < 60; i++) {
+    const next = clone(old);
+    const ext = next.extensions;
+    const name = pick(["one", "mine", "developer", "new-one"]);
+    const r = random();
+    if (r < 0.3) ext[name] = { ...(ext[name] ?? {}), name, type: "streamable_http", uri: "https://x", enabled: true, description: "", timeout: 300 };
+    else if (r < 0.5) { if (ext[name]) { delete ext[name].cmd; delete ext[name].args; } }
+    else if (r < 0.7) ext[name] = { name, type: "stdio", cmd: "npx", args: ["-y", "w ".repeat(Math.floor(random() * 60)).trim()], envs: {}, env_keys: [], enabled: true, description: "", timeout: 300 };
+    else next[pick(["GOOSE_MODEL", "NEW_KEY"])] = scalarValue();
+    record(source, next);
+  }
+}
+let unparsed = 0;
+for (let i = 0; i < 3000; i++) {
+  const v = value(0);
+  const source = documentText(chance(0.8) && (!v || typeof v !== "object") ? { k: v } : v);
+  let old;
+  try { old = parse(source); } catch { unparsed += 1; record(source, value(0)); continue; }
+  record(source, chance(0.05) ? clone(old) : mutate(clone(old), 0));
+}
+writeFileSync(new URL("./fixtures/edit.json", import.meta.url), `${JSON.stringify(cases)}\n`);
+const kept = cases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
+console.log(`${cases.length} cases, ${kept} edited in place, ${cases.length - kept} fell back, ${unparsed} sources the original cannot parse`);
