@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
+import { parse as parseYaml } from "yaml";
 import { createResource } from "../../src/models/resource.ts";
 import {
   managedEntryRecordsAt,
@@ -10,6 +11,7 @@ import {
 import { ClaudeCodeSerializer } from "../../src/platforms/claude-code.ts";
 import { CodexSerializer } from "../../src/platforms/codex.ts";
 import { CursorSerializer } from "../../src/platforms/cursor.ts";
+import { GooseSerializer } from "../../src/platforms/goose.ts";
 import { GrokBuildSerializer } from "../../src/platforms/grok-build.ts";
 import { applyToProject } from "../../src/services/applier.ts";
 import { entryHash, mergeManagedList } from "../../src/services/managed-entries.ts";
@@ -290,6 +292,52 @@ describe("a server that moves from stdio to http", () => {
       .mcp_servers.one;
     expect(entry).toEqual({ url: "https://mcp.example", startup_timeout_sec: 9 });
     expect(second?.content).toContain("# mine");
+  });
+
+  describe("Goose config.yaml", () => {
+    const path = ".config/goose/config.yaml";
+    const extension = (content: string | undefined) =>
+      (parseYaml(content ?? "") as { extensions: Record<string, Record<string, unknown>> }).extensions.one;
+
+    it("drops the cmd and args HarnessTap wrote, keeping the user's keys and comments", async () => {
+      const first = await serializeOver(new GooseSerializer(), path, "# mine\nGOOSE_MODEL: m\n", [stdio]);
+      expect(first?.managedEntries).toEqual({
+        "extensions.one.cmd": [entryHash("npx")],
+        "extensions.one.args": [entryHash(["srv"])],
+      });
+      const withMine = (first?.content ?? "").replace("    timeout: 300", "    timeout: 300\n    bundled: false");
+      const second = await serializeOver(new GooseSerializer(), path, withMine, [http], first?.managedEntries);
+      const entry = extension(second?.content);
+      expect(entry.cmd).toBeUndefined();
+      expect(entry.args).toBeUndefined();
+      expect(entry.uri).toBe("https://mcp.example");
+      expect(entry.bundled).toBe(false);
+      expect(second?.content).toContain("# mine");
+      expect(second?.managedEntries).toEqual({});
+    });
+
+    it("keeps a cmd or args the user changed, and keeps both with no record", async () => {
+      const first = await serializeOver(new GooseSerializer(), path, "", [stdio]);
+      const edited = (first?.content ?? "").replace("cmd: npx", "cmd: my-npx");
+      expect(edited).toContain("cmd: my-npx");
+      const second = await serializeOver(new GooseSerializer(), path, edited, [http], first?.managedEntries);
+      expect(extension(second?.content).cmd).toBe("my-npx");
+      expect(extension(second?.content).args).toBeUndefined();
+      const unrecorded = await serializeOver(new GooseSerializer(), path, first?.content ?? "", [http]);
+      expect(extension(unrecorded?.content).cmd).toBe("npx");
+      expect(extension(unrecorded?.content).args).toEqual(["srv"]);
+    });
+
+    it("never records a cmd or args kept from the live extension", async () => {
+      const live = "extensions:\n  one:\n    cmd: user-cmd\n    args: [u]\n";
+      const bare = server("one", { transport: "stdio" });
+      const first = await serializeOver(new GooseSerializer(), path, live, [bare]);
+      expect(extension(first?.content).cmd).toBe("user-cmd");
+      expect(first?.managedEntries).toEqual({});
+      const second = await serializeOver(new GooseSerializer(), path, first?.content ?? "", [http], first?.managedEntries);
+      expect(extension(second?.content).cmd).toBe("user-cmd");
+      expect(extension(second?.content).args).toEqual(["u"]);
+    });
   });
 
   it("Codex keeps args it cannot remove cleanly (written over several lines)", async () => {
