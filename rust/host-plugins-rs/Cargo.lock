@@ -411,6 +411,7 @@ dependencies = [
  "emit-rs",
  "fs-layer-rs",
  "models-rs",
+ "node-semver-rs",
  "rusqlite",
  "serde_json",
  "ulid",
