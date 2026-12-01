@@ -2,7 +2,7 @@
 // Run from the repository root: node rust/emit-rs/tests/make-fixtures.mjs
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse, stringify } from "yaml";
+import { Document, Scalar, parse, stringify, visit } from "yaml";
 
 const YAML_OPTIONS = { indent: 2, lineWidth: 0, defaultKeyType: "PLAIN" };
 const here = "rust/emit-rs/tests/fixtures";
@@ -157,4 +157,30 @@ writeFileSync(
   }),
 );
 console.log(`yaml default: ${splitPairs} outputs with a split surrogate pair`);
+
+// `stringifyYaml` in `deepseek-harness-home.ts`: a `Document` whose string
+// scalars holding white space (keys too) are set to `QUOTE_DOUBLE`, written with
+// the default options. Every default value above, then keys with white space.
+const quoteWhitespace = (v) => {
+  const document = new Document(v);
+  visit(document, {
+    Scalar(_key, node) {
+      if (typeof node.value === "string" && /\s/.test(node.value)) node.type = Scalar.QUOTE_DOUBLE;
+    },
+  });
+  return document.toString();
+};
+seed = 0x0d5e;
+const quoteValues = [...defaultValues];
+const SPACES = [" ", "\t", "\n", "\r", "\u000b", "\u000c", "\u00a0", "\u1680", "\u2000", "\u200a", "\u2028", "\u2029", "\u202f", "\u205f", "\u3000", "\ufeff", "\u200b", "\u0085"];
+for (const sp of SPACES) {
+  quoteValues.push(`a${sp}b`, { [`k${sp}`]: "v" }, { k: `x${sp}` }, [`${sp}`], { [`${sp}`]: [`${sp}lead`] });
+}
+for (let i = 0; i < 1500; i++) {
+  const obj = {};
+  for (let k = 0; k < 1 + Math.floor(random() * 3); k++) obj[`${pick(KEYS)}${random() < 0.5 ? pick(SPACES) : ""}${pick(["", "x"])}`] = foldValue(1);
+  quoteValues.push(random() < 0.5 ? obj : [{ insert: [{ id: "harnesstap-mcp-a", name: "@deepseek-ai/dsh-mcp-client", config: obj }] }]);
+}
+writeFileSync(`${here}/yaml-quote-ws.jsonl`, lines(quoteValues, (v) => asWritten(quoteWhitespace(v))));
+console.log(`yaml quote whitespace: ${quoteValues.length} cases`);
 console.log(`yaml: ${values.length} cases, yaml default: ${defaultValues.length} cases, json: ${jsonValues.length + 500} cases`);
