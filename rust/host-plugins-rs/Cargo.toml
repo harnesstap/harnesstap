@@ -8,6 +8,7 @@ description = "Read-only host plugin inventories: Claude's installed_plugins.jso
 
 [dependencies]
 collate-rs = { path = "../collate-rs" }
+config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }

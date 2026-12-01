@@ -19,6 +19,7 @@ pub mod cursor_enablement;
 pub mod cursor_installed;
 pub mod cursor_inventory;
 pub mod cursor_local;
+pub mod host_serialize;
 pub mod host_tree;
 pub mod host_versions;
 pub mod install_root;
