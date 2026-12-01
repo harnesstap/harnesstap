@@ -18,9 +18,23 @@ pub fn unreadable_config_warning(harness: &str, path: &str) -> Value {
     })
 }
 
+/// `uneditableConfigWarning(harness, path)`.
+pub fn uneditable_config_warning(harness: &str, path: &str) -> Value {
+    json!({
+        "harness": harness,
+        "path": path,
+        "category": "uneditable-config",
+        "message": format!(
+            "{path} is laid out in a way HarnessTap cannot update without changing other entries, so HarnessTap left it unchanged and did not update it."
+        ),
+        "alias_harnesses": [],
+    })
+}
+
 /// `pushSharedConfigFile(files, path, build, options, managedKeys)`: the built file with its
 /// managed keys, or, when the live file does not parse, no file and an
-/// `unreadable-config` warning. Other errors propagate.
+/// `unreadable-config` warning (`uneditable-config` when it parses but cannot be updated in
+/// place). Other errors propagate.
 pub(crate) fn push_shared_config_file(
     files: &mut Vec<Value>,
     platform_id: &str,
@@ -42,7 +56,11 @@ pub(crate) fn push_shared_config_file(
             if let Some(warnings) = options.surface_warnings {
                 warnings
                     .borrow_mut()
-                    .push(unreadable_config_warning(platform_id, path));
+                    .push(if config_edit_rs::is_uneditable(&e) {
+                        uneditable_config_warning(platform_id, path)
+                    } else {
+                        unreadable_config_warning(platform_id, path)
+                    });
             }
             Ok(())
         }

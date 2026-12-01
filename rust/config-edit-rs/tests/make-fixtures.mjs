@@ -309,6 +309,37 @@ function addToml(raw) {
   }
 }
 for (const raw of handToml) addToml(raw);
+// Servers written inline, under a quoted header, or as dotted keys: an inline table is
+// rewritten in place, and any result that does not parse back to the merged document is
+// refused (`UneditableConfigError`).
+const serverMerge = (existing, overlay) => ({ ...existing, mcp_servers: { ...(isRecord(existing.mcp_servers) ? existing.mcp_servers : {}), ...overlay.mcp_servers } });
+MERGES.servers = serverMerge;
+const inlineToml = [
+  '# mine\n[mcp_servers]\n"10" = { command = "old", cwd = "/srv" }\nkeep = { command = "k" }\n',
+  "[mcp_servers]\n'q' = { command = \"x\", env = { A = \"1\" } }\n[other]\nz = 1\n",
+  '[mcp_servers."one"]\ncommand = "old"\nx = 1\n',
+  '[mcp_servers]\none.command = "old"\n',
+  'mcp_servers = { one = { command = "old" } }\n',
+  'top = 1\nmcp_servers = { "10" = { command = "old" } }\n[t]\na = 1\n',
+  "[mcp_servers.one]\ncommand = 'old'\n",
+  '[mcp_servers]\n"10" = { command = "old" }\n[mcp_servers.one]\ncommand = "o"\n',
+  '[mcp_servers]\none = { command = "old", args = ["a"] } # note\n',
+];
+const inlineOverlays = [
+  { mcp_servers: { "10": { command: "new" } } },
+  { mcp_servers: { one: { command: "new", args: ["b"] } } },
+  { mcp_servers: { q: { command: "y", env: { B: "2" } } } },
+  { mcp_servers: { one: { command: "old" } } },
+  { mcp_servers: { "10": { command: "n" }, one: { command: "new" }, fresh: { url: "https://f" } } },
+];
+for (const raw of inlineToml) {
+  addToml(raw);
+  for (const overlay of inlineOverlays) {
+    for (const merge of ["servers", "shallow"]) {
+      tomlCases.push({ fn: "overlay", raw, overlay: enc(overlay), merge, out: run(() => f.overlayTomlPreservingFormat(raw, overlay, MERGES[merge])) });
+    }
+  }
+}
 for (let i = 0; i < 700; i++) addToml(decorate(stringifyToml(tomlObject(0))));
 for (const raw of [null, undefined]) {
   const overlay = tomlObject(0);

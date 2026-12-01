@@ -29,6 +29,21 @@ fn result(r: Result<String, String>) -> Value {
     }
 }
 
+/// The recorder's `serverMerge`: `{ ...existing, mcp_servers: { ...live, ...overlay } }`.
+fn servers_merge(e: &Map<String, Value>, o: &Map<String, Value>) -> Map<String, Value> {
+    let live = match e.get("mcp_servers") {
+        Some(Value::Object(m)) if is_record(e.get("mcp_servers")) => m.clone(),
+        _ => Map::new(),
+    };
+    let next = match o.get("mcp_servers") {
+        Some(Value::Object(m)) => m.clone(),
+        _ => Map::new(),
+    };
+    let mut out = e.clone();
+    out.insert("mcp_servers".into(), Value::Object(spread(&live, &next)));
+    out
+}
+
 fn is_record(v: Option<&Value>) -> bool {
     matches!(v, Some(Value::Object(m)) if toml_date(&Value::Object(m.clone())).is_none())
 }
@@ -135,7 +150,7 @@ fn replays_json_cases() {
 fn replays_toml_cases() {
     let doc = load();
     let cases = doc["toml"].as_array().unwrap();
-    assert_eq!(cases.len(), 3999);
+    assert_eq!(cases.len(), 4134);
     let mut failures = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let raw = c["raw"].as_str();
@@ -152,6 +167,8 @@ fn replays_toml_cases() {
                     |e, o| {
                         if merge == "codex" {
                             codex_merge(e, o)
+                        } else if merge == "servers" {
+                            servers_merge(e, o)
                         } else {
                             spread(e, o)
                         }
@@ -179,7 +196,7 @@ fn replays_toml_cases() {
 fn replays_managed_key_cases() {
     let doc = load();
     let cases = doc["managed"].as_array().unwrap();
-    assert_eq!(cases.len(), 6951);
+    assert_eq!(cases.len(), 7071);
     let mut failures = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let got = match c["fn"].as_str().unwrap() {
