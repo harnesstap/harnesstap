@@ -167,3 +167,45 @@ fn replays_plugin_data_folders() {
             .join("\n")
     );
 }
+
+/// `getDb` in shell-completion mode throws its own message for a missing database and nothing is
+/// made; any other open error is held rather than given a message the original may not throw.
+#[test]
+fn database_open_errors() {
+    use host_plugins_rs::spec_emit::PluginDataDirs;
+    let root = "/tmp/ht-plugin-data-open";
+    let _ = fs::remove_dir_all(root);
+    let missing = format!("{root}/missing");
+    let env = {
+        let missing = missing.clone();
+        move |k: &str| match k {
+            "HARNESSTAP_HOME" => Some(missing.clone()),
+            "HARNESSTAP_COMPLETE" => Some("1".to_owned()),
+            _ => None,
+        }
+    };
+    let err = DbPluginDataDirs::new(&env, &FixedClock)
+        .ensure("p")
+        .unwrap_err();
+    assert_eq!(
+        err,
+        format!("HarnessTap database not found: {missing}/harnesstap.db")
+    );
+    assert!(!Path::new(&missing).exists());
+
+    let folder = format!("{root}/folder");
+    fs::create_dir_all(format!("{folder}/harnesstap.db")).unwrap();
+    let env = {
+        let folder = folder.clone();
+        move |k: &str| (k == "HARNESSTAP_HOME").then(|| folder.clone())
+    };
+    let err = DbPluginDataDirs::new(&env, &FixedClock)
+        .ensure("p")
+        .unwrap_err();
+    assert!(
+        err.starts_with("Held: plugin data folder would open the database ("),
+        "{err}"
+    );
+    assert!(!Path::new(&format!("{folder}/plugin-data")).exists());
+    let _ = fs::remove_dir_all(root);
+}
