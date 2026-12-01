@@ -363,5 +363,40 @@ for (const [path, content] of [["a.TOML", '[mcp_servers.x]\ncommand = "c"\n'], [
 }
 
 mkdirSync(new URL("./fixtures/", import.meta.url), { recursive: true });
-writeFileSync(new URL("./fixtures/format-preserving-config.json", import.meta.url), `${JSON.stringify({ json: jsonCases, toml: tomlCases, managed: managedCases })}\n`);
-console.log(`json ${jsonCases.length}, toml ${tomlCases.length}, managed ${managedCases.length}`);
+// ---- Overlays with properties set to `undefined` (OpenCode's entries) ----
+// The recording writes `undefined` as `{ "\u0000undefined": true }`, the port's stand-in.
+const encUndefined = (v) =>
+  v === undefined ? { "\u0000undefined": true }
+  : Array.isArray(v) ? v.map(encUndefined)
+  : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).map((k) => [k, encUndefined(v[k])]))
+  : v;
+const undefinedCases = [];
+const undefinedRaws = [
+  null,
+  "",
+  '{\n  "mcp": {\n    "a": {"type": "remote", "url": "https://live", "headers": {"H": "1"}, "enabled": false},\n    "b": {"type": "local", "command": "c", "environment": {"E": "e"}, "user": 1}\n  }\n}\n',
+  '{"mcp": {"a": {"type": "remote", "enabled": true}, "b": {"type": "local", "enabled": false}}, "$schema": "s"}',
+  '{"x": 1, "mcp": {}}',
+];
+const undefinedOverlays = [
+  { $schema: "s", mcp: { a: { type: "remote", url: undefined, enabled: true }, b: { type: "local", command: undefined, environment: undefined, enabled: false } } },
+  { mcp: { a: { type: "remote", url: "https://new", enabled: true }, b: { type: "local", command: ["x", "y"], environment: undefined, enabled: true } } },
+  { mcp: { c: { type: "local", command: undefined, environment: undefined, enabled: true } } },
+  { x: undefined, mcp: { a: undefined } },
+];
+for (const raw of undefinedRaws) {
+  for (const overlay of undefinedOverlays) {
+    for (const opts of [{ mergeObjectKeys: ["mcp"] }, {}]) {
+      undefinedCases.push({
+        raw,
+        overlay: encUndefined(overlay),
+        opts,
+        out: run(() => f.overlayJsonPreservingFormat(raw, overlay, opts)),
+        shape: f.managedKeyShape(overlay, opts.mergeObjectKeys ?? []),
+      });
+    }
+  }
+}
+
+writeFileSync(new URL("./fixtures/format-preserving-config.json", import.meta.url), `${JSON.stringify({ json: jsonCases, toml: tomlCases, managed: managedCases, undefined: undefinedCases })}\n`);
+console.log(`json ${jsonCases.length}, toml ${tomlCases.length}, managed ${managedCases.length}, undefined ${undefinedCases.length}`);

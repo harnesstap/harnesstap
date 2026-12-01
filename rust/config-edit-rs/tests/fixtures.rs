@@ -204,3 +204,29 @@ fn replays_managed_key_cases() {
     }
     report(&failures);
 }
+
+#[test]
+fn replays_overlays_with_undefined_properties() {
+    let doc = load();
+    let cases = doc["undefined"].as_array().unwrap();
+    assert_eq!(cases.len(), 40);
+    let mut failures = Vec::new();
+    for (i, c) in cases.iter().enumerate() {
+        let keys: Vec<String> =
+            serde_json::from_value(c["opts"]["mergeObjectKeys"].clone()).unwrap_or_default();
+        let raw = c.get("raw").and_then(Value::as_str);
+        let got = result(overlay_json_preserving_format(
+            raw,
+            &obj(&c["overlay"]),
+            &keys,
+        ));
+        if got != c["out"] {
+            failures.push(format!("#{i} overlay\n  want {}\n  got  {got}", c["out"]));
+        }
+        let shape = managed_key_shape(&obj(&c["overlay"]), &keys);
+        if shape != c["shape"] {
+            failures.push(format!("#{i} shape\n  want {}\n  got  {shape}", c["shape"]));
+        }
+    }
+    report(&failures);
+}

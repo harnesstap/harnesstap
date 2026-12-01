@@ -5,15 +5,14 @@
 //! and `~/.agents/AGENTS.md`.
 //!
 //! `opencode.json` (project and home) is an overlay of `$schema` and the managed `mcp`
-//! servers, key by key, over the live file. Held for a decision (same question as #703),
-//! with a `Held:` error where the original returns the file: a live `opencode.json` that
-//! does not parse as a JSON object is replaced by a new file (the overlay's default
-//! `onUnparseable: "replace"`).
+//! servers over the live file, each server merged key by key, so `headers`, `enabled` and
+//! keys HarnessTap does not write stay. A live `opencode.json` that does not parse is left
+//! alone, with an `unreadable-config` warning.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget, same_value_zero};
 use crate::js::{JsResult, join};
-use crate::support::{HELD_PREFIX, file, read, str_field, type_error};
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
+use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, undefined};
 use emit_rs::js::{ordered_entries, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
@@ -109,6 +108,12 @@ fn push_config_servers(b: &BaseSerializer, content: &str, source: &str, out: &mu
             .or_else(|| get("env"));
         if let Some(env) = env {
             metadata.insert("env".into(), env.clone());
+        }
+        if let Some(headers) = get("headers") {
+            metadata.insert("headers".into(), headers.clone());
+        }
+        if let Some(enabled) = get("enabled").filter(|v| v.is_boolean()) {
+            metadata.insert("enabled".into(), enabled.clone());
         }
         out.push(b.make_resource(
             "mcp_server",
@@ -362,17 +367,25 @@ impl OpenCodeSerializer {
         Ok(resources)
     }
 
-    /// The `mcp` entry for one server (`serialize`).
+    /// The `mcp` entry for one server (`serialize`). A property the original sets to
+    /// `undefined` is an own key holding [`undefined`]: JSON drops it, but the live entry's
+    /// value for that key is not kept and the managed keys list it.
     fn mcp_entry(meta: Option<&Value>) -> JsResult<Map<String, Value>> {
+        // A server the user turned off stays off.
+        let enabled = read(meta, "enabled")?
+            .filter(|v| v.is_boolean())
+            .cloned()
+            .unwrap_or(Value::Bool(true));
         let transport = read(meta, "transport")?;
         let get = |key: &str| meta.and_then(Value::as_object).and_then(|m| m.get(key));
         let mut entry = Map::new();
         if transport.and_then(Value::as_str) == Some("http") || get("url").is_some_and(truthy) {
             entry.insert("type".into(), "remote".into());
-            if let Some(url) = get("url") {
-                entry.insert("url".into(), url.clone());
+            entry.insert("url".into(), get("url").cloned().unwrap_or_else(undefined));
+            if let Some(headers) = get("headers").filter(|h| truthy(h) && key_count(h) > 0) {
+                entry.insert("headers".into(), headers.clone());
             }
-            entry.insert("enabled".into(), true.into());
+            entry.insert("enabled".into(), enabled);
             return Ok(entry);
         }
         let mut command: Vec<Value> = get("command")
@@ -395,23 +408,21 @@ impl OpenCodeSerializer {
             }
         }
         entry.insert("type".into(), "local".into());
-        match command.len() {
-            0 => {}
-            1 => {
-                entry.insert("command".into(), command.remove(0));
-            }
-            _ => {
-                entry.insert("command".into(), Value::from(command));
-            }
-        }
-        if let Some(env) = get("env") {
-            entry.insert("environment".into(), env.clone());
-        }
-        entry.insert("enabled".into(), true.into());
+        let command = match command.len() {
+            0 => undefined(),
+            1 => command.remove(0),
+            _ => Value::from(command),
+        };
+        entry.insert("command".into(), command);
+        entry.insert(
+            "environment".into(),
+            get("env").cloned().unwrap_or_else(undefined),
+        );
+        entry.insert("enabled".into(), enabled);
         Ok(entry)
     }
 
-    /// `serialize`: the files for `resources`, or a `Held:` error (module docs).
+    /// `serialize`: the files for `resources`.
     pub fn serialize(
         &self,
         resources: &[Value],
@@ -497,26 +508,20 @@ impl OpenCodeSerializer {
                 .into_iter()
                 .map(|(k, v)| (k.clone(), v.clone()))
                 .collect();
+            let mcp_key = ["mcp".to_owned()];
             let mut overlay = Map::new();
             overlay.insert("$schema".into(), OPENCODE_SCHEMA.into());
             overlay.insert("mcp".into(), Value::Object(servers));
+            let managed_keys = managed_key_shape(&overlay, &mcp_key);
             let existing = b.read_file(&join(&[project_root, mcp_path]));
-            if let Some(raw) = existing.as_deref().filter(|r| !r.is_empty())
-                && parse_json_object(raw).is_none()
-            {
-                return Err(format!(
-                    "{HELD_PREFIX}opencode would replace {mcp_path}, which it cannot parse, with a new file; held for a decision"
-                ));
-            }
-            files.push(file(
+            push_shared_config_file(
+                &mut files,
+                b.platform_id,
                 mcp_path,
-                overlay_json_preserving_format(
-                    existing.as_deref(),
-                    &overlay,
-                    &["mcp".to_owned()],
-                    OnUnparseable::Replace,
-                )?,
-            ));
+                overlay_json_preserving_format(existing.as_deref(), &overlay, &mcp_key),
+                options,
+                Some(managed_keys),
+            )?;
         }
         Ok(files)
     }
