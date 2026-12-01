@@ -432,9 +432,10 @@ export class OpenCodeSerializer extends BaseSerializer {
         // A server the user turned off stays off.
         const enabled = typeof meta.enabled === "boolean" ? meta.enabled : true;
         if (meta.transport === "http" || meta.url) {
+          // A field the resource does not set is not HarnessTap's: the live value stays.
           mcpConfig[r.name] = {
             type: "remote",
-            url: meta.url,
+            ...(meta.url !== undefined ? { url: meta.url } : {}),
             ...(meta.headers && Object.keys(meta.headers).length > 0 ? { headers: meta.headers } : {}),
             enabled,
           };
@@ -443,8 +444,8 @@ export class OpenCodeSerializer extends BaseSerializer {
           if (meta.args) command.push(...meta.args);
           mcpConfig[r.name] = {
             type: "local",
-            command: command.length <= 1 ? command[0] : command,
-            environment: meta.env,
+            ...(command.length > 0 ? { command: command.length === 1 ? command[0] : command } : {}),
+            ...(meta.env !== undefined ? { environment: meta.env } : {}),
             enabled,
           };
         }

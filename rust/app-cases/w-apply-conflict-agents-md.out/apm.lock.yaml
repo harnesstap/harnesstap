@@ -37,7 +37,7 @@ local_deployed_managed_hashes:
   .cursor/mcp.json: sha256:658eb67d7aac2931a1a0b9ee58768ec6cf8614aeeb23287309b36e6a69ab16ad
   .gemini/settings.json: sha256:3d072cbf5b9b0cd25237a4dffef852d48b4a3bb27b1f8ca5f144958d0db42a8a
   .mcp.json: sha256:658eb67d7aac2931a1a0b9ee58768ec6cf8614aeeb23287309b36e6a69ab16ad
-  opencode.json: sha256:5958991ea0db75bc3d0f95de0a13ee042468de28392e018a38d0d97d304e6c7a
+  opencode.json: sha256:7f47671cde27f7f4868042fbad65f21d9269013783ca409705a5446f1311eba1
 root: demo
 resource_map_hash: sha256:f5976fabbaa1ec3c907b42bdd84c306d67c3696481ec4e8c4c603f0b18e3fe8c
 plugins: []
