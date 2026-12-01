@@ -9,6 +9,7 @@ pub mod base;
 pub mod copilot;
 pub mod gemini_cli;
 pub mod generic_agents;
+pub mod grok_build;
 pub mod js;
 pub mod kiro_hooks;
 pub mod minimax_code;
