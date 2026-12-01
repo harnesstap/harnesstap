@@ -11,6 +11,7 @@ apm-rs = { path = "../apm-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 emit-rs = { path = "../emit-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
+fs-layer-rs = { path = "../fs-layer-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 platforms-rs = { path = "../platforms-rs" }
