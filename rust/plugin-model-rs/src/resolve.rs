@@ -216,7 +216,12 @@ pub fn is_local_filesystem_source(value: &str) -> bool {
 
 /// The URL of `findKnownMarketplace(dir, name) ?? wellKnownMarketplaceEntry(name)`.
 fn known_marketplace_url(ctx: &Ctx, name: &str) -> Option<String> {
-    let registered = settings_rs::load_settings(&harnesstap_dir(ctx.env))
+    known_marketplace_url_in(&harnesstap_dir(ctx.env), name)
+}
+
+/// The URL of `findKnownMarketplace(harnesstapDir, name) ?? wellKnownMarketplaceEntry(name)`.
+pub fn known_marketplace_url_in(harnesstap_dir: &str, name: &str) -> Option<String> {
+    let registered = settings_rs::load_settings(harnesstap_dir)
         .marketplaces
         .into_iter()
         .find(|e| e.name == name)

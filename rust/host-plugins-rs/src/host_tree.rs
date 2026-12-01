@@ -53,7 +53,7 @@ pub fn plugin_ref(resource: &Resource) -> String {
 
 /// `marketplaceName`: the metadata's value when truthy (of any type), else the ref's
 /// marketplace, else `"local"`.
-fn marketplace_name(resource: &Resource) -> Value {
+pub fn marketplace_name(resource: &Resource) -> Value {
     if let Some(m) = meta(resource, "marketplace_name")
         && truthy(m)
     {

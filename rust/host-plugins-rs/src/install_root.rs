@@ -3,6 +3,9 @@
 //! reads and validates, or a host plugin cache folder
 //! (`.../plugins/cache/<marketplace>/<plugin>/<version>`) whose nested plugin
 //! folder, if any, has manifests that read and validate. Reads only.
+//!
+//! Errors are `${name}: ${message}`, as the original throws them (a `TypeError`, or Node's
+//! `Error` for a file it cannot read); held errors start with `Held: `.
 
 use crate::runtime_modules::HELD_PREFIX;
 use serde_json::Value;
@@ -272,7 +275,14 @@ fn resolve_install_root_candidates(
         &plugin_model_rs::claude_pins::FsClaudeHost,
         origin_ref,
         home_root,
-    )?;
+    )
+    .map_err(|m| {
+        if m.starts_with(HELD_PREFIX) {
+            m
+        } else {
+            format!("TypeError: {m}")
+        }
+    })?;
     for candidate in std::iter::once(origin_ref.to_string()).chain(resolved) {
         if !candidate.is_empty() && !install_refs.contains(&candidate) {
             install_refs.push(candidate);
@@ -283,12 +293,12 @@ fn resolve_install_root_candidates(
         origin_ref,
         Some(&install_refs),
     )
-    .map_err(|e| e.message)?;
+    .map_err(|e| format!("{}: {}", e.name, e.message))?;
     let copilot =
         crate::copilot_installed::get_installed_copilot_plugin_install_path(home_root, origin_ref);
     let cursor =
         crate::cursor_installed::get_installed_cursor_plugin_install_path(home_root, origin_ref)
-            .map_err(|e| e.message)?;
+            .map_err(|e| format!("{}: {}", e.name, e.message))?;
     let mut candidates: Vec<String> = Vec::new();
     if origin_ref.starts_with("./") || origin_ref.starts_with("../") {
         candidates.push(crate::js::join(&[cwd, origin_ref]));
@@ -450,7 +460,9 @@ pub fn host_plugin_source_root(
     let version = match resolved_version {
         None | Some(Value::Null) => "",
         Some(Value::String(v)) => models_rs::js_trim(v),
-        Some(_) => return Err("metadata.resolved_version?.trim is not a function".to_owned()),
+        Some(_) => {
+            return Err("TypeError: metadata.resolved_version?.trim is not a function".to_owned());
+        }
     };
     let (name, marketplace) = crate::manifest::parse_plugin_ref(origin_ref);
     if version.is_empty()
@@ -475,4 +487,37 @@ pub fn host_plugin_source_root(
     } else {
         installed
     })
+}
+
+/// `remoteMarketplaceUrl(homeRoot, marketplace)` of
+/// `src/services/claude-marketplace-registration.ts`: the git URL HarnessTap
+/// fetches `marketplace` from, when it is registered (or built in, or well
+/// known) and not a folder on this machine. Reads only. A name of an
+/// `Object.prototype` property that is not registered finds the inherited
+/// value in the well-known table, whose `url` the original cannot trim: its
+/// TypeError, as `${name}: ${message}`.
+pub fn remote_marketplace_url(
+    env: &dyn db_rs::paths::Env,
+    home_root: &str,
+    marketplace: &str,
+) -> Result<Option<String>, String> {
+    if marketplace.is_empty() || marketplace == "local" {
+        return Ok(None);
+    }
+    let dir = db_rs::paths::harnesstap_dir_for_home_root(env, home_root);
+    let registered = settings_rs::load_settings(&dir)
+        .marketplaces
+        .iter()
+        .any(|e| e.name == marketplace);
+    if !registered && crate::host_serialize::OBJECT_PROTOTYPE_KEYS.contains(&marketplace) {
+        return Err("TypeError: entry?.url?.trim is not a function".to_owned());
+    }
+    let Some(url) = plugin_model_rs::resolve::known_marketplace_url_in(&dir, marketplace) else {
+        return Ok(None);
+    };
+    let url = models_rs::js_trim(&url);
+    Ok(
+        (!url.is_empty() && !plugin_model_rs::resolve::is_local_filesystem_source(url))
+            .then(|| url.to_owned()),
+    )
 }

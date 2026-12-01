@@ -10,9 +10,11 @@
 //! permission lists and hook events entry by entry with the record (question 3): the user's
 //! entries stay, and an entry goes only when HarnessTap added it and no longer writes it.
 //!
-//! Held (the #703 question): the original copies host plugin trees into
-//! `~/.claude/plugins` and registers them (`emitHostPluginTrees`). With a host plugin pin among
-//! the plugins, the port fails with a `Held:` error instead.
+//! Host plugin pins are copied into `~/.claude/plugins/cache` and registered
+//! (`emitHostPluginTrees`, host-plugins-rs `emit_trees`): `installed_plugins.json`,
+//! `settings.json` and `known_marketplaces.json` merged key by key, and an install Claude Code
+//! has outside HarnessTap left in place. Held: a plugin whose pin check throws after a pin, and
+//! the cases `emit_trees` holds.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string, resolve};
@@ -36,10 +38,11 @@ use serializer_services_rs::mcp_config_bridge::parse_mcp_servers_document;
 const CLAUDE_PERMISSION_ACTIONS: [&str; 3] = ["allow", "deny", "ask"];
 const CLAUDE_LOCAL_MCP_SOURCE_PREFIX: &str = "~/.claude.json#local:";
 
-/// The `Held:` error for host plugin trees.
-pub fn held_host_plugin_trees() -> String {
+/// A plugin whose pin check throws after a pin: the original copies and registers the pins
+/// before it, then throws.
+fn held_pin_check_after_pin() -> String {
     format!(
-        "{HELD_PREFIX}claude-code would copy host plugin trees into ~/.claude/plugins and register them; held for a decision"
+        "{HELD_PREFIX}claude-code would copy the host plugins before a plugin whose pin check throws"
     )
 }
 
@@ -790,13 +793,29 @@ impl ClaudeCodeSerializer {
             ));
         }
 
-        // `emitHostPluginTrees`: each plugin in order, a pin processed before the next is
-        // checked. Without a pin it adds nothing (no marketplace to register).
+        // `emitHostPluginTrees(byType.get("plugin") ?? [], ...)`: each plugin in order, a pin
+        // processed before the next is checked; one that is not a pin adds nothing.
+        let mut pins: Vec<Value> = Vec::new();
         for r in of_type("plugin") {
-            if is_host_plugin_pin_resource(r)? {
-                return Err(held_host_plugin_trees());
+            match is_host_plugin_pin_resource(r) {
+                Ok(true) => pins.push(r.clone()),
+                Ok(false) => {}
+                Err(e) if pins.is_empty() => return Err(e),
+                Err(_) => return Err(held_pin_check_after_pin()),
             }
         }
-        Ok(files)
+        let mut warnings = Vec::new();
+        let emitted = host_plugins_rs::emit_trees::emit_host_plugin_trees_for_serializer(
+            &pins,
+            host_plugins_rs::spec_emit::HostPluginLayout::ClaudeCode,
+            options.project_root.unwrap_or(project_root),
+            files,
+            &mut warnings,
+        );
+        // The original pushes each warning as it goes, so those before a throw stay.
+        if let Some(surface) = options.surface_warnings {
+            surface.borrow_mut().extend(warnings);
+        }
+        emitted
     }
 }

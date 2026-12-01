@@ -2,9 +2,8 @@
 // serialize (project and global) over random trees the test rebuilds at the same HOME
 // (project root and home root). Each serialize collects `surfaceWarnings` (a live config
 // that does not parse is left alone with a warning), recorded as `warnings`.
-// A serialize whose first host plugin pin comes before any plugin with a non-string
-// `origin_ref` is marked `held` (the #703 question) unless the same call without the plugins
-// fails too: the port refuses it.
+// Host plugin pins are copied as the original copies them (`emitHostPluginTrees`). A call with
+// a pin whose `origin_ref` is there but not a string is marked `mayHold`.
 // Each serialize that writes a shared config is followed by a chained one over its output
 // (chain-serialize.mjs), with the record it returned.
 // Run from the repo root under Node with TZ=UTC:
@@ -206,34 +205,22 @@ function resources(target) {
   return out.sort(() => rand() - 0.5);
 }
 
-const HELD = "Held: claude-code would copy host plugin trees into ~/.claude/plugins and register them; held for a decision";
-function pinComesFirst(rs) {
-  for (const r of rs) {
-    if (r.type !== "plugin") continue;
-    try {
-      if (isHostPluginPinResource(r)) return true;
-    } catch {
-      return false;
-    }
+// A pin whose `origin_ref` is there but not a string, or whose name is not a string: the port
+// holds the plugin copy (marked `mayHold`).
+const oddPin = (r) => {
+  try {
+    if (!isHostPluginPinResource(r)) return false;
+  } catch {
+    return false;
   }
-  return false;
-}
+  return typeof r.name !== "string" || (r.origin_ref != null && typeof r.origin_ref !== "string");
+};
 
 async function serializeCall(s, rs, options) {
   const warnings = [];
   const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
   if (warnings.length) call.warnings = warnings;
-  if (pinComesFirst(rs)) {
-    const without = rs.filter((r) => r.type !== "plugin");
-    const plainWarnings = [];
-    const plain = await capture(() => s.serialize(without, HOME, { ...options, surfaceWarnings: plainWarnings }));
-    if (!plain.error) {
-      // The warnings pushed before the host plugin trees, as the port pushes them.
-      call.held = HELD;
-      delete call.warnings;
-      if (plainWarnings.length) call.warnings = plainWarnings;
-    }
-  }
+  if (rs.some(oddPin)) call.mayHold = true;
   return call;
 }
 
@@ -340,5 +327,5 @@ console.log("q2 mcp edits", q2Edits.made, "kept", q2Edits.kept, "settings edits"
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/claude-code.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
-for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.held ? "HELD" : c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
+for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.mayHold ? "MAYHOLD" : c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
 console.log(scenarios.length, total, stats);

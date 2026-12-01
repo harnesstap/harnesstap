@@ -14,11 +14,13 @@
 
 pub mod claude_installed;
 pub mod claude_installed_write;
+pub mod claude_marketplaces;
 pub mod copilot_installed;
 pub mod cursor_enablement;
 pub mod cursor_installed;
 pub mod cursor_inventory;
 pub mod cursor_local;
+pub mod emit_trees;
 pub mod host_serialize;
 pub mod host_tree;
 pub mod host_versions;

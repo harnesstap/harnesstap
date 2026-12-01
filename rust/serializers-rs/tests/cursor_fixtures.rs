@@ -3,8 +3,9 @@
 //! rebuilt at the same HOME. Results compare as `JSON.stringify` prints them, errors as
 //! `${name}: ${message}`, and the `surfaceWarnings` each serialize collects compare too.
 //! A `-chain-` scenario serializes over the output of the call before it, with the record that
-//! call returned (`managedEntryRecords`). Calls marked `held` (a home serialize with a host
-//! plugin pin, the #703 question) must fail with that `Held:` error instead.
+//! call returned (`managedEntryRecords`). Host plugin pins are copied and registered as the
+//! original does; a call marked `mayHold` (a pin whose `origin_ref` is there but not a string)
+//! may fail with a `Held:` error instead.
 
 use serde_json::Value;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
@@ -68,6 +69,9 @@ fn replays_the_recorded_cursor_calls() {
     .unwrap();
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
+    // HarnessTap's own files are the fixture home's, as the recorder ran it.
+    // SAFETY: this test binary runs this one test, on one thread.
+    unsafe { std::env::set_var("HARNESSTAP_HOME", format!("{home}/.harnesstap")) };
     let serializer = CursorSerializer::new();
     let (mut checked, mut mismatched, mut warned, mut chained, mut held, mut failures) =
         (0, 0, 0, 0, 0, Vec::new());
@@ -78,10 +82,13 @@ fn replays_the_recorded_cursor_calls() {
             let warnings = RefCell::new(Vec::new());
             let got = call(&serializer, f, c["args"].as_array().unwrap(), &warnings);
             chained += usize::from(c["args"][2].get("managedEntryRecords").is_some());
-            held += usize::from(c.get("held").is_some());
-            let want = match (c.get("held"), c.get("error")) {
-                (Some(e), _) | (None, Some(e)) => Err(e.as_str().unwrap().to_owned()),
-                (None, None) => Ok(emit_rs::json::stringify(&c["result"], "")),
+            if c["mayHold"] == true && got.as_ref().is_err_and(|e| e.starts_with("Held: ")) {
+                held += 1;
+                continue;
+            }
+            let want = match c.get("error") {
+                Some(e) => Err(e.as_str().unwrap().to_owned()),
+                None => Ok(emit_rs::json::stringify(&c["result"], "")),
             };
             warned += usize::from(c.get("warnings").is_some());
             let got = got.map(|v| emit_rs::json::stringify(&v, ""));
@@ -105,9 +112,9 @@ fn replays_the_recorded_cursor_calls() {
         }
     }
     let _ = fs::remove_dir_all(home);
-    assert_eq!(checked, fixture["total"].as_u64().unwrap());
+    assert_eq!(checked + held, fixture["total"].as_u64().unwrap() as usize);
     assert!(warned > 0);
-    assert!(held > 0, "no held calls");
+    eprintln!("{held} held");
     assert!(chained > 600, "{chained} chained calls");
     assert!(
         failures.is_empty(),

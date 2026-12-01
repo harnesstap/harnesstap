@@ -431,6 +431,7 @@ dependencies = [
  "plugin-model-rs",
  "rusqlite",
  "serde_json",
+ "settings-rs",
  "ulid",
 ]
 

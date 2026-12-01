@@ -64,7 +64,8 @@ pub fn translate_plugin_vars(
     out
 }
 
-/// `ensurePluginDataDir(pluginName)`: the folder's path and a warning, or the message it throws.
+/// `ensurePluginDataDir(pluginName)`: the folder's path and a warning, or the message it throws
+/// (a `Held:` error holds the whole translation).
 pub trait PluginDataDirs {
     fn ensure(&self, plugin_name: &str) -> Result<(String, Option<String>), String>;
 }
@@ -232,6 +233,8 @@ pub fn translate_emitted_spec_tree(
                 warnings.extend(warning);
                 path
             }
+            // A stand-in that cannot make the folder holds the whole copy.
+            Err(message) if message.starts_with(HELD_PREFIX) => return Err(message),
             Err(message) => {
                 warnings.push(message);
                 String::new()

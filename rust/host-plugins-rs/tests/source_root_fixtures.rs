@@ -43,6 +43,16 @@ fn fix_times(path: &Path) {
         .unwrap();
 }
 
+/// The port's error is `${name}: ${message}`; the recorder kept the message.
+fn recorded_message(e: &str) -> &str {
+    if e.starts_with("Held: ") {
+        return e;
+    }
+    e.strip_prefix("TypeError: ")
+        .or_else(|| e.strip_prefix("Error: "))
+        .unwrap_or_else(|| panic!("an error without its name: {e}"))
+}
+
 #[test]
 fn replays_host_plugin_source_root() {
     let fixture: Value = serde_json::from_str(include_str!("fixtures/source-root.json")).unwrap();
@@ -84,7 +94,7 @@ fn replays_host_plugin_source_root() {
         ) {
             Ok(Some(path)) => Value::String(path),
             Ok(None) => Value::Null,
-            Err(e) => json!({ "error": e }),
+            Err(e) => json!({ "error": recorded_message(&e) }),
         };
         if got != c["out"] && !same_not_iterable(&got, &c["out"]) {
             bad.push(format!(

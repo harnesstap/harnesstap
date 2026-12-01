@@ -25,6 +25,16 @@ impl Ids for FixedIds {
     }
 }
 
+/// The port's error is `${name}: ${message}`; the recorder kept the message.
+fn recorded_message(e: &str) -> &str {
+    if e.starts_with("Held: ") {
+        return e;
+    }
+    e.strip_prefix("TypeError: ")
+        .or_else(|| e.strip_prefix("Error: "))
+        .unwrap_or_else(|| panic!("an error without its name: {e}"))
+}
+
 #[test]
 fn replays_resolve_canonical_host_plugin_root() {
     let fixture: Value =
@@ -78,7 +88,7 @@ fn replays_resolve_canonical_host_plugin_root() {
         ) {
             Ok(Some(path)) => Value::String(path),
             Ok(None) => Value::Null,
-            Err(e) => serde_json::json!({ "error": e }),
+            Err(e) => serde_json::json!({ "error": recorded_message(&e) }),
         };
         if got != c["out"] {
             bad.push(format!("case {i}: want {}, got {got}", c["out"]));
