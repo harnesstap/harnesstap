@@ -2,11 +2,9 @@
 //! `copilot.ts` (github-copilot and copilot-cli) and `copilot-installed.ts`: `scan`,
 //! `scanGlobal`, `serialize` (project and global) and `getInstalledCopilotPluginInstallPath`
 //! over trees rebuilt at the same HOME. Results compare as `JSON.stringify` prints them,
-//! errors as `${name}: ${message}`. Where the original returned the home mcp-config.json
-//! the port holds (marked `held`), the port must fail with its `Held:` error instead.
+//! errors as `${name}: ${message}`.
 
 use serde_json::Value;
-use serializers_rs::HELD_PREFIX;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
 use serializers_rs::copilot::CopilotSerializer;
 use std::cell::RefCell;
@@ -69,6 +67,19 @@ fn call(
     }))
 }
 
+/// The home `mcp-config.json`, merged since #723 (HOME is also the project root).
+const MERGED: &[&str] = &[".copilot/mcp-config.json"];
+
+/// The files of a recorded result at `paths` (written as a merge of the live file).
+fn merged_files(c: &Value, paths: &[&str]) -> usize {
+    c["result"].as_array().map_or(0, |files| {
+        files
+            .iter()
+            .filter(|f| f["path"].as_str().is_some_and(|p| paths.contains(&p)))
+            .count()
+    })
+}
+
 #[test]
 fn replays_the_recorded_copilot_calls() {
     let text = fs::read_to_string(concat!(
@@ -78,7 +89,7 @@ fn replays_the_recorded_copilot_calls() {
     .unwrap();
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
-    let (mut checked, mut mismatched, mut held, mut failures) = (0, 0, 0, Vec::new());
+    let (mut checked, mut mismatched, mut merged, mut failures) = (0, 0, 0, Vec::new());
     let mut skipped = 0;
     for scenario in fixture["scenarios"].as_array().unwrap() {
         let platform = scenario["platform"].as_str().unwrap();
@@ -97,17 +108,11 @@ fn replays_the_recorded_copilot_calls() {
             }
             let warnings = RefCell::new(Vec::new());
             let got = call(&serializer, f, c["args"].as_array().unwrap(), &warnings);
-            let want = match (c.get("held"), c.get("error")) {
-                (Some(path), _) => {
-                    held += 1;
-                    Err(format!(
-                        "{HELD_PREFIX}{platform} would write {} whole, without reading the live file; held for a decision",
-                        path.as_str().unwrap()
-                    ))
-                }
-                (None, Some(e)) => Err(e.as_str().unwrap().to_owned()),
-                (None, None) => Ok(emit_rs::json::stringify(&c["result"], "")),
+            let want = match c.get("error") {
+                Some(e) => Err(e.as_str().unwrap().to_owned()),
+                None => Ok(emit_rs::json::stringify(&c["result"], "")),
             };
+            merged += merged_files(c, MERGED);
             let got = got.map(|v| emit_rs::json::stringify(&v, ""));
             let got = (got, Value::Array(warnings.take()));
             let want = (
@@ -130,7 +135,7 @@ fn replays_the_recorded_copilot_calls() {
     }
     let _ = fs::remove_dir_all(home);
     assert_eq!(checked + skipped, fixture["total"].as_u64().unwrap());
-    assert!(held > 0);
+    assert!(merged > 0);
     assert!(
         failures.is_empty(),
         "{mismatched} mismatched\n{}",

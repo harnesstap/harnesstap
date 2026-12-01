@@ -1,11 +1,9 @@
 //! Replays the calls `make-muse-code-fixtures.mjs` recorded against the original's
 //! `muse-code.ts`: `scan`, `scanGlobal` and `serialize` (project and global) over trees
 //! rebuilt at the same HOME. Results compare as `JSON.stringify` prints them, errors as
-//! `${name}: ${message}`. Where the original returned a file the port holds (marked
-//! `held`), the port must fail with that hold's `Held:` error instead.
+//! `${name}: ${message}`.
 
 use serde_json::Value;
-use serializers_rs::HELD_PREFIX;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
 use serializers_rs::muse_code::MuseCodeSerializer;
 use std::cell::RefCell;
@@ -56,17 +54,17 @@ fn call(
     }))
 }
 
-fn held_message(kind: &str) -> String {
-    let settings = ".config/muse/settings.json";
-    match kind {
-        "whole" => format!(
-            "{HELD_PREFIX}muse-code would write .muse/hooks.json whole, without reading the live file; held for a decision"
-        ),
-        "hooks" => format!(
-            "{HELD_PREFIX}muse-code would replace the hooks key of {settings} whole, dropping hooks it does not manage; held for a decision"
-        ),
-        other => panic!("unknown hold {other}"),
-    }
+/// `.muse/hooks.json` and `settings.json`, whose hooks are merged since #723.
+const MERGED: &[&str] = &[".muse/hooks.json", ".config/muse/settings.json"];
+
+/// The files of a recorded result at `paths` (written as a merge of the live file).
+fn merged_files(c: &Value, paths: &[&str]) -> usize {
+    c["result"].as_array().map_or(0, |files| {
+        files
+            .iter()
+            .filter(|f| f["path"].as_str().is_some_and(|p| paths.contains(&p)))
+            .count()
+    })
 }
 
 #[test]
@@ -79,21 +77,18 @@ fn replays_the_recorded_muse_code_calls() {
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
     let serializer = MuseCodeSerializer::new();
-    let (mut checked, mut mismatched, mut held, mut failures) = (0, 0, 0, Vec::new());
+    let (mut checked, mut mismatched, mut merged, mut failures) = (0, 0, 0, Vec::new());
     for scenario in fixture["scenarios"].as_array().unwrap() {
         build_tree(home, scenario["tree"].as_array().unwrap());
         for c in scenario["calls"].as_array().unwrap() {
             let f = c["fn"].as_str().unwrap();
             let warnings = RefCell::new(Vec::new());
             let got = call(&serializer, f, c["args"].as_array().unwrap(), &warnings);
-            let want = match (c.get("held").and_then(Value::as_str), c.get("error")) {
-                (Some(kind), _) => {
-                    held += 1;
-                    Err(held_message(kind))
-                }
-                (None, Some(e)) => Err(e.as_str().unwrap().to_owned()),
-                (None, None) => Ok(emit_rs::json::stringify(&c["result"], "")),
+            let want = match c.get("error") {
+                Some(e) => Err(e.as_str().unwrap().to_owned()),
+                None => Ok(emit_rs::json::stringify(&c["result"], "")),
             };
+            merged += merged_files(c, MERGED);
             let got = got.map(|v| emit_rs::json::stringify(&v, ""));
             let got = (got, Value::Array(warnings.take()));
             let want = (
@@ -116,7 +111,7 @@ fn replays_the_recorded_muse_code_calls() {
     }
     let _ = fs::remove_dir_all(home);
     assert_eq!(checked, fixture["total"].as_u64().unwrap());
-    assert!(held > 0);
+    assert!(merged > 0);
     assert!(
         failures.is_empty(),
         "{mismatched} mismatched\n{}",

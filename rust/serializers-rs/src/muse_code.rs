@@ -1,25 +1,20 @@
 //! `src/platforms/muse-code.ts`: Muse Code (Meta). Project: AGENTS.md (or the first
 //! non-blank instruction candidate), skills from `.agents/`, `.claude/` and `.codex/`,
-//! `.muse/hooks.json`. Home: skills and the shared `~/.config/muse/settings.json`
-//! (`schema_version`, `mcp_servers` merged entry by entry and key by key, `hooks`). A live
-//! `settings.json` that does not parse is left alone, with an `unreadable-config` warning.
-//!
-//! Held for a decision (same question as #703), with a `Held:` error where the original
-//! returns the file:
-//! - the project `.muse/hooks.json` is written whole, without reading the live file;
-//! - with hooks to write, the live `settings.json` `hooks` key is replaced whole, so
-//!   hooks HarnessTap does not manage are dropped.
+//! `.muse/hooks.json`, merged event by event. Home: skills and the shared
+//! `~/.config/muse/settings.json` (`schema_version`, `mcp_servers` merged entry by entry
+//! and key by key, `hooks` merged event by event). A live file that does not parse is left
+//! alone, with an `unreadable-config` warning.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
 use crate::support::{
-    HELD_PREFIX, file, held_whole, hook_entries, hook_resource_json, key_count,
-    push_shared_config_file, push_unseen_skills, read, str_field,
+    file, hook_entries, hook_resource_json, key_count, push_shared_config_file, push_unseen_skills,
+    read, str_field,
 };
 use apm_rs::hook_serialization::{
     BuildHooksJsonOptions, build_hooks_json, parse_hooks_json_content, scan_hooks_file,
 };
-use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::mcp_config_bridge::{
@@ -197,7 +192,7 @@ impl MuseCodeSerializer {
         Ok(resources)
     }
 
-    /// `serialize`: the files for `resources`, or a `Held:` error (module docs).
+    /// `serialize`: the files for `resources`.
     pub fn serialize(
         &self,
         resources: &[Value],
@@ -236,8 +231,27 @@ impl MuseCodeSerializer {
             let skill_md = format!("{skills_path}{}/SKILL.md", str_field(r, "name"));
             files.extend(b.emit_skill_with_auxiliary(r, &skill_md, options)?);
         }
-        if !of_type("hook").is_empty() {
-            return Err(held_whole(b.platform_id, &hooks_path));
+        let hooks = of_type("hook");
+        if !hooks.is_empty() {
+            // `.muse/hooks.json` may hold the user's own hooks: merge event by event.
+            let entries: Vec<Value> = hook_entries(&hooks)
+                .into_iter()
+                .map(Value::Object)
+                .collect();
+            let built = build_hooks_json(&entries, &BuildHooksJsonOptions::default())
+                .as_object()
+                .cloned()
+                .unwrap_or_default();
+            let live = b.read_file(&join(&[project_root, &hooks_path]));
+            let merge_keys = ["hooks".to_owned()];
+            push_shared_config_file(
+                &mut files,
+                b.platform_id,
+                &hooks_path,
+                overlay_json_preserving_format(live.as_deref(), &built, &merge_keys),
+                options,
+                Some(managed_key_shape(&built, &merge_keys)),
+            )?;
         }
         Ok(files)
     }
@@ -299,17 +313,9 @@ impl MuseCodeSerializer {
             );
         }
         let existing = b.read_file(&join(&[home_root, MUSE_SETTINGS_RELATIVE]));
-        if let Some(live) = existing.as_deref().and_then(parse_json_object)
-            && !hooks.is_empty()
-            && live.contains_key("hooks")
-        {
-            return Err(format!(
-                "{HELD_PREFIX}muse-code would replace the hooks key of {MUSE_SETTINGS_RELATIVE} whole, dropping hooks it does not manage; held for a decision"
-            ));
-        }
         // `mergeMuseSettingsContent(existing, JSON.stringify(overlay))`: the overlay goes
         // through JSON text, which keeps every key here (no `undefined` values).
-        let merge_keys = ["mcp_servers".to_owned()];
+        let merge_keys = ["mcp_servers".to_owned(), "hooks".to_owned()];
         push_shared_config_file(
             &mut files,
             b.platform_id,

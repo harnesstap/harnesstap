@@ -2,7 +2,6 @@
 // plus getInstalledCopilotPluginInstallPath) for tests/copilot_fixtures.rs: scan, scanGlobal
 // and serialize (project and global) for github-copilot and copilot-cli over random trees the
 // test rebuilds at the same HOME (project root and home root). A serialize whose home
-// mcp-config.json the port holds (written whole by the original) is marked `held`.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-copilot-fixtures.mjs
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -69,6 +68,8 @@ const MCP_DOCS = [
   () => "",
   () => "[]",
   () => JSON.stringify({ mcpServers: { "10": { url: "https://ten" }, bad: 1 } }),
+  () => JSON.stringify({ mcpServers: { one: { type: "local", command: "old", args: ["--user"], env: { A: "1" }, tools: ["x"], cwd: "/u" }, two: { type: "http", url: "https://old", headers: { X: "y" } }, mine: { command: "m" } }, theme: "y" }, null, 4),
+  () => JSON.stringify({ mcpServers: { one: "str", two: null } }),
 ];
 const MANIFESTS = [
   (n) => JSON.stringify({ name: n, version: " 1.2.0 ", description: " A plugin ", repository: "https://r", homepage: "https://h" }),
@@ -138,6 +139,11 @@ function resources(platformId) {
       { transport: "stdio", command: "uvx", cwd: "/w" },
       { transport: "stdio", command: "e", env: ["E"] },
       { transport: "http", url: "https://a", headers: ["H"] },
+      { transport: "stdio" },
+      { transport: "http" },
+      { transport: "http", url: null, enabled_tools: null, headers: "ab" },
+      { transport: "stdio", command: null, args: null, env: null, cwd: "" },
+      { transport: "stdio", args: ["only"], headers: 5 },
     ]);
     const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: onlyAlternate ? ".github/mcp.json" : pick([".mcp.json", ".github/mcp.json", ".copilot/mcp-config.json", "~/.copilot/mcp-config.json", "", "~/.claude.json#local:/p", ".vscode/mcp.json"]), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([[platformId], ["claude-code"]]);
@@ -165,7 +171,6 @@ for (let i = 0; i < 400; i++) {
     const warnings = [];
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
-    if (call.result && target === "global" && call.result.some((f) => f.path === ".copilot/mcp-config.json")) call.held = ".copilot/mcp-config.json";
     calls.push(call);
   }
   scenarios.push({ name: `${platform}-${i}`, platform, tree, calls });
@@ -174,5 +179,5 @@ rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/copilot.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
-for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.held ? "HELD" : c.error ? c.error.slice(0, 60) : c.result === null ? "null" : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
+for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.error ? c.error.slice(0, 60) : c.result === null ? "null" : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
 console.log(scenarios.length, total, stats);

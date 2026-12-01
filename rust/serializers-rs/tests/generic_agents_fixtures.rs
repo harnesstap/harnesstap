@@ -2,12 +2,10 @@
 //! `generic-agents.ts` for every harness without a dedicated serializer: `scan`,
 //! `scanGlobal` and `serialize` (project and global) over trees rebuilt at the same
 //! HOME. Results compare as `JSON.stringify` prints them, errors as `${name}: ${message}`.
-//! Where the original returned a file the port holds (marked `held`), the port must
-//! fail with the `Held:` error for that path instead.
 
 use serde_json::Value;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
-use serializers_rs::generic_agents::{GenericAgentsSerializer, HELD_PREFIX};
+use serializers_rs::generic_agents::GenericAgentsSerializer;
 use std::cell::RefCell;
 use std::fs;
 
@@ -56,6 +54,31 @@ fn call(
     }))
 }
 
+/// MCP and hooks files outside the shared formats, merged since #723.
+const MERGED: &[&str] = &[
+    ".roo/mcp.json",
+    ".continue/mcp.json",
+    ".trae/mcp.json",
+    ".agents/mcp_config.json",
+    ".amazonq/mcp.json",
+    "cody.json",
+    ".cline/data/settings/cline_mcp_settings.json",
+    ".openhands/mcp.json",
+    ".gemini/config/mcp_config.json",
+    ".aws/amazonq/mcp.json",
+    ".config/sourcegraph/cody.json",
+];
+
+/// The files of a recorded result at `paths` (written as a merge of the live file).
+fn merged_files(c: &Value, paths: &[&str]) -> usize {
+    c["result"].as_array().map_or(0, |files| {
+        files
+            .iter()
+            .filter(|f| f["path"].as_str().is_some_and(|p| paths.contains(&p)))
+            .count()
+    })
+}
+
 #[test]
 fn replays_the_recorded_generic_agents_calls() {
     let text = fs::read_to_string(concat!(
@@ -65,7 +88,7 @@ fn replays_the_recorded_generic_agents_calls() {
     .unwrap();
     let fixture: Value = serde_json::from_str(&text).unwrap();
     let home = fixture["home"].as_str().unwrap();
-    let (mut checked, mut mismatched, mut held, mut failures) = (0, 0, 0, Vec::new());
+    let (mut checked, mut mismatched, mut merged, mut failures) = (0, 0, 0, Vec::new());
     for scenario in fixture["scenarios"].as_array().unwrap() {
         let platform = scenario["platform"].as_str().unwrap();
         let serializer = GenericAgentsSerializer::new(platform).unwrap();
@@ -74,17 +97,11 @@ fn replays_the_recorded_generic_agents_calls() {
             let f = c["fn"].as_str().unwrap();
             let warnings = RefCell::new(Vec::new());
             let got = call(&serializer, f, c["args"].as_array().unwrap(), &warnings);
-            let want = match (c.get("held"), c.get("error")) {
-                (Some(path), _) => {
-                    held += 1;
-                    Err(format!(
-                        "{HELD_PREFIX}{platform} would write {} whole, without reading the live file; held for a decision",
-                        path.as_str().unwrap()
-                    ))
-                }
-                (None, Some(e)) => Err(e.as_str().unwrap().to_owned()),
-                (None, None) => Ok(emit_rs::json::stringify(&c["result"], "")),
+            let want = match c.get("error") {
+                Some(e) => Err(e.as_str().unwrap().to_owned()),
+                None => Ok(emit_rs::json::stringify(&c["result"], "")),
             };
+            merged += merged_files(c, MERGED);
             let got = got.map(|v| emit_rs::json::stringify(&v, ""));
             let got = (got, Value::Array(warnings.take()));
             let want = (
@@ -107,10 +124,68 @@ fn replays_the_recorded_generic_agents_calls() {
     }
     let _ = fs::remove_dir_all(home);
     assert_eq!(checked, fixture["total"].as_u64().unwrap());
-    assert!(held > 0);
+    assert!(merged > 0);
     assert!(
         failures.is_empty(),
         "{mismatched} mismatched\n{}",
         failures.join("\n")
     );
+}
+
+/// The `hooks.json` branch outside Kiro, which no registry harness reaches: replays
+/// `make-generic-hooks-fixtures.mjs` with the same stand-in platform (a new file, a live
+/// file merged event by event, a live file that does not parse).
+#[test]
+fn replays_the_recorded_generic_hooks_json_writes() {
+    use serializers_rs::base::BaseSerializer;
+    let fixture: Value = serde_json::from_str(
+        &fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/generic-hooks-json.json"
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    let kiro = platforms_rs::get_platform("kiro").unwrap();
+    let platform = Box::leak(Box::new(platforms_rs::PlatformDefinition {
+        id: "fake-hooks",
+        project_paths: platforms_rs::PlatformPaths {
+            hooks: Some("hooks.json"),
+            ..Default::default()
+        },
+        ..*kiro
+    }));
+    let serializer = GenericAgentsSerializer {
+        base: BaseSerializer {
+            platform_id: "fake-hooks",
+            platform,
+        },
+    };
+    let dir = "/tmp/ht-generic-hooks-json";
+    let _ = fs::remove_dir_all(dir);
+    fs::create_dir_all(dir).unwrap();
+    let hook = serde_json::json!({ "id": "h", "type": "hook", "name": "lint", "description": "", "content": "", "source": "", "metadata": { "event": "PreToolUse", "script": "lint.sh", "matcher": "Bash" } });
+    let run = |warnings: &RefCell<Vec<Value>>| {
+        let options = SerializeOptions {
+            surface_warnings: Some(warnings),
+            ..Default::default()
+        };
+        Value::Array(
+            serializer
+                .serialize(std::slice::from_ref(&hook), dir, &options)
+                .unwrap(),
+        )
+    };
+    let warnings = RefCell::new(Vec::new());
+    assert_eq!(run(&warnings), fixture[0]);
+    fs::write(
+        format!("{dir}/hooks.json"),
+        "{\n  // mine\n  \"version\": 2,\n  \"hooks\": { \"Stop\": [{ \"hooks\": [{ \"type\": \"command\", \"command\": \"mine\" }] }] },\n  \"extra\": 1\n}\n",
+    )
+    .unwrap();
+    assert_eq!(run(&warnings), fixture[1]);
+    fs::write(format!("{dir}/hooks.json"), "{ bad").unwrap();
+    assert_eq!(run(&warnings), fixture[2]);
+    assert_eq!(Value::Array(warnings.take()), fixture[3]);
+    let _ = fs::remove_dir_all(dir);
 }
