@@ -421,3 +421,58 @@ pub fn resolve_install_root(
             .next(),
     )
 }
+
+/// `isLocalMarketplace`.
+fn is_local_marketplace(marketplace: &str) -> bool {
+    marketplace.is_empty() || marketplace == "local"
+}
+
+/// `basename(path)`.
+fn basename(path: &str) -> &str {
+    let trimmed = path.trim_end_matches('/');
+    trimmed.rsplit('/').next().unwrap_or(trimmed)
+}
+
+/// `hostPluginSourceRoot(resource, originRef, homeRoot)` of
+/// `src/services/host-plugin-serialize.ts`: the installed copy, unless it is
+/// another version than the pin resolved to and the package cache holds that
+/// version, then the package cache copy. `resolved_version` is the pin's
+/// `metadata.resolved_version` (`None` when absent). Reads only. Errors carry
+/// the original's message.
+pub fn host_plugin_source_root(
+    env: &dyn db_rs::paths::Env,
+    resolved_version: Option<&Value>,
+    origin_ref: &str,
+    home_root: &str,
+    cwd: &str,
+) -> Result<Option<String>, String> {
+    let installed = resolve_native_install_root(origin_ref, home_root, cwd)?;
+    let version = match resolved_version {
+        None | Some(Value::Null) => "",
+        Some(Value::String(v)) => models_rs::js_trim(v),
+        Some(_) => return Err("metadata.resolved_version?.trim is not a function".to_owned()),
+    };
+    let (name, marketplace) = crate::manifest::parse_plugin_ref(origin_ref);
+    if version.is_empty()
+        || marketplace.is_empty()
+        || is_local_marketplace(marketplace)
+        || installed
+            .as_deref()
+            .is_some_and(|path| basename(path) == version)
+    {
+        return Ok(installed);
+    }
+    let cached = crate::js::join(&[
+        &db_rs::paths::harnesstap_dir_for_home_root(env, home_root),
+        "cache/packages",
+        "host-plugin",
+        &safe_segment(marketplace),
+        &safe_segment(name),
+        &safe_segment(version),
+    ]);
+    Ok(if crate::js::exists(&cached) {
+        Some(cached)
+    } else {
+        installed
+    })
+}
