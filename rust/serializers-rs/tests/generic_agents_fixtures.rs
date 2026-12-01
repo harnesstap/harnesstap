@@ -172,7 +172,7 @@ fn replays_the_recorded_generic_hooks_json_writes() {
         };
         Value::Array(
             serializer
-                .serialize(&[hook.clone()], dir, &options)
+                .serialize(std::slice::from_ref(&hook), dir, &options)
                 .unwrap(),
         )
     };
