@@ -103,22 +103,40 @@ fn stringify_yaml(value: &Value) -> String {
 }
 
 /// `editYamlPreservingComments(existing, next, stringifyYaml, () => stringifyYaml(next))`, with
-/// the collections `next` reaches at the paths of each group being one object.
+/// the collections `next` reaches at the paths of each group being one object, and the keys at
+/// `undefined` holding `undefined` (a placeholder here, which `stringifyYaml` leaves out).
 fn edit_preserving(
     path: &str,
     existing: &str,
     next: &Value,
+    undefined: &[Vec<yaml_rs::PathStep>],
     groups: &yaml_rs::SharedGroups,
 ) -> JsResult<String> {
+    let mut written = next.clone();
+    for at in undefined {
+        if let Some((yaml_rs::PathStep::Key(key), parent)) = at.split_last()
+            && let Some(Value::Object(map)) = get_at_mut(&mut written, parent)
+        {
+            map.shift_remove(key);
+        }
+    }
     yaml_rs::edit_yaml_preserving_comments_with(
         existing,
         next,
-        &[],
+        undefined,
         groups,
         &|v, g| emit_rs::yaml::stringify_default_quoting_whitespace_shared(v, g),
-        &|| emit_rs::yaml::stringify_default_quoting_whitespace_shared(next, groups),
+        &|| emit_rs::yaml::stringify_default_quoting_whitespace_shared(&written, groups),
     )
     .map_err(|e| held_yaml(path, &e))
+}
+
+fn get_at_mut<'a>(value: &'a mut Value, path: &[yaml_rs::PathStep]) -> Option<&'a mut Value> {
+    path.iter().try_fold(value, |at, step| match (step, at) {
+        (yaml_rs::PathStep::Key(k), Value::Object(map)) => map.get_mut(k),
+        (yaml_rs::PathStep::Index(i), Value::Array(items)) => items.get_mut(*i),
+        _ => None,
+    })
 }
 
 /// `!existing || existing.trim().length === 0`.
@@ -317,7 +335,7 @@ fn merge_cordis_patch(path: &str, existing: Option<&str>, rows: Vec<Value>) -> J
         };
         Some([at, rest.to_vec()].concat())
     });
-    edit_preserving(path, existing, &Value::Array(next_ops), &groups)
+    edit_preserving(path, existing, &Value::Array(next_ops), &[], &groups)
 }
 
 /// The string entries of a mapping (`Object.fromEntries(Object.entries(v).filter(...))`).
@@ -474,8 +492,7 @@ fn merge_settings_yaml(
             (p != at && !set.iter().any(|k| p.starts_with(k))).then(|| p.to_vec())
         });
     };
-    let live_model_mapping = matches!(doc.get("agent-default-model"), Some(Value::Object(_)));
-    let model_undefined = matches!(overlay.model, Some((None, _)));
+    let mut undefined = Vec::new();
     if let Some((model, provider)) = overlay.model {
         spread_at("agent-default-model", &["provider", "model"]);
         let mut next = match doc.get("agent-default-model") {
@@ -487,14 +504,14 @@ fn merge_settings_yaml(
             .cloned()
             .unwrap_or_else(|| "deepseek".into());
         next.insert("provider".into(), provider);
-        // `model: undefined` is a key the YAML writer and the editor leave out.
-        match model {
-            Some(model) => {
-                next.insert("model".into(), model.clone());
-            }
-            None => {
-                next.shift_remove("model");
-            }
+        // `model: undefined` is an own key in the original, in the live key's place or last:
+        // its editor counts it, and `stringifyYaml` leaves it out.
+        next.insert("model".into(), model.cloned().unwrap_or(Value::Null));
+        if model.is_none() {
+            undefined.push(vec![
+                yaml_rs::PathStep::Key("agent-default-model".into()),
+                yaml_rs::PathStep::Key("model".into()),
+            ]);
         }
         doc.insert("agent-default-model".into(), Value::Object(next));
     }
@@ -508,24 +525,18 @@ fn merge_settings_yaml(
         doc.insert("permission".into(), Value::Object(next));
     }
     let doc = Value::Object(doc);
-    let Some(existing) = live else {
-        return Ok(stringify_yaml(&doc));
-    };
-    let edited = edit_preserving(path, existing, &doc, &groups)?;
-    // The original's `next` holds `model: undefined`. Inside a live block mapping its editor
-    // writes that entry as `{}`, the result does not parse back, and the whole file comes from
-    // the fallback; left out (as here), the entry is simply not written. Only an outcome both
-    // agree on is returned.
-    if model_undefined
-        && live_model_mapping
-        && edited != existing
-        && edited != emit_rs::yaml::stringify_default_quoting_whitespace_shared(&doc, &groups)
-    {
-        return Err(held(format!(
-            "would merge a default model with no model name into the live mapping of {path}"
-        )));
+    match live {
+        Some(existing) => edit_preserving(path, existing, &doc, &undefined, &groups),
+        None => {
+            let mut doc = doc;
+            if !undefined.is_empty()
+                && let Some(Value::Object(model)) = doc.get_mut("agent-default-model")
+            {
+                model.shift_remove("model");
+            }
+            Ok(stringify_yaml(&doc))
+        }
     }
-    Ok(edited)
 }
 
 /// `personaTextFromCordis(content)`.

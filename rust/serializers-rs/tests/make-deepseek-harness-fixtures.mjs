@@ -379,15 +379,15 @@ function serializeGlobalFlags(tree, dsh, rs, call) {
   for (const r of rs) if (r.type === "agent" && typeof r.name === "string") agents.set(sanitizePresetId(r.name), r);
   // A collection description is the preset's name too, written with an anchor (counted).
   if (!flags.held && call.result && [...agents.values()].some((r) => r.description && typeof r.description === "object")) flags.sharedDescription = true;
-  // A default model with no model name merged into a live mapping: the port holds where its
-  // editor and the original's may differ.
+  // A default model with no model name merged into a live mapping: the original's `next`
+  // holds `model: undefined`, which its editor counts (counted).
   const model = rs.find((r) => r.type === "model_config");
   let liveModel = false;
   try {
     const parsed = parse(settings ?? "");
     liveModel = parsed && typeof parsed === "object" && parsed["agent-default-model"] && typeof parsed["agent-default-model"] === "object" && !Array.isArray(parsed["agent-default-model"]);
   } catch {}
-  if (!flags.held && reachedSettings && liveModel && model?.metadata && typeof model.metadata === "object" && model.metadata.model === undefined) flags.mayHold = true;
+  if (!flags.held && call.result && reachedSettings && liveModel && model?.metadata && typeof model.metadata === "object" && model.metadata.model === undefined) flags.modelUndefined = true;
   if (!flags.held && ((reachedCordis && cordis?.includes("\r\n")) || (reachedSettings && settings?.includes("\r\n")))) flags.mayHold = true;
   return flags;
 }
