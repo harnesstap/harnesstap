@@ -95,11 +95,7 @@ fn js_iterate(value: &Value) -> JsResult<Vec<Value>> {
 fn optional(value: Option<&Value>, key: &str) -> Option<Value> {
     match value {
         Some(Value::Object(map)) => map.get(key).cloned(),
-        Some(Value::Array(items)) => key
-            .parse::<usize>()
-            .ok()
-            .and_then(|i| items.get(i).cloned()),
-        Some(Value::String(s)) if key == "length" => Some(json!(s.encode_utf16().count())),
+        // No caller reads an index or `length`: on anything else the property is undefined.
         _ => None,
     }
 }

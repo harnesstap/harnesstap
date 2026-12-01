@@ -72,6 +72,7 @@ const MCP_DOCS = [
 const userJsonDoc = () => pick([
   () => JSON.stringify({ numStartups: 3, mcpServers: { user1: { command: "u" }, one: { command: "old", args: ["-y", "pkg"] } }, projects: { [HOME]: { mcpServers: { one: { command: "local1" }, l2: { type: "http", url: "https://l" } }, allowedTools: [] }, [`${HOME}/`]: { mcpServers: { one: { command: "dup" } } }, "/elsewhere/p": { mcpServers: { e: { command: "e" } } }, [`${HOME}/sub/..`]: { mcpServers: { "one@local": { command: "x" } } }, "/bad": 5 } }, null, 2),
   () => JSON.stringify({ projects: [1] }),
+  () => JSON.stringify({ mcpServers: { one: { command: "u1" }, "one@local": { command: "u2" }, "one@local2": { command: "u3" } }, projects: { [HOME]: { mcpServers: { one: { command: "l1" }, two: { command: "l2" } } } } }),
   () => JSON.stringify({ projects: { [HOME]: { mcpServers: "x" } }, oauthAccount: { a: 1 } }),
   () => '{\n  // comment\n  "mcpServers": {}\n}\n',
   () => "{ bad",
@@ -247,7 +248,8 @@ for (let i = 0; i < 500; i++) {
   calls.push({ fn: "scanGlobal", args: [HOME], ...(await capture(() => s.scanGlobal(HOME))) });
   for (const target of ["project", "global"]) {
     const rs = resources(target);
-    const options = { target, projectRoot: HOME };
+    // `serialize` overrides `options.projectRoot` with its own argument.
+    const options = { target, ...pick([{ projectRoot: HOME }, {}, { projectRoot: "/tmp/ht-claude-code-elsewhere" }]) };
     const call = await serializeCall(s, rs, options);
     calls.push(call);
     if (call.result && !call.held) {
