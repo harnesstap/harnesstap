@@ -11,8 +11,8 @@
 //! read is left as it is, with the plugin not registered and a warning.
 //!
 //! Errors as `${name}: ${message}`, as the helpers throw them. Held (`Held:` error): a
-//! marketplace name that is an object or a list on Claude Code (the original looks up its
-//! `String()` among the well-known marketplaces), and an `installed_plugins.json` `serde_json` refuses where `JSON.parse`
+//! marketplace name that is not a string on Claude Code whose `String()` names a well-known
+//! marketplace (the original registers the value itself, keyed by identity), and an `installed_plugins.json` `serde_json` refuses where `JSON.parse`
 //! may read it; the helpers hold their own cases.
 
 use crate::claude_marketplaces::{ClaudeMarketplacePlugin, emit_claude_marketplace_registrations};
@@ -36,6 +36,29 @@ use models_rs::resource::Resource;
 use serde_json::{Map, Value, json};
 
 const INSTALLED_PATH: &str = ".claude/plugins/installed_plugins.json";
+
+/// `String(value)`.
+fn js_string(value: &Value) -> String {
+    match value {
+        Value::String(s) => s.clone(),
+        Value::Null => "null".into(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => emit_rs::js::number_to_string(n),
+        // `join(",")`: `null` items are empty.
+        Value::Array(items) => items
+            .iter()
+            .map(|x| {
+                if x.is_null() {
+                    String::new()
+                } else {
+                    js_string(x)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(","),
+        Value::Object(_) => "[object Object]".into(),
+    }
+}
 
 fn held(message: String) -> String {
     format!("{HELD_PREFIX}emit host plugin trees {message}")
@@ -126,13 +149,20 @@ pub fn emit_host_plugin_trees(
                         remote_marketplace = Some(name);
                     }
                 }
-                // Not registered (names are strings, compared with `===`), not built in, and
-                // `String(v)` names no well-known marketplace: no URL.
-                Value::Number(_) | Value::Bool(_) => {}
+                // Not registered and not built in (names compared with `===`): the original
+                // looks up `String(v)` among the well-known marketplaces.
                 other => {
-                    return Err(held(format!(
-                        "would look up the marketplace named {other} (not a string) among the well-known ones"
-                    )));
+                    let key = js_string(&other);
+                    if crate::host_serialize::OBJECT_PROTOTYPE_KEYS.contains(&key.as_str()) {
+                        return Err("TypeError: entry?.url?.trim is not a function".to_owned());
+                    }
+                    // A well-known one: the original carries the value itself on, keyed by
+                    // identity, into the registrations.
+                    if plugin_model_rs::resolve::well_known_marketplace_url(&key).is_some() {
+                        return Err(held(format!(
+                            "would register the marketplace named {other} (not a string) as the well-known {key}"
+                        )));
+                    }
                 }
             }
             let foreign = if remote_marketplace.is_some() {

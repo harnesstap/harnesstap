@@ -228,12 +228,15 @@ pub fn known_marketplace_url_in(harnesstap_dir: &str, name: &str) -> Option<Stri
         .map(|e| e.url);
     registered
         .or_else(|| (name == CURSOR_PUBLIC_MARKETPLACE).then(|| CURSOR_PUBLIC_GIT_URL.to_owned()))
-        .or_else(|| {
-            WELL_KNOWN_CLAUDE_MARKETPLACES
-                .iter()
-                .find(|(n, _)| *n == name)
-                .map(|(_, url)| (*url).to_owned())
-        })
+        .or_else(|| well_known_marketplace_url(name).map(str::to_owned))
+}
+
+/// `WELL_KNOWN_CLAUDE_MARKETPLACES[name]` for an own key.
+pub fn well_known_marketplace_url(name: &str) -> Option<&'static str> {
+    WELL_KNOWN_CLAUDE_MARKETPLACES
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, url)| *url)
 }
 
 // --- harness-scope-graph.ts ---

@@ -118,7 +118,7 @@ for (let i = 0; i < 1500; i++) {
     const version = pick(VERSIONS);
     const metadata = {};
     const viaMeta = chance(0.25);
-    if (viaMeta) metadata.marketplace_name = chance(0.9) ? mp : pick([5, ""]);
+    if (viaMeta) metadata.marketplace_name = chance(0.9) ? mp : pick([5, "", true, [mp], [mp, "x"], { mp: 1 }, {}, [], [null, [mp]], ["toString"], ["__proto__"], ["constructor"], [["valueOf"]], ["local"], ["cursor-public"]]);
     if (chance(0.7)) metadata.source_kind = pick(["marketplace", "marketplace", "local", "catalog", "git"]);
     if (version !== undefined) metadata.resolved_version = version;
     if (chance(0.04)) metadata.resolved_version = pick(["1/0", {}, 5]);

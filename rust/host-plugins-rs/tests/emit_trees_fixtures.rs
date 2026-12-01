@@ -96,6 +96,18 @@ fn set_modes(entries: &[Value], restore: bool) {
     }
 }
 
+/// A marketplace named after an `Object.prototype` property makes the original iterate a
+/// function and throw a TypeError whose wording is the engine's own (see
+/// tests/source_root_fixtures.rs).
+fn same_not_iterable(got: &Value, want: &Value) -> bool {
+    let not_iterable = |v: &Value| {
+        v["error"]
+            .as_str()
+            .is_some_and(|e| e.starts_with("TypeError: ") && e.ends_with(" is not iterable"))
+    };
+    not_iterable(got) && not_iterable(want)
+}
+
 #[test]
 fn replays_emit_host_plugin_trees() {
     let fixture: Value = serde_json::from_str(include_str!("fixtures/emit-trees.json")).unwrap();
@@ -151,7 +163,7 @@ fn replays_emit_host_plugin_trees() {
             Ok(files) => json!({ "files": files, "warnings": warnings }),
             Err(e) => json!({ "error": e }),
         };
-        if got != c["out"] {
+        if got != c["out"] && !same_not_iterable(&got, &c["out"]) {
             bad.push(format!(
                 "case {i} ({}): want {}\n got {}",
                 c["layout"],
@@ -239,7 +251,12 @@ fn holds_where_the_original_may_differ() {
     assert!(is_held(run(&[pin(version.clone())], Vec::new())));
     fs::remove_file(&installed).unwrap();
 
-    for name in [json!(["mp"]), json!({ "mp": 1 })] {
+    // A name that is not a string but whose `String()` is a well-known marketplace: the
+    // original registers the value itself. Others replay (tests/fixtures/emit-trees.json).
+    for name in [
+        json!(["claude-plugins-official"]),
+        json!([["karpathy-skills"]]),
+    ] {
         let mut metadata = version.clone();
         metadata["marketplace_name"] = name;
         assert!(is_held(run(&[pin(metadata)], Vec::new())));
