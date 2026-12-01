@@ -12,7 +12,7 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget, same_value_zero};
 use crate::js::{JsResult, join};
 use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
-use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, undefined};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
@@ -367,9 +367,9 @@ impl OpenCodeSerializer {
         Ok(resources)
     }
 
-    /// The `mcp` entry for one server (`serialize`). A property the original sets to
-    /// `undefined` is an own key holding [`undefined`]: JSON drops it, but the live entry's
-    /// value for that key is not kept and the managed keys list it.
+    /// The `mcp` entry for one server (`serialize`). `url`, `command` and `environment` are
+    /// set only when the resource has them, so the live value of a field the resource does
+    /// not set stays.
     fn mcp_entry(meta: Option<&Value>) -> JsResult<Map<String, Value>> {
         // A server the user turned off stays off.
         let enabled = read(meta, "enabled")?
@@ -381,7 +381,9 @@ impl OpenCodeSerializer {
         let mut entry = Map::new();
         if transport.and_then(Value::as_str) == Some("http") || get("url").is_some_and(truthy) {
             entry.insert("type".into(), "remote".into());
-            entry.insert("url".into(), get("url").cloned().unwrap_or_else(undefined));
+            if let Some(url) = get("url") {
+                entry.insert("url".into(), url.clone());
+            }
             if let Some(headers) = get("headers").filter(|h| truthy(h) && key_count(h) > 0) {
                 entry.insert("headers".into(), headers.clone());
             }
@@ -408,16 +410,18 @@ impl OpenCodeSerializer {
             }
         }
         entry.insert("type".into(), "local".into());
-        let command = match command.len() {
-            0 => undefined(),
-            1 => command.remove(0),
-            _ => Value::from(command),
-        };
-        entry.insert("command".into(), command);
-        entry.insert(
-            "environment".into(),
-            get("env").cloned().unwrap_or_else(undefined),
-        );
+        match command.len() {
+            0 => {}
+            1 => {
+                entry.insert("command".into(), command.remove(0));
+            }
+            _ => {
+                entry.insert("command".into(), Value::from(command));
+            }
+        }
+        if let Some(env) = get("env") {
+            entry.insert("environment".into(), env.clone());
+        }
         entry.insert("enabled".into(), enabled);
         Ok(entry)
     }
