@@ -34,9 +34,56 @@ pub fn toml_date(value: &Value) -> Option<&str> {
     }
 }
 
-/// `Object.entries(record)`: own keys in JavaScript order (none for a TOML date).
+/// The key of the object that stands for `undefined` as a property value in an overlay (an
+/// own key whose value JSON drops).
+pub const UNDEFINED_KEY: &str = "\u{0}undefined";
+
+/// `undefined`, as an overlay property value.
+pub fn undefined() -> Value {
+    let mut map = Map::new();
+    map.insert(UNDEFINED_KEY.into(), Value::Bool(true));
+    Value::Object(map)
+}
+
+/// Whether `value` stands for `undefined`.
+pub fn is_undefined(value: &Value) -> bool {
+    matches!(value, Value::Object(map) if map.len() == 1 && map.contains_key(UNDEFINED_KEY))
+}
+
+/// The record `value` is, unless it stands for `undefined` (`isRecord`).
+fn as_record(value: &Value) -> Option<&Map<String, Value>> {
+    value.as_object().filter(|_| !is_undefined(value))
+}
+
+/// `value` as `JSON.stringify` writes it: properties that are `undefined` are dropped.
+fn strip_undefined(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(_, v)| !is_undefined(v))
+                .map(|(k, v)| (k.clone(), strip_undefined(v)))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(
+            items
+                .iter()
+                .map(|v| {
+                    if is_undefined(v) {
+                        Value::Null
+                    } else {
+                        strip_undefined(v)
+                    }
+                })
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// `Object.entries(record)`: own keys in JavaScript order (none for a TOML date or
+/// `undefined`).
 fn entries(map: &Map<String, Value>) -> Vec<(&String, &Value)> {
-    if map.len() == 1 && map.contains_key(TOML_DATE_KEY) {
+    if map.len() == 1 && (map.contains_key(TOML_DATE_KEY) || map.contains_key(UNDEFINED_KEY)) {
         return Vec::new();
     }
     ordered_entries(map)
@@ -87,7 +134,7 @@ pub fn ensure_trailing_newline(text: &str) -> String {
 /// `canonicalJson(value)`; `None` stands for `undefined` (where `JSON.stringify` returns
 /// `undefined` too).
 pub fn canonical_json(value: Option<&Value>) -> Option<String> {
-    let value = value?;
+    let value = value.filter(|v| !is_undefined(v))?;
     Some(match value {
         Value::Array(items) => {
             let parts: Vec<String> = items
@@ -103,10 +150,11 @@ pub fn canonical_json(value: Option<&Value>) -> Option<String> {
             let parts: Vec<String> = keys
                 .into_iter()
                 .map(|(k, v)| {
+                    // A template literal prints `undefined` as is.
                     format!(
                         "{}:{}",
                         quote(k),
-                        canonical_json(Some(v)).unwrap_or_default()
+                        canonical_json(Some(v)).unwrap_or_else(|| "undefined".into())
                     )
                 })
                 .collect();
@@ -122,23 +170,20 @@ pub fn canonical_json(value: Option<&Value>) -> Option<String> {
 pub fn managed_key_shape(overlay: &Map<String, Value>, merge_object_keys: &[String]) -> Value {
     let mut shape = Map::new();
     for (key, value) in ordered_entries(overlay) {
-        let Some(value) = value
-            .as_object()
-            .filter(|_| merge_object_keys.contains(key))
-        else {
+        let Some(value) = as_record(value).filter(|_| merge_object_keys.contains(key)) else {
             jsonc::js_assign(&mut shape, key, Value::Bool(true));
             continue;
         };
         let mut records = Map::new();
         for (name, entry) in ordered_entries(value) {
-            let kept = match entry {
-                Value::Object(entry) => Value::Array(
+            let kept = match as_record(entry) {
+                Some(entry) => Value::Array(
                     ordered_entries(entry)
                         .into_iter()
                         .map(|(k, _)| Value::String(k.clone()))
                         .collect(),
                 ),
-                _ => Value::Bool(true),
+                None => Value::Bool(true),
             };
             jsonc::js_assign(&mut records, name, kept);
         }
@@ -263,7 +308,7 @@ fn detect_json_formatting(text: &str) -> jsonc::Formatting {
 }
 
 fn stringify_new_json(value: &Map<String, Value>) -> String {
-    emit_rs::json::to_file_string(&Value::Object(value.clone()))
+    emit_rs::json::to_file_string(&strip_undefined(&Value::Object(value.clone())))
 }
 
 /// `{ ...a, ...b }`.
@@ -295,15 +340,21 @@ fn overlay_records(
     let mut merged = spread(existing, &Map::new());
     for (key, value) in entries(overlay) {
         let next = match (own(existing, key), value) {
-            (Some(Value::Object(prev)), Value::Object(value)) if merge_keys.contains(key) => {
+            (Some(prev), value)
+                if merge_keys.contains(key)
+                    && as_record(prev).is_some()
+                    && as_record(value).is_some() =>
+            {
+                let (Some(prev), Some(value)) = (as_record(prev), as_record(value)) else {
+                    unreachable!()
+                };
                 let mut records = spread(prev, &Map::new());
                 for (name, entry) in entries(value) {
-                    let next_entry = match (own(&records, name), entry) {
-                        (Some(Value::Object(live)), Value::Object(entry)) => {
-                            Value::Object(merge_entry(live, entry))
-                        }
-                        _ => entry.clone(),
-                    };
+                    let next_entry =
+                        match (own(&records, name).and_then(as_record), as_record(entry)) {
+                            (Some(live), Some(entry)) => Value::Object(merge_entry(live, entry)),
+                            _ => entry.clone(),
+                        };
                     jsonc::js_assign(&mut records, name, next_entry);
                 }
                 Value::Object(records)
@@ -330,13 +381,18 @@ fn collect_changed_paths(
         if json_values_equal(prev, Some(next)) {
             continue;
         }
-        if let (true, Some(Value::Object(prev)), Value::Object(next)) =
-            (prefix.is_empty() && merge_keys.contains(key), prev, next)
-        {
+        if let (true, Some(prev), Some(next)) = (
+            prefix.is_empty() && merge_keys.contains(key),
+            prev.and_then(as_record),
+            as_record(next),
+        ) {
             collect_changed_paths(prev, next, &path, &[], remove_missing, diffs);
             continue;
         }
-        diffs.push((path, Some(next.clone())));
+        // `modify` writes the value as `JSON.stringify` does, and removes the key for
+        // `undefined`.
+        let value = (!is_undefined(next)).then(|| strip_undefined(next));
+        diffs.push((path, value));
     }
     if remove_missing {
         for (key, _) in entries(existing) {
@@ -819,6 +875,20 @@ pub fn apply_toml_object_update_preserving_format(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn undefined_is_the_stand_in_json_drops() {
+        let value = super::undefined();
+        assert!(super::is_undefined(&value));
+        assert_eq!(value, serde_json::json!({ (super::UNDEFINED_KEY): true }));
+        let mut overlay = serde_json::Map::new();
+        overlay.insert("a".into(), value);
+        overlay.insert("b".into(), 1.into());
+        assert_eq!(
+            super::overlay_json_preserving_format(None, &overlay, &[]),
+            Ok("{\n  \"b\": 1\n}\n".to_owned())
+        );
+    }
+
     #[test]
     fn is_unparseable_names_only_the_refusals() {
         assert!(super::is_unparseable(super::UNPARSEABLE_JSON));

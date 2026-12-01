@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent_bridge;
+pub mod instruction_target;
 pub mod mcp_config_bridge;
 pub mod mcp_target;
 pub mod merge_skill_markdown;

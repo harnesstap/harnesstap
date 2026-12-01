@@ -490,7 +490,7 @@ fn skill_metadata_json(skill_dir: &str) -> Value {
 }
 
 /// `Set.has` for names read from different files: primitives by value; objects never match.
-fn same_value_zero(a: &Value, b: &Value) -> bool {
+pub(crate) fn same_value_zero(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Null, Value::Null) => true,
         (Value::Bool(x), Value::Bool(y)) => x == y,
