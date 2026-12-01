@@ -52,6 +52,17 @@ fn yaml_matches_the_original() {
 }
 
 #[test]
+fn yaml_with_the_default_options_matches_the_original() {
+    let n = check(
+        "yaml default",
+        include_str!("fixtures/yaml-default.jsonl"),
+        "output",
+        emit_rs::yaml::stringify_default,
+    );
+    assert!(n > 7000);
+}
+
+#[test]
 fn json_matches_the_original() {
     let text = include_str!("fixtures/json.jsonl");
     let pretty = check("json", text, "output", |v| {
