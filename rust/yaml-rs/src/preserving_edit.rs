@@ -70,11 +70,11 @@ impl Undefined<'_> {
                     })
                     .collect::<Vec<_>>()
             })
-            .filter(|group| group.len() > 1)
             .collect()
     }
 
-    /// The groups below `at`, for a value emitted with the node at `at` as `head`.
+    /// The groups below `at`, for a value emitted with the node at `at` as `head`. A group
+    /// left with one path, or none, writes no anchor.
     fn below(&self, at: &[PathStep], head: PathStep) -> Vec<Vec<Vec<PathStep>>> {
         self.1
             .iter()
@@ -89,7 +89,6 @@ impl Undefined<'_> {
                     })
                     .collect::<Vec<_>>()
             })
-            .filter(|group| group.len() > 1)
             .collect()
     }
 
