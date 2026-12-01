@@ -131,3 +131,61 @@ fn replays_the_recorded_generic_agents_calls() {
         failures.join("\n")
     );
 }
+
+/// The `hooks.json` branch outside Kiro, which no registry harness reaches: replays
+/// `make-generic-hooks-fixtures.mjs` with the same stand-in platform (a new file, a live
+/// file merged event by event, a live file that does not parse).
+#[test]
+fn replays_the_recorded_generic_hooks_json_writes() {
+    use serializers_rs::base::BaseSerializer;
+    let fixture: Value = serde_json::from_str(
+        &fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/generic-hooks-json.json"
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    let kiro = platforms_rs::get_platform("kiro").unwrap();
+    let platform = Box::leak(Box::new(platforms_rs::PlatformDefinition {
+        id: "fake-hooks",
+        project_paths: platforms_rs::PlatformPaths {
+            hooks: Some("hooks.json"),
+            ..Default::default()
+        },
+        ..*kiro
+    }));
+    let serializer = GenericAgentsSerializer {
+        base: BaseSerializer {
+            platform_id: "fake-hooks",
+            platform,
+        },
+    };
+    let dir = "/tmp/ht-generic-hooks-json";
+    let _ = fs::remove_dir_all(dir);
+    fs::create_dir_all(dir).unwrap();
+    let hook = serde_json::json!({ "id": "h", "type": "hook", "name": "lint", "description": "", "content": "", "source": "", "metadata": { "event": "PreToolUse", "script": "lint.sh", "matcher": "Bash" } });
+    let run = |warnings: &RefCell<Vec<Value>>| {
+        let options = SerializeOptions {
+            surface_warnings: Some(warnings),
+            ..Default::default()
+        };
+        Value::Array(
+            serializer
+                .serialize(&[hook.clone()], dir, &options)
+                .unwrap(),
+        )
+    };
+    let warnings = RefCell::new(Vec::new());
+    assert_eq!(run(&warnings), fixture[0]);
+    fs::write(
+        format!("{dir}/hooks.json"),
+        "{\n  // mine\n  \"version\": 2,\n  \"hooks\": { \"Stop\": [{ \"hooks\": [{ \"type\": \"command\", \"command\": \"mine\" }] }] },\n  \"extra\": 1\n}\n",
+    )
+    .unwrap();
+    assert_eq!(run(&warnings), fixture[1]);
+    fs::write(format!("{dir}/hooks.json"), "{ bad").unwrap();
+    assert_eq!(run(&warnings), fixture[2]);
+    assert_eq!(Value::Array(warnings.take()), fixture[3]);
+    let _ = fs::remove_dir_all(dir);
+}
