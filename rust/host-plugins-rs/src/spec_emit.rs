@@ -309,7 +309,7 @@ pub fn claude_emit_derived_paths(
     package_files: &[String],
 ) -> Result<Vec<String>, String> {
     let mut paths: Vec<String> = Vec::new();
-    let mut add = |paths: &mut Vec<String>, p: String| {
+    let add = |paths: &mut Vec<String>, p: String| {
         if !paths.contains(&p) {
             paths.push(p);
         }
