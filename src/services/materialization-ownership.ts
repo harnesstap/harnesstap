@@ -11,6 +11,7 @@ import { getDb } from "../db/connection.js";
 import { formatResourceSelector } from "../models/resource.js";
 import {
   recordResourceMaterialization,
+  setManagedEntriesAt,
 } from "../models/resource-materialization.js";
 import { normalizeLineEndingsAndTrailingNewlines } from "./file-contents-drift.js";
 import { isMergeableHostConfigPath } from "./merged-host-config.js";
@@ -237,6 +238,16 @@ export function persistWrittenMaterializations(input: {
         generated_hash: entry.generated_hash,
         managed_container: entry.managed_container,
       });
+    }
+
+    // What HarnessTap added to each shared config it wrote, for the next apply.
+    for (const file of result.files) {
+      if (!file.managedEntries || !writtenPaths.has(file.path)) continue;
+      try {
+        setManagedEntriesAt(input.root_path, result.platformId, file.path, file.managedEntries);
+      } catch {
+        // No ownership row to hold it: the next apply keeps every live entry.
+      }
     }
   }
 }

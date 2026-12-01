@@ -56,6 +56,7 @@ import {
 } from "./environment-cascade.js";
 import { fileContentsEquivalentForDrift } from "./file-contents-drift.js";
 import { resourceAppliesToHarness } from "./harness-scope.js";
+import { managedEntryRecordsAt } from "../models/resource-materialization.js";
 import { hookRequiresPluginRoot } from "./hook-serialization.js";
 import { omitHostPluginBundledSkills } from "./host-plugin-material.js";
 import {
@@ -491,8 +492,10 @@ export async function generateFiles(
         alias_harnesses: [],
       });
     }
+    const managedEntryRecords = managedEntryRecordsAt(projectRoot, pid);
     let files = await traceSpan("gen.serialize", () =>
       serializer.serialize(emitResources, projectRoot, {
+        ...(Object.keys(managedEntryRecords).length > 0 ? { managedEntryRecords } : {}),
         target,
         skillCursorMode: options.skillCursorMode,
         skillSourceRoot,
