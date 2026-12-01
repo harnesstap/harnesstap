@@ -5,7 +5,7 @@
 
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
-use host_plugins_rs::install_root::list_existing_install_roots;
+use host_plugins_rs::install_root::{list_existing_install_roots, resolve_install_root};
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -116,6 +116,21 @@ fn replays_list_existing_install_roots() {
             bad.push(format!(
                 "case {i} {}: want {}, got {got}",
                 c["ref"], c["out"]
+            ));
+        }
+        // `resolveInstallRoot` in its default mode is the first of the list.
+        let first = match resolve_install_root(&ctx, c["ref"].as_str().unwrap(), home, cwd) {
+            Ok(root) => json!(root),
+            Err(e) => json!({ "error": e }),
+        };
+        let want_first = match c["out"].as_array() {
+            Some(roots) => roots.first().cloned().unwrap_or(Value::Null),
+            None => c["out"].clone(),
+        };
+        if first != want_first && !same_not_iterable(&first, &want_first) {
+            bad.push(format!(
+                "case {i} first {}: want {want_first}, got {first}",
+                c["ref"]
             ));
         }
         let _ = fs::remove_dir_all(ROOT);
