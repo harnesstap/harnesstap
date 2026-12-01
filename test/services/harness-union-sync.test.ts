@@ -82,6 +82,8 @@ describe("syncConfiguredHarnesses", () => {
       await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
       const claudePath = join(context.projectDir, ".claude/skills/alpha/SKILL.md");
       expect(readFileSync(claudePath, "utf8")).toContain("first");
+      const { classifyManagedPathOwnership } = await import("../../src/services/safe-file-removal.ts");
+      expect(classifyManagedPathOwnership(context.projectDir, ".claude/skills/alpha/SKILL.md")).toBe("owned");
 
       writeTextFile(
         join(context.projectDir, ".agents/skills/alpha/SKILL.md"),
@@ -90,6 +92,92 @@ describe("syncConfiguredHarnesses", () => {
       const again = await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
       expect(readFileSync(claudePath, "utf8")).toContain("second");
       expect(again.surface_warnings.filter((w) => w.category === "unowned-file")).toEqual([]);
+    } finally {
+      await context.cleanup();
+    }
+  });
+
+  it("keeps a synced file the user changed afterwards, with a warning", async () => {
+    const context = await createInitializedTestContext("harness-union-sync-changed");
+    try {
+      const { setHarnessPreference } = await import("../../src/models/harness.ts");
+      setHarnessPreference({ registered_harnesses: ["claude-code", "cursor"] });
+      const { syncConfiguredHarnesses } = await import(
+        "../../src/services/harness-union-sync.ts"
+      );
+      const agentsPath = join(context.projectDir, ".agents/skills/alpha/SKILL.md");
+      const claudePath = join(context.projectDir, ".claude/skills/alpha/SKILL.md");
+      writeTextFile(agentsPath, "---\nname: alpha\n---\nfirst\n");
+      await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      expect(readFileSync(claudePath, "utf8")).toContain("first");
+
+      // The user edits the synced copy, then the source changes later.
+      writeTextFile(claudePath, "---\nname: alpha\n---\nmine\n");
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(claudePath, past, past);
+      writeTextFile(agentsPath, "---\nname: alpha\n---\nsecond\n");
+
+      const again = await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      expect(readFileSync(claudePath, "utf8")).toBe("---\nname: alpha\n---\nmine\n");
+      expect(again.surface_warnings).toContainEqual({
+        harness: "claude-code",
+        path: ".claude/skills/alpha/SKILL.md",
+        category: "unowned-file",
+        message: ".claude/skills/alpha/SKILL.md changed after HarnessTap wrote it. Left it as it is.",
+        alias_harnesses: [],
+      });
+    } finally {
+      await context.cleanup();
+    }
+  });
+
+  it("does not warn about, or take over, a user file that already holds the synced bytes", async () => {
+    const context = await createInitializedTestContext("harness-union-sync-same");
+    try {
+      const { setHarnessPreference } = await import("../../src/models/harness.ts");
+      setHarnessPreference({ registered_harnesses: ["claude-code", "cursor"] });
+      const { syncConfiguredHarnesses } = await import(
+        "../../src/services/harness-union-sync.ts"
+      );
+      const skill = "---\nname: alpha\n---\nsame\n";
+      writeTextFile(join(context.projectDir, ".agents/skills/alpha/SKILL.md"), skill);
+      writeTextFile(join(context.projectDir, ".claude/skills/alpha/SKILL.md"), skill);
+
+      const result = await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      expect(result.surface_warnings.filter((w) => w.category === "unowned-file")).toEqual([]);
+      expect(readFileSync(join(context.projectDir, ".claude/skills/alpha/SKILL.md"), "utf8")).toBe(skill);
+      const { classifyManagedPathOwnership } = await import("../../src/services/safe-file-removal.ts");
+      expect(classifyManagedPathOwnership(context.projectDir, ".claude/skills/alpha/SKILL.md")).toBe("unowned");
+    } finally {
+      await context.cleanup();
+    }
+  });
+
+  it("removes a synced file only as apply would: hash-checked, backed up, user files and their folder kept", async () => {
+    const context = await createInitializedTestContext("harness-union-sync-removal");
+    try {
+      const { setHarnessPreference } = await import("../../src/models/harness.ts");
+      setHarnessPreference({ registered_harnesses: ["claude-code", "cursor"] });
+      const { syncConfiguredHarnesses } = await import(
+        "../../src/services/harness-union-sync.ts"
+      );
+      writeTextFile(join(context.projectDir, ".agents/skills/alpha/SKILL.md"), "---\nname: alpha\n---\nsynced\n");
+      await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      const notesPath = join(context.projectDir, ".claude/skills/alpha/notes.md");
+      writeTextFile(notesPath, "my notes\n");
+
+      const { executeSafeFileRemovals } = await import("../../src/services/safe-file-removal.ts");
+      const removal = executeSafeFileRemovals(context.projectDir, [
+        ".claude/skills/alpha/SKILL.md",
+        ".claude/skills/alpha/notes.md",
+      ]);
+      expect(removal.removed).toEqual([".claude/skills/alpha/SKILL.md"]);
+      expect(removal.skipped.map((entry) => [entry.path, entry.reason])).toEqual([
+        [".claude/skills/alpha/notes.md", "unmanaged"],
+      ]);
+      expect(existsSync(join(context.projectDir, ".claude/skills/alpha/SKILL.md"))).toBe(false);
+      expect(readFileSync(join(removal.backupDir, ".claude/skills/alpha/SKILL.md"), "utf8")).toContain("synced");
+      expect(readFileSync(notesPath, "utf8")).toBe("my notes\n");
     } finally {
       await context.cleanup();
     }

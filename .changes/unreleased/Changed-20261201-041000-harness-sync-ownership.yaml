@@ -1,0 +1,3 @@
+kind: Changed
+body: Harness sync no longer overwrites files you wrote yourself. In a project, it used to replace an existing file in another harness (such as a Claude Code skill) with the synced copy. Now it leaves that file as it is and shows a warning, unless the file already holds the same content. Files the sync writes are recorded like the ones an apply writes, so a later sync keeps them up to date, a sync copy you edit afterwards is left alone with a warning, and removing one follows the same rules as apply (only unchanged files, with a backup, and a folder only once it is empty).
+time: 2026-12-01T14:10:00.000000Z
