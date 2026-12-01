@@ -12,6 +12,7 @@ pub mod copilot;
 pub mod cursor;
 pub mod gemini_cli;
 pub mod generic_agents;
+pub mod goose;
 pub mod grok_build;
 pub mod js;
 pub mod kiro_hooks;

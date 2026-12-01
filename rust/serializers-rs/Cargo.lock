@@ -1043,6 +1043,7 @@ dependencies = [
  "platforms-rs",
  "serde_json",
  "serializer-services-rs",
+ "yaml-rs",
 ]
 
 [[package]]

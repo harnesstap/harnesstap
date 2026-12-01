@@ -27,15 +27,8 @@ pub fn edit_yaml_preserving_comments(
     emit: &dyn Fn(&Value) -> String,
     fallback: &dyn Fn() -> String,
 ) -> Result<String, YamlError> {
-    if has_non_finite_number(source) {
-        return Err(YamlError::Unsupported(
-            "a document that may hold .inf or .nan".into(),
-        ));
-    }
-    if parse_may_accept_invalid(source) {
-        return Err(YamlError::Unsupported(
-            "a document with a shape parse may read where the original fails".into(),
-        ));
+    if let Some(e) = unsupported_source(source) {
+        return Err(e);
     }
     let old = match parse(source) {
         Ok(old) => old,
@@ -62,6 +55,24 @@ pub fn edit_yaml_preserving_comments(
         Ok(_) | Err(YamlError::Parse { .. }) => Ok(fallback()),
         Err(e @ YamlError::Unsupported(_)) => Err(e),
     }
+}
+
+/// Why `parse(source)` may not read `source` as the original does, before parsing: it may
+/// hold `.inf` or `.nan` (which `parse` reads as `null`), or have the shape of an invalid
+/// document `parse` reads where the original fails. A caller that must match the original
+/// refuses such a source.
+pub fn unsupported_source(source: &str) -> Option<YamlError> {
+    if has_non_finite_number(source) {
+        return Some(YamlError::Unsupported(
+            "a document that may hold .inf or .nan".into(),
+        ));
+    }
+    if parse_may_accept_invalid(source) {
+        return Some(YamlError::Unsupported(
+            "a document with a shape parse may read where the original fails".into(),
+        ));
+    }
+    None
 }
 
 /// A `.inf` or `.nan` scalar may be in `source` (`parse` reads them as `null`): one of

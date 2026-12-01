@@ -29,7 +29,7 @@ use std::collections::HashMap;
 pub use emit_rs::yaml::{stringify, stringify_default};
 
 mod preserving_edit;
-pub use preserving_edit::edit_yaml_preserving_comments;
+pub use preserving_edit::{edit_yaml_preserving_comments, unsupported_source};
 
 /// Why `parse` failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -165,6 +165,14 @@ pub fn parse(source: &str) -> Result<Value, YamlError> {
             to_js(&node, &mut anchors)
         }
     }
+}
+
+/// Whether `source` reads an alias (`*name`). The original's values keep the identity of
+/// the aliased node, so its `stringify` writes a collection reached twice with an anchor;
+/// the values `parse` returns are copies.
+pub fn has_alias(source: &str) -> bool {
+    let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
+    read_events(source).is_ok_and(|events| events.iter().any(|e| matches!(e, Event::Alias(_))))
 }
 
 fn read_events(source: &str) -> Result<Vec<Event<'_>>, saphyr_parser::ScanError> {
@@ -545,4 +553,20 @@ fn to_js(node: &Node, anchors: &mut HashMap<usize, Value>) -> Result<Value, Yaml
         anchors.insert(anchor, value.clone());
     }
     Ok(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::has_alias;
+
+    #[test]
+    fn has_alias_finds_only_alias_nodes() {
+        assert!(has_alias("base: &b\n  cmd: x\nother: *b\n"));
+        assert!(has_alias("\u{FEFF}a: &x 1\nb: *x\n"));
+        assert!(has_alias("- &s [1]\n- *s\n"));
+        assert!(!has_alias("base: &b\n  cmd: x\n"));
+        assert!(!has_alias("a: '*b'\nb: \"&c *d\"\n# *e\n"));
+        assert!(!has_alias("a: [unclosed\n*x"));
+        assert!(!has_alias(""));
+    }
 }
