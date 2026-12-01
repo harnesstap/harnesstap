@@ -174,6 +174,16 @@ pub fn stringify_default_quoting_whitespace(value: &Value) -> String {
     NO_SHARED.with(|shared| document(value, DEFAULT_LINE_WIDTH, true, shared))
 }
 
+/// [`stringify_default_quoting_whitespace`] where the collections at the paths of each group
+/// are one object, as [`stringify_default_shared`] writes them.
+pub fn stringify_default_quoting_whitespace_shared(
+    value: &Value,
+    groups: &[Vec<Vec<PathStep>>],
+) -> String {
+    let shared = Shared::new(value, groups);
+    document(value, DEFAULT_LINE_WIDTH, true, &shared)
+}
+
 fn document(value: &Value, line_width: usize, quote_whitespace: bool, shared: &Shared) -> String {
     let mut ctx = Ctx {
         shared,

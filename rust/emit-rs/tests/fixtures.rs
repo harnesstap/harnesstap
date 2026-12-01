@@ -116,13 +116,23 @@ fn yaml_with_shared_collections_matches_the_original() {
                     .collect()
             })
             .collect();
-        let actual = emit_rs::yaml::stringify_default_shared(&case["input"], &groups);
-        let expected = case["output"].as_str().unwrap();
-        if actual != expected {
-            failures.push(format!(
-                "input: {}\nexpected: {expected:?}\nactual:   {actual:?}",
-                case["input"]
-            ));
+        for (actual, expected) in [
+            (
+                emit_rs::yaml::stringify_default_shared(&case["input"], &groups),
+                &case["output"],
+            ),
+            (
+                emit_rs::yaml::stringify_default_quoting_whitespace_shared(&case["input"], &groups),
+                &case["quoted"],
+            ),
+        ] {
+            let expected = expected.as_str().unwrap();
+            if actual != expected {
+                failures.push(format!(
+                    "input: {}\nexpected: {expected:?}\nactual:   {actual:?}",
+                    case["input"]
+                ));
+            }
         }
     }
     assert!(all.len() > 1500);
