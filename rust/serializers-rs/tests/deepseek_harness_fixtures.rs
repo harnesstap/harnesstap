@@ -59,6 +59,7 @@ fn replays_the_recorded_deepseek_harness_calls() {
     let home = fixture["home"].as_str().unwrap();
     let (mut checked, mut held, mut errors) = (0, 0, 0);
     let (mut may_hold, mut may_held, mut mismatched) = (0, 0, 0);
+    let mut shared_description = 0;
     let mut failures = Vec::new();
     for scenario in fixture["scenarios"].as_array().unwrap() {
         build_tree(root, home, scenario["tree"].as_array().unwrap());
@@ -81,6 +82,7 @@ fn replays_the_recorded_deepseek_harness_calls() {
                     None => Ok(emit_rs::json::stringify(&c["result"], "")),
                 };
                 may_hold += usize::from(c.get("mayHold").is_some());
+                shared_description += usize::from(c.get("sharedDescription").is_some());
                 let got = got.map(|v| emit_rs::json::stringify(&v, ""));
                 let held_instead = c.get("mayHold").is_some()
                     && matches!(&got, Err(e) if e.starts_with(HELD_PREFIX));
@@ -100,7 +102,7 @@ fn replays_the_recorded_deepseek_harness_calls() {
     }
     let _ = fs::remove_dir_all(root);
     assert_eq!(checked, fixture["total"].as_u64().unwrap());
-    assert!(held > 0 && errors > 0);
+    assert!(held > 0 && errors > 0 && shared_description > 0);
     println!(
         "{checked} calls, {held} held, {errors} errors, {may_held} of {may_hold} that may hold held"
     );

@@ -8,8 +8,7 @@
 // A call is marked `held` when it scans a YAML file the port refuses (`.inf` or `.nan`
 // spellings, a lone carriage return, or a shape listed below) or a package.json serde_json
 // refuses, or merges into a cordis.patch.yml or settings.yaml that the port refuses, that reads
-// an alias, or that the original fails to parse, or writes a preset whose description is a
-// collection; the port must then return a `Held:` error. A call marked `mayHold` (a merge into
+// an alias, or that the original fails to parse; the port must then return a `Held:` error. A call marked `mayHold` (a merge into
 // a CRLF file the editor may refuse) must match or be held.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-deepseek-harness-fixtures.mjs
@@ -286,7 +285,7 @@ function resources() {
   for (let i = 0; i < int(3); i++) {
     const name = chance(0.04) ? pick([5, null]) : pick(["Reviewer", "reviewer", "My Agent!", "", "!!!", "ÉCRIVAIN", "a--b"]);
     const r = { type: "agent", name, content: pick(["You review.", "multi\nline persona", ""]), metadata: {} };
-    const description = chance(0.04) ? pick([{ a: 1 }, ["x"]]) : pick(["Reviews code", "", undefined, null, 0]);
+    const description = chance(0.04) ? pick([{ a: 1 }, ["x"], [], {}, { k: ["w ".repeat(45)] }, [{ a: "b" }, "c"]]) : pick(["Reviews code", "", undefined, null, 0]);
     if (description === undefined) delete r.description;
     else r.description = description;
     if (chance(0.05)) delete r.content;
@@ -347,7 +346,8 @@ function serializeGlobalFlags(tree, dsh, rs, call) {
   if (reachedSettings && bad(settings)) flags.held = true;
   const agents = new Map();
   for (const r of rs) if (r.type === "agent" && typeof r.name === "string") agents.set(sanitizePresetId(r.name), r);
-  if (!flags.held && call.result && [...agents.values()].some((r) => r.description && typeof r.description === "object")) flags.held = true;
+  // A collection description is the preset's name too, written with an anchor (counted).
+  if (!flags.held && call.result && [...agents.values()].some((r) => r.description && typeof r.description === "object")) flags.sharedDescription = true;
   // A default model with no model name merged into a live mapping: the port holds where its
   // editor and the original's may differ.
   const model = rs.find((r) => r.type === "model_config");

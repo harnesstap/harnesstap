@@ -12,8 +12,7 @@
 //! Held: a YAML source `yaml-rs` may not read as the original does (`.inf` or `.nan`, a shape
 //! the original refuses, or one `parse` does not support) in a file this scans or merges; a
 //! merge into a file that reads an alias (the original writes the shared node with an anchor)
-//! or that does not parse (the original's error quotes its own parser message); a preset whose
-//! description is a collection (written twice as one node, so with an anchor); and a plugin
+//! or that does not parse (the original's error quotes its own parser message); and a plugin
 //! `package.json` that `serde_json` refuses where `JSON.parse` may not.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
@@ -980,11 +979,9 @@ impl DeepSeekHarnessSerializer {
         for (id, agent) in agents_by_id {
             let preset_path = rel(&format!(".agent-presets/{id}/preset.yml"))?;
             let description = agent.get("description").filter(|d| !d.is_null());
-            if description.is_some_and(|d| d.is_array() || d.is_object()) {
-                return Err(held(format!(
-                    "would write the preset {id} with a collection as its name and description, which the original writes with an anchor"
-                )));
-            }
+            // A collection description (always truthy) is the preset's name too: one object,
+            // written once with an anchor and then as an alias.
+            let shared_description = description.is_some_and(|d| d.is_array() || d.is_object());
             let name = match description.filter(|d| truthy(d)) {
                 Some(d) => d.clone(),
                 None => agent.get("name").cloned().unwrap_or(Value::Null),
@@ -993,10 +990,17 @@ impl DeepSeekHarnessSerializer {
                 "name": name,
                 "description": description.cloned().unwrap_or_else(|| "".into()),
             });
-            files.push(file(
-                &preset_path,
-                emit_rs::yaml::stringify_default(&preset),
-            ));
+            let preset_text = if shared_description {
+                use emit_rs::yaml::PathStep;
+                let at = |key: &str| vec![PathStep::Key(key.to_owned())];
+                emit_rs::yaml::stringify_default_shared(
+                    &preset,
+                    &[vec![at("name"), at("description")]],
+                )
+            } else {
+                emit_rs::yaml::stringify_default(&preset)
+            };
+            files.push(file(&preset_path, preset_text));
             let mut config = Map::new();
             if let Some(content) = agent.get("content") {
                 config.insert("text".into(), content.clone());

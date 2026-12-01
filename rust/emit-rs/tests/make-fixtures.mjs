@@ -184,3 +184,68 @@ for (let i = 0; i < 1500; i++) {
 writeFileSync(`${here}/yaml-quote-ws.jsonl`, lines(quoteValues, (v) => asWritten(quoteWhitespace(v))));
 console.log(`yaml quote whitespace: ${quoteValues.length} cases`);
 console.log(`yaml: ${values.length} cases, yaml default: ${defaultValues.length} cases, json: ${jsonValues.length + 500} cases`);
+
+// `stringify(value)` with the default options where collections are reached more than once
+// (`aliasDuplicateObjects`: anchors and aliases). Each case keeps the value as JSON and the
+// paths each shared collection is reached at, steps as `["k", key]` or `["i", position]`.
+seed = 0xa11a5;
+const sharedCases = [];
+const pathsOf = (root) => {
+  const seen = new Map();
+  const walkPaths = (v, path) => {
+    if (!v || typeof v !== "object") return;
+    if (!seen.has(v)) seen.set(v, []);
+    seen.get(v).push(path);
+    if (Array.isArray(v)) v.forEach((item, i) => walkPaths(item, [...path, ["i", i]]));
+    else for (const k of Object.keys(v)) walkPaths(v[k], [...path, ["k", k]]);
+  };
+  walkPaths(root, []);
+  return [...seen.values()].filter((paths) => paths.length > 1);
+};
+const collection = (depth) => {
+  for (;;) {
+    const v = random() < 0.5 ? foldValue(depth) : randomValue(depth);
+    if (v && typeof v === "object") return v;
+  }
+};
+const sharedValue = (pool, depth) => {
+  const r = random();
+  if (pool.length && r < 0.3) return pick(pool);
+  if (depth > 3 || r < 0.55) return random() < 0.5 ? foldText() : pick([1, true, null, "x", [], {}]);
+  const n = Math.floor(random() * 4);
+  if (r < 0.8) {
+    const obj = {};
+    for (let i = 0; i < n; i++) obj[random() < 0.8 ? pick(KEYS) : randomKey()] = sharedValue(pool, depth + 1);
+    return obj;
+  }
+  return Array.from({ length: n }, () => sharedValue(pool, depth + 1));
+};
+for (let i = 0; i < 9000; i++) {
+  const pool = [];
+  for (let k = 0; k < 1 + Math.floor(random() * 3); k++) {
+    // A later pool member may hold an earlier one.
+    pool.push(random() < 0.3 && pool.length ? { inner: pick(pool), k: foldText() } : random() < 0.15 ? pick([[], {}]) : collection(2));
+  }
+  const v = random() < 0.2 ? Array.from({ length: 2 + Math.floor(random() * 3) }, () => sharedValue(pool, 1)) : sharedValue(pool, 0);
+  if (!v || typeof v !== "object") continue;
+  const groups = pathsOf(v);
+  if (groups.length === 0) continue;
+  sharedCases.push({ input: v, groups, output: asWritten(stringify(v)) });
+}
+// By hand: the DeepSeek preset with a collection description, long keys, and a sequence
+// whose later scalars fold after an anchored item.
+for (const d of [["a"], { k: "v" }, [], {}, ["w ".repeat(50)], { k: ["x", { y: "z ".repeat(45) }] }]) {
+  const v = { name: d, description: d };
+  sharedCases.push({ input: v, groups: pathsOf(v), output: stringify(v) });
+}
+{
+  const o = { z: 1 };
+  for (const v of [
+    [o, "w ".repeat(45), o, "v ".repeat(45)],
+    { ["k".repeat(1030)]: o, b: o },
+    { a: [o, ["w ".repeat(42)]], b: o },
+    { a: [[o, "w ".repeat(39)], o] },
+  ]) sharedCases.push({ input: v, groups: pathsOf(v), output: stringify(v) });
+}
+writeFileSync(`${here}/yaml-shared.jsonl`, sharedCases.map((c) => JSON.stringify(c)).join("\n") + "\n");
+console.log(`yaml shared: ${sharedCases.length} cases, ${sharedCases.filter((c) => c.output.includes("&a2")).length} with two anchors`);

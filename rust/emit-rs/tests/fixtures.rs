@@ -84,3 +84,58 @@ fn json_matches_the_original() {
     });
     assert!(pretty > 3000 && compact == 500);
 }
+
+/// `stringify(value)` with the default options where collections are reached more than once:
+/// the first gets an anchor, the others are aliases.
+#[test]
+fn yaml_with_shared_collections_matches_the_original() {
+    use emit_rs::yaml::PathStep;
+    let mut failures = Vec::new();
+    let all = cases(include_str!("fixtures/yaml-shared.jsonl"));
+    for case in &all {
+        let groups: Vec<Vec<Vec<PathStep>>> = case["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|group| {
+                group
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|path| {
+                        path.as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|step| match (step[0].as_str().unwrap(), &step[1]) {
+                                ("k", Value::String(k)) => PathStep::Key(k.clone()),
+                                ("i", i) => PathStep::Index(i.as_u64().unwrap() as usize),
+                                _ => panic!("bad step {step}"),
+                            })
+                            .collect()
+                    })
+                    .collect()
+            })
+            .collect();
+        let actual = emit_rs::yaml::stringify_default_shared(&case["input"], &groups);
+        let expected = case["output"].as_str().unwrap();
+        if actual != expected {
+            failures.push(format!(
+                "input: {}\nexpected: {expected:?}\nactual:   {actual:?}",
+                case["input"]
+            ));
+        }
+    }
+    assert!(all.len() > 1500);
+    assert!(
+        failures.is_empty(),
+        "{} of {} cases differ; first ones:\n{}",
+        failures.len(),
+        all.len(),
+        failures
+            .iter()
+            .take(4)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n\n")
+    );
+}

@@ -7,13 +7,127 @@
 //!   `defaultKeyType: null` writes keys as `"PLAIN"` does.
 //!
 //! This follows `yaml/dist/stringify/*.js` step by step. Values never carry
-//! comments, anchors, tags or flow style, so those branches are left out.
+//! comments, tags or flow style, so those branches are left out. Anchors come only from
+//! [`stringify_default_shared`], for a value whose collections are the same object at
+//! several paths, as `createNode` (`aliasDuplicateObjects`) writes them.
 //! Folding counts and splits UTF-16 code units, as the original does.
 
 use crate::js;
 use regex::Regex;
 use serde_json::Value;
+use std::cell::RefCell;
 use std::sync::LazyLock;
+
+/// One step of a path into a value: a mapping key or a sequence position.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PathStep {
+    Key(String),
+    Index(usize),
+}
+
+/// What `createNode` made of each path of the value: the anchored first node of a
+/// collection met again later, or an alias to one.
+#[derive(Default)]
+struct Shared {
+    anchored: Vec<(Vec<PathStep>, String)>,
+    aliases: Vec<(Vec<PathStep>, String)>,
+    /// The path of the node being written.
+    path: RefCell<Vec<PathStep>>,
+}
+
+impl Shared {
+    /// `new Document(value)` with `aliasDuplicateObjects`: walking the value in key order,
+    /// a collection in `groups` met again becomes an alias (its nodes are not walked), and
+    /// its first node gets the next anchor `a1`, `a2`, ... when first met again.
+    fn new(value: &Value, groups: &[Vec<Vec<PathStep>>]) -> Self {
+        let mut shared = Shared::default();
+        let mut first: Vec<Option<Vec<PathStep>>> = vec![None; groups.len()];
+        let mut anchors: Vec<Option<String>> = vec![None; groups.len()];
+        let mut count = 0;
+        let mut path = Vec::new();
+        shared.walk(
+            value,
+            groups,
+            &mut first,
+            &mut anchors,
+            &mut count,
+            &mut path,
+        );
+        for (g, anchor) in anchors.into_iter().enumerate() {
+            if let (Some(anchor), Some(path)) = (anchor, first[g].take()) {
+                shared.anchored.push((path, anchor));
+            }
+        }
+        shared
+    }
+
+    fn walk(
+        &mut self,
+        value: &Value,
+        groups: &[Vec<Vec<PathStep>>],
+        first: &mut [Option<Vec<PathStep>>],
+        anchors: &mut [Option<String>],
+        count: &mut usize,
+        path: &mut Vec<PathStep>,
+    ) {
+        if is_collection(value).is_some()
+            && let Some(g) = groups.iter().position(|group| group.contains(path))
+        {
+            if first[g].is_some() {
+                let anchor = anchors[g].get_or_insert_with(|| {
+                    *count += 1;
+                    format!("a{count}")
+                });
+                self.aliases.push((path.clone(), anchor.clone()));
+                return;
+            }
+            first[g] = Some(path.clone());
+        }
+        match value {
+            Value::Array(items) => {
+                for (i, item) in items.iter().enumerate() {
+                    path.push(PathStep::Index(i));
+                    self.walk(item, groups, first, anchors, count, path);
+                    path.pop();
+                }
+            }
+            Value::Object(map) => {
+                for (k, v) in js::ordered_entries(map) {
+                    path.push(PathStep::Key(k.clone()));
+                    self.walk(v, groups, first, anchors, count, path);
+                    path.pop();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn find<'a>(list: &'a [(Vec<PathStep>, String)], path: &[PathStep]) -> Option<&'a str> {
+        list.iter()
+            .find(|(p, _)| p.as_slice() == path)
+            .map(|(_, a)| a.as_str())
+    }
+
+    fn alias(&self) -> Option<String> {
+        Self::find(&self.aliases, &self.path.borrow()).map(|a| format!("*{a}"))
+    }
+
+    fn anchor(&self) -> Option<String> {
+        Self::find(&self.anchored, &self.path.borrow()).map(|a| format!("&{a}"))
+    }
+
+    fn enter(&self, step: PathStep) {
+        self.path.borrow_mut().push(step);
+    }
+
+    fn leave(&self) {
+        self.path.borrow_mut().pop();
+    }
+}
+
+thread_local! {
+    static NO_SHARED: Shared = Shared::default();
+}
 
 const INDENT_STEP: &str = "  ";
 const DOUBLE_QUOTED_MIN_MULTI_LINE_LENGTH: usize = 40;
@@ -22,7 +136,8 @@ const DEFAULT_LINE_WIDTH: usize = 80;
 const MIN_CONTENT_WIDTH: usize = 20;
 
 #[derive(Clone)]
-struct Ctx {
+struct Ctx<'a> {
+    shared: &'a Shared,
     indent: String,
     implicit_key: bool,
     /// `options.lineWidth`; 0 never folds.
@@ -36,36 +151,62 @@ struct Ctx {
 /// The YAML text the original writes for `value` with `lineWidth: 0`, trailing
 /// newline included.
 pub fn stringify(value: &Value) -> String {
-    document(value, 0, false)
+    NO_SHARED.with(|shared| document(value, 0, false, shared))
 }
 
 /// The YAML text `stringify(value)` writes with the default options, trailing
 /// newline included.
 pub fn stringify_default(value: &Value) -> String {
-    document(value, DEFAULT_LINE_WIDTH, false)
+    NO_SHARED.with(|shared| document(value, DEFAULT_LINE_WIDTH, false, shared))
+}
+
+/// `stringify(value)` with the default options where the collections at the paths of each
+/// group are one object: the first written gets an anchor and the others are aliases.
+pub fn stringify_default_shared(value: &Value, groups: &[Vec<Vec<PathStep>>]) -> String {
+    let shared = Shared::new(value, groups);
+    document(value, DEFAULT_LINE_WIDTH, false, &shared)
 }
 
 /// `new Document(value)` with every string scalar (keys too) that holds white space
 /// (`/\s/`) set to `Scalar.QUOTE_DOUBLE` by a `visit`, then `toString()` with the default
 /// options: the `stringifyYaml` of `deepseek-harness-home.ts`.
 pub fn stringify_default_quoting_whitespace(value: &Value) -> String {
-    document(value, DEFAULT_LINE_WIDTH, true)
+    NO_SHARED.with(|shared| document(value, DEFAULT_LINE_WIDTH, true, shared))
 }
 
-fn document(value: &Value, line_width: usize, quote_whitespace: bool) -> String {
-    let ctx = Ctx {
+fn document(value: &Value, line_width: usize, quote_whitespace: bool, shared: &Shared) -> String {
+    let mut ctx = Ctx {
+        shared,
         indent: String::new(),
         implicit_key: false,
         line_width,
         indent_at_start: None,
         quote_whitespace,
     };
-    let mut out = node(value, &ctx);
+    let mut out = node(value, &mut ctx);
     out.push('\n');
     out
 }
 
-fn node(value: &Value, ctx: &Ctx) -> String {
+/// `stringify(item, ctx)`: an alias, or the node with its anchor (`stringifyProps`), which
+/// moves `ctx.indentAtStart` on by its length and a space.
+fn node(value: &Value, ctx: &mut Ctx) -> String {
+    if let Some(alias) = ctx.shared.alias() {
+        return alias;
+    }
+    let Some(anchor) = ctx.shared.anchor() else {
+        return content(value, ctx);
+    };
+    ctx.indent_at_start = Some(ctx.indent_at_start.unwrap_or(0) + js::utf16_len(&anchor) + 1);
+    let text = content(value, ctx);
+    if text.starts_with('{') || text.starts_with('[') {
+        format!("{anchor} {text}")
+    } else {
+        format!("{anchor}\n{}{text}", ctx.indent)
+    }
+}
+
+fn content(value: &Value, ctx: &Ctx) -> String {
     match value {
         Value::Null => "null".to_owned(),
         Value::Bool(b) => (if *b { "true" } else { "false" }).to_owned(),
@@ -81,13 +222,20 @@ fn node(value: &Value, ctx: &Ctx) -> String {
             if items.is_empty() {
                 return "[]".to_owned();
             }
-            let item_ctx = Ctx {
+            // One `itemCtx` for every item, as `stringifyBlockCollection` makes it.
+            let mut item_ctx = Ctx {
                 indent: format!("{}{INDENT_STEP}", ctx.indent),
                 ..ctx.clone()
             };
             let lines: Vec<String> = items
                 .iter()
-                .map(|item| format!("- {}", node(item, &item_ctx)))
+                .enumerate()
+                .map(|(i, item)| {
+                    ctx.shared.enter(PathStep::Index(i));
+                    let line = format!("- {}", node(item, &mut item_ctx));
+                    ctx.shared.leave();
+                    line
+                })
                 .collect();
             join_lines(&lines, &ctx.indent)
         }
@@ -97,7 +245,12 @@ fn node(value: &Value, ctx: &Ctx) -> String {
             }
             let lines: Vec<String> = js::ordered_entries(map)
                 .into_iter()
-                .map(|(k, v)| pair(k, v, ctx))
+                .map(|(k, v)| {
+                    ctx.shared.enter(PathStep::Key(k.clone()));
+                    let line = pair(k, v, ctx);
+                    ctx.shared.leave();
+                    line
+                })
                 .collect();
             join_lines(&lines, &ctx.indent)
         }
@@ -139,16 +292,29 @@ fn pair(key: &str, value: &Value, parent: &Ctx) -> String {
         format!("{key_str}:")
     };
     ctx.implicit_key = false;
-    if !explicit_key && is_collection(value).is_none() {
+    // An alias is neither a scalar nor a collection.
+    let alias = ctx.shared.alias().is_some();
+    let collection = if alias { None } else { is_collection(value) };
+    if !explicit_key && !alias && collection.is_none() {
         ctx.indent_at_start = Some(js::utf16_len(&out) + 1);
     }
-    let value_str = node(value, &ctx);
+    let value_str = node(value, &mut ctx);
     let mut ws = " ".to_owned();
-    match is_collection(value) {
+    match collection {
         Some(len) if !explicit_key => {
             let flow = len == 0;
-            if value_str.contains('\n') || !flow {
-                ws = format!("\n{}", ctx.indent);
+            let nl0 = value_str.find('\n');
+            if nl0.is_some() || !flow {
+                // An anchor alone on the first line stays after the key.
+                let mut props_line = false;
+                if let Some(nl0) = nl0
+                    && value_str.starts_with('&')
+                {
+                    props_line = value_str.find(' ').is_none_or(|sp0| nl0 < sp0);
+                }
+                if !props_line {
+                    ws = format!("\n{}", ctx.indent);
+                }
             }
         }
         _ => {
