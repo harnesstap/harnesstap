@@ -168,7 +168,8 @@ fn stringify_table(
         tables.push_str(&part);
     };
     for (k, v) in entries(map) {
-        if v.is_null() {
+        // `v == null`: `undefined` is skipped too.
+        if v.is_null() || crate::is_undefined(v) {
             continue;
         }
         let key = bare_or_quoted(k);
