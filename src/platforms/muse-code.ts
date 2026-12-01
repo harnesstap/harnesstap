@@ -278,10 +278,12 @@ export class MuseCodeSerializer extends BaseSerializer {
     }
 
     const existing = this.readFile(join(homeRoot, MUSE_SETTINGS_RELATIVE));
-    files.push({
-      path: MUSE_SETTINGS_RELATIVE,
-      content: mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
-    });
+    this.pushSharedConfigFile(
+      files,
+      MUSE_SETTINGS_RELATIVE,
+      () => mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
+      options,
+    );
 
     return files;
   }

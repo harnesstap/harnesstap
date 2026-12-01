@@ -35,6 +35,7 @@ import { filterHostPluginRuntimeFiles } from "./host-plugin-runtime-modules.js";
 import { resolveInstallRoot } from "./resource-sync.js";
 import { translateEmittedSpecTree } from "./host-plugin-spec-emit.js";
 import { mergeClaudeSettingsContent } from "./merged-host-config.js";
+import { UnparseableConfigError, unreadableConfigWarning } from "./format-preserving-config.js";
 
 const SKIP_DIR_NAMES = new Set([".git", "node_modules", ".refresh-staging"]);
 
@@ -258,10 +259,17 @@ function mergeEnabledPlugin(
     ...(disabledByUser ? {} : { [ref]: true }),
   };
   const overlay = JSON.stringify({ enabledPlugins: enabled }, null, 2);
-  const merged = mergeClaudeSettingsContent(
-    generated ?? existingOnDisk,
-    overlay,
-  );
+  let merged: string;
+  try {
+    merged = mergeClaudeSettingsContent(
+      generated ?? existingOnDisk,
+      overlay,
+    );
+  } catch (error) {
+    if (!(error instanceof UnparseableConfigError)) throw error;
+    surfaceWarnings?.push(unreadableConfigWarning("claude-code", settingsPath));
+    return;
+  }
   upsertSerializedFile(files, settingsPath, merged);
 }
 

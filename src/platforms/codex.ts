@@ -628,14 +628,16 @@ export class CodexSerializer extends BaseSerializer {
         }
       }
 
-      files.push({
-        path: configPath,
-        content: overlayTomlPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => overlayTomlPreservingFormat(
           existingContent,
           overlay,
           mergeConfigDocuments,
         ),
-      });
+        options,
+      );
     }
 
     if (commandsPath) {
@@ -655,14 +657,16 @@ export class CodexSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      files.push({
-        path: hooksPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        hooksPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, hooksPath)),
           generated as unknown as Record<string, unknown>,
           { mergeObjectKeys: ["hooks"] },
         ),
-      });
+        options,
+      );
     }
 
     return files;

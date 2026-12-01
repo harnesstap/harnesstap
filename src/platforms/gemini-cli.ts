@@ -348,14 +348,16 @@ export class GeminiCliSerializer extends BaseSerializer {
       for (const r of mcps) {
         mcpServers[r.name] = emitGeminiMcpServerEntry(r.metadata as McpServerMetadata);
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, mcpPath)),
           { mcpServers },
-          { mergeObjectKeys: ["mcpServers"], onUnparseable: "keep" },
+          { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+      );
     }
 
     return files;
