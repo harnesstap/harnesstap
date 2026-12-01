@@ -1,0 +1,3 @@
+kind: Changed
+body: HarnessTap no longer repoints a plugin in Claude Code's `installed_plugins.json` that Claude Code installed itself, whatever marketplace it comes from. Until now that guard only covered plugins from remote marketplaces; for others, HarnessTap pointed your install at its own copy. It now leaves your install in place and shows a warning. A registry without a `plugins` list no longer stops the apply with an error.
+time: 2026-12-01T13:25:00.000000Z

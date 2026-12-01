@@ -30,7 +30,7 @@ import {
 import { parsePluginRef } from "../plugins/host-plugin-manifest.js";
 import { mergeInstalledPluginRecordContent } from "../plugins/claude-installed.js";
 import { readHostPluginViewRecord } from "./package-cache/host-plugin-views.js";
-import { isHarnessTapClaudeRecord } from "./claude-plugin-record-owner.js";
+import { hasClaudeWrittenRecordShape, isHarnessTapClaudeRecord } from "./claude-plugin-record-owner.js";
 import { filterHostPluginRuntimeFiles } from "./host-plugin-runtime-modules.js";
 import { resolveInstallRoot } from "./resource-sync.js";
 import { translateEmittedSpecTree } from "./host-plugin-spec-emit.js";
@@ -366,12 +366,14 @@ export function emitHostPluginTrees(
       && remoteMarketplaceUrl(options.homeRoot, marketplaceName(resource))
       ? marketplaceName(resource)
       : undefined;
-    if (remoteMarketplace) {
-      const foreign = foreignClaudeInstall(
-        options.homeRoot,
-        originRef,
-        hostPluginRelativeRoot("claude-code", resource),
-      );
+    if (options.layout === "claude-code") {
+      const foreign = remoteMarketplace
+        ? foreignClaudeInstall(
+          options.homeRoot,
+          originRef,
+          hostPluginRelativeRoot("claude-code", resource),
+        )
+        : userClaudeRecordPath(options.homeRoot, originRef);
       if (foreign) {
         options.surfaceWarnings?.push({
           harness: "claude-code",
@@ -527,6 +529,17 @@ function isClaudeReadPluginFile(relativePath: string, encoding?: "utf8" | "base6
 function isMirroredHostPluginView(folder: string): boolean {
   const record = readHostPluginViewRecord(folder);
   return record?.created === true && !record.legacy && Object.keys(record.files).length > 0;
+}
+
+/**
+ * Where Claude Code has `originRef` installed by the user, if it does: the
+ * plugin record carries more than HarnessTap writes (Claude Code adds install
+ * dates and the commit). HarnessTap never points such a record somewhere else.
+ */
+function userClaudeRecordPath(homeRoot: string, originRef: string): string | undefined {
+  const record = getInstalledPluginRecord(homeRoot, originRef);
+  if (!record || !hasClaudeWrittenRecordShape(record)) return undefined;
+  return resolveInstalledRecordPath(homeRoot, record);
 }
 
 /**
