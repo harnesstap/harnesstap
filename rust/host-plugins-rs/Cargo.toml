@@ -8,6 +8,7 @@ description = "Read-only host plugin inventories: Claude's installed_plugins.jso
 
 [dependencies]
 collate-rs = { path = "../collate-rs" }
+db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
 models-rs = { path = "../models-rs" }
@@ -16,7 +17,6 @@ plugin-model-rs = { path = "../plugin-model-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [dev-dependencies]
-db-rs = { path = "../db-rs" }
 rusqlite = { version = "0.37", features = ["bundled"] }
 ulid = "1"
 

@@ -23,6 +23,26 @@ fn same_not_iterable(got: &Value, want: &Value) -> bool {
     not_iterable(got) && not_iterable(want)
 }
 
+/// Every folder and file gets the recorder's fixed mtime (see the recorder).
+fn fix_times(path: &Path) {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return;
+    };
+    if meta.file_type().is_symlink() {
+        return;
+    }
+    if meta.is_dir() {
+        for entry in fs::read_dir(path).unwrap().flatten() {
+            fix_times(&entry.path());
+        }
+    }
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_767_225_600);
+    fs::File::open(path)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_accessed(time).set_modified(time))
+        .unwrap();
+}
+
 #[test]
 fn replays_resolve_native_install_root() {
     let fixture: Value = serde_json::from_str(include_str!("fixtures/native-root.json")).unwrap();
@@ -46,6 +66,7 @@ fn replays_resolve_native_install_root() {
                 std::os::unix::fs::symlink(e["target"].as_str().unwrap(), path).unwrap();
             }
         }
+        fix_times(Path::new(ROOT));
         let got = match resolve_native_install_root(
             c["ref"].as_str().unwrap(),
             c["home"].as_str().unwrap(),

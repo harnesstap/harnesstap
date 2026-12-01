@@ -356,3 +356,68 @@ pub fn resolve_native_install_root(
     }
     Ok(bare)
 }
+
+/// `listExistingInstallRoots(originRef, homeRoot)`: every candidate install
+/// folder that exists, plugin folders first (each after HarnessTap's own
+/// package cache copy of it when the ref names a marketplace), then the
+/// folders that hold no plugin. Reads only.
+pub fn list_existing_install_roots(
+    ctx: &models_rs::Ctx,
+    origin_ref: &str,
+    home_root: &str,
+    cwd: &str,
+) -> Result<Vec<String>, String> {
+    let claude_plugins_root = crate::js::join(&[home_root, ".claude", "plugins"]);
+    let mut roots: Vec<String> = Vec::new();
+    let add = |roots: &mut Vec<String>, path: Option<String>| {
+        if let Some(path) = path.filter(|p| !p.is_empty() && !roots.contains(p)) {
+            roots.push(path);
+        }
+    };
+    let mut bare: Vec<String> = Vec::new();
+    let (_, marketplace) = crate::manifest::parse_plugin_ref(origin_ref);
+    for candidate in
+        resolve_install_root_candidates(origin_ref, home_root, &claude_plugins_root, cwd)?
+    {
+        let Some(resolved) = resolve_existing_install_root(&candidate)? else {
+            continue;
+        };
+        if !is_plugin_install_root(&resolved)? {
+            bare.push(resolved);
+            continue;
+        }
+        if !marketplace.is_empty() {
+            let version = crate::host_versions::resolved_version_from_install_root(&resolved, None);
+            let harnesstap_dir = db_rs::paths::harnesstap_dir_for_home_root(ctx.env, home_root);
+            add(
+                &mut roots,
+                resolve_canonical_host_plugin_root(
+                    ctx,
+                    &harnesstap_dir,
+                    origin_ref,
+                    Some(&version),
+                )?,
+            );
+        }
+        add(&mut roots, Some(resolved));
+    }
+    for resolved in bare {
+        add(&mut roots, Some(resolved));
+    }
+    Ok(roots)
+}
+
+/// `resolveInstallRoot(originRef, homeRoot)` in its default mode: the first of
+/// `listExistingInstallRoots`.
+pub fn resolve_install_root(
+    ctx: &models_rs::Ctx,
+    origin_ref: &str,
+    home_root: &str,
+    cwd: &str,
+) -> Result<Option<String>, String> {
+    Ok(
+        list_existing_install_roots(ctx, origin_ref, home_root, cwd)?
+            .into_iter()
+            .next(),
+    )
+}

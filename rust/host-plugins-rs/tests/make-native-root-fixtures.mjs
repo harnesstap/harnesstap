@@ -6,11 +6,12 @@
 // marketplaces whose manifests list the plugin, Copilot CLI and Cursor installs, `.agents`
 // plugins, refs with and without a marketplace, catalog refs, relative refs (resolved against a
 // recorded working folder) and refs whose marketplace is an Object.prototype name. No folder
-// holds two version names that sort as equal, so the readdir order never decides. Each case is
+// holds two version names that sort as equal, so the readdir order never decides, and every
+// mtime is set to one fixed time, so the Cursor inventory picks by name. Each case is
 // recorded as entries the test rebuilds at the same path. Errors are recorded as messages.
 // Run from the repo root under Node:
 //   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/host-plugins-rs/tests/make-native-root-fixtures.mjs
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const ROOT = "/tmp/ht-native-root";
@@ -27,6 +28,16 @@ function rand() {
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+// Every folder and file gets one fixed mtime, so the Cursor inventory's newest-version pick
+// (later mtime, then later name) never depends on how fast the tree was written.
+const FIXED_TIME = 1_767_225_600;
+function fixTimes(path) {
+  let st;
+  try { st = lstatSync(path); } catch { return; }
+  if (st.isSymbolicLink()) return;
+  if (st.isDirectory()) for (const name of readdirSync(path)) fixTimes(join(path, name));
+  utimesSync(path, FIXED_TIME, FIXED_TIME);
 }
 const pick = (xs) => xs[Math.floor(rand() * xs.length)];
 const int = (n) => Math.floor(rand() * n);
@@ -89,6 +100,7 @@ for (let i = 0; i < 1200; i++) {
     if (e.kind === "file") writeFileSync(e.path, e.text);
     else symlinkSync(e.target, e.path);
   }
+  fixTimes(ROOT);
   clearCursorPluginInstallsCache();
   let out;
   try {
