@@ -9,11 +9,15 @@
 //! `settings.yaml` keeps every key and gets the default model and permission preset merged in.
 //! Both keep the user's comments and layout where the editor can.
 //!
+//! A merge into a file that reads an alias keeps the original's shared objects: a collection
+//! the merged value still reaches at two paths is written with an anchor, as the original's
+//! `stringifyYaml` does.
+//!
 //! Held: a YAML source `yaml-rs` may not read as the original does (`.inf` or `.nan`, a shape
-//! the original refuses, or one `parse` does not support) in a file this scans or merges; a
-//! merge into a file that reads an alias (the original writes the shared node with an anchor)
-//! or that does not parse (the original's error quotes its own parser message); and a plugin
-//! `package.json` that `serde_json` refuses where `JSON.parse` may not.
+//! the original refuses, one `parse` does not support, or an alias inside the node it names,
+//! whose value is circular) in a file this scans or merges; a merge into a file that does not
+//! parse (the original's error quotes its own parser message); and a plugin `package.json`
+//! that `serde_json` refuses where `JSON.parse` may not.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::goose::readdir;
@@ -62,19 +66,35 @@ fn parse_or_skip(path: &str, content: &str) -> JsResult<Option<Value>> {
 }
 
 /// `parseYamlDocument(existing, label)` for a merge: the value, held where the original throws
-/// (its message quotes its own parser) or would write an anchor for an alias.
-fn parse_for_merge(path: &str, content: &str) -> JsResult<Value> {
-    if yaml_rs::has_alias(content) {
+/// (its message quotes its own parser), with the paths at which it reaches one collection
+/// more than once (an alias): one object in the original, written with an anchor where the
+/// merged value still reaches it twice.
+fn parse_for_merge(path: &str, content: &str) -> JsResult<(Value, yaml_rs::SharedGroups)> {
+    let Some(value) = parse_or_skip(path, content)? else {
         return Err(held(format!(
-            "would merge into {path}, which reads an alias the original writes with an anchor"
-        )));
-    }
-    match parse_or_skip(path, content)? {
-        Some(value) => Ok(value),
-        None => Err(held(format!(
             "would fail on {path} with the original parser's message"
-        ))),
-    }
+        )));
+    };
+    let groups = if yaml_rs::has_alias(content) {
+        yaml_rs::parse_shared(content)
+            .map_err(|e| held_yaml(path, &e))?
+            .1
+    } else {
+        Vec::new()
+    };
+    Ok((value, groups))
+}
+
+/// The groups with each path moved by `to` (`None`: the merge made that object, or one that
+/// holds it, anew).
+fn remap(
+    groups: yaml_rs::SharedGroups,
+    to: impl Fn(&[yaml_rs::PathStep]) -> Option<Vec<yaml_rs::PathStep>>,
+) -> yaml_rs::SharedGroups {
+    groups
+        .into_iter()
+        .map(|group| group.iter().filter_map(|p| to(p)).collect())
+        .collect()
 }
 
 /// `stringifyYaml` of `deepseek-harness-home.ts`.
@@ -82,11 +102,22 @@ fn stringify_yaml(value: &Value) -> String {
     emit_rs::yaml::stringify_default_quoting_whitespace(value)
 }
 
-/// `editYamlPreservingComments(existing, next, stringifyYaml, () => stringifyYaml(next))`.
-fn edit_preserving(path: &str, existing: &str, next: &Value) -> JsResult<String> {
-    yaml_rs::edit_yaml_preserving_comments(existing, next, &stringify_yaml, &|| {
-        stringify_yaml(next)
-    })
+/// `editYamlPreservingComments(existing, next, stringifyYaml, () => stringifyYaml(next))`, with
+/// the collections `next` reaches at the paths of each group being one object.
+fn edit_preserving(
+    path: &str,
+    existing: &str,
+    next: &Value,
+    groups: &yaml_rs::SharedGroups,
+) -> JsResult<String> {
+    yaml_rs::edit_yaml_preserving_comments_with(
+        existing,
+        next,
+        &[],
+        groups,
+        &|v, g| emit_rs::yaml::stringify_default_quoting_whitespace_shared(v, g),
+        &|| emit_rs::yaml::stringify_default_quoting_whitespace_shared(next, groups),
+    )
     .map_err(|e| held_yaml(path, &e))
 }
 
@@ -217,32 +248,50 @@ fn merge_cordis_patch(path: &str, existing: Option<&str>, rows: Vec<Value>) -> J
             return Ok(stringify_yaml(&value));
         }
     };
-    let Value::Array(parsed) = parse_for_merge(path, existing)? else {
+    let (Value::Array(parsed), groups) = parse_for_merge(path, existing)? else {
         return Err(
             "Error: Invalid cordis.patch.yml: expected a YAML list of patch operations".into(),
         );
     };
+    // Where each live operation went: the same object at a new position, a new operation
+    // (`{ ...op, insert: kept }`) whose kept items move to their new positions, or nowhere.
+    enum Moved {
+        Same(usize),
+        Rebuilt(usize, Vec<Option<usize>>),
+        Dropped,
+    }
+    let mut moved = Vec::new();
     let mut next_ops = Vec::new();
     for op in parsed {
         let insert = match &op {
             Value::Object(map) => match map.get("insert") {
                 Some(Value::Array(items)) => items,
                 _ => {
+                    moved.push(Moved::Same(next_ops.len()));
                     next_ops.push(op);
                     continue;
                 }
             },
             _ => {
+                moved.push(Moved::Same(next_ops.len()));
                 next_ops.push(op);
                 continue;
             }
         };
-        let kept: Vec<Value> = insert
-            .iter()
-            .filter(|item| !is_harnesstap_insert(item))
-            .cloned()
-            .collect();
-        if !kept.is_empty() {
+        let mut positions = Vec::new();
+        let mut kept = Vec::new();
+        for item in insert {
+            if is_harnesstap_insert(item) {
+                positions.push(None);
+            } else {
+                positions.push(Some(kept.len()));
+                kept.push(item.clone());
+            }
+        }
+        if kept.is_empty() {
+            moved.push(Moved::Dropped);
+        } else {
+            moved.push(Moved::Rebuilt(next_ops.len(), positions));
             let mut next = op.as_object().cloned().unwrap_or_default();
             next.insert("insert".into(), Value::Array(kept));
             next_ops.push(Value::Object(next));
@@ -251,7 +300,24 @@ fn merge_cordis_patch(path: &str, existing: Option<&str>, rows: Vec<Value>) -> J
     if !rows.is_empty() {
         next_ops.push(json!({ "insert": rows }));
     }
-    edit_preserving(path, existing, &Value::Array(next_ops))
+    use yaml_rs::PathStep::{Index, Key};
+    let groups = remap(groups, |p| {
+        let (Some(Index(i)), rest) = (p.first(), p.get(1..).unwrap_or_default()) else {
+            return None;
+        };
+        let (at, rest) = match (&moved[*i], rest) {
+            (Moved::Same(j), rest) => (vec![Index(*j)], rest),
+            (Moved::Rebuilt(j, positions), [Key(k), Index(n), rest @ ..]) if k == "insert" => {
+                (vec![Index(*j), Key(k.clone()), Index(positions[*n]?)], rest)
+            }
+            (Moved::Rebuilt(j, _), [Key(k), rest @ ..]) if k != "insert" => {
+                (vec![Index(*j), Key(k.clone())], rest)
+            }
+            _ => return None,
+        };
+        Some([at, rest.to_vec()].concat())
+    });
+    edit_preserving(path, existing, &Value::Array(next_ops), &groups)
 }
 
 /// The string entries of a mapping (`Object.fromEntries(Object.entries(v).filter(...))`).
@@ -387,16 +453,31 @@ fn merge_settings_yaml(
     overlay: &SettingsOverlay<'_>,
 ) -> JsResult<String> {
     let live = existing.filter(|e| !blank(Some(e)));
-    let mut doc = match live {
+    let (mut doc, mut groups) = match live {
         Some(existing) => match parse_for_merge(path, existing)? {
-            Value::Object(map) => map,
+            (Value::Object(map), groups) => (map, groups),
             _ => return Err("Error: Invalid settings.yaml: expected a YAML mapping".into()),
         },
-        None => Map::new(),
+        None => (Map::new(), Vec::new()),
+    };
+    // `{ ...previous, key: value }` at `name`: a new mapping. The values it keeps from a live
+    // mapping are the same objects; the keys it sets are new values. (Below a live value that
+    // is not a mapping, the paths step into a sequence and never reach the new mapping.)
+    let mut spread_at = |name: &str, keys: &[&str]| {
+        use yaml_rs::PathStep::Key;
+        let at = [Key(name.to_owned())];
+        let set: Vec<[yaml_rs::PathStep; 2]> = keys
+            .iter()
+            .map(|k| [Key(name.to_owned()), Key((*k).to_owned())])
+            .collect();
+        groups = remap(std::mem::take(&mut groups), |p| {
+            (p != at && !set.iter().any(|k| p.starts_with(k))).then(|| p.to_vec())
+        });
     };
     let live_model_mapping = matches!(doc.get("agent-default-model"), Some(Value::Object(_)));
     let model_undefined = matches!(overlay.model, Some((None, _)));
     if let Some((model, provider)) = overlay.model {
+        spread_at("agent-default-model", &["provider", "model"]);
         let mut next = match doc.get("agent-default-model") {
             Some(Value::Object(previous)) => previous.clone(),
             _ => Map::new(),
@@ -418,6 +499,7 @@ fn merge_settings_yaml(
         doc.insert("agent-default-model".into(), Value::Object(next));
     }
     if let Some(preset) = overlay.permission_preset {
+        spread_at("permission", &["defaultPreset"]);
         let mut next = match doc.get("permission") {
             Some(Value::Object(previous)) => previous.clone(),
             _ => Map::new(),
@@ -429,12 +511,15 @@ fn merge_settings_yaml(
     let Some(existing) = live else {
         return Ok(stringify_yaml(&doc));
     };
-    let edited = edit_preserving(path, existing, &doc)?;
+    let edited = edit_preserving(path, existing, &doc, &groups)?;
     // The original's `next` holds `model: undefined`. Inside a live block mapping its editor
     // writes that entry as `{}`, the result does not parse back, and the whole file comes from
     // the fallback; left out (as here), the entry is simply not written. Only an outcome both
     // agree on is returned.
-    if model_undefined && live_model_mapping && edited != existing && edited != stringify_yaml(&doc)
+    if model_undefined
+        && live_model_mapping
+        && edited != existing
+        && edited != emit_rs::yaml::stringify_default_quoting_whitespace_shared(&doc, &groups)
     {
         return Err(held(format!(
             "would merge a default model with no model name into the live mapping of {path}"
