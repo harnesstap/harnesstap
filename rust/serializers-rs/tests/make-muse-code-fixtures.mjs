@@ -1,15 +1,12 @@
 // Records src/platforms/muse-code.ts for tests/muse_code_fixtures.rs: scan, scanGlobal and
 // serialize (project and global) over random trees the test rebuilds at the same HOME
-// (project root and home root). A serialize whose file the port holds is marked `held`:
-// "whole" (the project hooks.json) or "hooks" (the live settings.json `hooks` key is
-// replaced whole). Each serialize collects `surfaceWarnings` (a live settings.json that
+// (project root and home root). Each serialize collects `surfaceWarnings` (a live settings.json that
 // does not parse is left alone with a warning), recorded as `warnings`.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-muse-code-fixtures.mjs
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { MuseCodeSerializer } from "../../../src/platforms/muse-code.ts";
-import { parseJsonObject } from "../../../src/services/format-preserving-config.ts";
 
 if (process.env.TZ !== "UTC") throw new Error("run with TZ=UTC");
 const HOME = "/tmp/ht-muse-code-fixture";
@@ -56,6 +53,10 @@ const HOOKS_DOCS = [
   () => "{ bad",
   () => "",
   () => JSON.stringify({ hooks: [] }),
+  () => JSON.stringify({ version: 3, hooks: { Stop: "x", SessionStart: [{ hooks: [{ type: "command", command: "mine" }] }] }, extra: { a: 1 } }, null, 4),
+  () => JSON.stringify({ hooks: null, other: true }),
+  () => '{\n  // mine\n  "hooks": {\n    "PreToolUse": [],\n  },\n}\n',
+  () => '{"hooks": {"__proto__": [1], "Stop": []}}',
 ];
 const SETTINGS_DOCS = [
   () => JSON.stringify({ schema_version: 1, theme: "dark", mcp_servers: { keep: { transport: "stdio", command: "k", args: [], enabled: false, mode: "optional", framing: "lsp" }, web: { transport: "streamable_http", url: "https://w", headers: { A: "b" } } } }, null, 2),
@@ -66,6 +67,9 @@ const SETTINGS_DOCS = [
   () => "",
   () => "[]",
   () => JSON.stringify({ mcp_servers: { "10": { url: "https://ten" }, bad: 5 } }),
+  () => JSON.stringify({ schema_version: 2, hooks: { PreToolUse: [{ matcher: "Edit", hooks: [] }], Notification: [{ hooks: [{ type: "command", command: "n.sh" }] }] }, theme: "light" }, null, 2),
+  () => JSON.stringify({ hooks: "str" }),
+  () => JSON.stringify({ hooks: [1, 2] }),
 ];
 
 function treeOps() {
@@ -91,7 +95,7 @@ function resources() {
     const name = pick(["alpha", "skill-x"]);
     add({ type: "skill", name, content: pick([`---\nname: ${name}\n---\nSkill\n`, "Plain\n"]), source: pick([`.agents/skills/${name}/SKILL.md`, ""]), metadata: {} });
   }
-  if (chance(0.3)) for (let i = 0; i < 1 + int(2); i++) add({ type: "hook", name: pick(["lint", "stop"]) + i, content: "", metadata: pick([{ event: "PreToolUse", script: "lint.sh", matcher: "Bash" }, { event: "Stop", script: "stop.sh", timeout: 9 }]) });
+  if (chance(0.45)) for (let i = 0; i < 1 + int(3); i++) add({ type: "hook", name: pick(["lint", "stop"]) + i, content: "", metadata: pick([{ event: "PreToolUse", script: "lint.sh", matcher: "Bash" }, { event: "Stop", script: "stop.sh", timeout: 9 }, { event: "SessionStart", script: "start.sh" }, { event: "SessionEnd", script: "end.sh", requires_plugin_root: true }, { event: "__proto__", script: "p.sh" }]) });
   for (let i = 0; i < int(4); i++) {
     const metadata = chance(0.05) ? pick([null, "str"]) : pick([
       { transport: "stdio", command: "npx", args: ["-y", "pkg"], env: { T: "t" } },
@@ -112,17 +116,6 @@ function resources() {
   return out.sort(() => rand() - 0.5);
 }
 
-function held(target, tree, rs, result) {
-  if (target === "project") return result.some((f) => f.path === ".muse/hooks.json") ? "whole" : undefined;
-  if (!result.some((f) => f.path === SETTINGS)) return undefined;
-  const live = tree.find((op) => op[1] === SETTINGS)?.[2];
-  if (!live) return undefined;
-  const parsed = parseJsonObject(live);
-  if (!parsed) return undefined;
-  if (rs.some((r) => r.type === "hook") && Object.hasOwn(parsed, "hooks")) return "hooks";
-  return undefined;
-}
-
 const scenarios = [];
 for (let i = 0; i < 400; i++) {
   const tree = buildTree(treeOps());
@@ -136,10 +129,6 @@ for (let i = 0; i < 400; i++) {
     const warnings = [];
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
-    if (call.result) {
-      const h = held(target, tree, rs, call.result);
-      if (h) call.held = h;
-    }
     calls.push(call);
   }
   scenarios.push({ name: `tree-${i}`, tree, calls });
@@ -148,5 +137,5 @@ rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/muse-code.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
-for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.held ? `HELD ${c.held}` : c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
+for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
 console.log(scenarios.length, total, stats);

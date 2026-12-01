@@ -1,24 +1,21 @@
 //! `src/platforms/generic-agents.ts`: the serializer for every harness without a
 //! dedicated one (AGENTS.md, skills, rules, agents, commands, Kiro hooks, MCP).
 //!
-//! Writing goes through the files it returns. Shared MCP configs (Zed, Kiro, Droid,
-//! Devin, Windsurf) are an overlay of the managed servers, key by key, over the live
-//! file, managed entries merged key by key; a live file that does not parse is left
-//! alone, with an `unreadable-config` warning.
-//!
-//! Held for a decision (same question as #703): the original writes the MCP file of
-//! every other harness whole (`{ mcpServers }`, the live file is not read, so the
-//! user's other servers and keys are dropped), and a `hooks.json` outside Kiro whole.
-//! `serialize` fails with a `Held:` error where the original would return such a file.
+//! Writing goes through the files it returns. Every MCP file (the shared formats of Zed,
+//! Kiro, Droid, Devin and Windsurf, and `mcpServers` for the rest) is an overlay of the
+//! managed servers, key by key, over the live file, managed entries merged key by key;
+//! a `hooks.json` outside Kiro is merged event by event. A live file that does not parse
+//! is left alone, with an `unreadable-config` warning. A harness without MCP support
+//! (Aider) gets no MCP file.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::kiro_hooks::{KIRO_HOOKS_PLATFORM_ID, emit_kiro_hook_files, scan_kiro_hooks_dir};
-pub use crate::support::HELD_PREFIX;
 use crate::support::{
-    file, held_whole, hook_entries, hook_resource_json, push_shared_config_file, str_field,
+    file, hook_entries, hook_resource_json, key_count, push_shared_config_file, str_field,
     type_error,
 };
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
@@ -60,6 +57,39 @@ fn shared_mcp_entry(
             Ok(entry)
         }
     }
+}
+
+/// The `mcpServers` entry of a harness without a shared format: only the fields the
+/// server has, so a live value HarnessTap does not set stays.
+fn plain_mcp_entry(platform_id: &str, metadata: &Map<String, Value>) -> Map<String, Value> {
+    let mut entry = Map::new();
+    if metadata.get("transport").and_then(Value::as_str) == Some("http") {
+        // `remoteTypeField`: Cline names the remote transport.
+        if platform_id == "cline" {
+            let sse = metadata.get("http_transport").and_then(Value::as_str) == Some("sse")
+                || metadata.get("connection_type").and_then(Value::as_str) == Some("sse");
+            entry.insert(
+                "type".into(),
+                if sse { "sse" } else { "streamableHttp" }.into(),
+            );
+        }
+        if let Some(url) = metadata.get("url") {
+            entry.insert("url".into(), url.clone());
+        }
+        if let Some(headers) = metadata
+            .get("headers")
+            .filter(|h| truthy(h) && key_count(h) > 0)
+        {
+            entry.insert("headers".into(), headers.clone());
+        }
+    } else {
+        for key in ["command", "args", "env"] {
+            if let Some(value) = metadata.get(key) {
+                entry.insert(key.into(), value.clone());
+            }
+        }
+    }
+    entry
 }
 
 /// `PREVIOUS_MCP_PATHS`: (project, global).
@@ -602,8 +632,7 @@ impl GenericAgentsSerializer {
         b.emit_frontmatter(&fm, body.trim_start_matches('\n'))
     }
 
-    /// `serialize`: the files for `resources`, as `SerializedFile` JSON objects, or a
-    /// `Held:` error where the original would write a shared file whole.
+    /// `serialize`: the files for `resources`, as `SerializedFile` JSON objects.
     pub fn serialize(
         &self,
         resources: &[Value],
@@ -712,11 +741,34 @@ impl GenericAgentsSerializer {
 
         let hooks = of_type("hook");
         if let (Some(hooks_path), false) = (&hooks_path, hooks.is_empty()) {
-            if id != KIRO_HOOKS_PLATFORM_ID {
-                return Err(held_whole(id, hooks_path));
+            if id == KIRO_HOOKS_PLATFORM_ID {
+                let entries = hook_entries(&hooks);
+                files.extend(emit_kiro_hook_files(&entries, hooks_path)?);
+            } else {
+                // `hooks.json` may hold the user's own hooks: merge event by event.
+                let entries: Vec<Value> = hook_entries(&hooks)
+                    .into_iter()
+                    .map(Value::Object)
+                    .collect();
+                let options_v1 = BuildHooksJsonOptions {
+                    version: Some(json!(1)),
+                    ..Default::default()
+                };
+                let built = build_hooks_json(&entries, &options_v1)
+                    .as_object()
+                    .cloned()
+                    .unwrap_or_default();
+                let live = b.read_file(&join(&[project_root, hooks_path]));
+                let merge_keys = ["hooks".to_owned()];
+                push_shared_config_file(
+                    &mut files,
+                    id,
+                    hooks_path,
+                    overlay_json_preserving_format(live.as_deref(), &built, &merge_keys),
+                    options,
+                    Some(managed_key_shape(&built, &merge_keys)),
+                )?;
             }
-            let entries = hook_entries(&hooks);
-            files.extend(emit_kiro_hook_files(&entries, hooks_path)?);
         }
 
         let instruction_only_skills = b.platform.skill_emission == Some("instruction-only");
@@ -752,11 +804,16 @@ impl GenericAgentsSerializer {
             }
         }
 
-        let mcps = self.mcp_servers_for_target(resources, mcp_path.as_deref())?;
+        // A harness without MCP support (Aider) has no MCP file: its settings path is
+        // its own config.
+        let mcps = if b.platform.supports.contains(&"mcp") {
+            self.mcp_servers_for_target(resources, mcp_path.as_deref())?
+        } else {
+            Vec::new()
+        };
         if let (Some(mcp_path), false) = (&mcp_path, mcps.is_empty()) {
-            let Some(wrapper) = shared_mcp_wrapper(id) else {
-                return Err(held_whole(id, mcp_path));
-            };
+            let shared = shared_mcp_wrapper(id);
+            let wrapper = shared.unwrap_or("mcpServers");
             let mut servers = Map::new();
             for r in mcps {
                 let Some(metadata) = r.get("metadata").filter(|m| truthy(m)) else {
@@ -764,12 +821,15 @@ impl GenericAgentsSerializer {
                 };
                 let metadata = metadata.as_object().cloned().unwrap_or_default();
                 let name = str_field(r, "name");
-                // Assigning `__proto__` sets the record's prototype in the original.
+                // The entry is built first (it can throw); assigning `__proto__` then sets
+                // the record's prototype in the original.
+                let entry = if shared.is_some() {
+                    shared_mcp_entry(id, &metadata)?
+                } else {
+                    plain_mcp_entry(id, &metadata)
+                };
                 if name != "__proto__" {
-                    servers.insert(
-                        name.to_owned(),
-                        Value::Object(shared_mcp_entry(id, &metadata)?),
-                    );
+                    servers.insert(name.to_owned(), Value::Object(entry));
                 }
             }
             let servers: Map<String, Value> = ordered_entries(&servers)

@@ -141,13 +141,6 @@ pub(crate) fn hook_resource_json(hook: apm_rs::hook_serialization::HookResource)
     })
 }
 
-/// The `Held:` error for a file the original writes whole without reading the live one.
-pub(crate) fn held_whole(platform_id: &str, path: &str) -> String {
-    format!(
-        "{HELD_PREFIX}{platform_id} would write {path} whole, without reading the live file; held for a decision"
-    )
-}
-
 /// The prefix of the error a serializer returns for a held branch (a path that would
 /// drop or replace user data the original does not back up; same question as #703).
 pub const HELD_PREFIX: &str = "Held: ";

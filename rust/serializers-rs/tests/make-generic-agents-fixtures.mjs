@@ -2,8 +2,6 @@
 // tests/generic_agents_fixtures.rs: scan, scanGlobal and serialize (project and global)
 // for every harness without a dedicated serializer, over random trees the test rebuilds
 // at the same HOME (used as both project root and home root).
-// A serialize the original answers with a file the port holds (an MCP file written whole,
-// a hooks.json outside Kiro) is marked `held` with that path.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-generic-agents-fixtures.mjs
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -86,6 +84,9 @@ const MCP_DOCS = [
   () => "[]",
   () => JSON.stringify({ mcpServers: { "10": { serverUrl: "https://ten" }, bad: 1 } }),
   () => "model: gpt\nmcp: yes\n",
+  () => JSON.stringify({ mcpServers: { one: { command: "old", args: ["--user"], env: { A: "1" }, alwaysAllow: ["r"] }, two: { url: "https://old", headers: { X: "y" }, type: "sse" }, mine: { command: "m" } }, autoApprove: true }, null, 4),
+  () => JSON.stringify({ mcpServers: [] }),
+  () => JSON.stringify({ mcpServers: { one: "str", two: null } }),
 ];
 const HOOK_DOCS = [
   () => JSON.stringify({ version: "v1", hooks: [{ name: "lint", trigger: "PostToolUse", matcher: "*", action: { type: "command", command: "npm run lint" }, timeout: 30, description: "Lints" }] }),
@@ -205,6 +206,12 @@ function resourcesFor(p, target) {
       { transport: "stdio", command: "uvx", disabled_tools: ["b"], enabled_tools: ["c"] },
       { transport: "http", http_transport: "sse", headers: { A: "b" } },
       { transport: "stdio", command: "c", http_transport: "sse" },
+      { transport: "stdio" },
+      { transport: "http" },
+      { transport: "http", url: null, headers: "ab" },
+      { transport: "http", url: "https://c", connection_type: "sse", headers: 5 },
+      { transport: "stdio", command: null, args: null, env: null },
+      { transport: "stdio", args: ["only"], env: {} },
     ]);
     const r = { type: "mcp_server", name: pick(["one", "two", "10", "2", "__proto__", "keep"]), content: "", source: pick(mcpSources), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([[p.id], ["claude-code"], []]);
@@ -212,16 +219,6 @@ function resourcesFor(p, target) {
     add(r);
   }
   return out.sort(() => rand() - 0.5);
-}
-
-function heldPath(p, target, result) {
-  const paths = target === "global" ? p.globalPaths ?? {} : p.projectPaths ?? {};
-  const toRel = (x) => (!x ? undefined : target === "global" && x.startsWith("~/") ? x.slice(2) : x);
-  const mcp = toRel(target === "global" ? paths.mcp ?? paths.settings : paths.mcp);
-  const hooks = toRel(paths.hooks);
-  if (hooks && p.id !== "kiro" && result.some((f) => f.path === hooks)) return hooks;
-  if (mcp && !SHARED.has(p.id) && result.some((f) => f.path === mcp)) return mcp;
-  return undefined;
 }
 
 const scenarios = [];
@@ -238,10 +235,6 @@ for (let i = 0; i < 640; i++) {
     const warnings = [];
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
-    if (call.result) {
-      const held = heldPath(p, target, call.result);
-      if (held) call.held = held;
-    }
     calls.push(call);
   }
   scenarios.push({ name: `${p.id}-${i}`, platform: p.id, tree, calls });
@@ -250,5 +243,5 @@ rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/generic-agents.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
-for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.held ? "HELD" : c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
+for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
 console.log(PLATFORMS.length, "platforms", scenarios.length, total, stats);

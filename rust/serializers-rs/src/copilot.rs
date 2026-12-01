@@ -4,17 +4,13 @@
 //! `.github/mcp.json` or the old project `.copilot/mcp-config.json` move there).
 //! Home: skills, `~/.copilot/mcp-config.json`, and Copilot CLI's installed plugins.
 //!
-//! The workspace `.mcp.json` is an overlay of the managed `mcpServers`, key by key, over
-//! the live file, entries merged key by key; a live file that does not parse is left
-//! alone, with an `unreadable-config` warning.
-//!
-//! Held for a decision (same question as #703): the home `~/.copilot/mcp-config.json`
-//! is written whole (`{ mcpServers }`, the live file is not read, so the user's other
-//! servers and keys are dropped). `serialize` fails with a `Held:` error there.
+//! The workspace `.mcp.json` and the home `~/.copilot/mcp-config.json` are an overlay of
+//! the managed `mcpServers`, key by key, over the live file, entries merged key by key; a
+//! live file that does not parse is left alone, with an `unreadable-config` warning.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json};
-use crate::support::{HELD_PREFIX, file, push_shared_config_file, read, str_field, type_error};
+use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
@@ -99,6 +95,41 @@ fn emit_workspace_mcp_entry(meta: Option<&Value>) -> JsResult<Map<String, Value>
     }
     if let Some(tools) = truthy_field("enabled_tools") {
         entry.insert("tools".into(), tools);
+    }
+    Ok(entry)
+}
+
+/// The home `mcp-config.json` entry: only the fields the server has, so a live value
+/// HarnessTap does not set stays.
+fn home_mcp_entry(meta: Option<&Value>) -> JsResult<Map<String, Value>> {
+    let transport = read(meta, "transport")?;
+    let get = |key: &str| meta.and_then(Value::as_object).and_then(|m| m.get(key));
+    // `meta.enabled_tools ?? ["*"]`.
+    let tools = get("enabled_tools")
+        .filter(|t| !t.is_null())
+        .cloned()
+        .unwrap_or_else(|| json!(["*"]));
+    let mut entry = Map::new();
+    if transport.and_then(Value::as_str) == Some("http") || get("url").is_some_and(truthy) {
+        entry.insert("type".into(), "http".into());
+        if let Some(url) = get("url") {
+            entry.insert("url".into(), url.clone());
+        }
+        entry.insert("tools".into(), tools);
+        if let Some(headers) = get("headers").filter(|h| truthy(h) && key_count(h) > 0) {
+            entry.insert("headers".into(), headers.clone());
+        }
+    } else {
+        entry.insert("type".into(), "local".into());
+        for key in ["command", "args", "env"] {
+            if let Some(value) = get(key) {
+                entry.insert(key.into(), value.clone());
+            }
+        }
+        entry.insert("tools".into(), tools);
+        if let Some(cwd) = get("cwd").filter(|c| truthy(c)) {
+            entry.insert("cwd".into(), cwd.clone());
+        }
     }
     Ok(entry)
 }
@@ -293,7 +324,7 @@ impl CopilotSerializer {
         Ok(resources)
     }
 
-    /// `serialize`: the files for `resources`, or a `Held:` error (module docs).
+    /// `serialize`: the files for `resources`.
     pub fn serialize(
         &self,
         resources: &[Value],
@@ -373,19 +404,13 @@ impl CopilotSerializer {
 
         let mcps = self.mcp_servers_for_target(resources, mcp_path.as_deref())?;
         if let (false, Some(mcp_path)) = (mcps.is_empty(), &mcp_path) {
-            if !project {
-                // The original reads each server's `transport` before writing the file.
-                for r in &mcps {
-                    read(r.get("metadata"), "transport")?;
-                }
-                return Err(format!(
-                    "{HELD_PREFIX}{} would write {mcp_path} whole, without reading the live file; held for a decision",
-                    self.id()
-                ));
-            }
             let mut servers = Map::new();
             for r in mcps {
-                let entry = emit_workspace_mcp_entry(r.get("metadata"))?;
+                let entry = if project {
+                    emit_workspace_mcp_entry(r.get("metadata"))?
+                } else {
+                    home_mcp_entry(r.get("metadata"))?
+                };
                 let name = str_field(r, "name");
                 // Assigning `__proto__` sets the record's prototype in the original.
                 if name != "__proto__" {
