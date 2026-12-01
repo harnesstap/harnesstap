@@ -8,6 +8,10 @@
 //   (missing, a folder, unreadable, JSONC, CRLF, BOM, broken, not an object, user `false`,
 //   `__proto__` and index keys) and a generated one already in `files`;
 // - `shadowedCursorMarketplaceNames(homeRoot)` over the Cursor trees of host-plugins.json;
+// - `isMirroredHostPluginView(folder)`, `userClaudeRecordPath(homeRoot, ref)` and
+//   `foreignClaudeInstall(homeRoot, ref, relativeRoot)` over Claude plugin records (HarnessTap's
+//   shape, Claude Code's with install dates, relative, absolute and odd install paths) and host
+//   plugin view records (created, not created, legacy, empty) for the record and the folder;
 // - `onlyHarnessTapWrittenFiles(sourceRoot, collected)` over host plugin view records
 //   (created, legacy, missing), with package files named like `Object.prototype` keys
 //   (`held`: the port refuses where the original's `in` test counts them as recorded).
@@ -18,7 +22,7 @@ import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, utimesSync, wr
 import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 
-const EXPORTS = ["isClaudeReadPluginFile", "upsertSerializedFile", "mergeEnabledPlugin", "shadowedCursorMarketplaceNames", "onlyHarnessTapWrittenFiles"];
+const EXPORTS = ["isClaudeReadPluginFile", "upsertSerializedFile", "mergeEnabledPlugin", "shadowedCursorMarketplaceNames", "onlyHarnessTapWrittenFiles", "isMirroredHostPluginView", "userClaudeRecordPath", "foreignClaudeInstall"];
 registerHooks({
   load(url, context, next) {
     const result = next(url, context);
@@ -198,9 +202,48 @@ for (let i = 0; i < 800; i++) {
   else Object.assign(c, got);
   ownCases.push(c);
 }
+// ---- isMirroredHostPluginView, userClaudeRecordPath, foreignClaudeInstall ----
+const ownerCases = [];
+const OREFS = ["p@mp", "q@mp", "__proto__", "p"];
+const INSTALL_PATHS = ["cache/mp/p/1.0.0", `${HOME}/.claude/plugins/cache/mp/p/1.0.0`, `${HOME}/elsewhere`, "../outside", "", 5, null, undefined];
+const REL_ROOTS = [".claude/plugins/cache/mp/p/1.0.0", ".claude/plugins/cache/mp/q/unknown", ".claude/plugins/cache/local/p/2"];
+for (let i = 0; i < 1200; i++) {
+  rmSync(HOME, { recursive: true, force: true });
+  mkdirSync(join(HOME, ".claude/plugins"), { recursive: true });
+  const plugins = {};
+  for (let k = 0; k < int(3); k++) {
+    const installPath = pick(INSTALL_PATHS);
+    const row = { scope: pick(["user", "user", "project"]), ...(installPath === undefined ? {} : { installPath }), version: pick(["1.0.0", "unknown", 3]) };
+    if (chance(0.35)) Object.assign(row, { installedAt: "2026-01-01T00:00:00.000Z", gitCommitSha: "abc" });
+    if (chance(0.05)) delete row.scope;
+    plugins[pick(OREFS)] = chance(0.9) ? [row, ...(chance(0.2) ? [{ scope: "user", installPath: "x", version: "1" }] : [])] : pick([[], "x", null]);
+  }
+  const text = chance(0.92) ? JSON.stringify({ version: 2, plugins }) : pick(["{ nope", "null", JSON.stringify({ version: 2 })]);
+  writeFileSync(join(HOME, ".claude/plugins/installed_plugins.json"), text);
+  const dirs = [];
+  for (const rel of REL_ROOTS) if (chance(0.5)) { mkdirSync(join(HOME, rel), { recursive: true }); dirs.push(rel); }
+  const views = {};
+  for (const folder of [join(HOME, ".claude/plugins/cache/mp/p/1.0.0"), join(HOME, ".claude/plugins/cache/mp/q/unknown"), join(HOME, "elsewhere"), join(HOME, "outside")]) {
+    if (!chance(0.6)) continue;
+    const files = chance(0.7) ? { "a.md": "h" } : {};
+    views[folder] = { created: pick([true, true, false]), files, ...(chance(0.15) ? { legacy: true } : {}) };
+  }
+  const viewsText = JSON.stringify({ version: 2, views });
+  writeFileSync(join(HT, "cache", "host-plugin-views.json"), viewsText);
+  const ref = pick(OREFS);
+  const relativeRoot = pick(REL_ROOTS);
+  const folder = pick([join(HOME, relativeRoot), join(HOME, "elsewhere"), `${join(HOME, relativeRoot)}/`]);
+  ownerCases.push({
+    installed: text, dirs, views: viewsText, ref, relativeRoot, folder,
+    mirrored: hps.isMirroredHostPluginView(folder),
+    user: outcome(() => hps.userClaudeRecordPath(HOME, ref)),
+    foreign: outcome(() => hps.foreignClaudeInstall(HOME, ref, relativeRoot)),
+  });
+}
+rmSync(HOME, { recursive: true, force: true });
 rmSync(HT, { recursive: true, force: true });
 
-writeFileSync(new URL("./fixtures/host-serialize.json", import.meta.url), `${JSON.stringify({ home: HOME, ht: HT, shadowHome: FX, readCases, upsertCases, mergeCases, shadowCases, ownCases })}\n`);
+writeFileSync(new URL("./fixtures/host-serialize.json", import.meta.url), `${JSON.stringify({ home: HOME, ht: HT, shadowHome: FX, readCases, upsertCases, mergeCases, shadowCases, ownCases, ownerCases })}\n`);
 const count = (xs, f) => xs.filter(f).length;
 console.log([
   `${readCases.length} paths (${count(readCases, (c) => c.result)} read by Claude)`,
@@ -208,4 +251,5 @@ console.log([
   `${mergeCases.length} settings merges (${count(mergeCases, (c) => c.held)} held, ${count(mergeCases, (c) => c.error)} errors, ${count(mergeCases, (c) => c.warnings?.some((w) => w.category === "claude-plugin-disabled"))} kept disabled, ${count(mergeCases, (c) => c.warnings?.some((w) => w.category === "unreadable-config"))} unreadable left alone)`,
   `${shadowCases.length} Cursor trees (${count(shadowCases, (c) => c.result?.length)} with shadowed names)`,
   `${ownCases.length} view records (${count(ownCases, (c) => c.held)} held, ${count(ownCases, (c) => c.result && c.result.length < c.collected.length)} filtered)`,
+  `${ownerCases.length} ownership cases (${count(ownerCases, (c) => c.mirrored)} mirrored, ${count(ownerCases, (c) => c.user.result)} user records, ${count(ownerCases, (c) => c.foreign.result)} foreign, ${count(ownerCases, (c) => c.foreign.error || c.user.error)} errors)`,
 ].join(", "));

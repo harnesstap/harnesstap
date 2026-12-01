@@ -7,8 +7,9 @@
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use host_plugins_rs::host_serialize::{
-    is_claude_read_plugin_file, merge_enabled_plugin, only_harnesstap_written_files,
-    shadowed_cursor_marketplace_names, upsert_serialized_file,
+    foreign_claude_install, is_claude_read_plugin_file, is_mirrored_host_plugin_view,
+    merge_enabled_plugin, only_harnesstap_written_files, shadowed_cursor_marketplace_names,
+    upsert_serialized_file, user_claude_record_path,
 };
 use host_plugins_rs::runtime_modules::{HELD_PREFIX, HostPluginTreeFile};
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
@@ -288,4 +289,79 @@ fn replays_only_harnesstap_written_files() {
         failures[..failures.len().min(4)].join("\n")
     );
     assert!(held > 0);
+}
+
+#[test]
+fn replays_claude_install_ownership() {
+    let fx = fixture();
+    let original_home = fx["home"].as_str().unwrap();
+    // Its own home and HARNESSTAP_HOME, so it races no other test; paths are rewritten.
+    let home = format!("{original_home}-owner");
+    let ht = format!("{}-owner", fx["ht"].as_str().unwrap());
+    let env = {
+        let ht = ht.clone();
+        move |k: &str| (k == "HARNESSTAP_HOME").then(|| ht.clone())
+    };
+    let conn = Connection::open_in_memory().unwrap();
+    initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+    let db = Db::from_connection(conn, ":memory:");
+    let ctx = Ctx {
+        db: &db,
+        env: &env,
+        clock: &FixedClock,
+        ids: &NoIds,
+    };
+    let original_ht = fx["ht"].as_str().unwrap();
+    let mut failures = Vec::new();
+    for (i, c) in fx["ownerCases"].as_array().unwrap().iter().enumerate() {
+        let _ = fs::remove_dir_all(&home);
+        fs::create_dir_all(format!("{home}/.claude/plugins")).unwrap();
+        fs::write(
+            format!("{home}/.claude/plugins/installed_plugins.json"),
+            c["installed"]
+                .as_str()
+                .unwrap()
+                .replace(original_home, &home),
+        )
+        .unwrap();
+        for dir in c["dirs"].as_array().unwrap() {
+            fs::create_dir_all(format!("{home}/{}", dir.as_str().unwrap())).unwrap();
+        }
+        fs::create_dir_all(format!("{ht}/cache")).unwrap();
+        fs::write(
+            format!("{ht}/cache/host-plugin-views.json"),
+            c["views"]
+                .as_str()
+                .unwrap()
+                .replace(original_home, &home)
+                .replace(original_ht, &ht),
+        )
+        .unwrap();
+        let (r, rel) = (
+            c["ref"].as_str().unwrap(),
+            c["relativeRoot"].as_str().unwrap(),
+        );
+        let got = json!({
+            "mirrored": is_mirrored_host_plugin_view(&ctx, &c["folder"].as_str().unwrap().replace(original_home, &home)),
+            "user": outcome(user_claude_record_path(&home, r).map(Value::from)),
+            "foreign": outcome(foreign_claude_install(&ctx, &home, r, rel).map(Value::from)),
+        });
+        let got: Value =
+            serde_json::from_str(&got.to_string().replace(&home, original_home)).unwrap();
+        let want = json!({ "mirrored": c["mirrored"], "user": want(&c["user"]), "foreign": want(&c["foreign"]) });
+        if got != want {
+            failures.push(format!(
+                "owner {i}: {} views {}\n  got  {got}\n  want {want}",
+                c["installed"], c["views"]
+            ));
+        }
+    }
+    let _ = fs::remove_dir_all(&home);
+    let _ = fs::remove_dir_all(&ht);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures[..failures.len().min(4)].join("\n")
+    );
 }

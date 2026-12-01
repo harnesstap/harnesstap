@@ -261,3 +261,69 @@ pub fn only_harnesstap_written_files(
     }
     Ok(kept)
 }
+
+/// `isMirroredHostPluginView`: a folder HarnessTap created and recorded file by file.
+pub fn is_mirrored_host_plugin_view(ctx: &Ctx, folder: &str) -> bool {
+    read_host_plugin_view_record(ctx, folder)
+        .is_some_and(|r| r.created && !r.legacy && !r.files.is_empty())
+}
+
+fn js_error(e: crate::js::JsError) -> String {
+    format!("{}: {}", e.name, e.message)
+}
+
+/// `userClaudeRecordPath`: where Claude Code has `originRef` installed by the user (a record
+/// with more than HarnessTap writes), if it does.
+pub fn user_claude_record_path(
+    home_root: &str,
+    origin_ref: &str,
+) -> Result<Option<String>, String> {
+    let Some(record) = crate::claude_installed::get_installed_plugin_record(home_root, origin_ref)
+        .map_err(js_error)?
+    else {
+        return Ok(None);
+    };
+    let row = Value::Object(record);
+    if !fs_layer_rs::claude_record_owner::has_claude_written_record_shape(&row) {
+        return Ok(None);
+    }
+    crate::claude_installed::resolve_installed_record_path(home_root, row.get("installPath"))
+        .map(Some)
+        .map_err(js_error)
+}
+
+/// `foreignClaudeInstall`: where Claude Code has `originRef` installed outside HarnessTap (a
+/// record HarnessTap did not write, or a folder it did not create), if it does.
+pub fn foreign_claude_install(
+    ctx: &Ctx,
+    home_root: &str,
+    origin_ref: &str,
+    relative_root: &str,
+) -> Result<Option<String>, String> {
+    let mut candidates = Vec::new();
+    if let Some(record) =
+        crate::claude_installed::get_installed_plugin_record(home_root, origin_ref)
+            .map_err(js_error)?
+    {
+        let row = Value::Object(record);
+        let record_path = crate::claude_installed::resolve_installed_record_path(
+            home_root,
+            row.get("installPath"),
+        )
+        .map_err(js_error)?;
+        if !fs_layer_rs::claude_record_owner::is_harness_tap_claude_record(ctx, home_root, &row) {
+            return Ok(Some(record_path));
+        }
+        candidates.push(record_path);
+    }
+    let destination = crate::js::join(&[home_root, relative_root]);
+    if std::fs::metadata(&destination).is_ok() {
+        candidates.push(destination);
+    }
+    for path in candidates {
+        if !read_host_plugin_view_record(ctx, &path).is_some_and(|v| v.created) {
+            return Ok(Some(path));
+        }
+    }
+    Ok(None)
+}
