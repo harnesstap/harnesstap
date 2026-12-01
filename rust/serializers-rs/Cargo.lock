@@ -1037,6 +1037,7 @@ dependencies = [
  "config-edit-rs",
  "emit-rs",
  "frontmatter-rs",
+ "fs-layer-rs",
  "harness-scope-rs",
  "host-plugins-rs",
  "platforms-rs",
