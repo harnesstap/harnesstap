@@ -254,6 +254,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-layer-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "config-edit-rs",
+ "db-rs",
+ "emit-rs",
+ "models-rs",
+ "platforms-rs",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "futures"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -408,6 +422,8 @@ version = "0.1.0"
 dependencies = [
  "collate-rs",
  "emit-rs",
+ "fs-layer-rs",
+ "models-rs",
  "serde_json",
 ]
 
