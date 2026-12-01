@@ -422,6 +422,7 @@ name = "host-plugins-rs"
 version = "0.1.0"
 dependencies = [
  "collate-rs",
+ "config-edit-rs",
  "emit-rs",
  "fs-layer-rs",
  "models-rs",
