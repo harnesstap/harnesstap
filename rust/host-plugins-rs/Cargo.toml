@@ -12,6 +12,7 @@ emit-rs = { path = "../emit-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
+plugin-model-rs = { path = "../plugin-model-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [dev-dependencies]

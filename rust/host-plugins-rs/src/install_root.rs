@@ -209,3 +209,150 @@ pub fn resolve_canonical_host_plugin_root(
     }
     Ok(None)
 }
+
+/// `resolveExistingInstallRoot(candidate)`: the candidate when it holds a
+/// plugin, else its one plugin subfolder, else its newest plugin subfolder by
+/// version name, else the candidate itself; `None` when it does not exist.
+fn resolve_existing_install_root(candidate: &str) -> Result<Option<String>, String> {
+    if !crate::js::exists(candidate) {
+        return Ok(None);
+    }
+    if is_plugin_install_root(candidate)? {
+        return Ok(Some(candidate.to_string()));
+    }
+    let Ok(read) = std::fs::read_dir(candidate) else {
+        return Ok(Some(candidate.to_string()));
+    };
+    let mut children: Vec<(String, String)> = Vec::new();
+    for entry in read {
+        let Ok(entry) = entry else {
+            return Ok(Some(candidate.to_string()));
+        };
+        // `Dirent.isDirectory()`: a link to a folder is not one.
+        if !entry.file_type().is_ok_and(|t| t.is_dir()) {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let child = crate::js::join(&[candidate, &name]);
+        if is_plugin_install_root(&child)? {
+            children.push((name, child));
+        }
+    }
+    match children.len() {
+        0 => Ok(Some(candidate.to_string())),
+        1 => Ok(children.pop().map(|(_, path)| path)),
+        _ => {
+            let names: Vec<String> = children.iter().map(|(n, _)| n.clone()).collect();
+            let newest = crate::host_versions::sort_host_plugin_version_names(&names);
+            let path = newest
+                .first()
+                .and_then(|n| children.iter().find(|(name, _)| name == n))
+                .unwrap_or(&children[0]);
+            Ok(Some(path.1.clone()))
+        }
+    }
+}
+
+/// `resolveInstallRootCandidates(originRef, homeRoot, claudePluginsRoot)`.
+fn resolve_install_root_candidates(
+    origin_ref: &str,
+    home_root: &str,
+    claude_plugins_root: &str,
+    cwd: &str,
+) -> Result<Vec<String>, String> {
+    // `originRef.split("@")`: the first two pieces.
+    let mut pieces = origin_ref.split('@');
+    let plugin = pieces.next().unwrap_or("");
+    let marketplace = pieces.next();
+    if plugin.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut install_refs: Vec<String> = Vec::new();
+    let resolved = plugin_model_rs::claude_pins::resolve_claude_install_ref_candidates(
+        &plugin_model_rs::claude_pins::FsClaudeHost,
+        origin_ref,
+        home_root,
+    )?;
+    for candidate in std::iter::once(origin_ref.to_string()).chain(resolved) {
+        if !candidate.is_empty() && !install_refs.contains(&candidate) {
+            install_refs.push(candidate);
+        }
+    }
+    let installed = crate::claude_installed::get_installed_plugin_install_path(
+        home_root,
+        origin_ref,
+        Some(&install_refs),
+    )
+    .map_err(|e| e.message)?;
+    let copilot =
+        crate::copilot_installed::get_installed_copilot_plugin_install_path(home_root, origin_ref);
+    let cursor =
+        crate::cursor_installed::get_installed_cursor_plugin_install_path(home_root, origin_ref)
+            .map_err(|e| e.message)?;
+    let mut candidates: Vec<String> = Vec::new();
+    if origin_ref.starts_with("./") || origin_ref.starts_with("../") {
+        candidates.push(crate::js::join(&[cwd, origin_ref]));
+    }
+    candidates.extend(
+        [installed, copilot, cursor]
+            .into_iter()
+            .flatten()
+            .filter(|p| !p.is_empty()),
+    );
+    for reference in &install_refs {
+        match reference.split('@').nth(1) {
+            Some(resolved_marketplace) if !resolved_marketplace.is_empty() => {
+                candidates.push(crate::js::join(&[
+                    claude_plugins_root,
+                    "cache",
+                    resolved_marketplace,
+                    plugin,
+                ]));
+            }
+            _ => {}
+        }
+    }
+    let marketplace_or_plugin = marketplace.unwrap_or(plugin);
+    candidates.extend([
+        crate::js::join(&[claude_plugins_root, "cache", marketplace_or_plugin, plugin]),
+        crate::js::join(&[claude_plugins_root, "CACHE", plugin]),
+        crate::js::join(&[claude_plugins_root, "cache", plugin, plugin]),
+        crate::js::join(&[claude_plugins_root, marketplace_or_plugin, plugin]),
+        crate::js::join(&[home_root, ".cursor", "plugins", plugin]),
+        crate::js::join(&[
+            home_root,
+            ".cursor",
+            "plugins",
+            "cache",
+            marketplace_or_plugin,
+            plugin,
+        ]),
+        crate::js::join(&[home_root, ".agents", "plugins", plugin]),
+    ]);
+    Ok(candidates)
+}
+
+/// `resolveInstallRoot(originRef, homeRoot, undefined, { preferCanonicalPackage: false })`:
+/// the first candidate install folder that holds a plugin, else the first that
+/// exists. `cwd` is `process.cwd()` for relative refs. Reads only. Errors carry
+/// the original's message; held as `isPluginInstallRoot` is.
+pub fn resolve_native_install_root(
+    origin_ref: &str,
+    home_root: &str,
+    cwd: &str,
+) -> Result<Option<String>, String> {
+    let claude_plugins_root = crate::js::join(&[home_root, ".claude", "plugins"]);
+    let mut bare: Option<String> = None;
+    for candidate in
+        resolve_install_root_candidates(origin_ref, home_root, &claude_plugins_root, cwd)?
+    {
+        let Some(resolved) = resolve_existing_install_root(&candidate)? else {
+            continue;
+        };
+        if is_plugin_install_root(&resolved)? {
+            return Ok(Some(resolved));
+        }
+        bare.get_or_insert(resolved);
+    }
+    Ok(bare)
+}

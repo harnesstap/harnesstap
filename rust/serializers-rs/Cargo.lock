@@ -426,6 +426,7 @@ dependencies = [
  "fs-layer-rs",
  "models-rs",
  "node-semver-rs",
+ "plugin-model-rs",
  "serde_json",
 ]
 
@@ -789,6 +790,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "plugin-model-rs"
+version = "0.1.0"
+dependencies = [
+ "db-rs",
+ "emit-rs",
+ "harness-scope-rs",
+ "indexmap",
+ "models-rs",
+ "node-semver-rs",
+ "platforms-rs",
+ "regex",
+ "resolve-rs",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "settings-rs",
+]
+
+[[package]]
 name = "plugin-semver-rs"
 version = "0.1.0"
 dependencies = [
@@ -1045,6 +1065,14 @@ dependencies = [
  "serde_json",
  "serializer-services-rs",
  "yaml-rs",
+]
+
+[[package]]
+name = "settings-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
 ]
 
 [[package]]
