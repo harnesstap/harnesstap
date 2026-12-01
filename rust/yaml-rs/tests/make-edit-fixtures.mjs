@@ -264,3 +264,92 @@ for (let i = 0; i < 2000; i++) {
 writeFileSync(new URL("./fixtures/edit-undefined.json", import.meta.url), `${JSON.stringify(undefinedCases)}\n`);
 const keptU = undefinedCases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
 console.log(`${undefinedCases.length} cases with undefined keys, ${keptU} edited in place`);
+
+// `next` whose collections are the same object at several paths, as Goose's merge into a file
+// with aliases leaves them: the source written with anchors, read back (an alias is the same
+// object), then changed in place, so every path of a changed object shows the change. The
+// emitter writes a collection met twice with an anchor. Each case carries its `groups`, the
+// paths of each collection reached more than once, for tests/edit_fixtures.rs.
+const sharedCases = [];
+const isCollection = (v) => v !== null && typeof v === "object";
+function pathsOf(root) {
+  const paths = new Map();
+  const walk = (v, path) => {
+    if (!isCollection(v)) return;
+    if (!paths.has(v)) paths.set(v, []);
+    paths.get(v).push(path);
+    for (const [k, child] of Object.entries(v)) walk(child, [...path, Array.isArray(v) ? ["i", Number(k)] : ["k", k]]);
+  };
+  walk(root, []);
+  return paths;
+}
+const reaches = (from, to) => from === to || (isCollection(from) && Object.values(from).some((c) => reaches(c, to)));
+function sharedValue() {
+  let v;
+  do v = value(0); while (!isCollection(v));
+  const pool = [];
+  for (let i = 0; i < 1 + Math.floor(random() * 2); i++) {
+    let c;
+    do c = value(2); while (!isCollection(c));
+    pool.push(c);
+  }
+  const containers = [...pathsOf(v).keys()];
+  for (let i = 0; i < 2 + Math.floor(random() * 3); i++) {
+    const into = pick(containers);
+    const item = pick(pool);
+    if (Array.isArray(into)) into.splice(Math.floor(random() * (into.length + 1)), 0, item);
+    else into[pick(KEYS)] = item;
+  }
+  return v;
+}
+function changeShared(next) {
+  for (let i = 0; i < 1 + Math.floor(random() * 3); i++) {
+    const containers = [...pathsOf(next).keys()];
+    const at = pick(containers);
+    const keys = Object.keys(at);
+    const r = random();
+    if (Array.isArray(at)) {
+      if (r < 0.3) at.push(value(2));
+      else if (r < 0.5 && keys.length) at.pop();
+      else if (r < 0.7 && keys.length) at[Math.floor(random() * at.length)] = scalarValue();
+      else if (keys.length && isCollection(at[0])) at[0] = Array.isArray(at[0]) ? [...at[0]] : { ...at[0] };
+      else at.unshift(value(2));
+    } else {
+      const k = keys.length && chance(0.6) ? pick(keys) : pick(KEYS);
+      if (r < 0.3) at[k] = value(2);
+      else if (r < 0.45) delete at[k];
+      else if (r < 0.6 && isCollection(at[k])) at[k] = Array.isArray(at[k]) ? [...at[k]] : { ...at[k] };
+      else if (r < 0.8) {
+        // Another collection of the value, reached here too (never one that holds `at`).
+        const other = pick(containers);
+        if (other !== next && !reaches(other, at)) at[k] = other;
+      } else at[k] = scalarValue();
+    }
+  }
+}
+for (let i = 0; i < 2500; i++) {
+  const source = `${chance(0.3) ? "# shared\n" : ""}${stringify(sharedValue())}`;
+  const next = parse(source);
+  if (!isCollection(next)) continue;
+  if (chance(0.8)) changeShared(next);
+  // Every own key that holds `undefined`, at each path of its mapping.
+  if (chance(0.25)) withUndefined(next);
+  const undef = [];
+  for (const [map, paths] of pathsOf(next)) {
+    if (Array.isArray(map)) continue;
+    for (const [k, v] of Object.entries(map)) if (v === undefined) for (const q of paths) undef.push([...q, ["k", k]]);
+  }
+  const groups = [...pathsOf(next).values()].filter((g) => g.length > 1);
+  let output;
+  try {
+    output = editYamlPreservingComments(source, next, (v) => stringify(v), () => `FALLBACK\n${stringify(next)}`);
+  } catch {
+    continue;
+  }
+  const placed = JSON.parse(JSON.stringify(next, (_, v) => (v === undefined ? null : v)));
+  sharedCases.push({ source, next: placed, undefined: undef, groups, output });
+}
+writeFileSync(new URL("./fixtures/edit-shared.json", import.meta.url), `${JSON.stringify(sharedCases)}\n`);
+const keptS = sharedCases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
+const anchored = sharedCases.filter((c) => !c.output.startsWith("FALLBACK\n") && /&a\d/.test(c.output) && c.groups.length).length;
+console.log(`${sharedCases.length} cases with shared collections, ${keptS} edited in place, ${anchored} of those written with anchors`);

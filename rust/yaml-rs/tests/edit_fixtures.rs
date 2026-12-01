@@ -184,6 +184,74 @@ fn edits_with_undefined_keys_like_the_original() {
     );
 }
 
+fn path_steps(path: &Value) -> Vec<yaml_rs::PathStep> {
+    path.as_array()
+        .unwrap()
+        .iter()
+        .map(|step| match (step[0].as_str().unwrap(), &step[1]) {
+            ("k", Value::String(k)) => yaml_rs::PathStep::Key(k.clone()),
+            ("i", i) => yaml_rs::PathStep::Index(i.as_u64().unwrap() as usize),
+            _ => panic!("bad step {step}"),
+        })
+        .collect()
+}
+
+/// `next` whose collections are the same object at several paths (`groups`): the original's
+/// emitter writes a collection met twice with an anchor, and its `undefined` keys show at
+/// every path of their mapping.
+#[test]
+fn edits_shared_collections_like_the_original() {
+    use yaml_rs::edit_yaml_preserving_comments_with;
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("fixtures/edit-shared.json")).expect("fixture is JSON");
+    assert_eq!(cases.len(), 2500);
+    let (mut anchored, mut refused, mut failures) = (0, 0, Vec::new());
+    for case in &cases {
+        let source = case["source"].as_str().unwrap();
+        let next = &case["next"];
+        let want = case["output"].as_str().unwrap();
+        let undefined: Vec<_> = case["undefined"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(path_steps)
+            .collect();
+        let groups: Vec<Vec<_>> = case["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|g| g.as_array().unwrap().iter().map(path_steps).collect())
+            .collect();
+        let written = want.strip_prefix("FALLBACK\n").unwrap_or("");
+        let fallback = || format!("FALLBACK\n{written}");
+        let got = edit_yaml_preserving_comments_with(
+            source,
+            next,
+            &undefined,
+            &groups,
+            &|v, g| emit_rs::yaml::stringify_default_shared(v, g),
+            &fallback,
+        );
+        match &got {
+            Ok(text) if text == want => {}
+            Err(yaml_rs::YamlError::Unsupported(_)) if may_refuse(source) => refused += 1,
+            _ => failures.push(format!(
+                "source {source:?}\nnext {next}\ngroups {groups:?}\nwant {want:?}\ngot  {got:?}"
+            )),
+        }
+        anchored += usize::from(!want.starts_with("FALLBACK\n") && want.contains("&a"));
+    }
+    assert!(anchored > 1000, "{anchored} edited in place with anchors");
+    assert!(refused < 100, "{refused} documents refused");
+    assert!(
+        failures.is_empty(),
+        "{} of {} cases differ:\n{}",
+        failures.len(),
+        cases.len(),
+        failures[..failures.len().min(4)].join("\n\n")
+    );
+}
+
 /// Sets the value at `path` (its parent exists) to `value`.
 fn place(root: &mut Value, path: &[yaml_rs::PathStep], value: &Value) {
     let mut at = root;
