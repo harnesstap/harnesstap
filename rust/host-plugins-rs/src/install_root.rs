@@ -162,3 +162,50 @@ pub fn is_plugin_install_root(source_path: &str) -> Result<bool, String> {
         _ => Ok(true),
     }
 }
+
+/// `name.replace(/[/\\]/g, "_")`.
+fn safe_segment(name: &str) -> String {
+    name.replace(['/', '\\'], "_")
+}
+
+/// `resolveCanonicalHostPluginRoot`: HarnessTap's own copy of `originRef` at
+/// `version` in the package cache, by its path or by its package cache entry,
+/// when it holds a plugin. Reads only. Held as `isPluginInstallRoot` is.
+pub fn resolve_canonical_host_plugin_root(
+    ctx: &models_rs::Ctx,
+    harnesstap_dir: &str,
+    origin_ref: &str,
+    version: Option<&str>,
+) -> Result<Option<String>, String> {
+    let (name, marketplace) = crate::manifest::parse_plugin_ref(origin_ref);
+    if marketplace.is_empty() {
+        return Ok(None);
+    }
+    let version = models_rs::js_trim(version.unwrap_or(""));
+    if version.is_empty() {
+        return Ok(None);
+    }
+    let on_disk = crate::js::join(&[
+        harnesstap_dir,
+        "cache/packages",
+        "host-plugin",
+        &safe_segment(marketplace),
+        &safe_segment(name),
+        &safe_segment(version),
+    ]);
+    if crate::js::exists(&on_disk) && is_plugin_install_root(&on_disk)? {
+        return Ok(Some(on_disk));
+    }
+    if let Some(entry) = models_rs::package_cache_entry::find_package_cache_entry(
+        ctx,
+        "host_plugin",
+        origin_ref,
+        version,
+    )? {
+        let path = crate::js::join(&[harnesstap_dir, &entry.relative_path]);
+        if crate::js::exists(&path) && is_plugin_install_root(&path)? {
+            return Ok(Some(path));
+        }
+    }
+    Ok(None)
+}

@@ -10,6 +10,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 const ROOT: &str = "/tmp/ht-install-root";
+const HELD: usize = 42;
 
 fn make_writable(path: &Path) {
     let Ok(meta) = fs::symlink_metadata(path) else {
@@ -51,7 +52,7 @@ fn rebuild(entries: &[Value]) {
 fn replays_is_plugin_install_root() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/install-root.json")).unwrap();
-    assert_eq!(cases.len(), 1500);
+    assert_eq!(cases.len(), 1800);
     make_writable(Path::new(ROOT));
     let _ = fs::remove_dir_all(ROOT);
     let mut bad = Vec::new();
@@ -68,5 +69,5 @@ fn replays_is_plugin_install_root() {
     make_writable(Path::new(ROOT));
     let _ = fs::remove_dir_all(ROOT);
     assert!(bad.is_empty(), "{} bad:\n{}", bad.len(), bad.join("\n"));
-    assert_eq!(held, 30);
+    assert_eq!(held, HELD);
 }

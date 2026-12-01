@@ -95,7 +95,15 @@ function populate(dir, entries, state, pluginName) {
 const cases = [];
 for (let i = 0; i < 1500; i++) {
   const base = `${ROOT}/c${i}`;
-  const query = queryPath(base);
+  record(queryPath(base));
+}
+// Cache-shaped paths missing `plugins` or `cache` at the cache depth.
+for (let i = 1500; i < 1800; i++) {
+  const base = `${ROOT}/c${i}`;
+  const [a, b] = pick([["plugins", "kache"], ["plugin", "cache"], ["x", "cache"], ["plugins", "x"], ["plugins", "cache"]]);
+  record(`${base}/${a}/${b}/mp/${pick(["p", "q"])}/${pick(VERSION_DIRS)}`);
+}
+function record(query) {
   const entries = [];
   const state = { mayHold: false };
   const name = query.replace(/\/+$/, "").split("/").filter(Boolean).at(-2) ?? "p";
