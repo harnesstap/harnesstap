@@ -185,7 +185,6 @@ fn inflate_raw(payload: &[u8]) -> Result<Vec<u8>, ZipError> {
     let mut out = Vec::with_capacity(payload.len().saturating_mul(2).max(64));
     loop {
         let consumed = inflate.total_in() as usize;
-        let before = (inflate.total_in(), inflate.total_out());
         let status = inflate
             .decompress_vec(&payload[consumed..], &mut out, FlushDecompress::Finish)
             .map_err(|e| ZipError::Zlib {
@@ -195,7 +194,8 @@ fn inflate_raw(payload: &[u8]) -> Result<Vec<u8>, ZipError> {
         if status == Status::StreamEnd {
             return Ok(out);
         }
-        if out.len() < out.capacity() && (inflate.total_in(), inflate.total_out()) == before {
+        // zlib stops short of a full output buffer only when the input has run out.
+        if out.len() < out.capacity() {
             return Err(ZipError::Zlib {
                 code: "Z_BUF_ERROR",
                 message: "unexpected end of file".into(),

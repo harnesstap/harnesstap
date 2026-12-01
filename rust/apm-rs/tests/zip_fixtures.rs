@@ -56,6 +56,7 @@ fn to_b64(bytes: &[u8]) -> String {
 }
 
 fn enc_err(e: &ZipError) -> Value {
+    assert_eq!(e.to_string(), e.message());
     json!({ "name": e.name(), "message": e.message(), "code": e.code() })
 }
 
@@ -198,6 +199,6 @@ fn replays_recorded_zip_archives() {
         assert_eq!(got, case["out"], "read case {i}");
         reads += 1;
     }
-    assert_eq!((writes, reads), (749, 3257));
+    assert_eq!((writes, reads), (749, 3260));
     eprintln!("{identical} of the written archives are byte-identical to the original's");
 }

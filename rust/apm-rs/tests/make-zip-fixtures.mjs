@@ -217,6 +217,24 @@ const hand = [
   Buffer.concat([u32(0x06054b50), Buffer.alloc(18), Buffer.alloc(0xffff)]),
   Buffer.concat([u32(0x06054b50), Buffer.alloc(18), Buffer.alloc(0xffff - 1)]),
 ];
+// Reads that end exactly at the end of the buffer: a local header after the end
+// record, a central entry after it, and a central directory that runs to the end.
+const localAt = (offset) => Buffer.concat([u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0), u32(0), u32(0), u32(0), u16(0), u16(0)]);
+const centralFor = (name, offset) => Buffer.concat([
+  u32(0x02014b50), u16((3 << 8) | 20), u16(20), u16(0), u16(0), u16(0), u16(0), u32(0), u32(0), u32(0),
+  u16(name.length), u16(0), u16(0), u16(0), u16(0), u32((0o100644 << 16) >>> 0), u32(offset), name,
+]);
+const eocdFor = (count, size, offset) => Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(count), u16(count), u32(size), u32(offset), u16(0)]);
+{
+  const central = centralFor(t("a"), 47 + 22);
+  hand.push(Buffer.concat([central, eocdFor(1, central.length, 0), localAt()]));
+  const local = Buffer.concat([localAt(), t("")]);
+  hand.push(Buffer.concat([local, eocdFor(1, 46, local.length + 22), centralFor(t(""), 0)]));
+  const plain = build([{ name: "a", data: t("hi") }]);
+  const eocd = plain.length - 22;
+  plain.writeUInt32LE(plain.length - plain.readUInt32LE(eocd + 16), eocd + 12);
+  hand.push(plain);
+}
 for (const h of hand) recordRead(h);
 
 // Archives from Python's zipfile (stored, deflated, directories, comments, extras).
