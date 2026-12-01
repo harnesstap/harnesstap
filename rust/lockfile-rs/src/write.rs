@@ -99,6 +99,13 @@ pub fn lockfile_document(lock: &Lockfile, apm_version: &str) -> String {
             .collect();
         doc.insert("local_deployed_file_hashes".into(), Value::Object(map));
     }
+    if let Some(hashes) = &lock.deployed_managed_hashes {
+        let map: Map<String, Value> = hashes
+            .iter()
+            .map(|(k, v)| (k.clone(), Value::String(v.clone())))
+            .collect();
+        doc.insert("local_deployed_managed_hashes".into(), Value::Object(map));
+    }
     doc.insert("root".into(), lock.root.clone().into());
     doc.insert(
         "resource_map_hash".into(),

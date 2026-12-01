@@ -32,6 +32,8 @@ pub struct SerializeOptions<'a> {
     pub skill_source_root: Option<&'a str>,
     pub project_root: Option<&'a str>,
     pub merge_live_skill_markdown: Option<bool>,
+    /// `surfaceWarnings`: where a serializer reports a shared config it left alone.
+    pub surface_warnings: Option<&'a std::cell::RefCell<Vec<Value>>>,
 }
 
 /// A frontmatter read: `data` as the parser returns it, and the body.

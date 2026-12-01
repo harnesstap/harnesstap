@@ -5,6 +5,7 @@ import { getPlatform } from "./registry.js";
 import {
   overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
+  managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
@@ -573,14 +574,17 @@ export class GrokBuildSerializer extends BaseSerializer {
         overlay.models = { default: metadata.model };
       }
 
-      files.push({
-        path: configPath,
-        content: overlayTomlPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => overlayTomlPreservingFormat(
           existingContent,
           overlay,
           mergeConfigDocuments,
         ),
-      });
+        options,
+        managedKeyShape(overlay, ["mcp_servers", "permission"]),
+      );
     }
 
     const hooks = resources.filter((r) => r.type === "hook");
@@ -592,14 +596,17 @@ export class GrokBuildSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      files.push({
-        path: relativeHooksPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        relativeHooksPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, relativeHooksPath)),
           generated as unknown as Record<string, unknown>,
           { mergeObjectKeys: ["hooks"] },
         ),
-      });
+        options,
+        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
+      );
     }
 
     return files;

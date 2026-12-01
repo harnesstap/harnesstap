@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
 import { filterInstructionsForTargetPath } from "../services/instruction-target.js";
 import type {
@@ -21,6 +21,8 @@ interface OpenCodeMcpConfigEntry {
   url?: string;
   environment?: Record<string, string>;
   env?: Record<string, string>;
+  headers?: Record<string, string>;
+  enabled?: boolean;
 }
 
 interface OpenCodeConfig {
@@ -29,8 +31,9 @@ interface OpenCodeConfig {
 
 interface OpenCodeSerializedMcpEntry {
   type: "remote" | "local";
-  enabled: true;
+  enabled: boolean;
   url?: string;
+  headers?: Record<string, string>;
   command?: string | string[];
   environment?: Record<string, string>;
 }
@@ -197,12 +200,14 @@ export class OpenCodeSerializer extends BaseSerializer {
         const config = JSON.parse(configContent) as OpenCodeConfig;
         if (config.mcp) {
           for (const [name, mcp] of Object.entries(config.mcp)) {
-            const metadata: McpServerMetadata = {
+            const metadata: McpServerMetadata & { enabled?: boolean } = {
               transport: mcp.type === "remote" ? "http" : "stdio",
               command: Array.isArray(mcp.command) ? mcp.command[0] : mcp.command,
               args: Array.isArray(mcp.command) ? mcp.command.slice(1) : undefined,
               url: mcp.url,
               env: mcp.environment || mcp.env,
+              ...(mcp.headers !== undefined ? { headers: mcp.headers } : {}),
+              ...(typeof mcp.enabled === "boolean" ? { enabled: mcp.enabled } : {}),
             };
             resources.push(
               this.makeResource(
@@ -313,12 +318,14 @@ export class OpenCodeSerializer extends BaseSerializer {
         const config = JSON.parse(configContent) as OpenCodeConfig;
         if (config.mcp) {
           for (const [name, mcp] of Object.entries(config.mcp)) {
-            const metadata: McpServerMetadata = {
+            const metadata: McpServerMetadata & { enabled?: boolean } = {
               transport: mcp.type === "remote" ? "http" : "stdio",
               command: Array.isArray(mcp.command) ? mcp.command[0] : mcp.command,
               args: Array.isArray(mcp.command) ? mcp.command.slice(1) : undefined,
               url: mcp.url,
               env: mcp.environment || mcp.env,
+              ...(mcp.headers !== undefined ? { headers: mcp.headers } : {}),
+              ...(typeof mcp.enabled === "boolean" ? { enabled: mcp.enabled } : {}),
             };
             resources.push(
               this.makeResource(
@@ -421,12 +428,15 @@ export class OpenCodeSerializer extends BaseSerializer {
     if (mcps.length > 0 && mcpPath) {
       const mcpConfig: Record<string, OpenCodeSerializedMcpEntry> = {};
       for (const r of mcps) {
-        const meta = r.metadata as McpServerMetadata;
+        const meta = r.metadata as McpServerMetadata & { enabled?: unknown };
+        // A server the user turned off stays off.
+        const enabled = typeof meta.enabled === "boolean" ? meta.enabled : true;
         if (meta.transport === "http" || meta.url) {
           mcpConfig[r.name] = {
             type: "remote",
             url: meta.url,
-            enabled: true,
+            ...(meta.headers && Object.keys(meta.headers).length > 0 ? { headers: meta.headers } : {}),
+            enabled,
           };
         } else {
           const command = meta.command ? [meta.command] : [];
@@ -435,13 +445,14 @@ export class OpenCodeSerializer extends BaseSerializer {
             type: "local",
             command: command.length <= 1 ? command[0] : command,
             environment: meta.env,
-            enabled: true,
+            enabled,
           };
         }
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, mcpPath)),
           {
             $schema: "https://opencode.ai/config.json",
@@ -449,7 +460,9 @@ export class OpenCodeSerializer extends BaseSerializer {
           },
           { mergeObjectKeys: ["mcp"] },
         ),
-      });
+        options,
+        managedKeyShape({ $schema: "https://opencode.ai/config.json", mcp: mcpConfig }, ["mcp"]),
+      );
     }
 
     return files;

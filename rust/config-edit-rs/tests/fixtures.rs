@@ -97,7 +97,7 @@ fn load() -> Value {
 fn replays_json_cases() {
     let doc = load();
     let cases = doc["json"].as_array().unwrap();
-    assert_eq!(cases.len(), 3858);
+    assert_eq!(cases.len(), 3876);
     let mut failures = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let raw = c["raw"].as_str();
@@ -109,16 +109,10 @@ fn replays_json_cases() {
                     .get("mergeObjectKeys")
                     .map(|k| serde_json::from_value(k.clone()).unwrap())
                     .unwrap_or_default();
-                let on = if opts["onUnparseable"] == "keep" {
-                    OnUnparseable::Keep
-                } else {
-                    OnUnparseable::Replace
-                };
                 result(overlay_json_preserving_format(
                     raw,
                     &obj(&c["overlay"]),
                     &keys,
-                    on,
                 ))
             }
             "update" => result(apply_json_object_update_preserving_format(
@@ -175,6 +169,36 @@ fn replays_toml_cases() {
             failures.push(format!(
                 "#{i} {} {:?}\n  want {}\n  got  {got}",
                 c["fn"], raw, c["out"]
+            ));
+        }
+    }
+    report(&failures);
+}
+
+#[test]
+fn replays_managed_key_cases() {
+    let doc = load();
+    let cases = doc["managed"].as_array().unwrap();
+    assert_eq!(cases.len(), 6951);
+    let mut failures = Vec::new();
+    for (i, c) in cases.iter().enumerate() {
+        let got = match c["fn"].as_str().unwrap() {
+            "shape" => {
+                let keys: Vec<String> = serde_json::from_value(c["keys"].clone()).unwrap();
+                managed_key_shape(&obj(&c["overlay"]), &keys)
+            }
+            "project" => managed_keys_projection(
+                c["path"].as_str().unwrap(),
+                c["content"].as_str().unwrap(),
+                &c["shape"],
+            )
+            .map_or(Value::Null, Value::String),
+            other => panic!("{other}"),
+        };
+        if got != c["out"] {
+            failures.push(format!(
+                "#{i} {}\n  want {}\n  got  {got}",
+                c["fn"], c["out"]
             ));
         }
     }

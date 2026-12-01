@@ -34,6 +34,8 @@ pub struct SerializedFile {
     pub path: String,
     pub content: String,
     pub encoding: Option<Encoding>,
+    /// `managedKeys`: the keys HarnessTap writes in a shared config (`ManagedKeyShape`).
+    pub managed_keys: Option<serde_json::Value>,
 }
 
 fn object<'a>(state: &'a Value, key: &str) -> Option<&'a Map<String, Value>> {
@@ -53,6 +55,37 @@ fn text(value: &Value) -> String {
     emit_rs::js::to_string(value)
 }
 
+/// `Object.values(value)`: an object's values (index keys first), an array's
+/// items, a string's UTF-16 units; nothing for anything else.
+fn js_values(value: &Value) -> Vec<Value> {
+    js_entries(value).into_iter().map(|(_, v)| v).collect()
+}
+
+/// `Object.entries(value)` for a value that is not `null` or `undefined`.
+fn js_entries(value: &Value) -> Vec<(String, Value)> {
+    match value {
+        Value::Object(m) => ordered_entries(m)
+            .into_iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+        Value::Array(a) => a
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (i.to_string(), v.clone()))
+            .collect(),
+        Value::String(s) => s
+            .encode_utf16()
+            .enumerate()
+            .map(|(i, u)| (i.to_string(), Value::String(String::from_utf16_lossy(&[u]))))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// What `Object.keys`, `Object.values` and `Object.entries` throw for `null`
+/// and `undefined` (Node's text).
+const NOT_AN_OBJECT: &str = "Cannot convert undefined or null to object";
+
 /// `flattenSnapshotFiles`: every file the state holds, first path wins.
 pub fn flatten_snapshot_files(state: &Value) -> Vec<SerializedFile> {
     let mut files = Vec::new();
@@ -63,15 +96,17 @@ pub fn flatten_snapshot_files(state: &Value) -> Vec<SerializedFile> {
                 path: path.to_owned(),
                 content: text(content),
                 encoding,
+                managed_keys: None,
             });
         }
     };
     for key in ["platform_files", "harness_files"] {
-        for (_, bucket) in entries(state, key) {
-            if let Some(bucket) = bucket.as_object() {
-                for (path, content) in ordered_entries(bucket) {
-                    push(path, content, None);
-                }
+        let Some(buckets) = state.get(key) else {
+            continue;
+        };
+        for bucket in js_values(buckets) {
+            for (path, content) in js_entries(&bucket) {
+                push(&path, &content, None);
             }
         }
     }
@@ -122,6 +157,15 @@ impl RestoreFile {
     /// The text view (lossy for bytes that are not UTF-8), never what gets written.
     pub fn content(&self, ctx: &Ctx) -> Result<String> {
         self.bytes(ctx).map(|b| utf8_lossy(&b))
+    }
+}
+
+/// `textRestoreFile` (`snapshot-revert.ts`): a file to write with exactly `text`.
+pub fn text_restore_file(path: &str, text: String, mode: Option<u32>) -> RestoreFile {
+    RestoreFile {
+        path: path.to_owned(),
+        mode,
+        source: Source::Text(text),
     }
 }
 
@@ -191,12 +235,20 @@ pub fn flatten_live_restore_files(
     state: &Value,
     snapshot_id: Option<&str>,
 ) -> Result<Vec<RestoreFile>> {
+    // `Object.keys(state.disk_files)` once it is not `undefined`.
+    if state.get("disk_files").is_some_and(Value::is_null) {
+        return Err(NOT_AN_OBJECT.into());
+    }
     let has_live_capture = !entries(state, "disk_files").is_empty()
         || !entries(state, "disk_files_base64").is_empty()
         || array_len(state, "absent_paths") > 0
         || !entries(state, "disk_links").is_empty()
         || array_len(state, "trashed_files") > 0;
     if !has_live_capture {
+        // `Object.values(state.platform_files)`.
+        if state.get("platform_files").is_none_or(Value::is_null) {
+            return Err(NOT_AN_OBJECT.into());
+        }
         return Ok(flatten_snapshot_files(state)
             .iter()
             .map(as_restore_file)

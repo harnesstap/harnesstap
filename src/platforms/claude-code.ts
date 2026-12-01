@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { listInstalledPluginPinCreateInputs } from "../plugins/claude-installed.js";
@@ -486,10 +487,13 @@ export class ClaudeCodeSerializer extends BaseSerializer {
       }
       const generated = JSON.stringify({ mcpServers: mcpConfig }, null, 2);
       const existing = this.readFile(join(projectRoot, mcpPath));
-      files.push({
-        path: mcpPath,
-        content: mergeClaudeUserJsonContent(existing, generated),
-      });
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => mergeClaudeUserJsonContent(existing, generated),
+        options,
+        managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["mcpServers"]),
+      );
     }
 
     // Permissions + env + hooks + model → .claude/settings.json
@@ -560,10 +564,13 @@ export class ClaudeCodeSerializer extends BaseSerializer {
       if (Object.keys(settings).length > 0) {
         const generated = JSON.stringify(settings, null, 2);
         const existing = this.readFile(join(projectRoot, settingsPath));
-        files.push({
-          path: settingsPath,
-          content: mergeClaudeSettingsContent(existing, generated),
-        });
+        this.pushSharedConfigFile(
+          files,
+          settingsPath,
+          () => mergeClaudeSettingsContent(existing, generated),
+          options,
+          managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["env", "permissions", "enabledPlugins"]),
+        );
       }
     }
 

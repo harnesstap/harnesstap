@@ -445,7 +445,11 @@ async function executeProjectApply(parsed: ParsedApplyBody): Promise<Response> {
   });
 
   const generatedFiles = generated.flatMap((result) =>
-    result.files.map((file) => ({ path: file.path, content: file.content })),
+    result.files.map((file) => ({
+      path: file.path,
+      content: file.content,
+      ...(file.managedKeys ? { managedKeys: file.managedKeys } : {}),
+    })),
   );
   const shouldVerifyHashes = Boolean(
     !parsed.update &&
@@ -464,6 +468,9 @@ async function executeProjectApply(parsed: ParsedApplyBody): Promise<Response> {
         executableTrust.optedIn && expectedHashes
           ? overlappingDeployedHashes(expectedHashes, generatedFiles)
           : expectedHashes,
+      ...(existingLock?.deployed_managed_hashes
+        ? { expectedManagedHashes: existingLock.deployed_managed_hashes }
+        : {}),
     });
   } catch (err) {
     if (err instanceof CriticalUnicodeError || err instanceof LockIntegrityError) {

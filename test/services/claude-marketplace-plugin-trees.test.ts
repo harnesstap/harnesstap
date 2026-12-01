@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { harnesstapDirForHomeRoot } from "../../src/db/connection.ts";
+import { listApplyRemovalBackups } from "../../src/models/apply-removal-backup.ts";
 import { reconcileMarketplacePluginTrees } from "../../src/services/claude-marketplace-plugin-trees.ts";
+import { hashGeneratedContent } from "../../src/services/materialization-ownership.ts";
 import {
   emitClaudeMarketplaceRegistrations,
   marketplacePluginSource,
@@ -149,5 +152,85 @@ describe("reconcileMarketplacePluginTrees", () => {
     rmSync(view("tool"), { recursive: true });
     reconcileMarketplacePluginTrees(ctx.homeDir);
     expect(readFileSync(join(mpDir(), "plugins/other/keep.md"), "utf8")).toBe("user");
+  });
+});
+
+describe("marketplace tree safety", () => {
+  const recordsPath = () => join(harnesstapDirForHomeRoot(ctx.homeDir), "cache", "marketplace-plugin-trees.json");
+  const writeRecords = (trees: Record<string, unknown>) => put(recordsPath(), JSON.stringify({ version: 1, trees }));
+  const readRecords = () => (JSON.parse(readFileSync(recordsPath(), "utf8")) as { trees: Record<string, Record<string, string>> }).trees;
+
+  it("never touches a recorded path that leaves the tree, and forgets it", () => {
+    const outside = join(ctx.homeDir, "notes.md");
+    put(outside, "mine\n");
+    put(join(ctx.homeDir, "abs.md"), "abs\n");
+    put(join(tree("tool"), "a.md"), "a\n");
+    put(join(tree("tool"), "keep.md"), "keep\n");
+    put(join(tree("tool"), "abs/k.md"), "k\n");
+    writeRecords({
+      [tree("tool")]: {
+        "../../../../../../notes.md": hashGeneratedContent("mine\n"),
+        [join(ctx.homeDir, "abs.md")]: hashGeneratedContent("abs\n"),
+        "a.md": hashGeneratedContent("a\n"),
+        // Inside the tree once joined, but named by a `..` or an absolute path.
+        "sub/../keep.md": hashGeneratedContent("keep\n"),
+        "/abs/k.md": hashGeneratedContent("k\n"),
+      },
+    });
+
+    reconcileMarketplacePluginTrees(ctx.homeDir, { applyId: "apply-tree" });
+
+    expect(readFileSync(outside, "utf8")).toBe("mine\n");
+    expect(existsSync(join(ctx.homeDir, "abs.md"))).toBe(true);
+    expect(existsSync(join(tree("tool"), "a.md"))).toBe(false);
+    expect(readFileSync(join(tree("tool"), "keep.md"), "utf8")).toBe("keep\n");
+    expect(readFileSync(join(tree("tool"), "abs/k.md"), "utf8")).toBe("k\n");
+    expect(readRecords()).toEqual({});
+    expect(listApplyRemovalBackups({ apply_id: "apply-tree" }).map((b) => b.relative_path)).toEqual([
+      `.claude/plugins/marketplaces/${MP}/plugins/tool/a.md`,
+    ]);
+  });
+
+  it("never touches a recorded tree outside the marketplace folders, and forgets it", () => {
+    const elsewhere = join(ctx.homeDir, "elsewhere");
+    put(join(elsewhere, "f.md"), "f\n");
+    writeRecords({ [elsewhere]: { "f.md": hashGeneratedContent("f\n") } });
+
+    reconcileMarketplacePluginTrees(ctx.homeDir);
+
+    expect(readFileSync(join(elsewhere, "f.md"), "utf8")).toBe("f\n");
+    expect(readRecords()).toEqual({});
+  });
+
+  it("backs up every tree file it removes or replaces", () => {
+    put(join(view("tool"), "a.md"), "one");
+    put(join(view("tool"), "gone.md"), "gone");
+    listPlugin("tool");
+    reconcileMarketplacePluginTrees(ctx.homeDir, { applyId: "apply-1" });
+
+    // A refresh that replaces a.md (new inode) and drops gone.md.
+    writeFileSync(join(view("tool"), "a.md.new"), "two");
+    renameSync(join(view("tool"), "a.md.new"), join(view("tool"), "a.md"));
+    rmSync(join(view("tool"), "gone.md"));
+    reconcileMarketplacePluginTrees(ctx.homeDir, { applyId: "apply-2", snapshotId: "snap-2" });
+
+    expect(readFileSync(join(tree("tool"), "a.md"), "utf8")).toBe("two");
+    expect(existsSync(join(tree("tool"), "gone.md"))).toBe(false);
+    const backups = listApplyRemovalBackups({ apply_id: "apply-2" });
+    expect(backups.map((b) => [b.relative_path, b.snapshot_id, b.content.toString("utf8")]).sort()).toEqual([
+      [`.claude/plugins/marketplaces/${MP}/plugins/tool/a.md`, "snap-2", "one"],
+      [`.claude/plugins/marketplaces/${MP}/plugins/tool/gone.md`, "snap-2", "gone"],
+    ]);
+  });
+
+  it("backs up the files of a tree it drops", () => {
+    put(join(view("tool"), "a.md"), "one");
+    listPlugin("tool");
+    reconcileMarketplacePluginTrees(ctx.homeDir);
+    rmSync(view("tool"), { recursive: true });
+    reconcileMarketplacePluginTrees(ctx.homeDir, { applyId: "apply-drop" });
+
+    expect(existsSync(tree("tool"))).toBe(false);
+    expect(listApplyRemovalBackups({ apply_id: "apply-drop" }).map((b) => b.content.toString("utf8"))).toEqual(["one"]);
   });
 });

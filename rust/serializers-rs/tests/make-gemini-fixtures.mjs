@@ -172,7 +172,10 @@ for (let i = 0; i < 300; i++) {
   for (const target of ["project", "global"]) {
     const rs = resources(target);
     const options = { target, projectRoot: HOME, ...(chance(0.2) ? { mergeLiveSkillMarkdown: false } : {}), ...(chance(0.2) ? { skillSourceRoot: HOME } : {}) };
-    calls.push({ fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) });
+    const warnings = [];
+    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
+    calls.push(call);
   }
   scenarios.push({ name: `tree-${i}`, tree, calls });
 }

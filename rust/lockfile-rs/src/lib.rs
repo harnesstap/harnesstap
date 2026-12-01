@@ -161,6 +161,9 @@ pub struct Lockfile {
     pub mcp_servers: Option<Vec<LockMcpServer>>,
     /// Path to hash, in the key order of the JavaScript object.
     pub deployed_file_hashes: Option<Vec<(String, String)>>,
+    /// `deployed_managed_hashes`: for shared configs, the hash of the keys HarnessTap
+    /// writes, in the key order of the JavaScript object.
+    pub deployed_managed_hashes: Option<Vec<(String, String)>>,
 }
 
 /// `ApmGitLockFields`.
@@ -376,6 +379,10 @@ pub fn lockfile_from_resolution(
         .deployed_files
         .as_deref()
         .map(deployed::deployed_file_hashes);
+    let managed = extras
+        .deployed_files
+        .as_deref()
+        .map(deployed::deployed_managed_hashes);
     let resource_map_hash = resource_map_hash(&plain_resources(result))?;
     let git_locks = extras.git_locks.as_deref();
     let plugins = result
@@ -427,6 +434,7 @@ pub fn lockfile_from_resolution(
         environment: non_empty(extras.environment.as_ref()),
         mcp_servers: (!mcp_servers.is_empty()).then_some(mcp_servers),
         deployed_file_hashes: deployed.filter(|d| !d.is_empty()),
+        deployed_managed_hashes: managed.filter(|d| !d.is_empty()),
     })
 }
 

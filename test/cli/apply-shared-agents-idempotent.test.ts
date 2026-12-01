@@ -122,4 +122,24 @@ describe("ht apply with harnesses that share AGENTS.md", () => {
     expect(result.stdout).toContain("Everything is up to date");
     expect(result.stdout).not.toMatch(/Wrote \d/);
   });
+
+  it("keeps applying after the user adds keys to the shared .mcp.json, and keeps them", async () => {
+    writeProject();
+    await applyJson();
+    const mcpPath = join(ctx.projectDir, ".mcp.json");
+    const live = JSON.parse(readFileSync(mcpPath, "utf-8")) as {
+      mcpServers: Record<string, Record<string, unknown>>;
+    };
+    live.mcpServers["local-fs"] = { ...live.mcpServers["local-fs"], timeout: 30 };
+    live.mcpServers.mine = { command: "mine" };
+    writeTextFile(mcpPath, `${JSON.stringify(live, null, 2)}\n`);
+
+    await applyJson();
+
+    const after = JSON.parse(readFileSync(mcpPath, "utf-8")) as {
+      mcpServers: Record<string, Record<string, unknown>>;
+    };
+    expect(after.mcpServers["local-fs"]).toMatchObject({ command: "npx", timeout: 30 });
+    expect(after.mcpServers.mine).toEqual({ command: "mine" });
+  });
 });

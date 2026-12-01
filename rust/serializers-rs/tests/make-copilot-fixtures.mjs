@@ -162,7 +162,9 @@ for (let i = 0; i < 400; i++) {
     onlyAlternate = i % 10 === 3;
     const rs = resources(platform);
     const options = { target, projectRoot: HOME };
-    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
+    const warnings = [];
+    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
     if (call.result && target === "global" && call.result.some((f) => f.path === ".copilot/mcp-config.json")) call.held = ".copilot/mcp-config.json";
     calls.push(call);
   }

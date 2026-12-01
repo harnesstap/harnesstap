@@ -4,17 +4,15 @@
 //! `~/.minimax/mcp/mcp.json` is read too).
 //!
 //! Both MCP files are an overlay of the managed `mcpServers`, key by key, over the live
-//! file (`mergeMinimaxMcpContent`). Held for a decision (same question as #703), with a
-//! `Held:` error where the original returns the file: a live MCP file that does not
-//! parse as a JSON object is replaced by a new file (the overlay's default
-//! `onUnparseable: "replace"`).
+//! file (`mergeMinimaxMcpContent`), entries merged key by key; a live MCP file that does
+//! not parse as a JSON object is left alone, with an `unreadable-config` warning.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
 use crate::support::{
-    HELD_PREFIX, file, key_count, push_unseen_skills, read, str_field, type_error,
+    file, key_count, push_shared_config_file, push_unseen_skills, read, str_field, type_error,
 };
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::mcp_config_bridge::{
@@ -223,9 +221,16 @@ impl MiniMaxCodeSerializer {
         Ok(resources)
     }
 
-    /// The `mcpServers` overlay merged into the live file at `relative`, or a `Held:`
-    /// error when the live file does not parse (the original replaces it).
-    fn merged_mcp_file(&self, mcps: &[&Value], root: &str, relative: &str) -> JsResult<Value> {
+    /// `pushSharedConfigFile` of the `mcpServers` overlay merged into the live file at
+    /// `relative`.
+    fn push_merged_mcp_file(
+        &self,
+        files: &mut Vec<Value>,
+        mcps: &[&Value],
+        root: &str,
+        relative: &str,
+        options: &SerializeOptions,
+    ) -> JsResult<()> {
         let mut servers = Map::new();
         for server in mcps {
             let entry = emit_minimax_mcp_server(server.get("metadata"))?;
@@ -242,26 +247,19 @@ impl MiniMaxCodeSerializer {
         let mut overlay = Map::new();
         overlay.insert("mcpServers".into(), Value::Object(servers));
         let existing = self.base.read_file(&join(&[root, relative]));
-        if let Some(raw) = existing.as_deref().filter(|r| !r.is_empty())
-            && parse_json_object(raw).is_none()
-        {
-            return Err(format!(
-                "{HELD_PREFIX}minimax-code would replace {relative}, which it cannot parse, with a new file; held for a decision"
-            ));
-        }
+        let merge_keys = ["mcpServers".to_owned()];
         // `mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers }))`.
-        Ok(file(
+        push_shared_config_file(
+            files,
+            self.base.platform_id,
             relative,
-            overlay_json_preserving_format(
-                existing.as_deref(),
-                &overlay,
-                &["mcpServers".to_owned()],
-                OnUnparseable::Replace,
-            )?,
-        ))
+            overlay_json_preserving_format(existing.as_deref(), &overlay, &merge_keys),
+            options,
+            Some(managed_key_shape(&overlay, &merge_keys)),
+        )
     }
 
-    /// `serialize`: the files for `resources`, or a `Held:` error (module docs).
+    /// `serialize`: the files for `resources`.
     pub fn serialize(
         &self,
         resources: &[Value],
@@ -309,7 +307,7 @@ impl MiniMaxCodeSerializer {
         };
         let mcps = b.mcp_servers_for_target(resources, Some(mcp_path))?;
         if !mcps.is_empty() {
-            files.push(self.merged_mcp_file(&mcps, project_root, relative)?);
+            self.push_merged_mcp_file(&mut files, &mcps, project_root, relative, options)?;
         }
         Ok(files)
     }

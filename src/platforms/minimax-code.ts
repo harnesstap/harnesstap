@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { parseMcpServerEntry, parseMcpServersDocument } from "../services/mcp-config-bridge.js";
@@ -239,10 +240,13 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
         servers[server.name] = emitMinimaxMcpServer(server.metadata as McpServerMetadata);
       }
       const existing = this.readFile(join(projectRoot, PROJECT_MCP_PATH));
-      files.push({
-        path: PROJECT_MCP_PATH,
-        content: mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
-      });
+      this.pushSharedConfigFile(
+        files,
+        PROJECT_MCP_PATH,
+        () => mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
+        options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+      );
     }
 
     return files;
@@ -280,10 +284,13 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
     }
 
     const existing = this.readFile(join(homeRoot, MINIMAX_MCP_RELATIVE));
-    files.push({
-      path: MINIMAX_MCP_RELATIVE,
-      content: mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
-    });
+    this.pushSharedConfigFile(
+      files,
+      MINIMAX_MCP_RELATIVE,
+      () => mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
+      options,
+      managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+    );
 
     return files;
   }

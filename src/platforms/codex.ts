@@ -5,6 +5,7 @@ import { getPlatform } from "./registry.js";
 import {
   overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
+  managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { parseMcpToolFilters } from "../services/mcp-config-bridge.js";
@@ -628,14 +629,17 @@ export class CodexSerializer extends BaseSerializer {
         }
       }
 
-      files.push({
-        path: configPath,
-        content: overlayTomlPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => overlayTomlPreservingFormat(
           existingContent,
           overlay,
           mergeConfigDocuments,
         ),
-      });
+        options,
+        managedKeyShape(overlay, ["mcp_servers", "permissions", "shell_environment_policy"]),
+      );
     }
 
     if (commandsPath) {
@@ -655,14 +659,17 @@ export class CodexSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      files.push({
-        path: hooksPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        hooksPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, hooksPath)),
           generated as unknown as Record<string, unknown>,
           { mergeObjectKeys: ["hooks"] },
         ),
-      });
+        options,
+        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
+      );
     }
 
     return files;

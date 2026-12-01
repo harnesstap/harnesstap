@@ -8,6 +8,7 @@ use serde_json::Value;
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
 use serializers_rs::muse_code::MuseCodeSerializer;
+use std::cell::RefCell;
 use std::fs;
 
 fn build_tree(home: &str, ops: &[Value]) {
@@ -26,7 +27,12 @@ fn build_tree(home: &str, ops: &[Value]) {
     }
 }
 
-fn call(serializer: &MuseCodeSerializer, f: &str, a: &[Value]) -> Result<Value, String> {
+fn call(
+    serializer: &MuseCodeSerializer,
+    f: &str,
+    a: &[Value],
+    warnings: &RefCell<Vec<Value>>,
+) -> Result<Value, String> {
     let root = a[0].as_str().unwrap_or_default();
     Ok(Value::from(match f {
         "scan" => serializer.scan(root)?,
@@ -42,6 +48,7 @@ fn call(serializer: &MuseCodeSerializer, f: &str, a: &[Value]) -> Result<Value, 
                 project_root: o.get("projectRoot").and_then(Value::as_str),
                 skill_source_root: o.get("skillSourceRoot").and_then(Value::as_str),
                 merge_live_skill_markdown: o.get("mergeLiveSkillMarkdown").and_then(Value::as_bool),
+                surface_warnings: Some(warnings),
             };
             serializer.serialize(a[0].as_array().unwrap(), a[1].as_str().unwrap(), &options)?
         }
@@ -54,9 +61,6 @@ fn held_message(kind: &str) -> String {
     match kind {
         "whole" => format!(
             "{HELD_PREFIX}muse-code would write .muse/hooks.json whole, without reading the live file; held for a decision"
-        ),
-        "unparseable" => format!(
-            "{HELD_PREFIX}muse-code would replace {settings}, which it cannot parse, with a new file; held for a decision"
         ),
         "hooks" => format!(
             "{HELD_PREFIX}muse-code would replace the hooks key of {settings} whole, dropping hooks it does not manage; held for a decision"
@@ -80,7 +84,8 @@ fn replays_the_recorded_muse_code_calls() {
         build_tree(home, scenario["tree"].as_array().unwrap());
         for c in scenario["calls"].as_array().unwrap() {
             let f = c["fn"].as_str().unwrap();
-            let got = call(&serializer, f, c["args"].as_array().unwrap());
+            let warnings = RefCell::new(Vec::new());
+            let got = call(&serializer, f, c["args"].as_array().unwrap(), &warnings);
             let want = match (c.get("held").and_then(Value::as_str), c.get("error")) {
                 (Some(kind), _) => {
                     held += 1;
@@ -90,6 +95,13 @@ fn replays_the_recorded_muse_code_calls() {
                 (None, None) => Ok(emit_rs::json::stringify(&c["result"], "")),
             };
             let got = got.map(|v| emit_rs::json::stringify(&v, ""));
+            let got = (got, Value::Array(warnings.take()));
+            let want = (
+                want,
+                c.get("warnings")
+                    .cloned()
+                    .unwrap_or(Value::Array(Vec::new())),
+            );
             checked += 1;
             if got != want {
                 mismatched += 1;

@@ -3,7 +3,7 @@
 //! of the shared JSON configs.
 
 use apm_rs::hook_serialization::strip_plugin_root_commands_from_hooks_object;
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
+use config_edit_rs::{overlay_json_preserving_format, parse_json_object};
 use platforms_rs::{PlatformPaths, get_all_platforms};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
@@ -166,12 +166,11 @@ pub fn merge_claude_settings_content(
         existing_raw,
         &generated,
         &merge_keys(&["env", "permissions", "enabledPlugins"]),
-        OnUnparseable::Replace,
     )
 }
 
 /// `mergeClaudeUserJsonContent`: overlay `mcpServers` onto `~/.claude.json`,
-/// keeping every other key; a live file that does not parse is kept.
+/// keeping every other key; a live file that does not parse is refused.
 pub fn merge_claude_user_json_content(
     existing_raw: Option<&str>,
     generated_raw: &str,
@@ -179,12 +178,7 @@ pub fn merge_claude_user_json_content(
     let Some(generated) = parse_json_object(generated_raw) else {
         return Ok(existing_raw.unwrap_or(generated_raw).to_owned());
     };
-    overlay_json_preserving_format(
-        existing_raw,
-        &generated,
-        &merge_keys(&["mcpServers"]),
-        OnUnparseable::Keep,
-    )
+    overlay_json_preserving_format(existing_raw, &generated, &merge_keys(&["mcpServers"]))
 }
 
 /// `mergeMuseSettingsContent`: `schema_version: 1` first, `mcp_servers` key by key.
@@ -201,12 +195,7 @@ pub fn merge_muse_settings_content(
     for (k, v) in emit_rs::js::ordered_entries(&generated) {
         overlay.insert(k.clone(), v.clone());
     }
-    overlay_json_preserving_format(
-        existing_raw,
-        &overlay,
-        &merge_keys(&["mcp_servers"]),
-        OnUnparseable::Replace,
-    )
+    overlay_json_preserving_format(existing_raw, &overlay, &merge_keys(&["mcp_servers"]))
 }
 
 /// `mergeMinimaxMcpContent`: `mcpServers` key by key.
@@ -217,10 +206,5 @@ pub fn merge_minimax_mcp_content(
     let Some(generated) = parse_json_object(generated_raw) else {
         return Ok(generated_raw.to_owned());
     };
-    overlay_json_preserving_format(
-        existing_raw,
-        &generated,
-        &merge_keys(&["mcpServers"]),
-        OnUnparseable::Replace,
-    )
+    overlay_json_preserving_format(existing_raw, &generated, &merge_keys(&["mcpServers"]))
 }
