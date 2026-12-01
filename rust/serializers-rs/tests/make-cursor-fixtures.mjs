@@ -90,6 +90,15 @@ const RULE_DOCS = [
   "---\nglobs: 2024-01-02\nalwaysApply: true\n---\nDate globs\n",
   "---\ndescription: 42\nalwaysApply: false\n---\nNumber description\n",
   "---\nalwaysApply: \"true\"\n---\nString true\n",
+  "---\nglobs: \"\"\nalwaysApply: true\ndescription: \"\"\n---\nEmpty string globs\n",
+  "---\nglobs: false\nalwaysApply: true\ndescription: false\n---\nFalse globs\n",
+  "---\nglobs: 0\nalwaysApply: true\ndescription: 0\n---\nZero globs\n",
+  "---\nglobs: ~\nalwaysApply: true\ndescription: ~\n---\nNull globs\n",
+  "---\nglobs: .nan\nalwaysApply: true\ndescription: .nan\n---\nNaN globs\n",
+  "---\nglobs: true\ndescription: true\n---\nTrue globs\n",
+  "---\nglobs: 3\ndescription: 1.5\n---\nNumber globs\n",
+  "---\nglobs: !!binary aGk=\n---\nBinary globs\n",
+  "---\nglobs: !!binary \"\"\nalwaysApply: true\n---\nEmpty binary globs\n",
   "No frontmatter\n",
   "---\nbad: [\n---\nx\n",
   "",
@@ -199,7 +208,7 @@ function resources(target) {
       {},
     ]);
     const r = { type: "plugin", name: pick(NAMES), content: "", metadata };
-    const origin = pick([undefined, null, "alpha@team", "noat", 5]);
+    const origin = pick([undefined, null, "alpha@team", "noat", 5, ["@"], ["a@b"], []]);
     if (origin !== undefined) r.origin_ref = origin;
     add(r);
   }

@@ -50,11 +50,10 @@ fn js_truthy(value: &JsValue) -> bool {
     }
 }
 
-/// `globs.length === 0` for whatever `data.globs` held.
+/// `globs.length === 0` for whatever `data.globs` held (a string was split already).
 fn has_no_globs(globs: &JsValue) -> bool {
     match globs {
         JsValue::Array(items) => items.is_empty(),
-        JsValue::String(s) => s.is_empty(),
         JsValue::Buffer(bytes) => bytes.is_empty(),
         JsValue::Object(_) => globs.get("length") == Some(&JsValue::Number(0.0)),
         _ => false,
