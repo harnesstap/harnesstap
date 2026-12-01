@@ -125,6 +125,10 @@ fn yaml_with_shared_collections_matches_the_original() {
                 emit_rs::yaml::stringify_default_quoting_whitespace_shared(&case["input"], &groups),
                 &case["quoted"],
             ),
+            (
+                emit_rs::yaml::stringify_shared(&case["input"], &groups),
+                &case["zero"],
+            ),
         ] {
             let expected = expected.as_str().unwrap();
             if actual != expected {

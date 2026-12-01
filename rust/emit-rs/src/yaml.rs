@@ -154,6 +154,13 @@ pub fn stringify(value: &Value) -> String {
     NO_SHARED.with(|shared| document(value, 0, false, shared))
 }
 
+/// [`stringify`] where the collections at the paths of each group are one object, as
+/// [`stringify_default_shared`] writes them.
+pub fn stringify_shared(value: &Value, groups: &[Vec<Vec<PathStep>>]) -> String {
+    let shared = Shared::new(value, groups);
+    document(value, 0, false, &shared)
+}
+
 /// The YAML text `stringify(value)` writes with the default options, trailing
 /// newline included.
 pub fn stringify_default(value: &Value) -> String {
