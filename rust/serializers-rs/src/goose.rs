@@ -362,15 +362,6 @@ impl Shared {
             group.retain(|p| !p.starts_with(path));
         }
     }
-
-    /// The groups that still reach one collection at two paths or more.
-    fn resolve(&self) -> yaml_rs::SharedGroups {
-        self.groups
-            .iter()
-            .filter(|g| g.len() > 1)
-            .cloned()
-            .collect()
-    }
 }
 
 /// `mergeGooseConfig(existingContent, mcpServers, record)`: the live `config.yaml` with
@@ -428,30 +419,8 @@ fn merge_goose_config(
     let mut merged = spread(&Value::Object(existing));
     let mut current = match merged.get("extensions") {
         Some(Value::Object(extensions)) => {
-            let next = without_stale_command_fields(extensions, servers, record)?;
-            if record.is_some_and(truthy) {
-                // A copy of each entry it changes, without the `cmd` and `args` it deletes.
-                for (name, metadata) in final_goose_servers(servers) {
-                    let (Some(Value::Object(live)), true) =
-                        (extensions.get(name), is_http(metadata))
-                    else {
-                        continue;
-                    };
-                    for at in below(&[name]) {
-                        shared.drop_at(&at);
-                    }
-                    let kept = next.get(name).and_then(Value::as_object);
-                    for field in GOOSE_COMMAND_FIELDS {
-                        if live.contains_key(field) && !kept.is_some_and(|k| k.contains_key(field))
-                        {
-                            for at in below(&[name, field]) {
-                                shared.drop_below(&at);
-                            }
-                        }
-                    }
-                }
-            }
-            next
+            // The entries it copies are new mappings; the server loop below drops them.
+            without_stale_command_fields(extensions, servers, record)?
         }
         _ => Map::new(),
     };
@@ -509,7 +478,8 @@ fn merge_goose_config(
     for mirror in mirrors.iter().filter(|m| **m != extensions) {
         set_at(&mut next, mirror, current.clone());
     }
-    let groups = shared.resolve();
+    // A group left with one path is never met twice, so it writes no anchor.
+    let groups = shared.groups;
     // What `stringify` writes of it: the `undefined` keys left out.
     let mut written = next.clone();
     for mirror in &mirrors {

@@ -142,6 +142,10 @@ const CONFIG_DOCS = [
   () => "list:\n  - &x {cmd: a, envs: {Z: z}}\n  - *x\nextensions:\n  one: *x\n  two: *x\n",
   () => "s: &s {k: 1}\nmany: [*s, *s, *s, *s, *s, *s, *s, *s, *s, *s]\nextensions:\n  one: {cmd: z}\n  keep: *s\n",
   () => "a: &a [*a]\nextensions: {}\n",
+  () => "x: &x {q: 1}\nextensions:\n  one: {cmd: a, envs: {A: *x, B: [*x]}, args: [*x]}\n  two: {uri: https://t, cmd: b, args: [*x, [*x]]}\n  \"10\": [*x]\nkeep: *x\n",
+  () => "l: &l [a, {b: 1}]\nextensions: *l\n",
+  () => "l: &l [a, {b: 1}]\nextensions:\n  two: *l\n  one: *l\n  keep: *l\n",
+  () => "c: &c [x, [y]]\nextensions:\n  two: {uri: https://x, cmd: c, args: *c}\n  one: {cmd: o, args: *c}\nkeep: *c\n",
   () => "tmpl: &tm\n  one: {cmd: a}\n  two:\n    cmd: b\n    args: [x]\nextensions: *tm\n",
   () => "GOOSE_MODE: auto\nextensions:\n  one:\n    type: stdio\n    cmd: |\n      multi\n      line\n    description: >\n      folded\n  keep:\n    cmd: k\n    envs: {B: '2'}\n    env_keys: null\n",
   () => "extensions:\n  one:\n    type: stdio\n    cmd: npx\n    args: [-y, pkg]\n    timeout: .inf\n",
@@ -250,6 +254,7 @@ function resources() {
       { transport: "sse", url: "https://sse" },
       { url: "https://u", env: { X: "x" } },
       { transport: "stdio", command: ["a", "b"], args: "s" },
+      { transport: "stdio", command: "n", args: [["n"], { q: 1 }], env: { A: { q: 1 }, B: [1] } },
     ]);
     const r = { type: "mcp_server", name: pick(["one", "two", "10", "__proto__", "keep", "developer"]), content: "", source: pick(["~/.config/goose/config.yaml", ".config/goose/config.yaml", "", ".mcp.json"]), metadata };
     if (metadata && typeof metadata === "object" && chance(0.15)) metadata.harness_scope = pick([["goose"], ["claude-code"]]);
@@ -360,6 +365,36 @@ for (let i = 0; i < 500; i++) {
     const chainPlugins = await pluginRecords();
     const call = await serializeCall(s, chainTree, next.resources, next.options);
     scenarios.push({ name: `tree-${i}-chain-${next.target}-${n}`, tree: chainTree, plugins: chainPlugins, calls: [call] });
+  }
+}
+// Every file with aliases against each server name and shape: one merge with no record, and
+// for a stdio server a second merge that moves it to http with the first merge's record, so
+// the original deletes the live `cmd` and `args`.
+const ALIAS_METADATA = [
+  { transport: "stdio", command: "n", args: [["n"], { q: 1 }], env: { A: { q: 1 }, B: [1] } },
+  { transport: "stdio", command: "npx", args: ["-y", "pkg"] },
+  { transport: "http", url: "https://s" },
+  { transport: "http" },
+];
+const aliasDocs = CONFIG_DOCS.map((doc) => doc()).filter((t) => t.includes("&") && !circularAlias(t));
+for (const [d, doc] of aliasDocs.entries()) {
+  for (const name of ["one", "two", "10", "keep"]) {
+    for (const [m, metadata] of ALIAS_METADATA.entries()) {
+      const s = new GooseSerializer();
+      const configPath = ".config/goose/config.yaml";
+      const options = { target: "project", projectRoot: HOME };
+      const tree = buildTree([["file", configPath, doc]]);
+      const rs = [{ type: "mcp_server", name, content: "", source: configPath, metadata: structuredClone(metadata) }];
+      const call = await serializeCall(s, tree, rs, options);
+      scenarios.push({ name: `alias-${d}-${name}-${m}`, tree, plugins: await pluginRecords(), calls: [call] });
+      const written = (call.result ?? []).find((f) => f.path === configPath);
+      if (metadata.transport !== "stdio" || !written) continue;
+      const chainTree = buildTree([["file", configPath, written.content]]);
+      const http = [{ type: "mcp_server", name, content: "", source: configPath, metadata: { transport: "http", url: "https://moved" } }];
+      const record = { [configPath]: written.managedEntries };
+      const moved = await serializeCall(s, chainTree, http, { ...options, managedEntryRecords: record });
+      scenarios.push({ name: `alias-${d}-${name}-${m}-moved`, tree: chainTree, plugins: await pluginRecords(), calls: [moved] });
+    }
   }
 }
 rmSync(HOME, { recursive: true, force: true });
