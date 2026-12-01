@@ -142,6 +142,26 @@ fn edits_with_undefined_keys_like_the_original() {
             &stringify_default,
             &fallback,
         );
+        // The value in an `undefined` key's place is ignored, whatever it is.
+        for placeholder in [
+            serde_json::json!({ "x": [1] }),
+            serde_json::json!(["x", { "y": 1 }]),
+        ] {
+            let mut placed = next.clone();
+            for path in &undefined {
+                place(&mut placed, path, &placeholder);
+            }
+            let again = edit_yaml_preserving_comments_with_undefined(
+                source,
+                &placed,
+                &undefined,
+                &stringify_default,
+                &fallback,
+            );
+            if format!("{again:?}") != format!("{got:?}") {
+                failures.push(format!("placeholder {placeholder} changes {source:?}"));
+            }
+        }
         match &got {
             Ok(text) if text == want => {}
             Err(yaml_rs::YamlError::Unsupported(_)) if may_refuse(source) => refused += 1,
@@ -160,4 +180,16 @@ fn edits_with_undefined_keys_like_the_original() {
         cases.len(),
         failures[..failures.len().min(4)].join("\n\n")
     );
+}
+
+/// Sets the value at `path` (its parent exists) to `value`.
+fn place(root: &mut Value, path: &[yaml_rs::PathStep], value: &Value) {
+    let mut at = root;
+    for step in path {
+        at = match step {
+            yaml_rs::PathStep::Key(k) => at.as_object_mut().unwrap().get_mut(k).unwrap(),
+            yaml_rs::PathStep::Index(i) => &mut at.as_array_mut().unwrap()[*i],
+        };
+    }
+    *at = value.clone();
 }
