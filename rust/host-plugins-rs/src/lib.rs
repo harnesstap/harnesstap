@@ -12,6 +12,7 @@
 //! `writeInstalledPluginRecord` with its safety fix (`claude_installed_write`);
 //! `pruneManagedCursorLocalPlugins` stays out.
 
+pub mod ap_validate;
 pub mod claude_installed;
 pub mod claude_installed_write;
 pub mod claude_marketplaces;
