@@ -211,7 +211,7 @@ fn holds_where_the_original_may_differ() {
         home_root: &home,
         cwd: root,
         data_dirs: &NoDataDirs,
-            then_throw: None,
+        then_throw: None,
     };
     let pin = |metadata: Value| -> Resource {
         serde_json::from_value(json!({

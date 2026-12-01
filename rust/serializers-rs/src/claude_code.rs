@@ -18,8 +18,8 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string, resolve};
 use crate::support::{
-    COMMAND_AND_ARGS, HELD_PREFIX, file, hook_entries, hook_resource_json, key_count,
-    push_shared_config_file, read, str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_shared_config_file,
+    read, str_field, type_error, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
 use config_edit_rs::managed_entries::ConfigFormat;

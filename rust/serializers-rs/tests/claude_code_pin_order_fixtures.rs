@@ -61,5 +61,10 @@ fn replays_a_throwing_pin_check_among_pins() {
         }
     }
     let _ = fs::remove_dir_all(home);
-    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad.iter().take(3).cloned().collect::<Vec<_>>().join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} differ:\n{}",
+        bad.len(),
+        bad.iter().take(3).cloned().collect::<Vec<_>>().join("\n")
+    );
 }
