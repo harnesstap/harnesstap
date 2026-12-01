@@ -327,7 +327,7 @@ for (let i = 0; i < 120; i++) {
     }
   }
   if (paths.includes("toString") && rnd(2)) {
-    expected.toString = h("x");
+    expected.toString = pick([h("x"), ""]);
     if (rnd(2)) expectedManaged.toString = pick([h("x"), ""]);
   }
   const withRoot = rnd(2) === 0;
