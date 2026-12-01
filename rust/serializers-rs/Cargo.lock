@@ -429,6 +429,7 @@ dependencies = [
  "models-rs",
  "node-semver-rs",
  "plugin-model-rs",
+ "rusqlite",
  "serde_json",
  "settings-rs",
 ]

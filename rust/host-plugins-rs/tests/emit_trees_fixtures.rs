@@ -178,3 +178,72 @@ fn replays_emit_host_plugin_trees() {
         bad.iter().take(4).cloned().collect::<Vec<_>>().join("\n")
     );
 }
+
+/// Where the port cannot know the original's outcome it refuses with a `Held:` error and copies
+/// nothing: an `installed_plugins.json` `serde_json` refuses (a lone surrogate, which
+/// `JSON.parse` reads), a marketplace name that is a list or an object, and a pending
+/// `installed_plugins.json` whose content is not text.
+#[test]
+fn holds_where_the_original_may_differ() {
+    let root = "/tmp/ht-emit-trees-held";
+    let _ = fs::remove_dir_all(root);
+    let home = format!("{root}/home");
+    let tree = format!("{home}/.claude/plugins/cache/mp/p/1.0.0");
+    fs::create_dir_all(format!("{tree}/.claude-plugin")).unwrap();
+    fs::write(
+        format!("{tree}/.claude-plugin/plugin.json"),
+        r#"{"name":"p"}"#,
+    )
+    .unwrap();
+    let conn = Connection::open_in_memory().unwrap();
+    let db = Db::from_connection(conn, ":memory:");
+    let ht = format!("{root}/ht");
+    let env = move |k: &str| (k == "HARNESSTAP_HOME").then(|| ht.clone());
+    let ctx = Ctx {
+        db: &db,
+        env: &env,
+        clock: &FixedClock,
+        ids: &NoIds,
+    };
+    let options = EmitHostPluginTreesOptions {
+        layout: HostPluginLayout::ClaudeCode,
+        home_root: &home,
+        cwd: root,
+        data_dirs: &NoDataDirs,
+    };
+    let pin = |metadata: Value| -> Resource {
+        serde_json::from_value(json!({
+            "id": "r", "type": "plugin", "name": "p", "description": "", "content": "",
+            "metadata": metadata, "source": "", "namespace": "", "origin_kind": "",
+            "origin_ref": "p@mp", "content_hash": "", "content_blob_ref": "",
+            "created_at": "", "updated_at": "",
+        }))
+        .unwrap()
+    };
+    let version = json!({ "source_kind": "marketplace", "resolved_version": "1.0.0" });
+    let run = |resources: &[Resource], files: Vec<Value>| {
+        let mut warnings = Vec::new();
+        emit_host_plugin_trees(&ctx, resources, &options, files, &mut warnings)
+    };
+    let is_held = |r: Result<Vec<Value>, String>| {
+        r.is_err_and(|e| e.starts_with("Held: emit host plugin trees would "))
+    };
+
+    // Without anything odd the tree is copied and registered.
+    assert!(run(&[pin(version.clone())], Vec::new()).is_ok_and(|files| files.len() == 3));
+
+    let installed = format!("{home}/.claude/plugins/installed_plugins.json");
+    fs::write(&installed, r#"{"plugins":{"x":"\ud800"}}"#).unwrap();
+    assert!(is_held(run(&[pin(version.clone())], Vec::new())));
+    fs::remove_file(&installed).unwrap();
+
+    for name in [json!(["mp"]), json!({ "mp": 1 })] {
+        let mut metadata = version.clone();
+        metadata["marketplace_name"] = name;
+        assert!(is_held(run(&[pin(metadata)], Vec::new())));
+    }
+
+    let pending = json!({ "path": ".claude/plugins/installed_plugins.json", "content": 5 });
+    assert!(is_held(run(&[pin(version)], vec![pending])));
+    let _ = fs::remove_dir_all(root);
+}

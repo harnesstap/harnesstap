@@ -15,11 +15,11 @@ fs-layer-rs = { path = "../fs-layer-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+rusqlite = { version = "0.37", features = ["bundled"] }
 settings-rs = { path = "../settings-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [dev-dependencies]
-rusqlite = { version = "0.37", features = ["bundled"] }
 ulid = "1"
 
 [lints.clippy]

@@ -346,3 +346,90 @@ pub fn emit_host_plugin_trees(
     )?;
     Ok(files)
 }
+
+/// `${PLUGIN_DATA}` from a serializer: the original makes `~/.harnesstap/plugin-data/<plugin>`
+/// and records it in the database while it serializes. Held.
+struct HeldDataDirs;
+impl PluginDataDirs for HeldDataDirs {
+    fn ensure(&self, plugin_name: &str) -> Result<(String, Option<String>), String> {
+        Err(held(format!(
+            "would make the plugin data folder for {plugin_name} and record it in the database"
+        )))
+    }
+}
+
+/// A host plugin pin as a serializer holds it (`isHostPluginPinResource` already true), as a
+/// `Resource`. Held where the type, the name or a present `origin_ref` is not a string.
+fn pin_resource(value: &Value) -> Result<Resource, String> {
+    let text = |key: &str| -> Result<String, String> {
+        match value.get(key) {
+            Some(Value::String(s)) => Ok(s.clone()),
+            other => Err(held(format!(
+                "would read the pin's {key}, which is {} (not a string)",
+                other.map_or("missing".to_owned(), Value::to_string)
+            ))),
+        }
+    };
+    let optional = |key: &str| {
+        value
+            .get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    };
+    Ok(Resource {
+        id: optional("id"),
+        resource_type: text("type")?,
+        name: text("name")?,
+        description: optional("description"),
+        content: optional("content"),
+        metadata: value.get("metadata").cloned().unwrap_or(Value::Null),
+        source: optional("source"),
+        namespace: optional("namespace"),
+        origin_kind: optional("origin_kind"),
+        // `resource.origin_ref?.includes("@")`: a missing or null ref reads as one without `@`.
+        origin_ref: match value.get("origin_ref") {
+            None | Some(Value::Null) => String::new(),
+            Some(_) => text("origin_ref")?,
+        },
+        content_hash: optional("content_hash"),
+        content_blob_ref: optional("content_blob_ref"),
+        created_at: optional("created_at"),
+        updated_at: optional("updated_at"),
+    })
+}
+
+/// `emitHostPluginTrees` as the Claude Code and Cursor serializers call it: `pins` are the
+/// resources `isHostPluginPinResource` accepts, in order (the others add nothing). Reads the
+/// process environment and clock, and the current directory for a relative install path.
+/// Nothing on this path reads the database, so the context's is an empty in-memory one.
+pub fn emit_host_plugin_trees_for_serializer(
+    pins: &[Value],
+    layout: HostPluginLayout,
+    home_root: &str,
+    files: Vec<Value>,
+    surface_warnings: &mut Vec<Value>,
+) -> Result<Vec<Value>, String> {
+    let resources = pins
+        .iter()
+        .map(pin_resource)
+        .collect::<Result<Vec<_>, _>>()?;
+    let conn = rusqlite::Connection::open_in_memory().map_err(|e| e.to_string())?;
+    let db = db_rs::connection::Db::from_connection(conn, ":memory:");
+    let ctx = Ctx {
+        db: &db,
+        env: &db_rs::paths::ProcessEnv,
+        clock: &models_rs::SystemClock,
+        ids: &models_rs::UlidIds,
+    };
+    let cwd = std::env::current_dir()
+        .map(|d| d.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let options = EmitHostPluginTreesOptions {
+        layout,
+        home_root,
+        cwd: &cwd,
+        data_dirs: &HeldDataDirs,
+    };
+    emit_host_plugin_trees(&ctx, &resources, &options, files, surface_warnings)
+}

@@ -8,15 +8,15 @@
 //! key by key; a server's old `command` and `args` go only when they are still what
 //! HarnessTap last wrote (question 2). `hooks.json` merges each event entry by entry.
 //!
-//! Held (the #703 question): at home, the original copies host plugin trees into
-//! `~/.cursor/plugins/local` (`emitHostPluginTrees`). With any host plugin pin among the
-//! resources, the port fails with a `Held:` error instead.
+//! At home, host plugin pins are copied into `~/.cursor/plugins/local` (`emitHostPluginTrees`,
+//! host-plugins-rs `emit_trees`); a plugin Cursor already runs from a marketplace install is
+//! left in place. Held: the cases `emit_trees` holds.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::support::{
-    COMMAND_AND_ARGS, HELD_PREFIX, file, hook_entries, push_hooks_config_file,
-    push_shared_config_file, read, str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, push_hooks_config_file, push_shared_config_file, read,
+    str_field, type_error, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{
     BuildHooksJsonOptions, HooksJsonShape, build_hooks_json, scan_hooks_file,
@@ -31,13 +31,6 @@ use serializer_services_rs::instruction_target::filter_instructions_for_target_p
 use serializer_services_rs::mcp_config_bridge::{
     emit_cursor_mcp_server_entry, parse_mcp_servers_document,
 };
-
-/// The `Held:` error for host plugin trees at home.
-pub fn held_host_plugin_trees() -> String {
-    format!(
-        "{HELD_PREFIX}cursor would copy host plugin trees into ~/.cursor/plugins/local; held for a decision"
-    )
-}
 
 /// JavaScript truthiness of a frontmatter value (a `Date` or `Buffer` is an object).
 fn js_truthy(value: &JsValue) -> bool {
@@ -486,20 +479,27 @@ impl CursorSerializer {
         }
 
         if global {
-            // `emitHostPluginTrees`: `assignCursorLocalPluginFolders` checks every resource,
-            // then the Cursor installs are read.
-            let mut has_pin = false;
+            // `emitHostPluginTrees(resources, ...)`: `assignCursorLocalPluginFolders` checks
+            // every resource first; only the pins add anything.
+            let mut pins: Vec<Value> = Vec::new();
             for r in resources {
-                has_pin |= is_host_plugin_pin_resource(r)?;
+                if is_host_plugin_pin_resource(r)? {
+                    pins.push(r.clone());
+                }
             }
-            host_plugins_rs::cursor_inventory::list_cursor_plugin_installs(
+            let mut warnings = Vec::new();
+            let emitted = host_plugins_rs::emit_trees::emit_host_plugin_trees_for_serializer(
+                &pins,
+                host_plugins_rs::spec_emit::HostPluginLayout::Cursor,
                 options.project_root.unwrap_or(project_root),
-            )
-            .map_err(|e| format!("{}: {}", e.name, e.message))?;
-            if has_pin {
-                return Err(held_host_plugin_trees());
+                files,
+                &mut warnings,
+            );
+            // The original pushes each warning as it goes, so those before a throw stay.
+            if let Some(surface) = options.surface_warnings {
+                surface.borrow_mut().extend(warnings);
             }
-            return Ok(files);
+            return emitted;
         }
         // `resources.some(isHostPluginPinResource)` stops at the first pin.
         let mut has_pin = false;
