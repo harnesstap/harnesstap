@@ -48,6 +48,7 @@ fn call(
                 merge_live_skill_markdown: o.get("mergeLiveSkillMarkdown").and_then(Value::as_bool),
                 surface_warnings: Some(warnings),
                 managed_entry_records: o.get("managedEntryRecords").and_then(Value::as_object),
+                skill_cursor_mode: None,
             };
             serializer.serialize(a[0].as_array().unwrap(), a[1].as_str().unwrap(), &options)?
         }
