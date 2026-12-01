@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { Document, parse, Scalar, visit } from "yaml";
+import { editYamlPreservingComments } from "../services/yaml-preserving-edit.js";
 import type { McpServerMetadata, ResourceCreateInput } from "../types.js";
 
 export const HARNESSTAP_PATCH_PREFIX = "harnesstap-";
@@ -125,7 +126,8 @@ export function mergeCordisPatch(
   if (rows.length > 0) {
     nextOps.push({ insert: rows });
   }
-  return stringifyYaml(nextOps);
+  // Keep the user's comments and layout outside what changes.
+  return editYamlPreservingComments(existing, nextOps, stringifyYaml, () => stringifyYaml(nextOps));
 }
 
 function mcpMetadataFromConfig(config: Record<string, unknown>): McpServerMetadata {
@@ -210,7 +212,9 @@ export function mergeSettingsYaml(existing: string | undefined, overlay: Setting
     const previous = isRecord(doc.permission) ? doc.permission : {};
     doc.permission = { ...previous, defaultPreset: overlay.permissionPreset };
   }
-  return stringifyYaml(doc);
+  if (!existing || existing.trim().length === 0) return stringifyYaml(doc);
+  // Keep the user's comments and layout outside what changes.
+  return editYamlPreservingComments(existing, doc, stringifyYaml, () => stringifyYaml(doc));
 }
 
 export function parseSettingsResources(content: string, source: string): ResourceCreateInput[] {

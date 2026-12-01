@@ -246,7 +246,7 @@ export function applyJsonObjectPreservingFormat(
  * file: the caller leaves it as it is and warns.
  */
 export class UnparseableConfigError extends Error {
-  constructor(format: "JSON" | "TOML") {
+  constructor(format: "JSON" | "TOML" | "YAML") {
     super(`The file is not valid ${format}, so HarnessTap left it unchanged`);
     this.name = "UnparseableConfigError";
   }
