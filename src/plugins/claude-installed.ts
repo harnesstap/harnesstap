@@ -83,7 +83,7 @@ export function getInstalledPluginRecord(
   ref: string,
 ): InstalledPluginRecord | null {
   const file = readInstalledPluginsFileShared(homeRoot);
-  const record = file?.plugins[ref]?.[0];
+  const record = file?.plugins?.[ref]?.[0];
   return record ? { ...record } : null;
 }
 

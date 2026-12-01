@@ -612,13 +612,7 @@ describe("Claude host plugin registry safety", () => {
         version: 2,
         plugins: {
           "demo@demo-market": [
-            {
-              scope: "user",
-              installPath: "cache/demo-market/demo/0.9.0",
-              version: "0.9.0",
-              installedAt: "2026-01-01T00:00:00.000Z",
-              gitCommitSha: "abc123",
-            },
+            { scope: "user", installPath: "cache/demo-market/demo/0.9.0", version: "0.9.0" },
             { scope: "project", installPath: "cache/demo-market/demo/0.8.0", version: "0.8.0", projectPath: "/work" },
           ],
           "other@mkt": [{ scope: "user", installPath: "cache/mkt/other/2.0.0", version: "2.0.0" }],
@@ -641,6 +635,34 @@ describe("Claude host plugin registry safety", () => {
         },
         existing.plugins["demo@demo-market"][1],
       ]);
+    } finally {
+      cleanupDir(home);
+    }
+  });
+
+  it("never repoints a registry row Claude Code wrote, and leaves that install alone with a warning", async () => {
+    const home = createTempDir("host-plugin-registry-user-row-");
+    try {
+      const { pin } = writeDemoModPin(home);
+      const userRow = {
+        scope: "user",
+        installPath: "cache/demo-market/demo/0.9.0",
+        version: "0.9.0",
+        installedAt: "2026-01-01T00:00:00.000Z",
+        lastUpdated: "2026-01-01T00:00:00.000Z",
+        gitCommitSha: "abc123",
+      };
+      const existing = { version: 2, plugins: { "demo@demo-market": [userRow] } };
+      writeTextFile(join(home, registryPath), JSON.stringify(existing, null, 2));
+      const { files, warnings } = await serializeDemo(home, pin);
+      expect(files.some((file) => file.path === registryPath)).toBe(false);
+      expect(files.some((file) => file.path.startsWith(".claude/plugins/cache/"))).toBe(false);
+      expect(warnings).toContainEqual(expect.objectContaining({
+        harness: "claude-code",
+        category: "claude-plugin-install",
+        path: join(home, ".claude/plugins/cache/demo-market/demo/0.9.0"),
+        message: `Claude Code already has demo@demo-market installed at ${join(home, ".claude/plugins/cache/demo-market/demo/0.9.0")}, outside HarnessTap. Left that install in place.`,
+      }));
     } finally {
       cleanupDir(home);
     }
