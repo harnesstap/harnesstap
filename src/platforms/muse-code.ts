@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { buildHooksJson, parseHooksJsonContent, scanHooksFile } from "../services/hook-serialization.js";
@@ -283,6 +284,7 @@ export class MuseCodeSerializer extends BaseSerializer {
       MUSE_SETTINGS_RELATIVE,
       () => mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
       options,
+      managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers"]),
     );
 
     return files;

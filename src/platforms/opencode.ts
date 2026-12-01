@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
 import { filterInstructionsForTargetPath } from "../services/instruction-target.js";
 import type {
@@ -461,6 +461,7 @@ export class OpenCodeSerializer extends BaseSerializer {
           { mergeObjectKeys: ["mcp"] },
         ),
         options,
+        managedKeyShape({ $schema: "https://opencode.ai/config.json", mcp: mcpConfig }, ["mcp"]),
       );
     }
 

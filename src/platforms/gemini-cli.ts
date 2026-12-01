@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
-import { overlayJsonPreservingFormat, parseJsonObject } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, parseJsonObject, managedKeyShape } from "../services/format-preserving-config.js";
 import {
   emitGeminiMcpServerEntry,
   parseMcpServersDocument,
@@ -357,6 +357,7 @@ export class GeminiCliSerializer extends BaseSerializer {
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
       );
     }
 

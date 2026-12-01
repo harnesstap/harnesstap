@@ -5,6 +5,7 @@ import { getPlatform } from "./registry.js";
 import {
   overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
+  managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
@@ -582,6 +583,7 @@ export class GrokBuildSerializer extends BaseSerializer {
           mergeConfigDocuments,
         ),
         options,
+        managedKeyShape(overlay, ["mcp_servers", "permission"]),
       );
     }
 
@@ -603,6 +605,7 @@ export class GrokBuildSerializer extends BaseSerializer {
           { mergeObjectKeys: ["hooks"] },
         ),
         options,
+        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 

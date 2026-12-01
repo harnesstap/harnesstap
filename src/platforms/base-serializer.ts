@@ -19,6 +19,7 @@ import type {
   PlatformPaths,
   SerializerTarget,
   SerializeOptions,
+  ManagedKeyShape,
 } from "../types.js";
 
 /**
@@ -336,6 +337,7 @@ export abstract class BaseSerializer implements PlatformSerializer {
     path: string,
     build: () => string,
     options: SerializeOptions,
+    managedKeys?: ManagedKeyShape,
   ): void {
     let content: string;
     try {
@@ -345,7 +347,7 @@ export abstract class BaseSerializer implements PlatformSerializer {
       options.surfaceWarnings?.push(unreadableConfigWarning(this.platformId, path));
       return;
     }
-    files.push({ path, content });
+    files.push({ path, content, ...(managedKeys ? { managedKeys } : {}) });
   }
 
   protected emitSkillWithAuxiliary(

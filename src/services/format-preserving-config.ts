@@ -7,7 +7,7 @@ import {
   type ParseError,
 } from "jsonc-parser";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
-import type { SurfaceWarning } from "../types.js";
+import type { ManagedKeyShape, SurfaceWarning } from "../types.js";
 
 export function ensureTrailingNewline(text: string): string {
   if (text.length === 0 || text.endsWith("\n")) {
@@ -28,6 +28,78 @@ export function canonicalJson(value: unknown): string {
     .sort()
     .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
     .join(",")}}`;
+}
+
+/**
+ * The keys an overlay writes: every top-level key, and under each of
+ * `mergeObjectKeys` each entry with the keys it writes in that entry.
+ */
+export function managedKeyShape(
+  overlay: Record<string, unknown>,
+  mergeObjectKeys: readonly string[] = [],
+): ManagedKeyShape {
+  const shape: ManagedKeyShape = {};
+  for (const [key, value] of Object.entries(overlay)) {
+    if (!mergeObjectKeys.includes(key) || !isRecord(value)) {
+      shape[key] = true;
+      continue;
+    }
+    const entries: Record<string, true | string[]> = {};
+    for (const [name, entry] of Object.entries(value)) {
+      entries[name] = isRecord(entry) ? Object.keys(entry) : true;
+    }
+    shape[key] = entries;
+  }
+  return shape;
+}
+
+/**
+ * The canonical JSON of the values `shape` names in a JSON or TOML config's
+ * text, or undefined when the text does not parse. A key missing from the
+ * file is left out, so removing a managed key changes the result.
+ */
+export function managedKeysProjection(
+  path: string,
+  content: string,
+  shape: ManagedKeyShape,
+): string | undefined {
+  let parsed: Record<string, unknown> | undefined;
+  if (/\.toml$/i.test(path)) {
+    try {
+      const value: unknown = parseToml(content);
+      parsed = isRecord(value) ? value : undefined;
+    } catch {
+      parsed = undefined;
+    }
+  } else {
+    parsed = parseJsonObject(content) ?? undefined;
+  }
+  if (!parsed) return undefined;
+  const projection: Record<string, unknown> = {};
+  for (const [key, keyShape] of Object.entries(shape)) {
+    if (!Object.hasOwn(parsed, key)) continue;
+    const value = parsed[key];
+    if (keyShape === true || !isRecord(value)) {
+      projection[key] = keyShape === true ? value : { "#not-an-object": value };
+      continue;
+    }
+    const entries: Record<string, unknown> = {};
+    for (const [name, entryShape] of Object.entries(keyShape)) {
+      if (!Object.hasOwn(value, name)) continue;
+      const entry = value[name];
+      if (entryShape === true || !isRecord(entry)) {
+        entries[name] = entryShape === true ? entry : { "#not-an-object": entry };
+        continue;
+      }
+      const kept: Record<string, unknown> = {};
+      for (const entryKey of entryShape) {
+        if (Object.hasOwn(entry, entryKey)) kept[entryKey] = entry[entryKey];
+      }
+      entries[name] = kept;
+    }
+    projection[key] = entries;
+  }
+  return canonicalJson({ shape, values: projection });
 }
 
 export function jsonValuesEqual(left: unknown, right: unknown): boolean {

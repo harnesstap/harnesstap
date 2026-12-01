@@ -7,7 +7,7 @@ import {
   emitPlainMcpServerEntry,
   parseMcpServersDocument,
 } from "../services/mcp-config-bridge.js";
-import { overlayJsonPreservingFormat, parseJsonObject } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, parseJsonObject, managedKeyShape } from "../services/format-preserving-config.js";
 import { isClaudeLocalMcpResource } from "../services/claude-local-mcp.js";
 import { resourceHarnessScope } from "../services/harness-scope.js";
 import { sourceMatchesManagedPath } from "../services/mcp-target.js";
@@ -722,6 +722,7 @@ export class GenericAgentsSerializer extends BaseSerializer {
           { mergeObjectKeys: [sharedMcpFormat.wrapper] },
         ),
         options,
+        managedKeyShape({ [sharedMcpFormat.wrapper]: servers }, [sharedMcpFormat.wrapper]),
       );
     } else if (mcpPath && mcpServers.length > 0) {
       const servers: Record<string, GenericSerializedMcpEntry> = {};
