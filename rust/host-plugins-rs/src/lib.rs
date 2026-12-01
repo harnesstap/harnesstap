@@ -3,7 +3,8 @@
 //! (`cursor-inventory.ts`, `cursor-installed.ts`, the MCP folder resolution of
 //! `cursor-enablement.ts`, the sidecar reader of `cursor-local-plugin.ts`),
 //! Copilot CLI's `installed-plugins` folders (`copilot-installed.ts`),
-//! `host-plugin-manifest.ts`, `host-plugin-pins.ts` and
+//! `host-plugin-manifest.ts`, `host-plugin-pins.ts`, the version name helpers of
+//! `services/host-plugin-versions.ts` and
 //! `services/agent-plugins/schema-registry.ts`.
 //!
 //! Everything reads the disk fresh: the original's per-computation slots and
@@ -20,6 +21,8 @@ pub mod cursor_inventory;
 pub mod cursor_local;
 pub mod host_serialize;
 pub mod host_tree;
+pub mod host_versions;
+pub mod install_root;
 pub mod js;
 pub mod manifest;
 pub mod pins;
