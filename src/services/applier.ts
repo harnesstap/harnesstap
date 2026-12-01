@@ -336,7 +336,7 @@ function fileContentMatchesExisting(fullPath: string, file: SerializedFile): boo
   }
 }
 
-function semanticallyMatchesExisting(fullPath: string, file: SerializedFile): boolean {
+export function semanticallyMatchesExisting(fullPath: string, file: SerializedFile): boolean {
   if (!inStatusComputation()) return semanticallyMatchesExistingUncached(fullPath, file);
   // The dry-run plan asks this for the same file more than once.
   const seen = computationSlot(
