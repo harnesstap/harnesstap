@@ -1071,7 +1071,11 @@ export async function handleProjectApplyCommand(
   }
 
   const generatedFiles = generated.flatMap((result) =>
-    result.files.map((file) => ({ path: file.path, content: file.content })),
+    result.files.map((file) => ({
+      path: file.path,
+      content: file.content,
+      ...(file.managedKeys ? { managedKeys: file.managedKeys } : {}),
+    })),
   );
   const shouldVerifyHashes = Boolean(
     !opts.update &&
@@ -1090,6 +1094,9 @@ export async function handleProjectApplyCommand(
         executableTrust.optedIn && expectedHashes
           ? overlappingDeployedHashes(expectedHashes, generatedFiles)
           : expectedHashes,
+      ...(existingLock?.deployed_managed_hashes
+        ? { expectedManagedHashes: existingLock.deployed_managed_hashes }
+        : {}),
     });
     if (outputFormat === "human") {
       printUnicodeGateWarnings(gate.findings, opts.force);
@@ -1143,7 +1150,11 @@ export async function handleProjectApplyCommand(
         ? { environment: manifest.default_environment }
         : {}),
       deployedFiles: generated.flatMap((result) =>
-        result.files.map((file) => ({ path: file.path, content: file.content })),
+        result.files.map((file) => ({
+      path: file.path,
+      content: file.content,
+      ...(file.managedKeys ? { managedKeys: file.managedKeys } : {}),
+    })),
       ),
       ...(manifestGitLocks.length > 0 ? { gitLocks: manifestGitLocks } : {}),
       ...(executableTrust.optedIn ? { execStatuses: executableTrust.execStatuses } : {}),

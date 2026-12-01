@@ -709,7 +709,20 @@ export interface SerializedFile {
   /** POSIX permission bits (e.g. 0o755). Applied on write when set. */
   mode?: number;
   ownership?: SerializedResourceOwnership[];
+  /**
+   * For a config file shared with the user and other tools: the keys
+   * HarnessTap writes in it. The lockfile hashes only these, so keys the user
+   * adds do not count as a change.
+   */
+  managedKeys?: ManagedKeyShape;
 }
+
+/**
+ * The keys HarnessTap writes in a shared config file: `true` for a top-level
+ * key it writes whole, or, for a key whose entries it merges one by one, each
+ * entry name with `true` (written whole) or the entry keys it writes.
+ */
+export type ManagedKeyShape = Record<string, true | Record<string, true | string[]>>;
 
 export interface SerializedResourceOwnership {
   resource_id: string;

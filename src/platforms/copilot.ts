@@ -3,7 +3,7 @@ import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { listInstalledCopilotPluginPinCreateInputs } from "../plugins/copilot-installed.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import { parseMcpServersDocument } from "../services/mcp-config-bridge.js";
 import { isClaudeLocalMcpResource } from "../services/claude-local-mcp.js";
 import { resourceHarnessScope } from "../services/harness-scope.js";
@@ -356,6 +356,7 @@ export class CopilotSerializer extends BaseSerializer {
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
       );
     } else if (mcps.length > 0 && mcpPath) {
       const mcpServers: Record<string, CopilotSerializedMcpEntry> = {};

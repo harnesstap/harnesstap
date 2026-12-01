@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { listInstalledPluginPinCreateInputs } from "../plugins/claude-installed.js";
@@ -491,6 +492,7 @@ export class ClaudeCodeSerializer extends BaseSerializer {
         mcpPath,
         () => mergeClaudeUserJsonContent(existing, generated),
         options,
+        managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["mcpServers"]),
       );
     }
 
@@ -567,6 +569,7 @@ export class ClaudeCodeSerializer extends BaseSerializer {
           settingsPath,
           () => mergeClaudeSettingsContent(existing, generated),
           options,
+          managedKeyShape(JSON.parse(generated) as Record<string, unknown>, ["env", "permissions", "enabledPlugins"]),
         );
       }
     }

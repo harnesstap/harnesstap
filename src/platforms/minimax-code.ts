@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { parseMcpServerEntry, parseMcpServersDocument } from "../services/mcp-config-bridge.js";
@@ -244,6 +245,7 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
         PROJECT_MCP_PATH,
         () => mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
         options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
       );
     }
 
@@ -287,6 +289,7 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
       MINIMAX_MCP_RELATIVE,
       () => mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
       options,
+      managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
     );
 
     return files;

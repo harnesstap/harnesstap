@@ -5,7 +5,7 @@ import { listCursorPluginPinCreateInputs } from "../plugins/cursor-installed.js"
 import { isHostPluginPinResource, emitHostPluginTrees } from "../services/host-plugin-serialize.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import {
   emitCursorMcpServerEntry,
   parseMcpServersDocument,
@@ -355,6 +355,7 @@ export class CursorSerializer extends BaseSerializer {
           { mergeObjectKeys: ["hooks"] },
         ),
         options,
+        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 
@@ -375,6 +376,7 @@ export class CursorSerializer extends BaseSerializer {
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
       );
     }
 

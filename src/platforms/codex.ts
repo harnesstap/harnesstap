@@ -5,6 +5,7 @@ import { getPlatform } from "./registry.js";
 import {
   overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
+  managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { parseMcpToolFilters } from "../services/mcp-config-bridge.js";
@@ -637,6 +638,7 @@ export class CodexSerializer extends BaseSerializer {
           mergeConfigDocuments,
         ),
         options,
+        managedKeyShape(overlay, ["mcp_servers", "permissions", "shell_environment_policy"]),
       );
     }
 
@@ -666,6 +668,7 @@ export class CodexSerializer extends BaseSerializer {
           { mergeObjectKeys: ["hooks"] },
         ),
         options,
+        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 

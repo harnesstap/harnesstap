@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { hasParentTraversalSegment } from "../utils/path-containment.js";
 import { getPluginById, getPluginResources } from "../models/plugin-model.js";
-import type { McpServerMetadata, Resource } from "../types.js";
+import type { ManagedKeyShape, McpServerMetadata, Resource } from "../types.js";
+import { managedKeysProjection } from "./format-preserving-config.js";
 import { PACKAGE_VERSION } from "../version.js";
 import { recoverOriginLocator } from "./plugin-origin-locator.js";
 import { canonicalApmRepoUrl } from "./apm-git-resolve.js";
@@ -54,6 +55,19 @@ export interface Lockfile {
   environment?: string;
   mcp_servers?: LockMcpServer[];
   deployed_file_hashes?: Record<string, string>;
+  /**
+   * For shared config files: a hash of only the keys HarnessTap writes in
+   * them. An apply compares these instead of the whole file, so keys the user
+   * adds there do not stop it.
+   */
+  deployed_managed_hashes?: Record<string, string>;
+}
+
+/** A planned file, with the keys HarnessTap writes when it shares the file. */
+export interface DeployedFile {
+  path: string;
+  content: string;
+  managedKeys?: ManagedKeyShape;
 }
 
 export interface ApmGitLockFields {
@@ -69,7 +83,7 @@ export interface ApmGitLockFields {
 
 export interface LockfileFromResolutionExtras {
   environment?: string;
-  deployedFiles?: Array<{ path: string; content: string }>;
+  deployedFiles?: DeployedFile[];
   gitLocks?: ApmGitLockFields[];
   execStatuses?: Record<string, ExecStatus>;
   declaredLicenses?: Record<string, string>;
@@ -189,6 +203,30 @@ function deployedFileHashes(
   return hashes;
 }
 
+/** The hash of the keys HarnessTap writes in a shared file, or undefined. */
+function managedHash(file: DeployedFile): string | undefined {
+  if (!file.managedKeys) return undefined;
+  const projection = managedKeysProjection(file.path, file.content, file.managedKeys);
+  return projection === undefined ? undefined : sha256Envelope(projection);
+}
+
+/**
+ * Per path, the managed hash of the file the plan writes there (the last one,
+ * as for `deployedFileHashes`), when that file is a shared config.
+ */
+function deployedManagedHashes(files: DeployedFile[]): Record<string, string> {
+  const last = new Map<string, DeployedFile>();
+  for (const file of [...files].sort((left, right) => left.path.localeCompare(right.path))) {
+    last.set(file.path, file);
+  }
+  const hashes: Record<string, string> = {};
+  for (const [path, file] of last) {
+    const hash = managedHash(file);
+    if (hash !== undefined) hashes[path] = hash;
+  }
+  return hashes;
+}
+
 function normalizeDigest(value: string): string {
   return value.replace(/^sha256:/i, "").toLowerCase();
 }
@@ -212,6 +250,11 @@ export interface DeployedHashIssue {
 export interface VerifyDeployedHashesOptions {
   /** When set, "missing" means the lock path is absent on disk, not absent from the new plan. */
   rootPath?: string;
+  /**
+   * The lock's managed hashes. For a path listed here whose planned file is a
+   * shared config, only the keys HarnessTap writes are compared.
+   */
+  expectedManaged?: Record<string, string>;
 }
 
 function hashFileOnDisk(rootPath: string, relativePath: string): string | undefined {
@@ -228,11 +271,12 @@ function hashFileOnDisk(rootPath: string, relativePath: string): string | undefi
 
 export function diffDeployedFileHashes(
   expected: Record<string, string>,
-  files: Array<{ path: string; content: string }>,
+  files: DeployedFile[],
   options: VerifyDeployedHashesOptions = {},
 ): DeployedHashIssue[] {
   const issues: DeployedHashIssue[] = [];
   const planned = deployedFileHashes(files);
+  const plannedManaged = deployedManagedHashes(files);
 
   for (const relativePath of Object.keys(expected).sort()) {
     if (hasParentTraversalSegment(relativePath) || relativePath.startsWith("/")) {
@@ -244,6 +288,19 @@ export function diffDeployedFileHashes(
     const expectedHash = expected[relativePath];
     const plannedHash = planned[relativePath];
     if (plannedHash !== undefined) {
+      const expectedManaged = options.expectedManaged?.[relativePath];
+      const plannedManagedHash = plannedManaged[relativePath];
+      if (expectedManaged && plannedManagedHash !== undefined) {
+        if (normalizeDigest(expectedManaged) !== normalizeDigest(plannedManagedHash)) {
+          issues.push({
+            kind: "mismatch",
+            path: relativePath,
+            expected: normalizeDigest(expectedManaged),
+            actual: normalizeDigest(plannedManagedHash),
+          });
+        }
+        continue;
+      }
       if (expectedHash && normalizeDigest(expectedHash) !== normalizeDigest(plannedHash)) {
         issues.push({
           kind: "mismatch",
@@ -277,7 +334,7 @@ export function diffDeployedFileHashes(
 
 export function verifyDeployedFileHashes(
   expected: Record<string, string>,
-  files: Array<{ path: string; content: string }>,
+  files: DeployedFile[],
   options: VerifyDeployedHashesOptions = {},
 ): void {
   const issues = diffDeployedFileHashes(expected, files, options);
@@ -314,6 +371,7 @@ export function lockfileFromResolution(
 ): Lockfile {
   const mcp_servers = mcpServersFromResources(result.resources);
   const deployed = extras.deployedFiles ? deployedFileHashes(extras.deployedFiles) : undefined;
+  const managed = extras.deployedFiles ? deployedManagedHashes(extras.deployedFiles) : undefined;
   return {
     root: result.root.name,
     resolved_at: new Date().toISOString(),
@@ -346,6 +404,7 @@ export function lockfileFromResolution(
     ...(extras.environment ? { environment: extras.environment } : {}),
     ...(mcp_servers.length > 0 ? { mcp_servers } : {}),
     ...(deployed && Object.keys(deployed).length > 0 ? { deployed_file_hashes: deployed } : {}),
+    ...(managed && Object.keys(managed).length > 0 ? { deployed_managed_hashes: managed } : {}),
   };
 }
 
@@ -390,6 +449,9 @@ export function writeLockfile(projectRoot: string, lock: Lockfile): void {
       : {}),
     ...(lock.deployed_file_hashes
       ? { local_deployed_file_hashes: lock.deployed_file_hashes }
+      : {}),
+    ...(lock.deployed_managed_hashes
+      ? { local_deployed_managed_hashes: lock.deployed_managed_hashes }
       : {}),
     root: lock.root,
     resource_map_hash: lock.resource_map_hash,
@@ -541,6 +603,13 @@ export function readLockfile(projectRoot: string): Lockfile | undefined {
       )
     : undefined;
 
+  const managedRaw = parsed.local_deployed_managed_hashes;
+  const deployed_managed_hashes = isRecord(managedRaw)
+    ? Object.fromEntries(
+        Object.entries(managedRaw).map(([filePath, hash]) => [filePath, String(hash)]),
+      )
+    : undefined;
+
   return {
     root: String(parsed.root ?? ""),
     resolved_at: String(parsed.generated_at ?? parsed.resolved_at ?? ""),
@@ -549,6 +618,7 @@ export function readLockfile(projectRoot: string): Lockfile | undefined {
     ...(typeof parsed.environment === "string" ? { environment: parsed.environment } : {}),
     ...(mcp_servers && mcp_servers.length > 0 ? { mcp_servers } : {}),
     ...(deployed_file_hashes ? { deployed_file_hashes } : {}),
+    ...(deployed_managed_hashes ? { deployed_managed_hashes } : {}),
   };
 }
 
