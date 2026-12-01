@@ -28,7 +28,7 @@ impl Clock for FixedClock {
 fn replays_emit_claude_marketplace_registrations() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/claude-marketplaces.json")).unwrap();
-    assert_eq!(cases.len(), 2000);
+    assert_eq!(cases.len(), 2300);
     let _ = fs::remove_dir_all(ROOT);
     let env = |_: &str| None;
     let mut bad = Vec::new();
@@ -109,5 +109,5 @@ fn replays_emit_claude_marketplace_registrations() {
         bad.len(),
         bad[..bad.len().min(5)].join("\n")
     );
-    assert_eq!(held, 65);
+    assert_eq!(held, 75);
 }

@@ -76,7 +76,11 @@ function knownText(home) {
 }
 
 const cases = [];
-for (let i = 0; i < 2000; i++) {
+// The last 300 register marketplaces at GitHub URLs on the edge of the original's pattern
+// (whitespace, empty or extra path parts, a `.git`-only repo, other hosts).
+const EDGE_URLS = ["https://github.com/o r/x", "https://github.com/o/r\tx", "https://github.com/o/r\u00a0x", "https://github.com/o/\u3000", "https://github.com/\u2028/r", "https://github.com//r", "https://github.com/o/", "https://github.com/o/r/x", "https://github.com/o/.git", "https://github.com/o/.git/", "https://github.com/o/r.git/", "git@github.com:o/r.git", "http://github.com/o/r", "https://github.comx/o/r", "github.com/o/r", "https://github.com/o", "https://github.com/o/r//", "https://github.com/o/r.git.git", "https://github.com/o/r", "git@github.com/o/r"];
+for (let i = 0; i < 2300; i++) {
+  if (i === 2000) URLS.splice(0, URLS.length, ...EDGE_URLS);
   const home = `${ROOT}/h${i}`;
   const ht = `${home}/.harnesstap`;
   delete process.env.HARNESSTAP_HOME;
