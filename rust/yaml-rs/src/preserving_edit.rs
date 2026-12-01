@@ -13,7 +13,8 @@
 //! [`parse`] does not reproduce every document the original reads (`.inf` and
 //! `.nan` come back as `null`, the YAML 1.1 tags are unsupported). Where the
 //! original would read such a document, or a line of it, this returns
-//! [`YamlError::Unsupported`] instead of taking a path the original would not.
+//! [`YamlError::Unsupported`] instead of taking a path the original would not. The same goes
+//! for the shapes of the few invalid documents `parse` reads where the original throws.
 
 use crate::{YamlError, parse};
 use emit_rs::js;
@@ -29,6 +30,11 @@ pub fn edit_yaml_preserving_comments(
     if has_non_finite_number(source) {
         return Err(YamlError::Unsupported(
             "a document that may hold .inf or .nan".into(),
+        ));
+    }
+    if parse_may_accept_invalid(source) {
+        return Err(YamlError::Unsupported(
+            "a document with a shape parse may read where the original fails".into(),
         ));
     }
     let old = match parse(source) {
@@ -86,6 +92,26 @@ fn has_non_finite_number(source: &str) -> bool {
             (before == 0 || opens(bytes[before - 1])) && bytes.get(after).is_none_or(|&b| closes(b))
         })
     })
+}
+
+/// The shapes behind the invalid documents `parse` reads where the original throws (see the
+/// crate docs): a line whose content starts with a `:` indicator (an empty implicit key, also
+/// after a tab) and a `|` or `>` right after a flow indicator. Valid documents with an explicit
+/// `? key` line are refused too.
+fn parse_may_accept_invalid(source: &str) -> bool {
+    let empty_key = source.split('\n').any(|line| {
+        let mut rest = line.trim_start_matches([' ', '\t']).chars();
+        rest.next() == Some(':') && rest.next().is_none_or(|c| matches!(c, ' ' | '\t' | '\r'))
+    });
+    let bytes = source.as_bytes();
+    let flow_block_indicator = bytes.iter().enumerate().any(|(i, &b)| {
+        matches!(b, b'[' | b'{' | b',')
+            && bytes[i + 1..]
+                .iter()
+                .find(|&&c| c != b' ' && c != b'\t')
+                .is_some_and(|&c| c == b'|' || c == b'>')
+    });
+    empty_key || flow_block_indicator
 }
 
 /// `JSON.stringify(a) === JSON.stringify(b)`; `None` is `undefined`.

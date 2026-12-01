@@ -5,6 +5,23 @@
 use serde_json::Value;
 use yaml_rs::{edit_yaml_preserving_comments, stringify_default};
 
+/// Where the port may refuse an edit the original makes or falls back from: a CRLF document (a
+/// mapping line read alone ends in a lone `\r`, which `parse` refuses while the original reads
+/// it as content), a line starting with a `:` indicator, or `|` or `>` after a flow indicator.
+fn may_refuse(source: &str) -> bool {
+    source.contains('\r')
+        || source.split('\n').any(|line| {
+            let rest = line.trim_start_matches([' ', '\t']);
+            rest == ":" || rest.starts_with(": ") || rest.starts_with(":\t")
+        })
+        || ["[", "{", ","].iter().any(|open| {
+            source.match_indices(open).any(|(at, _)| {
+                let rest = source[at + 1..].trim_start_matches([' ', '\t']);
+                rest.starts_with('|') || rest.starts_with('>')
+            })
+        })
+}
+
 #[test]
 fn edits_like_the_original() {
     let cases: Vec<Value> =
@@ -16,11 +33,9 @@ fn edits_like_the_original() {
         let want = case["output"].as_str().unwrap();
         let fallback = || format!("FALLBACK\n{}", stringify_default(next));
         let got = edit_yaml_preserving_comments(source, next, &stringify_default, &fallback);
-        // A mapping line of a CRLF document ends in a lone `\r` when its key is read, which
-        // `parse` refuses (the original reads it as content): the port may refuse the edit.
         match &got {
             Ok(text) if text == want => {}
-            Err(yaml_rs::YamlError::Unsupported(_)) if source.contains('\r') => refused += 1,
+            Err(yaml_rs::YamlError::Unsupported(_)) if may_refuse(source) => refused += 1,
             _ => failures.push(format!(
                 "source {source:?}\nnext {next}\nwant {want:?}\ngot  {got:?}"
             )),
@@ -35,7 +50,8 @@ fn edits_like_the_original() {
         in_place > 1500 && fell_back > 1000,
         "{in_place} in place, {fell_back} fell back"
     );
-    assert!(refused < 120, "{refused} CRLF documents refused");
+    assert!(refused < 200, "{refused} documents refused");
+    eprintln!("{in_place} in place, {fell_back} fell back, {refused} refused");
     assert!(
         failures.is_empty(),
         "{} of {} cases differ:\n{}",
@@ -53,8 +69,17 @@ fn refuses_a_document_parse_cannot_read_like_the_original() {
     for source in [
         "a: .nan\n",
         "a: -.inf\n",
+        "a: +.inf\n",
+        ".nan\n",
         "a: [.Inf]\n",
         "a: !!binary aGk=\n",
+        // Invalid documents `parse` reads where the original throws, and their shapes.
+        "{ |pipe: v }\n",
+        "{ >gt: v }\n",
+        "a: [x, |y]\n",
+        ": c: value\n",
+        "\t: value\n",
+        "? a\n: 1\n",
     ] {
         assert!(
             edit_yaml_preserving_comments(source, &next, &emit, &fallback).is_err(),
@@ -65,6 +90,10 @@ fn refuses_a_document_parse_cannot_read_like_the_original() {
         "a: file.info\n",
         "a: https://api.nancy.dev\n",
         "a: x.inf2\n",
+        "a: x.nan b\n",
+        "a: x:y\n",
+        "a: >\n  x\n",
+        "a: 'x | y'\n",
     ] {
         assert!(
             edit_yaml_preserving_comments(source, &next, &emit, &fallback).is_ok(),

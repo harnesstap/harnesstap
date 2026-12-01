@@ -159,6 +159,20 @@ for (let i = 0; i < 3000; i++) {
   try { old = parse(source); } catch { unparsed += 1; record(source, value(0)); continue; }
   record(source, chance(0.05) ? clone(old) : mutate(clone(old), 0));
 }
+// Written by hand: keys with a space after their first character, items whose mapping
+// starts on the line after a bare `-`, and the invalid documents `parse` reads where the
+// original throws (the port refuses those).
+for (const [source, next] of [
+  ["k: 1\na b: 2\n", { k: 5, "a b": 2 }],
+  ["k: 1\nx : 2\n", { k: 5, x: 2 }],
+  ["a b: 1\nk:\n  c d: 2\n  e: 3\n", { "a b": 1, k: { "c d": 2, e: 4 } }],
+  ["-\n a: 1\n", [{ a: 2 }]],
+  ["- \n  a: 1\n  b: 2\n", [{ a: 1, b: 3 }]],
+  ["- x\n-\n  a: 1\n", ["x", { a: 2 }]],
+  ["{ |pipe: v }\n", { "|pipe": "w" }],
+  [": c: value\n", { "": { c: "w" } }],
+  ["\t: value\n", { "": "w" }],
+]) record(source, next);
 writeFileSync(new URL("./fixtures/edit.json", import.meta.url), `${JSON.stringify(cases)}\n`);
 const kept = cases.filter((c) => !c.output.startsWith("FALLBACK\n")).length;
 console.log(`${cases.length} cases, ${kept} edited in place, ${cases.length - kept} fell back, ${unparsed} sources the original cannot parse`);
