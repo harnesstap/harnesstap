@@ -405,6 +405,12 @@ fn collect_changed_paths(
     }
 }
 
+/// `removeJsonPath(raw, path)`: `raw` without the JSON property at `path`, keeping
+/// comments and layout. Errors are the ones `jsonc-parser`'s `modify` throws.
+pub fn remove_json_path(raw: &str, path: &[String]) -> Result<String, String> {
+    jsonc::modify(raw, path, None, &detect_json_formatting(raw))
+}
+
 /// `applyJsonObjectPreservingFormat(existingRaw, existing, merged, mergeObjectKeys,
 /// removeMissing)`. Errors are the ones `jsonc-parser`'s `modify` throws.
 pub fn apply_json_object_preserving_format(
