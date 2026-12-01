@@ -258,6 +258,8 @@ function resources() {
       { transport: "stdio", command: null, args: null, env: null },
       { transport: "stdio", env: "ab", args: "s" },
       { transport: "stdio", args: { length: 2 } },
+      { transport: "stdio", args: { length: [3] } },
+      { transport: "stdio", args: { length: 0 } },
       { transport: "http", url: "https://s", headers: { Authorization: "Bearer t" } },
       { transport: "http", headers: {} },
       { transport: "http", url: null },

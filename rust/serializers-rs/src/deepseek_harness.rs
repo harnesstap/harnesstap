@@ -127,14 +127,15 @@ fn valid_server_name(name: &str) -> bool {
 }
 
 /// `value.length > 0` for a property read: arrays and strings by length, an object by its
-/// own `length` property; any other value has none.
+/// own `length` property compared as JavaScript does (`[5] > 0`, `"3" > 0`); any other value
+/// has none.
 fn length_positive(value: &Value) -> bool {
     match value {
         Value::Array(items) => !items.is_empty(),
         Value::String(s) => !s.is_empty(),
-        Value::Object(map) => map.get("length").is_some_and(|l| {
-            !matches!(l, Value::Array(_) | Value::Object(_)) && emit_rs::js::to_number(l) > 0.0
-        }),
+        Value::Object(map) => map
+            .get("length")
+            .is_some_and(|l| emit_rs::js::to_number(l) > 0.0),
         _ => false,
     }
 }
@@ -1009,5 +1010,29 @@ impl DeepSeekHarnessSerializer {
             ));
         }
         Ok(files)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `metadata.args.length > 0` for an object reads its own `length` property and compares it
+    /// as JavaScript does (checked against Node: `[5] > 0`, `"3" > 0` and `true > 0` hold).
+    #[test]
+    fn length_positive_reads_an_object_length_as_javascript_does() {
+        assert!(length_positive(&json!({ "length": 2 })));
+        assert!(length_positive(&json!({ "length": "3" })));
+        assert!(length_positive(&json!({ "length": true })));
+        assert!(!length_positive(&json!({ "length": 0 })));
+        assert!(length_positive(&json!({ "length": [5] })));
+        assert!(!length_positive(&json!({ "length": [1, 2] })));
+        assert!(!length_positive(&json!({ "length": {} })));
+        assert!(length_positive(&json!({ "length": " 7 " })));
+        assert!(!length_positive(&json!({ "length": null })));
+        assert!(!length_positive(&json!({})));
+        assert!(length_positive(&json!(["a"])) && !length_positive(&json!([])));
+        assert!(length_positive(&json!("s")) && !length_positive(&json!("")));
+        assert!(!length_positive(&json!(5)));
     }
 }
