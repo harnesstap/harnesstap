@@ -35,12 +35,7 @@ pub fn edit_yaml_preserving_comments(
     edit_yaml_preserving_comments_with_undefined(source, next, &[], emit, fallback)
 }
 
-/// One step of a path into a value: a mapping key or a sequence position.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum PathStep {
-    Key(String),
-    Index(usize),
-}
+pub use emit_rs::yaml::PathStep;
 
 /// The keys of `next` that are `undefined` in the original, by path.
 struct Undefined<'a>(&'a [Vec<PathStep>]);
