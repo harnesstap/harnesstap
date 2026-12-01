@@ -54,7 +54,7 @@ fn build(pkg: &str, entries: &[Value]) {
             "link" => symlink(e["target"].as_str().unwrap(), &abs).unwrap(),
             "unreadable" => {
                 std::fs::write(&abs, e["text"].as_str().unwrap()).unwrap();
-                std::fs::set_permissions(&abs, std::fs::Permissions::from_mode(0)).unwrap();
+                std::fs::set_permissions(&abs, std::fs::Permissions::from_mode(0o000)).unwrap();
             }
             _ => match e.get("b64") {
                 Some(b) => std::fs::write(&abs, from_base64(b.as_str().unwrap())).unwrap(),
@@ -69,10 +69,20 @@ fn replays_the_recorded_host_tree_cases() {
     let fixture: Value = serde_json::from_str(include_str!("fixtures/host-tree.json")).unwrap();
     let mut failures = Vec::new();
     let (mut roots, mut errors) = (0, 0);
-    for (i, c) in fixture["resourceCases"].as_array().unwrap().iter().enumerate() {
+    for (i, c) in fixture["resourceCases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+    {
         let resources: Vec<Resource> = serde_json::from_value(c["resources"].clone()).unwrap();
         let got = outcome(assign_cursor_local_plugin_folders(&resources).map(|pairs| {
-            json!(pairs.into_iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>())
+            json!(
+                pairs
+                    .into_iter()
+                    .map(|(k, v)| json!([k, v]))
+                    .collect::<Vec<_>>()
+            )
         }));
         if got != c["assign"] {
             failures.push(format!("assign {i}: got {got}\n  want {}", c["assign"]));
@@ -81,13 +91,18 @@ fn replays_the_recorded_host_tree_cases() {
             roots += 1;
             errors += usize::from(want.get("error").is_some());
             let folder = want.get("folder").and_then(Value::as_str);
-            let got = outcome(host_plugin_relative_root(layout(&want["layout"]), r, folder).map(Value::from));
+            let got = outcome(
+                host_plugin_relative_root(layout(&want["layout"]), r, folder).map(Value::from),
+            );
             let want_outcome = match want.get("error") {
                 Some(e) => json!({ "error": e }),
                 None => json!({ "result": want["result"] }),
             };
             if got != want_outcome {
-                failures.push(format!("root {i}: {} got {got}\n  want {want_outcome}", json!(r)));
+                failures.push(format!(
+                    "root {i}: {} got {got}\n  want {want_outcome}",
+                    json!(r)
+                ));
             }
         }
     }
@@ -106,16 +121,18 @@ fn replays_the_recorded_host_tree_cases() {
             continue;
         }
         let got = outcome(got.map(|tree| {
-            json!(tree
-                .iter()
-                .map(|f| {
-                    let mut v = json!({ "relativePath": f.relative_path, "content": f.content });
-                    if let Some(encoding) = &f.encoding {
-                        v["encoding"] = encoding.clone().into();
-                    }
-                    v
-                })
-                .collect::<Vec<_>>())
+            json!(
+                tree.iter()
+                    .map(|f| {
+                        let mut v =
+                            json!({ "relativePath": f.relative_path, "content": f.content });
+                        if let Some(encoding) = &f.encoding {
+                            v["encoding"] = encoding.clone().into();
+                        }
+                        v
+                    })
+                    .collect::<Vec<_>>()
+            )
         }));
         let want = match c.get("error") {
             Some(e) => json!({ "error": e }),
@@ -124,11 +141,21 @@ fn replays_the_recorded_host_tree_cases() {
         trees += 1;
         files += c["result"].as_array().map_or(0, Vec::len);
         if got != want {
-            failures.push(format!("tree {i}: {}\n  got {got}\n  want {want}", c["entries"]));
+            failures.push(format!(
+                "tree {i}: {}\n  got {got}\n  want {want}",
+                c["entries"]
+            ));
         }
     }
     let _ = std::fs::remove_dir_all(pkg);
-    println!("{roots} roots ({errors} errors), {trees} trees matched with {files} files, {may_held} held");
-    assert!(failures.is_empty(), "{} mismatches:\n{}", failures.len(), failures[..failures.len().min(5)].join("\n"));
+    println!(
+        "{roots} roots ({errors} errors), {trees} trees matched with {files} files, {may_held} held"
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures[..failures.len().min(5)].join("\n")
+    );
     assert!(roots > 0 && errors > 0 && trees > 0);
 }

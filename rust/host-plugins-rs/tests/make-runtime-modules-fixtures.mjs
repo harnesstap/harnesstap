@@ -1,7 +1,7 @@
 // Records src/services/host-plugin-runtime-modules.ts for tests/runtime_modules_fixtures.rs:
 // `filterHostPluginRuntimeFiles(files, allowRuntimeModules)` over random plugin trees (module
 // files under hooks/, hooks.json loaders naming modules or declarative hooks, plugin manifests
-// with a `hooks` path, base64 files, odd paths and JSON). A case whose JSON serde_json may
+// with a `hooks` path, base64 files, odd paths (absolute ones too) and JSON). A case whose JSON serde_json may
 // read differently is marked `held`.
 // Run from the repo root under Node:
 //   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/host-plugins-rs/tests/make-runtime-modules-fixtures.mjs
@@ -74,9 +74,9 @@ function tree() {
   const files = [];
   const add = (relativePath, content, encoding) => files.push({ relativePath, content, ...(encoding ? { encoding } : {}) });
   for (let i = 0; i < int(5); i++) add(pick(MODULE_PATHS), "module.exports = {}", chance(0.1) ? pick(["base64", "utf8"]) : undefined);
-  for (let i = 0; i < int(3); i++) add(pick(["hooks/hooks.json", "hooks.json", "sub/hooks.json", "hooks\\hooks.json", "a/b/hooks.json", "xhooks.json", "./hooks.json"]), loaderJson(), chance(0.1) ? pick(["base64", "utf8"]) : undefined);
+  for (let i = 0; i < int(3); i++) add(pick(["hooks/hooks.json", "hooks.json", "sub/hooks.json", "hooks\\hooks.json", "a/b/hooks.json", "xhooks.json", "./hooks.json", "/hooks.json", "//hooks.json", "/x/hooks.json"]), loaderJson(), chance(0.1) ? pick(["base64", "utf8"]) : undefined);
   if (chance(0.5)) add(pick(["plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "x/plugin.json"]), manifest(), chance(0.05) ? "base64" : undefined);
-  for (let i = 0; i < int(3); i++) add(pick(["index.js", "lib/mod.ts", "scripts/run.js", "skills/s/SKILL.md", "up.js", "ten.js", "p.js", "c.js"]), "x");
+  for (let i = 0; i < int(3); i++) add(pick(["index.js", "lib/mod.ts", "scripts/run.js", "skills/s/SKILL.md", "up.js", "ten.js", "p.js", "c.js", "abs.js", "/abs.js", "/x/abs.js"]), "x");
   return files.sort(() => rand() - 0.5);
 }
 

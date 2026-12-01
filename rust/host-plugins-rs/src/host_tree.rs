@@ -82,7 +82,11 @@ fn version_dir_name(resource: &Resource) -> Result<String, String> {
         None | Some(Value::Null) => String::new(),
         Some(v) => trimmed(v, "metadata.resolved_version?")?,
     };
-    let version = if version.is_empty() { "unknown".to_owned() } else { version };
+    let version = if version.is_empty() {
+        "unknown".to_owned()
+    } else {
+        version
+    };
     Ok(version.replace(['\\', '/'], "-"))
 }
 
@@ -102,15 +106,25 @@ pub fn host_plugin_relative_root(
         return Ok(format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/{folder}"));
     }
     let local = marketplace == "" || marketplace == "local";
-    let mp = if local { "local".to_owned() } else { to_string(&marketplace) };
-    Ok(format!(".claude/plugins/cache/{mp}/{}/{version}", resource.name))
+    let mp = if local {
+        "local".to_owned()
+    } else {
+        to_string(&marketplace)
+    };
+    Ok(format!(
+        ".claude/plugins/cache/{mp}/{}/{version}",
+        resource.name
+    ))
 }
 
 /// `assignCursorLocalPluginFolders`: `(pluginRef, folder)` in the Map's order.
 pub fn assign_cursor_local_plugin_folders(
     resources: &[Resource],
 ) -> Result<Vec<(String, String)>, String> {
-    let pins: Vec<&Resource> = resources.iter().filter(|r| is_host_plugin_pin_resource(r)).collect();
+    let pins: Vec<&Resource> = resources
+        .iter()
+        .filter(|r| is_host_plugin_pin_resource(r))
+        .collect();
     let mut name_counts: Vec<(&str, usize)> = Vec::new();
     for r in &pins {
         match name_counts.iter_mut().find(|(n, _)| *n == r.name) {
@@ -132,7 +146,10 @@ pub fn assign_cursor_local_plugin_folders(
         let mut folder = cursor_local_plugin_folder_name(&r.name, &marketplace, duplicate);
         let reference = plugin_ref(r);
         if used.contains(&folder) {
-            folder = format!("{folder}--{}", sanitize_cursor_local_folder_segment(&reference));
+            folder = format!(
+                "{folder}--{}",
+                sanitize_cursor_local_folder_segment(&reference)
+            );
         }
         used.push(folder.clone());
         match assigned.iter_mut().find(|(k, _)| *k == reference) {
@@ -156,7 +173,12 @@ pub fn collect_plugin_files(root: &str) -> Vec<HostPluginTreeFile> {
         };
         let mut entries: Vec<(String, std::fs::FileType)> = read
             .filter_map(Result::ok)
-            .filter_map(|e| Some((e.file_name().to_string_lossy().into_owned(), e.file_type().ok()?)))
+            .filter_map(|e| {
+                Some((
+                    e.file_name().to_string_lossy().into_owned(),
+                    e.file_type().ok()?,
+                ))
+            })
             .collect();
         entries.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
         for (name, kind) in entries {
@@ -216,7 +238,10 @@ pub fn emitted_host_plugin_tree(
         translate_emitted_spec_tree(&filtered.files, layout, plugin_name, data_dirs)?;
     let mut out: Vec<HostPluginTreeFile> = Vec::new();
     for file in translated {
-        match out.iter_mut().find(|f| f.relative_path == file.relative_path) {
+        match out
+            .iter_mut()
+            .find(|f| f.relative_path == file.relative_path)
+        {
             Some(slot) => *slot = file,
             None => out.push(file),
         }
