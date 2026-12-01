@@ -37,6 +37,9 @@ fn replays_resolve_canonical_host_plugin_root() {
     };
     let cases = fixture["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 800);
+    let conn = Connection::open_in_memory().unwrap();
+    initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+    let db = Db::from_connection(conn, ":memory:");
     let mut bad = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let _ = fs::remove_dir_all(&home);
@@ -49,10 +52,9 @@ fn replays_resolve_canonical_host_plugin_root() {
             fs::create_dir_all(Path::new(path).parent().unwrap()).unwrap();
             fs::write(path, f["text"].as_str().unwrap()).unwrap();
         }
-        let conn = Connection::open_in_memory().unwrap();
-        initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+        db.exec("DELETE FROM package_cache_entries").unwrap();
         if let Some(e) = c["entry"].as_object() {
-            conn.execute(
+            db.run(
                 "INSERT INTO package_cache_entries (id, kind, resource_id, origin_ref, resolved_key, relative_path, content_fingerprint, created_at, updated_at) VALUES ('e', 'host_plugin', NULL, ?1, ?2, ?3, '', 't', 't')",
                 [
                     e["origin_ref"].as_str().unwrap(),
@@ -62,7 +64,6 @@ fn replays_resolve_canonical_host_plugin_root() {
             )
             .unwrap();
         }
-        let db = Db::from_connection(conn, ":memory:");
         let ctx = Ctx {
             db: &db,
             env: &env,

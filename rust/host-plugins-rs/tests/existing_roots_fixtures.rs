@@ -66,6 +66,9 @@ fn replays_list_existing_install_roots() {
     let cases = fixture["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 1500);
     let _ = fs::remove_dir_all(ROOT);
+    let conn = Connection::open_in_memory().unwrap();
+    initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+    let db = Db::from_connection(conn, ":memory:");
     let mut bad = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         fs::create_dir_all(cwd).unwrap();
@@ -84,10 +87,9 @@ fn replays_list_existing_install_roots() {
             }
         }
         fix_times(Path::new(ROOT));
-        let conn = Connection::open_in_memory().unwrap();
-        initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+        db.exec("DELETE FROM package_cache_entries").unwrap();
         for (k, e) in c["dbEntries"].as_array().unwrap().iter().enumerate() {
-            conn.execute(
+            db.run(
                 "INSERT INTO package_cache_entries (id, kind, resource_id, origin_ref, resolved_key, relative_path, content_fingerprint, created_at, updated_at) VALUES (?1, 'host_plugin', NULL, ?2, ?3, ?4, '', 't', 't')",
                 [
                     format!("e{k}").as_str(),
@@ -98,7 +100,6 @@ fn replays_list_existing_install_roots() {
             )
             .unwrap();
         }
-        let db = Db::from_connection(conn, ":memory:");
         let ht = format!("{home}/.ht");
         let env = move |k: &str| (k == "HARNESSTAP_HOME").then(|| ht.clone());
         let ctx = Ctx {
