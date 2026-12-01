@@ -5,6 +5,8 @@ import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { scanPluginSource } from "../services/plugin-source-import.js";
+import { UnparseableConfigError } from "../services/format-preserving-config.js";
+import { editYamlPreservingComments } from "../services/yaml-preserving-edit.js";
 import type {
   HookMetadata,
   McpServerMetadata,
@@ -91,44 +93,79 @@ function extensionToMcpMetadata(
   return null;
 }
 
-function mcpToExtension(name: string, meta: McpServerMetadata): GooseExtensionEntry {
+/**
+ * The extension entry for one server. A field the server does not set keeps
+ * the live entry's value, and falls back to Goose's empty default only when
+ * there is none.
+ */
+function mcpToExtension(
+  name: string,
+  meta: McpServerMetadata,
+  live: Record<string, unknown> | undefined,
+): Record<string, unknown> {
   if (meta.transport === "http") {
     return {
       name,
       type: "streamable_http",
-      uri: meta.url,
+      uri: meta.url ?? live?.uri,
       enabled: true,
       description: "",
       timeout: 300,
     };
   }
-  const env = meta.env ?? {};
+  const liveEnvs = isRecord(live?.envs) ? live.envs : undefined;
+  const env = meta.env ?? liveEnvs ?? {};
   return {
     name,
     type: "stdio",
-    cmd: meta.command ?? "",
-    args: meta.args ?? [],
+    cmd: meta.command ?? live?.cmd ?? "",
+    args: meta.args ?? live?.args ?? [],
     envs: env,
-    env_keys: Object.keys(env),
+    env_keys: meta.env == null && live?.env_keys !== undefined ? live.env_keys : Object.keys(env),
     enabled: true,
     description: "",
     timeout: 300,
   };
 }
 
-function mergeGooseExtensions(
-  existing: Record<string, unknown>,
-  overlay: Record<string, GooseExtensionEntry>,
-): Record<string, unknown> {
+/**
+ * The live `config.yaml` with HarnessTap's extensions merged in: every other
+ * key and extension stays, and each managed extension is merged key by key.
+ * A live file that does not parse, or is not a mapping, is refused.
+ */
+function mergeGooseConfig(
+  existingContent: string | undefined,
+  mcpServers: Resource[],
+): string {
+  let existing: Record<string, unknown> = {};
+  if (existingContent) {
+    let parsed: unknown;
+    try {
+      parsed = parse(existingContent);
+    } catch {
+      throw new UnparseableConfigError("YAML");
+    }
+    if (isRecord(parsed)) existing = parsed;
+    else if (parsed !== null && parsed !== undefined) throw new UnparseableConfigError("YAML");
+  }
   const merged = { ...existing };
-  const currentExtensions = isRecord(existing.extensions)
-    ? { ...(existing.extensions as Record<string, GooseExtensionEntry>) }
+  const currentExtensions: Record<string, unknown> = isRecord(existing.extensions)
+    ? { ...existing.extensions }
     : {};
-  for (const [name, entry] of Object.entries(overlay)) {
-    currentExtensions[name] = entry;
+  for (const resource of mcpServers) {
+    const metadata = resource.metadata as McpServerMetadata;
+    if (!metadata) continue;
+    const live = Object.hasOwn(currentExtensions, resource.name)
+      ? currentExtensions[resource.name]
+      : undefined;
+    const liveEntry = isRecord(live) ? live : undefined;
+    const entry = mcpToExtension(resource.name, metadata, liveEntry);
+    currentExtensions[resource.name] = liveEntry ? { ...liveEntry, ...entry } : entry;
   }
   merged.extensions = currentExtensions;
-  return merged;
+  const whole = () => `${stringify(merged)}\n`;
+  if (!existingContent || !isRecord(parse(existingContent))) return whole();
+  return editYamlPreservingComments(existingContent, merged, (value) => stringify(value), whole);
 }
 
 function instructionNameForPath(relativePath: string): string {
@@ -475,19 +512,13 @@ export class GooseSerializer extends BaseSerializer {
 
     const mcpServers = this.mcpServersForTarget(resources, configPath);
     if (mcpServers.length > 0 && configPath) {
-      const fullConfigPath = join(projectRoot, configPath);
-      const existingContent = this.readFile(fullConfigPath);
-      const existing = existingContent ? parseGooseYaml(existingContent) : {};
-      const overlay: Record<string, GooseExtensionEntry> = {};
-      for (const resource of mcpServers) {
-        const metadata = resource.metadata as McpServerMetadata;
-        if (!metadata) continue;
-        overlay[resource.name] = mcpToExtension(resource.name, metadata);
-      }
-      files.push({
-        path: configPath,
-        content: `${stringify(mergeGooseExtensions(existing, overlay))}\n`,
-      });
+      const existingContent = this.readFile(join(projectRoot, configPath));
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => mergeGooseConfig(existingContent, mcpServers),
+        options,
+      );
     }
 
     return files;
