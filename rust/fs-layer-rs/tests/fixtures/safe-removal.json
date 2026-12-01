@@ -1867,7 +1867,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDQXZGTRT3PM3GEWRF31F6",
+        "id": "01KDVDQXZG9HY3FGV0HKT041H9",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "owned.md",
@@ -1877,7 +1877,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGX17TCAR32RJX3B7D",
+        "id": "01KDVDQXZGVB8VYT0WF7HFSTEP",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "crlf.md",
@@ -1887,7 +1887,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGXZT654VFYQ6X6DX5",
+        "id": "01KDVDQXZG937ECBB6BDV0K7VS",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "two-rows.md",
@@ -1897,7 +1897,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGC1X5G90R4B00ERKH",
+        "id": "01KDVDQXZG0E0ED4ZW3EXFTE5R",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "exec.sh",
@@ -1907,7 +1907,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGJ7VZDC5X583Y1QBF",
+        "id": "01KDVDQXZG7MVRRV0XVKCJYTXT",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "skills/demo/SKILL.md",
@@ -1917,7 +1917,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGFSCZ4S5V3XRRFYGE",
+        "id": "01KDVDQXZGVRQ489SMM0EJPDZB",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "deep/a/b/c.md",
@@ -1927,7 +1927,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGDDE9P0P961WJTBM7",
+        "id": "01KDVDQXZGHYWMAK62WK4WP3QR",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "nested/x/y/z.md",
@@ -1937,7 +1937,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGKQ19B2KQSP2FPJCT",
+        "id": "01KDVDQXZG0XTKY97JKCFT0AJE",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-in.md",
@@ -1947,7 +1947,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG0G7WF744FT4NH925",
+        "id": "01KDVDQXZGGSXHM7Z0KGZ5RJD5",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-out.md",
@@ -1957,7 +1957,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG5NYTY9610GG53HN3",
+        "id": "01KDVDQXZGTFAJ5QMHD6W4SJN3",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-dir",
@@ -1967,7 +1967,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGBNC9NWCNVBWZECVG",
+        "id": "01KDVDQXZGBYTTQQJP5YAPNFGQ",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "bin.dat",
@@ -2474,7 +2474,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDQXZGTRT3PM3GEWRF31F6",
+        "id": "01KDVDQXZG9HY3FGV0HKT041H9",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "owned.md",
@@ -2484,7 +2484,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGX17TCAR32RJX3B7D",
+        "id": "01KDVDQXZGVB8VYT0WF7HFSTEP",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "crlf.md",
@@ -2494,7 +2494,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGXZT654VFYQ6X6DX5",
+        "id": "01KDVDQXZG937ECBB6BDV0K7VS",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "two-rows.md",
@@ -2504,7 +2504,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGC1X5G90R4B00ERKH",
+        "id": "01KDVDQXZG0E0ED4ZW3EXFTE5R",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "exec.sh",
@@ -2514,7 +2514,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGJ7VZDC5X583Y1QBF",
+        "id": "01KDVDQXZG7MVRRV0XVKCJYTXT",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "skills/demo/SKILL.md",
@@ -2524,7 +2524,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGFSCZ4S5V3XRRFYGE",
+        "id": "01KDVDQXZGVRQ489SMM0EJPDZB",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "deep/a/b/c.md",
@@ -2534,7 +2534,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGDDE9P0P961WJTBM7",
+        "id": "01KDVDQXZGHYWMAK62WK4WP3QR",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "nested/x/y/z.md",
@@ -2544,7 +2544,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGKQ19B2KQSP2FPJCT",
+        "id": "01KDVDQXZG0XTKY97JKCFT0AJE",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-in.md",
@@ -2554,7 +2554,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG0G7WF744FT4NH925",
+        "id": "01KDVDQXZGGSXHM7Z0KGZ5RJD5",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-out.md",
@@ -2564,7 +2564,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG5NYTY9610GG53HN3",
+        "id": "01KDVDQXZGTFAJ5QMHD6W4SJN3",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-dir",
@@ -2574,7 +2574,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGBNC9NWCNVBWZECVG",
+        "id": "01KDVDQXZGBYTTQQJP5YAPNFGQ",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "bin.dat",
@@ -2584,7 +2584,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQYYRY28Z54KNF8ZQKWZD",
+        "id": "01KDVDQYYRSKYNSA5HKTC9APNC",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "modified.md",
@@ -2594,7 +2594,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRZQRWD7446RZDR4KD",
+        "id": "01KDVDQYYREAE3ER1J44HPZ3B2",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "unmanaged.md",
@@ -2604,7 +2604,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR66642N46FKKPDPPD",
+        "id": "01KDVDQYYRY3DPDS76FK94DCYR",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "other-root.md",
@@ -2614,7 +2614,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRG2743SSRTC05T742",
+        "id": "01KDVDQYYRMMY847KXGQNV53VB",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "folder/inside/f.md",
@@ -2624,7 +2624,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRPTEZ4277XT92ECSV",
+        "id": "01KDVDQYYRVS6Z3P7YF9XMHVFR",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "link-out-bytes.md",
@@ -2634,7 +2634,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRX34J2EW39VHEM461",
+        "id": "01KDVDQYYRNSQS6SGNF2NJ93PB",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "dangling.md",
@@ -2644,7 +2644,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRA8E9WBVM6RPYJSEG",
+        "id": "01KDVDQYYRGV4N5CCDG9S9J0TX",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "dangling-unowned.md",
@@ -2654,7 +2654,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR84R2SAS8Q4WQZE80",
+        "id": "01KDVDQYYRBDKQEA1GA2N91S5X",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "target.md",
@@ -3312,7 +3312,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPNY8YYZPWY3R8CEANJ88",
+        "id": "01KDVDPNY8GTTJG4WS8K6Q5J4A",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "owned.md",
@@ -3322,7 +3322,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY88T6R5CV9G8FASNTN",
+        "id": "01KDVDPNY8BN2F76KNEQ920R74",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "modified.md",
@@ -3332,7 +3332,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY87CDTG9TNQQJCYD1M",
+        "id": "01KDVDPNY8TXHYBHK5YK3MR6D3",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "unmanaged.md",
@@ -3342,7 +3342,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8H9RRY5X0P952M2RQ",
+        "id": "01KDVDPNY8RFSFZ4MD0PQ3KVBH",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "link-out.md",
@@ -3352,7 +3352,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8JEDN907G64GFT6BV",
+        "id": "01KDVDPNY89RJEA03HMNTJATJN",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "exec.sh",
@@ -3362,7 +3362,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8CB4TW2SJAXJ1CSSQ",
+        "id": "01KDVDPNY81CXSM60ZNB5925FC",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "skills/demo/SKILL.md",
@@ -3810,7 +3810,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPNY8YYZPWY3R8CEANJ88",
+        "id": "01KDVDPNY8GTTJG4WS8K6Q5J4A",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "owned.md",
@@ -3820,7 +3820,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY88T6R5CV9G8FASNTN",
+        "id": "01KDVDPNY8BN2F76KNEQ920R74",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "modified.md",
@@ -3830,7 +3830,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY87CDTG9TNQQJCYD1M",
+        "id": "01KDVDPNY8TXHYBHK5YK3MR6D3",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "unmanaged.md",
@@ -3840,7 +3840,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8H9RRY5X0P952M2RQ",
+        "id": "01KDVDPNY8RFSFZ4MD0PQ3KVBH",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "link-out.md",
@@ -3850,7 +3850,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8JEDN907G64GFT6BV",
+        "id": "01KDVDPNY89RJEA03HMNTJATJN",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "exec.sh",
@@ -3860,7 +3860,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8CB4TW2SJAXJ1CSSQ",
+        "id": "01KDVDPNY81CXSM60ZNB5925FC",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "skills/demo/SKILL.md",
@@ -4128,8 +4128,8 @@
       ]
      ],
      "result": {
-      "applyId": "01KDVDNCXRXDFXD36AQQ4PQ36J",
-      "backupDir": "/tmp/ht-fs-safe-fixture/.ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J",
+      "applyId": "01KDVDNCXRSV881E6FD22GGZ49",
+      "backupDir": "/tmp/ht-fs-safe-fixture/.ht/trash/01KDVDNCXRSV881E6FD22GGZ49",
       "removed": [
        "a.md"
       ],
@@ -4154,12 +4154,12 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J",
+       "path": ".ht/trash/01KDVDNCXRSV881E6FD22GGZ49",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J/a.md",
+       "path": ".ht/trash/01KDVDNCXRSV881E6FD22GGZ49/a.md",
        "mode": 420,
        "bytes": "YQ=="
       },
@@ -4172,8 +4172,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNCXRKEC55WTDBQZ16XVJ",
-        "apply_id": "01KDVDNCXRXDFXD36AQQ4PQ36J",
+        "id": "01KDVDNCXRCVVKC471FC5QAGB5",
+        "apply_id": "01KDVDNCXRSV881E6FD22GGZ49",
         "snapshot_id": null,
         "relative_path": "a.md",
         "content": "",
@@ -4904,7 +4904,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPK0GKWFASY9C2ZAZ16D2",
+        "id": "01KDVDPK0GVPB2CVV3AXK9A2KG",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/a/SKILL.md",
@@ -4914,7 +4914,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G1RZPBYNGNHY5Z9S1",
+        "id": "01KDVDPK0GSHZ5RGQRGEGQT2WK",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/README.md",
@@ -4924,7 +4924,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GXRJZN5JQP7WBZG9A",
+        "id": "01KDVDPK0G10BQR278Q1C64TGZ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/AGENTS.md",
@@ -4934,7 +4934,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G0FFZ3AZ9AS2C5EZQ",
+        "id": "01KDVDPK0GYSB47ZS49HFFRB3F",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OLD-LINK.md",
@@ -4944,7 +4944,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G9D39PF0CVM0ZR79B",
+        "id": "01KDVDPK0G6B92MQ29WSA7H8B4",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/rules/r.md",
@@ -4954,7 +4954,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GFS4WWEHDXVMGDYQX",
+        "id": "01KDVDPK0G1Y1Y9DYXC5ZTQESJ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/legacy/0.1.0/x.md",
@@ -5328,7 +5328,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPK0GKWFASY9C2ZAZ16D2",
+        "id": "01KDVDPK0GVPB2CVV3AXK9A2KG",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/a/SKILL.md",
@@ -5338,7 +5338,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G1RZPBYNGNHY5Z9S1",
+        "id": "01KDVDPK0GSHZ5RGQRGEGQT2WK",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/README.md",
@@ -5348,7 +5348,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GXRJZN5JQP7WBZG9A",
+        "id": "01KDVDPK0G10BQR278Q1C64TGZ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/AGENTS.md",
@@ -5358,7 +5358,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G0FFZ3AZ9AS2C5EZQ",
+        "id": "01KDVDPK0GYSB47ZS49HFFRB3F",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OLD-LINK.md",
@@ -5368,7 +5368,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G9D39PF0CVM0ZR79B",
+        "id": "01KDVDPK0G6B92MQ29WSA7H8B4",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/rules/r.md",
@@ -5378,7 +5378,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GFS4WWEHDXVMGDYQX",
+        "id": "01KDVDPK0G1Y1Y9DYXC5ZTQESJ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/legacy/0.1.0/x.md",
@@ -5388,7 +5388,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPKZRMYDBYHB528HNJYB1",
+        "id": "01KDVDPKZR2FA6QP5XB78WQH9W",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/b/SKILL.md",
@@ -5398,7 +5398,7 @@
         "created_at": "2026-01-01T00:00:43.000Z"
        },
        {
-        "id": "01KDVDPKZREVTPWHP1E6YVP3BX",
+        "id": "01KDVDPKZRZSCQGFNY109RJBCA",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OUT-LINK.md",
@@ -5408,7 +5408,7 @@
         "created_at": "2026-01-01T00:00:43.000Z"
        },
        {
-        "id": "01KDVDPKZRG4ZX0J813GP340CY",
+        "id": "01KDVDPKZRF82023BN57CPC69T",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/extra.md",
@@ -8992,7 +8992,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9002,7 +9002,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9012,7 +9012,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9022,7 +9022,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9032,7 +9032,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9159,7 +9159,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9169,7 +9169,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9179,7 +9179,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9189,7 +9189,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9199,7 +9199,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9347,7 +9347,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9357,7 +9357,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9367,7 +9367,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9377,7 +9377,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9387,7 +9387,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9397,7 +9397,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9537,7 +9537,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9547,7 +9547,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9557,7 +9557,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9567,7 +9567,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9577,7 +9577,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9587,7 +9587,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9597,7 +9597,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9752,7 +9752,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9762,7 +9762,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9772,7 +9772,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9782,7 +9782,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9792,7 +9792,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9802,7 +9802,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9812,7 +9812,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9966,7 +9966,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9976,7 +9976,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9986,7 +9986,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9996,7 +9996,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10006,7 +10006,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10016,7 +10016,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10026,7 +10026,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10220,7 +10220,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10230,7 +10230,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10240,7 +10240,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10250,7 +10250,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10260,7 +10260,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10270,7 +10270,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10280,7 +10280,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10290,7 +10290,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
+        "id": "01KDVDP2D8ZGQD443PGMP1V4QP",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10486,7 +10486,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10496,7 +10496,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10506,7 +10506,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10516,7 +10516,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10526,7 +10526,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10536,7 +10536,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10546,7 +10546,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10556,7 +10556,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
+        "id": "01KDVDP2D8ZGQD443PGMP1V4QP",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10774,7 +10774,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10784,7 +10784,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10794,7 +10794,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10804,7 +10804,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10814,7 +10814,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10824,7 +10824,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10834,7 +10834,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10844,7 +10844,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
+        "id": "01KDVDP2D8ZGQD443PGMP1V4QP",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10854,7 +10854,7 @@
         "created_at": "2026-01-01T00:00:25.000Z"
        },
        {
-        "id": "01KDVDP79G8G1MEG2GCAR285RE",
+        "id": "01KDVDP79GXC7VCAK8QT20WC2S",
         "apply_id": "apply-r4",
         "snapshot_id": "snap-r4",
         "relative_path": "link2.md",
@@ -11068,7 +11068,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
+        "id": "01KDVDNSM08GJQJ6X0HX6AVN3B",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -11078,7 +11078,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0WD347MB8918204MH",
+        "id": "01KDVDNSM05HXMQBG1SK0PDANT",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -11088,7 +11088,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
+        "id": "01KDVDNSM0D948XVYX3APFZWSB",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -11098,7 +11098,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
+        "id": "01KDVDNSM0J2WAQB0DNYB2T7M3",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -11108,7 +11108,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
+        "id": "01KDVDNSM0QK4JDV2HHWVEX74X",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -11118,7 +11118,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHRMC26804118T9FWSW",
+        "id": "01KDVDNWHRBCAH914TPFK56DKM",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -11128,7 +11128,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0A66TF47EFX95A6J3",
+        "id": "01KDVDNXH0ZX5ZK7BXK620E000",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -11138,7 +11138,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
+        "id": "01KDVDP2D8ZGQD443PGMP1V4QP",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -11148,7 +11148,7 @@
         "created_at": "2026-01-01T00:00:25.000Z"
        },
        {
-        "id": "01KDVDP79G8G1MEG2GCAR285RE",
+        "id": "01KDVDP79GXC7VCAK8QT20WC2S",
         "apply_id": "apply-r4",
         "snapshot_id": "snap-r4",
         "relative_path": "link2.md",
@@ -11328,7 +11328,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
+        "id": "01KDVDNGTREM3M2YSZEKDVA5XG",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11338,7 +11338,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
+        "id": "01KDVDNGTRC7T1VFVACG2NJHS0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11457,7 +11457,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
+        "id": "01KDVDNGTREM3M2YSZEKDVA5XG",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11467,7 +11467,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
+        "id": "01KDVDNGTRC7T1VFVACG2NJHS0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11610,7 +11610,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
+        "id": "01KDVDNGTREM3M2YSZEKDVA5XG",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11620,7 +11620,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
+        "id": "01KDVDNGTRC7T1VFVACG2NJHS0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11630,7 +11630,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNJS8EDNZJBVPB8ERRKR7",
+        "id": "01KDVDNJS8S22ZQEBHXB8RYVVN",
         "apply_id": "apply-y",
         "snapshot_id": null,
         "relative_path": "owned.md",
@@ -11640,7 +11640,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8W1GFVY63DH34E3M5",
+        "id": "01KDVDNJS80AXQPWV421PT1CSX",
         "apply_id": "apply-y",
         "snapshot_id": null,
         "relative_path": "changed.md",
@@ -11858,7 +11858,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -11868,7 +11868,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -11878,7 +11878,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -11888,7 +11888,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -11898,7 +11898,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12063,7 +12063,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12073,7 +12073,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12083,7 +12083,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12093,7 +12093,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12103,7 +12103,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12263,7 +12263,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12273,7 +12273,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12283,7 +12283,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12293,7 +12293,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12303,7 +12303,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12436,7 +12436,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12446,7 +12446,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12456,7 +12456,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12466,7 +12466,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12476,7 +12476,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12609,7 +12609,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12619,7 +12619,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12629,7 +12629,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12639,7 +12639,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12649,7 +12649,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12908,7 +12908,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12918,7 +12918,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12928,7 +12928,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12938,7 +12938,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12948,7 +12948,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -13181,7 +13181,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
+        "id": "01KDVDNNQ026N4R4JMQRMXGCKS",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -13191,7 +13191,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
+        "id": "01KDVDNNQ00RVWMRM4175XH5W3",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -13201,7 +13201,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
+        "id": "01KDVDNNQ0C0G3WGXA7TXX709A",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -13211,7 +13211,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
+        "id": "01KDVDNNQ0N6E25SZ2QC3FVCKY",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -13221,7 +13221,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
+        "id": "01KDVDNNQ0ZYT1YYYNZYXYMRBH",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -17676,7 +17676,370 @@
       "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"old\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}",
       "{\"env\":{\"SHARED\":\"new\",\"ADDED\":\"2\"},\"permissions\":{\"allow\":[\"Write\"],\"deny\":[\"Bash\"]},\"enabledPlugins\":{\"ht@m\":true},\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${CLAUDE_PLUGIN_ROOT}/x.sh\"}]}]}}"
      ],
-     "result": "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ],\n    \"defaultMode\": \"plan\",\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true,\n    \"ht@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+     "result": {
+      "text": "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\"\n    ],\n    \"defaultMode\": \"plan\",\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true,\n    \"ht@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":{\"allow\":[\"Write\"]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":{\"allow\":[\"Write\",\"New\"],\"ask\":[\"Edit\"]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"New\"\n    ],\n    \"defaultMode\": \"plan\",\n    \"ask\": [\n      \"Edit\"\n    ]\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99",
+        "e9f7cceb39860c56"
+       ],
+       "permissions.ask": [
+        "f7e6729d30cf78fb"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":{\"allow\":[\"Old\"]},\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"ht-old.sh\"}]}]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {
+       "permissions.allow": [
+        "c0c1910ac2f020a9"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"env\":{\"A\":\"1\"}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1,\n  \"env\": {\n    \"A\": \"1\"\n  }\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"env\":{\"A\":\"1\"}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "c0c1910ac2f020a9",
+        "dac976f3a02bb127"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Write\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1,\n  \"env\": {\n    \"A\": \"1\"\n  }\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"new.sh\"}]}],\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"s.sh\"}]}]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"new.sh\"\n          }\n        ]\n      }\n    ],\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"s.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {
+       "hooks.Stop": [
+        "5cb3eb8647fbfab0"
+       ],
+       "hooks.SessionStart": [
+        "13689051ffe0321c"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${CLAUDE_PLUGIN_ROOT}/x.sh\"}]}]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":\"x\",\"hooks\":[1]}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Old\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":{\"allow\":[\"Read\"],\"defaultMode\":\"auto\"}}",
+      {}
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"auto\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "{\"permissions\":{\"allow\":[\"Write\"]}}",
+      {
+       "permissions.allow": "bad",
+       "hooks.Stop": [
+        5
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Read\",\n      \"Write\",\n      \"Old\",\n      \"Old\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user.sh\"\n          }\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-old.sh\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"ht-only.sh\"\n          }\n        ]\n      }\n    ]\n  },\n  \"other\": 1\n}",
+      "recorded": {}
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      null,
+      "{\"permissions\":{\"allow\":[\"Write\"]},\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"a.sh\"}]}]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ]\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"a.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ],
+       "hooks.Stop": [
+        "012acfd0275c5b1b"
+       ]
+      }
+     }
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{broken",
+      "{\"permissions\":{\"allow\":[\"Write\"]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "error": "The file is not valid JSON, so HarnessTap left it unchanged"
+    },
+    {
+     "fn": "mergeClaudeSettings",
+     "args": [
+      "{\"permissions\":{\"allow\":\"notalist\"},\"hooks\":{\"Stop\":\"x\"}}",
+      "{\"permissions\":{\"allow\":[\"Write\"]},\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"a.sh\"}]}]}}",
+      {
+       "permissions.allow": [
+        "c0c1910ac2f020a9",
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ],
+       "hooks.Stop": [
+        "2f8b7943a680098d"
+       ],
+       "hooks.PreToolUse": [
+        "5e665d1a19a61b65"
+       ]
+      }
+     ],
+     "result": {
+      "text": "{\"permissions\":{\"allow\":[\n      \"Write\"\n    ]},\"hooks\":{\"Stop\":[\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"a.sh\"\n          }\n        ]\n      }\n    ]}}",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ],
+       "hooks.Stop": [
+        "012acfd0275c5b1b"
+       ]
+      }
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17684,7 +18047,17 @@
       null,
       "{\"env\":{\"SHARED\":\"new\",\"ADDED\":\"2\"},\"permissions\":{\"allow\":[\"Write\"],\"deny\":[\"Bash\"]},\"enabledPlugins\":{\"ht@m\":true},\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${CLAUDE_PLUGIN_ROOT}/x.sh\"}]}]}}"
      ],
-     "result": "{\n  \"env\": {\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"ht@m\": true\n  }\n}\n"
+     "result": {
+      "text": "{\n  \"env\": {\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"ht@m\": true\n  }\n}\n",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ]
+      }
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17692,7 +18065,17 @@
       "",
       "{\"env\":{\"SHARED\":\"new\",\"ADDED\":\"2\"},\"permissions\":{\"allow\":[\"Write\"],\"deny\":[\"Bash\"]},\"enabledPlugins\":{\"ht@m\":true},\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${CLAUDE_PLUGIN_ROOT}/x.sh\"}]}]}}"
      ],
-     "result": "{\n  \"env\": {\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"ht@m\": true\n  }\n}\n"
+     "result": {
+      "text": "{\n  \"env\": {\n    \"SHARED\": \"new\",\n    \"ADDED\": \"2\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Write\"\n    ],\n    \"deny\": [\n      \"Bash\"\n    ]\n  },\n  \"enabledPlugins\": {\n    \"ht@m\": true\n  }\n}\n",
+      "recorded": {
+       "permissions.allow": [
+        "b05d8ddb5ad37e99"
+       ],
+       "permissions.deny": [
+        "6dab788735363efa"
+       ]
+      }
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17708,7 +18091,10 @@
       "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"old\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}",
       "not json"
      ],
-     "result": "not json"
+     "result": {
+      "text": "not json",
+      "recorded": {}
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17716,7 +18102,10 @@
       "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"old\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}",
       "{\"hooks\":{\"X\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${CLAUDE_PLUGIN_ROOT}/only\"}]}]}}"
      ],
-     "result": "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"old\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+     "result": {
+      "text": "{\n  \"model\": \"opus\",\n  \"env\": {\n    \"KEEP\": \"1\",\n    \"SHARED\": \"old\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Read\"\n    ],\n    \"defaultMode\": \"plan\"\n  },\n  \"enabledPlugins\": {\n    \"user@m\": true\n  },\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"user-hook\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "recorded": {}
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17724,7 +18113,10 @@
       "{\r\n\t\"env\": {\"A\": 1}\r\n}\r\n",
       "{\"env\":{\"B\":2}}"
      ],
-     "result": "{\r\n\t\"env\": {\r\n\t\t\"A\": 1,\r\n\t\t\"B\": 2\r\n\t}\r\n}\r\n"
+     "result": {
+      "text": "{\r\n\t\"env\": {\r\n\t\t\"A\": 1,\r\n\t\t\"B\": 2\r\n\t}\r\n}\r\n",
+      "recorded": {}
+     }
     },
     {
      "fn": "mergeClaudeSettings",
@@ -17732,7 +18124,10 @@
       "// c\n{\n  \"env\": {}, // trailing\n}\n",
       "{\"env\":{\"B\":2},\"model\":\"x\"}"
      ],
-     "result": "// c\n{\n  \"env\": {\n    \"B\": 2\n  },\n  \"model\": \"x\", // trailing\n}\n"
+     "result": {
+      "text": "// c\n{\n  \"env\": {\n    \"B\": 2\n  },\n  \"model\": \"x\", // trailing\n}\n",
+      "recorded": {}
+     }
     },
     {
      "fn": "mergeClaudeUserJson",
@@ -20532,7 +20927,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNRMRSYYAJGD0WZS566T9",
+        "id": "01KDVDNRMRHYVA8C8CV44VD3RM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20548,7 +20943,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNRMRHXH2BBTRM5DCSP11",
+        "id": "01KDVDNRMRNCJ0WYZM0BGYT7C9",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -20630,7 +21025,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNRMRSYYAJGD0WZS566T9",
+        "id": "01KDVDNRMRHYVA8C8CV44VD3RM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20646,7 +21041,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNRMRHXH2BBTRM5DCSP11",
+        "id": "01KDVDNRMRNCJ0WYZM0BGYT7C9",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -20662,7 +21057,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNSM0ZFNPGEPJZ09DWW5Q",
+        "id": "01KDVDNSM0JTMN4J9YCZZP4B9X",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20751,7 +21146,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20832,7 +21227,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20913,7 +21308,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21065,7 +21460,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21191,7 +21586,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21314,7 +21709,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21448,7 +21843,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21586,7 +21981,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21716,7 +22111,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21962,7 +22357,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -22177,7 +22572,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
+        "id": "01KDVDNVJG8ZNYDWC7J7SDAKBM",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -34836,7 +35231,8 @@
            "srv": [],
            "srv2": []
           }
-         }
+         },
+         "managedEntries": {}
         },
         {
          "path": ".claude/settings.json",
@@ -34846,6 +35242,11 @@
            "allow": true
           },
           "env": {}
+         },
+         "managedEntries": {
+          "permissions.allow": [
+           "d1ff8ca1f1da6668"
+          ]
          }
         },
         {
@@ -35003,6 +35404,7 @@
           "srv2": []
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -35026,6 +35428,11 @@
           "allow": true
          },
          "env": {}
+        },
+        "managedEntries": {
+         "permissions.allow": [
+          "d1ff8ca1f1da6668"
+         ]
         },
         "ownership": [
          {
@@ -35198,14 +35605,16 @@
            "srv": [],
            "srv2": []
           }
-         }
+         },
+         "managedEntries": {}
         },
         {
          "path": ".claude/settings.json",
          "content": "{\n  \"env\": {}\n}\n",
          "managedKeys": {
           "env": {}
-         }
+         },
+         "managedEntries": {}
         }
        ],
        "paths": [
@@ -35269,6 +35678,7 @@
           "srv2": []
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -35290,6 +35700,7 @@
         "managedKeys": {
          "env": {}
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "e1",
@@ -35583,7 +35994,8 @@
             "type"
            ]
           }
-         }
+         },
+         "managedEntries": {}
         },
         {
          "path": "uncovered.md",
@@ -35748,6 +36160,7 @@
           ]
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -35903,7 +36316,8 @@
             "type"
            ]
           }
-         }
+         },
+         "managedEntries": {}
         }
        ],
        "paths": [
@@ -35975,6 +36389,7 @@
           ]
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -36264,7 +36679,8 @@
             "undefined"
            ]
           }
-         }
+         },
+         "managedEntries": {}
         },
         {
          "path": ".codex/prompts/go.md",
@@ -36423,6 +36839,7 @@
           ]
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -36599,7 +37016,8 @@
             "undefined"
            ]
           }
-         }
+         },
+         "managedEntries": {}
         }
        ],
        "paths": [
@@ -36668,6 +37086,7 @@
           ]
          }
         },
+        "managedEntries": {},
         "ownership": [
          {
           "resource_id": "m1",
@@ -37526,7 +37945,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37542,7 +37961,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37558,7 +37977,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37574,7 +37993,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37590,7 +38009,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37606,7 +38025,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37677,7 +38096,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37693,7 +38112,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37709,7 +38128,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37725,7 +38144,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37741,7 +38160,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37757,7 +38176,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37839,7 +38258,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37855,7 +38274,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37871,7 +38290,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37887,7 +38306,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37903,7 +38322,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37919,7 +38338,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38003,7 +38422,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38019,7 +38438,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38035,7 +38454,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38051,7 +38470,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38067,7 +38486,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38083,7 +38502,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38099,7 +38518,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -38170,7 +38589,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38186,7 +38605,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38202,7 +38621,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38218,7 +38637,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38234,7 +38653,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38250,7 +38669,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38266,7 +38685,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -38305,7 +38724,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38321,7 +38740,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQRVZPS4KE3F450W87C",
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38337,7 +38756,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38353,7 +38772,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38369,7 +38788,7 @@
         "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38385,7 +38804,7 @@
         "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR7MT9R035Z783VE0N",
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38401,7 +38820,7 @@
         "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -38415,6 +38834,604 @@
         "created_at": "2026-01-01T00:00:14.000Z",
         "updated_at": "2026-01-01T00:00:14.000Z",
         "managed_entries": null
+       }
+      ],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "persist",
+     "args": [
+      "project",
+      null,
+      "/tmp/ht-fs-safe-fixture/r",
+      [
+       {
+        "platformId": "claude-code",
+        "files": [
+         {
+          "path": "a.md",
+          "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h3"
+           ]
+          },
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         },
+         {
+          "path": "skipped.md",
+          "content": "user kept\n",
+          "managedEntries": {
+           "k": [
+            "never"
+           ]
+          },
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         },
+         {
+          "path": "none.md",
+          "content": "n\n",
+          "managedEntries": {
+           "k": [
+            "no-row"
+           ]
+          },
+          "ownership": []
+         }
+        ],
+        "writtenPaths": [],
+        "unchangedPaths": [
+         "a.md",
+         "skipped.md",
+         "none.md",
+         "ghost.md"
+        ]
+       },
+       {
+        "platformId": "cursor",
+        "files": [
+         {
+          "path": "a.md",
+          "content": "a\r\n\n",
+          "managedEntries": {},
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         }
+        ],
+        "writtenPaths": [],
+        "unchangedPaths": [
+         "a.md"
+        ]
+       }
+      ]
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      }
+     ],
+     "rows": {
+      "backups": [],
+      "owned": [
+       {
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"permissions.allow\":[\"h3\"]}"
+       },
+       {
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "utf8.md",
+        "action": "delete-directory",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "cursor",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
+        "resource_id": "res1",
+        "scope": "global",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture",
+        "platform_id": "codex",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:14.000Z",
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
+       }
+      ],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "persist",
+     "args": [
+      "project",
+      null,
+      "/tmp/ht-fs-safe-fixture/r",
+      [
+       {
+        "platformId": "claude-code",
+        "files": [
+         {
+          "path": "a.md",
+          "content": "a\r\n\n",
+          "managedEntries": {
+           "hooks.Stop": [
+            "h4"
+           ]
+          },
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         }
+        ],
+        "writtenPaths": [],
+        "unchangedPaths": [
+         "other.md"
+        ]
+       },
+       {
+        "platformId": "claude-code",
+        "files": [
+         {
+          "path": "skipped.md",
+          "content": "user kept\n",
+          "managedEntries": {
+           "k": [
+            "again"
+           ]
+          },
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         }
+        ],
+        "writtenPaths": [
+         "skipped.md"
+        ],
+        "unchangedPaths": [
+         "skipped.md"
+        ]
+       }
+      ]
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      }
+     ],
+     "rows": {
+      "backups": [],
+      "owned": [
+       {
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"permissions.allow\":[\"h3\"]}"
+       },
+       {
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "utf8.md",
+        "action": "delete-directory",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "cursor",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
+        "resource_id": "res1",
+        "scope": "global",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture",
+        "platform_id": "codex",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:14.000Z",
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNVJG34WN6386E6X0KC18",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "skipped.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:c3c54baf9212b6183f2ca04eb01bade09c88b6ed1665a1138ab3086b07511e64",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:18.000Z",
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": "{\"k\":[\"again\"]}"
+       }
+      ],
+      "preexisting": []
+     }
+    },
+    {
+     "fn": "persist",
+     "args": [
+      "global",
+      null,
+      "/tmp/ht-fs-safe-fixture",
+      [
+       {
+        "platformId": "codex",
+        "files": [
+         {
+          "path": "a.md",
+          "content": "a\r\n\n",
+          "managedEntries": {
+           "mcp_servers.one.command": [
+            "c1"
+           ]
+          },
+          "ownership": [
+           {
+            "resource_id": "res1",
+            "action": "delete-file",
+            "ownership_key": "skill:s1",
+            "managed_container": false
+           }
+          ]
+         }
+        ],
+        "writtenPaths": [],
+        "unchangedPaths": [
+         "a.md"
+        ]
+       }
+      ]
+     ],
+     "result": null,
+     "tree": [
+      {
+       "path": ".ht",
+       "dir": true,
+       "mode": 493
+      }
+     ],
+     "rows": {
+      "backups": [],
+      "owned": [
+       {
+        "id": "01KDVDNMQR7R2ADVFJR41842F6",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"permissions.allow\":[\"h3\"]}"
+       },
+       {
+        "id": "01KDVDNMQRY4QH14J86GTV1SVK",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQR2A0MX5E2828TMCYT",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQR2RF3H21FDA6F9ZRJ",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "shared.md",
+        "action": "edit-file",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNMQRJGZYVKV2SA82M3FT",
+        "resource_id": "res2",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "utf8.md",
+        "action": "delete-directory",
+        "ownership_key": "rule:r2",
+        "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
+        "managed_container": 1,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNMQRPC0CT8PZRP2H2P9B",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "cursor",
+        "path": "a.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:11.000Z",
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
+       },
+       {
+        "id": "01KDVDNQNGWWR4KAGAPKRNAM59",
+        "resource_id": "res1",
+        "scope": "global",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture",
+        "platform_id": "codex",
+        "path": "bin.dat",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:14.000Z",
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
+       },
+       {
+        "id": "01KDVDNVJG34WN6386E6X0KC18",
+        "resource_id": "res1",
+        "scope": "project",
+        "project_id": null,
+        "root_path": "/tmp/ht-fs-safe-fixture/r",
+        "platform_id": "claude-code",
+        "path": "skipped.md",
+        "action": "delete-file",
+        "ownership_key": "skill:s1",
+        "generated_hash": "sha256:c3c54baf9212b6183f2ca04eb01bade09c88b6ed1665a1138ab3086b07511e64",
+        "managed_container": 0,
+        "created_at": "2026-01-01T00:00:18.000Z",
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": "{\"k\":[\"again\"]}"
        }
       ],
       "preexisting": []

@@ -264,6 +264,7 @@ dependencies = [
  "models-rs",
  "platforms-rs",
  "serde_json",
+ "serializer-services-rs",
  "sha2",
 ]
 
@@ -375,6 +376,21 @@ dependencies = [
  "libc",
  "r-efi",
  "wasip2",
+]
+
+[[package]]
+name = "harness-scope-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "emit-rs",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "platforms-rs",
+ "regex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1001,6 +1017,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "serializer-services-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "config-edit-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "harness-scope-rs",
+ "platforms-rs",
+ "regex",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

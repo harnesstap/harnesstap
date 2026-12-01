@@ -264,6 +264,7 @@ dependencies = [
  "models-rs",
  "platforms-rs",
  "serde_json",
+ "serializer-services-rs",
  "sha2",
 ]
 
