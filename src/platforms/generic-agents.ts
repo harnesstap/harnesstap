@@ -713,14 +713,16 @@ export class GenericAgentsSerializer extends BaseSerializer {
         if (!meta) continue;
         servers[r.name] = sharedMcpFormat.emit(meta);
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, mcpPath)),
           { [sharedMcpFormat.wrapper]: servers },
-          { mergeObjectKeys: [sharedMcpFormat.wrapper], onUnparseable: "keep" },
+          { mergeObjectKeys: [sharedMcpFormat.wrapper] },
         ),
-      });
+        options,
+      );
     } else if (mcpPath && mcpServers.length > 0) {
       const servers: Record<string, GenericSerializedMcpEntry> = {};
       for (const r of mcpServers) {

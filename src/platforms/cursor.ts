@@ -346,14 +346,16 @@ export class CursorSerializer extends BaseSerializer {
         })),
         { version: 1, shape: "flat" },
       );
-      files.push({
-        path: hooksPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        hooksPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, hooksPath)),
           generated as unknown as Record<string, unknown>,
           { mergeObjectKeys: ["hooks"] },
         ),
-      });
+        options,
+      );
     }
 
     const mcps = this.mcpServersForTarget(resources, mcpPath);
@@ -364,14 +366,16 @@ export class CursorSerializer extends BaseSerializer {
           resource.metadata as McpServerMetadata,
         );
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, mcpPath)),
           { mcpServers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+      );
     }
 
     if (target === "global") {

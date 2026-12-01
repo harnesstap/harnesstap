@@ -347,14 +347,16 @@ export class CopilotSerializer extends BaseSerializer {
       for (const r of mcps) {
         servers[r.name] = emitWorkspaceMcpEntry(r.metadata as McpServerMetadata);
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(_projectRoot, mcpPath)),
           { mcpServers: servers },
-          { mergeObjectKeys: ["mcpServers"], onUnparseable: "keep" },
+          { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+      );
     } else if (mcps.length > 0 && mcpPath) {
       const mcpServers: Record<string, CopilotSerializedMcpEntry> = {};
       for (const r of mcps) {

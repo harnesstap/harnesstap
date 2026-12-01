@@ -89,6 +89,7 @@ import {
   type SafeFileRemovalResult,
   type SafeRemovalSkip,
   backupAndRewriteFile,
+  backupFileForRemoval,
 } from "./safe-file-removal.js";
 import { mergeSharedInstructionEmits, pinSkillEmitsToExistingLivePaths } from "./shared-emit-paths.js";
 import { captureManagedSnapshotState } from "./snapshot-capture.js";
@@ -594,6 +595,20 @@ function applySerializedFileMode(fullPath: string, file: SerializedFile): void {
 
 const CLAUDE_INSTALLED_PLUGINS_PATH = /(^|\/)\.claude\/plugins\/installed_plugins\.json$/;
 
+/**
+ * A config file shared with the user and other tools is backed up (a removal
+ * backup row and its trash copy) before an apply changes it.
+ */
+function backUpSharedConfigBeforeRewrite(
+  rootPath: string,
+  fullPath: string,
+  file: SerializedFile,
+): void {
+  if (!isMergeableHostConfigPath(file.path) || !existsSync(fullPath)) return;
+  if (readFileSync(fullPath).equals(serializedFileBytes(file))) return;
+  backupFileForRemoval({ rootPath, relativePath: file.path, applyId: ulid() });
+}
+
 function writeSerializedFile(rootPath: string, fullPath: string, file: SerializedFile): void {
   // Claude Code's plugin registry is shared with Claude itself: back it up
   // (a removal backup row and its trash copy) before it is rewritten.
@@ -608,6 +623,7 @@ function writeSerializedFile(rootPath: string, fullPath: string, file: Serialize
     return;
   }
   mkdirSync(dirname(fullPath), { recursive: true });
+  backUpSharedConfigBeforeRewrite(rootPath, fullPath, file);
   const settings = isClaudeSettingsPath(file.path);
   const before = settings && existsSync(fullPath) ? readFileSync(fullPath, "utf-8") : undefined;
   writeFileSync(fullPath, serializedFileBytes(file));

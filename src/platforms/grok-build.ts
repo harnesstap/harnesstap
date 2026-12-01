@@ -573,14 +573,16 @@ export class GrokBuildSerializer extends BaseSerializer {
         overlay.models = { default: metadata.model };
       }
 
-      files.push({
-        path: configPath,
-        content: overlayTomlPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => overlayTomlPreservingFormat(
           existingContent,
           overlay,
           mergeConfigDocuments,
         ),
-      });
+        options,
+      );
     }
 
     const hooks = resources.filter((r) => r.type === "hook");
@@ -592,14 +594,16 @@ export class GrokBuildSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      files.push({
-        path: relativeHooksPath,
-        content: overlayJsonPreservingFormat(
+      this.pushSharedConfigFile(
+        files,
+        relativeHooksPath,
+        () => overlayJsonPreservingFormat(
           this.readFile(join(projectRoot, relativeHooksPath)),
           generated as unknown as Record<string, unknown>,
           { mergeObjectKeys: ["hooks"] },
         ),
-      });
+        options,
+      );
     }
 
     return files;

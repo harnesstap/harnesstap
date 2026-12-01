@@ -184,7 +184,6 @@ export function mergeClaudeUserJsonContent(
   }
   return overlayJsonPreservingFormat(existingRaw, generated, {
     mergeObjectKeys: ["mcpServers"],
-    onUnparseable: "keep",
   });
 }
 
