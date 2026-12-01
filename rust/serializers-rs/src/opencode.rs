@@ -11,7 +11,9 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget, same_value_zero};
 use crate::js::{JsResult, join};
+use crate::support::without_stale_server_fields;
 use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, truthy};
 use serde_json::{Map, Value, json};
@@ -518,6 +520,15 @@ impl OpenCodeSerializer {
             overlay.insert("mcp".into(), Value::Object(servers));
             let managed_keys = managed_key_shape(&overlay, &mcp_key);
             let existing = b.read_file(&join(&[project_root, mcp_path]));
+            let (existing, recorded) = without_stale_server_fields(
+                mcp_path,
+                existing.as_deref(),
+                ConfigFormat::Json,
+                "mcp",
+                overlay["mcp"].as_object().unwrap(),
+                options,
+                &["command"],
+            )?;
             push_shared_config_file(
                 &mut files,
                 b.platform_id,
@@ -525,6 +536,7 @@ impl OpenCodeSerializer {
                 overlay_json_preserving_format(existing.as_deref(), &overlay, &mcp_key),
                 options,
                 Some(managed_keys),
+                Some(recorded),
             )?;
         }
         Ok(files)

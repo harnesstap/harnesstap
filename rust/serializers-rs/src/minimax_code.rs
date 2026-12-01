@@ -9,9 +9,11 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
+use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
 use crate::support::{
     file, key_count, push_shared_config_file, push_unseen_skills, read, str_field, type_error,
 };
+use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use serde_json::{Map, Value, json};
@@ -247,6 +249,15 @@ impl MiniMaxCodeSerializer {
         let mut overlay = Map::new();
         overlay.insert("mcpServers".into(), Value::Object(servers));
         let existing = self.base.read_file(&join(&[root, relative]));
+        let (existing, recorded) = without_stale_server_fields(
+            relative,
+            existing.as_deref(),
+            ConfigFormat::Json,
+            "mcpServers",
+            overlay["mcpServers"].as_object().unwrap(),
+            options,
+            COMMAND_AND_ARGS,
+        )?;
         let merge_keys = ["mcpServers".to_owned()];
         // `mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers }))`.
         push_shared_config_file(
@@ -256,6 +267,7 @@ impl MiniMaxCodeSerializer {
             overlay_json_preserving_format(existing.as_deref(), &overlay, &merge_keys),
             options,
             Some(managed_key_shape(&overlay, &merge_keys)),
+            Some(recorded),
         )
     }
 

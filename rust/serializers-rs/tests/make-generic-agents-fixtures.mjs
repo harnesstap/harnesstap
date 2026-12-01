@@ -4,6 +4,7 @@
 // at the same HOME (used as both project root and home root).
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-generic-agents-fixtures.mjs
+import { chainRand, chainedCall } from "./chain-serialize.mjs";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { GenericAgentsSerializer } from "../../../src/platforms/generic-agents.ts";
@@ -222,11 +223,13 @@ function resourcesFor(p, target) {
 }
 
 const scenarios = [];
+const nextRand = chainRand(0x3c4a1);
 for (let i = 0; i < 640; i++) {
   const p = PLATFORMS[i % PLATFORMS.length];
   const tree = buildTree(opsFor(p));
   const s = new GenericAgentsSerializer(p.id);
   const calls = [];
+  const pendingChains = [];
   calls.push({ fn: "scan", args: [HOME], ...(await capture(() => s.scan(HOME))) });
   calls.push({ fn: "scanGlobal", args: [HOME], ...(await capture(() => s.scanGlobal(HOME))) });
   for (const target of ["project", "global"]) {
@@ -236,8 +239,19 @@ for (let i = 0; i < 640; i++) {
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
     calls.push(call);
+    if (call.result) {
+      const next = chainedCall(tree, call.result, rs, options, nextRand);
+      if (next) pendingChains.push({ target, ...next });
+    }
   }
   scenarios.push({ name: `${p.id}-${i}`, platform: p.id, tree, calls });
+  for (const [n, next] of pendingChains.entries()) {
+    const chainTree = buildTree(next.ops);
+    const warnings = [];
+    const call = { fn: "serialize", args: [next.resources, HOME, next.options], ...(await capture(() => s.serialize(next.resources, HOME, { ...next.options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
+    scenarios.push({ name: `${p.id}-${i}-chain-${next.target}-${n}`, platform: p.id, tree: chainTree, calls: [call] });
+  }
 }
 rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);

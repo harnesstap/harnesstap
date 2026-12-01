@@ -34,6 +34,7 @@ const owned = await import("../../../src/services/removed-ownership.ts");
 const keys = await import("../../../src/services/claude-enabled-plugin-keys.ts");
 const mkts = await import("../../../src/services/claude-settings-marketplaces.ts");
 const merged = await import("../../../src/services/merged-host-config.ts");
+const managedEntries = await import("../../../src/services/managed-entries.ts");
 const { hashGeneratedContent } = await import("../../../src/services/materialization-ownership.ts");
 const { hashFileContentStreaming } = await import("../../../src/services/streaming-content-hash.ts");
 const { shortenHomePath } = await import("../../../src/utils/home-path.ts");
@@ -141,7 +142,11 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   risky: ((groups: import("../../../src/services/safe-file-removal.ts").PlannedRemovals) => safe.riskyRemovalPaths(groups)) as never,
   notice: ((result: import("../../../src/services/safe-file-removal.ts").SafeFileRemovalResult, home: string) => safe.formatRemovalBackupNotice(result, home) ?? null) as never,
   shorten: ((p: string, home: string) => shortenHomePath(p, home)) as never,
-  mergeClaudeSettings: ((existing: string | null, generated: string) => merged.mergeClaudeSettingsContent(existing, generated)) as never,
+  mergeClaudeSettings: ((existing: string | null, generated: string, record?: Record<string, string[]> | null) => {
+    const recorded: Record<string, string[]> = {};
+    const text = merged.mergeClaudeSettingsContent(existing, generated, record ?? undefined, recorded);
+    return { text, recorded };
+  }) as never,
   mergeClaudeUserJson: ((existing: string | null, generated: string) => merged.mergeClaudeUserJsonContent(existing, generated)) as never,
   mergeMuse: ((existing: string | null, generated: string) => merged.mergeMuseSettingsContent(existing, generated)) as never,
   mergeMinimax: ((existing: string | null, generated: string) => merged.mergeMinimaxMcpContent(existing, generated)) as never,
@@ -671,6 +676,7 @@ scenarios.push({
       ".config/muse", ".minimaxx/mcp.json", "a/.claude.json/x",
     ].flatMap((p) => [op("isMuseSettings", p), op("isMinimaxMcp", p), op("isMergeable", p), op("isShared", p), op("isClaudeSettings", p), op("isClaudeUserJson", p), op("normalizeHostConfigPath", p), op("keysIsSettingsPath", p)]),
     op("mergeClaudeSettings", settingsLive, settingsGen),
+    ...claudeRecordCases(),
     op("mergeClaudeSettings", null, settingsGen),
     op("mergeClaudeSettings", "", settingsGen),
     op("mergeClaudeSettings", "{broken", settingsGen),
@@ -939,6 +945,39 @@ const RESOURCES = [
   resource("s9", "skill", "demo", { content: "---\nname: demo\ndescription: other\n---\nother body\n" }),
   resource("s1", "skill", "dup-id", { content: "---\nname: dup-id\ndescription: d\n---\nx\n" }),
 ];
+/** mergeClaudeSettings with a record of what HarnessTap added before (question 3). */
+function claudeRecordCases() {
+  const h = (v: unknown) => managedEntries.entryHash(v);
+  const hook = (command: string) => ({ hooks: [{ type: "command", command }] });
+  const live = JSON.stringify({
+    permissions: { allow: ["Read", "Write", "Old", "Old"], deny: ["Bash"], defaultMode: "plan" },
+    hooks: { Stop: [hook("user.sh"), hook("ht-old.sh")], PreToolUse: [hook("ht-only.sh")] },
+    other: 1,
+  }, null, 2);
+  const gen = (g: unknown) => JSON.stringify(g);
+  const rec = {
+    "permissions.allow": [h("Old"), h("Write")],
+    "permissions.deny": [h("Bash")],
+    "hooks.Stop": [h(hook("ht-old.sh"))],
+    "hooks.PreToolUse": [h(hook("ht-only.sh"))],
+  };
+  return [
+    op("mergeClaudeSettings", live, gen({ permissions: { allow: ["Write"] } }), rec),
+    op("mergeClaudeSettings", live, gen({ permissions: { allow: ["Write", "New"], ask: ["Edit"] } }), rec),
+    op("mergeClaudeSettings", live, gen({ permissions: { allow: ["Old"] }, hooks: { Stop: [hook("ht-old.sh")] } }), rec),
+    op("mergeClaudeSettings", live, gen({ env: { A: "1" } }), rec),
+    op("mergeClaudeSettings", live, gen({ env: { A: "1" } }), { ...rec, "permissions.allow": [h("Old"), h("Old"), h("Read")] }),
+    op("mergeClaudeSettings", live, gen({ hooks: { Stop: [hook("new.sh")], SessionStart: [hook("s.sh")] } }), rec),
+    op("mergeClaudeSettings", live, gen({ hooks: { Stop: [hook("${CLAUDE_PLUGIN_ROOT}/x.sh")] } }), rec),
+    op("mergeClaudeSettings", live, gen({ permissions: "x", hooks: [1] }), rec),
+    op("mergeClaudeSettings", live, gen({ permissions: { allow: ["Read"], defaultMode: "auto" } }), {}),
+    op("mergeClaudeSettings", live, gen({ permissions: { allow: ["Write"] } }), { "permissions.allow": "bad", "hooks.Stop": [5] }),
+    op("mergeClaudeSettings", null, gen({ permissions: { allow: ["Write"] }, hooks: { Stop: [hook("a.sh")] } }), rec),
+    op("mergeClaudeSettings", "{broken", gen({ permissions: { allow: ["Write"] } }), rec),
+    op("mergeClaudeSettings", JSON.stringify({ permissions: { allow: "notalist" }, hooks: { Stop: "x" } }), gen({ permissions: { allow: ["Write"] }, hooks: { Stop: [hook("a.sh")] } }), rec),
+  ];
+}
+
 const persistFiles = [
   { path: "a.md", content: "a\r\n\n", managedEntries: { "permissions.allow": ["h2", "h1", "h1"], "hooks.Stop": [], "b.list": ["x"] }, ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
   { path: "bin.dat", content: Buffer.from([0xff, 0x41, 0x0d, 0x0a]).toString("base64"), encoding: "base64", ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
@@ -973,6 +1012,16 @@ scenarios.push({
     op("persist", "global", null, HOME, [{ platformId: "codex", files: persistFiles.slice(0, 2), writtenPaths: ["bin.dat"] }]),
     op("persist", "project", "no-such-project", R, [{ platformId: "codex", files: persistFiles.slice(0, 1), writtenPaths: ["a.md"] }]),
     op("persist", "project", null, R, []),
+    // Files that already held the generated bytes: the record is saved for them too.
+    op("persist", "project", null, R, [
+      { platformId: "claude-code", files: [{ ...persistFiles[0], managedEntries: { "permissions.allow": ["h3"] } }, persistFiles[2], persistFiles[4]], writtenPaths: [], unchangedPaths: ["a.md", "skipped.md", "none.md", "ghost.md"] },
+      { platformId: "cursor", files: [{ ...persistFiles[0], managedEntries: {} }], writtenPaths: [], unchangedPaths: ["a.md"] },
+    ]),
+    op("persist", "project", null, R, [
+      { platformId: "claude-code", files: [{ ...persistFiles[0], managedEntries: { "hooks.Stop": ["h4"] } }], writtenPaths: [], unchangedPaths: ["other.md"] },
+      { platformId: "claude-code", files: [{ ...persistFiles[2], managedEntries: { k: ["again"] } }], writtenPaths: ["skipped.md"], unchangedPaths: ["skipped.md"] },
+    ]),
+    op("persist", "global", null, HOME, [{ platformId: "codex", files: [{ ...persistFiles[0], managedEntries: { "mcp_servers.one.command": ["c1"] } }], writtenPaths: [], unchangedPaths: ["a.md"] }]),
   ],
 });
 

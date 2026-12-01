@@ -1,21 +1,19 @@
 //! Port of `src/platforms/grok-build.ts`: the `.grok/` layout, `config.toml` (MCP servers,
 //! permission rules, the default model) and the hooks file.
 //!
-//! Two paths are held (question 3 of #697): writing a `permission.<action>` list over a
-//! live list with other rules, and writing a hooks event over a live event with other
-//! hooks. The original replaces the live list whole there, dropping the user's entries.
+//! Each `permission.<action>` list and each hooks event is merged with the live one entry by
+//! entry (question 3 of #697), and a server's old `command` and `args` go only when they are
+//! still what HarnessTap last wrote (question 2).
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::support::{
-    HELD_PREFIX, file, hook_entries, hook_resource_json, key_count, push_shared_config_file, read,
-    spread, str_field,
+    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_hooks_config_file,
+    push_shared_config_file, read, spread, str_field, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
-use config_edit_rs::{
-    json_values_equal, managed_key_shape, overlay_json_preserving_format,
-    overlay_toml_preserving_format, parse_json_object, parse_toml, toml_date,
-};
+use config_edit_rs::managed_entries::{ConfigFormat, live_toml_section, merge_managed_lists};
+use config_edit_rs::{managed_key_shape, overlay_toml_preserving_format, parse_toml, toml_date};
 use emit_rs::js::{ordered_entries, to_number, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
@@ -156,31 +154,6 @@ fn merge_config_documents(
         }
     }
     spread(&Value::Object(merged))
-}
-
-/// The first key of `next` whose live value in `live[section]` it would replace with a
-/// different value, dropping entries HarnessTap does not manage (question 3).
-fn replaced_live_list<'a>(
-    live: Option<&Map<String, Value>>,
-    section: &str,
-    next: &'a Map<String, Value>,
-) -> Option<&'a str> {
-    let Some(Value::Object(live)) = live?.get(section) else {
-        return None;
-    };
-    ordered_entries(next)
-        .into_iter()
-        .find(|(key, value)| {
-            live.get(key.as_str())
-                .is_some_and(|old| !json_values_equal(Some(old), Some(value)))
-        })
-        .map(|(key, _)| key.as_str())
-}
-
-fn held_replacement(platform: &str, section: &str, key: &str, path: &str, what: &str) -> String {
-    format!(
-        "{HELD_PREFIX}{platform} would replace the {section}.{key} list of {path}, dropping {what} it does not manage; held for a decision"
-    )
 }
 
 /// `hooksOutputPath(hooksPath)`.
@@ -597,6 +570,12 @@ impl GrokBuildSerializer {
         } else {
             of_type("model_config")
         };
+        // Built before the count, as in the original (it can throw).
+        let permission_lists = build_permission_section(&permissions)?;
+        let config_record = config_path
+            .as_deref()
+            .filter(|p| !p.is_empty())
+            .and_then(|p| options.managed_entry_record(p));
         let managed_count = mcps.len() + permissions.len() + model_configs.len();
         if let Some(config_path) = config_path.as_deref().filter(|p| !p.is_empty())
             && managed_count > 0
@@ -609,9 +588,17 @@ impl GrokBuildSerializer {
                     Value::Object(build_mcp_servers(&mcps)?),
                 );
             }
-            if !permissions.is_empty() {
-                let section = build_permission_section(&permissions)?;
-                overlay.insert("permission".into(), Value::Object(section));
+            // Each `permission.<action>` list is merged entry by entry: the user's rules
+            // stay, and a rule goes only when HarnessTap added it and no longer writes it.
+            let (permission, mut recorded) = merge_managed_lists(
+                live_toml_section(existing.as_deref(), "permission").as_ref(),
+                &permission_lists,
+                config_record,
+                "permission",
+                Some(Value::Array(Vec::new())),
+            );
+            if !permission.is_empty() {
+                overlay.insert("permission".into(), Value::Object(permission));
             }
             if let Some(first) = model_configs.first() {
                 let model = read(first.get("metadata"), "model")?;
@@ -619,18 +606,22 @@ impl GrokBuildSerializer {
                 models.insert("default".into(), model.cloned().unwrap_or(Value::Null));
                 overlay.insert("models".into(), Value::Object(models));
             }
-            if let Some(Value::Object(section)) = overlay.get("permission") {
-                let live = existing.as_deref().and_then(|raw| parse_toml(raw).ok());
-                if let Some(key) = replaced_live_list(live.as_ref(), "permission", section) {
-                    return Err(held_replacement(
-                        b.platform_id,
-                        "permission",
-                        key,
-                        config_path,
-                        "rules",
-                    ));
-                }
-            }
+            let no_servers = Map::new();
+            let (existing, stale) = without_stale_server_fields(
+                config_path,
+                existing.as_deref(),
+                ConfigFormat::Toml,
+                "mcp_servers",
+                overlay
+                    .get("mcp_servers")
+                    .and_then(Value::as_object)
+                    .unwrap_or(&no_servers),
+                options,
+                COMMAND_AND_ARGS,
+            )?;
+            // `{ ...stale.recorded, ...recorded }`.
+            let mut entries = stale;
+            entries.append(&mut recorded);
             let merge_keys = ["mcp_servers".to_owned(), "permission".to_owned()];
             let shape = managed_key_shape(&overlay, &merge_keys);
             push_shared_config_file(
@@ -644,6 +635,7 @@ impl GrokBuildSerializer {
                 ),
                 options,
                 Some(shape),
+                Some(entries),
             )?;
         }
 
@@ -661,26 +653,13 @@ impl GrokBuildSerializer {
                 .cloned()
                 .unwrap_or_default();
             let live = b.read_file(&join(&[project_root, &relative]));
-            if let Some(Value::Object(events)) = generated.get("hooks") {
-                let live_doc = live.as_deref().and_then(parse_json_object);
-                if let Some(event) = replaced_live_list(live_doc.as_ref(), "hooks", events) {
-                    return Err(held_replacement(
-                        b.platform_id,
-                        "hooks",
-                        event,
-                        &relative,
-                        "hooks",
-                    ));
-                }
-            }
-            let merge_keys = ["hooks".to_owned()];
-            push_shared_config_file(
+            push_hooks_config_file(
                 &mut files,
                 b.platform_id,
                 &relative,
-                overlay_json_preserving_format(live.as_deref(), &generated, &merge_keys),
+                live.as_deref(),
+                &generated,
                 options,
-                Some(managed_key_shape(&generated, &merge_keys)),
             )?;
         }
         Ok(files)

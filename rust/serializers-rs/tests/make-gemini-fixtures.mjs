@@ -2,6 +2,7 @@
 // serialize (project and global) against trees the test rebuilds at the same HOME.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-gemini-fixtures.mjs
+import { chainRand, chainedCall } from "./chain-serialize.mjs";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { GeminiCliSerializer } from "../../../src/platforms/gemini-cli.ts";
@@ -163,10 +164,12 @@ function resources(target) {
 }
 
 const scenarios = [];
+const nextRand = chainRand(0x2c4a1);
 for (let i = 0; i < 300; i++) {
   const tree = buildTree(treeOps());
   const s = new GeminiCliSerializer();
   const calls = [];
+  const pendingChains = [];
   calls.push({ fn: "scan", args: [HOME], ...(await capture(() => s.scan(HOME))) });
   calls.push({ fn: "scanGlobal", args: [HOME], ...(await capture(() => s.scanGlobal(HOME))) });
   for (const target of ["project", "global"]) {
@@ -176,8 +179,19 @@ for (let i = 0; i < 300; i++) {
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
     calls.push(call);
+    if (call.result) {
+      const next = chainedCall(tree, call.result, rs, options, nextRand);
+      if (next) pendingChains.push({ target, ...next });
+    }
   }
   scenarios.push({ name: `tree-${i}`, tree, calls });
+  for (const [n, next] of pendingChains.entries()) {
+    const chainTree = buildTree(next.ops);
+    const warnings = [];
+    const call = { fn: "serialize", args: [next.resources, HOME, next.options], ...(await capture(() => s.serialize(next.resources, HOME, { ...next.options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
+    scenarios.push({ name: `tree-${i}-chain-${next.target}-${n}`, tree: chainTree, calls: [call] });
+  }
 }
 rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);

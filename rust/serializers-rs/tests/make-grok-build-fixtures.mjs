@@ -2,15 +2,14 @@
 // serialize (project and global) over random trees the test rebuilds at the same HOME
 // (project root and home root). Each serialize collects `surfaceWarnings` (a live config
 // that does not parse is left alone with a warning), recorded as `warnings`.
-// Calls where the original replaces a live `permission.<action>` list or a live hooks event
-// with a different value are marked `held` (question 3 of #697): the port refuses them.
+// Each serialize that writes a shared config is followed by a chained one over its output
+// (chain-serialize.mjs), with the record it returned.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-grok-build-fixtures.mjs
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chainRand, chainedCall } from "./chain-serialize.mjs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { parse as parseToml } from "smol-toml";
 import { GrokBuildSerializer } from "../../../src/platforms/grok-build.ts";
-import { buildHooksJson } from "../../../src/services/hook-serialization.ts";
 
 if (process.env.TZ !== "UTC") throw new Error("run with TZ=UTC");
 const HOME = "/tmp/ht-grok-build-fixture";
@@ -150,55 +149,14 @@ function resources(target) {
   return out.sort(() => rand() - 0.5);
 }
 
-function readLive(path) {
-  try {
-    return readFileSync(`${HOME}/${path}`, "utf8");
-  } catch {
-    return undefined;
-  }
-}
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-
-/** Whether the original's output replaces a live list with a different value. */
-function heldReason(resources, liveConfig, liveHooks, files) {
-  const config = files.find((f) => f.path === CONFIG);
-  if (config && liveConfig) {
-    let live;
-    try { live = parseToml(liveConfig); } catch { live = undefined; }
-    const next = { permission: {} };
-    for (const r of resources) {
-      if (r.type !== "permission" || !["allow", "deny", "ask"].includes(r.metadata.action)) continue;
-      (next.permission[r.metadata.action] ??= []).push(r.metadata.pattern);
-    }
-    for (const action of ["allow", "deny", "ask"]) {
-      if (!isRecord(live?.permission) || !(action in live.permission)) continue;
-      if (!resources.some((r) => r.type === "permission" && r.metadata?.action === action)) continue;
-      if (!same(live.permission[action], next.permission?.[action])) {
-        return `Held: grok-build would replace the permission.${action} list of ${CONFIG}, dropping rules it does not manage; held for a decision`;
-      }
-    }
-  }
-  const hooks = files.find((f) => f.path === HOOKS);
-  if (hooks && liveHooks) {
-    let live;
-    try { live = JSON.parse(liveHooks.replace(/\/\/.*$/gm, "")); } catch { live = undefined; }
-    const generated = buildHooksJson(resources.filter((r) => r.type === "hook").map((r) => ({ ...r.metadata, name: r.name })));
-    for (const event of Object.keys(generated.hooks ?? {})) {
-      if (!isRecord(live?.hooks) || !(event in live.hooks)) continue;
-      if (!same(live.hooks[event], generated.hooks[event])) {
-        return `Held: grok-build would replace the hooks.${event} list of ${HOOKS}, dropping hooks it does not manage; held for a decision`;
-      }
-    }
-  }
-  return undefined;
-}
 
 const scenarios = [];
+const nextRand = chainRand(0x4c4a1);
 for (let i = 0; i < 500; i++) {
   const tree = buildTree(treeOps());
   const s = new GrokBuildSerializer();
   const calls = [];
+  const pendingChains = [];
   calls.push({ fn: "scan", args: [HOME], ...(await capture(() => s.scan(HOME))) });
   calls.push({ fn: "scanGlobal", args: [HOME], ...(await capture(() => s.scanGlobal(HOME))) });
   for (const target of ["project", "global"]) {
@@ -207,20 +165,24 @@ for (let i = 0; i < 500; i++) {
     const warnings = [];
     const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
     if (warnings.length) call.warnings = warnings;
-    if (call.result) {
-      const held = heldReason(rs, readLive(CONFIG), readLive(HOOKS), call.result);
-      if (held) {
-        call.held = held;
-        delete call.warnings;
-      }
-    }
     calls.push(call);
+    if (call.result) {
+      const next = chainedCall(tree, call.result, rs, options, nextRand);
+      if (next) pendingChains.push({ target, ...next });
+    }
   }
   scenarios.push({ name: `tree-${i}`, tree, calls });
+  for (const [n, next] of pendingChains.entries()) {
+    const chainTree = buildTree(next.ops);
+    const warnings = [];
+    const call = { fn: "serialize", args: [next.resources, HOME, next.options], ...(await capture(() => s.serialize(next.resources, HOME, { ...next.options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
+    scenarios.push({ name: `tree-${i}-chain-${next.target}-${n}`, tree: chainTree, calls: [call] });
+  }
 }
 rmSync(HOME, { recursive: true, force: true });
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/grok-build.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
-for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.held ? `HELD ${c.held.slice(32, 70)}` : c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
+for (const s of scenarios) for (const c of s.calls) { const k = `${c.fn}: ${c.error ? c.error.slice(0, 60) : "ok"}`; stats[k] = (stats[k] ?? 0) + 1; }
 console.log(scenarios.length, total, stats);

@@ -2,6 +2,9 @@
 //! property reads that throw on `null`, object spread, and the `SerializedFile` shape.
 
 use crate::js::JsResult;
+use config_edit_rs::managed_entries::{
+    ConfigFormat, drop_stale_server_fields, live_json_section, merge_managed_lists,
+};
 use emit_rs::js::ordered_entries;
 use serde_json::{Map, Value, json};
 
@@ -31,8 +34,8 @@ pub fn uneditable_config_warning(harness: &str, path: &str) -> Value {
     })
 }
 
-/// `pushSharedConfigFile(files, path, build, options, managedKeys)`: the built file with its
-/// managed keys, or, when the live file does not parse, no file and an
+/// `pushSharedConfigFile(files, path, build, options, managedKeys, managedEntries)`: the built
+/// file with its managed keys and the record of what HarnessTap added to its lists, or, when the live file does not parse, no file and an
 /// `unreadable-config` warning (`uneditable-config` when it parses but cannot be updated in
 /// place). Other errors propagate.
 pub(crate) fn push_shared_config_file(
@@ -42,12 +45,16 @@ pub(crate) fn push_shared_config_file(
     built: Result<String, String>,
     options: &crate::base::SerializeOptions,
     managed_keys: Option<Value>,
+    managed_entries: Option<Map<String, Value>>,
 ) -> JsResult<()> {
     match built {
         Ok(content) => {
             let mut f = file(path, content);
             if let Some(keys) = managed_keys {
                 f["managedKeys"] = keys;
+            }
+            if let Some(entries) = managed_entries {
+                f["managedEntries"] = Value::Object(entries);
             }
             files.push(f);
             Ok(())
@@ -67,6 +74,71 @@ pub(crate) fn push_shared_config_file(
         Err(e) => Err(e),
     }
 }
+
+/// `withoutStaleServerFields(path, existing, format, serversKey, servers, options, fields)`:
+/// `existing` without the live command and args of servers HarnessTap now writes without a
+/// command, when they are still what HarnessTap last wrote there, and the record of what
+/// HarnessTap writes now.
+pub(crate) fn without_stale_server_fields(
+    path: &str,
+    existing: Option<&str>,
+    format: ConfigFormat,
+    servers_key: &str,
+    servers: &Map<String, Value>,
+    options: &crate::base::SerializeOptions,
+    fields: &[&str],
+) -> JsResult<(Option<String>, Map<String, Value>)> {
+    drop_stale_server_fields(
+        existing,
+        format,
+        servers_key,
+        servers,
+        options.managed_entry_record(path),
+        fields,
+        "command",
+    )
+}
+
+/// `pushHooksConfigFile(files, path, existing, generated, options)`: a hooks JSON file merged
+/// into the live one event by event, and each event's list entry by entry: the user's entries
+/// are kept, and an entry is removed only when the record says HarnessTap added it and
+/// HarnessTap no longer writes it.
+pub(crate) fn push_hooks_config_file(
+    files: &mut Vec<Value>,
+    platform_id: &str,
+    path: &str,
+    existing: Option<&str>,
+    generated: &Map<String, Value>,
+    options: &crate::base::SerializeOptions,
+) -> JsResult<()> {
+    let empty = Map::new();
+    let managed = generated
+        .get("hooks")
+        .and_then(Value::as_object)
+        .unwrap_or(&empty);
+    let (section, recorded) = merge_managed_lists(
+        live_json_section(existing, "hooks").as_ref(),
+        managed,
+        options.managed_entry_record(path),
+        "hooks",
+        None,
+    );
+    let mut overlay = generated.clone();
+    overlay.insert("hooks".into(), Value::Object(section));
+    let hooks_key = ["hooks".to_owned()];
+    push_shared_config_file(
+        files,
+        platform_id,
+        path,
+        config_edit_rs::overlay_json_preserving_format(existing, &overlay, &hooks_key),
+        options,
+        Some(config_edit_rs::managed_key_shape(generated, &hooks_key)),
+        Some(recorded),
+    )
+}
+
+/// The default `fields` of `withoutStaleServerFields`.
+pub(crate) const COMMAND_AND_ARGS: &[&str] = &["command", "args"];
 
 pub(crate) fn type_error(message: impl AsRef<str>) -> String {
     format!("TypeError: {}", message.as_ref())
@@ -221,7 +293,7 @@ mod shared_config_tests {
         let mut files = Vec::new();
 
         let refused = Err(config_edit_rs::UNPARSEABLE_JSON.to_owned());
-        push_shared_config_file(&mut files, "h", "a.json", refused, &options, None).unwrap();
+        push_shared_config_file(&mut files, "h", "a.json", refused, &options, None, None).unwrap();
         assert!(files.is_empty());
         assert_eq!(
             warnings.borrow().as_slice(),
@@ -229,14 +301,23 @@ mod shared_config_tests {
         );
 
         let other = Err("TypeError: boom".to_owned());
-        let result = push_shared_config_file(&mut files, "h", "a.json", other, &options, None);
+        let result =
+            push_shared_config_file(&mut files, "h", "a.json", other, &options, None, None);
         assert_eq!(result, Err("TypeError: boom".to_owned()));
         assert!(files.is_empty());
         assert_eq!(warnings.borrow().len(), 1);
 
         let keys = Some(json!({ "mcpServers": { "a": [] } }));
-        push_shared_config_file(&mut files, "h", "a.json", Ok("{}".into()), &options, keys)
-            .unwrap();
+        push_shared_config_file(
+            &mut files,
+            "h",
+            "a.json",
+            Ok("{}".into()),
+            &options,
+            keys,
+            None,
+        )
+        .unwrap();
         assert_eq!(
             files,
             [

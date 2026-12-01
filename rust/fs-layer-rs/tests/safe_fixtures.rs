@@ -206,6 +206,9 @@ fn owned_file_value(f: &OwnedFile) -> Value {
     if let Some(keys) = &f.file.managed_keys {
         o["managedKeys"] = keys.clone();
     }
+    if let Some(entries) = &f.file.managed_entries {
+        o["managedEntries"] = Value::Object(entries.clone());
+    }
     if let Some(list) = &f.ownership {
         o["ownership"] = Value::Array(
             list.iter()
@@ -351,7 +354,14 @@ fn call(ctx: &Ctx, f: &str, a: &[Value], recorded: &Value) -> Result<Value, Stri
         )),
         "shorten" => json!(safe::shorten_home_path(st(0), st(1))),
         "mergeClaudeSettings" => {
-            json!(merged::merge_claude_settings_content(opt_s(arg(0)), st(1))?)
+            let mut recorded = serde_json::Map::new();
+            let text = merged::merge_claude_settings_content(
+                opt_s(arg(0)),
+                st(1),
+                arg(2).as_object(),
+                Some(&mut recorded),
+            )?;
+            json!({ "text": text, "recorded": recorded })
         }
         "mergeClaudeUserJson" => json!(merged::merge_claude_user_json_content(
             opt_s(arg(0)),
@@ -481,6 +491,7 @@ fn call(ctx: &Ctx, f: &str, a: &[Value], recorded: &Value) -> Result<Value, Stri
                         .map(owned_file_from)
                         .collect(),
                     written_paths: strings(&r["writtenPaths"]),
+                    unchanged_paths: strings(&r["unchangedPaths"]),
                 })
                 .collect();
             unit(persist_written_materializations(
@@ -758,5 +769,5 @@ fn safe_removal_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(count, 1334);
+    assert_eq!(count, 1350);
 }
