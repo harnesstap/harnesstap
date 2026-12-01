@@ -1,0 +1,5 @@
+kind: Fixed
+body: When HarnessTap updates or removes the plugin folders it places in its Claude marketplaces, it now backs up every file first, and it never touches a file outside those folders, even if its own records point there.
+time: 2026-11-30T18:10:00.000000Z
+custom:
+  Issue: ""

@@ -12,7 +12,8 @@ import {
   copyFileSync,
   type Dirent,
 } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, sep } from "node:path";
+import { ulid } from "ulid";
 import { harnesstapDirForHomeRoot } from "../db/connection.js";
 import { removeFileOrLink } from "../utils/remove-file-or-link.js";
 import {
@@ -22,7 +23,7 @@ import {
   hasHarnessTapMarketplaceManifest,
   marketplacePluginSource,
 } from "./claude-marketplace-registration.js";
-import { backupAndRewriteFile, hashFileOrLink } from "./safe-file-removal.js";
+import { backupAndRewriteFile, backupFileForRemoval, hashFileOrLink } from "./safe-file-removal.js";
 
 /**
  * Claude Code installs a plugin from a marketplace by copying the folder its
@@ -37,7 +38,10 @@ import { backupAndRewriteFile, hashFileOrLink } from "./safe-file-removal.js";
  * folder, whose own ownership rules and backups apply. A file here is removed
  * or replaced only when it is recorded in `<harnesstap>/cache/marketplace-plugin-trees.json`
  * and still has the recorded hash. A file you added, or one that changed since,
- * stays, and so does the folder around it.
+ * stays, and so does the folder around it. A recorded path that leaves its
+ * tree (absolute, or with a `..` part), or a tree outside the marketplace
+ * folders, is forgotten and never touched. Every file removed or replaced
+ * is backed up first (a removal backup row and the apply's trash folder).
  */
 interface TreeRecords {
   version: 1;
@@ -95,6 +99,44 @@ function listFiles(root: string): string[] {
   return out.sort();
 }
 
+/** Where tree removals are backed up; the apply id is made when first needed. */
+interface TreeBackup {
+  homeRoot: string;
+  applyId: () => string;
+  snapshotId?: string | null;
+}
+
+export interface TreeReconcileOptions {
+  /** The apply the removal backups belong to; a new id when absent. */
+  applyId?: string;
+  snapshotId?: string | null;
+}
+
+/** The file `rel` names in `target`, unless `rel` leaves the tree. */
+function treeFile(target: string, rel: string): string | undefined {
+  if (rel === "" || isAbsolute(rel) || rel.split(/[\\/]/).includes("..")) return undefined;
+  const full = join(target, rel);
+  return full.startsWith(`${target}${sep}`) ? full : undefined;
+}
+
+/** Back the file up, then remove it. False (and the file kept) when it is not under home or the backup fails. */
+function backUpAndRemove(backup: TreeBackup, fullPath: string): boolean {
+  const rel = relative(backup.homeRoot, fullPath);
+  if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return false;
+  try {
+    backupFileForRemoval({
+      rootPath: backup.homeRoot,
+      relativePath: rel.split(sep).join("/"),
+      applyId: backup.applyId(),
+      snapshotId: backup.snapshotId,
+    });
+  } catch {
+    return false;
+  }
+  removeFileOrLink(fullPath);
+  return true;
+}
+
 function sameFile(a: string, b: string): boolean {
   try {
     const left = lstatSync(a);
@@ -146,7 +188,12 @@ function removeEmptyDirsUp(from: string, stop: string): void {
 }
 
 /** Make `target` hold twins of the files in `source`, touching only files it recorded. */
-function syncTree(source: string, target: string, recorded: Record<string, string>): Record<string, string> {
+function syncTree(
+  source: string,
+  target: string,
+  recorded: Record<string, string>,
+  backup: TreeBackup,
+): Record<string, string> {
   const next: Record<string, string> = {};
   const wanted = listFiles(source);
   const wantedSet = new Set(wanted);
@@ -172,7 +219,10 @@ function syncTree(source: string, target: string, recorded: Record<string, strin
         next[rel] = was;
         continue;
       }
-      removeFileOrLink(to);
+      if (!backUpAndRemove(backup, to)) {
+        next[rel] = was;
+        continue;
+      }
       if (placeTwin(from, to)) {
         const hash = hashFileOrLink(to);
         if (hash) next[rel] = hash;
@@ -182,10 +232,10 @@ function syncTree(source: string, target: string, recorded: Record<string, strin
   }
   for (const [rel, was] of Object.entries(recorded)) {
     if (wantedSet.has(rel)) continue;
-    const to = join(target, rel);
-    if (!present(to)) continue;
-    if (hashFileOrLink(to) === was) {
-      removeFileOrLink(to);
+    // A path out of the tree is forgotten, never touched.
+    const to = treeFile(target, rel);
+    if (to === undefined || !present(to)) continue;
+    if (hashFileOrLink(to) === was && backUpAndRemove(backup, to)) {
       removeEmptyDirsUp(dirname(to), target);
     } else {
       next[rel] = was;
@@ -195,13 +245,18 @@ function syncTree(source: string, target: string, recorded: Record<string, strin
 }
 
 /** Remove the recorded files of a tree that are unchanged; keep the rest. */
-function dropTree(target: string, recorded: Record<string, string>, stop: string): Record<string, string> {
+function dropTree(
+  target: string,
+  recorded: Record<string, string>,
+  stop: string,
+  backup: TreeBackup,
+): Record<string, string> {
   const kept: Record<string, string> = {};
   for (const [rel, was] of Object.entries(recorded)) {
-    const to = join(target, rel);
-    if (!present(to)) continue;
-    if (hashFileOrLink(to) === was) {
-      removeFileOrLink(to);
+    // A path out of the tree is forgotten, never touched.
+    const to = treeFile(target, rel);
+    if (to === undefined || !present(to)) continue;
+    if (hashFileOrLink(to) === was && backUpAndRemove(backup, to)) {
       removeEmptyDirsUp(dirname(to), target);
     } else {
       kept[rel] = was;
@@ -240,8 +295,14 @@ function listedPlugins(manifestPath: string): ListedPlugin[] {
  * listed plugin whose cache folder exists gets its tree, any other tree
  * HarnessTap made goes. Safe to run any number of times.
  */
-export function reconcileMarketplacePluginTrees(homeRoot: string): void {
+export function reconcileMarketplacePluginTrees(homeRoot: string, options: TreeReconcileOptions = {}): void {
   const root = join(homeRoot, HARNESSTAP_CLAUDE_MARKETPLACES_ROOT);
+  let applyId = options.applyId;
+  const backup: TreeBackup = {
+    homeRoot,
+    applyId: () => (applyId ??= ulid()),
+    snapshotId: options.snapshotId,
+  };
   const records = readRecords(homeRoot);
   const next: TreeRecords["trees"] = {};
   const handled = new Set<string>();
@@ -264,15 +325,17 @@ export function reconcileMarketplacePluginTrees(homeRoot: string): void {
       const target = join(dir, MARKETPLACE_PLUGIN_TREE_DIR, plugin.name);
       if (!existsSync(view)) continue;
       handled.add(target);
-      const files = syncTree(view, target, records.trees[target] ?? {});
+      const files = syncTree(view, target, records.trees[target] ?? {}, backup);
       if (Object.keys(files).length > 0) next[target] = files;
     }
   }
   for (const [target, recorded] of Object.entries(records.trees)) {
     if (handled.has(target)) continue;
+    // A tree outside the marketplace folders is forgotten, never touched.
+    if (!target.startsWith(`${root}${sep}`)) continue;
     // The files there are the clone's now: forget them, touch nothing.
     if (isClonedMarketplaceFolder(homeRoot, target)) continue;
-    const kept = dropTree(target, recorded, join(homeRoot, ".claude", "plugins"));
+    const kept = dropTree(target, recorded, join(homeRoot, ".claude", "plugins"), backup);
     if (Object.keys(kept).length > 0) next[target] = kept;
   }
   writeRecords(homeRoot, { version: 1, trees: next });
