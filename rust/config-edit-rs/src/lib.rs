@@ -116,6 +116,106 @@ pub fn canonical_json(value: Option<&Value>) -> Option<String> {
     })
 }
 
+/// `managedKeyShape(overlay, mergeObjectKeys)`: every top-level key the overlay writes
+/// (`true`), and under each of `merge_object_keys` each entry with the keys it writes in it
+/// (`true` when the entry is not an object).
+pub fn managed_key_shape(overlay: &Map<String, Value>, merge_object_keys: &[String]) -> Value {
+    let mut shape = Map::new();
+    for (key, value) in ordered_entries(overlay) {
+        let Some(value) = value
+            .as_object()
+            .filter(|_| merge_object_keys.contains(key))
+        else {
+            jsonc::js_assign(&mut shape, key, Value::Bool(true));
+            continue;
+        };
+        let mut records = Map::new();
+        for (name, entry) in ordered_entries(value) {
+            let kept = match entry {
+                Value::Object(entry) => Value::Array(
+                    ordered_entries(entry)
+                        .into_iter()
+                        .map(|(k, _)| Value::String(k.clone()))
+                        .collect(),
+                ),
+                _ => Value::Bool(true),
+            };
+            jsonc::js_assign(&mut records, name, kept);
+        }
+        jsonc::js_assign(&mut shape, key, Value::Object(records));
+    }
+    Value::Object(shape)
+}
+
+/// `{ "#not-an-object": value }`: a value found where the shape expects an object.
+fn not_an_object(value: &Value) -> Value {
+    let mut map = Map::new();
+    map.insert("#not-an-object".into(), value.clone());
+    Value::Object(map)
+}
+
+/// `managedKeysProjection(path, content, shape)`: the canonical JSON of the values `shape`
+/// names in the file (`.toml` paths parse as TOML, others as JSON), or `None` when it does not
+/// parse.
+pub fn managed_keys_projection(path: &str, content: &str, shape: &Value) -> Option<String> {
+    // `/\.toml$/i`.
+    let toml = path.len() >= 5
+        && path.is_char_boundary(path.len() - 5)
+        && path[path.len() - 5..].eq_ignore_ascii_case(".toml");
+    let parsed = if toml {
+        parse_toml(content).ok()?
+    } else {
+        parse_json_object(content)?
+    };
+    let empty = Map::new();
+    let shape_map = shape.as_object().unwrap_or(&empty);
+    let mut projection = Map::new();
+    for (key, key_shape) in ordered_entries(shape_map) {
+        let Some(value) = own(&parsed, key) else {
+            continue;
+        };
+        let entries_shape = match (key_shape, value) {
+            (Value::Object(entries_shape), Value::Object(_)) => entries_shape,
+            (Value::Bool(true), _) => {
+                jsonc::js_assign(&mut projection, key, value.clone());
+                continue;
+            }
+            _ => {
+                jsonc::js_assign(&mut projection, key, not_an_object(value));
+                continue;
+            }
+        };
+        let Value::Object(value) = value else {
+            unreachable!()
+        };
+        let mut records = Map::new();
+        for (name, entry_shape) in ordered_entries(entries_shape) {
+            let Some(entry) = own(value, name) else {
+                continue;
+            };
+            let next = match (entry_shape, entry) {
+                (Value::Bool(true), _) => entry.clone(),
+                (Value::Array(keys), Value::Object(entry_map)) => {
+                    let mut kept = Map::new();
+                    for k in keys.iter().filter_map(Value::as_str) {
+                        if let Some(v) = own(entry_map, k) {
+                            jsonc::js_assign(&mut kept, k, v.clone());
+                        }
+                    }
+                    Value::Object(kept)
+                }
+                _ => not_an_object(entry),
+            };
+            jsonc::js_assign(&mut records, name, next);
+        }
+        jsonc::js_assign(&mut projection, key, Value::Object(records));
+    }
+    let mut doc = Map::new();
+    doc.insert("shape".into(), shape.clone());
+    doc.insert("values".into(), Value::Object(projection));
+    canonical_json(Some(&Value::Object(doc)))
+}
+
 /// `jsonValuesEqual(left, right)`.
 pub fn json_values_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
     canonical_json(left) == canonical_json(right)
@@ -175,6 +275,18 @@ fn spread(a: &Map<String, Value>, b: &Map<String, Value>) -> Map<String, Value> 
     out
 }
 
+/// `mergeEntry(live, managed)`: HarnessTap's keys in its own order, then the live keys it
+/// does not write.
+fn merge_entry(live: &Map<String, Value>, managed: &Map<String, Value>) -> Map<String, Value> {
+    let mut merged = spread(managed, &Map::new());
+    for (key, value) in entries(live) {
+        if !has_key(&merged, key) {
+            jsonc::js_assign(&mut merged, key, value.clone());
+        }
+    }
+    merged
+}
+
 fn overlay_records(
     existing: &Map<String, Value>,
     overlay: &Map<String, Value>,
@@ -184,7 +296,17 @@ fn overlay_records(
     for (key, value) in entries(overlay) {
         let next = match (own(existing, key), value) {
             (Some(Value::Object(prev)), Value::Object(value)) if merge_keys.contains(key) => {
-                Value::Object(spread(prev, value))
+                let mut records = spread(prev, &Map::new());
+                for (name, entry) in entries(value) {
+                    let next_entry = match (own(&records, name), entry) {
+                        (Some(Value::Object(live)), Value::Object(entry)) => {
+                            Value::Object(merge_entry(live, entry))
+                        }
+                        _ => entry.clone(),
+                    };
+                    jsonc::js_assign(&mut records, name, next_entry);
+                }
+                Value::Object(records)
             }
             _ => value.clone(),
         };
@@ -264,29 +386,30 @@ pub fn apply_json_object_preserving_format(
     })
 }
 
-/// What `overlayJsonPreservingFormat` does with existing text that does not parse.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum OnUnparseable {
-    #[default]
-    Replace,
-    Keep,
+/// The message of `UnparseableConfigError` for a JSON file: the overlay refuses to replace a
+/// live file it cannot parse.
+pub const UNPARSEABLE_JSON: &str = "The file is not valid JSON, so HarnessTap left it unchanged";
+/// The same for a TOML file.
+pub const UNPARSEABLE_TOML: &str = "The file is not valid TOML, so HarnessTap left it unchanged";
+
+/// Whether an overlay error is `UnparseableConfigError` (the live file is left alone and the
+/// caller warns), as opposed to an edit error.
+pub fn is_unparseable(error: &str) -> bool {
+    error == UNPARSEABLE_JSON || error == UNPARSEABLE_TOML
 }
 
-/// `overlayJsonPreservingFormat(existingRaw, overlay, { mergeObjectKeys, onUnparseable })`.
+/// `overlayJsonPreservingFormat(existingRaw, overlay, { mergeObjectKeys })`: errors with
+/// [`UNPARSEABLE_JSON`] when the live text is not blank and does not parse as an object.
 pub fn overlay_json_preserving_format(
     existing_raw: Option<&str>,
     overlay: &Map<String, Value>,
     merge_object_keys: &[String],
-    on_unparseable: OnUnparseable,
 ) -> Result<String, String> {
-    let Some(raw) = existing_raw.filter(|r| !r.is_empty()) else {
+    let Some(raw) = existing_raw.filter(|r| !emit_rs::js::trim(r).is_empty()) else {
         return Ok(stringify_new_json(overlay));
     };
     let Some(existing) = parse_json_object(raw) else {
-        return Ok(match on_unparseable {
-            OnUnparseable::Keep => raw.to_owned(),
-            OnUnparseable::Replace => stringify_new_json(overlay),
-        });
+        return Err(UNPARSEABLE_JSON.to_owned());
     };
     let merged = overlay_records(&existing, overlay, merge_object_keys);
     apply_json_object_preserving_format(raw, &existing, &merged, merge_object_keys, false)
@@ -653,7 +776,7 @@ pub fn overlay_toml_preserving_format(
         return Ok(ensure_trailing_newline(&toml_stringify(overlay)?));
     };
     let Ok(existing) = parse_toml(raw) else {
-        return Ok(ensure_trailing_newline(&toml_stringify(overlay)?));
+        return Err(UNPARSEABLE_TOML.to_owned());
     };
     let merged = merge_documents(&existing, overlay);
     if json_values_equal(

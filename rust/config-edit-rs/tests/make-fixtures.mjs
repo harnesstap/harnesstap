@@ -1,7 +1,8 @@
 // Records src/services/format-preserving-config.ts for tests/fixtures.rs: parseJsonObject,
 // overlayJsonPreservingFormat, applyJsonObjectUpdatePreservingFormat, smol-toml parse and
 // stringify, overlayTomlPreservingFormat and applyTomlObjectUpdatePreservingFormat, on
-// generated and hand-written JSONC and TOML files. Run from the repo root under Node:
+// generated and hand-written JSONC and TOML files; then managedKeyShape and
+// managedKeysProjection on those overlays and files. Run from the repo root under Node:
 //   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/config-edit-rs/tests/make-fixtures.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
@@ -141,7 +142,7 @@ function addJson(raw, rng = true) {
   jsonCases.push({ fn: "parse", raw, out: parsed });
   const existing = parsed ?? {};
   const mergeKeys = [...new Set(Array.from({ length: int(3) }, () => pick(["mcpServers", "hooks", "env", "a", "permissions"])))];
-  const opts = { mergeObjectKeys: mergeKeys, onUnparseable: pick(["replace", "keep", undefined]) };
+  const opts = { mergeObjectKeys: mergeKeys };
   for (let i = rng ? 2 : 3; i > 0; i--) {
     const overlay = overlayFor(existing);
     jsonCases.push({ fn: "overlay", raw, overlay, opts, out: run(() => f.overlayJsonPreservingFormat(raw, overlay, opts)) });
@@ -301,6 +302,49 @@ const stringifyInputs = [{}, { a: null }, { a: [null] }, { a: [1, null] }, { a: 
 for (let i = 0; i < 300; i++) stringifyInputs.push(tomlObject(0));
 for (const value of stringifyInputs) tomlCases.push({ fn: "stringify", value, out: run(() => stringifyToml(value)) });
 
+// ---- Managed keys (the lockfile's hash of the keys HarnessTap writes) ----
+const managedCases = [];
+const shapeKeys = ["mcpServers", "hooks", "env", "permissions", "mcp_servers", "a", "toString"];
+const shapes = [];
+for (const c of jsonCases.filter((c) => c.fn === "overlay").slice(0, 600)) {
+  const keys = [...new Set(Array.from({ length: int(3) }, () => pick(shapeKeys)))];
+  const shape = f.managedKeyShape(c.overlay, keys);
+  managedCases.push({ fn: "shape", overlay: c.overlay, keys, out: shape });
+  shapes.push(shape);
+}
+for (const c of tomlCases.filter((c) => c.fn === "overlay").slice(0, 300)) {
+  const keys = [...new Set(Array.from({ length: int(3) }, () => pick(shapeKeys)))];
+  const shape = f.managedKeyShape(c.overlay, keys);
+  managedCases.push({ fn: "shape", overlay: c.overlay, keys, out: shape });
+  shapes.push(shape);
+}
+const projected = (path, content, shape) => {
+  const out = f.managedKeysProjection(path, content, shape);
+  return out === undefined ? null : out;
+};
+for (const c of jsonCases.filter((c) => c.fn === "overlay" && typeof c.raw === "string")) {
+  const shape = pick(shapes);
+  const path = pick([".mcp.json", "opencode.json", ".claude/settings.json"]);
+  managedCases.push({ fn: "project", path, content: c.raw, shape, out: projected(path, c.raw, shape) });
+  if (c.out.ok !== undefined) {
+    const own = f.managedKeyShape(c.overlay, c.opts.mergeObjectKeys ?? []);
+    managedCases.push({ fn: "project", path: ".mcp.json", content: c.out.ok, shape: own, out: projected(".mcp.json", c.out.ok, own) });
+  }
+}
+for (const c of tomlCases.filter((c) => c.fn === "overlay" && typeof c.raw === "string")) {
+  const shape = pick(shapes);
+  managedCases.push({ fn: "project", path: ".codex/config.toml", content: c.raw, shape, out: projected(".codex/config.toml", c.raw, shape) });
+  if (c.out.ok !== undefined) {
+    const own = f.managedKeyShape(c.overlay, ["mcp_servers", "permissions", "shell_environment_policy"]);
+    managedCases.push({ fn: "project", path: ".grok/config.toml", content: c.out.ok, shape: own, out: projected(".grok/config.toml", c.out.ok, own) });
+  }
+}
+// The path's extension picks the parser: JSON text under a .toml name and back.
+for (const [path, content] of [["a.TOML", '[mcp_servers.x]\ncommand = "c"\n'], ["a.json", '[mcp_servers.x]\ncommand = "c"\n'], ["a.toml", '{"mcp_servers": {"x": {"command": "c"}}}'], ["a.toml.json", '{"mcp_servers": {"x": {"command": "c"}}}']]) {
+  const shape = { mcp_servers: { x: ["command"] } };
+  managedCases.push({ fn: "project", path, content, shape, out: projected(path, content, shape) });
+}
+
 mkdirSync(new URL("./fixtures/", import.meta.url), { recursive: true });
-writeFileSync(new URL("./fixtures/format-preserving-config.json", import.meta.url), `${JSON.stringify({ json: jsonCases, toml: tomlCases })}\n`);
-console.log(`json ${jsonCases.length}, toml ${tomlCases.length}`);
+writeFileSync(new URL("./fixtures/format-preserving-config.json", import.meta.url), `${JSON.stringify({ json: jsonCases, toml: tomlCases, managed: managedCases })}\n`);
+console.log(`json ${jsonCases.length}, toml ${tomlCases.length}, managed ${managedCases.length}`);
