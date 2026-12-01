@@ -554,3 +554,19 @@ fn to_js(node: &Node, anchors: &mut HashMap<usize, Value>) -> Result<Value, Yaml
     }
     Ok(value)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::has_alias;
+
+    #[test]
+    fn has_alias_finds_only_alias_nodes() {
+        assert!(has_alias("base: &b\n  cmd: x\nother: *b\n"));
+        assert!(has_alias("\u{FEFF}a: &x 1\nb: *x\n"));
+        assert!(has_alias("- &s [1]\n- *s\n"));
+        assert!(!has_alias("base: &b\n  cmd: x\n"));
+        assert!(!has_alias("a: '*b'\nb: \"&c *d\"\n# *e\n"));
+        assert!(!has_alias("a: [unclosed\n*x"));
+        assert!(!has_alias(""));
+    }
+}

@@ -162,3 +162,36 @@ fn holds_a_scan_that_meets_a_plugin_package() {
     let _ = fs::remove_dir_all(home);
     assert!(matches!(got, Err(e) if e.starts_with(HELD_PREFIX)));
 }
+
+/// `scanPluginSource` returning `null`: `imports[0]` throws in the original, so the package's
+/// `hooks/hooks.json` is read instead; any other value without resources reads nothing.
+#[test]
+fn reads_the_hooks_file_when_the_imports_are_null() {
+    struct Returns(Value);
+    impl PluginSourceScanner for Returns {
+        fn scan(&self, _plugin_root: &str) -> Result<Value, PluginScanError> {
+            Ok(self.0.clone())
+        }
+    }
+    let home = "/tmp/ht-goose-null-imports";
+    build_tree(
+        home,
+        &[serde_json::json!([
+            "file",
+            ".agents/plugins/p/hooks/hooks.json",
+            "{\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"s.sh\"}]}]}}"
+        ])],
+    );
+    let scan = |imports: Value| {
+        GooseSerializer::with_plugin_sources(Box::new(Returns(imports)))
+            .scan(home)
+            .unwrap()
+    };
+    let from_null = scan(Value::Null);
+    let from_object = scan(serde_json::json!({}));
+    let _ = fs::remove_dir_all(home);
+    assert_eq!(from_null.len(), 1);
+    assert_eq!(from_null[0]["type"], "hook");
+    assert_eq!(from_null[0]["source"], ".agents/plugins/p/hooks/hooks.json");
+    assert!(from_object.is_empty());
+}

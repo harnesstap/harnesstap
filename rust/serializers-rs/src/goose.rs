@@ -315,7 +315,7 @@ fn merge_goose_config(
     let mut merged = spread(&Value::Object(existing));
     // The live file's own extension mappings: the only entries its editor walks into.
     let live_mappings: Vec<String> = match merged.get("extensions") {
-        Some(Value::Object(extensions)) if existing_is_record => extensions
+        Some(Value::Object(extensions)) => extensions
             .iter()
             .filter(|(_, v)| v.is_object())
             .map(|(k, _)| k.clone())

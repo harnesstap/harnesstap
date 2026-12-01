@@ -117,6 +117,7 @@ const CONFIG_DOCS = [
   () => FULL,
   () => FULL.replace(/\n/g, "\r\n"),
   () => "extensions: {}\n",
+  () => "extensions:\n  dev:\n    type: builtin\n    cmd: not-imported\n  plat:\n    type: platform\n    uri: https://not-imported\n  one:\n    type: stdio\n    cmd: imported\n",
   () => "extensions:\n  one:\n    cmd: python\n    args: [-m, srv]\n    env_keys: [X]\n",
   () => "# mine\nextensions:\n  two:   # keep this\n    type: custom\n    cmd: run\n  three:\n    type: custom\n    uri: https://three\n  four:\n    type: ~\n    cmd: four\n  five:\n    type: custom\n",
   () => "",
