@@ -1,0 +1,3 @@
+kind: Fixed
+body: Installing a plugin for Cursor no longer writes into a folder in `~/.cursor/plugins/local` that HarnessTap did not create for that plugin. Your own local plugin with the same name, and its files, are left in place.
+time: 2026-12-01T13:05:00.000000Z
