@@ -876,6 +876,20 @@ pub fn apply_toml_object_update_preserving_format(
 #[cfg(test)]
 mod tests {
     #[test]
+    fn undefined_is_the_stand_in_json_drops() {
+        let value = super::undefined();
+        assert!(super::is_undefined(&value));
+        assert_eq!(value, serde_json::json!({ (super::UNDEFINED_KEY): true }));
+        let mut overlay = serde_json::Map::new();
+        overlay.insert("a".into(), value);
+        overlay.insert("b".into(), 1.into());
+        assert_eq!(
+            super::overlay_json_preserving_format(None, &overlay, &[]),
+            Ok("{\n  \"b\": 1\n}\n".to_owned())
+        );
+    }
+
+    #[test]
     fn is_unparseable_names_only_the_refusals() {
         assert!(super::is_unparseable(super::UNPARSEABLE_JSON));
         assert!(super::is_unparseable(super::UNPARSEABLE_TOML));
