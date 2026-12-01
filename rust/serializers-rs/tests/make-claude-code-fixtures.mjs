@@ -264,7 +264,79 @@ for (let i = 0; i < 500; i++) {
     scenarios.push({ name: `tree-${i}-chain-${next.target}-${n}`, tree: chainTree, calls: [call] });
   }
 }
+// Question 2 for `.mcp.json`: a command or args the user edited stay.
+const q2Edits = { made: 0, kept: 0 };
+const q2Rand = chainRand(0xc1a52);
+const q2Pick = (xs) => xs[Math.floor(q2Rand() * xs.length)];
+for (let i = 0; i < 150; i++) {
+  const live = q2Pick(["", '{\n  // mine\n  "mcpServers": { "mine": { "command": "m", "args": ["--x"] } }\n}\n', JSON.stringify({ mcpServers: { one: { command: "user" } } })]);
+  const tree = buildTree(live ? [["file", MCP, live]] : []);
+  const s = new ClaudeCodeSerializer();
+  const names = ["one", "two", "three"].filter(() => q2Rand() < 0.7);
+  const first = names.map((name, n) => ({ id: `q${n}`, type: "mcp_server", name, content: "", description: "", source: MCP, metadata: q2Pick([{ transport: "stdio", command: "npx", args: ["-y", name] }, { transport: "stdio", command: "uvx" }, { transport: "stdio", command: "npx", args: ["-y", name], env: { K: "v" } }]) }));
+  const options = { target: "project", projectRoot: HOME };
+  const call = await serializeCall(s, first, options);
+  scenarios.push({ name: `q2-${i}`, tree, calls: [call] });
+  const written = call.result?.find((f) => f.path === MCP);
+  if (!written) continue;
+  const doc = JSON.parse(written.content.replace(/^\s*\/\/.*$/gm, ""));
+  let content = written.content;
+  for (const name of names) {
+    const r = q2Rand();
+    const entry = doc.mcpServers?.[name];
+    if (!entry) continue;
+    if (r < 0.25 && entry.command) {
+      const before = JSON.stringify(entry.command);
+      const at = content.indexOf(`"${name}": {`);
+      const idx = content.indexOf(`"command": ${before}`, at);
+      if (at >= 0 && idx >= 0) { q2Edits.made += 1; content = `${content.slice(0, idx)}"command": ${JSON.stringify(`${entry.command}-mine`)}${content.slice(idx + `"command": ${before}`.length)}`; }
+    } else if (r < 0.5 && Array.isArray(entry.args)) {
+      const at = content.indexOf(`"${name}": {`);
+      const idx = content.indexOf(`"args": [`, at);
+      if (at >= 0 && idx >= 0) { q2Edits.made += 1; content = `${content.slice(0, idx)}"args": ["--mine", ${content.slice(idx + `"args": [`.length)}`; }
+    }
+  }
+  const next = first.filter(() => q2Rand() < 0.9).map((r) => q2Rand() < 0.7 ? { ...r, metadata: { transport: "http", url: `https://${r.name}` } } : r);
+  const records = { [MCP]: written.managedEntries ?? {} };
+  const chainOptions = { ...options, managedEntryRecords: q2Rand() < 0.2 ? {} : records };
+  const chainTree = buildTree([["file", MCP, content]]);
+  const chained = await serializeCall(s, next, chainOptions);
+  scenarios.push({ name: `q2-${i}-chain`, tree: chainTree, calls: [chained] });
+  const out = chained.result?.find((f) => f.path === MCP)?.content ?? "";
+  q2Edits.kept += (out.match(/-mine"|"--mine"/g) ?? []).length;
+}
+// Question 2 for `settings.json` permission lists: an entry the user added stays, an entry
+// HarnessTap wrote and no longer manages goes.
+const SETTINGS_LIVE = ["", JSON.stringify({ permissions: { allow: ["Mine(*)"] }, theme: "dark" }, null, 2)];
+const permEdits = { made: 0, kept: 0 };
+for (let i = 0; i < 100; i++) {
+  const tree = buildTree(((live) => live ? [["file", SETTINGS, live]] : [])(q2Pick(SETTINGS_LIVE)));
+  const s = new ClaudeCodeSerializer();
+  const first = ["Bash(ls)", "Read", "Edit(src/**)"].filter(() => q2Rand() < 0.8).map((pattern, n) => ({ id: `p${n}`, type: "permission", name: `p${n}`, content: "", description: "", source: "", metadata: { action: q2Pick(["allow", "deny"]), pattern } }));
+  if (q2Rand() < 0.4) first.push({ id: "e", type: "env_var", name: "e", content: "", description: "", source: "", metadata: { key: "HT", value: "1" } });
+  const options = { target: "project", projectRoot: HOME };
+  const call = await serializeCall(s, first, options);
+  scenarios.push({ name: `q2-settings-${i}`, tree, calls: [call] });
+  const written = call.result?.find((f) => f.path === SETTINGS);
+  if (!written) continue;
+  const doc = JSON.parse(written.content);
+  if (q2Rand() < 0.7) {
+    const list = q2Pick(["allow", "deny", "ask"]);
+    doc.permissions = { ...(doc.permissions ?? {}), [list]: [...(doc.permissions?.[list] ?? []), "User(own)"] };
+    permEdits.made += 1;
+  }
+  if (q2Rand() < 0.3) doc.env = { ...(doc.env ?? {}), USER_ENV: "u" };
+  const next = first.filter(() => q2Rand() < 0.6);
+  const records = { [SETTINGS]: written.managedEntries ?? {} };
+  const chainOptions = { ...options, managedEntryRecords: q2Rand() < 0.2 ? {} : records };
+  const chainTree = buildTree([["file", SETTINGS, JSON.stringify(doc, null, 2)]]);
+  const chained = await serializeCall(s, next, chainOptions);
+  scenarios.push({ name: `q2-settings-${i}-chain`, tree: chainTree, calls: [chained] });
+  const out = chained.result?.find((f) => f.path === SETTINGS)?.content ?? "";
+  permEdits.kept += out.includes("User(own)") ? 1 : 0;
+}
 rmSync(HOME, { recursive: true, force: true });
+console.log("q2 mcp edits", q2Edits.made, "kept", q2Edits.kept, "settings edits", permEdits.made, "kept", permEdits.kept);
 const total = scenarios.reduce((n, s) => n + s.calls.length, 0);
 writeFileSync(new URL("./fixtures/claude-code.json", import.meta.url), `${JSON.stringify({ home: HOME, total, scenarios })}\n`);
 const stats = {};
