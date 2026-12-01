@@ -7,8 +7,10 @@ use std::sync::{Arc, Barrier};
 
 fn open(path: &std::path::Path) -> Connection {
     let conn = Connection::open(path).unwrap();
-    conn.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(())).unwrap();
-    conn.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON").unwrap();
+    conn.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()))
+        .unwrap();
+    conn.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON")
+        .unwrap();
     conn
 }
 

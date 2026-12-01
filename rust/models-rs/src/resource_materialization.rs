@@ -138,6 +138,9 @@ pub fn record_resource_materialization(
 /// HarnessTap added there and still manages.
 pub type ManagedEntryRecord = serde_json::Map<String, serde_json::Value>;
 
+/// Hash lists by key, in first-seen key order.
+type KeyedHashes = Vec<(String, Vec<String>)>;
+
 /// JavaScript's default sort order (UTF-16 code units).
 fn js_order(a: &str, b: &str) -> std::cmp::Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
@@ -146,7 +149,7 @@ fn js_order(a: &str, b: &str) -> std::cmp::Ordering {
 /// `parseRecord`: the record in a `managed_entries` cell, or none when it is
 /// empty, not JSON, or not an object. A value that is not a list is left out,
 /// and a list keeps only its strings.
-fn parse_record(raw: Option<&str>) -> Option<Vec<(String, Vec<String>)>> {
+fn parse_record(raw: Option<&str>) -> Option<KeyedHashes> {
     let raw = raw.filter(|r| !r.is_empty())?;
     let parsed: serde_json::Value = serde_json::from_str(raw).ok()?;
     let object = parsed.as_object()?;
@@ -170,7 +173,11 @@ fn parse_record(raw: Option<&str>) -> Option<Vec<(String, Vec<String>)>> {
 /// recorded for `platform_id` the last time it wrote there (the union over the
 /// path's ownership rows). A path whose rows hold no record is left out, so
 /// its live entries are all kept.
-pub fn managed_entry_records_at(ctx: &Ctx, root_path: &str, platform_id: &str) -> serde_json::Map<String, serde_json::Value> {
+pub fn managed_entry_records_at(
+    ctx: &Ctx,
+    root_path: &str,
+    platform_id: &str,
+) -> serde_json::Map<String, serde_json::Value> {
     let rows: Vec<(String, Option<String>)> = all(
         ctx.db,
         "SELECT path, managed_entries FROM resource_materializations\n     WHERE root_path = ? AND platform_id = ? AND managed_entries IS NOT NULL\n     ORDER BY path, id",
@@ -178,7 +185,7 @@ pub fn managed_entry_records_at(ctx: &Ctx, root_path: &str, platform_id: &str) -
         |row| Ok((row.get(0)?, row.get(1)?)),
     )
     .unwrap_or_default();
-    let mut paths: Vec<(String, Vec<(String, Vec<String>)>)> = Vec::new();
+    let mut paths: Vec<(String, KeyedHashes)> = Vec::new();
     for (path, raw) in rows {
         let Some(record) = parse_record(raw.as_deref()) else {
             continue;
@@ -210,7 +217,10 @@ pub fn managed_entry_records_at(ctx: &Ctx, root_path: &str, platform_id: &str) -
         let mut record = serde_json::Map::new();
         for (key, mut hashes) in by_key {
             hashes.sort_by(|a, b| js_order(a, b));
-            record.insert(key, hashes.into_iter().map(serde_json::Value::String).collect());
+            record.insert(
+                key,
+                hashes.into_iter().map(serde_json::Value::String).collect(),
+            );
         }
         records.insert(path, serde_json::Value::Object(record));
     }
@@ -233,14 +243,21 @@ pub fn set_managed_entries_at(
     for key in keys {
         let mut hashes: Vec<String> = record[key.as_str()]
             .as_array()
-            .map(|list| list.iter().filter_map(|h| h.as_str().map(str::to_owned)).collect())
+            .map(|list| {
+                list.iter()
+                    .filter_map(|h| h.as_str().map(str::to_owned))
+                    .collect()
+            })
             .unwrap_or_default();
         if hashes.is_empty() {
             continue;
         }
         hashes.sort_by(|a, b| js_order(a, b));
         hashes.dedup();
-        sorted.insert(key.clone(), hashes.into_iter().map(serde_json::Value::String).collect());
+        sorted.insert(
+            key.clone(),
+            hashes.into_iter().map(serde_json::Value::String).collect(),
+        );
     }
     let text = emit_rs::json::stringify(&serde_json::Value::Object(sorted), "");
     ctx.db.run(
