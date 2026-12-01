@@ -814,7 +814,10 @@ fn rewrite_inline_table(
 
 /// `withLiveKeys(existing, merged)`: `merged` plus the live keys it leaves out, at every
 /// depth where both sides are tables.
-fn with_live_keys(existing: &Map<String, Value>, merged: &Map<String, Value>) -> Map<String, Value> {
+fn with_live_keys(
+    existing: &Map<String, Value>,
+    merged: &Map<String, Value>,
+) -> Map<String, Value> {
     let mut result = spread(existing, merged);
     for (key, value) in entries(merged) {
         if let (Value::Object(value), Some(Value::Object(live))) = (value, own(existing, key)) {
@@ -825,7 +828,8 @@ fn with_live_keys(existing: &Map<String, Value>, merged: &Map<String, Value>) ->
 }
 
 /// The message of `UneditableConfigError("TOML")`.
-pub const UNEDITABLE_TOML: &str = "HarnessTap cannot update this TOML file in place, so it left it unchanged";
+pub const UNEDITABLE_TOML: &str =
+    "HarnessTap cannot update this TOML file in place, so it left it unchanged";
 
 /// Whether `error` is `UneditableConfigError`'s message.
 pub fn is_uneditable(error: &str) -> bool {
@@ -851,28 +855,24 @@ fn upsert_toml_object(
             continue;
         }
         match (value, previous) {
-            (Value::Object(value), Some(Value::Object(previous)))
-                if let Some(inline) = rewrite_inline_table(
-                    &next,
-                    table_path,
-                    key,
-                    &Value::Object(if remove_missing {
-                        value.clone()
-                    } else {
-                        with_live_keys(previous, value)
-                    }),
-                ) =>
-            {
-                next = inline;
-            }
             (Value::Object(value), Some(Value::Object(previous))) => {
-                next = upsert_toml_object(
-                    &next,
-                    &child_path(key),
-                    Some(previous),
-                    value,
-                    remove_missing,
-                )?;
+                // Written inline (`key = { ... }`): rewrite that assignment, since a
+                // `[table]` for the same key would define it twice.
+                let inline_value = Value::Object(if remove_missing {
+                    value.clone()
+                } else {
+                    with_live_keys(previous, value)
+                });
+                next = match rewrite_inline_table(&next, table_path, key, &inline_value) {
+                    Some(inline) => inline,
+                    None => upsert_toml_object(
+                        &next,
+                        &child_path(key),
+                        Some(previous),
+                        value,
+                        remove_missing,
+                    )?,
+                };
             }
             // `previous === undefined`: an inherited name reads as a function.
             (Value::Object(_), None) if !(existing.is_some() && inherited(key)) => {
