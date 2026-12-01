@@ -1,7 +1,36 @@
 // Shared by the serializer recorders: a second serialize over the first one's output, as the
 // next apply sees it. The first call's files are written into the tree (sometimes edited by
 // the user), the resources change (some dropped, some stdio servers switched to http), and
-// the call passes the first call's `managedEntries` as `managedEntryRecords`.
+// the call passes the first call's `managedEntries` as `managedEntryRecords`. Half the calls
+// also carry a decoy record for a path the serializer does not write, naming every list entry
+// of the written files: reading it for the wrong path would remove the user's entries.
+import { parse as parseToml } from "smol-toml";
+import { entryHash } from "../../../src/services/managed-entries.ts";
+
+function decoyRecord(files) {
+  const decoy = {};
+  for (const f of files) {
+    let doc;
+    try {
+      doc = f.path.endsWith(".toml") ? parseToml(f.content) : JSON.parse(f.content);
+    } catch {
+      continue;
+    }
+    if (!doc || typeof doc !== "object") continue;
+    for (const [section, lists] of Object.entries(doc)) {
+      if (!lists || typeof lists !== "object" || Array.isArray(lists)) continue;
+      for (const [name, list] of Object.entries(lists)) {
+        if (Array.isArray(list)) decoy[`${section}.${name}`] = list.map(entryHash);
+        if (list && typeof list === "object" && !Array.isArray(list)) {
+          for (const field of ["command", "args"]) {
+            if (list[field] !== undefined) decoy[`${section}.${name}.${field}`] = [entryHash(list[field])];
+          }
+        }
+      }
+    }
+  }
+  return decoy;
+}
 
 /** A seeded random stream of its own, so the first calls record as before. */
 export function chainRand(seed) {
@@ -49,5 +78,10 @@ export function chainedCall(tree, files, resources, options, rand) {
       next.push(r);
     }
   }
-  return { ops, resources: next, options: { ...options, managedEntryRecords: records } };
+  let withDecoy = records;
+  if (rand() < 0.5) {
+    const decoy = { "decoy/not-written.json": decoyRecord(files) };
+    withDecoy = rand() < 0.5 ? { ...decoy, ...records } : { ...records, ...decoy };
+  }
+  return { ops, resources: next, options: { ...options, managedEntryRecords: withDecoy } };
 }
