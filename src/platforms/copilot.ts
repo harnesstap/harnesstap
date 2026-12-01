@@ -347,16 +347,25 @@ export class CopilotSerializer extends BaseSerializer {
       for (const r of mcps) {
         servers[r.name] = emitWorkspaceMcpEntry(r.metadata as McpServerMetadata);
       }
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(_projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        servers,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(_projectRoot, mcpPath)),
+          stale.existing,
           { mcpServers: servers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
         managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+        stale.recorded,
       );
     } else if (mcps.length > 0 && mcpPath) {
       const mcpServers: Record<string, CopilotSerializedMcpEntry> = {};
@@ -383,16 +392,25 @@ export class CopilotSerializer extends BaseSerializer {
         }
       }
       // `mcp-config.json` is the user's too: merge server by server.
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(_projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpServers,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(_projectRoot, mcpPath)),
+          stale.existing,
           { mcpServers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
         managedKeyShape({ mcpServers }, ["mcpServers"]),
+        stale.recorded,
       );
     }
 

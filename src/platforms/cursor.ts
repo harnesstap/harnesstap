@@ -346,16 +346,12 @@ export class CursorSerializer extends BaseSerializer {
         })),
         { version: 1, shape: "flat" },
       );
-      this.pushSharedConfigFile(
+      this.pushHooksConfigFile(
         files,
         hooksPath,
-        () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          generated as unknown as Record<string, unknown>,
-          { mergeObjectKeys: ["hooks"] },
-        ),
+        this.readFile(join(projectRoot, hooksPath)),
+        generated as unknown as Record<string, unknown>,
         options,
-        managedKeyShape(generated as unknown as Record<string, unknown>, ["hooks"]),
       );
     }
 
@@ -367,16 +363,25 @@ export class CursorSerializer extends BaseSerializer {
           resource.metadata as McpServerMetadata,
         );
       }
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpServers,
+        options,
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+          stale.existing,
           { mcpServers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
         options,
         managedKeyShape({ mcpServers }, ["mcpServers"]),
+        stale.recorded,
       );
     }
 

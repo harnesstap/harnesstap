@@ -450,11 +450,19 @@ export class OpenCodeSerializer extends BaseSerializer {
           };
         }
       }
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcp",
+        mcpConfig,
+        options, ["command"],
+      );
       this.pushSharedConfigFile(
         files,
         mcpPath,
         () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+          stale.existing,
           {
             $schema: "https://opencode.ai/config.json",
             mcp: mcpConfig,
@@ -463,6 +471,7 @@ export class OpenCodeSerializer extends BaseSerializer {
         ),
         options,
         managedKeyShape({ $schema: "https://opencode.ai/config.json", mcp: mcpConfig }, ["mcp"]),
+        stale.recorded,
       );
     }
 

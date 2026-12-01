@@ -99,7 +99,8 @@ describe("mergeClaudeSettingsContent", () => {
     };
 
     expect(merged.model).toBe("opus");
-    expect(merged.permissions.allow).toEqual(["Bash(*)"]);
+    // Read(*) is the user's: with no record of HarnessTap adding it, it stays.
+    expect(merged.permissions.allow).toEqual(["Read(*)", "Bash(*)"]);
     expect(merged.env).toEqual({ KEEP: "yes", DEMO_KEY: "new" });
   });
 

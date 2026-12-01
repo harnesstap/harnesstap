@@ -203,7 +203,8 @@ function upsertSerializedFile(
 ): void {
   const index = files.findIndex((file) => file.path === path);
   if (index >= 0) {
-    files[index] = { path, content };
+    const previous = files[index]?.managedEntries;
+    files[index] = { path, content, ...(previous ? { managedEntries: previous } : {}) };
     return;
   }
   files.push({ path, content });

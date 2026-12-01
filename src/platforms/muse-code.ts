@@ -1,10 +1,11 @@
 import { join } from "node:path";
-import { managedKeyShape, overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { buildHooksJson, parseHooksJsonContent, scanHooksFile } from "../services/hook-serialization.js";
 import { parseMcpServerEntry, parseMcpServersDocument } from "../services/mcp-config-bridge.js";
 import { mergeMuseSettingsContent } from "../services/merged-host-config.js";
+import { liveJsonSection, mergeManagedLists } from "../services/managed-entries.js";
 import type {
   HookMetadata,
   McpServerMetadata,
@@ -225,16 +226,12 @@ export class MuseCodeSerializer extends BaseSerializer {
           })),
         ),
       };
-      this.pushSharedConfigFile(
+      this.pushHooksConfigFile(
         files,
         hooksPath,
-        () => overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          built,
-          { mergeObjectKeys: ["hooks"] },
-        ),
+        this.readFile(join(projectRoot, hooksPath)),
+        built as unknown as Record<string, unknown>,
         options,
-        managedKeyShape(built, ["hooks"]),
       );
     }
 
@@ -285,13 +282,35 @@ export class MuseCodeSerializer extends BaseSerializer {
       ).hooks;
     }
 
-    const existing = this.readFile(join(homeRoot, MUSE_SETTINGS_RELATIVE));
+    const stale = this.withoutStaleServerFields(
+      MUSE_SETTINGS_RELATIVE,
+      this.readFile(join(homeRoot, MUSE_SETTINGS_RELATIVE)),
+      "json",
+      "mcp_servers",
+      (overlay.mcp_servers ?? {}) as Record<string, Record<string, unknown>>,
+      options,
+    );
+    const existing = stale.existing;
+    const shape = managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers", "hooks"]);
+    // Each event's list is merged entry by entry. An emptied event is written as []
+    // because the overlay goes through JSON.
+    const events = mergeManagedLists(
+      liveJsonSection(existing, "hooks"),
+      (overlay.hooks ?? {}) as Record<string, unknown[]>,
+      options.managedEntryRecords?.[MUSE_SETTINGS_RELATIVE],
+      "hooks",
+      [],
+    );
+    if (Object.keys(events.section).length > 0) {
+      overlay.hooks = events.section;
+    }
     this.pushSharedConfigFile(
       files,
       MUSE_SETTINGS_RELATIVE,
       () => mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
       options,
-      managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers", "hooks"]),
+      shape,
+      { ...stale.recorded, ...events.recorded },
     );
 
     return files;

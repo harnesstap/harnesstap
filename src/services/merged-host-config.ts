@@ -1,10 +1,15 @@
 import { getAllPlatforms } from "../platforms/registry.js";
-import type { PlatformPaths } from "../types.js";
+import type { ManagedEntryRecord, PlatformPaths } from "../types.js";
 import {
   overlayJsonPreservingFormat,
   parseJsonObject,
 } from "./format-preserving-config.js";
 import { stripPluginRootCommandsFromHooksObject } from "./hook-serialization.js";
+import { liveJsonSection, mergeManagedLists } from "./managed-entries.js";
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 export const CLAUDE_SETTINGS_RELATIVE = ".claude/settings.json";
 export const CLAUDE_USER_JSON_RELATIVE = ".claude.json";
@@ -143,13 +148,17 @@ export function isMergeableHostConfigPath(path: string): boolean {
 /**
  * Overlay profile-managed Claude settings keys onto the live file.
  * Unrelated top-level keys (model, alwaysThinkingEnabled, and similar) are kept.
- * `env` is merged key-wise. `permissions` overlays allow/deny/ask lists and
- * keeps extra live keys such as defaultMode. `hooks` are replaced when present
- * in the generated overlay.
+ * `env` is merged key-wise. `permissions` keeps extra live keys such as defaultMode,
+ * and its allow/deny/ask lists are merged entry by entry. `hooks` are merged event
+ * by event, and each event's list entry by entry. In a list, the user's entries are
+ * kept; an entry is removed only when `record` says HarnessTap added it and HarnessTap
+ * no longer writes it. What HarnessTap added this time is put in `recorded`.
  */
 export function mergeClaudeSettingsContent(
   existingRaw: string | null | undefined,
   generatedRaw: string,
+  record?: ManagedEntryRecord,
+  recorded?: ManagedEntryRecord,
 ): string {
   const generated = parseJsonObject(generatedRaw);
   if (!generated) {
@@ -163,8 +172,37 @@ export function mergeClaudeSettingsContent(
       delete generated.hooks;
     }
   }
+  const permissions = isPlainObject(generated.permissions) ? generated.permissions : undefined;
+  const lists: Record<string, unknown[]> = {};
+  for (const action of ["allow", "deny", "ask"]) {
+    const list = permissions?.[action];
+    if (Array.isArray(list)) lists[action] = list;
+  }
+  const permissionLists = mergeManagedLists(
+    liveJsonSection(existingRaw, "permissions"),
+    lists,
+    record,
+    "permissions",
+    undefined,
+  );
+  if (Object.keys(permissionLists.section).length > 0) {
+    generated.permissions = { ...(permissions ?? {}), ...permissionLists.section };
+  }
+  const hookEvents = mergeManagedLists(
+    liveJsonSection(existingRaw, "hooks"),
+    isPlainObject(generated.hooks) ? (generated.hooks as Record<string, unknown[]>) : {},
+    record,
+    "hooks",
+    undefined,
+  );
+  if (Object.keys(hookEvents.section).length > 0) {
+    generated.hooks = hookEvents.section;
+  }
+  if (recorded) {
+    Object.assign(recorded, permissionLists.recorded, hookEvents.recorded);
+  }
   return overlayJsonPreservingFormat(existingRaw, generated, {
-    mergeObjectKeys: ["env", "permissions", "enabledPlugins"],
+    mergeObjectKeys: ["env", "permissions", "enabledPlugins", "hooks"],
   });
 }
 
