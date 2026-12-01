@@ -61,6 +61,7 @@ fn serialized(v: &Value) -> SerializedFile {
         path: s(&v["path"]).to_owned(),
         content: s(&v["content"]).to_owned(),
         encoding: encoding(v),
+        managed_keys: v.get("managedKeys").cloned(),
     }
 }
 
@@ -68,6 +69,9 @@ fn serialized_value(f: &SerializedFile) -> Value {
     let mut o = json!({ "path": f.path, "content": f.content });
     if f.encoding == Some(Encoding::Base64) {
         o["encoding"] = json!("base64");
+    }
+    if let Some(keys) = &f.managed_keys {
+        o["managedKeys"] = keys.clone();
     }
     o
 }
