@@ -2,11 +2,11 @@
 //! property reads that throw on `null`, object spread, and the `SerializedFile` shape.
 
 use crate::js::JsResult;
-use emit_rs::js::ordered_entries;
-use serde_json::{Map, Value, json};
-use serializer_services_rs::managed_entries::{
+use config_edit_rs::managed_entries::{
     ConfigFormat, drop_stale_server_fields, live_json_section, merge_managed_lists,
 };
+use emit_rs::js::ordered_entries;
+use serde_json::{Map, Value, json};
 
 /// `unreadableConfigWarning(harness, path)`.
 pub fn unreadable_config_warning(harness: &str, path: &str) -> Value {

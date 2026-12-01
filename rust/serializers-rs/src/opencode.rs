@@ -13,12 +13,12 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget, same_value
 use crate::js::{JsResult, join};
 use crate::support::without_stale_server_fields;
 use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
 use serializer_services_rs::instruction_target::filter_instructions_for_target_path;
-use serializer_services_rs::managed_entries::ConfigFormat;
 
 /// Claude-compat project tree; kept off `pathAlternates` so Claude Code detection stays unique.
 const PROJECT_SKILL_COMPAT: [&str; 1] = [".claude/skills/"];

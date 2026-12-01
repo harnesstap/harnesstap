@@ -15,12 +15,10 @@ use crate::support::{
 use apm_rs::hook_serialization::{
     BuildHooksJsonOptions, build_hooks_json, parse_hooks_json_content, scan_hooks_file,
 };
+use config_edit_rs::managed_entries::{ConfigFormat, live_json_section, merge_managed_lists};
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use serde_json::{Map, Value, json};
-use serializer_services_rs::managed_entries::{
-    ConfigFormat, live_json_section, merge_managed_lists,
-};
 use serializer_services_rs::mcp_config_bridge::{
     parse_mcp_server_entry, parse_mcp_servers_document,
 };

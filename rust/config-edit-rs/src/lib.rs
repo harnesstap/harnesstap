@@ -12,6 +12,7 @@
 #![forbid(unsafe_code)]
 
 pub mod jsonc;
+pub mod managed_entries;
 
 use std::sync::LazyLock;
 

@@ -5,7 +5,7 @@
 //! the hashes of the entries HarnessTap added there and still manages. With no record,
 //! every live entry is kept.
 
-use config_edit_rs::{is_undefined, parse_json_object, parse_toml, remove_json_path, toml_date};
+use crate::{is_undefined, parse_json_object, parse_toml, remove_json_path, toml_date};
 use emit_rs::js::ordered_entries;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -147,7 +147,7 @@ pub fn merge_managed_lists(
             let merged = merge_managed_list(live.get(name), &[], Some(previous));
             if merged.list.len() != live_list.len() {
                 let value = if merged.list.is_empty() {
-                    when_empty.clone().unwrap_or_else(config_edit_rs::undefined)
+                    when_empty.clone().unwrap_or_else(crate::undefined)
                 } else {
                     Value::Array(merged.list)
                 };

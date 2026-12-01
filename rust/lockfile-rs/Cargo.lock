@@ -68,6 +68,7 @@ dependencies = [
  "emit-rs",
  "regex",
  "serde_json",
+ "sha2",
  "toml",
 ]
 

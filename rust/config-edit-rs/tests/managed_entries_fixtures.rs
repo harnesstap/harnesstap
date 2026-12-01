@@ -2,9 +2,9 @@
 //! by tests/make-managed-entries-fixtures.mjs. Results are compared as `JSON.stringify` text
 //! (key order included), with `undefined` shown as a marker string.
 
+use config_edit_rs::managed_entries::*;
 use config_edit_rs::{TOML_DATE_KEY, is_undefined};
 use serde_json::{Map, Value, json};
-use serializer_services_rs::managed_entries::*;
 
 const UNDEF: &str = "\u{0}undefined";
 

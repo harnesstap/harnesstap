@@ -12,13 +12,11 @@ use crate::support::{
     push_shared_config_file, read, spread, str_field, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
+use config_edit_rs::managed_entries::{ConfigFormat, live_toml_section, merge_managed_lists};
 use config_edit_rs::{managed_key_shape, overlay_toml_preserving_format, parse_toml, toml_date};
 use emit_rs::js::{ordered_entries, to_number, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
-use serializer_services_rs::managed_entries::{
-    ConfigFormat, live_toml_section, merge_managed_lists,
-};
 
 const PERMISSION_ACTIONS: [&str; 3] = ["allow", "deny", "ask"];
 /// The sections `mergeConfigDocuments` merges key by key.

@@ -3,10 +3,10 @@
 //! of the shared JSON configs.
 
 use apm_rs::hook_serialization::strip_plugin_root_commands_from_hooks_object;
+use config_edit_rs::managed_entries::{live_json_section, merge_managed_lists};
 use config_edit_rs::{overlay_json_preserving_format, parse_json_object};
 use platforms_rs::{PlatformPaths, get_all_platforms};
 use serde_json::{Map, Value, json};
-use serializer_services_rs::managed_entries::{live_json_section, merge_managed_lists};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 

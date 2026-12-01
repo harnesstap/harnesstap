@@ -17,12 +17,12 @@ use crate::support::{
     type_error,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
+use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
-use serializer_services_rs::managed_entries::ConfigFormat;
 use serializer_services_rs::mcp_config_bridge::{
     emit_plain_mcp_server_entry, parse_mcp_servers_document,
 };

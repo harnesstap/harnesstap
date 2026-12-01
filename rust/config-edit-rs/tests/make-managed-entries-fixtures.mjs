@@ -2,7 +2,7 @@
 // mergeManagedList, mergeManagedLists, liveJsonSection, liveTomlSection and
 // dropStaleServerFields on generated values, lists, records and JSON/TOML documents.
 // Run from the repo root under Node:
-//   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializer-services-rs/tests/make-managed-entries-fixtures.mjs
+//   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/config-edit-rs/tests/make-managed-entries-fixtures.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parse as parseToml } from "smol-toml";
 import * as m from "../../../src/services/managed-entries.ts";

@@ -12,12 +12,12 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json};
 use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
 use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
-use serializer_services_rs::managed_entries::ConfigFormat;
 use serializer_services_rs::mcp_config_bridge::parse_mcp_servers_document;
 use serializer_services_rs::mcp_target::{
     is_claude_local_mcp_resource, source_matches_managed_path,

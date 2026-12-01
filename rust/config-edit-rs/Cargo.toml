@@ -9,6 +9,7 @@ description = "The port of src/services/format-preserving-config.ts: JSONC (json
 [dependencies]
 emit-rs = { path = "../emit-rs" }
 regex = "1"
+sha2 = "0.10"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
 toml = { version = "1", default-features = false, features = ["parse", "std", "serde", "preserve_order"] }
 

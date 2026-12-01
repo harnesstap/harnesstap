@@ -13,9 +13,7 @@ emit-rs = { path = "../emit-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 platforms-rs = { path = "../platforms-rs" }
-regex = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
-sha2 = "0.10"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }

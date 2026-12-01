@@ -105,6 +105,7 @@ dependencies = [
  "emit-rs",
  "regex",
  "serde_json",
+ "sha2",
  "toml",
 ]
 
@@ -264,7 +265,6 @@ dependencies = [
  "models-rs",
  "platforms-rs",
  "serde_json",
- "serializer-services-rs",
  "sha2",
 ]
 
@@ -1026,9 +1026,7 @@ dependencies = [
  "frontmatter-rs",
  "harness-scope-rs",
  "platforms-rs",
- "regex",
  "serde_json",
- "sha2",
 ]
 
 [[package]]
