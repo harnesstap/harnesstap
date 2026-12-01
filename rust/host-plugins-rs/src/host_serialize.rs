@@ -21,7 +21,7 @@ use serde_json::{Map, Value, json};
 const SETTINGS_PATH: &str = ".claude/settings.json";
 
 /// The keys `key in {}` finds on `Object.prototype`.
-const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
+pub(crate) const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
     "constructor",
     "__proto__",
     "toString",
@@ -134,7 +134,7 @@ fn warning(harness: &str, path: &str, category: &str, message: String) -> Value 
 }
 
 /// `readFileSync(path, "utf-8")` where `existsSync(path)`, as the original throws it.
-fn read_live(path: &str) -> Result<Option<String>, String> {
+pub(crate) fn read_live(path: &str) -> Result<Option<String>, String> {
     if std::fs::metadata(path).is_err() {
         return Ok(None);
     }

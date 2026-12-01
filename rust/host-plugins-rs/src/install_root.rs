@@ -480,18 +480,32 @@ pub fn host_plugin_source_root(
 /// `remoteMarketplaceUrl(homeRoot, marketplace)` of
 /// `src/services/claude-marketplace-registration.ts`: the git URL HarnessTap
 /// fetches `marketplace` from, when it is registered (or built in, or well
-/// known) and not a folder on this machine. Reads only.
+/// known) and not a folder on this machine. Reads only. A name of an
+/// `Object.prototype` property that is not registered finds the inherited
+/// value in the well-known table, whose `url` the original cannot trim: its
+/// TypeError, as `${name}: ${message}`.
 pub fn remote_marketplace_url(
     env: &dyn db_rs::paths::Env,
     home_root: &str,
     marketplace: &str,
-) -> Option<String> {
+) -> Result<Option<String>, String> {
     if marketplace.is_empty() || marketplace == "local" {
-        return None;
+        return Ok(None);
     }
     let dir = db_rs::paths::harnesstap_dir_for_home_root(env, home_root);
-    let url = plugin_model_rs::resolve::known_marketplace_url_in(&dir, marketplace)?;
+    let registered = settings_rs::load_settings(&dir)
+        .marketplaces
+        .iter()
+        .any(|e| e.name == marketplace);
+    if !registered && crate::host_serialize::OBJECT_PROTOTYPE_KEYS.contains(&marketplace) {
+        return Err("TypeError: entry?.url?.trim is not a function".to_owned());
+    }
+    let Some(url) = plugin_model_rs::resolve::known_marketplace_url_in(&dir, marketplace) else {
+        return Ok(None);
+    };
     let url = models_rs::js_trim(&url);
-    (!url.is_empty() && !plugin_model_rs::resolve::is_local_filesystem_source(url))
-        .then(|| url.to_owned())
+    Ok(
+        (!url.is_empty() && !plugin_model_rs::resolve::is_local_filesystem_source(url))
+            .then(|| url.to_owned()),
+    )
 }

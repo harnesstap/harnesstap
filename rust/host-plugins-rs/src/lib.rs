@@ -14,6 +14,7 @@
 
 pub mod claude_installed;
 pub mod claude_installed_write;
+pub mod claude_marketplaces;
 pub mod copilot_installed;
 pub mod cursor_enablement;
 pub mod cursor_installed;

@@ -3,7 +3,8 @@
 // HarnessTap settings (config.jsonc or config.json, under `HARNESSTAP_HOME` or the home's
 // `.harnesstap`, missing or broken) registering marketplaces with remote, local and blank URLs,
 // padded names and every platform list, asked for registered, built-in (`cursor-public`), well
-// known, `local`, empty and unknown names.
+// known, `local`, empty, unknown and Object.prototype names (the original's TypeError recorded
+// as `${name}: ${message}`).
 // Run from the repo root under Node:
 //   node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/host-plugins-rs/tests/make-remote-marketplace-fixtures.mjs
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -30,7 +31,9 @@ const URLS = ["https://github.com/a/b.git", " https://x.dev/r.git ", "git@github
 const PLATFORMS = [["claude-code"], ["cursor"], [], ["nope"], "claude-code", null, ["cursor", "claude-code"]];
 
 const cases = [];
-for (let i = 0; i < 1500; i++) {
+for (let i = 0; i < 1800; i++) {
+  // The last 300 use Object.prototype names, registered or not.
+  if (i === 1500) NAMES.splice(0, NAMES.length, "constructor", "__proto__", "toString", "valueOf", "mp", "hasOwnProperty");
   const home = `${ROOT}/h${i}`;
   const useEnv = chance(0.5);
   const ht = useEnv ? `${home}/.ht` : `${home}/.harnesstap`;
@@ -56,7 +59,12 @@ for (let i = 0; i < 1500; i++) {
     writeFileSync(join(ht, file), config);
   }
   const marketplace = pick(NAMES);
-  const out = remoteMarketplaceUrl(home, marketplace) ?? null;
+  let out;
+  try {
+    out = remoteMarketplaceUrl(home, marketplace) ?? null;
+  } catch (e) {
+    out = { error: `${e.name}: ${e.message}` };
+  }
   cases.push({ home, htEnv: useEnv ? ht : null, file, config, marketplace, out });
   rmSync(home, { recursive: true, force: true });
 }

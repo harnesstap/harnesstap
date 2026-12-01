@@ -12,7 +12,7 @@ const ROOT: &str = "/tmp/ht-remote-marketplace";
 fn replays_remote_marketplace_url() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/remote-marketplace.json")).unwrap();
-    assert_eq!(cases.len(), 1500);
+    assert_eq!(cases.len(), 1800);
     let _ = fs::remove_dir_all(ROOT);
     let mut bad = Vec::new();
     for (i, c) in cases.iter().enumerate() {
@@ -32,9 +32,12 @@ fn replays_remote_marketplace_url() {
                 None
             }
         };
-        let got = remote_marketplace_url(&env, home, c["marketplace"].as_str().unwrap());
-        if Value::from(got.clone()) != c["out"] {
-            bad.push(format!("case {i}: want {}, got {got:?}", c["out"]));
+        let got = match remote_marketplace_url(&env, home, c["marketplace"].as_str().unwrap()) {
+            Ok(url) => Value::from(url),
+            Err(e) => serde_json::json!({ "error": e }),
+        };
+        if got != c["out"] {
+            bad.push(format!("case {i}: want {}, got {got}", c["out"]));
         }
         let _ = fs::remove_dir_all(home);
     }

@@ -430,6 +430,7 @@ dependencies = [
  "node-semver-rs",
  "plugin-model-rs",
  "serde_json",
+ "settings-rs",
 ]
 
 [[package]]
