@@ -96,4 +96,52 @@ writeFileSync(
   lines(jsonValues, (v) => JSON.stringify(v, null, 2)) +
     lines(values.slice(0, 500), (v) => JSON.stringify(v), "compact"),
 );
-console.log(`yaml: ${values.length} cases, json: ${jsonValues.length + 500} cases`);
+
+// `stringify(value)` with the default options (`lineWidth: 80`): every value
+// above, then values made to fold: long text with single and double spaces,
+// tabs, escapes and long words, at many key lengths and depths, and multiline
+// text with more-indented lines for folded blocks.
+seed = 0xf01d;
+const WORDS = [
+  "a", "word", "longer-word", "x".repeat(19), "y".repeat(45), "z".repeat(90), " ", "  ", "\t", "\n",
+  "\n\n", "\n  indented", "\n\tindented", "#", ":", "'", '"', "\\", "\u0007", "\u0001", "é", "😀",
+  "\u00a0", "\u2028", "---", "-", "https://example.com/a/b/c?d=e", "--flag=value", "${HOME}/bin",
+];
+const foldText = () => {
+  const target = Math.floor(random() * 260);
+  let s = "";
+  while (s.length < target) s += pick(WORDS) + (random() < 0.7 ? " " : "");
+  return s;
+};
+const KEYS = ["k", "key", "cmd", "description", "a".repeat(20), "b".repeat(50), "c".repeat(62), "d".repeat(75), "e".repeat(90)];
+const foldValue = (depth) => {
+  const r = random();
+  if (depth > 4 || r < 0.5) return random() < 0.9 ? foldText() : pick(NUMBERS);
+  const n = 1 + Math.floor(random() * 3);
+  if (r < 0.8) {
+    const obj = {};
+    for (let i = 0; i < n; i++) obj[random() < 0.8 ? pick(KEYS) : Array.from(foldText()).slice(0, 40).join("")] = foldValue(depth + 1);
+    return obj;
+  }
+  return Array.from({ length: n }, () => foldValue(depth + 1));
+};
+const defaultValues = [...values];
+for (let n = 60; n < 100; n++) {
+  defaultValues.push("w ".repeat(n), { k: "w ".repeat(n) }, ["w ".repeat(n)], { k: `\u0007${"w ".repeat(n)}` });
+  defaultValues.push({ k: `${"v".repeat(n)} ${"w".repeat(n)}` }, { k: `"${"q ".repeat(n)}` }, { k: `${"t".repeat(n)}\\x` });
+}
+for (let i = 0; i < 4000; i++) defaultValues.push(foldValue(0));
+// A fold can split a surrogate pair. The fixture keeps the bytes the file gets
+// (each lone surrogate written as U+FFFD), which is also what JSON can carry.
+const asWritten = (text) => Buffer.from(text, "utf8").toString("utf8");
+let splitPairs = 0;
+writeFileSync(
+  `${here}/yaml-default.jsonl`,
+  lines(defaultValues, (v) => {
+    const out = stringify(v);
+    if (asWritten(out) !== out) splitPairs += 1;
+    return asWritten(out);
+  }),
+);
+console.log(`yaml default: ${splitPairs} outputs with a split surrogate pair`);
+console.log(`yaml: ${values.length} cases, yaml default: ${defaultValues.length} cases, json: ${jsonValues.length + 500} cases`);
