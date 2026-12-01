@@ -195,6 +195,24 @@ for (let i = 0; i < 800; i++) {
   try { const r = appendMcpRegistryIdToManifest(raw, registryId); rec.next = r.next; rec.added = r.added; } catch (e) { rec.appendErr = err(e); }
   mcp.push(rec);
 }
+// Manifests with aliases: the original keeps each shared collection one object, so the
+// appended manifest writes those `dependencies` and `mcp` still reach twice with an anchor.
+for (const raw of [
+  "name: d\nversion: 1\nshared: &s [a, {b: c}]\ndependencies:\n  mcp: *s\n  apm: *s\n",
+  "name: d\nversion: 1\nbase: &d {mcp: [x], apm: [acme/x]}\ndependencies: *d\nother: *d\n",
+  "name: d\nversion: 1\nitem: &i {name: acme-other, args: [-y]}\ndependencies:\n  mcp: [*i, *i]\ndevDependencies:\n  mcp: [*i]\n",
+  "name: d\nversion: 1\ndependencies: &d [a]\nx: *d\n",
+  "name: d\nversion: 1\nm: &m {k: v}\ndependencies:\n  mcp: *m\n  keep: *m\n",
+  "name: d\nversion: 1\nx: &x {deep: &y [1, [2]]}\ny: *y\ndependencies:\n  mcp:\n    - *x\n  z: *x\n",
+  "# mine\nname: d\nversion: 1\nlist: &l\n  - acme-server\ndependencies:\n  mcp: *l\n",
+]) {
+  for (const registryId of ["new-server", "acme-server"]) {
+    const rec = { raw, registryId };
+    try { rec.has = manifestHasMcpRegistryId(raw, registryId); } catch (e) { rec.hasErr = err(e); }
+    try { const r = appendMcpRegistryIdToManifest(raw, registryId); rec.next = r.next; rec.added = r.added; } catch (e) { rec.appendErr = err(e); }
+    mcp.push(rec);
+  }
+}
 
 const appendRuns = [];
 const scenarios = [
