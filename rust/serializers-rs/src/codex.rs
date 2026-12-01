@@ -63,7 +63,11 @@ fn as_record(value: Option<&Value>) -> Option<&Map<String, Value>> {
 
 /// `stringRecord(value)`: the string values of a record, or `undefined` when there are none.
 fn string_record(value: Option<&Value>) -> Option<Map<String, Value>> {
-    let map = as_record(value).filter(|_| !value.is_some_and(|v| toml_date(v).is_some()))?;
+    // A TOML date is an object with no own entries in the original.
+    if value.and_then(toml_date).is_some() {
+        return None;
+    }
+    let map = as_record(value)?;
     let kept: Map<String, Value> = ordered_entries(map)
         .into_iter()
         .filter(|(_, v)| v.is_string())
