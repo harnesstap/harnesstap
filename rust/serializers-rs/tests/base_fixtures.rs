@@ -148,6 +148,7 @@ fn call(base: &BaseSerializer, f: &str, a: &[Value]) -> Result<Value, String> {
                 merge_live_skill_markdown: o.get("mergeLiveSkillMarkdown").and_then(Value::as_bool),
                 surface_warnings: None,
                 managed_entry_records: None,
+                skill_cursor_mode: None,
             };
             Value::from(base.emit_skill_with_auxiliary(&a[0], s(&a[1]), &options)?)
         }

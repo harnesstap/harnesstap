@@ -36,6 +36,8 @@ pub struct SerializeOptions<'a> {
     pub surface_warnings: Option<&'a std::cell::RefCell<Vec<Value>>>,
     /// `managedEntryRecords`: per shared config path, what HarnessTap last added to its lists.
     pub managed_entry_records: Option<&'a Map<String, Value>>,
+    /// `skillCursorMode`: how Cursor emits skills (`"agents-skills"` when unset).
+    pub skill_cursor_mode: Option<&'a str>,
 }
 
 impl SerializeOptions<'_> {

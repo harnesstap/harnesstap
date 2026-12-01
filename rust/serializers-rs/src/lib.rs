@@ -8,6 +8,7 @@
 pub mod base;
 pub mod codex;
 pub mod copilot;
+pub mod cursor;
 pub mod gemini_cli;
 pub mod generic_agents;
 pub mod grok_build;
