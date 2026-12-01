@@ -252,6 +252,29 @@ export class UnparseableConfigError extends Error {
   }
 }
 
+/**
+ * A live config that parses but whose layout HarnessTap cannot update in place
+ * without changing other entries. Like an unparseable file, it is left as it is.
+ */
+export class UneditableConfigError extends UnparseableConfigError {
+  constructor(format: "TOML") {
+    super(format);
+    this.message = `HarnessTap cannot update this ${format} file in place, so it left it unchanged`;
+    this.name = "UneditableConfigError";
+  }
+}
+
+/** The warning for a shared config file HarnessTap left alone because it cannot update it in place. */
+export function uneditableConfigWarning(harness: string, path: string): SurfaceWarning {
+  return {
+    harness,
+    path,
+    category: "uneditable-config",
+    message: `${path} is laid out in a way HarnessTap cannot update without changing other entries, so HarnessTap left it unchanged and did not update it.`,
+    alias_harnesses: [],
+  };
+}
+
 /** The warning for a shared config file HarnessTap left alone because it cannot parse it. */
 export function unreadableConfigWarning(harness: string, path: string): SurfaceWarning {
   return {
@@ -374,10 +397,16 @@ function insertRootAssignment(text: string, key: string, value: unknown): string
   return `${base}${formatted}${suffix}`;
 }
 
+/** The key as a live file may spell it: bare, or in double or single quotes. */
+function tomlKeyPattern(key: string): string {
+  const escaped = escapeRegExp(key);
+  return `(?:${escaped}|"${escaped}"|'${escaped}')`;
+}
+
 function replaceTomlAssignment(text: string, key: string, value: unknown): string {
   const formatted = `${quoteTomlKey(key)} = ${formatTomlScalar(value)}`;
   const pattern = new RegExp(
-    `(^|\\n)([ \\t]*)${escapeRegExp(key)}\\s*=\\s*(?:\\{[^\\n]*\\}|[^\\n]+)`,
+    `(^|\\n)([ \\t]*)${tomlKeyPattern(key)}\\s*=\\s*(?:\\{[^\\n]*\\}|[^\\n]+)`,
   );
   if (pattern.test(text)) {
     return text.replace(pattern, `$1$2${formatted}`);
@@ -414,7 +443,12 @@ function replaceInTable(
   const nextHeader = text.slice(after).search(/\n[ \t]*\[/);
   const end = nextHeader < 0 ? text.length : after + nextHeader;
   const section = text.slice(start, end);
-  const updated = replaceTomlAssignment(section, key, value);
+  let updated = replaceTomlAssignment(section, key, value);
+  if (updated === section) {
+    // Not in the table yet: add it after the table's last line.
+    const body = section.replace(/\n*$/, "");
+    updated = `${body}\n${quoteTomlKey(key)} = ${formatTomlScalar(value)}${section.slice(body.length)}`;
+  }
   return `${text.slice(0, start)}${updated}${text.slice(end)}`;
 }
 
@@ -450,6 +484,49 @@ function removeTomlTable(text: string, path: string[]): string {
   return removeTomlAssignment(text, path[path.length - 1] ?? "");
 }
 
+/**
+ * `text` with the inline table assigned to `key` in the table at `tablePath`
+ * replaced by `value`, or undefined when that table has no such assignment.
+ */
+function rewriteInlineTable(
+  text: string,
+  tablePath: string[],
+  key: string,
+  value: Record<string, unknown>,
+): string | undefined {
+  let start = 0;
+  let end = text.search(/^[ \t]*\[/m);
+  if (end < 0) end = text.length;
+  if (tablePath.length > 0) {
+    const header = tableHeader(tablePath);
+    start = text.indexOf(header);
+    if (start < 0) return undefined;
+    const after = start + header.length;
+    const nextHeader = text.slice(after).search(/\n[ \t]*\[/);
+    end = nextHeader < 0 ? text.length : after + nextHeader;
+  }
+  const section = text.slice(start, end);
+  const inline = new RegExp(`(^|\\n)[ \\t]*${tomlKeyPattern(key)}\\s*=\\s*\\{`);
+  if (!inline.test(section)) return undefined;
+  return `${text.slice(0, start)}${replaceTomlAssignment(section, key, value)}${text.slice(end)}`;
+}
+
+/**
+ * `merged` plus the live keys it leaves out, at every depth where both sides
+ * are tables: what an upsert that never removes keys leaves in the file.
+ */
+function withLiveKeys(
+  existing: Record<string, unknown>,
+  merged: Record<string, unknown>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...existing, ...merged };
+  for (const [key, value] of Object.entries(merged)) {
+    const live = existing[key];
+    if (isRecord(value) && isRecord(live)) result[key] = withLiveKeys(live, value);
+  }
+  return result;
+}
+
 function upsertTomlObject(
   text: string,
   tablePath: string[],
@@ -464,6 +541,18 @@ function upsertTomlObject(
       continue;
     }
     if (isRecord(value) && isRecord(previous)) {
+      // Written inline (`key = { ... }`): rewrite that assignment, since a
+      // `[table]` for the same key would define it twice.
+      const inline = rewriteInlineTable(
+        next,
+        tablePath,
+        key,
+        removeMissing ? value : withLiveKeys(previous, value),
+      );
+      if (inline !== undefined) {
+        next = inline;
+        continue;
+      }
       next = upsertTomlObject(next, [...tablePath, key], previous, value, removeMissing);
       continue;
     }
@@ -524,8 +613,18 @@ export function overlayTomlPreservingFormat(
   if (jsonValuesEqual(existing, merged)) {
     return existingRaw;
   }
-  const next = upsertTomlObject(existingRaw, [], existing, merged, false);
-  return ensureTrailingNewline(next);
+  const next = ensureTrailingNewline(upsertTomlObject(existingRaw, [], existing, merged, false));
+  // The edit works line by line; check it says what was meant, or leave the file alone.
+  let written: unknown;
+  try {
+    written = parseToml(next);
+  } catch {
+    throw new UneditableConfigError("TOML");
+  }
+  if (!jsonValuesEqual(written, withLiveKeys(existing, merged))) {
+    throw new UneditableConfigError("TOML");
+  }
+  return next;
 }
 
 export function applyTomlObjectUpdatePreservingFormat(
