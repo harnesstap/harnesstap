@@ -494,6 +494,7 @@ impl CursorSerializer {
                 options.project_root.unwrap_or(project_root),
                 files,
                 &mut warnings,
+                None,
             );
             // The original pushes each warning as it goes, so those before a throw stay.
             if let Some(surface) = options.surface_warnings {

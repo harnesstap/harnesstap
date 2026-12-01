@@ -13,14 +13,13 @@
 //! Host plugin pins are copied into `~/.claude/plugins/cache` and registered
 //! (`emitHostPluginTrees`, host-plugins-rs `emit_trees`): `installed_plugins.json`,
 //! `settings.json` and `known_marketplaces.json` merged key by key, and an install Claude Code
-//! has outside HarnessTap left in place. Held: a plugin whose pin check throws after a pin, and
-//! the cases `emit_trees` holds.
+//! has outside HarnessTap left in place. Held: the cases `emit_trees` holds.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string, resolve};
 use crate::support::{
-    COMMAND_AND_ARGS, HELD_PREFIX, file, hook_entries, hook_resource_json, key_count,
-    push_shared_config_file, read, str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_shared_config_file,
+    read, str_field, type_error, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
 use config_edit_rs::managed_entries::ConfigFormat;
@@ -37,14 +36,6 @@ use serializer_services_rs::mcp_config_bridge::parse_mcp_servers_document;
 
 const CLAUDE_PERMISSION_ACTIONS: [&str; 3] = ["allow", "deny", "ask"];
 const CLAUDE_LOCAL_MCP_SOURCE_PREFIX: &str = "~/.claude.json#local:";
-
-/// A plugin whose pin check throws after a pin: the original copies and registers the pins
-/// before it, then throws.
-fn held_pin_check_after_pin() -> String {
-    format!(
-        "{HELD_PREFIX}claude-code would copy the host plugins before a plugin whose pin check throws"
-    )
-}
 
 /// `resolveHomeRoot()`: `HOME`, else `USERPROFILE`, else the OS home directory.
 fn resolve_home_root() -> String {
@@ -795,13 +786,18 @@ impl ClaudeCodeSerializer {
 
         // `emitHostPluginTrees(byType.get("plugin") ?? [], ...)`: each plugin in order, a pin
         // processed before the next is checked; one that is not a pin adds nothing.
+        // A plugin whose pin check throws ends the loop: the pins before it are copied (into
+        // files the throw then drops), and their own throw or warnings come first.
         let mut pins: Vec<Value> = Vec::new();
+        let mut then_throw = None;
         for r in of_type("plugin") {
             match is_host_plugin_pin_resource(r) {
                 Ok(true) => pins.push(r.clone()),
                 Ok(false) => {}
-                Err(e) if pins.is_empty() => return Err(e),
-                Err(_) => return Err(held_pin_check_after_pin()),
+                Err(e) => {
+                    then_throw = Some(e);
+                    break;
+                }
             }
         }
         let mut warnings = Vec::new();
@@ -811,6 +807,7 @@ impl ClaudeCodeSerializer {
             options.project_root.unwrap_or(project_root),
             files,
             &mut warnings,
+            then_throw.as_deref(),
         );
         // The original pushes each warning as it goes, so those before a throw stay.
         if let Some(surface) = options.surface_warnings {

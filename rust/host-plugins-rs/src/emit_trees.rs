@@ -80,6 +80,9 @@ pub struct EmitHostPluginTreesOptions<'a> {
     pub cwd: &'a str,
     /// `${PLUGIN_DATA}`: the folder the spec translation asks for.
     pub data_dirs: &'a dyn PluginDataDirs,
+    /// The error the original's loop throws after `resources` (a later plugin whose pin check
+    /// throws): returned after the copies, before any marketplace is registered.
+    pub then_throw: Option<&'a str>,
 }
 
 /// `emitHostPluginTrees(resources, options)`: `files` with the plugin trees and registrations
@@ -335,6 +338,9 @@ pub fn emit_host_plugin_trees(
             merge_enabled_plugin(&mut files, home_root, &origin_ref, surface_warnings)?;
         }
     }
+    if let Some(error) = options.then_throw {
+        return Err(error.to_owned());
+    }
 
     emit_claude_marketplace_registrations(
         ctx.env,
@@ -345,17 +351,6 @@ pub fn emit_host_plugin_trees(
         surface_warnings,
     )?;
     Ok(files)
-}
-
-/// `${PLUGIN_DATA}` from a serializer: the original makes `~/.harnesstap/plugin-data/<plugin>`
-/// and records it in the database while it serializes. Held.
-struct HeldDataDirs;
-impl PluginDataDirs for HeldDataDirs {
-    fn ensure(&self, plugin_name: &str) -> Result<(String, Option<String>), String> {
-        Err(held(format!(
-            "would make the plugin data folder for {plugin_name} and record it in the database"
-        )))
-    }
 }
 
 /// A host plugin pin as a serializer holds it (`isHostPluginPinResource` already true), as a
@@ -402,13 +397,16 @@ fn pin_resource(value: &Value) -> Result<Resource, String> {
 /// `emitHostPluginTrees` as the Claude Code and Cursor serializers call it: `pins` are the
 /// resources `isHostPluginPinResource` accepts, in order (the others add nothing). Reads the
 /// process environment and clock, and the current directory for a relative install path.
-/// Nothing on this path reads the database, so the context's is an empty in-memory one.
+/// Only a `${PLUGIN_DATA}` folder touches HarnessTap's database (opened then, as `getDb()`
+/// does); the context's is an empty in-memory one, which nothing reads.
+/// `then_throw`: see [`EmitHostPluginTreesOptions::then_throw`].
 pub fn emit_host_plugin_trees_for_serializer(
     pins: &[Value],
     layout: HostPluginLayout,
     home_root: &str,
     files: Vec<Value>,
     surface_warnings: &mut Vec<Value>,
+    then_throw: Option<&str>,
 ) -> Result<Vec<Value>, String> {
     let resources = pins
         .iter()
@@ -422,6 +420,12 @@ pub fn emit_host_plugin_trees_for_serializer(
         clock: &models_rs::SystemClock,
         ids: &models_rs::UlidIds,
     };
+    // `${PLUGIN_DATA}`: the folder is made and recorded in HarnessTap's database, as the
+    // original does while it serializes.
+    let data_dirs = crate::plugin_data_dir::DbPluginDataDirs::new(
+        &db_rs::paths::ProcessEnv,
+        &models_rs::SystemClock,
+    );
     let cwd = std::env::current_dir()
         .map(|d| d.to_string_lossy().into_owned())
         .unwrap_or_default();
@@ -429,7 +433,8 @@ pub fn emit_host_plugin_trees_for_serializer(
         layout,
         home_root,
         cwd: &cwd,
-        data_dirs: &HeldDataDirs,
+        data_dirs: &data_dirs,
+        then_throw,
     };
     emit_host_plugin_trees(&ctx, &resources, &options, files, surface_warnings)
 }
