@@ -21,4 +21,5 @@ pub mod cursor_local;
 pub mod js;
 pub mod manifest;
 pub mod pins;
+pub mod runtime_modules;
 pub mod schema_registry;
