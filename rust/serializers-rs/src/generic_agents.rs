@@ -11,6 +11,7 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::kiro_hooks::{KIRO_HOOKS_PLATFORM_ID, emit_kiro_hook_files, scan_kiro_hooks_dir};
+use crate::support::{COMMAND_AND_ARGS, push_hooks_config_file, without_stale_server_fields};
 use crate::support::{
     file, hook_entries, hook_resource_json, key_count, push_shared_config_file, str_field,
     type_error,
@@ -21,6 +22,7 @@ use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
+use serializer_services_rs::managed_entries::ConfigFormat;
 use serializer_services_rs::mcp_config_bridge::{
     emit_plain_mcp_server_entry, parse_mcp_servers_document,
 };
@@ -759,14 +761,13 @@ impl GenericAgentsSerializer {
                     .cloned()
                     .unwrap_or_default();
                 let live = b.read_file(&join(&[project_root, hooks_path]));
-                let merge_keys = ["hooks".to_owned()];
-                push_shared_config_file(
+                push_hooks_config_file(
                     &mut files,
                     id,
                     hooks_path,
-                    overlay_json_preserving_format(live.as_deref(), &built, &merge_keys),
+                    live.as_deref(),
+                    &built,
                     options,
-                    Some(managed_key_shape(&built, &merge_keys)),
                 )?;
             }
         }
@@ -839,6 +840,15 @@ impl GenericAgentsSerializer {
             let mut overlay = Map::new();
             overlay.insert(wrapper.into(), Value::Object(servers));
             let live = b.read_file(&join(&[project_root, mcp_path]));
+            let (live, recorded) = without_stale_server_fields(
+                mcp_path,
+                live.as_deref(),
+                ConfigFormat::Json,
+                wrapper,
+                overlay[wrapper].as_object().unwrap(),
+                options,
+                COMMAND_AND_ARGS,
+            )?;
             let merge_keys = [wrapper.to_owned()];
             push_shared_config_file(
                 &mut files,
@@ -847,6 +857,7 @@ impl GenericAgentsSerializer {
                 overlay_json_preserving_format(live.as_deref(), &overlay, &merge_keys),
                 options,
                 Some(managed_key_shape(&overlay, &merge_keys)),
+                Some(recorded),
             )?;
         }
         Ok(files)

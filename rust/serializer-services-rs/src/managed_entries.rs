@@ -81,7 +81,9 @@ pub fn merge_managed_list(
     let mut list = Vec::new();
     for entry in live_list {
         let hash = entry_hash(entry);
-        if ours.contains(&hash.as_str()) && !managed_hashes.contains(&hash) && !removed.contains(&hash)
+        if ours.contains(&hash.as_str())
+            && !managed_hashes.contains(&hash)
+            && !removed.contains(&hash)
         {
             removed.push(hash);
             continue;

@@ -34,6 +34,15 @@ pub struct SerializeOptions<'a> {
     pub merge_live_skill_markdown: Option<bool>,
     /// `surfaceWarnings`: where a serializer reports a shared config it left alone.
     pub surface_warnings: Option<&'a std::cell::RefCell<Vec<Value>>>,
+    /// `managedEntryRecords`: per shared config path, what HarnessTap last added to its lists.
+    pub managed_entry_records: Option<&'a Map<String, Value>>,
+}
+
+impl SerializeOptions<'_> {
+    /// `options.managedEntryRecords?.[path]`: the record saved for a shared config.
+    pub fn managed_entry_record(&self, path: &str) -> Option<&Map<String, Value>> {
+        self.managed_entry_records?.get(path)?.as_object()
+    }
 }
 
 /// A frontmatter read: `data` as the parser returns it, and the body.

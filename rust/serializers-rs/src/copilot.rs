@@ -10,12 +10,14 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json};
+use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
 use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentFlavor, AgentResource, serialized_agent_document};
+use serializer_services_rs::managed_entries::ConfigFormat;
 use serializer_services_rs::mcp_config_bridge::parse_mcp_servers_document;
 use serializer_services_rs::mcp_target::{
     is_claude_local_mcp_resource, source_matches_managed_path,
@@ -424,6 +426,15 @@ impl CopilotSerializer {
             let mut overlay = Map::new();
             overlay.insert("mcpServers".into(), Value::Object(servers));
             let live = b.read_file(&join(&[project_root, mcp_path]));
+            let (live, recorded) = without_stale_server_fields(
+                mcp_path,
+                live.as_deref(),
+                ConfigFormat::Json,
+                "mcpServers",
+                overlay["mcpServers"].as_object().unwrap(),
+                options,
+                COMMAND_AND_ARGS,
+            )?;
             let merge_keys = ["mcpServers".to_owned()];
             push_shared_config_file(
                 &mut files,
@@ -432,6 +443,7 @@ impl CopilotSerializer {
                 overlay_json_preserving_format(live.as_deref(), &overlay, &merge_keys),
                 options,
                 Some(managed_key_shape(&overlay, &merge_keys)),
+                Some(recorded),
             )?;
         }
 

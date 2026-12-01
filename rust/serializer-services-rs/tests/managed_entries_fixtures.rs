@@ -12,7 +12,9 @@ fn show(value: &Value) -> Value {
     match value {
         v if is_undefined(v) => Value::String(UNDEF.to_owned()),
         Value::Array(items) => Value::Array(items.iter().map(show).collect()),
-        Value::Object(map) => Value::Object(map.iter().map(|(k, v)| (k.clone(), show(v))).collect()),
+        Value::Object(map) => {
+            Value::Object(map.iter().map(|(k, v)| (k.clone(), show(v))).collect())
+        }
         v => v.clone(),
     }
 }
@@ -53,7 +55,9 @@ fn replays_recorded_managed_entries_calls() {
             "mergeManagedList" => {
                 let managed = c["managed"].as_array().unwrap();
                 let merged = merge_managed_list(c.get("live"), managed, c.get("previous"));
-                Ok(text(&json!({ "list": merged.list, "recorded": merged.recorded })))
+                Ok(text(
+                    &json!({ "list": merged.list, "recorded": merged.recorded }),
+                ))
             }
             "mergeManagedLists" => {
                 let when_empty = (c["whenEmpty"] == "list").then(|| json!([]));
@@ -66,10 +70,16 @@ fn replays_recorded_managed_entries_calls() {
                 );
                 Ok(text(&json!({ "section": section, "recorded": recorded })))
             }
-            "liveJsonSection" => Ok(live_json_section(opt_str(&c["raw"]), c["key"].as_str().unwrap())
-                .map_or_else(|| UNDEF_TEXT.to_owned(), |v| text(&v))),
-            "liveTomlSection" => Ok(live_toml_section(opt_str(&c["raw"]), c["key"].as_str().unwrap())
-                .map_or_else(|| UNDEF_TEXT.to_owned(), |v| text(&v))),
+            "liveJsonSection" => Ok(live_json_section(
+                opt_str(&c["raw"]),
+                c["key"].as_str().unwrap(),
+            )
+            .map_or_else(|| UNDEF_TEXT.to_owned(), |v| text(&v))),
+            "liveTomlSection" => Ok(live_toml_section(
+                opt_str(&c["raw"]),
+                c["key"].as_str().unwrap(),
+            )
+            .map_or_else(|| UNDEF_TEXT.to_owned(), |v| text(&v))),
             "dropStaleServerFields" => {
                 let format = if c["format"] == "toml" {
                     ConfigFormat::Toml
@@ -103,15 +113,25 @@ fn replays_recorded_managed_entries_calls() {
             other => panic!("unknown fn {other}"),
         };
         let want = match (c.get("ok"), c.get("err")) {
-            (Some(ok), _) => Ok(ok.as_str().map_or_else(|| UNDEF_TEXT.to_owned(), str::to_owned)),
+            (Some(ok), _) => Ok(ok
+                .as_str()
+                .map_or_else(|| UNDEF_TEXT.to_owned(), str::to_owned)),
             (_, Some(err)) => Err(err.as_str().unwrap().to_owned()),
             _ => Ok(UNDEF_TEXT.to_owned()),
         };
         if got != want {
-            failures.push(format!("case {i} ({}): got {got:?}, want {want:?}", c["fn"]));
+            failures.push(format!(
+                "case {i} ({}): got {got:?}, want {want:?}",
+                c["fn"]
+            ));
         }
     }
-    assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures[..failures.len().min(15)].join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} failures:\n{}",
+        failures.len(),
+        failures[..failures.len().min(15)].join("\n")
+    );
 }
 
 const UNDEF_TEXT: &str = "\"\\u0000undefined\"";

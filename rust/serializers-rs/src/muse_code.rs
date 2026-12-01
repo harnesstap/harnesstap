@@ -7,6 +7,7 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
+use crate::support::{COMMAND_AND_ARGS, push_hooks_config_file, without_stale_server_fields};
 use crate::support::{
     file, hook_entries, hook_resource_json, key_count, push_shared_config_file, push_unseen_skills,
     read, str_field,
@@ -17,6 +18,9 @@ use apm_rs::hook_serialization::{
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use serde_json::{Map, Value, json};
+use serializer_services_rs::managed_entries::{
+    ConfigFormat, live_json_section, merge_managed_lists,
+};
 use serializer_services_rs::mcp_config_bridge::{
     parse_mcp_server_entry, parse_mcp_servers_document,
 };
@@ -243,14 +247,13 @@ impl MuseCodeSerializer {
                 .cloned()
                 .unwrap_or_default();
             let live = b.read_file(&join(&[project_root, &hooks_path]));
-            let merge_keys = ["hooks".to_owned()];
-            push_shared_config_file(
+            push_hooks_config_file(
                 &mut files,
                 b.platform_id,
                 &hooks_path,
-                overlay_json_preserving_format(live.as_deref(), &built, &merge_keys),
+                live.as_deref(),
+                &built,
                 options,
-                Some(managed_key_shape(&built, &merge_keys)),
             )?;
         }
         Ok(files)
@@ -313,16 +316,48 @@ impl MuseCodeSerializer {
             );
         }
         let existing = b.read_file(&join(&[home_root, MUSE_SETTINGS_RELATIVE]));
+        let no_servers = Map::new();
+        let (existing, mut recorded) = without_stale_server_fields(
+            MUSE_SETTINGS_RELATIVE,
+            existing.as_deref(),
+            ConfigFormat::Json,
+            "mcp_servers",
+            overlay
+                .get("mcp_servers")
+                .and_then(Value::as_object)
+                .unwrap_or(&no_servers),
+            options,
+            COMMAND_AND_ARGS,
+        )?;
+        let merge_keys = ["mcp_servers".to_owned(), "hooks".to_owned()];
+        let shape = managed_key_shape(&overlay, &merge_keys);
+        // Each event's list is merged entry by entry. An emptied event is written as []
+        // because the overlay goes through JSON.
+        let no_events = Map::new();
+        let (events, mut events_recorded) = merge_managed_lists(
+            live_json_section(existing.as_deref(), "hooks").as_ref(),
+            overlay
+                .get("hooks")
+                .and_then(Value::as_object)
+                .unwrap_or(&no_events),
+            options.managed_entry_record(MUSE_SETTINGS_RELATIVE),
+            "hooks",
+            Some(Value::Array(Vec::new())),
+        );
+        if !events.is_empty() {
+            overlay.insert("hooks".into(), Value::Object(events));
+        }
+        recorded.append(&mut events_recorded);
         // `mergeMuseSettingsContent(existing, JSON.stringify(overlay))`: the overlay goes
         // through JSON text, which keeps every key here (no `undefined` values).
-        let merge_keys = ["mcp_servers".to_owned(), "hooks".to_owned()];
         push_shared_config_file(
             &mut files,
             b.platform_id,
             MUSE_SETTINGS_RELATIVE,
             overlay_json_preserving_format(existing.as_deref(), &overlay, &merge_keys),
             options,
-            Some(managed_key_shape(&overlay, &merge_keys)),
+            Some(shape),
+            Some(recorded),
         )?;
         Ok(files)
     }

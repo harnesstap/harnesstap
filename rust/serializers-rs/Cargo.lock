@@ -1025,7 +1025,9 @@ dependencies = [
  "frontmatter-rs",
  "harness-scope-rs",
  "platforms-rs",
+ "regex",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
