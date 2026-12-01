@@ -7,7 +7,12 @@ import { mergeSkillMarkdown } from "../services/merge-skill-markdown.js";
 import { emitSkillAuxiliaryFiles, skillMetadataFromDir } from "../services/skill-auxiliary.js";
 import { scanSkillCommandMetadataResources } from "../services/skill-command-metadata.js";
 import { filterMcpServersForTargetPath } from "../services/mcp-target.js";
-import { UnparseableConfigError, unreadableConfigWarning } from "../services/format-preserving-config.js";
+import {
+  UneditableConfigError,
+  UnparseableConfigError,
+  uneditableConfigWarning,
+  unreadableConfigWarning,
+} from "../services/format-preserving-config.js";
 import type {
   PlatformSerializer,
   Resource,
@@ -330,7 +335,7 @@ export abstract class BaseSerializer implements PlatformSerializer {
 
   /**
    * Push the shared config file `build` returns. When the live file cannot be
-   * parsed, nothing is written: the file stays as it is and a warning says so.
+   * parsed or updated in place, nothing is written: the file stays as it is and a warning says so.
    */
   protected pushSharedConfigFile(
     files: SerializedFile[],
@@ -344,7 +349,11 @@ export abstract class BaseSerializer implements PlatformSerializer {
       content = build();
     } catch (error) {
       if (!(error instanceof UnparseableConfigError)) throw error;
-      options.surfaceWarnings?.push(unreadableConfigWarning(this.platformId, path));
+      options.surfaceWarnings?.push(
+        error instanceof UneditableConfigError
+          ? uneditableConfigWarning(this.platformId, path)
+          : unreadableConfigWarning(this.platformId, path),
+      );
       return;
     }
     files.push({ path, content, ...(managedKeys ? { managedKeys } : {}) });
