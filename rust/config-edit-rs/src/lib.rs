@@ -989,6 +989,9 @@ mod tests {
     fn is_unparseable_names_only_the_refusals() {
         assert!(super::is_unparseable(super::UNPARSEABLE_JSON));
         assert!(super::is_unparseable(super::UNPARSEABLE_TOML));
+        assert!(super::is_uneditable(super::UNEDITABLE_TOML));
+        assert!(super::is_unparseable(super::UNEDITABLE_TOML));
+        assert!(!super::is_uneditable(super::UNPARSEABLE_TOML));
         assert!(!super::is_unparseable(
             "The file is not valid YAML, so HarnessTap left it unchanged"
         ));
