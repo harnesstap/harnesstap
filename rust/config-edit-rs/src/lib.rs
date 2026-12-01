@@ -977,6 +977,37 @@ pub fn apply_toml_object_update_preserving_format(
 
 #[cfg(test)]
 mod tests {
+    /// `removeJsonPath` outputs recorded under Node.
+    #[test]
+    fn remove_json_path_matches_the_original() {
+        let path = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let cases: [(&str, &[&str], &str); 4] = [
+            (
+                "{\n  \"mcpServers\": {\n    \"a\": { \"command\": \"x\", \"url\": \"u\" }\n  }\n}\n",
+                &["mcpServers", "a", "command"],
+                "{\n  \"mcpServers\": {\n    \"a\": {\n      \"url\": \"u\"\n    }\n  }\n}\n",
+            ),
+            (
+                "{\n\t\"s\": {\n\t\t\"a\": {\n\t\t\t\"args\": [1, 2],\n\t\t\t\"url\": \"u\" // keep\n\t\t}\n\t}\n}",
+                &["s", "a", "args"],
+                "{\n\t\"s\": {\n\t\t\"a\": {\n\t\t\t\"url\": \"u\" // keep\n\t\t}\n\t}\n}",
+            ),
+            (
+                "{\"s\":{\"a\":{\"command\":\"x\"}}}",
+                &["s", "a", "command"],
+                "{\n  \"s\": {\n    \"a\": {}\n  }\n}",
+            ),
+            (
+                "{\r\n  \"a\": 1,\r\n  \"b\": 2\r\n}\r\n",
+                &["a"],
+                "{\r\n  \"b\": 2\r\n}\r\n",
+            ),
+        ];
+        for (raw, p, want) in cases {
+            assert_eq!(super::remove_json_path(raw, &path(p)).as_deref(), Ok(want));
+        }
+    }
+
     #[test]
     fn undefined_is_the_stand_in_json_drops() {
         let value = super::undefined();
