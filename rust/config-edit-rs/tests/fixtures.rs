@@ -97,7 +97,7 @@ fn load() -> Value {
 fn replays_json_cases() {
     let doc = load();
     let cases = doc["json"].as_array().unwrap();
-    assert_eq!(cases.len(), 3858);
+    assert_eq!(cases.len(), 3876);
     let mut failures = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let raw = c["raw"].as_str();
@@ -179,7 +179,7 @@ fn replays_toml_cases() {
 fn replays_managed_key_cases() {
     let doc = load();
     let cases = doc["managed"].as_array().unwrap();
-    assert_eq!(cases.len(), 6912);
+    assert_eq!(cases.len(), 6951);
     let mut failures = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         let got = match c["fn"].as_str().unwrap() {

@@ -176,6 +176,23 @@ for (const raw of ['{"a": 1, "a": {"x": 1}}', '{\n  "a": [],\n  "a": {"x": 1}\n}
   }
 }
 
+// Managed entries merge key by key with the live entry: user keys stay, managed keys win,
+// non-object entries on either side are replaced whole, inherited names count as present.
+for (const raw of [
+  '{\n  "mcpServers": {\n    "a": {"command": "old", "user": 1, "env": {"K": "v"}},\n    "b": 2,\n    "c": {"toString": "t", "x": 1}\n  }\n}\n',
+  '{"mcpServers": {"a": [1], "b": {"keep": true}}, "other": {"z": 1}}',
+]) {
+  for (const overlay of [
+    { mcpServers: { a: { command: "new" }, b: { url: "u" }, c: { x: 2 } } },
+    { mcpServers: { a: { command: "new", user: 2 } } },
+    { mcpServers: { a: 5, b: { keep: false, more: 1 } }, other: { y: 2 } },
+  ]) {
+    for (const opts of [{ mergeObjectKeys: ["mcpServers"] }, { mergeObjectKeys: ["mcpServers", "other"] }, {}]) {
+      jsonCases.push({ fn: "overlay", raw, overlay, opts, out: run(() => f.overlayJsonPreservingFormat(raw, overlay, opts)) });
+    }
+  }
+}
+
 // ---- TOML ----
 const TKEYS = ["model", "model_provider", "approval_policy", "mcp_servers", "permissions", "shell_environment_policy", "profiles", "plugins", "features", "a", "b", "x-y", "under_score", "has space", "é", "1", "07", "toString"];
 const TSUB = ["github", "fs", "command", "args", "env", "enabled", "source", "set", "inherit", "url", "timeout", "a.b", "PATH", "TOKEN", "2"];
@@ -340,7 +357,7 @@ for (const c of tomlCases.filter((c) => c.fn === "overlay" && typeof c.raw === "
   }
 }
 // The path's extension picks the parser: JSON text under a .toml name and back.
-for (const [path, content] of [["a.TOML", '[mcp_servers.x]\ncommand = "c"\n'], ["a.json", '[mcp_servers.x]\ncommand = "c"\n'], ["a.toml", '{"mcp_servers": {"x": {"command": "c"}}}'], ["a.toml.json", '{"mcp_servers": {"x": {"command": "c"}}}']]) {
+for (const [path, content] of [["a.TOML", '[mcp_servers.x]\ncommand = "c"\n'], ["a.json", '[mcp_servers.x]\ncommand = "c"\n'], ["a.toml", '{"mcp_servers": {"x": {"command": "c"}}}'], ["a.toml.json", '{"mcp_servers": {"x": {"command": "c"}}}'], ["a\u{1F600}ab", '{"mcp_servers": {"x": {"command": "c"}}}'], ["\u{1F600}.toml", '[mcp_servers.x]\ncommand = "c"\n'], ["toml", '{"mcp_servers": {}}']]) {
   const shape = { mcp_servers: { x: ["command"] } };
   managedCases.push({ fn: "project", path, content, shape, out: projected(path, content, shape) });
 }

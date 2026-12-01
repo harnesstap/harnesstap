@@ -819,6 +819,16 @@ pub fn apply_toml_object_update_preserving_format(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn is_unparseable_names_only_the_refusals() {
+        assert!(super::is_unparseable(super::UNPARSEABLE_JSON));
+        assert!(super::is_unparseable(super::UNPARSEABLE_TOML));
+        assert!(!super::is_unparseable(
+            "The file is not valid YAML, so HarnessTap left it unchanged"
+        ));
+        assert!(!super::is_unparseable(""));
+    }
+
     use super::*;
     use serde_json::json;
 
