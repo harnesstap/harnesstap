@@ -90,6 +90,19 @@ for (let i = 0; i < 3000; i++) {
   else c.result = JSON.parse(JSON.stringify(filterHostPluginRuntimeFiles(files, allow)));
   cases.push(c);
 }
+// Hand-built: an absolute ref in a loader at the plugin root resolves as it is written
+// (`posix.normalize`), not joined under ".".
+for (const loader of ["hooks.json", "./hooks.json", "/hooks.json", "//hooks.json"]) {
+  for (const file of ["abs.js", "/abs.js", "hooks/abs.js"]) {
+    for (const ref of ["/abs.js", "./abs.js", "//abs.js"]) {
+      const files = [
+        { relativePath: loader, content: JSON.stringify({ hooks: [ref] }) },
+        { relativePath: file, content: "x" },
+      ];
+      cases.push({ files, allow: false, result: JSON.parse(JSON.stringify(filterHostPluginRuntimeFiles(files, false))) });
+    }
+  }
+}
 writeFileSync(new URL("./fixtures/runtime-modules.json", import.meta.url), `${JSON.stringify(cases)}\n`);
 const skipped = cases.filter((c) => c.result?.skippedModules.length).length;
 const rewritten = cases.filter((c) => c.result?.files.some((f) => !c.files.includes(f) && /hooks\.json$/.test(f.relativePath) && c.files.find((o) => o.relativePath === f.relativePath)?.content !== f.content)).length;

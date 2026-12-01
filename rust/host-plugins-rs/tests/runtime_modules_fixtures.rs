@@ -56,7 +56,7 @@ fn replays_the_recorded_filter_cases() {
             }
         }
     }
-    assert!(cases.len() == 3000 && held > 0);
+    assert!(cases.len() == 3036 && held > 0);
     assert!(
         mismatched == 0,
         "{mismatched} mismatched\n{}",

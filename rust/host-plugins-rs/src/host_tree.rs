@@ -105,8 +105,8 @@ pub fn host_plugin_relative_root(
         };
         return Ok(format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/{folder}"));
     }
-    let local = marketplace == "" || marketplace == "local";
-    let mp = if local {
+    // `isLocalMarketplace`: `marketplaceName` never returns "", so only "local" is left to test.
+    let mp = if marketplace == "local" {
         "local".to_owned()
     } else {
         to_string(&marketplace)
@@ -234,17 +234,9 @@ pub fn emitted_host_plugin_tree(
         &collect_plugin_files(package_dir),
         layout == HostPluginLayout::ClaudeCode,
     )?;
+    // The original keys a Map by path; the paths are already unique (a folder lists each name
+    // once, and the translation replaces a file it writes over).
     let (translated, _) =
         translate_emitted_spec_tree(&filtered.files, layout, plugin_name, data_dirs)?;
-    let mut out: Vec<HostPluginTreeFile> = Vec::new();
-    for file in translated {
-        match out
-            .iter_mut()
-            .find(|f| f.relative_path == file.relative_path)
-        {
-            Some(slot) => *slot = file,
-            None => out.push(file),
-        }
-    }
-    Ok(out)
+    Ok(translated)
 }
