@@ -21,6 +21,7 @@ pub mod cursor_inventory;
 pub mod cursor_local;
 pub mod host_tree;
 pub mod host_versions;
+pub mod install_root;
 pub mod js;
 pub mod manifest;
 pub mod pins;
