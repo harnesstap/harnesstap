@@ -36,6 +36,8 @@ pub struct SerializedFile {
     pub encoding: Option<Encoding>,
     /// `managedKeys`: the keys HarnessTap writes in a shared config (`ManagedKeyShape`).
     pub managed_keys: Option<serde_json::Value>,
+    /// `managedEntries`: what HarnessTap added to the lists of a shared config.
+    pub managed_entries: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
 fn object<'a>(state: &'a Value, key: &str) -> Option<&'a Map<String, Value>> {
@@ -97,6 +99,7 @@ pub fn flatten_snapshot_files(state: &Value) -> Vec<SerializedFile> {
                 content: text(content),
                 encoding,
                 managed_keys: None,
+                managed_entries: None,
             });
         }
     };

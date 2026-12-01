@@ -233,7 +233,7 @@ const RES = SQL(
 /** An apply row saying HarnessTap wrote `content` at `path` under `root`. */
 const OWN = (path: string, content: string, root = R, extra: { resource?: string; action?: string; managed?: number; key?: string; hash?: string } = {}) =>
   SQL(
-    `INSERT INTO resource_materializations VALUES ('m${++rowN}', '${extra.resource ?? "res1"}', 'project', NULL, ${q(root)}, 'claude', ${q(path)}, '${extra.action ?? "delete-file"}', ${q(extra.key ?? `skill:s1:${rowN}`)}, ${q(extra.hash ?? hashGeneratedContent(content))}, ${extra.managed ?? 0}, 't', 't');`,
+    `INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m${++rowN}', '${extra.resource ?? "res1"}', 'project', NULL, ${q(root)}, 'claude', ${q(path)}, '${extra.action ?? "delete-file"}', ${q(extra.key ?? `skill:s1:${rowN}`)}, ${q(extra.hash ?? hashGeneratedContent(content))}, ${extra.managed ?? 0}, 't', 't');`,
   );
 const PRE = (path: string, root = R) =>
   SQL(`INSERT INTO preexisting_paths VALUES ('p${++rowN}', ${q(root)}, ${q(path)}, '', 't');`);
@@ -940,15 +940,15 @@ const RESOURCES = [
   resource("s1", "skill", "dup-id", { content: "---\nname: dup-id\ndescription: d\n---\nx\n" }),
 ];
 const persistFiles = [
-  { path: "a.md", content: "a\r\n\n", ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
+  { path: "a.md", content: "a\r\n\n", managedEntries: { "permissions.allow": ["h2", "h1", "h1"], "hooks.Stop": [], "b.list": ["x"] }, ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
   { path: "bin.dat", content: Buffer.from([0xff, 0x41, 0x0d, 0x0a]).toString("base64"), encoding: "base64", ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
-  { path: "skipped.md", content: "user kept\n", ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
-  { path: "shared.md", content: "both\n", ownership: [
+  { path: "skipped.md", content: "user kept\n", managedEntries: { k: ["never"] }, ownership: [{ resource_id: "res1", action: "delete-file", ownership_key: "skill:s1", managed_container: false }] },
+  { path: "shared.md", content: "both\n", managedEntries: {}, ownership: [
     { resource_id: "res1", action: "edit-file", ownership_key: "skill:s1", managed_container: false },
     { resource_id: "gone", action: "edit-file", ownership_key: "rule:x", managed_container: false },
     { resource_id: "res2", action: "edit-file", ownership_key: "rule:r2", managed_container: true },
   ] },
-  { path: "none.md", content: "n\n", ownership: [] },
+  { path: "none.md", content: "n\n", managedEntries: { k: ["no-row"] }, ownership: [] },
   { path: "plain.md", content: "p\n" },
   { path: "utf8.md", content: "é\n", encoding: "utf8", ownership: [{ resource_id: "res2", action: "delete-directory", ownership_key: "rule:r2", managed_container: true }] },
 ];

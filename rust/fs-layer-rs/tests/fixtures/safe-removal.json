@@ -22,7 +22,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m1', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:1', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m1', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:1', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -37,7 +37,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m2', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:2', 'sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m2', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:2', 'sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78', 0, 't', 't');"
      ],
      "result": null
     },
@@ -52,7 +52,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m3', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:3', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m3', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:3', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -67,14 +67,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m4', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:4', 'sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m4', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:4', 'sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e', 0, 't', 't');"
      ],
      "result": null
     },
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m5', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:5', 'sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m5', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:5', 'sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -97,7 +97,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m6', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/elsewhere', 'claude', 'other-root.md', 'delete-file', 'skill:s1:6', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m6', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/elsewhere', 'claude', 'other-root.md', 'delete-file', 'skill:s1:6', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
      ],
      "result": null
     },
@@ -112,7 +112,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m7', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'preexisting.md', 'delete-file', 'skill:s1:7', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m7', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'preexisting.md', 'delete-file', 'skill:s1:7', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -141,7 +141,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m9', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'folder', 'delete-file', 'skill:s1:9', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m9', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'folder', 'delete-file', 'skill:s1:9', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
      ],
      "result": null
     },
@@ -157,7 +157,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m10', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'exec.sh', 'delete-file', 'skill:s1:10', 'sha256:3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m10', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'exec.sh', 'delete-file', 'skill:s1:10', 'sha256:3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2', 0, 't', 't');"
      ],
      "result": null
     },
@@ -172,7 +172,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m11', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skills/demo/SKILL.md', 'delete-file', 'skill:s1:11', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m11', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skills/demo/SKILL.md', 'delete-file', 'skill:s1:11', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
      ],
      "result": null
     },
@@ -187,7 +187,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m12', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'deep/a/b/c.md', 'delete-file', 'skill:s1:12', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m12', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'deep/a/b/c.md', 'delete-file', 'skill:s1:12', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
      ],
      "result": null
     },
@@ -210,7 +210,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m13', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'nested/x/y/z.md', 'delete-file', 'skill:s1:13', 'sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m13', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'nested/x/y/z.md', 'delete-file', 'skill:s1:13', 'sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06', 0, 't', 't');"
      ],
      "result": null
     },
@@ -233,7 +233,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m14', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-in.md', 'delete-file', 'skill:s1:14', 'sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m14', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-in.md', 'delete-file', 'skill:s1:14', 'sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -256,7 +256,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m15', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out.md', 'delete-file', 'skill:s1:15', 'sha256:5747a636e6e0b2e7d52b98a473c1eebd57848e31743d30c00330e5bd1718a509', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m15', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out.md', 'delete-file', 'skill:s1:15', 'sha256:5747a636e6e0b2e7d52b98a473c1eebd57848e31743d30c00330e5bd1718a509', 0, 't', 't');"
      ],
      "result": null
     },
@@ -271,7 +271,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m16', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out-bytes.md', 'delete-file', 'skill:s1:16', 'sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m16', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out-bytes.md', 'delete-file', 'skill:s1:16', 'sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b', 0, 't', 't');"
      ],
      "result": null
     },
@@ -286,7 +286,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m17', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:17', 'sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m17', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:17', 'sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608', 0, 't', 't');"
      ],
      "result": null
     },
@@ -316,7 +316,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m18', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-dir', 'delete-file', 'skill:s1:18', 'sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m18', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-dir', 'delete-file', 'skill:s1:18', 'sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2', 0, 't', 't');"
      ],
      "result": null
     },
@@ -339,7 +339,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m19', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'bin.dat', 'delete-file', 'skill:s1:19', 'sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m19', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'bin.dat', 'delete-file', 'skill:s1:19', 'sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1241,7 +1241,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m2",
@@ -1256,7 +1257,8 @@
         "generated_hash": "sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m3",
@@ -1271,7 +1273,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m4",
@@ -1286,7 +1289,8 @@
         "generated_hash": "sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m5",
@@ -1301,7 +1305,8 @@
         "generated_hash": "sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m6",
@@ -1316,7 +1321,8 @@
         "generated_hash": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m7",
@@ -1331,7 +1337,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m9",
@@ -1346,7 +1353,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m10",
@@ -1361,7 +1369,8 @@
         "generated_hash": "sha256:3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m11",
@@ -1376,7 +1385,8 @@
         "generated_hash": "sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m12",
@@ -1391,7 +1401,8 @@
         "generated_hash": "sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m13",
@@ -1406,7 +1417,8 @@
         "generated_hash": "sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m14",
@@ -1421,7 +1433,8 @@
         "generated_hash": "sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m15",
@@ -1436,7 +1449,8 @@
         "generated_hash": "sha256:5747a636e6e0b2e7d52b98a473c1eebd57848e31743d30c00330e5bd1718a509",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m16",
@@ -1451,7 +1465,8 @@
         "generated_hash": "sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m17",
@@ -1466,7 +1481,8 @@
         "generated_hash": "sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m18",
@@ -1481,7 +1497,8 @@
         "generated_hash": "sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m19",
@@ -1496,7 +1513,8 @@
         "generated_hash": "sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": [
@@ -1849,7 +1867,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDQXZGMY4VY94VAH1RRAR0",
+        "id": "01KDVDQXZGTRT3PM3GEWRF31F6",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "owned.md",
@@ -1859,7 +1877,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGZJFF46H5BG748E4E",
+        "id": "01KDVDQXZGX17TCAR32RJX3B7D",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "crlf.md",
@@ -1869,7 +1887,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGK55G3Q6GTVTDB041",
+        "id": "01KDVDQXZGXZT654VFYQ6X6DX5",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "two-rows.md",
@@ -1879,7 +1897,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG53NFXHGPPK9RH3Q6",
+        "id": "01KDVDQXZGC1X5G90R4B00ERKH",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "exec.sh",
@@ -1889,7 +1907,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGGTNZP0T2F1R7N51C",
+        "id": "01KDVDQXZGJ7VZDC5X583Y1QBF",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "skills/demo/SKILL.md",
@@ -1899,7 +1917,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGF3MWWV7EFA47PQM2",
+        "id": "01KDVDQXZGFSCZ4S5V3XRRFYGE",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "deep/a/b/c.md",
@@ -1909,7 +1927,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGA7NDPEDC6BD2MRG9",
+        "id": "01KDVDQXZGDDE9P0P961WJTBM7",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "nested/x/y/z.md",
@@ -1919,7 +1937,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGDTXBFSQXMFTJX6GC",
+        "id": "01KDVDQXZGKQ19B2KQSP2FPJCT",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-in.md",
@@ -1929,7 +1947,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGRQ14KDCW6YV304AE",
+        "id": "01KDVDQXZG0G7WF744FT4NH925",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-out.md",
@@ -1939,7 +1957,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG6WD0XD219YBKJ9W8",
+        "id": "01KDVDQXZG5NYTY9610GG53HN3",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-dir",
@@ -1949,7 +1967,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG987X85GA4PMQKS7Q",
+        "id": "01KDVDQXZGBNC9NWCNVBWZECVG",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "bin.dat",
@@ -1973,7 +1991,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m6",
@@ -1988,7 +2007,8 @@
         "generated_hash": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m7",
@@ -2003,7 +2023,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m9",
@@ -2018,7 +2039,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m16",
@@ -2033,7 +2055,8 @@
         "generated_hash": "sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m17",
@@ -2048,7 +2071,8 @@
         "generated_hash": "sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": [
@@ -2450,7 +2474,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDQXZGMY4VY94VAH1RRAR0",
+        "id": "01KDVDQXZGTRT3PM3GEWRF31F6",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "owned.md",
@@ -2460,7 +2484,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGZJFF46H5BG748E4E",
+        "id": "01KDVDQXZGX17TCAR32RJX3B7D",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "crlf.md",
@@ -2470,7 +2494,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGK55G3Q6GTVTDB041",
+        "id": "01KDVDQXZGXZT654VFYQ6X6DX5",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "two-rows.md",
@@ -2480,7 +2504,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG53NFXHGPPK9RH3Q6",
+        "id": "01KDVDQXZGC1X5G90R4B00ERKH",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "exec.sh",
@@ -2490,7 +2514,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGGTNZP0T2F1R7N51C",
+        "id": "01KDVDQXZGJ7VZDC5X583Y1QBF",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "skills/demo/SKILL.md",
@@ -2500,7 +2524,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGF3MWWV7EFA47PQM2",
+        "id": "01KDVDQXZGFSCZ4S5V3XRRFYGE",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "deep/a/b/c.md",
@@ -2510,7 +2534,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGA7NDPEDC6BD2MRG9",
+        "id": "01KDVDQXZGDDE9P0P961WJTBM7",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "nested/x/y/z.md",
@@ -2520,7 +2544,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGDTXBFSQXMFTJX6GC",
+        "id": "01KDVDQXZGKQ19B2KQSP2FPJCT",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-in.md",
@@ -2530,7 +2554,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZGRQ14KDCW6YV304AE",
+        "id": "01KDVDQXZG0G7WF744FT4NH925",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-out.md",
@@ -2540,7 +2564,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG6WD0XD219YBKJ9W8",
+        "id": "01KDVDQXZG5NYTY9610GG53HN3",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "link-dir",
@@ -2550,7 +2574,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQXZG987X85GA4PMQKS7Q",
+        "id": "01KDVDQXZGBNC9NWCNVBWZECVG",
         "apply_id": "apply-1",
         "snapshot_id": "snap-1",
         "relative_path": "bin.dat",
@@ -2560,7 +2584,7 @@
         "created_at": "2026-01-01T00:01:26.000Z"
        },
        {
-        "id": "01KDVDQYYRFYG6446GB14895EY",
+        "id": "01KDVDQYYRY28Z54KNF8ZQKWZD",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "modified.md",
@@ -2570,7 +2594,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR2RNN8TT8BX248C51",
+        "id": "01KDVDQYYRZQRWD7446RZDR4KD",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "unmanaged.md",
@@ -2580,7 +2604,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRDDZ7435SBKCNV48Z",
+        "id": "01KDVDQYYR66642N46FKKPDPPD",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "other-root.md",
@@ -2590,7 +2614,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRA6CQMQ1DF1JYAGEZ",
+        "id": "01KDVDQYYRG2743SSRTC05T742",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "folder/inside/f.md",
@@ -2600,7 +2624,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR0EATBFHZ7KSRBYV9",
+        "id": "01KDVDQYYRPTEZ4277XT92ECSV",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "link-out-bytes.md",
@@ -2610,7 +2634,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR6M3J3Q7QRDPRJBR9",
+        "id": "01KDVDQYYRX34J2EW39VHEM461",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "dangling.md",
@@ -2620,7 +2644,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYRK3WVN4TG5MVK391M",
+        "id": "01KDVDQYYRA8E9WBVM6RPYJSEG",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "dangling-unowned.md",
@@ -2630,7 +2654,7 @@
         "created_at": "2026-01-01T00:01:27.000Z"
        },
        {
-        "id": "01KDVDQYYR0G28VZ79KGBP7X3C",
+        "id": "01KDVDQYYR84R2SAS8Q4WQZE80",
         "apply_id": "apply-2",
         "snapshot_id": "snap-2",
         "relative_path": "target.md",
@@ -2654,7 +2678,8 @@
         "generated_hash": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m7",
@@ -2669,7 +2694,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m9",
@@ -2684,7 +2710,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": [
@@ -2721,7 +2748,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m1', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:1', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m1', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:1', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2736,7 +2763,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m2', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:2', 'sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m2', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:2', 'sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2751,7 +2778,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m3', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:3', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m3', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:3', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2766,14 +2793,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m4', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:4', 'sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m4', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:4', 'sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e', 0, 't', 't');"
      ],
      "result": null
     },
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m5', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:5', 'sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m5', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'two-rows.md', 'delete-file', 'skill:s1:5', 'sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2796,7 +2823,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m6', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/elsewhere', 'claude', 'other-root.md', 'delete-file', 'skill:s1:6', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m6', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/elsewhere', 'claude', 'other-root.md', 'delete-file', 'skill:s1:6', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2811,7 +2838,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m7', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'preexisting.md', 'delete-file', 'skill:s1:7', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m7', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'preexisting.md', 'delete-file', 'skill:s1:7', 'sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2840,7 +2867,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m9', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'folder', 'delete-file', 'skill:s1:9', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m9', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'folder', 'delete-file', 'skill:s1:9', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2856,7 +2883,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m10', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'exec.sh', 'delete-file', 'skill:s1:10', 'sha256:3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m10', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'exec.sh', 'delete-file', 'skill:s1:10', 'sha256:3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2871,7 +2898,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m11', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skills/demo/SKILL.md', 'delete-file', 'skill:s1:11', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m11', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skills/demo/SKILL.md', 'delete-file', 'skill:s1:11', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2886,7 +2913,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m12', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'deep/a/b/c.md', 'delete-file', 'skill:s1:12', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m12', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'deep/a/b/c.md', 'delete-file', 'skill:s1:12', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2909,7 +2936,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m13', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'nested/x/y/z.md', 'delete-file', 'skill:s1:13', 'sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m13', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'nested/x/y/z.md', 'delete-file', 'skill:s1:13', 'sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2932,7 +2959,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m14', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-in.md', 'delete-file', 'skill:s1:14', 'sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m14', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-in.md', 'delete-file', 'skill:s1:14', 'sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2955,7 +2982,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m15', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out.md', 'delete-file', 'skill:s1:15', 'sha256:5747a636e6e0b2e7d52b98a473c1eebd57848e31743d30c00330e5bd1718a509', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m15', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out.md', 'delete-file', 'skill:s1:15', 'sha256:5747a636e6e0b2e7d52b98a473c1eebd57848e31743d30c00330e5bd1718a509', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2970,7 +2997,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m16', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out-bytes.md', 'delete-file', 'skill:s1:16', 'sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m16', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-out-bytes.md', 'delete-file', 'skill:s1:16', 'sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2985,7 +3012,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m17', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:17', 'sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m17', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:17', 'sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608', 0, 't', 't');"
      ],
      "result": null
     },
@@ -3015,7 +3042,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m18', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-dir', 'delete-file', 'skill:s1:18', 'sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m18', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link-dir', 'delete-file', 'skill:s1:18', 'sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2', 0, 't', 't');"
      ],
      "result": null
     },
@@ -3038,7 +3065,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m19', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'bin.dat', 'delete-file', 'skill:s1:19', 'sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m19', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'bin.dat', 'delete-file', 'skill:s1:19', 'sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968', 0, 't', 't');"
      ],
      "result": null
     },
@@ -3285,7 +3312,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPNY8WKX4FABZQ0PGS8Y2",
+        "id": "01KDVDPNY8YYZPWY3R8CEANJ88",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "owned.md",
@@ -3295,7 +3322,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY815R1W1RB1CREV1MG",
+        "id": "01KDVDPNY88T6R5CV9G8FASNTN",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "modified.md",
@@ -3305,7 +3332,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8QRXRHYB3AKG9CGRJ",
+        "id": "01KDVDPNY87CDTG9TNQQJCYD1M",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "unmanaged.md",
@@ -3315,7 +3342,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8GCXY1X31VMWBMMN6",
+        "id": "01KDVDPNY8H9RRY5X0P952M2RQ",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "link-out.md",
@@ -3325,7 +3352,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8RNYPB1A8XBFT1XSM",
+        "id": "01KDVDPNY8JEDN907G64GFT6BV",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "exec.sh",
@@ -3335,7 +3362,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY866C36VD2XX67GYFK",
+        "id": "01KDVDPNY8CB4TW2SJAXJ1CSSQ",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "skills/demo/SKILL.md",
@@ -3359,7 +3386,8 @@
         "generated_hash": "sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m4",
@@ -3374,7 +3402,8 @@
         "generated_hash": "sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m5",
@@ -3389,7 +3418,8 @@
         "generated_hash": "sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m6",
@@ -3404,7 +3434,8 @@
         "generated_hash": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m7",
@@ -3419,7 +3450,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m9",
@@ -3434,7 +3466,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m12",
@@ -3449,7 +3482,8 @@
         "generated_hash": "sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m13",
@@ -3464,7 +3498,8 @@
         "generated_hash": "sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m14",
@@ -3479,7 +3514,8 @@
         "generated_hash": "sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m16",
@@ -3494,7 +3530,8 @@
         "generated_hash": "sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m17",
@@ -3509,7 +3546,8 @@
         "generated_hash": "sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m18",
@@ -3524,7 +3562,8 @@
         "generated_hash": "sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m19",
@@ -3539,7 +3578,8 @@
         "generated_hash": "sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": [
@@ -3770,7 +3810,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPNY8WKX4FABZQ0PGS8Y2",
+        "id": "01KDVDPNY8YYZPWY3R8CEANJ88",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "owned.md",
@@ -3780,7 +3820,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY815R1W1RB1CREV1MG",
+        "id": "01KDVDPNY88T6R5CV9G8FASNTN",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "modified.md",
@@ -3790,7 +3830,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8QRXRHYB3AKG9CGRJ",
+        "id": "01KDVDPNY87CDTG9TNQQJCYD1M",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "unmanaged.md",
@@ -3800,7 +3840,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8GCXY1X31VMWBMMN6",
+        "id": "01KDVDPNY8H9RRY5X0P952M2RQ",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "link-out.md",
@@ -3810,7 +3850,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY8RNYPB1A8XBFT1XSM",
+        "id": "01KDVDPNY8JEDN907G64GFT6BV",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "exec.sh",
@@ -3820,7 +3860,7 @@
         "created_at": "2026-01-01T00:00:45.000Z"
        },
        {
-        "id": "01KDVDPNY866C36VD2XX67GYFK",
+        "id": "01KDVDPNY8CB4TW2SJAXJ1CSSQ",
         "apply_id": "apply-l",
         "snapshot_id": "snap-l",
         "relative_path": "skills/demo/SKILL.md",
@@ -3844,7 +3884,8 @@
         "generated_hash": "sha256:7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m4",
@@ -3859,7 +3900,8 @@
         "generated_hash": "sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m5",
@@ -3874,7 +3916,8 @@
         "generated_hash": "sha256:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m6",
@@ -3889,7 +3932,8 @@
         "generated_hash": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m7",
@@ -3904,7 +3948,8 @@
         "generated_hash": "sha256:b4a7dda77403c02e4d233249b4f09c89b31bb9283c0b6b7cf88132865270fb09",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m9",
@@ -3919,7 +3964,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m12",
@@ -3934,7 +3980,8 @@
         "generated_hash": "sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m13",
@@ -3949,7 +3996,8 @@
         "generated_hash": "sha256:594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m14",
@@ -3964,7 +4012,8 @@
         "generated_hash": "sha256:34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m16",
@@ -3979,7 +4028,8 @@
         "generated_hash": "sha256:31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m17",
@@ -3994,7 +4044,8 @@
         "generated_hash": "sha256:aea4a8c7df04565496ab63c03c52b684cecc3737171f513966c100d99ffaa608",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m18",
@@ -4009,7 +4060,8 @@
         "generated_hash": "sha256:2b0d83d056fe7531c1b632883e9f97c01a39a880784ef22f6c3c8e5ffbad3fb2",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m19",
@@ -4024,7 +4076,8 @@
         "generated_hash": "sha256:d86aa4a986c86630a87d080453a6fbb6c5ed5cfec7263f059e7f61037759a968",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": [
@@ -4061,7 +4114,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m20', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:20', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m20', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:20', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4075,8 +4128,8 @@
       ]
      ],
      "result": {
-      "applyId": "01KDVDNCXRVW9RGBGVQ4240A2S",
-      "backupDir": "/tmp/ht-fs-safe-fixture/.ht/trash/01KDVDNCXRVW9RGBGVQ4240A2S",
+      "applyId": "01KDVDNCXRXDFXD36AQQ4PQ36J",
+      "backupDir": "/tmp/ht-fs-safe-fixture/.ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J",
       "removed": [
        "a.md"
       ],
@@ -4101,12 +4154,12 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNCXRVW9RGBGVQ4240A2S",
+       "path": ".ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNCXRVW9RGBGVQ4240A2S/a.md",
+       "path": ".ht/trash/01KDVDNCXRXDFXD36AQQ4PQ36J/a.md",
        "mode": 420,
        "bytes": "YQ=="
       },
@@ -4119,8 +4172,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNCXRY50S10R54BZB91BX",
-        "apply_id": "01KDVDNCXRVW9RGBGVQ4240A2S",
+        "id": "01KDVDNCXRKEC55WTDBQZ16XVJ",
+        "apply_id": "01KDVDNCXRXDFXD36AQQ4PQ36J",
         "snapshot_id": null,
         "relative_path": "a.md",
         "content": "",
@@ -4236,14 +4289,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m21', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/plugins/cache/mkt/legacy/0.1.0/x.md', 'delete-file', 'skill:s1:21', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m21', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/plugins/cache/mkt/legacy/0.1.0/x.md', 'delete-file', 'skill:s1:21', 'sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 0, 't', 't');"
      ],
      "result": null
     },
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m22', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/plugins/cache/mkt/plug/1.0.0/user-file.md', 'delete-file', 'skill:s1:22', 'sha256:3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m22', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/plugins/cache/mkt/plug/1.0.0/user-file.md', 'delete-file', 'skill:s1:22', 'sha256:3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4851,7 +4904,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPK0GX0CTB0CABJY4H0P6",
+        "id": "01KDVDPK0GKWFASY9C2ZAZ16D2",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/a/SKILL.md",
@@ -4861,7 +4914,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GQNFS54N57RCJX1WR",
+        "id": "01KDVDPK0G1RZPBYNGNHY5Z9S1",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/README.md",
@@ -4871,7 +4924,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GRVVGVFSFV01GXPJM",
+        "id": "01KDVDPK0GXRJZN5JQP7WBZG9A",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/AGENTS.md",
@@ -4881,7 +4934,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G51S3PJ6ZDJNZCJS1",
+        "id": "01KDVDPK0G0FFZ3AZ9AS2C5EZQ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OLD-LINK.md",
@@ -4891,7 +4944,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GE9SPDSYECG4JB0SW",
+        "id": "01KDVDPK0G9D39PF0CVM0ZR79B",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/rules/r.md",
@@ -4901,7 +4954,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GG3M3WFZA8Q0JT99F",
+        "id": "01KDVDPK0GFS4WWEHDXVMGDYQX",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/legacy/0.1.0/x.md",
@@ -4925,7 +4978,8 @@
         "generated_hash": "sha256:3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5274,7 +5328,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDPK0GX0CTB0CABJY4H0P6",
+        "id": "01KDVDPK0GKWFASY9C2ZAZ16D2",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/a/SKILL.md",
@@ -5284,7 +5338,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GQNFS54N57RCJX1WR",
+        "id": "01KDVDPK0G1RZPBYNGNHY5Z9S1",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/README.md",
@@ -5294,7 +5348,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GRVVGVFSFV01GXPJM",
+        "id": "01KDVDPK0GXRJZN5JQP7WBZG9A",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/AGENTS.md",
@@ -5304,7 +5358,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0G51S3PJ6ZDJNZCJS1",
+        "id": "01KDVDPK0G0FFZ3AZ9AS2C5EZQ",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OLD-LINK.md",
@@ -5314,7 +5368,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GE9SPDSYECG4JB0SW",
+        "id": "01KDVDPK0G9D39PF0CVM0ZR79B",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/rules/r.md",
@@ -5324,7 +5378,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPK0GG3M3WFZA8Q0JT99F",
+        "id": "01KDVDPK0GFS4WWEHDXVMGDYQX",
         "apply_id": "apply-v",
         "snapshot_id": "snap-v",
         "relative_path": ".claude/plugins/cache/mkt/legacy/0.1.0/x.md",
@@ -5334,7 +5388,7 @@
         "created_at": "2026-01-01T00:00:42.000Z"
        },
        {
-        "id": "01KDVDPKZR8PAEST1B0DNXJQSX",
+        "id": "01KDVDPKZRMYDBYHB528HNJYB1",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/skills/b/SKILL.md",
@@ -5344,7 +5398,7 @@
         "created_at": "2026-01-01T00:00:43.000Z"
        },
        {
-        "id": "01KDVDPKZRR8N21ZQRKRHNJXQA",
+        "id": "01KDVDPKZREVTPWHP1E6YVP3BX",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/plug/1.0.0/OUT-LINK.md",
@@ -5354,7 +5408,7 @@
         "created_at": "2026-01-01T00:00:43.000Z"
        },
        {
-        "id": "01KDVDPKZR2PKGJXYR383Z65W2",
+        "id": "01KDVDPKZRG4ZX0J813GP340CY",
         "apply_id": "apply-v2",
         "snapshot_id": "snap-v2",
         "relative_path": ".claude/plugins/cache/mkt/other/2.0.0/extra.md",
@@ -5378,7 +5432,8 @@
         "generated_hash": "sha256:3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -8711,7 +8766,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m23', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'pristine.md', 'delete-file', 'skill:s1:23', 'sha256:9f2235c7754a56a9f0bc89dc2eb821ba0e52189db6dba93ee03d22337ae9739c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m23', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'pristine.md', 'delete-file', 'skill:s1:23', 'sha256:9f2235c7754a56a9f0bc89dc2eb821ba0e52189db6dba93ee03d22337ae9739c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8726,7 +8781,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m24', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'already.md', 'delete-file', 'skill:s1:24', 'sha256:ea53396caebc40d702a99967c8b6cea050267d7b7b229aa68a6929f9c5659878', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m24', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'already.md', 'delete-file', 'skill:s1:24', 'sha256:ea53396caebc40d702a99967c8b6cea050267d7b7b229aa68a6929f9c5659878', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8749,7 +8804,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m25', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'forced.md', 'delete-file', 'skill:s1:25', 'sha256:7ca2a3ef61262f622f35cc663a2c644d4eeaf9c6f191cc6b63aed1d9872054dd', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m25', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'forced.md', 'delete-file', 'skill:s1:25', 'sha256:7ca2a3ef61262f622f35cc663a2c644d4eeaf9c6f191cc6b63aed1d9872054dd', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8772,7 +8827,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link.md', 'delete-file', 'skill:s1:26', 'sha256:e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'link.md', 'delete-file', 'skill:s1:26', 'sha256:e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8787,7 +8842,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:27', 'sha256:64958e554dcf896e06ced9e0a73541ac74f99b64989a916baf9755cb2d0a585d', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'dangling.md', 'delete-file', 'skill:s1:27', 'sha256:64958e554dcf896e06ced9e0a73541ac74f99b64989a916baf9755cb2d0a585d', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8810,7 +8865,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'x/y.md', 'delete-file', 'skill:s1:28', 'sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'x/y.md', 'delete-file', 'skill:s1:28', 'sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa', 0, 't', 't');"
      ],
      "result": null
     },
@@ -8937,7 +8992,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -8947,7 +9002,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -8957,7 +9012,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -8967,7 +9022,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -8977,7 +9032,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9001,7 +9056,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -9103,7 +9159,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9113,7 +9169,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9123,7 +9179,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9133,7 +9189,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9143,7 +9199,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9167,7 +9223,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -9290,7 +9347,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9300,7 +9357,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9310,7 +9367,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9320,7 +9377,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9330,7 +9387,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9340,7 +9397,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9364,7 +9421,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -9479,7 +9537,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9489,7 +9547,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9499,7 +9557,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9509,7 +9567,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9519,7 +9577,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9529,7 +9587,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9539,7 +9597,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9563,7 +9621,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -9693,7 +9752,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9703,7 +9762,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9713,7 +9772,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9723,7 +9782,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9733,7 +9792,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9743,7 +9802,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9753,7 +9812,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9777,7 +9836,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -9906,7 +9966,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -9916,7 +9976,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -9926,7 +9986,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -9936,7 +9996,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -9946,7 +10006,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -9956,7 +10016,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9966,7 +10026,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -9990,7 +10050,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -10007,7 +10068,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'del/sub/file.md', 'delete-file', 'skill:s1:29', 'sha256:bb99758d9f4dec9ecf3dc2651da1a2ccc1c7d311d37bf9ea06933886ef891691', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'del/sub/file.md', 'delete-file', 'skill:s1:29', 'sha256:bb99758d9f4dec9ecf3dc2651da1a2ccc1c7d311d37bf9ea06933886ef891691', 0, 't', 't');"
      ],
      "result": null
     },
@@ -10159,7 +10220,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10169,7 +10230,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10179,7 +10240,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10189,7 +10250,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10199,7 +10260,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10209,7 +10270,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10219,7 +10280,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10229,7 +10290,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8P95KC7K3NBA66MEH",
+        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10253,7 +10314,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -10424,7 +10486,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10434,7 +10496,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10444,7 +10506,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10454,7 +10516,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10464,7 +10526,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10474,7 +10536,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10484,7 +10546,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10494,7 +10556,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8P95KC7K3NBA66MEH",
+        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10518,7 +10580,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -10711,7 +10774,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -10721,7 +10784,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -10731,7 +10794,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -10741,7 +10804,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -10751,7 +10814,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -10761,7 +10824,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10771,7 +10834,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -10781,7 +10844,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8P95KC7K3NBA66MEH",
+        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -10791,7 +10854,7 @@
         "created_at": "2026-01-01T00:00:25.000Z"
        },
        {
-        "id": "01KDVDP79GM0B38DT0YH1PEKZX",
+        "id": "01KDVDP79G8G1MEG2GCAR285RE",
         "apply_id": "apply-r4",
         "snapshot_id": "snap-r4",
         "relative_path": "link2.md",
@@ -10815,7 +10878,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -11004,7 +11068,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNSM03Y4G1WB4XQ4VJHFN",
+        "id": "01KDVDNSM0FACGTWGM6873SZ2K",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "pristine.md",
@@ -11014,7 +11078,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0YEG3X0DRTAYSEGKE",
+        "id": "01KDVDNSM0WD347MB8918204MH",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "already.md",
@@ -11024,7 +11088,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM09E77R490ZXYXY1T1",
+        "id": "01KDVDNSM0TEQVPWX1SA1JBXF5",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "forced.md",
@@ -11034,7 +11098,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0XZEJRW34XVAN0FVX",
+        "id": "01KDVDNSM0VZ3REY0Q3NG7RSKX",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "link.md",
@@ -11044,7 +11108,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNSM0CB6WQF925YWN3TVN",
+        "id": "01KDVDNSM0JVCY9PKJVJF1JFX2",
         "apply_id": "apply-b",
         "snapshot_id": "snap-b",
         "relative_path": "dangling.md",
@@ -11054,7 +11118,7 @@
         "created_at": "2026-01-01T00:00:16.000Z"
        },
        {
-        "id": "01KDVDNWHR41YR2MAWR4R2QNRX",
+        "id": "01KDVDNWHRMC26804118T9FWSW",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -11064,7 +11128,7 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDNXH0ABDZGNDPJFCMQZE1",
+        "id": "01KDVDNXH0A66TF47EFX95A6J3",
         "apply_id": "apply-r",
         "snapshot_id": "snap-r",
         "relative_path": "rw.md",
@@ -11074,7 +11138,7 @@
         "created_at": "2026-01-01T00:00:20.000Z"
        },
        {
-        "id": "01KDVDP2D8P95KC7K3NBA66MEH",
+        "id": "01KDVDP2D8QBEE5FQ014W60BG6",
         "apply_id": "apply-r2",
         "snapshot_id": "snap-r2",
         "relative_path": "del/sub/file.md",
@@ -11084,7 +11148,7 @@
         "created_at": "2026-01-01T00:00:25.000Z"
        },
        {
-        "id": "01KDVDP79GM0B38DT0YH1PEKZX",
+        "id": "01KDVDP79G8G1MEG2GCAR285RE",
         "apply_id": "apply-r4",
         "snapshot_id": "snap-r4",
         "relative_path": "link2.md",
@@ -11108,7 +11172,8 @@
         "generated_hash": "sha256:a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -11138,7 +11203,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m30', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'owned.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m30', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'owned.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11153,7 +11218,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m31', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'sub/two.md', 'delete-file', 'skill:s1:31', 'sha256:3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m31', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'sub/two.md', 'delete-file', 'skill:s1:31', 'sha256:3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11168,7 +11233,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m32', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'changed.md', 'delete-file', 'skill:s1:32', 'sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m32', 'res1', 'project', NULL, '/dev/shm/ht-fs-safe-xdev', 'claude', 'changed.md', 'delete-file', 'skill:s1:32', 'sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11263,7 +11328,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRPXC9RZJCDVP9K0YE",
+        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11273,7 +11338,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTRQWNYQFAHSVCXXPT7",
+        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11297,7 +11362,8 @@
         "generated_hash": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -11391,7 +11457,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRPXC9RZJCDVP9K0YE",
+        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11401,7 +11467,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTRQWNYQFAHSVCXXPT7",
+        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11425,7 +11491,8 @@
         "generated_hash": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -11543,7 +11610,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRPXC9RZJCDVP9K0YE",
+        "id": "01KDVDNGTRM6TYND6QNDP9BG4S",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "owned.md",
@@ -11553,7 +11620,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNGTRQWNYQFAHSVCXXPT7",
+        "id": "01KDVDNGTR4WAJ5HT8A4X1FWWC",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "sub/two.md",
@@ -11563,7 +11630,7 @@
         "created_at": "2026-01-01T00:00:07.000Z"
        },
        {
-        "id": "01KDVDNJS8TFTN5PY7WMTC3XPJ",
+        "id": "01KDVDNJS8EDNZJBVPB8ERRKR7",
         "apply_id": "apply-y",
         "snapshot_id": null,
         "relative_path": "owned.md",
@@ -11573,7 +11640,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8RH4XVGFK36SY91BV",
+        "id": "01KDVDNJS8W1GFVY63DH34E3M5",
         "apply_id": "apply-y",
         "snapshot_id": null,
         "relative_path": "changed.md",
@@ -11611,7 +11678,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:33', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:33', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11626,7 +11693,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m34', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'b/c.md', 'delete-file', 'skill:s1:34', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m34', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'b/c.md', 'delete-file', 'skill:s1:34', 'sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11649,7 +11716,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m35', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'l.md', 'delete-file', 'skill:s1:35', 'sha256:e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m35', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'l.md', 'delete-file', 'skill:s1:35', 'sha256:e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11664,7 +11731,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m36', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'blocked/d.md', 'delete-file', 'skill:s1:36', 'sha256:18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m36', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'blocked/d.md', 'delete-file', 'skill:s1:36', 'sha256:18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11679,7 +11746,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m37', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'taken.md', 'delete-file', 'skill:s1:37', 'sha256:99341d56cc28805370b9f449c044a4cf00a1e7eb003362116c814fd96899c55c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m37', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'taken.md', 'delete-file', 'skill:s1:37', 'sha256:99341d56cc28805370b9f449c044a4cf00a1e7eb003362116c814fd96899c55c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -11791,7 +11858,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -11801,7 +11868,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -11811,7 +11878,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -11821,7 +11888,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -11831,7 +11898,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -11996,7 +12063,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12006,7 +12073,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12016,7 +12083,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12026,7 +12093,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12036,7 +12103,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12196,7 +12263,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12206,7 +12273,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12216,7 +12283,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12226,7 +12293,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12236,7 +12303,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12369,7 +12436,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12379,7 +12446,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12389,7 +12456,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12399,7 +12466,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12409,7 +12476,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12542,7 +12609,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12552,7 +12619,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12562,7 +12629,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12572,7 +12639,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12582,7 +12649,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -12841,7 +12908,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -12851,7 +12918,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -12861,7 +12928,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -12871,7 +12938,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -12881,7 +12948,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -13114,7 +13181,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNNQ0Y5RESJJ52TBVCQ38",
+        "id": "01KDVDNNQ05N8PNB8EFJ0S1TNV",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "a.md",
@@ -13124,7 +13191,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0DY35JB15NJDW0J6S",
+        "id": "01KDVDNNQ0BGNNGXZGSRXA0NSB",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "b/c.md",
@@ -13134,7 +13201,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0WS4ANTZ7BCYVV42N",
+        "id": "01KDVDNNQ0JWP9C03VDVR1XSB0",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "l.md",
@@ -13144,7 +13211,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ05NXSWRR68EHR705D",
+        "id": "01KDVDNNQ0A3DKCVQSN5RFZDRW",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "blocked/d.md",
@@ -13154,7 +13221,7 @@
         "created_at": "2026-01-01T00:00:12.000Z"
        },
        {
-        "id": "01KDVDNNQ0XXKP7GZST8XB6FT6",
+        "id": "01KDVDNNQ0HADXK5TM54D5CBFX",
         "apply_id": "apply-x",
         "snapshot_id": "snap-x",
         "relative_path": "taken.md",
@@ -17805,7 +17872,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m38', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/settings.json', 'edit-file', 'skill:s1:38', 'sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m38', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/settings.json', 'edit-file', 'skill:s1:38', 'sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 0, 't', 't');"
      ],
      "result": null
     },
@@ -17820,7 +17887,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m39', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.mcp.json', 'delete-file', 'skill:s1:39', 'sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m39', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.mcp.json', 'delete-file', 'skill:s1:39', 'sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 0, 't', 't');"
      ],
      "result": null
     },
@@ -17835,7 +17902,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m40', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'CLAUDE.md', 'delete-file', 'skill:s1:40', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m40', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'CLAUDE.md', 'delete-file', 'skill:s1:40', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -17850,7 +17917,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m41', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skill.md', 'delete-file', 'skill:s1:41', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m41', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'skill.md', 'delete-file', 'skill:s1:41', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -17865,7 +17932,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m42', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'same.md', 'delete-file', 'skill:s1:42', 'sha256:0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m42', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'same.md', 'delete-file', 'skill:s1:42', 'sha256:0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -19703,14 +19770,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m43', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:43', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m43', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:43', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
      ],
      "result": null
     },
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m44', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'edit-file', 'skill:s1:44', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 1, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m44', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'a.md', 'edit-file', 'skill:s1:44', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 1, 't', 't');"
      ],
      "result": null
     },
@@ -19725,7 +19792,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m45', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/settings.json', 'edit-file', 'skill:s1:45', 'sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m45', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', '.claude/settings.json', 'edit-file', 'skill:s1:45', 'sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54', 0, 't', 't');"
      ],
      "result": null
     },
@@ -19740,7 +19807,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m46', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'gone-res.md', 'delete-file', 'skill:s1:46', 'sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m46', 'res2', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'gone-res.md', 'delete-file', 'skill:s1:46', 'sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29', 0, 't', 't');"
      ],
      "result": null
     },
@@ -19820,7 +19887,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -19835,7 +19903,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m45",
@@ -19850,7 +19919,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -19865,7 +19935,8 @@
         "generated_hash": "sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -19944,7 +20015,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -19959,7 +20031,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m45",
@@ -19974,7 +20047,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -19989,7 +20063,8 @@
         "generated_hash": "sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20068,7 +20143,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -20083,7 +20159,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m45",
@@ -20098,7 +20175,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -20113,7 +20191,8 @@
         "generated_hash": "sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20192,7 +20271,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -20207,7 +20287,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m45",
@@ -20222,7 +20303,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -20237,7 +20319,8 @@
         "generated_hash": "sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20316,7 +20399,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -20331,7 +20415,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m45",
@@ -20346,7 +20431,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -20361,7 +20447,8 @@
         "generated_hash": "sha256:cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20445,7 +20532,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNRMRTBMFHN65R4N9CVWA",
+        "id": "01KDVDNRMRSYYAJGD0WZS566T9",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20457,10 +20544,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:15.000Z",
-        "updated_at": "2026-01-01T00:00:15.000Z"
+        "updated_at": "2026-01-01T00:00:15.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNRMRZPK133EJEJA4Y0G5",
+        "id": "01KDVDNRMRHXH2BBTRM5DCSP11",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -20472,7 +20560,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:15.000Z",
-        "updated_at": "2026-01-01T00:00:15.000Z"
+        "updated_at": "2026-01-01T00:00:15.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20541,7 +20630,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNRMRTBMFHN65R4N9CVWA",
+        "id": "01KDVDNRMRSYYAJGD0WZS566T9",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20553,10 +20642,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:15.000Z",
-        "updated_at": "2026-01-01T00:00:16.000Z"
+        "updated_at": "2026-01-01T00:00:16.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNRMRZPK133EJEJA4Y0G5",
+        "id": "01KDVDNRMRHXH2BBTRM5DCSP11",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -20568,10 +20658,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:15.000Z",
-        "updated_at": "2026-01-01T00:00:16.000Z"
+        "updated_at": "2026-01-01T00:00:16.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNSM0TFW49HQ6GTHN5HN9",
+        "id": "01KDVDNSM0ZFNPGEPJZ09DWW5Q",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20583,7 +20674,8 @@
         "generated_hash": "sha256:5ec4b9b1f7c95a22f15707dcbcc9fc44b08a6267a0437d9d84536c5885de3c54",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:16.000Z",
-        "updated_at": "2026-01-01T00:00:16.000Z"
+        "updated_at": "2026-01-01T00:00:16.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20659,7 +20751,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20671,7 +20763,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20739,7 +20832,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20751,7 +20844,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20819,7 +20913,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20831,7 +20925,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -20970,7 +21065,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -20982,7 +21077,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21095,7 +21191,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21107,7 +21203,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21217,7 +21314,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21229,7 +21326,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21350,7 +21448,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21362,7 +21460,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21487,7 +21586,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21499,7 +21598,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21616,7 +21716,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21628,7 +21728,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -21861,7 +21962,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -21873,7 +21974,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22075,7 +22177,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNVJGX5M7XECBENNNVZ0N",
+        "id": "01KDVDNVJGCWQZ1NT8DA0XH0MC",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -22087,7 +22189,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:18.000Z",
-        "updated_at": "2026-01-01T00:00:18.000Z"
+        "updated_at": "2026-01-01T00:00:18.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22141,7 +22244,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m47', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'm.md', 'delete-file', 'skill:s1:47', 'sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m47', 'res1', 'project', NULL, '/tmp/ht-fs-safe-fixture/r', 'claude', 'm.md', 'delete-file', 'skill:s1:47', 'sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a', 0, 't', 't');"
      ],
      "result": null
     },
@@ -22203,7 +22306,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22280,7 +22384,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22362,7 +22467,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22449,7 +22555,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22541,7 +22648,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22638,7 +22746,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22740,7 +22849,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22847,7 +22957,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -22959,7 +23070,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23076,7 +23188,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23198,7 +23311,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23325,7 +23439,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23457,7 +23572,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23594,7 +23710,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23736,7 +23853,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -23883,7 +24001,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24035,7 +24154,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24192,7 +24312,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24354,7 +24475,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24521,7 +24643,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24693,7 +24816,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -24870,7 +24994,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -25052,7 +25177,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -25239,7 +25365,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -25431,7 +25558,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -25628,7 +25756,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -25830,7 +25959,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -26037,7 +26167,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -26249,7 +26380,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -26466,7 +26598,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -26688,7 +26821,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -26915,7 +27049,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -27147,7 +27282,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -27384,7 +27520,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -27626,7 +27763,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -27873,7 +28011,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -28125,7 +28264,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -28382,7 +28522,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -28644,7 +28785,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -28911,7 +29053,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -29183,7 +29326,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -29460,7 +29604,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -29742,7 +29887,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -30029,7 +30175,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -30321,7 +30468,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -30618,7 +30766,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -30920,7 +31069,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -31227,7 +31377,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -31539,7 +31690,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -31856,7 +32008,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -32173,7 +32326,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -32490,7 +32644,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -32807,7 +32962,8 @@
         "generated_hash": "sha256:62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -37212,6 +37368,17 @@
          {
           "path": "a.md",
           "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37237,6 +37404,11 @@
          {
           "path": "skipped.md",
           "content": "user kept\n",
+          "managedEntries": {
+           "k": [
+            "never"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37249,6 +37421,7 @@
          {
           "path": "shared.md",
           "content": "both\n",
+          "managedEntries": {},
           "ownership": [
            {
             "resource_id": "res1",
@@ -37273,6 +37446,11 @@
          {
           "path": "none.md",
           "content": "n\n",
+          "managedEntries": {
+           "k": [
+            "no-row"
+           ]
+          },
           "ownership": []
          },
          {
@@ -37309,6 +37487,17 @@
          {
           "path": "a.md",
           "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37337,7 +37526,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37349,10 +37538,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37364,10 +37554,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37379,10 +37570,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37394,10 +37586,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37409,10 +37602,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37424,7 +37618,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        }
       ],
       "preexisting": []
@@ -37443,6 +37638,17 @@
          {
           "path": "a.md",
           "content": "a changed\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37471,7 +37677,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37483,10 +37689,11 @@
         "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:12.000Z"
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37498,10 +37705,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37513,10 +37721,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37528,10 +37737,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37543,10 +37753,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37558,7 +37769,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        }
       ],
       "preexisting": []
@@ -37577,6 +37789,17 @@
          {
           "path": "a.md",
           "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37616,7 +37839,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37628,10 +37851,11 @@
         "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:12.000Z"
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37643,10 +37867,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37658,10 +37883,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37673,10 +37899,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37688,10 +37915,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37703,7 +37931,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        }
       ],
       "preexisting": []
@@ -37722,6 +37951,17 @@
          {
           "path": "a.md",
           "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37763,7 +38003,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37775,10 +38015,11 @@
         "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:12.000Z"
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37790,10 +38031,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37805,10 +38047,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37820,10 +38063,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37835,10 +38079,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37850,10 +38095,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNGZHJAKKFC7Q4TJDWW",
+        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -37865,7 +38111,8 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:14.000Z",
-        "updated_at": "2026-01-01T00:00:14.000Z"
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -37884,6 +38131,17 @@
          {
           "path": "a.md",
           "content": "a\r\n\n",
+          "managedEntries": {
+           "permissions.allow": [
+            "h2",
+            "h1",
+            "h1"
+           ],
+           "hooks.Stop": [],
+           "b.list": [
+            "x"
+           ]
+          },
           "ownership": [
            {
             "resource_id": "res1",
@@ -37912,7 +38170,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37924,10 +38182,11 @@
         "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:12.000Z"
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37939,10 +38198,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37954,10 +38214,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37969,10 +38230,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -37984,10 +38246,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -37999,10 +38262,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNGZHJAKKFC7Q4TJDWW",
+        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -38014,7 +38278,8 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:14.000Z",
-        "updated_at": "2026-01-01T00:00:14.000Z"
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -38040,7 +38305,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRQB4JQKPG2814Q8QK",
+        "id": "01KDVDNMQRBAGQ5Q63404DNTE1",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38052,10 +38317,11 @@
         "generated_hash": "sha256:82f28091cc31792e88e6e782dbbd248279db36ae1c2ddfa783b92bbee93663a8",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:12.000Z"
+        "updated_at": "2026-01-01T00:00:12.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNMQR0C7XB493FN5DQET6",
+        "id": "01KDVDNMQRVZPS4KE3F450W87C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38067,10 +38333,11 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQR6XYEA02GYM46AX4J",
+        "id": "01KDVDNMQRGHQREXKRM8FKGF8C",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38082,10 +38349,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRT6NN1NRJ4B7296SW",
+        "id": "01KDVDNMQR18PMFEH2JHQ07YWA",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38097,10 +38365,11 @@
         "generated_hash": "sha256:ff7772053abf7d817d6eec229a09e14f0d1552f1cb0aeedb2ac73784ac2d2e39",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{}"
        },
        {
-        "id": "01KDVDNMQRV0BD4E3ZPQJ8RWWN",
+        "id": "01KDVDNMQR71KFF6AQB19M8X2K",
         "resource_id": "res2",
         "scope": "project",
         "project_id": null,
@@ -38112,10 +38381,11 @@
         "generated_hash": "sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c",
         "managed_container": 1,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRTH9PE65N5RHERTJS",
+        "id": "01KDVDNMQR7MT9R035Z783VE0N",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -38127,10 +38397,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": "{\"b.list\":[\"x\"],\"permissions.allow\":[\"h1\",\"h2\"]}"
        },
        {
-        "id": "01KDVDNQNGZHJAKKFC7Q4TJDWW",
+        "id": "01KDVDNQNG8NRD0K9PSXV4HSZ2",
         "resource_id": "res1",
         "scope": "global",
         "project_id": null,
@@ -38142,7 +38413,8 @@
         "generated_hash": "sha256:1b6d8a78363cf390895eba876b9fefb99d73506bb40fe31c4efeb2b58f7fe1fc",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:14.000Z",
-        "updated_at": "2026-01-01T00:00:14.000Z"
+        "updated_at": "2026-01-01T00:00:14.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []

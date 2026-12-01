@@ -12,7 +12,9 @@ use crate::js_bytes::{from_base64, utf8_lossy};
 use crate::merged_host_config::is_mergeable_host_config_path;
 use models_rs::Ctx;
 use models_rs::resource::{Resource, format_resource_selector};
-use models_rs::resource_materialization::{MaterializationRecord, record_resource_materialization};
+use models_rs::resource_materialization::{
+    MaterializationRecord, record_resource_materialization, set_managed_entries_at,
+};
 use std::collections::{HashMap, HashSet};
 
 /// The serializer step of `attachResourceOwnership`: the paths
@@ -180,6 +182,23 @@ pub fn persist_written_materializations(
                 )
                 .map_err(|e| e.to_string())?;
             }
+        }
+        // What HarnessTap added to each shared config it wrote, for the next apply.
+        for owned in &result.files {
+            let Some(record) = owned.file.managed_entries.as_ref() else {
+                continue;
+            };
+            if !written.contains(owned.file.path.as_str()) {
+                continue;
+            }
+            // No ownership row to hold it: the next apply keeps every live entry.
+            let _ = set_managed_entries_at(
+                ctx,
+                root_path,
+                &result.platform_id,
+                &owned.file.path,
+                record,
+            );
         }
     }
     Ok(())

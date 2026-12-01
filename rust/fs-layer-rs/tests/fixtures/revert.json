@@ -1115,7 +1115,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:26', 'sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:26', 'sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1138,7 +1138,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:27', 'sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:27', 'sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1153,7 +1153,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:28', 'sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:28', 'sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1215,7 +1215,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-owned.md', 'delete-file', 'skill:s1:29', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-owned.md', 'delete-file', 'skill:s1:29', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1230,7 +1230,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m30', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-mod.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m30', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-mod.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__sql",
+     "args": [
+      "UPDATE resource_materializations SET managed_entries = '{\"hooks.Stop\":[\"h1\"]}';"
      ],
      "result": null
     },
@@ -1260,7 +1267,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m31', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-dir', 'delete-file', 'skill:s1:31', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m31', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-dir', 'delete-file', 'skill:s1:31', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1275,7 +1282,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m32', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'skills/x/SKILL.md', 'delete-file', 'skill:s1:32', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m32', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'skills/x/SKILL.md', 'delete-file', 'skill:s1:32', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1290,7 +1297,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'deep/a/b.md', 'delete-file', 'skill:s1:33', 'sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'deep/a/b.md', 'delete-file', 'skill:s1:33', 'sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d', 0, 't', 't');"
      ],
      "result": null
     },
@@ -1572,7 +1579,8 @@
         "generated_hash": "sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m27",
@@ -1587,7 +1595,8 @@
         "generated_hash": "sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m28",
@@ -1602,7 +1611,8 @@
         "generated_hash": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m29",
@@ -1617,7 +1627,8 @@
         "generated_hash": "sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m30",
@@ -1632,7 +1643,8 @@
         "generated_hash": "sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m31",
@@ -1647,7 +1659,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m32",
@@ -1662,7 +1675,8 @@
         "generated_hash": "sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m33",
@@ -1677,7 +1691,8 @@
         "generated_hash": "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -2026,44 +2041,44 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP88R5HRSPZRHWFKQH790",
+        "id": "01KDVDP98053MGBCZR1Q2FDAHZ",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
         "content": "6861726E6573737461702077726F746520746869730A",
         "mode": 33188,
         "in_trash": 0,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88RN28GDNT37S2B9Y13",
+        "id": "01KDVDP980Y0JN6A8VZAYY70GC",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88R88B1PH5DP5KMTXHR",
+        "id": "01KDVDP980Q1N0PP2K2HEV14BF",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88RXFPFQB3HKAZV00NW",
+        "id": "01KDVDP980M8N1P4VZHWVPQ0MR",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        }
       ],
       "owned": [
@@ -2080,7 +2095,8 @@
         "generated_hash": "sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m27",
@@ -2095,7 +2111,8 @@
         "generated_hash": "sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m28",
@@ -2110,7 +2127,8 @@
         "generated_hash": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m30",
@@ -2125,7 +2143,8 @@
         "generated_hash": "sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m31",
@@ -2140,7 +2159,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -2500,44 +2520,44 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP88R5HRSPZRHWFKQH790",
+        "id": "01KDVDP98053MGBCZR1Q2FDAHZ",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
         "content": "6861726E6573737461702077726F746520746869730A",
         "mode": 33188,
         "in_trash": 0,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88RN28GDNT37S2B9Y13",
+        "id": "01KDVDP980Y0JN6A8VZAYY70GC",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88R88B1PH5DP5KMTXHR",
+        "id": "01KDVDP980Q1N0PP2K2HEV14BF",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP88RXFPFQB3HKAZV00NW",
+        "id": "01KDVDP980M8N1P4VZHWVPQ0MR",
         "apply_id": "snapfile-0001",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:31.000Z"
+        "created_at": "2026-01-01T00:00:32.000Z"
        }
       ],
       "owned": [
@@ -2554,7 +2574,8 @@
         "generated_hash": "sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m27",
@@ -2569,7 +2590,8 @@
         "generated_hash": "sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m28",
@@ -2584,7 +2606,8 @@
         "generated_hash": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m30",
@@ -2599,7 +2622,8 @@
         "generated_hash": "sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m31",
@@ -2614,7 +2638,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -2658,7 +2683,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:26', 'sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m26', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'owned.md', 'delete-file', 'skill:s1:26', 'sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2681,7 +2706,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:27', 'sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m27', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'modified.md', 'delete-file', 'skill:s1:27', 'sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2696,7 +2721,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:28', 'sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m28', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'crlf.md', 'delete-file', 'skill:s1:28', 'sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2758,7 +2783,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-owned.md', 'delete-file', 'skill:s1:29', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m29', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-owned.md', 'delete-file', 'skill:s1:29', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2773,7 +2798,14 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m30', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-mod.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m30', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-mod.md', 'delete-file', 'skill:s1:30', 'sha256:f5e6d024c05c9cc2746a3e127408b91a8b7a7f2a30da0c259bc54265502ddef4', 0, 't', 't');"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__sql",
+     "args": [
+      "UPDATE resource_materializations SET managed_entries = '{\"hooks.Stop\":[\"h1\"]}';"
      ],
      "result": null
     },
@@ -2803,7 +2835,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m31', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-dir', 'delete-file', 'skill:s1:31', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m31', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'gone-dir', 'delete-file', 'skill:s1:31', 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2818,7 +2850,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m32', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'skills/x/SKILL.md', 'delete-file', 'skill:s1:32', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m32', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'skills/x/SKILL.md', 'delete-file', 'skill:s1:32', 'sha256:9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df', 0, 't', 't');"
      ],
      "result": null
     },
@@ -2833,7 +2865,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'deep/a/b.md', 'delete-file', 'skill:s1:33', 'sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m33', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'deep/a/b.md', 'delete-file', 'skill:s1:33', 'sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d', 0, 't', 't');"
      ],
      "result": null
     },
@@ -3189,64 +3221,64 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP79GW7SY6WFEG22MS9TH",
+        "id": "01KDVDP88R4RHDHF758K0VFDNA",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "owned.md",
         "content": "6861726E6573737461702077726F746520746869730A",
         "mode": 33188,
         "in_trash": 0,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP79G54G1AT875GC9WW58",
+        "id": "01KDVDP88RV90AQG0YKXFM4REP",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-owned.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP79G64E72RTB3Q7H9SQA",
+        "id": "01KDVDP88R5KHDQA9GVZAY44W5",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-mod.md",
         "content": "7573657220656469740A",
         "mode": 33188,
         "in_trash": 0,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP79GNMSTRAPXSASDFJ19",
+        "id": "01KDVDP88R56CB2MCCS6XNXV51",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "gone-user.md",
         "content": "757365720A",
         "mode": 33188,
         "in_trash": 0,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP79GC9TC9D9XRAY83ZYV",
+        "id": "01KDVDP88RBQ2NSZWC9GY28Q4N",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "skills/x/SKILL.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        },
        {
-        "id": "01KDVDP79G8NZ32K9YNWH8KDKQ",
+        "id": "01KDVDP88RA6XFA9M0Z58DZG3P",
         "apply_id": "apply-force",
         "snapshot_id": "snapfile-0001",
         "relative_path": "deep/a/b.md",
         "content": "",
         "mode": 33188,
         "in_trash": 1,
-        "created_at": "2026-01-01T00:00:30.000Z"
+        "created_at": "2026-01-01T00:00:31.000Z"
        }
       ],
       "owned": [
@@ -3263,7 +3295,8 @@
         "generated_hash": "sha256:9195ad4ab794c11f46ddfc69b3e41cb94429d6cdf07f55e47da6dc0b298d788c",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m27",
@@ -3278,7 +3311,8 @@
         "generated_hash": "sha256:cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": "{\"hooks.Stop\":[\"h1\"]}"
        },
        {
         "id": "m28",
@@ -3293,7 +3327,8 @@
         "generated_hash": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m31",
@@ -3308,7 +3343,8 @@
         "generated_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -4125,7 +4161,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m36', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:36', 'sha256:f7b90c79115891106c0bc1127d3823d579ab4fbc5477459f3279064f968c72a0', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m36', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:36', 'sha256:f7b90c79115891106c0bc1127d3823d579ab4fbc5477459f3279064f968c72a0', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4140,7 +4176,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m37', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:37', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m37', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:37', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4285,7 +4321,8 @@
         "generated_hash": "sha256:f7b90c79115891106c0bc1127d3823d579ab4fbc5477459f3279064f968c72a0",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m37",
@@ -4300,7 +4337,8 @@
         "generated_hash": "sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -4502,7 +4540,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8SHCXJ4JANES9ZDMY",
+        "id": "01KDVDNJS82VYWA5FV6AYAATBD",
         "apply_id": "glob-reg-0001",
         "snapshot_id": "glob-reg-0001",
         "relative_path": ".claude/settings.json",
@@ -4526,7 +4564,8 @@
         "generated_hash": "sha256:f7b90c79115891106c0bc1127d3823d579ab4fbc5477459f3279064f968c72a0",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m37",
@@ -4541,7 +4580,8 @@
         "generated_hash": "sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -4570,7 +4610,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m38', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:38', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m38', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:38', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4713,7 +4753,8 @@
         "generated_hash": "sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -4742,7 +4783,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m39', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:39', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m39', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/cache/mk3/c/1/changed.md', 'delete-file', 'skill:s1:39', 'sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4848,7 +4889,8 @@
         "generated_hash": "sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -4865,7 +4907,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m40', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/installed_plugins.json', 'delete-file', 'skill:s1:40', 'sha256:35233b2d4cbb5970a85b0740cd649302fb4c9a8cb066bc4295faa354564c19dc', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m40', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/plugins/installed_plugins.json', 'delete-file', 'skill:s1:40', 'sha256:35233b2d4cbb5970a85b0740cd649302fb4c9a8cb066bc4295faa354564c19dc', 0, 't', 't');"
      ],
      "result": null
     },
@@ -4988,7 +5030,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRQW6HR3VG574WA6JT",
+        "id": "01KDVDNGTRRPH3EXA81GE6XTH7",
         "apply_id": "again",
         "snapshot_id": "glob-reg-0003",
         "relative_path": ".claude/plugins/installed_plugins.json",
@@ -5012,7 +5054,8 @@
         "generated_hash": "sha256:0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m40",
@@ -5027,7 +5070,8 @@
         "generated_hash": "sha256:35233b2d4cbb5970a85b0740cd649302fb4c9a8cb066bc4295faa354564c19dc",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5191,7 +5235,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m41', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:41', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m41', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:41', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5206,7 +5250,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m42', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:42', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m42', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:42', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5297,7 +5341,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGG6JZAHQVYXRGQBAP",
+        "id": "01KDVDNFVG32CTHMHJV70V0HFX",
         "apply_id": "glob-set-0001",
         "snapshot_id": "glob-set-0001",
         "relative_path": ".claude/settings.json",
@@ -5321,7 +5365,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m42",
@@ -5336,7 +5381,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5365,7 +5411,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m43', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:43', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m43', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:43', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5380,7 +5426,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m44', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:44', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m44', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:44', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5471,7 +5517,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGXH8VQ07AVRJMBEE2",
+        "id": "01KDVDNFVGW6D194FDPAB8Z960",
         "apply_id": "glob-set-0001",
         "snapshot_id": "glob-set-0001",
         "relative_path": ".claude/settings.json",
@@ -5495,7 +5541,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m44",
@@ -5510,7 +5557,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5539,7 +5587,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m45', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:45', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m45', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:45', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5554,7 +5602,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m46', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:46', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m46', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:46', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5637,7 +5685,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m46",
@@ -5652,7 +5701,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5681,7 +5731,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m47', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:47', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m47', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:47', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5696,7 +5746,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m48', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:48', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m48', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:48', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5783,7 +5833,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m48",
@@ -5798,7 +5849,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5827,7 +5879,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m49', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:49', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m49', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:49', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5842,7 +5894,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m50', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:50', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m50', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:50', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5925,7 +5977,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m50",
@@ -5940,7 +5993,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -5969,7 +6023,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m51', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:51', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m51', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:51', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -5984,7 +6038,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m52', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:52', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m52', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture', 'claude', 'notes.md', 'delete-file', 'skill:s1:52', 'sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7', 0, 't', 't');"
      ],
      "result": null
     },
@@ -6071,7 +6125,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m52",
@@ -6086,7 +6141,8 @@
         "generated_hash": "sha256:6a3ba8a01329a325018e584a64f2a6a0b0540479789a5f5425076f7326e25cc7",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -6420,7 +6476,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m53', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:53', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m53', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', 'a.md', 'delete-file', 'skill:s1:53', 'sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 0, 't', 't');"
      ],
      "result": null
     },
@@ -6435,7 +6491,7 @@
     {
      "fn": "__sql",
      "args": [
-      "INSERT INTO resource_materializations VALUES ('m54', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:54', 'sha256:5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22', 0, 't', 't');"
+      "INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m54', 'res1', 'project', NULL, '/tmp/ht-fs-revert-fixture/r', 'claude', '.claude/settings.json', 'delete-file', 'skill:s1:54', 'sha256:5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22', 0, 't', 't');"
      ],
      "result": null
     },
@@ -6511,7 +6567,8 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        },
        {
         "id": "m54",
@@ -6526,7 +6583,8 @@
         "generated_hash": "sha256:5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22",
         "managed_container": 0,
         "created_at": "t",
-        "updated_at": "t"
+        "updated_at": "t",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -6629,7 +6687,7 @@
       "backups": [],
       "owned": [
        {
-        "id": "01KDVDNMQRCJZ0CV5NZ2KG71DE",
+        "id": "01KDVDNMQR3CAE71GM9JKHAY5J",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -6641,10 +6699,11 @@
         "generated_hash": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        },
        {
-        "id": "01KDVDNMQRAWQF9JKJKNVH68MY",
+        "id": "01KDVDNMQRHSP5M09DB97M74XF",
         "resource_id": "res1",
         "scope": "project",
         "project_id": null,
@@ -6656,7 +6715,8 @@
         "generated_hash": "sha256:5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22",
         "managed_container": 0,
         "created_at": "2026-01-01T00:00:11.000Z",
-        "updated_at": "2026-01-01T00:00:11.000Z"
+        "updated_at": "2026-01-01T00:00:11.000Z",
+        "managed_entries": null
        }
       ],
       "preexisting": []
@@ -8602,42 +8662,42 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCJ9Cg=="
@@ -8646,8 +8706,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
-        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "id": "01KDVDP5B033E87DWABYH3ZQ4K",
+        "apply_id": "01KDVDP5B04TD0DJ4EE0NSFNHK",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270227D0A",
@@ -8997,93 +9057,93 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCJ9Cg=="
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "c2tpbGwK"
@@ -9092,8 +9152,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
-        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "id": "01KDVDP5B033E87DWABYH3ZQ4K",
+        "apply_id": "01KDVDP5B04TD0DJ4EE0NSFNHK",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270227D0A",
@@ -9102,8 +9162,8 @@
         "created_at": "2026-01-01T00:00:28.000Z"
        },
        {
-        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
-        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "id": "01KDVDP79GE4CPENK9VH3R5MXW",
+        "apply_id": "01KDVDP79G38V3VFEQ93DVW7DX",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
         "content": "736B696C6C0A",
@@ -9432,150 +9492,150 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCJ9Cg=="
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "c2tpbGwK"
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCIsInYiOjJ9Cg=="
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
        "mode": 420,
        "nlink": 1,
        "bytes": "a2VwdAo="
@@ -9584,8 +9644,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
-        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "id": "01KDVDP5B033E87DWABYH3ZQ4K",
+        "apply_id": "01KDVDP5B04TD0DJ4EE0NSFNHK",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270227D0A",
@@ -9594,8 +9654,8 @@
         "created_at": "2026-01-01T00:00:28.000Z"
        },
        {
-        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
-        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "id": "01KDVDP79GE4CPENK9VH3R5MXW",
+        "apply_id": "01KDVDP79G38V3VFEQ93DVW7DX",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
         "content": "736B696C6C0A",
@@ -9604,8 +9664,8 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP9808EE0A2EBHMMTBR4K",
-        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "id": "01KDVDP980PGBN493HQWXN6T6E",
+        "apply_id": "01KDVDP9809V7JDE8PJGXN9940",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270222C2276223A327D0A",
@@ -9614,8 +9674,8 @@
         "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP980MT29F9KFYQE089WY",
-        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "id": "01KDVDP980PJZAT9D2H646AZJG",
+        "apply_id": "01KDVDP9809V7JDE8PJGXN9940",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
         "content": "6B6570740A",
@@ -9937,150 +9997,150 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP5B08ZV0HRHGANK8J49S/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP5B04TD0DJ4EE0NSFNHK/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCJ9Cg=="
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP79GY68BN0YPFC50AGJB/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
+       "path": ".ht/trash/01KDVDP79G38V3VFEQ93DVW7DX/.claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "c2tpbGwK"
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/plugin.json",
        "mode": 420,
        "nlink": 1,
        "bytes": "eyJuYW1lIjoicCIsInYiOjJ9Cg=="
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP980VYYMJ5EPJNEHY4RT/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
+       "path": ".ht/trash/01KDVDP9809V7JDE8PJGXN9940/.claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
        "mode": 420,
        "nlink": 1,
        "bytes": "a2VwdAo="
@@ -10089,8 +10149,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDP5B0V1MH6TDBHZFDAKDT",
-        "apply_id": "01KDVDP5B08ZV0HRHGANK8J49S",
+        "id": "01KDVDP5B033E87DWABYH3ZQ4K",
+        "apply_id": "01KDVDP5B04TD0DJ4EE0NSFNHK",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270227D0A",
@@ -10099,8 +10159,8 @@
         "created_at": "2026-01-01T00:00:28.000Z"
        },
        {
-        "id": "01KDVDP79GZMBMSDJX6AQKGMYF",
-        "apply_id": "01KDVDP79GY68BN0YPFC50AGJB",
+        "id": "01KDVDP79GE4CPENK9VH3R5MXW",
+        "apply_id": "01KDVDP79G38V3VFEQ93DVW7DX",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/skills/s/SKILL.md",
         "content": "736B696C6C0A",
@@ -10109,8 +10169,8 @@
         "created_at": "2026-01-01T00:00:30.000Z"
        },
        {
-        "id": "01KDVDP9808EE0A2EBHMMTBR4K",
-        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "id": "01KDVDP980PGBN493HQWXN6T6E",
+        "apply_id": "01KDVDP9809V7JDE8PJGXN9940",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/plugin.json",
         "content": "7B226E616D65223A2270222C2276223A327D0A",
@@ -10119,8 +10179,8 @@
         "created_at": "2026-01-01T00:00:32.000Z"
        },
        {
-        "id": "01KDVDP980MT29F9KFYQE089WY",
-        "apply_id": "01KDVDP980VYYMJ5EPJNEHY4RT",
+        "id": "01KDVDP980PJZAT9D2H646AZJG",
+        "apply_id": "01KDVDP9809V7JDE8PJGXN9940",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/node_modules/kept.js",
         "content": "6B6570740A",
@@ -10749,47 +10809,47 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p/d",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces/mk/plugins/p/d",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNGTRG4N8ZK61P9ZD2X8T/.claude/plugins/marketplaces/mk/plugins/p/d/b.md",
+       "path": ".ht/trash/01KDVDNGTR2ZJ0SV78RVYM18NX/.claude/plugins/marketplaces/mk/plugins/p/d/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
@@ -10798,8 +10858,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNGTRGJ39487NY34HEEFE",
-        "apply_id": "01KDVDNGTRG4N8ZK61P9ZD2X8T",
+        "id": "01KDVDNGTRX33A81GES1MEYK8K",
+        "apply_id": "01KDVDNGTR2ZJ0SV78RVYM18NX",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/d/b.md",
         "content": "620A",
@@ -11083,63 +11143,63 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x/0",
        "mode": 420,
        "nlink": 1,
        "bytes": "emVybwo="
@@ -11160,8 +11220,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8YB5MZE7K1ZGR1791",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -11170,8 +11230,8 @@
         "created_at": "2026-01-01T00:00:13.000Z"
        },
        {
-        "id": "01KDVDNPP875TXKDT8YQDHRED2",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8T9CRNX6WNDQM296E",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
         "content": "7A65726F0A",
@@ -11354,63 +11414,63 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x/0",
        "mode": 420,
        "nlink": 1,
        "bytes": "emVybwo="
@@ -11431,8 +11491,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8YB5MZE7K1ZGR1791",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -11441,8 +11501,8 @@
         "created_at": "2026-01-01T00:00:13.000Z"
        },
        {
-        "id": "01KDVDNPP875TXKDT8YQDHRED2",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8T9CRNX6WNDQM296E",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
         "content": "7A65726F0A",
@@ -11625,63 +11685,63 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x/0",
        "mode": 420,
        "nlink": 1,
        "bytes": "emVybwo="
@@ -11702,8 +11762,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8YB5MZE7K1ZGR1791",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -11712,8 +11772,8 @@
         "created_at": "2026-01-01T00:00:13.000Z"
        },
        {
-        "id": "01KDVDNPP875TXKDT8YQDHRED2",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8T9CRNX6WNDQM296E",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
         "content": "7A65726F0A",
@@ -11896,63 +11956,63 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x/0",
        "mode": 420,
        "nlink": 1,
        "bytes": "emVybwo="
@@ -11973,8 +12033,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8YB5MZE7K1ZGR1791",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -11983,8 +12043,8 @@
         "created_at": "2026-01-01T00:00:13.000Z"
        },
        {
-        "id": "01KDVDNPP875TXKDT8YQDHRED2",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8T9CRNX6WNDQM296E",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
         "content": "7A65726F0A",
@@ -12167,63 +12227,63 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNPP8HVN476YWC86ENSN8/.claude/plugins/marketplaces/old/plugins/x/0",
+       "path": ".ht/trash/01KDVDNPP8KB5RW5TJNDK3APF6/.claude/plugins/marketplaces/old/plugins/x/0",
        "mode": 420,
        "nlink": 1,
        "bytes": "emVybwo="
@@ -12244,8 +12304,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNPP8AYBEJJNNTHN34TSG",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8YB5MZE7K1ZGR1791",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -12254,8 +12314,8 @@
         "created_at": "2026-01-01T00:00:13.000Z"
        },
        {
-        "id": "01KDVDNPP875TXKDT8YQDHRED2",
-        "apply_id": "01KDVDNPP8HVN476YWC86ENSN8",
+        "id": "01KDVDNPP8T9CRNX6WNDQM296E",
+        "apply_id": "01KDVDNPP8KB5RW5TJNDK3APF6",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/old/plugins/x/0",
         "content": "7A65726F0A",
@@ -12328,42 +12388,42 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
@@ -12372,8 +12432,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
-        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "id": "01KDVDNBYG42JY653K654SBS22",
+        "apply_id": "01KDVDNBYGCMXR3FFRBRY1WWNV",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
         "content": "660A",
@@ -12504,42 +12564,42 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
@@ -12548,8 +12608,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
-        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "id": "01KDVDNBYG42JY653K654SBS22",
+        "apply_id": "01KDVDNBYGCMXR3FFRBRY1WWNV",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
         "content": "660A",
@@ -12679,83 +12739,83 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins/p/a.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "YQo="
@@ -12764,8 +12824,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
-        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "id": "01KDVDNBYG42JY653K654SBS22",
+        "apply_id": "01KDVDNBYGCMXR3FFRBRY1WWNV",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
         "content": "660A",
@@ -12774,8 +12834,8 @@
         "created_at": "2026-01-01T00:00:02.000Z"
        },
        {
-        "id": "01KDVDNHT08E2CEY4RZ4RBKVBP",
-        "apply_id": "01KDVDNHT0Z3QYYJGCKS61JGQC",
+        "id": "01KDVDNHT0JX8A5M1HPWJJH75W",
+        "apply_id": "01KDVDNHT05KNDTDKDR5EB8KQA",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
         "content": "610A",
@@ -12885,124 +12945,124 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNBYGBTS0WTKTYHEQ3F35/.claude/plugins/marketplaces/gone/plugins/x/f.md",
+       "path": ".ht/trash/01KDVDNBYGCMXR3FFRBRY1WWNV/.claude/plugins/marketplaces/gone/plugins/x/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNHT0Z3QYYJGCKS61JGQC/.claude/plugins/marketplaces/mk/plugins/p/a.md",
+       "path": ".ht/trash/01KDVDNHT05KNDTDKDR5EB8KQA/.claude/plugins/marketplaces/mk/plugins/p/a.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "YQo="
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins/marketplaces/mk",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins/marketplaces/mk/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins/p",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins/marketplaces/mk/plugins/p",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDNKRG9350MQES4Z7C6H36/.claude/plugins/marketplaces/mk/plugins/p/b.md",
+       "path": ".ht/trash/01KDVDNKRG42QN40M8ZGRSXWWD/.claude/plugins/marketplaces/mk/plugins/p/b.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Ygo="
@@ -13011,8 +13071,8 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNBYG6ETT5PC37QYNJXWZ",
-        "apply_id": "01KDVDNBYGBTS0WTKTYHEQ3F35",
+        "id": "01KDVDNBYG42JY653K654SBS22",
+        "apply_id": "01KDVDNBYGCMXR3FFRBRY1WWNV",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/x/f.md",
         "content": "660A",
@@ -13021,8 +13081,8 @@
         "created_at": "2026-01-01T00:00:02.000Z"
        },
        {
-        "id": "01KDVDNHT08E2CEY4RZ4RBKVBP",
-        "apply_id": "01KDVDNHT0Z3QYYJGCKS61JGQC",
+        "id": "01KDVDNHT0JX8A5M1HPWJJH75W",
+        "apply_id": "01KDVDNHT05KNDTDKDR5EB8KQA",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
         "content": "610A",
@@ -13031,8 +13091,8 @@
         "created_at": "2026-01-01T00:00:08.000Z"
        },
        {
-        "id": "01KDVDNKRGSANY476JR3GDAA9R",
-        "apply_id": "01KDVDNKRG9350MQES4Z7C6H36",
+        "id": "01KDVDNKRG0QZ262GV3G0P6496",
+        "apply_id": "01KDVDNKRG42QN40M8ZGRSXWWD",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/b.md",
         "content": "620A",
@@ -13394,7 +13454,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "id": "01KDVDNJS8H9DMKXYY4Z2SMB1X",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
@@ -13404,7 +13464,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "id": "01KDVDNJS8MWM2C1RS3SZK4B1S",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
@@ -13414,7 +13474,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "id": "01KDVDNJS8FMQ9D45150J5ESWF",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
@@ -13757,7 +13817,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "id": "01KDVDNJS8H9DMKXYY4Z2SMB1X",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
@@ -13767,7 +13827,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "id": "01KDVDNJS8MWM2C1RS3SZK4B1S",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
@@ -13777,7 +13837,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "id": "01KDVDNJS8FMQ9D45150J5ESWF",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
@@ -13787,7 +13847,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "id": "01KDVDNWHRBGVTVVGNG80GZ7HQ",
         "apply_id": "apply-escape",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
@@ -13956,48 +14016,48 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/f.md",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/g.md",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y/g.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zwo="
@@ -14126,7 +14186,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "id": "01KDVDNJS8H9DMKXYY4Z2SMB1X",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
@@ -14136,7 +14196,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "id": "01KDVDNJS8MWM2C1RS3SZK4B1S",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
@@ -14146,7 +14206,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "id": "01KDVDNJS8FMQ9D45150J5ESWF",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
@@ -14156,7 +14216,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "id": "01KDVDNWHRBGVTVVGNG80GZ7HQ",
         "apply_id": "apply-escape",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
@@ -14166,8 +14226,8 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ERX0VCMMAMBV527F8W",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
         "content": "660A",
@@ -14176,8 +14236,8 @@
         "created_at": "2026-01-01T00:00:23.000Z"
        },
        {
-        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ER0K2QHP7WE5H9PRY3",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
         "content": "670A",
@@ -14386,48 +14446,48 @@
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y",
        "dir": true,
        "mode": 493
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/f.md",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y/f.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zgo="
       },
       {
-       "path": ".ht/trash/01KDVDP0ER848H7HW4P7442Q01/.claude/plugins/marketplaces/gone/plugins/y/g.md",
+       "path": ".ht/trash/01KDVDP0ERRVQN9TNQPMQ1G2PE/.claude/plugins/marketplaces/gone/plugins/y/g.md",
        "mode": 420,
        "nlink": 1,
        "bytes": "Zwo="
@@ -14556,7 +14616,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "id": "01KDVDNJS8H9DMKXYY4Z2SMB1X",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
@@ -14566,7 +14626,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "id": "01KDVDNJS8MWM2C1RS3SZK4B1S",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
@@ -14576,7 +14636,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "id": "01KDVDNJS8FMQ9D45150J5ESWF",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
@@ -14586,7 +14646,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "id": "01KDVDNWHRBGVTVVGNG80GZ7HQ",
         "apply_id": "apply-escape",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
@@ -14596,8 +14656,8 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ERX0VCMMAMBV527F8W",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
         "content": "660A",
@@ -14606,8 +14666,8 @@
         "created_at": "2026-01-01T00:00:23.000Z"
        },
        {
-        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ER0K2QHP7WE5H9PRY3",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
         "content": "670A",
@@ -14868,7 +14928,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNJS8MPJT8A78J1MRBS69",
+        "id": "01KDVDNJS8H9DMKXYY4Z2SMB1X",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/a.md",
@@ -14878,7 +14938,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8BCD2094FGH481FZN",
+        "id": "01KDVDNJS8MWM2C1RS3SZK4B1S",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/gone.md",
@@ -14888,7 +14948,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNJS8P8HP8RM13KCWTV4C",
+        "id": "01KDVDNJS8FMQ9D45150J5ESWF",
         "apply_id": "apply-tree",
         "snapshot_id": "snap-tree",
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/l.md",
@@ -14898,7 +14958,7 @@
         "created_at": "2026-01-01T00:00:09.000Z"
        },
        {
-        "id": "01KDVDNWHRATZN6Z2GEGCM5MR1",
+        "id": "01KDVDNWHRBGVTVVGNG80GZ7HQ",
         "apply_id": "apply-escape",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk/plugins/p/sub/x.md",
@@ -14908,8 +14968,8 @@
         "created_at": "2026-01-01T00:00:19.000Z"
        },
        {
-        "id": "01KDVDP0ERTFMS1M18HT6BQQKK",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ERX0VCMMAMBV527F8W",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/f.md",
         "content": "660A",
@@ -14918,8 +14978,8 @@
         "created_at": "2026-01-01T00:00:23.000Z"
        },
        {
-        "id": "01KDVDP0ER7TZ6293GEVHSP5SM",
-        "apply_id": "01KDVDP0ER848H7HW4P7442Q01",
+        "id": "01KDVDP0ER0K2QHP7WE5H9PRY3",
+        "apply_id": "01KDVDP0ERRVQN9TNQPMQ1G2PE",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/gone/plugins/y/g.md",
         "content": "670A",
@@ -14928,7 +14988,7 @@
         "created_at": "2026-01-01T00:00:23.000Z"
        },
        {
-        "id": "01KDVDP88R5PAZMYE6454MM0F8",
+        "id": "01KDVDP88RHV8XFCJ0ZXV0DJT7",
         "apply_id": "apply-blocked",
         "snapshot_id": null,
         "relative_path": ".claude/plugins/marketplaces/mk2/plugins/q/l",
@@ -15463,7 +15523,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -15611,7 +15671,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -15767,7 +15827,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -15939,7 +15999,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -16127,7 +16187,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
@@ -16331,7 +16391,7 @@
      "rows": {
       "backups": [
        {
-        "id": "01KDVDNFVGRXH8TYTY164APGJJ",
+        "id": "01KDVDNFVGAR216KYHKYKZ1MXB",
         "apply_id": "a1",
         "snapshot_id": "s1",
         "relative_path": ".claude/plugins/marketplaces/mk/.claude-plugin/marketplace.json",
