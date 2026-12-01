@@ -7,8 +7,10 @@ import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js
 import { scanPluginSource } from "../services/plugin-source-import.js";
 import { UnparseableConfigError } from "../services/format-preserving-config.js";
 import { editYamlPreservingComments } from "../services/yaml-preserving-edit.js";
+import { entryHash } from "../services/managed-entries.js";
 import type {
   HookMetadata,
+  ManagedEntryRecord,
   McpServerMetadata,
   PlatformDefinition,
   Resource,
@@ -128,14 +130,74 @@ function mcpToExtension(
   };
 }
 
+/** The live fields of a stdio extension HarnessTap may remove once it moves to http. */
+const GOOSE_COMMAND_FIELDS = ["cmd", "args"] as const;
+
+function gooseFieldKey(name: string, field: string): string {
+  return `extensions.${name}.${field}`;
+}
+
+/** The extension each server name ends up with: a later server of the same name wins. */
+function finalGooseServers(mcpServers: Resource[]): Map<string, McpServerMetadata> {
+  const servers = new Map<string, McpServerMetadata>();
+  for (const resource of mcpServers) {
+    const metadata = resource.metadata as McpServerMetadata;
+    if (metadata) servers.set(resource.name, metadata);
+  }
+  return servers;
+}
+
+/**
+ * The record of the `cmd` and `args` HarnessTap writes into `config.yaml`: only
+ * the values a server sets itself, never one kept from the live extension.
+ */
+function recordGooseCommandFields(mcpServers: Resource[]): ManagedEntryRecord {
+  const recorded: ManagedEntryRecord = {};
+  for (const [name, metadata] of finalGooseServers(mcpServers)) {
+    if (metadata.transport === "http") continue;
+    if (metadata.command != null) recorded[gooseFieldKey(name, "cmd")] = [entryHash(metadata.command)];
+    if (metadata.args != null) recorded[gooseFieldKey(name, "args")] = [entryHash(metadata.args)];
+  }
+  return recorded;
+}
+
+/**
+ * The live extensions without the `cmd` and `args` of servers HarnessTap now
+ * writes as http, when they are still what the record says HarnessTap last wrote
+ * there. A value the user changed, or one with no record, is kept.
+ */
+function withoutStaleCommandFields(
+  extensions: Record<string, unknown>,
+  mcpServers: Resource[],
+  record: ManagedEntryRecord | undefined,
+): Record<string, unknown> {
+  if (!record) return extensions;
+  const next = { ...extensions };
+  for (const [name, metadata] of finalGooseServers(mcpServers)) {
+    if (metadata.transport !== "http" || !Object.hasOwn(next, name)) continue;
+    const live = next[name];
+    if (!isRecord(live)) continue;
+    const kept = { ...live };
+    for (const field of GOOSE_COMMAND_FIELDS) {
+      if (kept[field] === undefined) continue;
+      if (record[gooseFieldKey(name, field)]?.includes(entryHash(kept[field]))) delete kept[field];
+    }
+    next[name] = kept;
+  }
+  return next;
+}
+
 /**
  * The live `config.yaml` with HarnessTap's extensions merged in: every other
  * key and extension stays, and each managed extension is merged key by key.
+ * A server that moved to http loses the live `cmd` and `args` only when they
+ * are still what HarnessTap last wrote (`record`).
  * A live file that does not parse, or is not a mapping, is refused.
  */
 function mergeGooseConfig(
   existingContent: string | undefined,
   mcpServers: Resource[],
+  record?: ManagedEntryRecord,
 ): string {
   let existing: Record<string, unknown> = {};
   if (existingContent) {
@@ -150,7 +212,7 @@ function mergeGooseConfig(
   }
   const merged = { ...existing };
   const currentExtensions: Record<string, unknown> = isRecord(existing.extensions)
-    ? { ...existing.extensions }
+    ? withoutStaleCommandFields(existing.extensions, mcpServers, record)
     : {};
   for (const resource of mcpServers) {
     const metadata = resource.metadata as McpServerMetadata;
@@ -516,8 +578,10 @@ export class GooseSerializer extends BaseSerializer {
       this.pushSharedConfigFile(
         files,
         configPath,
-        () => mergeGooseConfig(existingContent, mcpServers),
+        () => mergeGooseConfig(existingContent, mcpServers, options.managedEntryRecords?.[configPath]),
         options,
+        undefined,
+        recordGooseCommandFields(mcpServers),
       );
     }
 

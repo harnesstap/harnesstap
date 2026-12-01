@@ -131,6 +131,19 @@ for (let n = 60; n < 100; n++) {
   defaultValues.push({ k: `${"v".repeat(n)} ${"w".repeat(n)}` }, { k: `"${"q ".repeat(n)}` }, { k: `${"t".repeat(n)}\\x` });
 }
 for (let i = 0; i < 4000; i++) defaultValues.push(foldValue(0));
+// A block whose first line is more indented starts its width count after it.
+for (let n = 30; n < 70; n += 3) {
+  const w = "w ".repeat(n);
+  defaultValues.push(`  lead ${w}\nnext ${w}`, { k: `\tlead\n${w}x` }, [` x\n  y ${w}\nz ${w}`], { k: ["  a", `  ${w}\n${w}`] });
+}
+// Past 60 columns of indent the minimum content width sets the line length.
+for (let depth = 28; depth < 40; depth += 2) {
+  for (const text of [`${"w ".repeat(40)}\n${"w ".repeat(40)}`, `x\n  ${"w ".repeat(30)}\ny`, "v ".repeat(40)]) {
+    let v = text;
+    for (let d = 0; d < depth; d++) v = d % 3 === 2 ? [v] : { k: v };
+    defaultValues.push(v);
+  }
+}
 // A fold can split a surrogate pair. The fixture keeps the bytes the file gets
 // (each lone surrogate written as U+FFFD), which is also what JSON can carry.
 const asWritten = (text) => Buffer.from(text, "utf8").toString("utf8");
