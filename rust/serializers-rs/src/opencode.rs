@@ -526,3 +526,15 @@ impl OpenCodeSerializer {
         Ok(files)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn agent_errors_print_as_name_and_message() {
+        let error = serializer_services_rs::agent_bridge::AgentError {
+            name: "YAMLException".into(),
+            message: "bad".into(),
+        };
+        assert_eq!(super::agent_error(error), "YAMLException: bad");
+    }
+}
