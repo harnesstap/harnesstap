@@ -66,11 +66,11 @@ fn length_positive(value: &Value) -> bool {
     }
 }
 
-/// `pattern.length === 0` for any value.
+/// `pattern.length === 0` for a truthy value (a truthy string is never empty).
 fn length_is_zero(value: &Value) -> bool {
     match value {
         Value::Array(items) => items.is_empty(),
-        Value::String(s) => s.is_empty(),
+
         Value::Object(map) => map.get("length").is_some_and(|l| l.as_f64() == Some(0.0)),
         _ => false,
     }
