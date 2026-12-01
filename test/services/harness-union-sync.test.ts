@@ -46,8 +46,15 @@ describe("syncConfiguredHarnesses", () => {
         join(context.projectDir, ".claude/skills/alpha/SKILL.md"),
         "utf8",
       );
-      expect(claudeSkill).toContain("cursor alpha");
-      expect(claudeSkill).not.toContain("claude alpha");
+      // The user's own Claude skill is not HarnessTap's to overwrite: kept, with a warning.
+      expect(claudeSkill).toBe("---\nname: alpha\n---\nclaude alpha\n");
+      expect(result.surface_warnings).toContainEqual({
+        harness: "claude-code",
+        path: ".claude/skills/alpha/SKILL.md",
+        category: "unowned-file",
+        message: ".claude/skills/alpha/SKILL.md is already there and HarnessTap did not write it. Left it as it is.",
+        alias_harnesses: [],
+      });
       expect(result.conflict_policy).toBe("last-write");
 
       const cursorMcp = readFileSync(join(context.projectDir, ".cursor/mcp.json"), "utf8");
@@ -55,6 +62,34 @@ describe("syncConfiguredHarnesses", () => {
       expect(existsSync(join(context.projectDir, ".mcp.json"))).toBe(true);
       const claudeMcp = readFileSync(join(context.projectDir, ".mcp.json"), "utf8");
       expect(claudeMcp).toContain("github");
+    } finally {
+      await context.cleanup();
+    }
+  });
+
+  it("updates on a later sync the files it wrote, and only those", async () => {
+    const context = await createInitializedTestContext("harness-union-sync-owned");
+    try {
+      const { setHarnessPreference } = await import("../../src/models/harness.ts");
+      setHarnessPreference({ registered_harnesses: ["claude-code", "cursor"] });
+      const { syncConfiguredHarnesses } = await import(
+        "../../src/services/harness-union-sync.ts"
+      );
+      writeTextFile(
+        join(context.projectDir, ".agents/skills/alpha/SKILL.md"),
+        "---\nname: alpha\n---\nfirst\n",
+      );
+      await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      const claudePath = join(context.projectDir, ".claude/skills/alpha/SKILL.md");
+      expect(readFileSync(claudePath, "utf8")).toContain("first");
+
+      writeTextFile(
+        join(context.projectDir, ".agents/skills/alpha/SKILL.md"),
+        "---\nname: alpha\n---\nsecond\n",
+      );
+      const again = await syncConfiguredHarnesses({ scope: "project", projectRoot: context.projectDir });
+      expect(readFileSync(claudePath, "utf8")).toContain("second");
+      expect(again.surface_warnings.filter((w) => w.category === "unowned-file")).toEqual([]);
     } finally {
       await context.cleanup();
     }

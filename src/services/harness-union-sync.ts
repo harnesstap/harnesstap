@@ -18,8 +18,8 @@ import { resolveHomeRoot } from "../utils/home-root.js";
 import {
   type ApplyResult,
   generateFiles,
+  type MaterializationResult,
   materializeFiles,
-  writeFiles,
 } from "./applier.js";
 import {
   toPortableEmitResources,
@@ -323,7 +323,7 @@ export async function syncConfiguredHarnesses(
     return payload;
   }
 
-  let writtenByApply = new Set<string>();
+  let writtenByApply: Set<string>;
   if (target === "project") {
     const project = ensureProjectForRoot(rootPath);
     createSnapshot({
@@ -335,15 +335,19 @@ export async function syncConfiguredHarnesses(
         generated: preferred,
       }),
     });
-    writeFiles(files, rootPath);
-  } else {
-    const materialized = await materializeFiles(files, rootPath, {
-      conflictPolicy: "replace",
-    });
-    writtenByApply = new Set(
-      materialized.writtenFiles.map((path) => path.replace(/\\/g, "/")),
-    );
   }
+  // Both targets write through the apply's ownership checks: a file that is
+  // already there and that HarnessTap does not own is skipped, never
+  // overwritten (shared configs are merged key by key and backed up).
+  const materialized = await materializeFiles(files, rootPath, {
+    conflictPolicy: "replace",
+  });
+  writtenByApply = new Set(
+    materialized.writtenFiles.map((path) => path.replace(/\\/g, "/")),
+  );
+  payload.surface_warnings.push(
+    ...skippedUnownedWarnings(materialized, [...preferred, ...extraResults]),
+  );
   applyInstructionLinks(rootPath, paired.links, pluginResourceMode);
   materializeSkillHubPlan(rootPath, skillHubPlans, pluginResourceMode);
   await writeHarnessSyncPluginTranslationMarkers({
@@ -368,7 +372,7 @@ export async function syncConfiguredHarnesses(
         .map((file) => file.path.replace(/\\/g, "/"))
         .filter((path) =>
           target === "project"
-            ? filePaths.includes(path)
+            ? filePaths.includes(path) && writtenByApply.has(path)
             : writtenByApply.has(path),
         ),
     })),
@@ -381,4 +385,27 @@ export async function syncConfiguredHarnesses(
   });
 
   return payload;
+}
+
+/** One warning per file the sync left alone because HarnessTap does not own it. */
+function skippedUnownedWarnings(
+  materialized: MaterializationResult,
+  results: readonly ApplyResult[],
+): SurfaceWarning[] {
+  const unchanged = new Set(materialized.unchangedFiles ?? []);
+  const harnessOf = new Map<string, string>();
+  for (const result of results) {
+    for (const file of result.files) {
+      if (!harnessOf.has(file.path)) harnessOf.set(file.path, result.platformId);
+    }
+  }
+  return materialized.skippedFiles
+    .filter((path) => !unchanged.has(path))
+    .map((path) => ({
+      harness: harnessOf.get(path) ?? "",
+      path,
+      category: "unowned-file",
+      message: `${path} is already there and HarnessTap did not write it. Left it as it is.`,
+      alias_harnesses: [],
+    }));
 }
