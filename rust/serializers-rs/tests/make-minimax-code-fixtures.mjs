@@ -1,14 +1,12 @@
 // Records src/platforms/minimax-code.ts for tests/minimax_code_fixtures.rs: scan, scanGlobal
 // and serialize (project and global) over random trees the test rebuilds at the same HOME
-// (project root and home root). A serialize whose MCP file the port holds (a live file
-// that does not parse as a JSON object, which the original replaces) is marked `held`
-// with that file's path.
+// (project root and home root). Each serialize collects `surfaceWarnings` (a live MCP
+// file that does not parse is left alone with a warning), recorded as `warnings`.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-minimax-code-fixtures.mjs
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { MiniMaxCodeSerializer } from "../../../src/platforms/minimax-code.ts";
-import { parseJsonObject } from "../../../src/services/format-preserving-config.ts";
 
 if (process.env.TZ !== "UTC") throw new Error("run with TZ=UTC");
 const HOME = "/tmp/ht-minimax-code-fixture";
@@ -107,12 +105,6 @@ function resources() {
   return out.sort(() => rand() - 0.5);
 }
 
-function held(target, tree, result) {
-  const path = target === "global" ? ".minimax/mcp.json" : ".mcp.json";
-  if (!result.some((f) => f.path === path)) return undefined;
-  const live = tree.find((op) => op[1] === path)?.[2];
-  return live && !parseJsonObject(live) ? path : undefined;
-}
 
 const scenarios = [];
 for (let i = 0; i < 400; i++) {
@@ -124,11 +116,9 @@ for (let i = 0; i < 400; i++) {
   for (const target of ["project", "global"]) {
     const rs = resources();
     const options = { target, projectRoot: HOME };
-    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
-    if (call.result) {
-      const h = held(target, tree, call.result);
-      if (h) call.held = h;
-    }
+    const warnings = [];
+    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
     calls.push(call);
   }
   scenarios.push({ name: `tree-${i}`, tree, calls });

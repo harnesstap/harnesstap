@@ -5,6 +5,51 @@ use crate::js::JsResult;
 use emit_rs::js::ordered_entries;
 use serde_json::{Map, Value, json};
 
+/// `unreadableConfigWarning(harness, path)`.
+pub fn unreadable_config_warning(harness: &str, path: &str) -> Value {
+    json!({
+        "harness": harness,
+        "path": path,
+        "category": "unreadable-config",
+        "message": format!(
+            "{path} could not be read, so HarnessTap left it unchanged and did not update it. Fix the file, then apply again."
+        ),
+        "alias_harnesses": [],
+    })
+}
+
+/// `pushSharedConfigFile(files, path, build, options, managedKeys)`: the built file with its
+/// managed keys, or, when the live file does not parse, no file and an
+/// `unreadable-config` warning. Other errors propagate.
+pub(crate) fn push_shared_config_file(
+    files: &mut Vec<Value>,
+    platform_id: &str,
+    path: &str,
+    built: Result<String, String>,
+    options: &crate::base::SerializeOptions,
+    managed_keys: Option<Value>,
+) -> JsResult<()> {
+    match built {
+        Ok(content) => {
+            let mut f = file(path, content);
+            if let Some(keys) = managed_keys {
+                f["managedKeys"] = keys;
+            }
+            files.push(f);
+            Ok(())
+        }
+        Err(e) if config_edit_rs::is_unparseable(&e) => {
+            if let Some(warnings) = options.surface_warnings {
+                warnings
+                    .borrow_mut()
+                    .push(unreadable_config_warning(platform_id, path));
+            }
+            Ok(())
+        }
+        Err(e) => Err(e),
+    }
+}
+
 pub(crate) fn type_error(message: impl AsRef<str>) -> String {
     format!("TypeError: {}", message.as_ref())
 }

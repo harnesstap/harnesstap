@@ -1,8 +1,9 @@
 // Records src/platforms/muse-code.ts for tests/muse_code_fixtures.rs: scan, scanGlobal and
 // serialize (project and global) over random trees the test rebuilds at the same HOME
 // (project root and home root). A serialize whose file the port holds is marked `held`:
-// "whole" (the project hooks.json), "unparseable" (a live settings.json that is not a JSON
-// object is replaced) or "hooks" (the live settings.json `hooks` key is replaced whole).
+// "whole" (the project hooks.json) or "hooks" (the live settings.json `hooks` key is
+// replaced whole). Each serialize collects `surfaceWarnings` (a live settings.json that
+// does not parse is left alone with a warning), recorded as `warnings`.
 // Run from the repo root under Node with TZ=UTC:
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-muse-code-fixtures.mjs
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -117,7 +118,7 @@ function held(target, tree, rs, result) {
   const live = tree.find((op) => op[1] === SETTINGS)?.[2];
   if (!live) return undefined;
   const parsed = parseJsonObject(live);
-  if (!parsed) return "unparseable";
+  if (!parsed) return undefined;
   if (rs.some((r) => r.type === "hook") && Object.hasOwn(parsed, "hooks")) return "hooks";
   return undefined;
 }
@@ -132,7 +133,9 @@ for (let i = 0; i < 400; i++) {
   for (const target of ["project", "global"]) {
     const rs = resources();
     const options = { target, projectRoot: HOME };
-    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
+    const warnings = [];
+    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
     if (call.result) {
       const h = held(target, tree, rs, call.result);
       if (h) call.held = h;

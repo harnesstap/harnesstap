@@ -146,6 +146,7 @@ fn call(base: &BaseSerializer, f: &str, a: &[Value]) -> Result<Value, String> {
                 project_root: o.get("projectRoot").and_then(Value::as_str),
                 skill_source_root: o.get("skillSourceRoot").and_then(Value::as_str),
                 merge_live_skill_markdown: o.get("mergeLiveSkillMarkdown").and_then(Value::as_bool),
+                surface_warnings: None,
             };
             Value::from(base.emit_skill_with_auxiliary(&a[0], s(&a[1]), &options)?)
         }
