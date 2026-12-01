@@ -1,7 +1,7 @@
 //! `emit_host_plugin_trees_for_serializer`, as the Claude Code and Cursor serializers call it
 //! (their recorded calls replay in serializers-rs): a pin given as JSON is copied like a
 //! `Resource`, a missing or null `origin_ref` reads as one without `@`, and it holds where the
-//! pin's fields are not text or where the original would make a plugin data folder.
+//! pin's fields are not text; a `${PLUGIN_DATA}` folder is made and recorded.
 
 use host_plugins_rs::emit_trees::emit_host_plugin_trees_for_serializer;
 use host_plugins_rs::schema_registry::AP_SCHEMA_URL;
@@ -73,19 +73,34 @@ fn copies_a_json_pin_and_holds_odd_ones() {
         );
     }
 
-    // A spec plugin that uses `${PLUGIN_DATA}`: the original makes the folder and records it.
+    // A spec plugin that uses `${PLUGIN_DATA}`: the folder is made under HARNESSTAP_HOME and
+    // recorded in its database, as the original does (tests/plugin_data_fixtures.rs replays it).
     fs::write(
         format!("{tree}/plugin.json"),
         json!({ "$schema": AP_SCHEMA_URL, "name": "p" }).to_string(),
     )
     .unwrap();
     fs::write(format!("{tree}/run.sh"), "cd ${PLUGIN_DATA}").unwrap();
-    let e = held(run(
-        json!({ "type": "plugin", "name": "p", "origin_ref": "p@mp", "metadata": metadata }),
-    ));
-    assert_eq!(
-        e,
-        "Held: emit host plugin trees would make the plugin data folder for p and record it in the database"
+    fs::create_dir_all(format!("{root}/ht")).unwrap();
+    let conn = rusqlite::Connection::open(format!("{root}/ht/harnesstap.db")).unwrap();
+    db_rs::schema::initialize_schema(&conn, db_rs::schema::InitializeSchemaOptions::default())
+        .unwrap();
+    let files =
+        run(json!({ "type": "plugin", "name": "p", "origin_ref": "p@mp", "metadata": metadata }))
+            .unwrap();
+    assert!(paths(&files).contains(&".claude/plugins/cache/mp/p/1.0.0/run.sh"));
+    assert!(
+        fs::metadata(format!("{root}/ht/plugin-data/p"))
+            .unwrap()
+            .is_dir()
     );
+    let owner: String = conn
+        .query_row(
+            "SELECT path FROM plugin_data_dirs WHERE plugin_name = 'p'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(owner, format!("{root}/ht/plugin-data/p"));
     let _ = fs::remove_dir_all(root);
 }

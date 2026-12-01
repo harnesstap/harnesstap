@@ -28,6 +28,7 @@ pub mod install_root;
 pub mod js;
 pub mod manifest;
 pub mod pins;
+pub mod plugin_data_dir;
 pub mod runtime_modules;
 pub mod schema_registry;
 pub mod spec_emit;
