@@ -1024,6 +1024,39 @@ mod tests {
     }
 
     #[test]
+    fn a_new_toml_file_skips_undefined_values() {
+        // Recorded from smol-toml through `overlayTomlPreservingFormat("", overlay, ...)`:
+        // `undefined` values are left out and a table left empty keeps its header.
+        let mut overlay = serde_json::Map::new();
+        overlay.insert("model".into(), super::undefined());
+        overlay.insert(
+            "a".into(),
+            serde_json::json!({ "b": super::undefined(), "c": 1 }),
+        );
+        overlay.insert(
+            "s".into(),
+            serde_json::json!({ "set": { "K": super::undefined() } }),
+        );
+        let merge = |e: &serde_json::Map<String, serde_json::Value>,
+                     o: &serde_json::Map<String, serde_json::Value>| {
+            let mut m = e.clone();
+            m.extend(o.clone());
+            m
+        };
+        assert_eq!(
+            super::overlay_toml_preserving_format(None, &overlay, merge),
+            Ok("[a]\nc = 1\n\n[s.set]\n".to_owned())
+        );
+        // A live file the overlay would put `undefined` in is left alone.
+        for raw in ["x = 1\n", "model = \"o3\"\n"] {
+            assert_eq!(
+                super::overlay_toml_preserving_format(Some(raw), &overlay, merge),
+                Err(super::UNEDITABLE_TOML.to_owned())
+            );
+        }
+    }
+
+    #[test]
     fn is_unparseable_names_only_the_refusals() {
         assert!(super::is_unparseable(super::UNPARSEABLE_JSON));
         assert!(super::is_unparseable(super::UNPARSEABLE_TOML));
