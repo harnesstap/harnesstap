@@ -142,6 +142,7 @@ fn plan_from_spec(spec: &Value) -> RevertPlan {
                     path: s(&f["path"]).to_owned(),
                     content: s(&f["b64"]).to_owned(),
                     encoding: Some(Encoding::Base64),
+                    managed_keys: None,
                 });
                 file.mode = f["mode"].as_u64().map(|m| m as u32);
                 file

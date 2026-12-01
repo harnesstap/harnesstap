@@ -641,6 +641,7 @@ name = "lockfile-rs"
 version = "0.1.0"
 dependencies = [
  "collate-rs",
+ "config-edit-rs",
  "db-rs",
  "emit-rs",
  "models-rs",

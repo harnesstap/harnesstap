@@ -5,8 +5,8 @@
 //! Home: skills, `~/.copilot/mcp-config.json`, and Copilot CLI's installed plugins.
 //!
 //! The workspace `.mcp.json` is an overlay of the managed `mcpServers`, key by key, over
-//! the live file; a live file that does not parse is returned unchanged
-//! (`onUnparseable: "keep"`).
+//! the live file, entries merged key by key; a live file that does not parse is left
+//! alone, with an `unreadable-config` warning.
 //!
 //! Held for a decision (same question as #703): the home `~/.copilot/mcp-config.json`
 //! is written whole (`{ mcpServers }`, the live file is not read, so the user's other
@@ -14,8 +14,8 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json};
-use crate::support::{HELD_PREFIX, file, read, str_field, type_error};
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format};
+use crate::support::{HELD_PREFIX, file, push_shared_config_file, read, str_field, type_error};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
@@ -399,15 +399,15 @@ impl CopilotSerializer {
             let mut overlay = Map::new();
             overlay.insert("mcpServers".into(), Value::Object(servers));
             let live = b.read_file(&join(&[project_root, mcp_path]));
-            files.push(file(
+            let merge_keys = ["mcpServers".to_owned()];
+            push_shared_config_file(
+                &mut files,
+                self.id(),
                 mcp_path,
-                overlay_json_preserving_format(
-                    live.as_deref(),
-                    &overlay,
-                    &["mcpServers".to_owned()],
-                    OnUnparseable::Keep,
-                )?,
-            ));
+                overlay_json_preserving_format(live.as_deref(), &overlay, &merge_keys),
+                options,
+                Some(managed_key_shape(&overlay, &merge_keys)),
+            )?;
         }
 
         if let Some(rules_path) = &rules_path {

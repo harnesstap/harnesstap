@@ -176,6 +176,7 @@ fn owned_file_from(v: &Value) -> OwnedFile {
                 "utf8" => Some(Encoding::Utf8),
                 _ => None,
             },
+            managed_keys: v.get("managedKeys").cloned(),
         },
         ownership: v["ownership"].as_array().map(|a| {
             a.iter()
@@ -200,6 +201,9 @@ fn owned_file_value(f: &OwnedFile) -> Value {
         Some(Encoding::Base64) => o["encoding"] = json!("base64"),
         Some(Encoding::Utf8) => o["encoding"] = json!("utf8"),
         None => {}
+    }
+    if let Some(keys) = &f.file.managed_keys {
+        o["managedKeys"] = keys.clone();
     }
     if let Some(list) = &f.ownership {
         o["ownership"] = Value::Array(
@@ -753,5 +757,5 @@ fn safe_removal_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(count, 1329);
+    assert_eq!(count, 1334);
 }

@@ -235,7 +235,9 @@ for (let i = 0; i < 640; i++) {
   for (const target of ["project", "global"]) {
     const rs = resourcesFor(p, target);
     const options = { target, projectRoot: HOME, ...(chance(0.2) ? { mergeLiveSkillMarkdown: false } : {}) };
-    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, options))) };
+    const warnings = [];
+    const call = { fn: "serialize", args: [rs, HOME, options], ...(await capture(() => s.serialize(rs, HOME, { ...options, surfaceWarnings: warnings }))) };
+    if (warnings.length) call.warnings = warnings;
     if (call.result) {
       const held = heldPath(p, target, call.result);
       if (held) call.held = held;

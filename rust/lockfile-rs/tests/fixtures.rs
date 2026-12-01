@@ -77,6 +77,8 @@ struct Diff {
     disk: Vec<DeployedFile>,
     dir_b: bool,
     with_root: bool,
+    #[serde(default, rename = "expectedManaged")]
+    expected_managed: Option<Vec<(String, String)>>,
     diff: Value,
     verify: Value,
 }
@@ -221,6 +223,13 @@ fn lock_json(lock: &Lockfile) -> Value {
             .collect();
         out.insert("deployed_file_hashes".into(), Value::Object(m));
     }
+    if let Some(hashes) = &lock.deployed_managed_hashes {
+        let m: Map<String, Value> = hashes
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone().into()))
+            .collect();
+        out.insert("deployed_managed_hashes".into(), Value::Object(m));
+    }
     Value::Object(out)
 }
 
@@ -228,17 +237,15 @@ fn lock_json(lock: &Lockfile) -> Value {
 fn assert_lock(lock: &Lockfile, recorded: &Value, ctx: &str) {
     let actual = lock_json(lock);
     assert_eq!(actual, *recorded, "{ctx}");
-    let order = |v: &Value| -> Vec<String> {
-        v.get("deployed_file_hashes")
-            .and_then(Value::as_object)
-            .map(|m| m.keys().cloned().collect())
-            .unwrap_or_default()
-    };
-    assert_eq!(
-        order(&actual),
-        order(recorded),
-        "{ctx}: deployed hash order"
-    );
+    for key in ["deployed_file_hashes", "deployed_managed_hashes"] {
+        let order = |v: &Value| -> Vec<String> {
+            v.get(key)
+                .and_then(Value::as_object)
+                .map(|m| m.keys().cloned().collect())
+                .unwrap_or_default()
+        };
+        assert_eq!(order(&actual), order(recorded), "{ctx}: {key} order");
+    }
 }
 
 fn issues_json(issues: &[DeployedHashIssue]) -> Value {
@@ -389,11 +396,12 @@ fn deployed_hash_diffs() {
             std::fs::create_dir_all(dir.join("b.md")).unwrap();
         }
         let root = d.with_root.then(|| dir.to_str().unwrap().to_owned());
-        match diff_deployed_file_hashes(&d.expected, &d.files, root.as_deref()) {
+        let managed = d.expected_managed.as_deref();
+        match diff_deployed_file_hashes(&d.expected, &d.files, root.as_deref(), managed) {
             Ok(issues) => assert_eq!(issues_json(&issues), d.diff["ok"], "{ctx}"),
             Err(e) => check_err(&e, &d.diff["err"], &ctx),
         }
-        match verify_deployed_file_hashes(&d.expected, &d.files, root.as_deref()) {
+        match verify_deployed_file_hashes(&d.expected, &d.files, root.as_deref(), managed) {
             Ok(()) => assert_eq!(d.verify["ok"], "$undefined", "{ctx}: verify"),
             Err(e) => check_err(&e, &d.verify["err"], &format!("{ctx}: verify")),
         }

@@ -4,12 +4,12 @@
 //!
 //! Writing goes through the files it returns. The only shared config, `settings.json`,
 //! is an overlay of the `mcpServers` HarnessTap manages, key by key, over the live file;
-//! a live file that does not parse is returned unchanged (`onUnparseable: "keep"`).
+//! a live file that does not parse is left alone, with an `unreadable-config` warning.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
-use crate::support::{file, path_arg, read, spread, str_field};
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
+use crate::support::{file, path_arg, push_shared_config_file, read, spread, str_field};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, truthy};
 use serde_json::{Map, Value, json};
 use serializer_services_rs::mcp_config_bridge::{
@@ -354,15 +354,15 @@ impl GeminiCliSerializer {
             let mut overlay = Map::new();
             overlay.insert("mcpServers".into(), Value::Object(servers));
             let live = b.read_file(&join(&[project_root, mcp_path]));
-            files.push(file(
+            let merge_keys = ["mcpServers".to_owned()];
+            push_shared_config_file(
+                &mut files,
+                b.platform_id,
                 mcp_path,
-                overlay_json_preserving_format(
-                    live.as_deref(),
-                    &overlay,
-                    &["mcpServers".to_owned()],
-                    OnUnparseable::Keep,
-                )?,
-            ));
+                overlay_json_preserving_format(live.as_deref(), &overlay, &merge_keys),
+                options,
+                Some(managed_key_shape(&overlay, &merge_keys)),
+            )?;
         }
         Ok(files)
     }

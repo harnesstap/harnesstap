@@ -3,8 +3,8 @@
 //!
 //! Writing goes through the files it returns. Shared MCP configs (Zed, Kiro, Droid,
 //! Devin, Windsurf) are an overlay of the managed servers, key by key, over the live
-//! file; a live file that does not parse is returned unchanged (`onUnparseable:
-//! "keep"`).
+//! file, managed entries merged key by key; a live file that does not parse is left
+//! alone, with an `unreadable-config` warning.
 //!
 //! Held for a decision (same question as #703): the original writes the MCP file of
 //! every other harness whole (`{ mcpServers }`, the live file is not read, so the
@@ -15,8 +15,11 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::kiro_hooks::{KIRO_HOOKS_PLATFORM_ID, emit_kiro_hook_files, scan_kiro_hooks_dir};
 pub use crate::support::HELD_PREFIX;
-use crate::support::{file, held_whole, hook_entries, hook_resource_json, str_field, type_error};
-use config_edit_rs::{OnUnparseable, overlay_json_preserving_format, parse_json_object};
+use crate::support::{
+    file, held_whole, hook_entries, hook_resource_json, push_shared_config_file, str_field,
+    type_error,
+};
+use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, trim, truthy};
 use frontmatter_rs::JsValue;
 use serde_json::{Map, Value, json};
@@ -776,15 +779,15 @@ impl GenericAgentsSerializer {
             let mut overlay = Map::new();
             overlay.insert(wrapper.into(), Value::Object(servers));
             let live = b.read_file(&join(&[project_root, mcp_path]));
-            files.push(file(
+            let merge_keys = [wrapper.to_owned()];
+            push_shared_config_file(
+                &mut files,
+                id,
                 mcp_path,
-                overlay_json_preserving_format(
-                    live.as_deref(),
-                    &overlay,
-                    &[wrapper.to_owned()],
-                    OnUnparseable::Keep,
-                )?,
-            ));
+                overlay_json_preserving_format(live.as_deref(), &overlay, &merge_keys),
+                options,
+                Some(managed_key_shape(&overlay, &merge_keys)),
+            )?;
         }
         Ok(files)
     }
