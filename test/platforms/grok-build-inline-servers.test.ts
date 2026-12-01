@@ -82,3 +82,56 @@ describe("Grok Build config.toml with servers the user wrote inline", () => {
     }
   });
 });
+
+describe("Grok Build config.toml keys missing from a live table", () => {
+  it("writes a managed server's args into its existing table", async () => {
+    const dir = createTempDir("grok-missing-keys");
+    try {
+      writeTextFile(
+        join(dir, ".grok/config.toml"),
+        '# mine\n[mcp_servers.one]\ncommand = "old"\nenabled = false\n\n[other]\nz = 1\n',
+      );
+      const files = await new GrokBuildSerializer().serialize(
+        [
+          makeResource({
+            type: "mcp_server",
+            name: "one",
+            metadata: { transport: "stdio", command: "npx", args: ["-y", "pkg"] },
+          }),
+        ],
+        dir,
+        {},
+      );
+      const config = files.find((file) => file.path === ".grok/config.toml");
+      const parsed = parse(config?.content ?? "") as {
+        mcp_servers: Record<string, Record<string, unknown>>;
+        other: Record<string, unknown>;
+      };
+      expect(parsed.mcp_servers.one).toEqual({ command: "npx", args: ["-y", "pkg"], enabled: false });
+      expect(parsed.other).toEqual({ z: 1 });
+      expect(config?.content).toContain("# mine");
+    } finally {
+      cleanupDir(dir);
+    }
+  });
+
+  it("writes a permission list the live [permission] table does not have yet", async () => {
+    const dir = createTempDir("grok-missing-keys");
+    try {
+      writeTextFile(join(dir, ".grok/config.toml"), '[permission]\nallow = ["Bash(ls)"]\n');
+      const files = await new GrokBuildSerializer().serialize(
+        [
+          makeResource({ type: "permission", name: "p1", metadata: { action: "allow", pattern: "Bash(ls)" } }),
+          makeResource({ type: "permission", name: "p2", metadata: { action: "deny", pattern: "WebFetch" } }),
+        ],
+        dir,
+        {},
+      );
+      const config = files.find((file) => file.path === ".grok/config.toml");
+      const parsed = parse(config?.content ?? "") as { permission: Record<string, unknown> };
+      expect(parsed.permission).toEqual({ allow: ["Bash(ls)"], deny: ["WebFetch"] });
+    } finally {
+      cleanupDir(dir);
+    }
+  });
+});

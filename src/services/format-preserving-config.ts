@@ -443,7 +443,12 @@ function replaceInTable(
   const nextHeader = text.slice(after).search(/\n[ \t]*\[/);
   const end = nextHeader < 0 ? text.length : after + nextHeader;
   const section = text.slice(start, end);
-  const updated = replaceTomlAssignment(section, key, value);
+  let updated = replaceTomlAssignment(section, key, value);
+  if (updated === section) {
+    // Not in the table yet: add it after the table's last line.
+    const body = section.replace(/\n*$/, "");
+    updated = `${body}\n${quoteTomlKey(key)} = ${formatTomlScalar(value)}${section.slice(body.length)}`;
+  }
   return `${text.slice(0, start)}${updated}${text.slice(end)}`;
 }
 
