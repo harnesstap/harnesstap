@@ -29,26 +29,36 @@ struct Ctx {
     line_width: usize,
     /// `ctx.indentAtStart`: the column a pair's scalar value starts at.
     indent_at_start: Option<usize>,
+    /// Every string scalar holding white space (`/\s/`) is a `QUOTE_DOUBLE` node.
+    quote_whitespace: bool,
 }
 
 /// The YAML text the original writes for `value` with `lineWidth: 0`, trailing
 /// newline included.
 pub fn stringify(value: &Value) -> String {
-    document(value, 0)
+    document(value, 0, false)
 }
 
 /// The YAML text `stringify(value)` writes with the default options, trailing
 /// newline included.
 pub fn stringify_default(value: &Value) -> String {
-    document(value, DEFAULT_LINE_WIDTH)
+    document(value, DEFAULT_LINE_WIDTH, false)
 }
 
-fn document(value: &Value, line_width: usize) -> String {
+/// `new Document(value)` with every string scalar (keys too) that holds white space
+/// (`/\s/`) set to `Scalar.QUOTE_DOUBLE` by a `visit`, then `toString()` with the default
+/// options: the `stringifyYaml` of `deepseek-harness-home.ts`.
+pub fn stringify_default_quoting_whitespace(value: &Value) -> String {
+    document(value, DEFAULT_LINE_WIDTH, true)
+}
+
+fn document(value: &Value, line_width: usize, quote_whitespace: bool) -> String {
     let ctx = Ctx {
         indent: String::new(),
         implicit_key: false,
         line_width,
         indent_at_start: None,
+        quote_whitespace,
     };
     let mut out = node(value, &ctx);
     out.push('\n');
@@ -172,8 +182,23 @@ fn needs_double_quotes(s: &str) -> bool {
     })
 }
 
+/// JavaScript's `\s`.
+fn is_js_whitespace(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202F}'
+                | '\u{205F}'
+                | '\u{3000}'
+                | '\u{FEFF}'
+    )
+}
+
 fn string(value: &str, ctx: &Ctx) -> String {
-    if needs_double_quotes(value) {
+    if needs_double_quotes(value) || (ctx.quote_whitespace && value.chars().any(is_js_whitespace)) {
         double_quoted(value, ctx)
     } else {
         plain(value, ctx)
