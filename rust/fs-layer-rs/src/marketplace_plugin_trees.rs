@@ -555,3 +555,90 @@ pub fn prune_kept_marketplace_manifest(
     )?;
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{TreeBackup, back_up_and_remove};
+    use db_rs::connection::Db;
+    use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
+    use models_rs::{Clock, Ctx, Ids};
+    use rusqlite::Connection;
+    use std::cell::{Cell, RefCell};
+    use std::fs;
+    use std::os::unix::fs::symlink;
+    use std::path::Path;
+
+    struct FixedClock;
+    impl Clock for FixedClock {
+        fn now_iso(&self) -> String {
+            "2026-01-01T00:00:00.000Z".into()
+        }
+    }
+
+    struct CountIds(Cell<u64>);
+    impl Ids for CountIds {
+        fn ulid(&self) -> String {
+            self.0.set(self.0.get() + 1);
+            ulid::Ulid::from_parts(1_767_225_600_000, u128::from(self.0.get())).to_string()
+        }
+    }
+
+    fn exists(path: &str) -> bool {
+        Path::new(path).symlink_metadata().is_ok()
+    }
+
+    /// `back_up_and_remove` never removes a path that is home itself or not
+    /// under home, even one the removal could reach (a link).
+    #[test]
+    fn back_up_and_remove_keeps_paths_not_under_home() {
+        let root = std::env::temp_dir().join(format!("ht-tree-guard-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let root = root.to_str().unwrap().to_owned();
+        let real = format!("{root}/real");
+        fs::create_dir_all(format!("{real}/home/.ht")).unwrap();
+        fs::write(format!("{real}/outside.txt"), "keep").unwrap();
+        fs::write(format!("{real}/home/inside.txt"), "managed").unwrap();
+        symlink(format!("{real}/home"), format!("{root}/home-link")).unwrap();
+        symlink(&real, format!("{root}/parent-link")).unwrap();
+
+        let conn = Connection::open_in_memory().unwrap();
+        initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+        let db = Db::from_connection(conn, ":memory:");
+        let ht = format!("{root}/ht");
+        let env = move |key: &str| (key == "HARNESSTAP_HOME").then(|| ht.clone());
+        let ids = CountIds(Cell::new(0));
+        let ctx = Ctx {
+            db: &db,
+            env: &env,
+            clock: &FixedClock,
+            ids: &ids,
+        };
+        let backup_at = |home_root: &str, full_path: &str| {
+            let backup = TreeBackup {
+                ctx: &ctx,
+                home_root,
+                apply_id: RefCell::new(None),
+                snapshot_id: None,
+            };
+            back_up_and_remove(&backup, full_path).unwrap()
+        };
+
+        let home = format!("{real}/home");
+        // A file beside home (`../outside.txt`).
+        assert!(!backup_at(&home, &format!("{real}/outside.txt")));
+        assert!(exists(&format!("{real}/outside.txt")));
+        // Home itself, a link here (relative path `""`).
+        let home_link = format!("{root}/home-link");
+        assert!(!backup_at(&home_link, &home_link));
+        assert!(exists(&home_link));
+        // The folder above home, a link here (relative path `..`).
+        let parent_link = format!("{root}/parent-link");
+        assert!(!backup_at(&format!("{parent_link}/home"), &parent_link));
+        assert!(exists(&parent_link));
+        // A file under home is backed up and removed.
+        assert!(backup_at(&home, &format!("{home}/inside.txt")));
+        assert!(!exists(&format!("{home}/inside.txt")));
+
+        fs::remove_dir_all(&root).unwrap();
+    }
+}
