@@ -476,3 +476,22 @@ pub fn host_plugin_source_root(
         installed
     })
 }
+
+/// `remoteMarketplaceUrl(homeRoot, marketplace)` of
+/// `src/services/claude-marketplace-registration.ts`: the git URL HarnessTap
+/// fetches `marketplace` from, when it is registered (or built in, or well
+/// known) and not a folder on this machine. Reads only.
+pub fn remote_marketplace_url(
+    env: &dyn db_rs::paths::Env,
+    home_root: &str,
+    marketplace: &str,
+) -> Option<String> {
+    if marketplace.is_empty() || marketplace == "local" {
+        return None;
+    }
+    let dir = db_rs::paths::harnesstap_dir_for_home_root(env, home_root);
+    let url = plugin_model_rs::resolve::known_marketplace_url_in(&dir, marketplace)?;
+    let url = models_rs::js_trim(&url);
+    (!url.is_empty() && !plugin_model_rs::resolve::is_local_filesystem_source(url))
+        .then(|| url.to_owned())
+}
