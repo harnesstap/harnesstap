@@ -395,7 +395,9 @@ export function executeRevert(
     }
   }
 
-  if (!options.dryRun) reconcileMarketplacePluginTrees(plan.rootPath);
+  if (!options.dryRun) {
+    reconcileMarketplacePluginTrees(plan.rootPath, { applyId: options.applyId ?? plan.id, snapshotId: plan.id });
+  }
 
   const warnings = [
     ...skippedWarnings(skipped),
