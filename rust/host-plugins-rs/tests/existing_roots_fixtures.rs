@@ -58,6 +58,16 @@ fn fix_times(path: &Path) {
         .unwrap();
 }
 
+/// The port's error is `${name}: ${message}`; the recorder kept the message.
+fn recorded_message(e: &str) -> &str {
+    if e.starts_with("Held: ") {
+        return e;
+    }
+    e.strip_prefix("TypeError: ")
+        .or_else(|| e.strip_prefix("Error: "))
+        .unwrap_or_else(|| panic!("an error without its name: {e}"))
+}
+
 #[test]
 fn replays_list_existing_install_roots() {
     let fixture: Value =
@@ -110,7 +120,7 @@ fn replays_list_existing_install_roots() {
         };
         let got = match list_existing_install_roots(&ctx, c["ref"].as_str().unwrap(), home, cwd) {
             Ok(roots) => json!(roots),
-            Err(e) => json!({ "error": e }),
+            Err(e) => json!({ "error": recorded_message(&e) }),
         };
         if got != c["out"] && !same_not_iterable(&got, &c["out"]) {
             bad.push(format!(
@@ -121,7 +131,7 @@ fn replays_list_existing_install_roots() {
         // `resolveInstallRoot` in its default mode is the first of the list.
         let first = match resolve_install_root(&ctx, c["ref"].as_str().unwrap(), home, cwd) {
             Ok(root) => json!(root),
-            Err(e) => json!({ "error": e }),
+            Err(e) => json!({ "error": recorded_message(&e) }),
         };
         let want_first = match c["out"].as_array() {
             Some(roots) => roots.first().cloned().unwrap_or(Value::Null),

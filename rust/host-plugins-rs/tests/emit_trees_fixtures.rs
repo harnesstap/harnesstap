@@ -1,0 +1,180 @@
+//! Replays tests/fixtures/emit-trees.json, recorded from the original `emitHostPluginTrees`
+//! by tests/make-emit-trees-fixtures.mjs: each case's home is rebuilt at its recorded path
+//! with the recorder's fixed mtimes, and the serialized files (plugin trees, Claude's
+//! `installed_plugins.json`, `settings.json` and `known_marketplaces.json` merged key by key)
+//! and the warnings must match. No case is held.
+
+use db_rs::connection::Db;
+use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
+use host_plugins_rs::emit_trees::{EmitHostPluginTreesOptions, emit_host_plugin_trees};
+use host_plugins_rs::spec_emit::{HostPluginLayout, PluginDataDirs};
+use models_rs::resource::Resource;
+use models_rs::{Clock, Ctx, Ids};
+use rusqlite::Connection;
+use serde_json::{Value, json};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
+
+struct FixedClock;
+impl Clock for FixedClock {
+    fn now_iso(&self) -> String {
+        "2026-01-01T00:00:00.000Z".to_owned()
+    }
+}
+
+struct NoIds;
+impl Ids for NoIds {
+    fn ulid(&self) -> String {
+        panic!("asked for an id")
+    }
+}
+
+/// No recorded tree uses `${PLUGIN_DATA}`.
+struct NoDataDirs;
+impl PluginDataDirs for NoDataDirs {
+    fn ensure(&self, plugin_name: &str) -> Result<(String, Option<String>), String> {
+        panic!("asked for a data folder for {plugin_name}")
+    }
+}
+
+/// Every folder and file gets the recorder's fixed mtime.
+fn fix_times(path: &Path) {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return;
+    };
+    if meta.file_type().is_symlink() {
+        return;
+    }
+    if meta.is_dir() {
+        for entry in fs::read_dir(path).unwrap().flatten() {
+            fix_times(&entry.path());
+        }
+    }
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_767_225_600);
+    fs::File::open(path)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_accessed(time).set_modified(time))
+        .unwrap();
+}
+
+fn build(entries: &[Value]) {
+    for e in entries.iter().filter(|e| e["kind"] == "dir") {
+        fs::create_dir_all(e["path"].as_str().unwrap()).unwrap();
+    }
+    for e in entries.iter().filter(|e| e["kind"] != "dir") {
+        let path = e["path"].as_str().unwrap();
+        fs::create_dir_all(Path::new(path).parent().unwrap()).unwrap();
+        if e["kind"] == "file" {
+            match e["bytes"].as_array() {
+                Some(bytes) => fs::write(
+                    path,
+                    bytes
+                        .iter()
+                        .map(|b| b.as_u64().unwrap() as u8)
+                        .collect::<Vec<u8>>(),
+                )
+                .unwrap(),
+                None => fs::write(path, e["text"].as_str().unwrap()).unwrap(),
+            }
+        } else {
+            std::os::unix::fs::symlink(e["target"].as_str().unwrap(), path).unwrap();
+        }
+    }
+}
+
+fn set_modes(entries: &[Value], restore: bool) {
+    for e in entries {
+        if let Some(mode) = e["mode"].as_u64() {
+            let mode = if restore { 0o644 } else { mode as u32 };
+            fs::set_permissions(
+                e["path"].as_str().unwrap(),
+                fs::Permissions::from_mode(mode),
+            )
+            .unwrap();
+        }
+    }
+}
+
+#[test]
+fn replays_emit_host_plugin_trees() {
+    let fixture: Value = serde_json::from_str(include_str!("fixtures/emit-trees.json")).unwrap();
+    let root = fixture["root"].as_str().unwrap();
+    let cases = fixture["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 1500);
+    let _ = fs::remove_dir_all(root);
+    let cwd = format!("{root}/cwd");
+    let nohome = format!("{root}/nohome");
+    let conn = Connection::open_in_memory().unwrap();
+    initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+    let db = Db::from_connection(conn, ":memory:");
+    let mut bad = Vec::new();
+    for (i, c) in cases.iter().enumerate() {
+        fs::create_dir_all(&cwd).unwrap();
+        let home = c["home"].as_str().unwrap();
+        let ht = c["ht"].as_str().unwrap().to_owned();
+        let entries = c["entries"].as_array().unwrap();
+        build(entries);
+        fix_times(Path::new(home));
+        set_modes(entries, false);
+        let env = {
+            let nohome = nohome.clone();
+            move |k: &str| match k {
+                "HARNESSTAP_HOME" => Some(ht.clone()),
+                "HOME" => Some(nohome.clone()),
+                _ => None,
+            }
+        };
+        let ctx = Ctx {
+            db: &db,
+            env: &env,
+            clock: &FixedClock,
+            ids: &NoIds,
+        };
+        let resources: Vec<Resource> =
+            serde_json::from_value(c["resources"].clone()).expect("resources");
+        let layout = if c["layout"] == "cursor" {
+            HostPluginLayout::Cursor
+        } else {
+            HostPluginLayout::ClaudeCode
+        };
+        let options = EmitHostPluginTreesOptions {
+            layout,
+            home_root: home,
+            cwd: &cwd,
+            data_dirs: &NoDataDirs,
+        };
+        let files: Vec<Value> = c["files"].as_array().unwrap().clone();
+        let mut warnings = Vec::new();
+        let got = match emit_host_plugin_trees(&ctx, &resources, &options, files, &mut warnings) {
+            Ok(files) => json!({ "files": files, "warnings": warnings }),
+            Err(e) => json!({ "error": e }),
+        };
+        if got != c["out"] {
+            bad.push(format!(
+                "case {i} ({}): want {}\n got {}",
+                c["layout"],
+                serde_json::to_string(&c["out"])
+                    .unwrap()
+                    .chars()
+                    .take(1500)
+                    .collect::<String>(),
+                serde_json::to_string(&got)
+                    .unwrap()
+                    .chars()
+                    .take(1500)
+                    .collect::<String>()
+            ));
+        }
+        set_modes(entries, true);
+        let _ = fs::remove_dir_all(home);
+    }
+    let _ = fs::remove_dir_all(root);
+    assert!(
+        bad.is_empty(),
+        "{} of {} differ:\n{}",
+        bad.len(),
+        cases.len(),
+        bad.iter().take(4).cloned().collect::<Vec<_>>().join("\n")
+    );
+}
