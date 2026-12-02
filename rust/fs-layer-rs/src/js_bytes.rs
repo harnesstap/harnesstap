@@ -36,12 +36,13 @@ fn sextet(c: u8) -> Option<u32> {
 
 /// `Buffer.from(text, "base64")`: both alphabets, characters outside them
 /// skipped, decoding stops at the first `=`, and a lone trailing sextet is
-/// dropped.
+/// dropped. Node's decoder reads each UTF-16 unit by its low byte, so U+4E61
+/// counts as `a` and the high surrogate U+D83D as `=` (an emoji ends decoding).
 pub fn from_base64(text: &str) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len() / 4 * 3);
     let mut acc = 0u32;
     let mut n = 0;
-    for &c in text.as_bytes() {
+    for c in text.encode_utf16().map(|u| u as u8) {
         if c == b'=' {
             break;
         }
