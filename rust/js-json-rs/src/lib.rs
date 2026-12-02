@@ -41,7 +41,12 @@ impl JsonValue {
             JsonValue::Number(n) if n.is_finite() => emit_rs::js::number_value(*n),
             JsonValue::Number(_) => return None,
             JsonValue::String(s) => Value::String(s.clone()),
-            JsonValue::Array(items) => Value::Array(items.iter().map(JsonValue::to_value).collect::<Option<_>>()?),
+            JsonValue::Array(items) => Value::Array(
+                items
+                    .iter()
+                    .map(JsonValue::to_value)
+                    .collect::<Option<_>>()?,
+            ),
             JsonValue::Object(members) => Value::Object(
                 members
                     .iter()
@@ -99,7 +104,9 @@ fn is_digit(c: Option<u16>) -> bool {
 }
 
 fn hex(c: u16) -> Option<u16> {
-    char::from_u32(u32::from(c)).and_then(|ch| ch.to_digit(16)).map(|d| d as u16)
+    char::from_u32(u32::from(c))
+        .and_then(|ch| ch.to_digit(16))
+        .map(|d| d as u16)
 }
 
 struct Parser<'a> {
@@ -144,7 +151,10 @@ impl Parser<'_> {
     fn located(&self, what: &str) -> JsonSyntaxError {
         let (line, column) = self.line_column();
         JsonSyntaxError {
-            message: format!("{what} in JSON at position {} (line {line} column {column})", self.pos),
+            message: format!(
+                "{what} in JSON at position {} (line {line} column {column})",
+                self.pos
+            ),
         }
     }
 
@@ -172,8 +182,9 @@ impl Parser<'_> {
                     let context = String::from_utf16_lossy(&self.src[..self.pos + MAX_CONTEXT]);
                     format!("Unexpected token '{token}', \"{context}\"... is not valid JSON")
                 } else if self.pos < len - MAX_CONTEXT {
-                    let context =
-                        String::from_utf16_lossy(&self.src[self.pos - MAX_CONTEXT..self.pos + MAX_CONTEXT]);
+                    let context = String::from_utf16_lossy(
+                        &self.src[self.pos - MAX_CONTEXT..self.pos + MAX_CONTEXT],
+                    );
                     format!("Unexpected token '{token}', ...\"{context}\"... is not valid JSON")
                 } else {
                     let context = String::from_utf16_lossy(&self.src[self.pos - MAX_CONTEXT..]);
@@ -208,7 +219,8 @@ impl Parser<'_> {
 
     /// `ScanJsonString`, after the opening quote.
     fn string(&mut self) -> Result<String, JsonSyntaxError> {
-        self.string_units().map(|units| String::from_utf16_lossy(&units))
+        self.string_units()
+            .map(|units| String::from_utf16_lossy(&units))
     }
 
     fn string_units(&mut self) -> Result<Vec<u16>, JsonSyntaxError> {
@@ -406,7 +418,10 @@ impl Parser<'_> {
                         }
                         self.pos += 1;
                         value = JsonValue::Object(
-                            members.into_iter().map(|(k, v)| (String::from_utf16_lossy(&k), v)).collect(),
+                            members
+                                .into_iter()
+                                .map(|(k, v)| (String::from_utf16_lossy(&k), v))
+                                .collect(),
                         );
                     }
                     Some(Frame::Array(mut items)) => {
