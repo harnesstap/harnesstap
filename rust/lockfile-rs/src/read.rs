@@ -131,6 +131,16 @@ pub fn read_lockfile(project_root: &str) -> Result<Option<Lockfile>, LockError> 
         _ => None,
     };
 
+    let deployed_managed_hashes = match parsed.get("local_deployed_managed_hashes") {
+        Some(Value::Object(map)) => Some(
+            emit_rs::js::ordered_entries(map)
+                .into_iter()
+                .map(|(k, v)| (k.clone(), to_string(v)))
+                .collect(),
+        ),
+        _ => None,
+    };
+
     let resolved_at = present(&parsed, "generated_at")
         .or_else(|| present(&parsed, "resolved_at"))
         .map(to_string)
@@ -143,5 +153,6 @@ pub fn read_lockfile(project_root: &str) -> Result<Option<Lockfile>, LockError> 
         environment: string_field(&parsed, "environment"),
         mcp_servers: (!mcp_servers.is_empty()).then_some(mcp_servers),
         deployed_file_hashes,
+        deployed_managed_hashes,
     }))
 }

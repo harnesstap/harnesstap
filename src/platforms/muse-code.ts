@@ -1,9 +1,11 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { buildHooksJson, parseHooksJsonContent, scanHooksFile } from "../services/hook-serialization.js";
 import { parseMcpServerEntry, parseMcpServersDocument } from "../services/mcp-config-bridge.js";
 import { mergeMuseSettingsContent } from "../services/merged-host-config.js";
+import { liveJsonSection, mergeManagedLists } from "../services/managed-entries.js";
 import type {
   HookMetadata,
   McpServerMetadata,
@@ -215,19 +217,22 @@ export class MuseCodeSerializer extends BaseSerializer {
 
     const hooks = resources.filter((r) => r.type === "hook");
     if (hooks.length > 0) {
-      files.push({
-        path: hooksPath,
-        content: JSON.stringify(
-          buildHooksJson(
-            hooks.map((r) => ({
-              ...(r.metadata as HookMetadata),
-              name: r.name,
-            })),
-          ),
-          null,
-          2,
+      // `.muse/hooks.json` may hold the user's own hooks: merge event by event.
+      const built: Record<string, unknown> = {
+        ...buildHooksJson(
+          hooks.map((r) => ({
+            ...(r.metadata as HookMetadata),
+            name: r.name,
+          })),
         ),
-      });
+      };
+      this.pushHooksConfigFile(
+        files,
+        hooksPath,
+        this.readFile(join(projectRoot, hooksPath)),
+        built as unknown as Record<string, unknown>,
+        options,
+      );
     }
 
     return files;
@@ -277,11 +282,36 @@ export class MuseCodeSerializer extends BaseSerializer {
       ).hooks;
     }
 
-    const existing = this.readFile(join(homeRoot, MUSE_SETTINGS_RELATIVE));
-    files.push({
-      path: MUSE_SETTINGS_RELATIVE,
-      content: mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
-    });
+    const stale = this.withoutStaleServerFields(
+      MUSE_SETTINGS_RELATIVE,
+      this.readFile(join(homeRoot, MUSE_SETTINGS_RELATIVE)),
+      "json",
+      "mcp_servers",
+      (overlay.mcp_servers ?? {}) as Record<string, Record<string, unknown>>,
+      options,
+    );
+    const existing = stale.existing;
+    const shape = managedKeyShape({ schema_version: 1, ...overlay }, ["mcp_servers", "hooks"]);
+    // Each event's list is merged entry by entry. An emptied event is written as []
+    // because the overlay goes through JSON.
+    const events = mergeManagedLists(
+      liveJsonSection(existing, "hooks"),
+      (overlay.hooks ?? {}) as Record<string, unknown[]>,
+      options.managedEntryRecords?.[MUSE_SETTINGS_RELATIVE],
+      "hooks",
+      [],
+    );
+    if (Object.keys(events.section).length > 0) {
+      overlay.hooks = events.section;
+    }
+    this.pushSharedConfigFile(
+      files,
+      MUSE_SETTINGS_RELATIVE,
+      () => mergeMuseSettingsContent(existing, JSON.stringify(overlay)),
+      options,
+      shape,
+      { ...stale.recorded, ...events.recorded },
+    );
 
     return files;
   }

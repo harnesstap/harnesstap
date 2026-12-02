@@ -1,7 +1,7 @@
 import type { SqliteDatabase } from "./types.js";
 import { semverSafePluginVersion } from "../services/plugin-semver.js";
 
-const SCHEMA_VERSION = 44;
+const SCHEMA_VERSION = 45;
 
 type Migration = string | ((db: SqliteDatabase) => void);
 
@@ -346,6 +346,9 @@ const MIGRATIONS: Record<number, Migration> = {
   43: migrateNotifications,
   // Undo backups whose bytes live in the apply's trash folder, not the row.
   44: migrateApplyRemovalBackupsInTrash,
+  // Per shared config path: hashes of the entries HarnessTap added there and
+  // still manages, so it can later remove only those (never the user's).
+  45: migrateMaterializationManagedEntries,
 };
 
 function tableColumns(db: SqliteDatabase, name: string): string[] {
@@ -383,6 +386,12 @@ function migrateApplyRemovalBackupsInTrash(db: SqliteDatabase): void {
   db.exec(
     "ALTER TABLE apply_removal_backups ADD COLUMN in_trash INTEGER NOT NULL DEFAULT 0",
   );
+}
+
+function migrateMaterializationManagedEntries(db: SqliteDatabase): void {
+  const columns = tableColumns(db, "resource_materializations");
+  if (columns.length === 0 || columns.includes("managed_entries")) return;
+  db.exec("ALTER TABLE resource_materializations ADD COLUMN managed_entries TEXT");
 }
 
 function migrateNotifications(db: SqliteDatabase): void {
@@ -883,15 +892,26 @@ export function initializeSchema(
     db.exec("PRAGMA foreign_keys = OFF");
   }
   try {
+    // IMMEDIATE takes the write lock before reading, so a second process
+    // waits here, then reads the version the first one left and skips the
+    // migrations already run.
     db.transaction(() => {
-      if (currentVersion === 0) {
+      const lockedVersion = getSchemaVersion(db);
+      if (lockedVersion > SCHEMA_VERSION) {
+        throw new Error(
+          `Database schema v${lockedVersion} is newer than this binary (v${SCHEMA_VERSION}). ` +
+            "Use a matching HarnessTap build, or point HARNESSTAP_HOME at a compatible database.",
+        );
+      }
+      if (lockedVersion === SCHEMA_VERSION) return;
+      if (lockedVersion === 0) {
         const bootstrap = MIGRATIONS[22];
         if (bootstrap) {
           runMigration(db, bootstrap);
         }
       }
 
-      const startVersion = currentVersion === 0 ? 23 : currentVersion + 1;
+      const startVersion = lockedVersion === 0 ? 23 : lockedVersion + 1;
       for (let v = startVersion; v <= SCHEMA_VERSION; v++) {
         const migration = MIGRATIONS[v];
         if (migration) {
@@ -899,7 +919,7 @@ export function initializeSchema(
         }
         db.prepare("UPDATE schema_version SET version = ?").run(v);
       }
-    })();
+    }).immediate();
   } finally {
     if (needsFkOff) {
       db.exec("PRAGMA foreign_keys = ON");

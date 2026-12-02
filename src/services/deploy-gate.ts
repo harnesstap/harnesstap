@@ -1,3 +1,4 @@
+import type { ManagedKeyShape } from "../types.js";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -17,12 +18,15 @@ import {
 export interface DeployFile {
   path: string;
   content: string;
+  managedKeys?: ManagedKeyShape;
 }
 
 export interface DeployGateOptions {
   forceUnicode?: boolean;
   verifyHashes?: boolean;
   expectedHashes?: Record<string, string>;
+  /** The lock's managed hashes for shared config files (`deployed_managed_hashes`). */
+  expectedManagedHashes?: Record<string, string>;
   rootPath?: string;
 }
 
@@ -101,7 +105,10 @@ export function gateDeployFiles(
     verifyDeployedFileHashes(
       options.expectedHashes,
       files,
-      options.rootPath ? { rootPath: options.rootPath } : {},
+      {
+        ...(options.rootPath ? { rootPath: options.rootPath } : {}),
+        ...(options.expectedManagedHashes ? { expectedManaged: options.expectedManagedHashes } : {}),
+      },
     );
   }
   return { findings };

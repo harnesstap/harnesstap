@@ -56,6 +56,33 @@ pub fn append_mcp_registry_id_to_manifest(
         return Ok((raw.to_owned(), false));
     }
     let mut document = parse_apm_yaml_document(raw, APM_MANIFEST_FILENAME)?;
+    // The collections the file reaches more than once (aliases) are one object each in the
+    // original, written with an anchor where the result still reaches them twice. Only
+    // `dependencies` and its `mcp` list are new objects; below a live value that is not a
+    // mapping (or not a list), the paths never reach into the new one.
+    use yaml_rs::PathStep::Key;
+    let new_objects = [
+        vec![Key("dependencies".into())],
+        vec![Key("dependencies".into()), Key("mcp".into())],
+    ];
+    let groups: Vec<Vec<Vec<yaml_rs::PathStep>>> = if yaml_rs::has_alias(raw) {
+        yaml_rs::parse_shared(raw)
+            .map_err(|e| ManifestError {
+                name: "Error".into(),
+                message: format!("Invalid YAML in {APM_MANIFEST_FILENAME}: {e}"),
+            })?
+            .1
+            .into_iter()
+            .map(|group| {
+                group
+                    .into_iter()
+                    .filter(|p| !new_objects.contains(p))
+                    .collect()
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     let mut dependencies: Map<String, Value> = match document.get("dependencies") {
         Some(Value::Object(d)) => d.clone(),
         _ => Map::new(),
@@ -67,7 +94,10 @@ pub fn append_mcp_registry_id_to_manifest(
     mcp.push(Value::String(registry_id.to_owned()));
     dependencies.insert("mcp".into(), Value::Array(mcp));
     document.insert("dependencies".into(), Value::Object(dependencies));
-    Ok((yaml_rs::stringify(&Value::Object(document)), true))
+    Ok((
+        emit_rs::yaml::stringify_shared(&Value::Object(document), &groups),
+        true,
+    ))
 }
 
 /// `withMcpManifestAppend`: add the id to the project's `apm.yml`, run `run`, and put the

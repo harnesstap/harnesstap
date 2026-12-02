@@ -161,23 +161,26 @@ pub struct Lockfile {
     pub mcp_servers: Option<Vec<LockMcpServer>>,
     /// Path to hash, in the key order of the JavaScript object.
     pub deployed_file_hashes: Option<Vec<(String, String)>>,
+    /// `deployed_managed_hashes`: for shared configs, the hash of the keys HarnessTap
+    /// writes, in the key order of the JavaScript object.
+    pub deployed_managed_hashes: Option<Vec<(String, String)>>,
 }
 
 /// `ApmGitLockFields`.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ApmGitLockFields {
     pub name: String,
     pub repo_url: String,
     pub resolved_commit: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resolved_ref: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub constraint: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resolved_tag: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub virtual_path: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared_license: Option<String>,
 }
 
@@ -355,6 +358,15 @@ fn mcp_servers_from_resources(resources: &[Resource]) -> Result<Vec<LockMcpServe
         .collect()
 }
 
+/// The resolved resources without their attachment fields, which the lock does not read.
+fn plain_resources(result: &ResolutionResult) -> Vec<Resource> {
+    result
+        .resources
+        .iter()
+        .map(|r| r.resource.clone())
+        .collect()
+}
+
 /// `lockfileFromResolution`, with `new Date().toISOString()` passed in as `now`.
 pub fn lockfile_from_resolution(
     result: &ResolutionResult,
@@ -362,12 +374,16 @@ pub fn lockfile_from_resolution(
     lookup: &dyn PluginLookup,
     now: &str,
 ) -> Result<Lockfile, LockError> {
-    let mcp_servers = mcp_servers_from_resources(&result.resources)?;
+    let mcp_servers = mcp_servers_from_resources(&plain_resources(result))?;
     let deployed = extras
         .deployed_files
         .as_deref()
         .map(deployed::deployed_file_hashes);
-    let resource_map_hash = resource_map_hash(&result.resources)?;
+    let managed = extras
+        .deployed_files
+        .as_deref()
+        .map(deployed::deployed_managed_hashes);
+    let resource_map_hash = resource_map_hash(&plain_resources(result))?;
     let git_locks = extras.git_locks.as_deref();
     let plugins = result
         .selected
@@ -418,6 +434,7 @@ pub fn lockfile_from_resolution(
         environment: non_empty(extras.environment.as_ref()),
         mcp_servers: (!mcp_servers.is_empty()).then_some(mcp_servers),
         deployed_file_hashes: deployed.filter(|d| !d.is_empty()),
+        deployed_managed_hashes: managed.filter(|d| !d.is_empty()),
     })
 }
 
@@ -471,7 +488,7 @@ pub fn lockfile_matches_resolution(
     if lock.root != result.root.name {
         return Ok(false);
     }
-    if lock.resource_map_hash != resource_map_hash(&result.resources)? {
+    if lock.resource_map_hash != resource_map_hash(&plain_resources(result))? {
         return Ok(false);
     }
     let resolved = resolved_by_name(result);
@@ -531,7 +548,7 @@ pub fn compare_lock_to_resolution(
         .filter(|(name, _)| lookup(&locked, name).is_none())
         .map(|(name, _)| (*name).to_owned())
         .collect();
-    let resource_drift = lock.resource_map_hash != resource_map_hash(&result.resources)?;
+    let resource_drift = lock.resource_map_hash != resource_map_hash(&plain_resources(result))?;
     Ok(LockDrift {
         drift: !changes.is_empty() || !added.is_empty() || resource_drift,
         root: lock.root.clone(),

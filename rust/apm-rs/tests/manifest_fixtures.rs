@@ -18,7 +18,7 @@ use serde_json::{Map, Value, json};
 mod common;
 
 const MANIFEST_YAML_GAPS: usize = 3;
-const MCP_YAML_GAPS: usize = 4;
+const MCP_YAML_GAPS: usize = 3;
 
 use common::{enc_overlay, materialize, scratch};
 
@@ -140,18 +140,6 @@ fn yaml_gap(raw: &str, got: &Value) -> bool {
     });
     let unsupported = got.to_string().contains("unsupported YAML: ");
     non_finite || unsupported
-}
-
-/// A YAML alias to a collection: the original's objects keep their identity, so `stringify`
-/// writes `&a1` and `*a1` again; `serde_json` values are copies and come out written twice.
-/// Both texts read back to the same data.
-fn alias_copy(want: &Value, got: &Value) -> bool {
-    let (Some(w), Some(g)) = (want["next"].as_str(), got["next"].as_str()) else {
-        return false;
-    };
-    w.contains("&a")
-        && want["added"] == got["added"]
-        && yaml_rs::parse(w).ok() == yaml_rs::parse(g).ok()
 }
 
 fn load() -> Value {
@@ -304,7 +292,7 @@ fn replays_recorded_mcp_manifest_edits() {
             None => json!({ "err": case["appendErr"] }),
         };
         if !same(&want, &got) {
-            if yaml_gap(raw, &got) || alias_copy(&want, &got) {
+            if yaml_gap(raw, &got) {
                 gaps += 1;
                 continue;
             }
@@ -316,7 +304,7 @@ fn replays_recorded_mcp_manifest_edits() {
     report(&failures);
     assert_eq!(
         gaps, MCP_YAML_GAPS,
-        "cases that differ only by a yaml-rs gap or an alias copy"
+        "cases that differ only by a yaml-rs gap"
     );
 }
 

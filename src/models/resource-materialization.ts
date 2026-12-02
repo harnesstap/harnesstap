@@ -2,6 +2,7 @@ import { getDb } from "../db/connection.js";
 import { computationSlot, inStatusComputation } from "../services/status-computation.js";
 import { ulid } from "ulid";
 import type {
+  ManagedEntryRecord,
   MaterializationAction,
   MaterializationScope,
   ResourceMaterialization,
@@ -21,15 +22,97 @@ interface ResourceMaterializationRow {
   managed_container: number;
   created_at: string;
   updated_at: string;
+  managed_entries?: string | null;
 }
 
 function rowToMaterialization(
   row: ResourceMaterializationRow,
 ): ResourceMaterialization {
+  const { managed_entries: _managedEntries, ...rest } = row;
   return {
-    ...row,
+    ...rest,
     managed_container: row.managed_container === 1,
   };
+}
+
+function parseRecord(raw: string | null | undefined): ManagedEntryRecord | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return undefined;
+    const record: ManagedEntryRecord = {};
+    for (const [key, hashes] of Object.entries(parsed)) {
+      if (Array.isArray(hashes)) record[key] = hashes.filter((hash): hash is string => typeof hash === "string");
+    }
+    return record;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Per path under `rootPath`, the entries HarnessTap recorded for `platformId`
+ * the last time it wrote there: the union over the path's ownership rows. A
+ * path whose rows hold no record is left out, so its live entries are all kept.
+ */
+export function managedEntryRecordsAt(
+  rootPath: string,
+  platformId: string,
+): Record<string, ManagedEntryRecord> {
+  const rows = queryMaterializations(
+    `SELECT path, managed_entries FROM resource_materializations
+     WHERE root_path = ? AND platform_id = ? AND managed_entries IS NOT NULL
+     ORDER BY path, id`,
+    [rootPath, platformId],
+  ) as unknown as Array<{ path: string; managed_entries: string | null }>;
+  const sets = new Map<string, Map<string, Set<string>>>();
+  for (const row of rows) {
+    const record = parseRecord(row.managed_entries);
+    if (!record) continue;
+    const byKey = sets.get(row.path) ?? new Map<string, Set<string>>();
+    sets.set(row.path, byKey);
+    for (const [key, hashes] of Object.entries(record)) {
+      const set = byKey.get(key) ?? new Set<string>();
+      for (const hash of hashes) set.add(hash);
+      byKey.set(key, set);
+    }
+  }
+  const records: Record<string, ManagedEntryRecord> = {};
+  for (const [path, byKey] of sets) {
+    const record: ManagedEntryRecord = {};
+    for (const [key, hashes] of byKey) record[key] = [...hashes].sort();
+    records[path] = record;
+  }
+  return records;
+}
+
+/** Save `record` on every ownership row of `path` (what HarnessTap just wrote there). */
+export function setManagedEntriesAt(
+  rootPath: string,
+  platformId: string,
+  path: string,
+  record: ManagedEntryRecord,
+): void {
+  const sorted: ManagedEntryRecord = {};
+  for (const key of Object.keys(record).sort()) {
+    const hashes = record[key];
+    if (hashes && hashes.length > 0) sorted[key] = [...new Set(hashes)].sort();
+  }
+  getDb()
+    .prepare(
+      `UPDATE resource_materializations SET managed_entries = ?
+       WHERE root_path = ? AND platform_id = ? AND path = ?`,
+    )
+    .run(JSON.stringify(sorted), rootPath, platformId, path);
+}
+
+/** Forget what HarnessTap recorded in these files (a revert restored them). */
+export function clearManagedEntriesAt(rootPath: string, paths: readonly string[]): void {
+  const statement = getDb().prepare(
+    `UPDATE resource_materializations SET managed_entries = NULL
+     WHERE root_path = ? AND path = ?`,
+  );
+  for (const path of new Set(paths)) statement.run(rootPath, path);
 }
 
 function queryMaterializations(

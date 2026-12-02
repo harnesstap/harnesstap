@@ -5,7 +5,7 @@ import { listCursorPluginPinCreateInputs } from "../plugins/cursor-installed.js"
 import { isHostPluginPinResource, emitHostPluginTrees } from "../services/host-plugin-serialize.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import {
   emitCursorMcpServerEntry,
   parseMcpServersDocument,
@@ -346,14 +346,13 @@ export class CursorSerializer extends BaseSerializer {
         })),
         { version: 1, shape: "flat" },
       );
-      files.push({
-        path: hooksPath,
-        content: overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          generated as unknown as Record<string, unknown>,
-          { mergeObjectKeys: ["hooks"] },
-        ),
-      });
+      this.pushHooksConfigFile(
+        files,
+        hooksPath,
+        this.readFile(join(projectRoot, hooksPath)),
+        generated as unknown as Record<string, unknown>,
+        options,
+      );
     }
 
     const mcps = this.mcpServersForTarget(resources, mcpPath);
@@ -364,14 +363,26 @@ export class CursorSerializer extends BaseSerializer {
           resource.metadata as McpServerMetadata,
         );
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpServers,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          stale.existing,
           { mcpServers },
           { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
+        stale.recorded,
+      );
     }
 
     if (target === "global") {

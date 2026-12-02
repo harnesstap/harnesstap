@@ -3,8 +3,8 @@ import { parse } from "smol-toml";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import {
-  overlayJsonPreservingFormat,
   overlayTomlPreservingFormat,
+  managedKeyShape,
 } from "../services/format-preserving-config.js";
 import { buildHooksJson, scanHooksFile } from "../services/hook-serialization.js";
 import { parseMcpToolFilters } from "../services/mcp-config-bridge.js";
@@ -628,14 +628,26 @@ export class CodexSerializer extends BaseSerializer {
         }
       }
 
-      files.push({
-        path: configPath,
-        content: overlayTomlPreservingFormat(
-          existingContent,
+      const stale = this.withoutStaleServerFields(
+        configPath,
+        existingContent,
+        "toml",
+        "mcp_servers",
+        (overlay.mcp_servers ?? {}) as Record<string, Record<string, unknown>>,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        configPath,
+        () => overlayTomlPreservingFormat(
+          stale.existing,
           overlay,
           mergeConfigDocuments,
         ),
-      });
+        options,
+        managedKeyShape(overlay, ["mcp_servers", "permissions", "shell_environment_policy"]),
+        stale.recorded,
+      );
     }
 
     if (commandsPath) {
@@ -655,14 +667,13 @@ export class CodexSerializer extends BaseSerializer {
           name: r.name,
         })),
       );
-      files.push({
-        path: hooksPath,
-        content: overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, hooksPath)),
-          generated as unknown as Record<string, unknown>,
-          { mergeObjectKeys: ["hooks"] },
-        ),
-      });
+      this.pushHooksConfigFile(
+        files,
+        hooksPath,
+        this.readFile(join(projectRoot, hooksPath)),
+        generated as unknown as Record<string, unknown>,
+        options,
+      );
     }
 
     return files;

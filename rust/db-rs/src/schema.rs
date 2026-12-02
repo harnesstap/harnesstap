@@ -5,7 +5,7 @@ use crate::schema_sql as sql;
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, params};
 
-pub const SCHEMA_VERSION: i64 = 44;
+pub const SCHEMA_VERSION: i64 = 45;
 
 /// `InitializeSchemaOptions`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -72,6 +72,19 @@ fn migrate_apply_removal_backups_in_trash(db: &Connection) -> Result<()> {
     exec(
         db,
         "ALTER TABLE apply_removal_backups ADD COLUMN in_trash INTEGER NOT NULL DEFAULT 0",
+    )
+}
+
+/// Per shared config path: hashes of the entries HarnessTap added there and
+/// still manages, so it can later remove only those (never the user's).
+fn migrate_materialization_managed_entries(db: &Connection) -> Result<()> {
+    let columns = table_columns(db, "resource_materializations")?;
+    if columns.is_empty() || columns.iter().any(|c| c == "managed_entries") {
+        return Ok(());
+    }
+    exec(
+        db,
+        "ALTER TABLE resource_materializations ADD COLUMN managed_entries TEXT",
     )
 }
 
@@ -385,6 +398,7 @@ fn run_migration(db: &Connection, version: i64) -> Result<()> {
         42 => migrate_upstream_checks(db),
         43 => migrate_notifications(db),
         44 => migrate_apply_removal_backups_in_trash(db),
+        45 => migrate_materialization_managed_entries(db),
         _ => Ok(()),
     }
 }
@@ -429,11 +443,25 @@ pub fn initialize_schema(db: &Connection, options: InitializeSchemaOptions) -> R
         exec(db, "PRAGMA foreign_keys = OFF")?;
     }
     let result = (|| {
-        let tx = db.unchecked_transaction().map_err(err)?;
-        if current == 0 {
+        // IMMEDIATE takes the write lock before reading, so a second process
+        // waits here, then reads the version the first one left and skips the
+        // migrations already run.
+        let tx = rusqlite::Transaction::new_unchecked(db, rusqlite::TransactionBehavior::Immediate)
+            .map_err(err)?;
+        let locked = schema_version(&tx);
+        if locked > SCHEMA_VERSION {
+            return Err(format!(
+                "Database schema v{locked} is newer than this binary (v{SCHEMA_VERSION}). \
+                 Use a matching HarnessTap build, or point HARNESSTAP_HOME at a compatible database."
+            ));
+        }
+        if locked == SCHEMA_VERSION {
+            return Ok(());
+        }
+        if locked == 0 {
             run_migration(&tx, 22)?;
         }
-        let start = if current == 0 { 23 } else { current + 1 };
+        let start = if locked == 0 { 23 } else { locked + 1 };
         for v in start..=SCHEMA_VERSION {
             run_migration(&tx, v)?;
             tx.execute("UPDATE schema_version SET version = ?", [v])

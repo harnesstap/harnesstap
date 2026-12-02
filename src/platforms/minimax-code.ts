@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { managedKeyShape } from "../services/format-preserving-config.js";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { parseMcpServerEntry, parseMcpServersDocument } from "../services/mcp-config-bridge.js";
@@ -238,11 +239,22 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
       for (const server of mcpServers) {
         servers[server.name] = emitMinimaxMcpServer(server.metadata as McpServerMetadata);
       }
-      const existing = this.readFile(join(projectRoot, PROJECT_MCP_PATH));
-      files.push({
-        path: PROJECT_MCP_PATH,
-        content: mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
-      });
+      const stale = this.withoutStaleServerFields(
+        PROJECT_MCP_PATH,
+        this.readFile(join(projectRoot, PROJECT_MCP_PATH)),
+        "json",
+        "mcpServers",
+        servers,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        PROJECT_MCP_PATH,
+        () => mergeMinimaxMcpContent(stale.existing, JSON.stringify({ mcpServers: servers })),
+        options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+        stale.recorded,
+      );
     }
 
     return files;
@@ -279,11 +291,22 @@ export class MiniMaxCodeSerializer extends BaseSerializer {
       servers[server.name] = emitMinimaxMcpServer(server.metadata as McpServerMetadata);
     }
 
-    const existing = this.readFile(join(homeRoot, MINIMAX_MCP_RELATIVE));
-    files.push({
-      path: MINIMAX_MCP_RELATIVE,
-      content: mergeMinimaxMcpContent(existing, JSON.stringify({ mcpServers: servers })),
-    });
+    const stale = this.withoutStaleServerFields(
+      MINIMAX_MCP_RELATIVE,
+      this.readFile(join(homeRoot, MINIMAX_MCP_RELATIVE)),
+      "json",
+      "mcpServers",
+      servers,
+      options,
+    );
+    this.pushSharedConfigFile(
+      files,
+      MINIMAX_MCP_RELATIVE,
+      () => mergeMinimaxMcpContent(stale.existing, JSON.stringify({ mcpServers: servers })),
+      options,
+      managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+      stale.recorded,
+    );
 
     return files;
   }

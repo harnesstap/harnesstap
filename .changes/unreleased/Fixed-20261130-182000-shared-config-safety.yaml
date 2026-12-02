@@ -1,0 +1,5 @@
+kind: Fixed
+body: When HarnessTap updates an MCP server in a config file it shares with other tools, it now keeps the settings it does not manage on that server, such as a timeout or a working folder, and in OpenCode it keeps a server you turned off turned off and keeps its headers. It backs up a shared config file before it changes it, and it never replaces a config file it cannot read; it leaves the file as it is and shows a warning instead.
+time: 2026-11-30T18:20:00.000000Z
+custom:
+  Issue: ""

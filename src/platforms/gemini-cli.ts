@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
-import { overlayJsonPreservingFormat, parseJsonObject } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, parseJsonObject, managedKeyShape } from "../services/format-preserving-config.js";
 import {
   emitGeminiMcpServerEntry,
   parseMcpServersDocument,
@@ -348,14 +348,26 @@ export class GeminiCliSerializer extends BaseSerializer {
       for (const r of mcps) {
         mcpServers[r.name] = emitGeminiMcpServerEntry(r.metadata as McpServerMetadata);
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
-          this.readFile(join(projectRoot, mcpPath)),
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpServers,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          stale.existing,
           { mcpServers },
-          { mergeObjectKeys: ["mcpServers"], onUnparseable: "keep" },
+          { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
+        stale.recorded,
+      );
     }
 
     return files;

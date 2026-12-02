@@ -32,6 +32,12 @@ local_deployed_file_hashes:
   AGENTS.md: sha256:a08f69d919d83cc0a5217cafa69c1cbe4d70e2aacb921c325276825282e607b8
   gemini-extension.json: sha256:c1fe512587823e0efc136f4da1d283d60f20a8602aa833c1d3f3a7ec4066e9d7
   opencode.json: sha256:019b926c2c2381f1e6ade79730a15696659dfa8e687f25ddfab6cac237920ff8
+local_deployed_managed_hashes:
+  .codex/config.toml: sha256:480e0a1bc6cad4f519b6fef14bc37f9e276225a6a28828fea99785535be4666c
+  .cursor/mcp.json: sha256:658eb67d7aac2931a1a0b9ee58768ec6cf8614aeeb23287309b36e6a69ab16ad
+  .gemini/settings.json: sha256:3d072cbf5b9b0cd25237a4dffef852d48b4a3bb27b1f8ca5f144958d0db42a8a
+  .mcp.json: sha256:658eb67d7aac2931a1a0b9ee58768ec6cf8614aeeb23287309b36e6a69ab16ad
+  opencode.json: sha256:7f47671cde27f7f4868042fbad65f21d9269013783ca409705a5446f1311eba1
 root: demo
 resource_map_hash: sha256:f5976fabbaa1ec3c907b42bdd84c306d67c3696481ec4e8c4c603f0b18e3fe8c
 plugins: []
