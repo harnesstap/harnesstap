@@ -16,4 +16,5 @@ pub mod policy;
 pub mod project_config;
 pub mod skill_auxiliary;
 pub mod targets;
+pub mod unicode_scan;
 pub mod zip_archive;
