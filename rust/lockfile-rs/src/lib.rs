@@ -48,6 +48,8 @@ pub enum LockError {
     Type(&'static str),
     /// A file system error.
     Io(std::io::Error),
+    /// The plugin model failed to read its database.
+    Model(String),
 }
 
 impl std::fmt::Display for LockError {
@@ -57,6 +59,7 @@ impl std::fmt::Display for LockError {
             Self::Yaml(e) => write!(f, "{e:?}"),
             Self::Type(m) => f.write_str(m),
             Self::Io(e) => write!(f, "{e}"),
+            Self::Model(m) => f.write_str(m),
         }
     }
 }
@@ -220,14 +223,16 @@ pub enum OriginLocator {
     Other,
 }
 
-/// The plugin model and the origin helpers, not ported yet.
+/// What the lockfile reads from the plugin model and the origin helpers:
+/// `apm_rs::plugin_lookup::ModelLookup` answers from the real model (apm-rs owns
+/// `canonicalApmRepoUrl` and depends on this crate, hence the trait).
 pub trait PluginLookup {
     /// `getPluginById`, reduced to its origin fields.
-    fn plugin(&self, plugin_id: &str) -> Option<PluginOrigin>;
+    fn plugin(&self, plugin_id: &str) -> Result<Option<PluginOrigin>, LockError>;
     /// `getPluginResources`.
-    fn plugin_resources(&self, plugin_id: &str) -> Vec<Resource>;
+    fn plugin_resources(&self, plugin_id: &str) -> Result<Vec<Resource>, LockError>;
     /// `recoverOriginLocator(getPluginById(pluginId))`, for a plugin that exists.
-    fn recover_origin_locator(&self, plugin_id: &str) -> Option<OriginLocator>;
+    fn recover_origin_locator(&self, plugin_id: &str) -> Result<Option<OriginLocator>, LockError>;
     /// `canonicalApmRepoUrl`.
     fn canonical_apm_repo_url(&self, url: &str) -> String;
 }
@@ -275,7 +280,7 @@ pub fn resource_map_hash(resources: &[Resource]) -> Result<String, LockError> {
 
 /// `pluginIntegrity`.
 pub fn plugin_integrity(lookup: &dyn PluginLookup, plugin_id: &str) -> Result<String, LockError> {
-    fingerprint_entries(&lookup.plugin_resources(plugin_id))
+    fingerprint_entries(&lookup.plugin_resources(plugin_id)?)
 }
 
 fn lock_source(plugin: &SelectedPlugin) -> LockSource {
@@ -295,11 +300,11 @@ fn non_empty(s: Option<&String>) -> Option<String> {
 fn git_fields(
     lookup: &dyn PluginLookup,
     plugin_id: &str,
-) -> (Option<String>, Option<String>, Option<String>) {
-    let Some(plugin) = lookup.plugin(plugin_id) else {
-        return (None, None, None);
+) -> Result<(Option<String>, Option<String>, Option<String>), LockError> {
+    let Some(plugin) = lookup.plugin(plugin_id)? else {
+        return Ok((None, None, None));
     };
-    let locator = lookup.recover_origin_locator(plugin_id);
+    let locator = lookup.recover_origin_locator(plugin_id)?;
     let repo_url = match &locator {
         Some(OriginLocator::Git { url, .. }) => Some(lookup.canonical_apm_repo_url(url)),
         _ => non_empty(plugin.origin_locator.as_ref()),
@@ -313,7 +318,7 @@ fn git_fields(
         _ => None,
     };
     let resolved_ref = commit.as_ref().map(|c| pinned.unwrap_or_else(|| c.clone()));
-    (repo_url, commit, resolved_ref)
+    Ok((repo_url, commit, resolved_ref))
 }
 
 /// `mergeGitLockFields`.
@@ -401,7 +406,7 @@ pub fn lockfile_from_resolution(
                     .and_then(|l| l.iter().find(|i| i.name == plugin.name))
                     .and_then(|i| i.declared_license.clone()),
             };
-            let (repo_url, resolved_commit, resolved_ref) = git_fields(lookup, &plugin.plugin_id);
+            let (repo_url, resolved_commit, resolved_ref) = git_fields(lookup, &plugin.plugin_id)?;
             let entry = LockEntry {
                 name: plugin.name.clone(),
                 version: plugin.version.clone(),
