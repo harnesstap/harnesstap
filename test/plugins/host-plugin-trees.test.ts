@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { listCursorPluginPinCreateInputs } from "../../src/plugins/cursor-installed.ts";
 import { CursorSerializer } from "../../src/platforms/cursor.ts";
 import { ClaudeCodeSerializer } from "../../src/platforms/claude-code.ts";
-import { generateFiles, materializeFiles } from "../../src/services/applier.ts";
+import { generateFiles, materializeFiles, writeFiles } from "../../src/services/applier.ts";
+import { getDb } from "../../src/db/connection.ts";
+import { listApplyRemovalBackups } from "../../src/models/apply-removal-backup.ts";
 import type { Resource, SurfaceWarning } from "../../src/types.ts";
 import { createResource } from "../../src/models/resource.ts";
 import { recordResourceMaterialization } from "../../src/models/resource-materialization.ts";
@@ -586,6 +588,122 @@ describe("host plugin serialize", () => {
       expect(warnings.map((warning) => warning.category)).toContain("cursor-local-plugin");
     } finally {
       cleanupDir(home);
+    }
+  });
+});
+
+describe("Claude host plugin registry safety", () => {
+  const registryPath = ".claude/plugins/installed_plugins.json";
+  const serializeDemo = async (home: string, pin: Resource) => {
+    const warnings: SurfaceWarning[] = [];
+    const files = await new ClaudeCodeSerializer().serialize([pin], home, {
+      target: "global",
+      projectRoot: home,
+      surfaceWarnings: warnings,
+    });
+    return { files, warnings };
+  };
+
+  it("keeps unknown top-level keys, other refs and scopes, and merges the row key by key", async () => {
+    const home = createTempDir("host-plugin-registry-merge-");
+    try {
+      const { pin } = writeDemoModPin(home);
+      const existing = {
+        version: 2,
+        plugins: {
+          "demo@demo-market": [
+            { scope: "user", installPath: "cache/demo-market/demo/0.9.0", version: "0.9.0" },
+            { scope: "project", installPath: "cache/demo-market/demo/0.8.0", version: "0.8.0", projectPath: "/work" },
+          ],
+          "other@mkt": [{ scope: "user", installPath: "cache/mkt/other/2.0.0", version: "2.0.0" }],
+        },
+        hostSchema: "claude-installed/3",
+        lastSync: { at: "2026-01-02T00:00:00.000Z" },
+      };
+      writeTextFile(join(home, registryPath), JSON.stringify(existing, null, 2));
+      const { files } = await serializeDemo(home, pin);
+      const written = JSON.parse(files.find((file) => file.path === registryPath)?.content ?? "{}");
+      expect(Object.keys(written)).toEqual(["version", "plugins", "hostSchema", "lastSync"]);
+      expect(written.hostSchema).toBe("claude-installed/3");
+      expect(written.lastSync).toEqual(existing.lastSync);
+      expect(written.plugins["other@mkt"]).toEqual(existing.plugins["other@mkt"]);
+      expect(written.plugins["demo@demo-market"]).toEqual([
+        {
+          ...existing.plugins["demo@demo-market"][0],
+          installPath: join(home, ".claude/plugins/cache/demo-market/demo/1.0.0"),
+          version: "1.0.0",
+        },
+        existing.plugins["demo@demo-market"][1],
+      ]);
+    } finally {
+      cleanupDir(home);
+    }
+  });
+
+  it("never repoints a registry row Claude Code wrote, and leaves that install alone with a warning", async () => {
+    const home = createTempDir("host-plugin-registry-user-row-");
+    try {
+      const { pin } = writeDemoModPin(home);
+      const userRow = {
+        scope: "user",
+        installPath: "cache/demo-market/demo/0.9.0",
+        version: "0.9.0",
+        installedAt: "2026-01-01T00:00:00.000Z",
+        lastUpdated: "2026-01-01T00:00:00.000Z",
+        gitCommitSha: "abc123",
+      };
+      const existing = { version: 2, plugins: { "demo@demo-market": [userRow] } };
+      writeTextFile(join(home, registryPath), JSON.stringify(existing, null, 2));
+      const { files, warnings } = await serializeDemo(home, pin);
+      expect(files.some((file) => file.path === registryPath)).toBe(false);
+      expect(files.some((file) => file.path.startsWith(".claude/plugins/cache/"))).toBe(false);
+      expect(warnings).toContainEqual(expect.objectContaining({
+        harness: "claude-code",
+        category: "claude-plugin-install",
+        path: join(home, ".claude/plugins/cache/demo-market/demo/0.9.0"),
+        message: `Claude Code already has demo@demo-market installed at ${join(home, ".claude/plugins/cache/demo-market/demo/0.9.0")}, outside HarnessTap. Left that install in place.`,
+      }));
+    } finally {
+      cleanupDir(home);
+    }
+  });
+
+  it("never replaces a registry it cannot read, and leaves the plugin unregistered with a warning", async () => {
+    for (const text of ["{ not json", "", "[]", JSON.stringify({ plugins: [] }), JSON.stringify({ plugins: { "demo@demo-market": { scope: "user" } } })]) {
+      const home = createTempDir("host-plugin-registry-refuse-");
+      try {
+        const { pin } = writeDemoModPin(home);
+        writeTextFile(join(home, registryPath), text);
+        const { files, warnings } = await serializeDemo(home, pin);
+        expect(files.some((file) => file.path === registryPath)).toBe(false);
+        const settings = files.find((file) => file.path === ".claude/settings.json")?.content;
+        expect(settings ?? "").not.toContain("demo@demo-market");
+        expect(warnings.filter((w) => w.category === "claude-plugin-registry").map((w) => w.path)).toEqual([registryPath]);
+        expect(readFileSync(join(home, registryPath), "utf8")).toBe(text);
+      } finally {
+        cleanupDir(home);
+      }
+    }
+  });
+
+  it("backs up the registry on disk before an apply rewrites it", async () => {
+    const ctx = await createInitializedTestContext("host-plugin-registry-backup");
+    try {
+      const before = JSON.stringify({ version: 2, plugins: {}, hostSchema: "x" }, null, 2);
+      writeTextFile(join(ctx.homeDir, registryPath), before);
+      const next = `${JSON.stringify({ version: 2, plugins: { "a@b": [] }, hostSchema: "x" }, null, 2)}\n`;
+      writeFiles([{ path: registryPath, content: next }], ctx.homeDir);
+      expect(readFileSync(join(ctx.homeDir, registryPath), "utf8")).toBe(next);
+      const rows = getDb()
+        .prepare("SELECT relative_path FROM apply_removal_backups")
+        .all() as Array<{ relative_path: string }>;
+      expect(rows.map((row) => row.relative_path)).toEqual([registryPath]);
+      const backups = listApplyRemovalBackups({
+        apply_id: (getDb().prepare("SELECT apply_id FROM apply_removal_backups").get() as { apply_id: string }).apply_id,
+      });
+      expect(backups[0]?.content.toString("utf8")).toBe(before);
+    } finally {
+      await ctx.cleanup();
     }
   });
 });

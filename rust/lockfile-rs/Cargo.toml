@@ -8,6 +8,7 @@ description = "Rust port of src/services/lockfile.ts: apm.lock.yaml, built from 
 
 [dependencies]
 collate-rs = { path = "../collate-rs" }
+config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 models-rs = { path = "../models-rs" }

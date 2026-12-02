@@ -646,6 +646,20 @@ function backupAndUnlink(input: {
   input.removedPaths.push(fullPath);
 }
 
+/**
+ * Back up the file or link at `relativePath` before it is removed or replaced
+ * outside the safe removal: a removal backup row, with the bytes in the
+ * apply's trash folder (a link as its target).
+ */
+export function backupFileForRemoval(input: {
+  rootPath: string;
+  relativePath: string;
+  applyId: string;
+  snapshotId?: string | null;
+}): void {
+  backupOnDiskFile(input);
+}
+
 export function backupAndRewriteFile(input: {
   rootPath: string;
   relativePath: string;

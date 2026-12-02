@@ -477,7 +477,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -1939,6 +1939,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -2074,7 +2082,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -2683,7 +2691,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -4145,6 +4153,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -4280,7 +4296,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -4983,7 +4999,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -5706,7 +5722,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -6071,7 +6087,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -6444,7 +6460,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -7382,6 +7398,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -7399,7 +7423,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -7739,7 +7763,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -8677,6 +8701,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -8694,7 +8726,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -9010,7 +9042,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -9856,6 +9888,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -9873,7 +9913,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -10183,7 +10223,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -10901,6 +10941,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -10918,7 +10966,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -11685,7 +11733,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -11989,7 +12037,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -12635,6 +12683,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -12770,7 +12826,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -13080,7 +13136,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -13798,6 +13854,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -13815,7 +13879,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -14167,7 +14231,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -15025,6 +15089,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -15160,7 +15232,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -15512,7 +15584,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -16375,6 +16447,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -16514,7 +16594,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -17245,7 +17325,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -17808,7 +17888,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -19281,6 +19361,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -19416,7 +19504,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -19549,7 +19637,7 @@
  {
   "name": "newer than this binary",
   "setup": "CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (45);",
-  "error": "Database schema v45 is newer than this binary (v44). Use a matching HarnessTap build, or point HARNESSTAP_HOME at a compatible database.",
+  "error": null,
   "dump": {
    "master": [
     {
@@ -20124,7 +20212,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -21586,6 +21674,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -21721,7 +21817,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -22330,7 +22426,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -23792,6 +23888,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -23927,7 +24031,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {
@@ -24536,7 +24640,7 @@
      "type": "table",
      "name": "resource_materializations",
      "tbl_name": "resource_materializations",
-     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
+     "sql": "CREATE TABLE resource_materializations (\n      id TEXT PRIMARY KEY,\n      resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,\n      scope TEXT NOT NULL CHECK(scope IN ('global', 'project')),\n      project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,\n      root_path TEXT NOT NULL,\n      platform_id TEXT NOT NULL,\n      path TEXT NOT NULL,\n      action TEXT NOT NULL CHECK(action IN ('delete-file', 'delete-directory', 'edit-file')),\n      ownership_key TEXT NOT NULL,\n      generated_hash TEXT NOT NULL,\n      managed_container INTEGER NOT NULL DEFAULT 0,\n      created_at TEXT NOT NULL,\n      updated_at TEXT NOT NULL, managed_entries TEXT,\n      UNIQUE(resource_id, scope, project_id, root_path, platform_id, path, ownership_key)\n    )"
     },
     {
      "type": "table",
@@ -26000,6 +26104,14 @@
        "notnull": 1,
        "dflt_value": null,
        "pk": 0
+      },
+      {
+       "cid": 13,
+       "name": "managed_entries",
+       "type": "TEXT",
+       "notnull": 0,
+       "dflt_value": null,
+       "pk": 0
       }
      ],
      "rows": []
@@ -26135,7 +26247,7 @@
       }
      ],
      "rows": [
-      "{\"version\":44}"
+      "{\"version\":45}"
      ]
     },
     {

@@ -8,6 +8,7 @@ import {
   mergeMuseSettingsContent,
 } from "../../src/services/merged-host-config.ts";
 import { mergeSkillMarkdown } from "../../src/services/merge-skill-markdown.ts";
+import { UnparseableConfigError } from "../../src/services/format-preserving-config.ts";
 
 describe("mergeClaudeUserJsonContent", () => {
   it("overlays mcpServers and keeps oauth plus projects", () => {
@@ -54,7 +55,7 @@ describe("mergeClaudeUserJsonContent", () => {
   it("does not replace unparseable live ~/.claude.json", () => {
     const live = "{ not-json";
     const generated = JSON.stringify({ mcpServers: { docs: { command: "x" } } });
-    expect(mergeClaudeUserJsonContent(live, generated)).toBe(live);
+    expect(() => mergeClaudeUserJsonContent(live, generated)).toThrow(UnparseableConfigError);
   });
 
   it("treats ~/.claude.json as mergeable host config", () => {
@@ -98,7 +99,8 @@ describe("mergeClaudeSettingsContent", () => {
     };
 
     expect(merged.model).toBe("opus");
-    expect(merged.permissions.allow).toEqual(["Bash(*)"]);
+    // Read(*) is the user's: with no record of HarnessTap adding it, it stays.
+    expect(merged.permissions.allow).toEqual(["Read(*)", "Bash(*)"]);
     expect(merged.env).toEqual({ KEEP: "yes", DEMO_KEY: "new" });
   });
 

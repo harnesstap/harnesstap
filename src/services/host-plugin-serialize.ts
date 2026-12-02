@@ -20,7 +20,6 @@ import type {
 import {
   getInstalledPluginRecord,
   type InstalledPluginRecord,
-  type InstalledPluginsFile,
   resolveInstalledRecordPath,
 } from "../plugins/claude-installed.js";
 import {
@@ -29,12 +28,14 @@ import {
   remoteMarketplaceUrl,
 } from "./claude-marketplace-registration.js";
 import { parsePluginRef } from "../plugins/host-plugin-manifest.js";
+import { mergeInstalledPluginRecordContent } from "../plugins/claude-installed.js";
 import { readHostPluginViewRecord } from "./package-cache/host-plugin-views.js";
-import { isHarnessTapClaudeRecord } from "./claude-plugin-record-owner.js";
+import { hasClaudeWrittenRecordShape, isHarnessTapClaudeRecord } from "./claude-plugin-record-owner.js";
 import { filterHostPluginRuntimeFiles } from "./host-plugin-runtime-modules.js";
 import { resolveInstallRoot } from "./resource-sync.js";
 import { translateEmittedSpecTree } from "./host-plugin-spec-emit.js";
 import { mergeClaudeSettingsContent } from "./merged-host-config.js";
+import { UnparseableConfigError, unreadableConfigWarning } from "./format-preserving-config.js";
 
 const SKIP_DIR_NAMES = new Set([".git", "node_modules", ".refresh-staging"]);
 
@@ -202,36 +203,11 @@ function upsertSerializedFile(
 ): void {
   const index = files.findIndex((file) => file.path === path);
   if (index >= 0) {
-    files[index] = { path, content };
+    const previous = files[index]?.managedEntries;
+    files[index] = { path, content, ...(previous ? { managedEntries: previous } : {}) };
     return;
   }
   files.push({ path, content });
-}
-
-function mergeInstalledPluginsContent(
-  existingRaw: string | undefined,
-  ref: string,
-  record: InstalledPluginRecord,
-): string {
-  let file: InstalledPluginsFile = { version: 2, plugins: {} };
-  if (existingRaw) {
-    try {
-      const fromString = JSON.parse(existingRaw) as InstalledPluginsFile;
-      file = {
-        version: fromString.version ?? 2,
-        plugins: { ...(fromString.plugins ?? {}) },
-      };
-    } catch {
-      file = { version: 2, plugins: {} };
-    }
-  }
-
-  const current = file.plugins[ref] ?? [];
-  const prior = current.find((row) => row.scope === record.scope);
-  const rest = current.filter((row) => row.scope !== record.scope);
-  // Keep fields Claude Code adds to its records (install dates, commit).
-  file.plugins[ref] = [prior ? { ...prior, ...record } : record, ...rest];
-  return `${JSON.stringify(file, null, 2)}\n`;
 }
 
 function enabledPluginsFromRaw(raw: string | undefined): Record<string, boolean> {
@@ -284,10 +260,17 @@ function mergeEnabledPlugin(
     ...(disabledByUser ? {} : { [ref]: true }),
   };
   const overlay = JSON.stringify({ enabledPlugins: enabled }, null, 2);
-  const merged = mergeClaudeSettingsContent(
-    generated ?? existingOnDisk,
-    overlay,
-  );
+  let merged: string;
+  try {
+    merged = mergeClaudeSettingsContent(
+      generated ?? existingOnDisk,
+      overlay,
+    );
+  } catch (error) {
+    if (!(error instanceof UnparseableConfigError)) throw error;
+    surfaceWarnings?.push(unreadableConfigWarning("claude-code", settingsPath));
+    return;
+  }
   upsertSerializedFile(files, settingsPath, merged);
 }
 
@@ -383,12 +366,14 @@ export function emitHostPluginTrees(
       && remoteMarketplaceUrl(options.homeRoot, marketplaceName(resource))
       ? marketplaceName(resource)
       : undefined;
-    if (remoteMarketplace) {
-      const foreign = foreignClaudeInstall(
-        options.homeRoot,
-        originRef,
-        hostPluginRelativeRoot("claude-code", resource),
-      );
+    if (options.layout === "claude-code") {
+      const foreign = remoteMarketplace
+        ? foreignClaudeInstall(
+          options.homeRoot,
+          originRef,
+          hostPluginRelativeRoot("claude-code", resource),
+        )
+        : userClaudeRecordPath(options.homeRoot, originRef);
       if (foreign) {
         options.surfaceWarnings?.push({
           harness: "claude-code",
@@ -478,20 +463,36 @@ export function emitHostPluginTrees(
         installPath: join(options.homeRoot, relativeRoot),
         version: metadata.resolved_version ?? "unknown",
       };
+      let merged: string;
+      try {
+        const existing = files.find((file) => file.path === installedPath)?.content
+          ?? (existsSync(join(options.homeRoot, installedPath))
+            ? readFileSync(join(options.homeRoot, installedPath), "utf-8")
+            : undefined);
+        merged = mergeInstalledPluginRecordContent(
+          existing,
+          originRef,
+          record,
+          join(options.homeRoot, installedPath),
+        );
+      } catch (error) {
+        // Never replace a registry HarnessTap cannot read: leave it, and the
+        // plugin's settings entry, as they are.
+        options.surfaceWarnings?.push({
+          harness: "claude-code",
+          path: installedPath,
+          category: "claude-plugin-registry",
+          message: `${(error as Error).message}. ${originRef} was not registered with Claude Code; fix or move the file and apply again.`,
+          alias_harnesses: [],
+        });
+        continue;
+      }
       if (remoteMarketplace) {
         const plugins = claudeMarketplaces.get(remoteMarketplace) ?? [];
         plugins.push({ name: resource.name, version: record.version, relativeRoot });
         claudeMarketplaces.set(remoteMarketplace, plugins);
       }
-      const existing = files.find((file) => file.path === installedPath)?.content
-        ?? (existsSync(join(options.homeRoot, installedPath))
-          ? readFileSync(join(options.homeRoot, installedPath), "utf-8")
-          : undefined);
-      upsertSerializedFile(
-        files,
-        installedPath,
-        mergeInstalledPluginsContent(existing, originRef, record),
-      );
+      upsertSerializedFile(files, installedPath, merged);
       mergeEnabledPlugin(files, options.homeRoot, originRef, options.surfaceWarnings);
     }
   }
@@ -528,6 +529,17 @@ function isClaudeReadPluginFile(relativePath: string, encoding?: "utf8" | "base6
 function isMirroredHostPluginView(folder: string): boolean {
   const record = readHostPluginViewRecord(folder);
   return record?.created === true && !record.legacy && Object.keys(record.files).length > 0;
+}
+
+/**
+ * Where Claude Code has `originRef` installed by the user, if it does: the
+ * plugin record carries more than HarnessTap writes (Claude Code adds install
+ * dates and the commit). HarnessTap never points such a record somewhere else.
+ */
+function userClaudeRecordPath(homeRoot: string, originRef: string): string | undefined {
+  const record = getInstalledPluginRecord(homeRoot, originRef);
+  if (!record || !hasClaudeWrittenRecordShape(record)) return undefined;
+  return resolveInstalledRecordPath(homeRoot, record);
 }
 
 /**

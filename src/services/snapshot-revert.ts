@@ -30,6 +30,7 @@ import {
 import { restoreForgottenSettingsMarketplaces } from "./claude-settings-marketplaces.js";
 import { isClaudeSettingsPath, restoreForgottenEnabledKeys } from "./claude-enabled-plugin-keys.js";
 import { restoreRemovedHostPluginViews, restoreRemovedOwnership } from "./removed-ownership.js";
+import { clearManagedEntriesAt } from "../models/resource-materialization.js";
 import {
   heldBackByRegistry,
   registersNoPlugin,
@@ -388,6 +389,9 @@ export function executeRevert(
       restoredPaths: restored,
       hashOf: hashFileOrLink,
     });
+    // A restored file holds what it held before: forget the entries HarnessTap
+    // recorded adding there, so none of them is removed later as its own.
+    clearManagedEntriesAt(plan.rootPath, restored);
     for (const path of new Set(restored)) {
       if (!isClaudeSettingsPath(path)) continue;
       restoreForgottenEnabledKeys(resolve(plan.rootPath, path), plan.id);
@@ -395,7 +399,9 @@ export function executeRevert(
     }
   }
 
-  if (!options.dryRun) reconcileMarketplacePluginTrees(plan.rootPath);
+  if (!options.dryRun) {
+    reconcileMarketplacePluginTrees(plan.rootPath, { applyId: options.applyId ?? plan.id, snapshotId: plan.id });
+  }
 
   const warnings = [
     ...skippedWarnings(skipped),

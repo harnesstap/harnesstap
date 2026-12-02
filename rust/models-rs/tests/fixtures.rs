@@ -331,6 +331,24 @@ fn call(ctx: &Ctx, home: &str, cwd: &str, f: &str, a: &[Value]) -> Result<Value>
         "listMaterializationsForRoot" => to_value(
             resource_materialization::list_materializations_for_root(ctx, &str_arg(0)),
         ),
+        "managedEntryRecordsAt" => Value::Object(
+            resource_materialization::managed_entry_records_at(ctx, &str_arg(0), &str_arg(1)),
+        ),
+        "setManagedEntriesAt" => {
+            resource_materialization::set_managed_entries_at(
+                ctx,
+                &str_arg(0),
+                &str_arg(1),
+                &str_arg(2),
+                a[3].as_object().unwrap(),
+            )?;
+            Value::Null
+        }
+        "clearManagedEntriesAt" => {
+            let paths: Vec<String> = serde_json::from_value(a[1].clone()).unwrap();
+            resource_materialization::clear_managed_entries_at(ctx, &str_arg(0), &paths)?;
+            Value::Null
+        }
         "listMaterializationsForRootPath" => to_value(
             resource_materialization::list_materializations_for_root_path(
                 ctx,

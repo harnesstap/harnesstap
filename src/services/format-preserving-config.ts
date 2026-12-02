@@ -7,6 +7,7 @@ import {
   type ParseError,
 } from "jsonc-parser";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
+import type { ManagedKeyShape, SurfaceWarning } from "../types.js";
 
 export function ensureTrailingNewline(text: string): string {
   if (text.length === 0 || text.endsWith("\n")) {
@@ -27,6 +28,78 @@ export function canonicalJson(value: unknown): string {
     .sort()
     .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
     .join(",")}}`;
+}
+
+/**
+ * The keys an overlay writes: every top-level key, and under each of
+ * `mergeObjectKeys` each entry with the keys it writes in that entry.
+ */
+export function managedKeyShape(
+  overlay: Record<string, unknown>,
+  mergeObjectKeys: readonly string[] = [],
+): ManagedKeyShape {
+  const shape: ManagedKeyShape = {};
+  for (const [key, value] of Object.entries(overlay)) {
+    if (!mergeObjectKeys.includes(key) || !isRecord(value)) {
+      shape[key] = true;
+      continue;
+    }
+    const entries: Record<string, true | string[]> = {};
+    for (const [name, entry] of Object.entries(value)) {
+      entries[name] = isRecord(entry) ? Object.keys(entry) : true;
+    }
+    shape[key] = entries;
+  }
+  return shape;
+}
+
+/**
+ * The canonical JSON of the values `shape` names in a JSON or TOML config's
+ * text, or undefined when the text does not parse. A key missing from the
+ * file is left out, so removing a managed key changes the result.
+ */
+export function managedKeysProjection(
+  path: string,
+  content: string,
+  shape: ManagedKeyShape,
+): string | undefined {
+  let parsed: Record<string, unknown> | undefined;
+  if (/\.toml$/i.test(path)) {
+    try {
+      const value: unknown = parseToml(content);
+      parsed = isRecord(value) ? value : undefined;
+    } catch {
+      parsed = undefined;
+    }
+  } else {
+    parsed = parseJsonObject(content) ?? undefined;
+  }
+  if (!parsed) return undefined;
+  const projection: Record<string, unknown> = {};
+  for (const [key, keyShape] of Object.entries(shape)) {
+    if (!Object.hasOwn(parsed, key)) continue;
+    const value = parsed[key];
+    if (keyShape === true || !isRecord(value)) {
+      projection[key] = keyShape === true ? value : { "#not-an-object": value };
+      continue;
+    }
+    const entries: Record<string, unknown> = {};
+    for (const [name, entryShape] of Object.entries(keyShape)) {
+      if (!Object.hasOwn(value, name)) continue;
+      const entry = value[name];
+      if (entryShape === true || !isRecord(entry)) {
+        entries[name] = entryShape === true ? entry : { "#not-an-object": entry };
+        continue;
+      }
+      const kept: Record<string, unknown> = {};
+      for (const entryKey of entryShape) {
+        if (Object.hasOwn(entry, entryKey)) kept[entryKey] = entry[entryKey];
+      }
+      entries[name] = kept;
+    }
+    projection[key] = entries;
+  }
+  return canonicalJson({ shape, values: projection });
 }
 
 export function jsonValuesEqual(left: unknown, right: unknown): boolean {
@@ -65,6 +138,21 @@ function stringifyNewJson(value: Record<string, unknown>, tabSize = 2): string {
   return `${JSON.stringify(value, null, tabSize)}\n`;
 }
 
+/**
+ * One managed entry merged onto the live one: HarnessTap's keys in its own
+ * order, then the live keys it does not write, so they stay.
+ */
+function mergeEntry(
+  live: Record<string, unknown>,
+  managed: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...managed };
+  for (const [key, value] of Object.entries(live)) {
+    if (!(key in merged)) merged[key] = value;
+  }
+  return merged;
+}
+
 function overlayRecords(
   existing: Record<string, unknown>,
   overlay: Record<string, unknown>,
@@ -73,7 +161,12 @@ function overlayRecords(
   const merged: Record<string, unknown> = { ...existing };
   for (const [key, value] of Object.entries(overlay)) {
     if (mergeObjectKeys.has(key) && isRecord(existing[key]) && isRecord(value)) {
-      merged[key] = { ...existing[key], ...value };
+      const entries: Record<string, unknown> = { ...existing[key] };
+      for (const [name, entry] of Object.entries(value)) {
+        const live = entries[name];
+        entries[name] = isRecord(live) && isRecord(entry) ? mergeEntry(live, entry) : entry;
+      }
+      merged[key] = entries;
       continue;
     }
     merged[key] = value;
@@ -118,6 +211,11 @@ function collectChangedPaths(
   return diffs;
 }
 
+/** `raw` without the JSON property at `path`, keeping comments and layout. */
+export function removeJsonPath(raw: string, path: JSONPath): string {
+  return applyEdits(raw, modify(raw, path, undefined, { formattingOptions: detectJsonFormatting(raw) }));
+}
+
 export function applyJsonObjectPreservingFormat(
   existingRaw: string,
   existing: Record<string, unknown>,
@@ -148,22 +246,72 @@ export function applyJsonObjectPreservingFormat(
   return text;
 }
 
+/**
+ * A live config file HarnessTap cannot parse. HarnessTap never rewrites such a
+ * file: the caller leaves it as it is and warns.
+ */
+export class UnparseableConfigError extends Error {
+  constructor(format: "JSON" | "TOML" | "YAML") {
+    super(`The file is not valid ${format}, so HarnessTap left it unchanged`);
+    this.name = "UnparseableConfigError";
+  }
+}
+
+/**
+ * A live config that parses but whose layout HarnessTap cannot update in place
+ * without changing other entries. Like an unparseable file, it is left as it is.
+ */
+export class UneditableConfigError extends UnparseableConfigError {
+  constructor(format: "TOML") {
+    super(format);
+    this.message = `HarnessTap cannot update this ${format} file in place, so it left it unchanged`;
+    this.name = "UneditableConfigError";
+  }
+}
+
+/** The warning for a shared config file HarnessTap left alone because it cannot update it in place. */
+export function uneditableConfigWarning(harness: string, path: string): SurfaceWarning {
+  return {
+    harness,
+    path,
+    category: "uneditable-config",
+    message: `${path} is laid out in a way HarnessTap cannot update without changing other entries, so HarnessTap left it unchanged and did not update it.`,
+    alias_harnesses: [],
+  };
+}
+
+/** The warning for a shared config file HarnessTap left alone because it cannot parse it. */
+export function unreadableConfigWarning(harness: string, path: string): SurfaceWarning {
+  return {
+    harness,
+    path,
+    category: "unreadable-config",
+    message: `${path} could not be read, so HarnessTap left it unchanged and did not update it. Fix the file, then apply again.`,
+    alias_harnesses: [],
+  };
+}
+
+/**
+ * The live JSON object with `overlay` merged in, keeping the live file's
+ * formatting and comments. Under `mergeObjectKeys`, entries are merged one by
+ * one, and an entry that is an object on both sides is merged key by key, so
+ * keys HarnessTap does not write stay. A blank or missing file gets a new one;
+ * a file that does not parse as a JSON object throws `UnparseableConfigError`.
+ */
 export function overlayJsonPreservingFormat(
   existingRaw: string | null | undefined,
   overlay: Record<string, unknown>,
   options?: {
     mergeObjectKeys?: string[];
-    onUnparseable?: "replace" | "keep";
   },
 ): string {
   const mergeObjectKeys = new Set(options?.mergeObjectKeys ?? []);
-  const onUnparseable = options?.onUnparseable ?? "replace";
-  if (!existingRaw) {
+  if (!existingRaw || existingRaw.trim().length === 0) {
     return stringifyNewJson(overlay);
   }
   const existing = parseJsonObject(existingRaw);
   if (!existing) {
-    return onUnparseable === "keep" ? existingRaw : stringifyNewJson(overlay);
+    throw new UnparseableConfigError("JSON");
   }
   const merged = overlayRecords(existing, overlay, mergeObjectKeys);
   return applyJsonObjectPreservingFormat(existingRaw, existing, merged, mergeObjectKeys);
@@ -254,10 +402,16 @@ function insertRootAssignment(text: string, key: string, value: unknown): string
   return `${base}${formatted}${suffix}`;
 }
 
+/** The key as a live file may spell it: bare, or in double or single quotes. */
+function tomlKeyPattern(key: string): string {
+  const escaped = escapeRegExp(key);
+  return `(?:${escaped}|"${escaped}"|'${escaped}')`;
+}
+
 function replaceTomlAssignment(text: string, key: string, value: unknown): string {
   const formatted = `${quoteTomlKey(key)} = ${formatTomlScalar(value)}`;
   const pattern = new RegExp(
-    `(^|\\n)([ \\t]*)${escapeRegExp(key)}\\s*=\\s*(?:\\{[^\\n]*\\}|[^\\n]+)`,
+    `(^|\\n)([ \\t]*)${tomlKeyPattern(key)}\\s*=\\s*(?:\\{[^\\n]*\\}|[^\\n]+)`,
   );
   if (pattern.test(text)) {
     return text.replace(pattern, `$1$2${formatted}`);
@@ -294,7 +448,12 @@ function replaceInTable(
   const nextHeader = text.slice(after).search(/\n[ \t]*\[/);
   const end = nextHeader < 0 ? text.length : after + nextHeader;
   const section = text.slice(start, end);
-  const updated = replaceTomlAssignment(section, key, value);
+  let updated = replaceTomlAssignment(section, key, value);
+  if (updated === section) {
+    // Not in the table yet: add it after the table's last line.
+    const body = section.replace(/\n*$/, "");
+    updated = `${body}\n${quoteTomlKey(key)} = ${formatTomlScalar(value)}${section.slice(body.length)}`;
+  }
   return `${text.slice(0, start)}${updated}${text.slice(end)}`;
 }
 
@@ -330,6 +489,49 @@ function removeTomlTable(text: string, path: string[]): string {
   return removeTomlAssignment(text, path[path.length - 1] ?? "");
 }
 
+/**
+ * `text` with the inline table assigned to `key` in the table at `tablePath`
+ * replaced by `value`, or undefined when that table has no such assignment.
+ */
+function rewriteInlineTable(
+  text: string,
+  tablePath: string[],
+  key: string,
+  value: Record<string, unknown>,
+): string | undefined {
+  let start = 0;
+  let end = text.search(/^[ \t]*\[/m);
+  if (end < 0) end = text.length;
+  if (tablePath.length > 0) {
+    const header = tableHeader(tablePath);
+    start = text.indexOf(header);
+    if (start < 0) return undefined;
+    const after = start + header.length;
+    const nextHeader = text.slice(after).search(/\n[ \t]*\[/);
+    end = nextHeader < 0 ? text.length : after + nextHeader;
+  }
+  const section = text.slice(start, end);
+  const inline = new RegExp(`(^|\\n)[ \\t]*${tomlKeyPattern(key)}\\s*=\\s*\\{`);
+  if (!inline.test(section)) return undefined;
+  return `${text.slice(0, start)}${replaceTomlAssignment(section, key, value)}${text.slice(end)}`;
+}
+
+/**
+ * `merged` plus the live keys it leaves out, at every depth where both sides
+ * are tables: what an upsert that never removes keys leaves in the file.
+ */
+function withLiveKeys(
+  existing: Record<string, unknown>,
+  merged: Record<string, unknown>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...existing, ...merged };
+  for (const [key, value] of Object.entries(merged)) {
+    const live = existing[key];
+    if (isRecord(value) && isRecord(live)) result[key] = withLiveKeys(live, value);
+  }
+  return result;
+}
+
 function upsertTomlObject(
   text: string,
   tablePath: string[],
@@ -344,6 +546,18 @@ function upsertTomlObject(
       continue;
     }
     if (isRecord(value) && isRecord(previous)) {
+      // Written inline (`key = { ... }`): rewrite that assignment, since a
+      // `[table]` for the same key would define it twice.
+      const inline = rewriteInlineTable(
+        next,
+        tablePath,
+        key,
+        removeMissing ? value : withLiveKeys(previous, value),
+      );
+      if (inline !== undefined) {
+        next = inline;
+        continue;
+      }
       next = upsertTomlObject(next, [...tablePath, key], previous, value, removeMissing);
       continue;
     }
@@ -397,14 +611,25 @@ export function overlayTomlPreservingFormat(
     const parsed: unknown = parseToml(existingRaw);
     existing = isRecord(parsed) ? parsed : {};
   } catch {
-    return ensureTrailingNewline(stringifyToml(overlay));
+    // Never replace a live file HarnessTap cannot read.
+    throw new UnparseableConfigError("TOML");
   }
   const merged = mergeDocuments(existing, overlay);
   if (jsonValuesEqual(existing, merged)) {
     return existingRaw;
   }
-  const next = upsertTomlObject(existingRaw, [], existing, merged, false);
-  return ensureTrailingNewline(next);
+  const next = ensureTrailingNewline(upsertTomlObject(existingRaw, [], existing, merged, false));
+  // The edit works line by line; check it says what was meant, or leave the file alone.
+  let written: unknown;
+  try {
+    written = parseToml(next);
+  } catch {
+    throw new UneditableConfigError("TOML");
+  }
+  if (!jsonValuesEqual(written, withLiveKeys(existing, merged))) {
+    throw new UneditableConfigError("TOML");
+  }
+  return next;
 }
 
 export function applyTomlObjectUpdatePreservingFormat(

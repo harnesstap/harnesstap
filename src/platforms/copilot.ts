@@ -3,7 +3,7 @@ import { BaseSerializer } from "./base-serializer.js";
 import { getPlatform } from "./registry.js";
 import { listInstalledCopilotPluginPinCreateInputs } from "../plugins/copilot-installed.js";
 import { serializedAgentDocument } from "../services/agent-bridge.js";
-import { overlayJsonPreservingFormat } from "../services/format-preserving-config.js";
+import { overlayJsonPreservingFormat, managedKeyShape } from "../services/format-preserving-config.js";
 import { parseMcpServersDocument } from "../services/mcp-config-bridge.js";
 import { isClaudeLocalMcpResource } from "../services/claude-local-mcp.js";
 import { resourceHarnessScope } from "../services/harness-scope.js";
@@ -347,14 +347,26 @@ export class CopilotSerializer extends BaseSerializer {
       for (const r of mcps) {
         servers[r.name] = emitWorkspaceMcpEntry(r.metadata as McpServerMetadata);
       }
-      files.push({
-        path: mcpPath,
-        content: overlayJsonPreservingFormat(
-          this.readFile(join(_projectRoot, mcpPath)),
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(_projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        servers,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          stale.existing,
           { mcpServers: servers },
-          { mergeObjectKeys: ["mcpServers"], onUnparseable: "keep" },
+          { mergeObjectKeys: ["mcpServers"] },
         ),
-      });
+        options,
+        managedKeyShape({ mcpServers: servers }, ["mcpServers"]),
+        stale.recorded,
+      );
     } else if (mcps.length > 0 && mcpPath) {
       const mcpServers: Record<string, CopilotSerializedMcpEntry> = {};
       for (const r of mcps) {
@@ -362,7 +374,7 @@ export class CopilotSerializer extends BaseSerializer {
         if (meta.transport === "http" || meta.url) {
           mcpServers[r.name] = {
             type: "http",
-            url: meta.url,
+            ...(meta.url !== undefined ? { url: meta.url } : {}),
             tools: meta.enabled_tools ?? ["*"],
             ...(meta.headers && Object.keys(meta.headers).length > 0
               ? { headers: meta.headers }
@@ -371,18 +383,35 @@ export class CopilotSerializer extends BaseSerializer {
         } else {
           mcpServers[r.name] = {
             type: "local",
-            command: meta.command,
-            args: meta.args,
-            env: meta.env,
+            ...(meta.command !== undefined ? { command: meta.command } : {}),
+            ...(meta.args !== undefined ? { args: meta.args } : {}),
+            ...(meta.env !== undefined ? { env: meta.env } : {}),
             tools: meta.enabled_tools ?? ["*"],
             ...(meta.cwd ? { cwd: meta.cwd } : {}),
           };
         }
       }
-      files.push({
-        path: mcpPath,
-        content: JSON.stringify({ mcpServers }, null, 2),
-      });
+      // `mcp-config.json` is the user's too: merge server by server.
+      const stale = this.withoutStaleServerFields(
+        mcpPath,
+        this.readFile(join(_projectRoot, mcpPath)),
+        "json",
+        "mcpServers",
+        mcpServers,
+        options,
+      );
+      this.pushSharedConfigFile(
+        files,
+        mcpPath,
+        () => overlayJsonPreservingFormat(
+          stale.existing,
+          { mcpServers },
+          { mergeObjectKeys: ["mcpServers"] },
+        ),
+        options,
+        managedKeyShape({ mcpServers }, ["mcpServers"]),
+        stale.recorded,
+      );
     }
 
     // Path-scoped rules become `<name>.instructions.md` with `applyTo` globs.

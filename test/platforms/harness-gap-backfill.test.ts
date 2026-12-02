@@ -10,7 +10,7 @@ import {
   mcpServerMetadataEquivalent,
   parseMcpServerEntry,
 } from "../../src/services/mcp-config-bridge.ts";
-import type { McpServerMetadata, Resource } from "../../src/types.ts";
+import type { McpServerMetadata, Resource, SurfaceWarning } from "../../src/types.ts";
 import { cleanupDir, createTempDir, writeTextFile } from "../helpers/fs.ts";
 import { makeResource } from "../helpers/resources.ts";
 
@@ -144,11 +144,17 @@ describe("Gemini CLI MCP in .gemini/settings.json", () => {
     });
   });
 
-  it("leaves an unparseable settings file untouched", async () => {
+  it("leaves an unparseable settings file untouched and warns", async () => {
     await withProject(async (dir) => {
       writeTextFile(join(dir, ".gemini/settings.json"), "{ not json");
-      const files = await new GeminiCliSerializer().serialize([mcp("srv", stdio)], dir);
-      expect(files.find((f) => f.path === ".gemini/settings.json")?.content).toBe("{ not json");
+      const surfaceWarnings: SurfaceWarning[] = [];
+      const files = await new GeminiCliSerializer().serialize([mcp("srv", stdio)], dir, {
+        surfaceWarnings,
+      });
+      expect(files.find((f) => f.path === ".gemini/settings.json")).toBeUndefined();
+      expect(surfaceWarnings.map((w) => [w.harness, w.path, w.category])).toEqual([
+        ["gemini-cli", ".gemini/settings.json", "unreadable-config"],
+      ]);
     });
   });
 });
