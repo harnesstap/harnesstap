@@ -2,8 +2,9 @@
 //! tests/make-bundle-fixtures.mjs.
 
 use apm_bundle_rs::{
-    ApPackageFiles, BundleError, load_verified_package_files, package_file_from_bytes,
-    parse_ap_envelope, verify_packed_bundle_bytes,
+    ApPackageFiles, BundleError, is_plugin_package_directory, load_verified_package_files,
+    looks_like_filesystem_path, package_file_from_bytes, parse_ap_envelope,
+    verify_packed_bundle_bytes,
 };
 use serde_json::Value;
 
@@ -182,6 +183,21 @@ fn load_verified_package_files_matches_the_original() {
         }
     }
     let root_text = root.to_str().unwrap().to_owned();
+    for case in fx["predicates"].as_array().unwrap() {
+        let p = case["path"].as_str().unwrap();
+        assert_eq!(
+            is_plugin_package_directory(&format!("{root_text}/{p}")),
+            case["isPluginPackageDirectory"].as_bool().unwrap(),
+            "{p}"
+        );
+    }
+    for case in fx["sources"].as_array().unwrap() {
+        assert_eq!(
+            looks_like_filesystem_path(case[0].as_str().unwrap()),
+            case[1].as_bool().unwrap(),
+            "{case}"
+        );
+    }
     let mut failures = Vec::new();
     let held = ["proto.ap.json", "proto.zip", "pkgproto"];
     let cases = fx["loads"].as_array().unwrap();

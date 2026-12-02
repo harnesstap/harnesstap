@@ -175,10 +175,7 @@ fn js_string(value: &JsonValue) -> String {
     match value {
         JsonValue::Null => "null".into(),
         JsonValue::Bool(b) => b.to_string(),
-        JsonValue::Number(n) if *n == 0.0 => "0".into(),
-        JsonValue::Number(n) if n.is_infinite() => {
-            if *n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-        }
+        // ryu-js prints as `Number#toString` does: `0` for -0, `Infinity`, `-Infinity`.
         JsonValue::Number(n) => ryu_js::Buffer::new().format(*n).to_owned(),
         JsonValue::String(s) => s.clone(),
         JsonValue::Array(items) => items

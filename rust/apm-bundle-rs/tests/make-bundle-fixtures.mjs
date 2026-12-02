@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { parseApEnvelope } from "../../../src/services/agent-plugins/envelope.ts";
 import { packageFileFromBytes } from "../../../src/services/agent-plugins/files.ts";
-import { loadVerifiedPackageFiles, verifyPackedBundleBytes } from "../../../src/services/apm-bundle.ts";
+import { isPluginPackageDirectory, loadVerifiedPackageFiles, looksLikeFilesystemPath, verifyPackedBundleBytes } from "../../../src/services/apm-bundle.ts";
 import { writeZipArchive } from "../../../src/utils/zip-archive.ts";
 import { parse as parseYaml } from "yaml";
 
@@ -215,6 +215,11 @@ put("proto.ap.json", `{"schema":"${SCHEMA}","files":{"__proto__":{"encoding":"ut
   add("Y.ENVIRONMENT.TOML"); add("missing.ap.json"); add("missing.zip"); add("missing"); add("ok.ap.json/"); add("plain.txt");
   put("plain.txt", "hello");
 }
+const predicates = [];
+for (const p of ["pkg", "pkg/", "pkgsym", "pkglink", "noplugin", "plain.txt", "ok.zip", "missing", "dir.zip", "pkg/plugin.json"]) {
+  predicates.push({ path: p, isPluginPackageDirectory: isPluginPackageDirectory(join(root, p)) });
+}
+const sources = ["", "a", "a/b", "a\\b", ".", "./x", "..", ".hidden", "x.", "plugin@1", "@scope/p", "C:x", "~"].map((s) => [s, looksLikeFilesystemPath(s)]);
 const loads = [];
 for (const p of loadPaths) {
   const abs = join(root, p) + (p.endsWith("/") ? "/" : "");
@@ -226,6 +231,6 @@ for (const p of loadPaths) {
 }
 rmSync(root, { recursive: true, force: true });
 
-writeFileSync(new URL("./fixtures/bundle.json", import.meta.url), JSON.stringify({ envelopes, packaged, verified, tree, loads }) + "\n");
+writeFileSync(new URL("./fixtures/bundle.json", import.meta.url), JSON.stringify({ envelopes, packaged, verified, tree, loads, predicates, sources }) + "\n");
 console.log(envelopes.length, packaged.length, verified.length, tree.length, loads.length,
   envelopes.filter((e) => e.held).length, verified.filter((v) => v.ok).length, verified.filter((v) => v.held).length);
