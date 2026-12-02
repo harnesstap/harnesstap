@@ -91,7 +91,7 @@ const textCases = texts.map((text) => {
 const bufferCases = [];
 const bufs = [Buffer.alloc(0), Buffer.from([0]), Buffer.from("a\0b"), Buffer.from([0xff]), Buffer.from([0xef, 0xbb, 0xbf, 0x61]),
   Buffer.from("\uFFFD"), Buffer.from("ok\uFFFD"), Buffer.from([0xe2, 0x80]), Buffer.from([0x61, 0xe2, 0x80, 0xae]), Buffer.from([0xed, 0xa0, 0x80]),
-  Buffer.from([0xf0, 0x9f, 0x98]), Buffer.from([0xc0, 0x80]), Buffer.from("\u202E"), Buffer.from([0xe2, 0x80, 0xae, 0xff])];
+  Buffer.from([0xf0, 0x9f, 0x98]), Buffer.from([0xc0, 0x80]), Buffer.from("\u202E"), Buffer.from("\u202E\uFFFD"), Buffer.from("\uFFFDx\u200B"), Buffer.from("\u200B\n\uFFFD"), Buffer.from([0xe2, 0x80, 0xae, 0xff])];
 for (const t of texts.slice(0, 600)) {
   const b = Buffer.from(t);
   bufs.push(b);

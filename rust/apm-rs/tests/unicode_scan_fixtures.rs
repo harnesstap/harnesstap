@@ -113,5 +113,5 @@ fn replays_recorded_unicode_scans() {
             .collect();
         assert_eq!(Value::Array(got), case["findings"], "buffer case {i}");
     }
-    assert_eq!((texts.len(), buffers.len()), (3535, 840));
+    assert_eq!((texts.len(), buffers.len()), (3535, 843));
 }
