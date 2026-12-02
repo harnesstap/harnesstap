@@ -10,6 +10,8 @@ description = "Rust port of the apm services in src/services/apm-*.ts"
 collate-rs = { path = "../collate-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+crc32fast = "1"
 frontmatter-rs = { path = "../frontmatter-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
 models-rs = { path = "../models-rs" }
