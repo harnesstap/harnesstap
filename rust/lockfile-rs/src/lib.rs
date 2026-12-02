@@ -297,10 +297,10 @@ fn non_empty(s: Option<&String>) -> Option<String> {
 }
 
 /// `gitFieldsForPlugin`: `(repo_url, resolved_commit, resolved_ref)`.
-fn git_fields(
-    lookup: &dyn PluginLookup,
-    plugin_id: &str,
-) -> Result<(Option<String>, Option<String>, Option<String>), LockError> {
+/// `repo_url`, `resolved_commit` and `resolved_ref` of a lock entry.
+type GitFields = (Option<String>, Option<String>, Option<String>);
+
+fn git_fields(lookup: &dyn PluginLookup, plugin_id: &str) -> Result<GitFields, LockError> {
     let Some(plugin) = lookup.plugin(plugin_id)? else {
         return Ok((None, None, None));
     };
