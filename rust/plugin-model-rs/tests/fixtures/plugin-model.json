@@ -2,6 +2,2296 @@
  "setup": "INSERT INTO environments (id, name, created_at, updated_at) VALUES ('env1', 'one', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'), ('e1', 'e-one', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'), ('e2', 'e-two', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')",
  "scenarios": [
   {
+   "name": "origin locator",
+   "calls": [
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pa', 'authored-one', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'authored', 'lint@market')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl', 'loc', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl2', 'loc', '2.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl3', 'loc', '1.10.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'catalog', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl4', 'loc', 'v1.2.3', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl5', 'loc', 'abc', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl6', 'aaa', '1.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pl7', 'Loc', 'zzz', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator, frozen_at) VALUES ('pf', 'frozen', '3.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'https://github.com/a/b.git#v1', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator, frozen_at) VALUES ('pfe', 'frozen-empty', '3.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', 'x@y', '')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pe', 'empty-locator', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', '')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, origin_locator) VALUES ('pw', 'ws-locator', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream', '   ')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, org_slug, catalog_slug) VALUES ('pc', 'cat', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'catalog', 'acme', 'tools')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, org_slug, catalog_slug, ap_name) VALUES ('pc2', 'cat2', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'catalog', 'acme', 'tools', 'cat2-ap')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin, org_slug, catalog_slug) VALUES ('pc3', 'cat3', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'catalog', 'acme', '')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin) VALUES ('pm', 'linked', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin) VALUES ('pg', 'git-linked', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, origin) VALUES ('pn', 'nothing', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'upstream')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rm0', 'skill', 'Rm0', '{}', 'body', 'manual', 'skip@market', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rm1', 'skill', 'Rm1', '{}', 'body', 'marketplace_link', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rm2', 'skill', 'Rm2', '{}', 'body', 'marketplace_link', 'plain', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rm3', 'skill', 'Rm3', '{}', 'body', 'marketplace_link', 'lint@market', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rm4', 'skill', 'Rm4', '{}', 'body', 'marketplace_link', 'other@market', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rg1', 'skill', 'Rg1', '{}', 'body', 'marketplace_link', 'https://github.com/c/d.git#main', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('Rg2', 'skill', 'Rg2', '{}', 'body', 'marketplace_link', './local', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pm",
+      "Rm0"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pm",
+      "Rm1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pm",
+      "Rm2"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pm",
+      "Rm3"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pm",
+      "Rm4"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pg",
+      "Rg2"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pg",
+      "Rg1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pg",
+      "Rm3"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pn",
+      "Rm0"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "pn",
+      "Rg2"
+     ],
+     "result": null
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pa"
+     ],
+     "result": null
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pl"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git",
+      "ref": "v1"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pf"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git",
+      "ref": "v1"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pe"
+     ],
+     "result": null
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pw"
+     ],
+     "result": null
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pc"
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": "acme",
+      "catalog": "tools",
+      "slug": "cat"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pc2"
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": "acme",
+      "catalog": "tools",
+      "slug": "cat2-ap"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pc3"
+     ],
+     "result": null
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "lint@market"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pg"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/c/d.git",
+      "ref": "main"
+     }
+    },
+    {
+     "fn": "recoverOriginLocator",
+     "args": [
+      "pn"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      ""
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "   "
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "acme/tools/lint"
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": "acme",
+      "catalog": "tools",
+      "slug": "lint"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      " acme/tools/lint "
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": "acme",
+      "catalog": "tools",
+      "slug": "lint"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "acme/tools/"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "a//c"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "acme/tools/lint/x"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "acme@tools/x/y"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "acme@tools/x/y"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "lint@market"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "lint@market"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "lint@market#v1"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "lint@market#v1"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "https://github.com/a/b.git"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "https://github.com/a/b.git#v1.2.0"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git",
+      "ref": "v1.2.0"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "https://github.com/a/b.git# "
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "https://github.com/a/b.git#"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "#ref"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "git@github.com:a/b.git"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "git@github.com:a/b.git"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "git@github.com:a/b.git#main"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "git@github.com:a/b.git",
+      "ref": "main"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "github:a/b"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "github:a/b#x#y"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "a/b"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "plain"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "npm:pkg"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "./local/path"
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": ".",
+      "catalog": "local",
+      "slug": "path"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "/abs/path"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "file:../x"
+     ],
+     "result": null
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "x@y@z"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "x@y@z"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      " acme/tools/lint "
+     ],
+     "result": {
+      "kind": "catalog",
+      "org": "acme",
+      "catalog": "tools",
+      "slug": "lint"
+     }
+    },
+    {
+     "fn": "parseOriginLocator",
+     "args": [
+      "a/b/c@1"
+     ],
+     "result": {
+      "kind": "marketplace",
+      "ref": "a/b/c@1"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      ""
+     ],
+     "result": {
+      "kind": "git",
+      "url": ""
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "   "
+     ],
+     "result": {
+      "kind": "git",
+      "url": "   "
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "acme/tools/lint"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "acme/tools/lint"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      " acme/tools/lint "
+     ],
+     "result": {
+      "kind": "git",
+      "url": " acme/tools/lint "
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "acme/tools/"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "acme/tools/"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "a//c"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "a//c"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "acme/tools/lint/x"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "acme/tools/lint/x"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "acme@tools/x/y"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "acme@tools/x/y"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "lint@market"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "lint@market"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "lint@market#v1"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "lint@market",
+      "ref": "v1"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "https://github.com/a/b.git"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "https://github.com/a/b.git#v1.2.0"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git",
+      "ref": "v1.2.0"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "https://github.com/a/b.git# "
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "https://github.com/a/b.git#"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "https://github.com/a/b.git"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "#ref"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "#ref"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "git@github.com:a/b.git"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "git@github.com:a/b.git"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "git@github.com:a/b.git#main"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "git@github.com:a/b.git",
+      "ref": "main"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "github:a/b"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "github:a/b"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "github:a/b#x#y"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "github:a/b#x",
+      "ref": "y"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "a/b"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "a/b"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "plain"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "plain"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "npm:pkg"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "npm:pkg"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "./local/path"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "./local/path"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "/abs/path"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "/abs/path"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "file:../x"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "file:../x"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "x@y@z"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "x@y@z"
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      " acme/tools/lint "
+     ],
+     "result": {
+      "kind": "git",
+      "url": " acme/tools/lint "
+     }
+    },
+    {
+     "fn": "splitGitLocator",
+     "args": [
+      "a/b/c@1"
+     ],
+     "result": {
+      "kind": "git",
+      "url": "a/b/c@1"
+     }
+    },
+    {
+     "fn": "formatOriginLocator",
+     "args": [
+      {
+       "kind": "marketplace",
+       "ref": "a@b"
+      }
+     ],
+     "result": "a@b"
+    },
+    {
+     "fn": "formatOriginLocator",
+     "args": [
+      {
+       "kind": "git",
+       "url": "u"
+      }
+     ],
+     "result": "u"
+    },
+    {
+     "fn": "formatOriginLocator",
+     "args": [
+      {
+       "kind": "git",
+       "url": "u",
+       "ref": "r"
+      }
+     ],
+     "result": "u#r"
+    },
+    {
+     "fn": "formatOriginLocator",
+     "args": [
+      {
+       "kind": "git",
+       "url": "u",
+       "ref": ""
+      }
+     ],
+     "result": "u"
+    },
+    {
+     "fn": "formatOriginLocator",
+     "args": [
+      {
+       "kind": "catalog",
+       "org": "o",
+       "catalog": "c",
+       "slug": "s"
+      }
+     ],
+     "result": "o/c/s"
+    },
+    {
+     "fn": "listOriginUpdateCandidates",
+     "args": [],
+     "result": [
+      {
+       "id": "pl7",
+       "name": "Loc",
+       "version": "zzz",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl6",
+       "name": "aaa",
+       "version": "1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pc",
+       "name": "cat",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "tools",
+       "origin": "catalog",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pc2",
+       "name": "cat2",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "tools",
+       "origin": "catalog",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "ap_name": "cat2-ap",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pc3",
+       "name": "cat3",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "",
+       "origin": "catalog",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pe",
+       "name": "empty-locator",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pfe",
+       "name": "frozen-empty",
+       "version": "3.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "x@y",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pg",
+       "name": "git-linked",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pm",
+       "name": "linked",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl",
+       "name": "loc",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl3",
+       "name": "loc",
+       "version": "1.10.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "catalog",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl2",
+       "name": "loc",
+       "version": "2.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl5",
+       "name": "loc",
+       "version": "abc",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pl4",
+       "name": "loc",
+       "version": "v1.2.3",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "https://github.com/a/b.git#v1",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pn",
+       "name": "nothing",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      },
+      {
+       "id": "pw",
+       "name": "ws-locator",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "origin": "upstream",
+       "description": "",
+       "tags": [],
+       "dirty": false,
+       "origin_locator": "   ",
+       "created_at": "2026-01-01T00:00:00.000Z",
+       "updated_at": "2026-01-01T00:00:00.000Z"
+      }
+     ]
+    },
+    {
+     "fn": "selectOriginUpdateTarget",
+     "args": [
+      [
+       "pl",
+       "pl2",
+       "pl3",
+       "pl4",
+       "pl5",
+       "pl6",
+       "pl7",
+       "pf",
+       "pa",
+       "pe",
+       "pc",
+       "pc2",
+       "pm",
+       "pg",
+       "pn"
+      ]
+     ],
+     "result": [
+      {
+       "target": {
+        "id": "pf",
+        "name": "frozen",
+        "version": "3.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "upstream",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "frozen_at": "2026-01-01T00:00:00.000Z",
+        "origin_locator": "https://github.com/a/b.git#v1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": [
+        {
+         "id": "pl2",
+         "name": "loc",
+         "version": "2.0.0",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl3",
+         "name": "loc",
+         "version": "1.10.0",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "catalog",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl4",
+         "name": "loc",
+         "version": "v1.2.3",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl",
+         "name": "loc",
+         "version": "1.0.0",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl6",
+         "name": "aaa",
+         "version": "1.0",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl5",
+         "name": "loc",
+         "version": "abc",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl7",
+         "name": "Loc",
+         "version": "zzz",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        }
+       ]
+      },
+      {
+       "target": {
+        "id": "pc",
+        "name": "cat",
+        "version": "1.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "tools",
+        "origin": "catalog",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": []
+      },
+      {
+       "target": {
+        "id": "pc2",
+        "name": "cat2",
+        "version": "1.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "tools",
+        "origin": "catalog",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "ap_name": "cat2-ap",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": []
+      },
+      {
+       "target": {
+        "id": "pm",
+        "name": "linked",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "upstream",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": []
+      },
+      {
+       "target": {
+        "id": "pg",
+        "name": "git-linked",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "upstream",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": []
+      }
+     ]
+    },
+    {
+     "fn": "selectOriginUpdateTarget",
+     "args": [
+      [
+       "pl7",
+       "pl6",
+       "pl5",
+       "pl4"
+      ]
+     ],
+     "result": [
+      {
+       "target": {
+        "id": "pl4",
+        "name": "loc",
+        "version": "v1.2.3",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "upstream",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "origin_locator": "https://github.com/a/b.git#v1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": [
+        {
+         "id": "pl6",
+         "name": "aaa",
+         "version": "1.0",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl5",
+         "name": "loc",
+         "version": "abc",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl7",
+         "name": "Loc",
+         "version": "zzz",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "fn": "selectOriginUpdateTarget",
+     "args": [
+      [
+       "pl5",
+       "pl7",
+       "pl6"
+      ]
+     ],
+     "result": [
+      {
+       "target": {
+        "id": "pl6",
+        "name": "aaa",
+        "version": "1.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "upstream",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "origin_locator": "https://github.com/a/b.git#v1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       "skipped": [
+        {
+         "id": "pl5",
+         "name": "loc",
+         "version": "abc",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+         "id": "pl7",
+         "name": "Loc",
+         "version": "zzz",
+         "org_slug": "",
+         "catalog_slug": "",
+         "origin": "upstream",
+         "description": "",
+         "tags": [],
+         "dirty": false,
+         "origin_locator": "https://github.com/a/b.git#v1",
+         "created_at": "2026-01-01T00:00:00.000Z",
+         "updated_at": "2026-01-01T00:00:00.000Z"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "fn": "selectOriginUpdateTarget",
+     "args": [
+      [
+       "pn",
+       "pa"
+      ]
+     ],
+     "result": []
+    },
+    {
+     "fn": "selectOriginUpdateTarget",
+     "args": [
+      []
+     ],
+     "result": []
+    }
+   ],
+   "dump": {
+    "environments": [
+     {
+      "id": "env1",
+      "name": "one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e1",
+      "name": "e-one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e2",
+      "name": "e-two",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "pm",
+      "resource_id": "Rm0",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pm",
+      "resource_id": "Rm1",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pm",
+      "resource_id": "Rm2",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pm",
+      "resource_id": "Rm3",
+      "order": 3,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pm",
+      "resource_id": "Rm4",
+      "order": 4,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pg",
+      "resource_id": "Rg2",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pg",
+      "resource_id": "Rg1",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pg",
+      "resource_id": "Rm3",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pn",
+      "resource_id": "Rm0",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "pn",
+      "resource_id": "Rg2",
+      "order": 1,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "pa",
+      "name": "authored-one",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "lint@market",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl",
+      "name": "loc",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl2",
+      "name": "loc",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl3",
+      "name": "loc",
+      "version": "1.10.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl4",
+      "name": "loc",
+      "version": "v1.2.3",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl5",
+      "name": "loc",
+      "version": "abc",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl6",
+      "name": "aaa",
+      "version": "1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pl7",
+      "name": "Loc",
+      "version": "zzz",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pf",
+      "name": "frozen",
+      "version": "3.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2026-01-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "https://github.com/a/b.git#v1",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pfe",
+      "name": "frozen-empty",
+      "version": "3.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "",
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "x@y",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pe",
+      "name": "empty-locator",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pw",
+      "name": "ws-locator",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "   ",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pc",
+      "name": "cat",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "tools",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pc2",
+      "name": "cat2",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "tools",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "cat2-ap",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pc3",
+      "name": "cat3",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pm",
+      "name": "linked",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pg",
+      "name": "git-linked",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "pn",
+      "name": "nothing",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "Rm0",
+      "type": "skill",
+      "name": "Rm0",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "skip@market",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rm1",
+      "type": "skill",
+      "name": "Rm1",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rm2",
+      "type": "skill",
+      "name": "Rm2",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "plain",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rm3",
+      "type": "skill",
+      "name": "Rm3",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "lint@market",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rm4",
+      "type": "skill",
+      "name": "Rm4",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "other@market",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rg1",
+      "type": "skill",
+      "name": "Rg1",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "https://github.com/c/d.git#main",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "Rg2",
+      "type": "skill",
+      "name": "Rg2",
+      "description": "",
+      "content": "body",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "./local",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ]
+   }
+  },
+  {
    "name": "create and select",
    "calls": [
     {
