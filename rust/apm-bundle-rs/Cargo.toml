@@ -1,0 +1,20 @@
+[package]
+name = "apm-bundle-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "Reading and verifying Agent Plugins bundles: .ap.json envelopes, .zip bundles and package folders (src/services/apm-bundle.ts, agent-plugins/envelope.ts)"
+
+[dependencies]
+apm-rs = { path = "../apm-rs" }
+emit-rs = { path = "../emit-rs" }
+fs-layer-rs = { path = "../fs-layer-rs" }
+js-json-rs = { path = "../js-json-rs" }
+ryu-js = "1"
+sha2 = "0.10"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+yaml-rs = { path = "../yaml-rs" }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
