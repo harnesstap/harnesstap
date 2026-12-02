@@ -72,8 +72,10 @@ name = "apm-rs"
 version = "0.1.0"
 dependencies = [
  "collate-rs",
+ "crc32fast",
  "db-rs",
  "emit-rs",
+ "flate2",
  "frontmatter-rs",
  "lockfile-rs",
  "models-rs",
@@ -214,6 +216,17 @@ name = "colorchoice"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
+
+[[package]]
+name = "config-edit-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "regex",
+ "serde_json",
+ "sha2",
+ "toml",
+]
 
 [[package]]
 name = "convert_case"
@@ -376,6 +389,7 @@ dependencies = [
  "emit-rs",
  "node-semver-rs",
  "regex",
+ "ryu-js",
  "serde_json",
 ]
 
@@ -815,6 +829,7 @@ name = "lockfile-rs"
 version = "0.1.0"
 dependencies = [
  "collate-rs",
+ "config-edit-rs",
  "db-rs",
  "emit-rs",
  "models-rs",
