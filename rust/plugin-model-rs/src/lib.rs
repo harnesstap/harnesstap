@@ -25,6 +25,7 @@ pub mod extends;
 pub mod git_constraint;
 pub mod name;
 pub mod origin;
+pub mod origin_locator;
 pub mod resolve;
 pub mod upstream;
 pub mod versioning;
