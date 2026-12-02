@@ -20,6 +20,7 @@ use sha2::Digest;
 
 use crate::dependencies::{ParsedApmDependency, ParsedMcpDependency, SourceKind};
 use crate::git_resolve::canonical_apm_repo_url;
+use crate::path_containment::{self, posix_normalize, posix_relative, posix_resolve};
 
 pub const APM_POLICY_FILENAME: &str = "apm-policy.yml";
 const APM_MANIFEST_FILENAME: &str = "apm.yml";
@@ -591,97 +592,12 @@ pub fn project_policy_path(project_root: &str) -> String {
     posix_normalize(&format!("{project_root}/{APM_POLICY_FILENAME}"))
 }
 
-/// `path.posix.normalize` for a non-empty path.
-fn posix_normalize(path: &str) -> String {
-    let absolute = path.starts_with('/');
-    let trailing = path.ends_with('/');
-    let mut parts: Vec<&str> = Vec::new();
-    for seg in path.split('/') {
-        match seg {
-            "" | "." => {}
-            ".." => {
-                if parts.last().is_some_and(|p| *p != "..") {
-                    parts.pop();
-                } else if !absolute {
-                    parts.push("..");
-                }
-            }
-            s => parts.push(s),
-        }
-    }
-    let mut out = parts.join("/");
-    if out.is_empty() && !absolute {
-        out.push('.');
-    }
-    if trailing && !out.is_empty() {
-        out.push('/');
-    }
-    if absolute { format!("/{out}") } else { out }
-}
-
-/// `path.resolve(...)` on POSIX.
-fn posix_resolve(parts: &[&str]) -> String {
-    let mut acc = String::new();
-    for p in parts.iter().rev() {
-        if p.is_empty() {
-            continue;
-        }
-        acc = if acc.is_empty() {
-            (*p).to_owned()
-        } else {
-            format!("{p}/{acc}")
-        };
-        if p.starts_with('/') {
-            break;
-        }
-    }
-    if !acc.starts_with('/') {
-        let cwd = std::env::current_dir()
-            .map(|d| d.to_string_lossy().into_owned())
-            .unwrap_or_else(|_| "/".into());
-        acc = if acc.is_empty() {
-            cwd
-        } else {
-            format!("{cwd}/{acc}")
-        };
-    }
-    let n = posix_normalize(&acc);
-    if n.len() > 1 {
-        n.trim_end_matches('/').to_owned()
-    } else {
-        n
-    }
-}
-
-/// `path.relative(from, to)` on POSIX.
-fn posix_relative(from: &str, to: &str) -> String {
-    let from = posix_resolve(&[from]);
-    let to = posix_resolve(&[to]);
-    if from == to {
-        return String::new();
-    }
-    let f: Vec<&str> = from.split('/').filter(|s| !s.is_empty()).collect();
-    let t: Vec<&str> = to.split('/').filter(|s| !s.is_empty()).collect();
-    let common = f.iter().zip(&t).take_while(|(a, b)| a == b).count();
-    let mut out: Vec<&str> = vec![".."; f.len() - common];
-    out.extend(&t[common..]);
-    out.join("/")
-}
-
-/// `assertContainedPath(root, entry)` on POSIX.
+/// `assertContainedPath(root, entry)` as a `PolicyError`.
 fn assert_contained_path(root: &str, entry: &str) -> Result<()> {
-    let escapes = entry.starts_with('/') || entry.split(['\\', '/']).any(|s| s == "..") || {
-        let resolved_root = posix_resolve(&[root]);
-        let rel = posix_relative(&resolved_root, &posix_resolve(&[&resolved_root, entry]));
-        rel.is_empty() || rel == ".." || rel.starts_with("../") || rel.starts_with('/')
-    };
-    if escapes {
-        return Err(PolicyError {
-            name: "PathEscapeError",
-            message: format!("Path escapes the package root: {entry} (root: {root})"),
-        });
-    }
-    Ok(())
+    path_containment::assert_contained_path(root, entry).map_err(|e| PolicyError {
+        name: "PathEscapeError",
+        message: e.message,
+    })
 }
 
 /// `resolvePolicyFile`.

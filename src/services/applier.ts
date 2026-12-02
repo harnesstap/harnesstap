@@ -15,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
+import { ulid } from "ulid";
 import {
   hostPluginViewWrittenHash,
   isInHostPluginViewCreatedByHarnessTap,
@@ -55,6 +56,7 @@ import {
 } from "./environment-cascade.js";
 import { fileContentsEquivalentForDrift } from "./file-contents-drift.js";
 import { resourceAppliesToHarness } from "./harness-scope.js";
+import { managedEntryRecordsAt } from "../models/resource-materialization.js";
 import { hookRequiresPluginRoot } from "./hook-serialization.js";
 import { omitHostPluginBundledSkills } from "./host-plugin-material.js";
 import {
@@ -87,6 +89,8 @@ import {
   type SafeFileRemovalOptions,
   type SafeFileRemovalResult,
   type SafeRemovalSkip,
+  backupAndRewriteFile,
+  backupFileForRemoval,
 } from "./safe-file-removal.js";
 import { mergeSharedInstructionEmits, pinSkillEmitsToExistingLivePaths } from "./shared-emit-paths.js";
 import { captureManagedSnapshotState } from "./snapshot-capture.js";
@@ -167,6 +171,8 @@ export interface MaterializationResult {
    * created: recorded as owned like written files.
    */
   adoptedFiles?: string[];
+  /** Files left alone because the live bytes already match what HarnessTap generated. */
+  unchangedFiles?: string[];
   conflicts: MaterializationConflict[];
 }
 
@@ -330,7 +336,7 @@ function fileContentMatchesExisting(fullPath: string, file: SerializedFile): boo
   }
 }
 
-function semanticallyMatchesExisting(fullPath: string, file: SerializedFile): boolean {
+export function semanticallyMatchesExisting(fullPath: string, file: SerializedFile): boolean {
   if (!inStatusComputation()) return semanticallyMatchesExistingUncached(fullPath, file);
   // The dry-run plan asks this for the same file more than once.
   const seen = computationSlot(
@@ -488,8 +494,10 @@ export async function generateFiles(
         alias_harnesses: [],
       });
     }
+    const managedEntryRecords = managedEntryRecordsAt(projectRoot, pid);
     let files = await traceSpan("gen.serialize", () =>
       serializer.serialize(emitResources, projectRoot, {
+        ...(Object.keys(managedEntryRecords).length > 0 ? { managedEntryRecords } : {}),
         target,
         skillCursorMode: options.skillCursorMode,
         skillSourceRoot,
@@ -590,8 +598,37 @@ function applySerializedFileMode(fullPath: string, file: SerializedFile): void {
   }
 }
 
-function writeSerializedFile(fullPath: string, file: SerializedFile): void {
+const CLAUDE_INSTALLED_PLUGINS_PATH = /(^|\/)\.claude\/plugins\/installed_plugins\.json$/;
+
+/**
+ * A config file shared with the user and other tools is backed up (a removal
+ * backup row and its trash copy) before an apply changes it.
+ */
+function backUpSharedConfigBeforeRewrite(
+  rootPath: string,
+  fullPath: string,
+  file: SerializedFile,
+): void {
+  if (!isMergeableHostConfigPath(file.path) || !existsSync(fullPath)) return;
+  if (readFileSync(fullPath).equals(serializedFileBytes(file))) return;
+  backupFileForRemoval({ rootPath, relativePath: file.path, applyId: ulid() });
+}
+
+function writeSerializedFile(rootPath: string, fullPath: string, file: SerializedFile): void {
+  // Claude Code's plugin registry is shared with Claude itself: back it up
+  // (a removal backup row and its trash copy) before it is rewritten.
+  if (CLAUDE_INSTALLED_PLUGINS_PATH.test(file.path.split(sep).join("/")) && existsSync(fullPath)) {
+    backupAndRewriteFile({
+      rootPath,
+      relativePath: file.path,
+      nextContent: serializedFileBytes(file),
+      applyId: ulid(),
+      ...(typeof file.mode === "number" ? { mode: file.mode & 0o777 } : {}),
+    });
+    return;
+  }
   mkdirSync(dirname(fullPath), { recursive: true });
+  backUpSharedConfigBeforeRewrite(rootPath, fullPath, file);
   const settings = isClaudeSettingsPath(file.path);
   const before = settings && existsSync(fullPath) ? readFileSync(fullPath, "utf-8") : undefined;
   writeFileSync(fullPath, serializedFileBytes(file));
@@ -629,7 +666,7 @@ export function writeFiles(
     if (semanticallyMatchesExisting(fullPath, file)) {
       continue;
     }
-    writeSerializedFile(fullPath, file);
+    writeSerializedFile(projectRoot, fullPath, file);
   }
 }
 
@@ -807,6 +844,7 @@ export async function materializeFiles(
   const writtenFiles: string[] = [];
   const skippedFiles: string[] = [];
   const adoptedFiles: string[] = [];
+  const unchangedFiles: string[] = [];
 
   if (options.dryRun) {
     const skippedPreexisting = files.filter((file) => {
@@ -882,10 +920,11 @@ export async function materializeFiles(
       if (htHostViewBytes && !hasCurrentHarnessTapMaterialization(rootPath, file.path)) {
         adoptedFiles.push(file.path);
       }
+      unchangedFiles.push(file.path);
       skippedFiles.push(file.path);
       continue;
     }
-    writeSerializedFile(fullPath, file);
+    writeSerializedFile(rootPath, fullPath, file);
     writtenFiles.push(file.path);
     noteHostPluginViewWrite(fullPath);
   }
@@ -897,6 +936,7 @@ export async function materializeFiles(
     writtenFiles,
     skippedFiles,
     adoptedFiles,
+    unchangedFiles,
     conflicts,
   };
 }
@@ -997,6 +1037,9 @@ export async function applyToGlobal(
             result.files.some((file) => file.path === filePath),
           ),
         ],
+        unchangedPaths: (materialized.unchangedFiles ?? []).filter((filePath) =>
+          result.files.some((file) => file.path === filePath),
+        ),
       })),
     });
   }

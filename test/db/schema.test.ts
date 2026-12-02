@@ -51,7 +51,7 @@ describe("initializeSchema", () => {
         .prepare("SELECT version FROM schema_version LIMIT 1")
         .get() as { version: number };
 
-      expect(versionRow.version).toBe(44);
+      expect(versionRow.version).toBe(45);
 
       const projectHarnessColumns = context.connection
         .getDb()
@@ -202,7 +202,7 @@ describe("initializeSchema", () => {
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number })
           .version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -261,7 +261,7 @@ describe("initializeSchema", () => {
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number })
           .version,
-      ).toBe(44);
+      ).toBe(45);
       expect(
         (db.prepare("SELECT version FROM plugins WHERE id = 'p1'").get() as { version: string })
           .version,
@@ -294,7 +294,7 @@ describe("initializeSchema", () => {
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number })
           .version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -325,7 +325,7 @@ describe("initializeSchema", () => {
       });
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number }).version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -349,7 +349,7 @@ describe("initializeSchema", () => {
       ]);
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number }).version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -380,7 +380,7 @@ describe("initializeSchema", () => {
       ).toEqual({ name: "idx_notifications_read_created" });
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number }).version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -413,7 +413,7 @@ describe("initializeSchema", () => {
       ).toEqual({ name: "idx_upstream_checks_status" });
       expect(
         (db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number }).version,
-      ).toBe(44);
+      ).toBe(45);
     } finally {
       await context.cleanup();
     }
@@ -431,7 +431,7 @@ describe("initializeSchema", () => {
         .prepare("SELECT version FROM schema_version")
         .all() as Array<{ version: number }>;
 
-      expect(versionRows).toEqual([{ version: 44 }]);
+      expect(versionRows).toEqual([{ version: 45 }]);
     } finally {
       await context.cleanup();
     }
@@ -848,7 +848,7 @@ describe("initializeSchema", () => {
             version: number;
           }
         ).version;
-        expect(version).toBe(44);
+        expect(version).toBe(45);
         fixture.assert(db);
       } finally {
         await context.cleanup();
@@ -875,7 +875,7 @@ describe("initializeSchema", () => {
           version: number;
         }
       ).version;
-      expect(version).toBe(44);
+      expect(version).toBe(45);
 
       const pluginColumns = db
         .prepare("PRAGMA table_info(plugins)")
@@ -913,7 +913,7 @@ describe("initializeSchema", () => {
           version: number;
         }
       ).version;
-      expect(version).toBe(44);
+      expect(version).toBe(45);
 
       const tables = db
         .prepare(
@@ -978,7 +978,7 @@ describe("initializeSchema", () => {
           version: number;
         }
       ).version;
-      expect(version).toBe(44);
+      expect(version).toBe(45);
 
       const columns = db
         .prepare("PRAGMA table_info(resource_materializations)")
@@ -1074,7 +1074,7 @@ describe("initializeSchema", () => {
           version: number;
         }
       ).version;
-      expect(version).toBe(44);
+      expect(version).toBe(45);
 
       const pluginColumns = db
         .prepare("PRAGMA table_info(plugins)")

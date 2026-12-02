@@ -12,7 +12,10 @@ export interface SqliteStatement<Row = unknown> {
 export interface SqliteDatabase {
   prepare<Row = unknown>(sql: string): SqliteStatement<Row>;
   exec(sql: string): void;
-  transaction<T extends (...args: never[]) => unknown>(fn: T): T;
+  transaction<T extends (...args: never[]) => unknown>(fn: T): T & {
+    /** Runs `fn` in `BEGIN IMMEDIATE`: the write lock is taken before the first read. */
+    immediate: T;
+  };
   close(): void;
 }
 

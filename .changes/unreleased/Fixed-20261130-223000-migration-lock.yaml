@@ -1,0 +1,3 @@
+kind: Fixed
+body: Two HarnessTap processes that start at the same time after an update no longer fail with "database is locked". The second one now waits for the first to finish upgrading the database, then uses it.
+time: 2026-11-30T22:30:00.000000Z

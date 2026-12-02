@@ -1,0 +1,3 @@
+kind: Fixed
+body: When a Goose extension moves from a local command to a URL, HarnessTap now removes the old `cmd` and `args` from `config.yaml` only if they are still what it wrote. Values you changed are kept, as are your comments and other keys.
+time: 2026-12-01T12:15:00.000000Z

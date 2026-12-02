@@ -14,6 +14,7 @@ import * as lockfile from "../../../src/services/lockfile.ts";
 import { recoverOriginLocator } from "../../../src/services/plugin-origin-locator.ts";
 import { canonicalApmRepoUrl } from "../../../src/services/apm-git-resolve.ts";
 import { PACKAGE_VERSION } from "../../../src/version.ts";
+import { managedKeysProjection } from "../../../src/services/format-preserving-config.ts";
 
 let seed = 0x10cf11e;
 const rnd = (n: number) => {
@@ -102,11 +103,36 @@ const oracle = (id: string) => {
   };
 };
 
+// Shared config files with the keys HarnessTap writes in them (`managedKeys`).
+const managedPaths = [".mcp.json", "cfg.toml", "a.md", "__proto__", "dir/s.json", ".mcp.json"];
+const managedContents = [
+  '{"mcpServers":{"a":{"command":"x","env":{}},"b":1}}',
+  '{"mcpServers":{"a":{"command":"x","user":2},"mine":{}}}',
+  '{"mcpServers":{"a":{"command":"y"}},"other":true}',
+  "{bad",
+  "[1]",
+  'x = 1\n[mcp_servers.a]\ncommand = "x"\nuser = 1\n',
+  'x = 2\n[mcp_servers.a]\ncommand = "x"\n',
+  "",
+];
+const managedShapes = [
+  { mcpServers: { a: ["command", "args"], b: true } },
+  { mcpServers: true },
+  { x: true, mcp_servers: { a: ["command"] } },
+  { mcpServers: { a: ["command"] }, other: true },
+  undefined,
+];
+const managedFile = () => {
+  const shape = pick(managedShapes);
+  return { path: pick(managedPaths), content: pick(managedContents), ...(shape ? { managedKeys: shape } : {}) };
+};
+
 const rewrites: unknown[] = [];
 const scenarios: unknown[] = [];
 const tmpRoot = mkdtempSync(join(tmpdir(), "lockfile-fixtures-"));
 
-for (let s = 0; s < 250; s++) {
+// The last 60 deploy shared config files with managed keys.
+for (let s = 0; s < 310; s++) {
   plugins = {};
   pluginResources = {};
   const ids = ["p1", "p2", "p3", "p4", "p5"];
@@ -142,7 +168,9 @@ for (let s = 0; s < 250; s++) {
   };
   const extras: Record<string, unknown> = {};
   if (rnd(2)) extras.environment = pick(["", "prod", "dev"]);
-  if (rnd(2)) {
+  if (s >= 250) {
+    extras.deployedFiles = Array.from({ length: 1 + rnd(5) }, managedFile);
+  } else if (rnd(2)) {
     extras.deployedFiles = Array.from({ length: rnd(5) }, () => ({
       path: pick(["b.md", "a.md", "A.md", "10", "2", "dir/x.md", "__proto__", "é.md", "a.md"]),
       content: pick(["x", "x\r\ny", "", "😀"]),
@@ -231,6 +259,9 @@ const texts = [
   "lockfile_version: 1\nmcp_servers:\n  - name: m\n    transport: stdio\n    command: 5\n  - x\n  - url: https://a\nlocal_deployed_file_hashes:\n  b: 1\n  a: sha256:x\n  10: y\n  2: [z]\n  __proto__: p\nenvironment: prod\n",
   "lockfile_version: 1\nmcp_servers: []\nlocal_deployed_file_hashes: []\nenvironment: 5\n",
   "lockfile_version: 1\nlocal_deployed_file_hashes: {}\n",
+  "lockfile_version: 1\nlocal_deployed_managed_hashes:\n  b: 1\n  a: sha256:x\n  10: [z]\n",
+  "lockfile_version: 1\nlocal_deployed_managed_hashes: []\n",
+  "lockfile_version: 1\nlocal_deployed_managed_hashes: {}\nlocal_deployed_file_hashes:\n  a: x\n",
   "lockfile_version: 1\na: 1\na: 2\n",
 ];
 for (const text of texts) {
@@ -273,6 +304,42 @@ for (let i = 0; i < 150; i++) {
     files,
     disk,
     dirB,
+    withRoot,
+    diff: run(() => lockfile.diffDeployedFileHashes(expected, files, options)),
+    verify: run(() => lockfile.verifyDeployedFileHashes(expected, files, options)),
+  });
+}
+
+// The same with the lock's managed hashes (`expectedManaged`) for shared config files.
+for (let i = 0; i < 120; i++) {
+  const paths = [".mcp.json", "cfg.toml", "a.md", "dir/s.json"];
+  if (rnd(8) === 0) paths.push("toString");
+  const files = Array.from({ length: rnd(4) }, managedFile).filter((f) => f.path !== "__proto__" && paths.includes(f.path));
+  const live = Array.from({ length: rnd(3) }, managedFile);
+  const expected: Record<string, string> = {};
+  const expectedManaged: Record<string, string> = {};
+  for (const f of [...files, ...live]) {
+    if (rnd(4) === 0) continue;
+    expected[f.path] = pick([h(f.content), h("other"), ""]);
+    const projection = f.managedKeys ? managedKeysProjection(f.path, f.content, f.managedKeys) : undefined;
+    if (projection !== undefined && rnd(5) !== 0) {
+      expectedManaged[f.path] = pick([lockfile.sha256Envelope(projection), lockfile.sha256Envelope(projection).toUpperCase(), "sha256:00", ""]);
+    }
+  }
+  if (paths.includes("toString") && rnd(2)) {
+    expected.toString = pick([h("x"), ""]);
+    if (rnd(2)) expectedManaged.toString = pick([h("x"), ""]);
+  }
+  const withRoot = rnd(2) === 0;
+  const root = join(tmpRoot, `mdiff${i}`);
+  mkdirSync(root, { recursive: true });
+  const options = { ...(withRoot ? { rootPath: root } : {}), expectedManaged };
+  diffs.push({
+    expected: Object.entries(expected),
+    expectedManaged: Object.entries(expectedManaged),
+    files,
+    disk: [],
+    dirB: false,
     withRoot,
     diff: run(() => lockfile.diffDeployedFileHashes(expected, files, options)),
     verify: run(() => lockfile.verifyDeployedFileHashes(expected, files, options)),

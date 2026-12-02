@@ -6,11 +6,14 @@ import {
   getHarnessPreference,
   getProjectHarnessConfig,
 } from "../models/harness.js";
+import { findResourceByKey } from "../models/resource.js";
 import { createSnapshot } from "../models/snapshot.js";
 import { captureManagedSnapshotState } from "./snapshot-capture.js";
 import type {
   CursorSkillMode,
+  Resource,
   ResourceCreateInput,
+  SerializedFile,
   SerializerTarget,
   SurfaceWarning,
 } from "../types.js";
@@ -18,8 +21,9 @@ import { resolveHomeRoot } from "../utils/home-root.js";
 import {
   type ApplyResult,
   generateFiles,
+  type MaterializationResult,
   materializeFiles,
-  writeFiles,
+  semanticallyMatchesExisting,
 } from "./applier.js";
 import {
   toPortableEmitResources,
@@ -49,6 +53,7 @@ import {
   type PluginResourceMode,
 } from "./plugin-resource-mode.js";
 import { resourceIdentity } from "./reference-resources.js";
+import { classifyManagedPathOwnership } from "./safe-file-removal.js";
 import {
   dropPluginTranslatedResources,
   writeHarnessSyncPluginTranslationMarkers,
@@ -323,7 +328,7 @@ export async function syncConfiguredHarnesses(
     return payload;
   }
 
-  let writtenByApply = new Set<string>();
+  let writtenByApply: Set<string>;
   if (target === "project") {
     const project = ensureProjectForRoot(rootPath);
     createSnapshot({
@@ -335,15 +340,19 @@ export async function syncConfiguredHarnesses(
         generated: preferred,
       }),
     });
-    writeFiles(files, rootPath);
-  } else {
-    const materialized = await materializeFiles(files, rootPath, {
-      conflictPolicy: "replace",
-    });
-    writtenByApply = new Set(
-      materialized.writtenFiles.map((path) => path.replace(/\\/g, "/")),
-    );
   }
+  // Both targets write through the apply's ownership checks: a file that is
+  // already there and that HarnessTap does not own is skipped, never
+  // overwritten (shared configs are merged key by key and backed up).
+  const materialized = await materializeFiles(files, rootPath, {
+    conflictPolicy: "replace",
+  });
+  writtenByApply = new Set(
+    materialized.writtenFiles.map((path) => path.replace(/\\/g, "/")),
+  );
+  payload.surface_warnings.push(
+    ...skippedUnownedWarnings(rootPath, materialized, [...preferred, ...extraResults]),
+  );
   applyInstructionLinks(rootPath, paired.links, pluginResourceMode);
   materializeSkillHubPlan(rootPath, skillHubPlans, pluginResourceMode);
   await writeHarnessSyncPluginTranslationMarkers({
@@ -357,28 +366,97 @@ export async function syncConfiguredHarnesses(
     serializeOptions,
   });
 
-  persistWrittenMaterializations({
-    scope: target === "global" ? "global" : "project",
-    project_id: null,
-    root_path: rootPath,
-    platformResults: preferred.map((result: ApplyResult) => ({
-      platformId: result.platformId,
-      files: result.files,
-      writtenPaths: result.files
-        .map((file) => file.path.replace(/\\/g, "/"))
-        .filter((path) =>
-          target === "project"
-            ? filePaths.includes(path)
-            : writtenByApply.has(path),
-        ),
-    })),
-  });
-
   const afterSlices = await scanConfiguredSlices(platforms, target, rootPath);
   persistScanResults(afterSlices, {
     conflictPolicy: "overwrite",
     originRef: rootPath,
   });
 
+  // Record what the sync wrote under the real resource rows (the scan above
+  // creates them), so a later sync updates its own files, removal treats them
+  // like the apply's (hash-checked, backed up), and a file the user changed
+  // since is skipped.
+  persistWrittenMaterializations({
+    scope: target === "global" ? "global" : "project",
+    project_id: null,
+    root_path: rootPath,
+    platformResults: withResourceRowIds([...preferred, ...extraResults], [
+      ...emitResources,
+      ...toPortableEmitResources(extracted.resources),
+    ]).map(
+      (result: ApplyResult) => ({
+        platformId: result.platformId,
+        files: result.files,
+        writtenPaths: result.files
+          .map((file) => file.path.replace(/\\/g, "/"))
+          .filter((path) => writtenByApply.has(path)),
+      }),
+    ),
+  });
+
   return payload;
+}
+
+/**
+ * One warning per file the sync left alone because HarnessTap does not own it:
+ * the user's own file, or one the user changed after a sync wrote it.
+ */
+function skippedUnownedWarnings(
+  rootPath: string,
+  materialized: MaterializationResult,
+  results: readonly ApplyResult[],
+): SurfaceWarning[] {
+  const unchanged = new Set(materialized.unchangedFiles ?? []);
+  const harnessOf = new Map<string, string>();
+  const fileOf = new Map<string, SerializedFile>();
+  for (const result of results) {
+    for (const file of result.files) {
+      if (!harnessOf.has(file.path)) harnessOf.set(file.path, result.platformId);
+      if (!fileOf.has(file.path)) fileOf.set(file.path, file);
+    }
+  }
+  // A file that already holds the bytes the sync would write needs no warning;
+  // it stays the user's.
+  const sameBytes = (path: string): boolean => {
+    const file = fileOf.get(path);
+    return file !== undefined && semanticallyMatchesExisting(join(rootPath, path), file);
+  };
+  return materialized.skippedFiles
+    .filter((path) => !unchanged.has(path) && !sameBytes(path))
+    .map((path) => ({
+      harness: harnessOf.get(path) ?? "",
+      path,
+      category: "unowned-file",
+      message: classifyManagedPathOwnership(rootPath, path) === "modified"
+        ? `${path} changed after HarnessTap wrote it. Left it as it is.`
+        : `${path} is already there and HarnessTap did not write it. Left it as it is.`,
+      alias_harnesses: [],
+    }));
+}
+
+/**
+ * The results with each `sync:` ownership id replaced by the id of the
+ * resource row of the same type, name and namespace; an ownership with no row
+ * is dropped, so nothing is recorded for it.
+ */
+function withResourceRowIds(
+  results: readonly ApplyResult[],
+  emitted: readonly Resource[],
+): ApplyResult[] {
+  const rowIds = new Map<string, string | undefined>();
+  for (const resource of emitted) {
+    if (rowIds.has(resource.id)) continue;
+    rowIds.set(resource.id, findResourceByKey(resource.type, resource.name, resource.namespace ?? "")?.id);
+  }
+  return results.map((result) => ({
+    ...result,
+    files: result.files.map((file) => {
+      if (!file.ownership?.length) return file;
+      const ownership = file.ownership.flatMap((entry) => {
+        const id = entry.resource_id.startsWith("sync:") ? rowIds.get(entry.resource_id) : entry.resource_id;
+        return id ? [{ ...entry, resource_id: id }] : [];
+      });
+      return { ...file, ownership };
+    }),
+  }));
 }

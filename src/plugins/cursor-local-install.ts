@@ -1,9 +1,16 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { writeFiles } from "../services/applier.js";
 import { emitHostPluginTrees } from "../services/host-plugin-serialize.js";
 import { resolveInstallRoot } from "../services/resource-sync.js";
-import type { Resource } from "../types.js";
-import { parsePluginRef } from "./host-plugin-manifest.js";
+import type { Resource, SerializedFile } from "../types.js";
 import { listCursorPluginInstalls } from "./cursor-inventory.js";
+import {
+  CURSOR_LOCAL_PLUGIN_SIDECAR,
+  CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT,
+  readCursorLocalPluginSidecar,
+} from "./cursor-local-plugin.js";
+import { parsePluginRef } from "./host-plugin-manifest.js";
 import type { PluginContext, PluginInstallOptions, PluginInstallResult } from "./types.js";
 
 function pinResource(ref: string): Resource {
@@ -28,6 +35,25 @@ function pinResource(ref: string): Resource {
     created_at: "",
     updated_at: "",
   };
+}
+
+/**
+ * A folder in `~/.cursor/plugins/local` that `files` would write into while it
+ * already holds something HarnessTap did not install there for this plugin:
+ * it has no sidecar, or the sidecar names another plugin.
+ */
+function foreignLocalFolder(homeRoot: string, files: readonly SerializedFile[]): string | undefined {
+  const prefix = `${CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/`;
+  for (const file of files) {
+    const path = file.path.replaceAll("\\", "/");
+    if (!path.startsWith(prefix) || !path.endsWith(`/${CURSOR_LOCAL_PLUGIN_SIDECAR}`)) continue;
+    const folder = path.slice(0, -(CURSOR_LOCAL_PLUGIN_SIDECAR.length + 1));
+    const installPath = join(homeRoot, folder);
+    if (!existsSync(installPath)) continue;
+    const wanted = (JSON.parse(file.content) as { origin_ref?: unknown }).origin_ref;
+    if (readCursorLocalPluginSidecar(installPath)?.origin_ref !== wanted) return folder;
+  }
+  return undefined;
 }
 
 function marketplaceShadows(homeRoot: string, name: string): boolean {
@@ -81,6 +107,19 @@ export function installCursorLocalPlugin(
       scope,
       status: "failed",
       message: `Could not copy ${ref} into ~/.cursor/plugins/local.`,
+    };
+  }
+
+  // Never write into a folder the user (or another install) made: its files
+  // would be overwritten without a backup.
+  const foreign = foreignLocalFolder(ctx.homeRoot, files);
+  if (foreign) {
+    return {
+      ref,
+      platformId: "cursor",
+      scope,
+      status: "failed",
+      message: `~/${foreign} already holds a plugin HarnessTap did not install. Left it in place.`,
     };
   }
 

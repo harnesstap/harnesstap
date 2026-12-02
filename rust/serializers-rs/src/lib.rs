@@ -1,0 +1,24 @@
+//! The harness writers of `src/platforms/`: what each harness reads into
+//! resources (`scan`) and the files it would write for them (`serialize`).
+//! Serializers return files; they never write, rewrite or remove anything
+//! themselves (the apply engine does, through the safe removal layer).
+
+#![forbid(unsafe_code)]
+
+pub mod base;
+pub mod claude_code;
+pub mod codex;
+pub mod copilot;
+pub mod cursor;
+pub mod deepseek_harness;
+pub mod gemini_cli;
+pub mod generic_agents;
+pub mod goose;
+pub mod grok_build;
+pub mod js;
+pub mod kiro_hooks;
+pub mod minimax_code;
+pub mod muse_code;
+pub mod opencode;
+mod support;
+pub use support::HELD_PREFIX;

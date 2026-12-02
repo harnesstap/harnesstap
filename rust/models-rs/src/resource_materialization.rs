@@ -134,6 +134,156 @@ pub fn record_resource_materialization(
     })
 }
 
+/// `ManagedEntryRecord`: per list in a shared config, the hashes of the entries
+/// HarnessTap added there and still manages.
+pub type ManagedEntryRecord = serde_json::Map<String, serde_json::Value>;
+
+/// Hash lists by key, in first-seen key order.
+type KeyedHashes = Vec<(String, Vec<String>)>;
+
+/// JavaScript's default sort order (UTF-16 code units).
+fn js_order(a: &str, b: &str) -> std::cmp::Ordering {
+    a.encode_utf16().cmp(b.encode_utf16())
+}
+
+/// `parseRecord`: the record in a `managed_entries` cell, or none when it is
+/// empty, not JSON, or not an object. A value that is not a list is left out,
+/// and a list keeps only its strings.
+fn parse_record(raw: Option<&str>) -> Option<KeyedHashes> {
+    let raw = raw.filter(|r| !r.is_empty())?;
+    let parsed: serde_json::Value = serde_json::from_str(raw).ok()?;
+    let object = parsed.as_object()?;
+    Some(
+        object
+            .iter()
+            .filter_map(|(key, hashes)| {
+                let list = hashes.as_array()?;
+                Some((
+                    key.clone(),
+                    list.iter()
+                        .filter_map(|h| h.as_str().map(str::to_owned))
+                        .collect(),
+                ))
+            })
+            .collect(),
+    )
+}
+
+/// `managedEntryRecordsAt`: per path under `root_path`, the entries HarnessTap
+/// recorded for `platform_id` the last time it wrote there (the union over the
+/// path's ownership rows). A path whose rows hold no record is left out, so
+/// its live entries are all kept.
+pub fn managed_entry_records_at(
+    ctx: &Ctx,
+    root_path: &str,
+    platform_id: &str,
+) -> serde_json::Map<String, serde_json::Value> {
+    let rows: Vec<(String, Option<String>)> = all(
+        ctx.db,
+        "SELECT path, managed_entries FROM resource_materializations\n     WHERE root_path = ? AND platform_id = ? AND managed_entries IS NOT NULL\n     ORDER BY path, id",
+        [root_path, platform_id],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap_or_default();
+    let mut paths: Vec<(String, KeyedHashes)> = Vec::new();
+    for (path, raw) in rows {
+        let Some(record) = parse_record(raw.as_deref()) else {
+            continue;
+        };
+        if paths.last().is_none_or(|(p, _)| *p != path) {
+            paths.push((path.clone(), Vec::new()));
+        }
+        let Some((_, by_key)) = paths.last_mut() else {
+            continue;
+        };
+        for (key, hashes) in record {
+            let index = match by_key.iter().position(|(k, _)| *k == key) {
+                Some(index) => index,
+                None => {
+                    by_key.push((key, Vec::new()));
+                    by_key.len() - 1
+                }
+            };
+            let set = &mut by_key[index].1;
+            for hash in hashes {
+                if !set.contains(&hash) {
+                    set.push(hash);
+                }
+            }
+        }
+    }
+    let mut records = serde_json::Map::new();
+    for (path, by_key) in paths {
+        let mut record = serde_json::Map::new();
+        for (key, mut hashes) in by_key {
+            hashes.sort_by(|a, b| js_order(a, b));
+            record.insert(
+                key,
+                hashes.into_iter().map(serde_json::Value::String).collect(),
+            );
+        }
+        records.insert(path, serde_json::Value::Object(record));
+    }
+    records
+}
+
+/// `setManagedEntriesAt`: save `record` on every ownership row of `path` (what
+/// HarnessTap just wrote there). Keys are sorted, empty lists left out, and
+/// each list sorted without repeats.
+pub fn set_managed_entries_at(
+    ctx: &Ctx,
+    root_path: &str,
+    platform_id: &str,
+    path: &str,
+    record: &ManagedEntryRecord,
+) -> Result<()> {
+    let mut keys: Vec<&String> = record.keys().collect();
+    keys.sort_by(|a, b| js_order(a, b));
+    let mut sorted = serde_json::Map::new();
+    for key in keys {
+        let mut hashes: Vec<String> = record[key.as_str()]
+            .as_array()
+            .map(|list| {
+                list.iter()
+                    .filter_map(|h| h.as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if hashes.is_empty() {
+            continue;
+        }
+        hashes.sort_by(|a, b| js_order(a, b));
+        hashes.dedup();
+        sorted.insert(
+            key.clone(),
+            hashes.into_iter().map(serde_json::Value::String).collect(),
+        );
+    }
+    let text = emit_rs::json::stringify(&serde_json::Value::Object(sorted), "");
+    ctx.db.run(
+        "UPDATE resource_materializations SET managed_entries = ?\n       WHERE root_path = ? AND platform_id = ? AND path = ?",
+        params![text, root_path, platform_id, path],
+    )?;
+    Ok(())
+}
+
+/// `clearManagedEntriesAt`: forget what HarnessTap recorded in these files (a
+/// revert restored them).
+pub fn clear_managed_entries_at(ctx: &Ctx, root_path: &str, paths: &[String]) -> Result<()> {
+    let mut seen: Vec<&String> = Vec::new();
+    for path in paths {
+        if seen.contains(&path) {
+            continue;
+        }
+        seen.push(path);
+        ctx.db.run(
+            "UPDATE resource_materializations SET managed_entries = NULL\n     WHERE root_path = ? AND path = ?",
+            [root_path, path.as_str()],
+        )?;
+    }
+    Ok(())
+}
+
 /// `listMaterializationsForRoot`: by path.
 pub fn list_materializations_for_root(ctx: &Ctx, root_path: &str) -> Vec<ResourceMaterialization> {
     query(

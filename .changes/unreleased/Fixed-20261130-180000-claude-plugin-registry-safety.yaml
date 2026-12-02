@@ -1,0 +1,5 @@
+kind: Fixed
+body: Registering a plugin with Claude Code no longer rewrites Claude's installed_plugins.json from scratch. HarnessTap now keeps every entry and field it does not manage, backs the file up before changing it, and leaves a file it cannot read untouched with a warning instead of replacing it.
+time: 2026-11-30T18:00:00.000000Z
+custom:
+  Issue: ""
