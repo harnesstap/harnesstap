@@ -14,6 +14,7 @@ frontmatter-rs = { path = "../frontmatter-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
+models-rs = { path = "../models-rs" }
 platforms-rs = { path = "../platforms-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
 yaml-rs = { path = "../yaml-rs" }
