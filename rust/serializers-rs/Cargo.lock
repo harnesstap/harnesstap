@@ -817,6 +817,7 @@ dependencies = [
 name = "plugin-model-rs"
 version = "0.1.0"
 dependencies = [
+ "collate-rs",
  "db-rs",
  "emit-rs",
  "harness-scope-rs",
