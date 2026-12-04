@@ -402,6 +402,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "harness-rs"
+version = "0.1.0"
+dependencies = [
+ "db-rs",
+ "models-rs",
+ "platforms-rs",
+]
+
+[[package]]
 name = "harness-scope-rs"
 version = "0.1.0"
 dependencies = [
@@ -1093,13 +1102,19 @@ version = "0.1.0"
 dependencies = [
  "apm-rs",
  "config-edit-rs",
+ "db-rs",
  "emit-rs",
  "frontmatter-rs",
  "fs-layer-rs",
+ "harness-rs",
  "harness-scope-rs",
  "host-plugins-rs",
+ "js-json-rs",
  "models-rs",
+ "picomatch-rs",
  "platforms-rs",
+ "rusqlite",
+ "serde",
  "serde_json",
  "serializer-services-rs",
  "yaml-rs",

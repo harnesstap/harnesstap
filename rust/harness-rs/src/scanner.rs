@@ -8,8 +8,9 @@ use std::fs;
 use db_rs::paths::posix_join;
 use platforms_rs::{PlatformDefinition, PlatformPaths, get_all_platforms};
 
-/// `configuredProjectPaths`: every non-empty path, then the alternates.
-fn configured_paths(paths: &PlatformPaths) -> Vec<&'static str> {
+/// `configuredProjectPaths`: every non-empty path, then the alternates (in field order, not
+/// the registry's key order; callers here only test membership).
+pub fn configured_paths(paths: &PlatformPaths) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = [
         paths.instructions,
         paths.legacy_instructions,
@@ -79,7 +80,7 @@ fn has_exact_name(full: &str, configured: &str) -> bool {
 }
 
 /// `pathCountsForPlatformDetection`.
-fn counts(root: &str, configured: &str) -> bool {
+pub fn counts(root: &str, configured: &str) -> bool {
     let full = posix_join(&[root, configured]);
     if fs::metadata(&full).is_err() || !has_exact_name(&full, configured) {
         return false;

@@ -9,16 +9,24 @@ description = "The harness writers (src/platforms/*.ts): base-serializer.ts, the
 [dependencies]
 apm-rs = { path = "../apm-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
+db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
+harness-rs = { path = "../harness-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
+js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
+picomatch-rs = { path = "../picomatch-rs" }
 platforms-rs = { path = "../platforms-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
 yaml-rs = { path = "../yaml-rs" }
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+
+[dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
