@@ -86,7 +86,22 @@ struct Diff {
 struct Lookup<'a>(&'a Scenario);
 
 impl PluginLookup for Lookup<'_> {
-    fn plugin(&self, id: &str) -> Option<PluginOrigin> {
+    fn plugin(&self, id: &str) -> Result<Option<PluginOrigin>, LockError> {
+        Ok(self.plugin_origin(id))
+    }
+    fn plugin_resources(&self, id: &str) -> Result<Vec<Resource>, LockError> {
+        Ok(self.0.plugin_resources.get(id).cloned().unwrap_or_default())
+    }
+    fn recover_origin_locator(&self, id: &str) -> Result<Option<OriginLocator>, LockError> {
+        Ok(self.locator(id))
+    }
+    fn canonical_apm_repo_url(&self, url: &str) -> String {
+        self.canonical(url)
+    }
+}
+
+impl Lookup<'_> {
+    fn plugin_origin(&self, id: &str) -> Option<PluginOrigin> {
         let p = self.0.plugins.get(id)?.plugin.as_ref()?;
         Some(PluginOrigin {
             origin_locator: p.origin_locator.clone(),
@@ -94,10 +109,7 @@ impl PluginLookup for Lookup<'_> {
             origin_fingerprint_kind: p.origin_fingerprint_kind.clone(),
         })
     }
-    fn plugin_resources(&self, id: &str) -> Vec<Resource> {
-        self.0.plugin_resources.get(id).cloned().unwrap_or_default()
-    }
-    fn recover_origin_locator(&self, id: &str) -> Option<OriginLocator> {
+    fn locator(&self, id: &str) -> Option<OriginLocator> {
         let locator = self.0.plugins.get(id)?.locator.as_ref()?.as_object()?;
         Some(if locator["kind"] == "git" {
             OriginLocator::Git {
@@ -111,7 +123,7 @@ impl PluginLookup for Lookup<'_> {
             OriginLocator::Other
         })
     }
-    fn canonical_apm_repo_url(&self, url: &str) -> String {
+    fn canonical(&self, url: &str) -> String {
         self.0
             .plugins
             .values()
@@ -132,7 +144,7 @@ fn load() -> Fixtures {
 
 fn error_name(e: &LockError) -> &'static str {
     match e {
-        LockError::Invalid(_) | LockError::Io(_) => "Error",
+        LockError::Invalid(_) | LockError::Io(_) | LockError::Model(_) => "Error",
         LockError::Yaml(_) => "YAMLParseError",
         LockError::Integrity(_) => "LockIntegrityError",
         LockError::Type(_) => "TypeError",

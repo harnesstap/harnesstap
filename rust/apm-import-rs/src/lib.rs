@@ -58,7 +58,7 @@ impl From<lockfile_rs::LockError> for ApmError {
     fn from(e: lockfile_rs::LockError) -> Self {
         use lockfile_rs::LockError;
         let name = match &e {
-            LockError::Invalid(_) | LockError::Io(_) => "Error",
+            LockError::Invalid(_) | LockError::Io(_) | LockError::Model(_) => "Error",
             LockError::Yaml(_) => "YAMLParseError",
             LockError::Integrity(_) => "LockIntegrityError",
             LockError::Type(_) => "TypeError",
