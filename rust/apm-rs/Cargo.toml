@@ -13,6 +13,7 @@ emit-rs = { path = "../emit-rs" }
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 crc32fast = "1"
 frontmatter-rs = { path = "../frontmatter-rs" }
+js-json-rs = { path = "../js-json-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
@@ -20,6 +21,7 @@ picomatch-rs = { path = "../picomatch-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 resolve-rs = { path = "../resolve-rs" }
+settings-rs = { path = "../settings-rs" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "0.10"

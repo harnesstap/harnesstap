@@ -751,6 +751,37 @@ fn to_js<'a>(node: &'a Node, anchors: &mut HashMap<usize, Anchor<'a>>) -> Result
     Ok(value)
 }
 
+/// A plain token the YAML 1.2 core schema may read as a non-finite number: `.inf`, `.nan`,
+/// a decimal number too large for a double, or a hexadecimal or octal one that may be
+/// (counted by digits, so a few finite ones are held too).
+fn non_finite_token(token: &str) -> bool {
+    let unsigned = token.strip_prefix(['-', '+']).unwrap_or(token);
+    if unsigned.eq_ignore_ascii_case(".inf") || unsigned.eq_ignore_ascii_case(".nan") {
+        return true;
+    }
+    if let Some(hex) = unsigned.strip_prefix("0x") {
+        return hex.len() >= 256;
+    }
+    if let Some(octal) = unsigned.strip_prefix("0o") {
+        return octal.len() >= 342;
+    }
+    unsigned
+        .bytes()
+        .all(|b| b.is_ascii_digit() || b".eE+-".contains(&b))
+        && unsigned.parse::<f64>().is_ok_and(f64::is_infinite)
+}
+
+/// Whether `source` may hold a number the original reads as non-finite (`.inf`, `.nan`, or
+/// one too large for a double), which `parse` reads as `null`: a document to write back holds
+/// there.
+/// ponytail: tokens are split on YAML indicators without parsing, so a quoted `1e999` is
+/// held too; a typed check comes with non-finite support in `yaml-rs`.
+pub fn may_hold_non_finite(source: &str) -> bool {
+    source
+        .split(|c: char| c.is_whitespace() || ",:[]{}#'\"".contains(c))
+        .any(non_finite_token)
+}
+
 #[cfg(test)]
 mod tests {
     use super::has_alias;
