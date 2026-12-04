@@ -382,6 +382,99 @@ proj(["pack", "--project", "sub"], { files: { "sub/apm.yml": packYml, "sub/agent
 proj(["pack", "--project", "missing", "--dry-run"], { files: packTrees.bare });
 proj(["pack", "--dry-run"], { files: { ...packTrees.bare, "sub/dir/": null }, cwd: "sub/dir" });
 proj(["pack"], { files: { "apm.yml/": null } });
+// approve, deny, policy explain: the trust gate on project trees (apm.yml grants, an org
+// policy, a lock whose plugins are in the database, a local plugin with `bin/`) and the
+// user config; apm-rs records the service itself on many more trees.
+const trustPlugin = (id, name, version, locator, resources) => [
+  `INSERT INTO plugins (id, name, version, origin, origin_locator, created_at, updated_at) VALUES ('${id}', '${name}', '${version}', 'upstream', '${locator}', 'x', 'x');`,
+  ...resources.map(([rid, type, metadata], i) => `INSERT INTO resources (id, type, name, metadata, created_at, updated_at) VALUES ('${rid}', '${type}', '${type}-${rid}', '${metadata}', 'x', 'x');
+INSERT INTO plugin_resources (plugin_id, resource_id, "order") VALUES ('${id}', '${rid}', ${i});`),
+].join("\n");
+const trustDb = [
+  trustPlugin("p1", "tools", "1.0.0", "", [["r1", "hook", "{}"], ["r2", "mcp_server", '{"command":"npx"}']]),
+  trustPlugin("p2", "helper", "2.0.0", "./local/helper", [["r3", "skill", "{}"]]),
+  trustPlugin("p3", "quiet", "1.0.0", "", [["r4", "mcp_server", "{}"], ["r5", "agent", "{}"]]),
+].join("\n");
+const trustLock = `lockfile_version: "1"
+root: demo
+generated_at: 2024-05-01T10:00:00Z
+plugins:
+  - name: tools
+    version: "1.0.0"
+    repo_url: https://github.com/acme/tools.git
+  - name: helper
+    version: "2.0.0"
+  - name: quiet
+    version: "1.0.0"
+    repo_url: github.com/acme/quiet
+  - name: gone
+    version: "3.0.0"
+    exec_status: denied
+`;
+const trustYml = "name: demo\nversion: 1.0.0\n";
+const trustTrees = {
+  bare: { files: {} },
+  manifest: { files: { "apm.yml": trustYml } },
+  grants: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    acme/tools: { hooks: true }\n  deny:\n    helper: { bin: true }\n` } },
+  gateOn: { files: { "apm.yml": `${trustYml}executables: {}\n` } },
+  lock: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock, "local/helper/bin/": null }, db: trustDb },
+  lockGateOff: { files: { "apm.yml": trustYml, "apm.lock.yaml": trustLock }, db: trustDb },
+  lockNoDb: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock } },
+  lockEmpty: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": 'lockfile_version: "1"\nroot: demo\ngenerated_at: x\nplugins: []\n' } },
+  policy: {
+    files: {
+      "apm.yml": `${trustYml}executables:\n  allow:\n    acme/quiet: { mcp: true }\n`,
+      "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny: [\"evil/*\"]\n  require: [acme/tools, missing/pkg]\n  recommend: [acme/tools, acme/quiet]\n  enforce: [acme/extra]\nbin_deploy:\n  deny: [helper]\n",
+      "apm.lock.yaml": trustLock, "local/helper/bin/": null,
+    },
+    db: trustDb,
+  },
+  policyDenyAll: { files: { "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny_all: true\n" } },
+  policyBadGlob: { files: { "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny: [\"[\"]\n" } },
+  policyInvalid: { files: { "apm-policy.yml": "executables: [\n" } },
+  userGrants: { files: { "apm.yml": `${trustYml}executables: {}\n` }, home: { ".harnesstap/config.jsonc": '{\n  "executables": { "allow": { "acme/tools": { "hooks": true, "mcp": true } } },\n  "telemetry": false\n}\n' } },
+  userComment: { files: { "apm.yml": trustYml }, home: { ".harnesstap/config.jsonc": '// mine\n{ "executables": { "deny": { "acme/tools": { "bin": true } } } }\n' } },
+  userJson: { files: { "apm.yml": trustYml }, home: { ".harnesstap/config.json": '{"executables":{"allow":{"tools":{"hooks":true}}},"n":1e3}' } },
+  userArray: { home: { ".harnesstap/config.jsonc": "[1]" } },
+  userBadGrant: { files: { "apm.yml": `${trustYml}executables: {}\n` }, home: { ".harnesstap/config.jsonc": '{"executables": {"allow": "x"}}' } },
+  badGrant: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    acme/tools: true\n` } },
+  notMapping: { files: { "apm.yml": "- 1\n" } },
+  invalidYaml: { files: { "apm.yml": "name: [\n" } },
+  comment: { files: { "apm.yml": `# keep me\n${trustYml}` } },
+  alias: { files: { "apm.yml": `${trustYml}a: &x 1\nb: *x\n` } },
+  hashKey: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    tools#1.0.0: { hooks: true }\n` } },
+  protoRef: { files: { "apm.yml": trustYml } },
+};
+const fmtJson = ["--format", "json"];
+for (const [label, { files, home, db: dbSetup }] of Object.entries(trustTrees)) {
+  const c = { files, home, db: dbSetup, label };
+  for (const fmt of [[], fmtJson]) {
+    for (const flags of [["--list"], ["--pending"], ["--all"], ["--recommended"], ["acme/tools"], ["--user", "acme/tools", "x/y"]]) {
+      proj(["approve", ...flags, ...fmt], c);
+    }
+    proj(["deny", "acme/tools", ...fmt], c);
+    proj(["deny", "--user", "helper", ...fmt], c);
+    for (const ref of ["acme/tools", "tools", "evil/x", "helper"]) proj(["policy", "explain", ref, ...fmt], c);
+  }
+}
+proj(["approve"]);
+proj(["approve", "--format", "json"]);
+proj(["approve", "--pending", "--all"]);
+proj(["approve", "--list", "--all", "--recommended", "--format", "json"]);
+proj(["approve", "--format", "xml", "a/b"]);
+proj(["approve", "__proto__"], { files: trustTrees.protoRef.files });
+proj(["approve", "--user", "__proto__", "--format", "json"]);
+proj(["approve", "--project", "sub", "acme/tools"], { files: { "sub/apm.yml": trustYml } });
+proj(["approve", "--project", "missing", "acme/tools"]);
+proj(["approve", "--project", "..", "--list", "--format", "json"], { files: { ...trustTrees.lock.files, "a/": null }, db: trustDb, cwd: "a" });
+proj(["approve", "a b", "--format", "json"], { files: { "apm.yml/": null } });
+proj(["deny"]);
+proj(["deny", "--format", "json"]);
+proj(["deny", "--format", "xml", "a/b"]);
+proj(["deny", "--pending", "a/b"]);
+proj(["policy", "explain"]);
+proj(["policy", "explain", "a/b", "--format", "xml"]);
+proj(["policy", "explain", "a/b", "--project", "sub"], { files: { "sub/apm.yml": `${trustYml}executables: {}\n` } });
 
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
