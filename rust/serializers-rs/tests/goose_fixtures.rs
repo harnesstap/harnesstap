@@ -2,14 +2,17 @@
 //! `scan`, `scanGlobal` and `serialize` (project and global) over trees rebuilt at the same
 //! HOME. Results compare as `JSON.stringify` prints them, errors as `${name}: ${message}`,
 //! and the `surfaceWarnings` each serialize collects compare too. Plugin packages are read
-//! through what `scanPluginSource` returned for them when recorded. A call marked `held`
+//! through what `scanPluginSource` returned for them when recorded, then again through the
+//! port of `scanPluginSource` (with the recorded `importedAt`). A call marked `held`
 //! must return a `Held:` error; one marked `mayHold` must match or be held; every other
 //! call must match.
 
 use serde_json::Value;
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
-use serializers_rs::goose::{GooseSerializer, PluginScanError, PluginSourceScanner};
+use serializers_rs::goose::{
+    GooseSerializer, PluginScanError, PluginSourceScanner, ScannedPluginSources,
+};
 use std::cell::RefCell;
 use std::fs;
 
@@ -70,8 +73,25 @@ fn call(
     }))
 }
 
+/// The clock the recorder pins (`Date.prototype.toISOString`).
+struct Pinned;
+
+impl models_rs::Clock for Pinned {
+    fn now_iso(&self) -> String {
+        "2026-01-01T00:00:00.000Z".to_owned()
+    }
+}
+
+/// Both replays share the recorded HOME, so they run one after the other: plugin packages read
+/// through the recorded scans, then through the port of `scanPluginSource` (each recorded scan
+/// is also compared on its own).
 #[test]
 fn replays_the_recorded_goose_calls() {
+    replay(&|plugins| Box::new(Recorded(plugins)));
+    replay(&|_| Box::new(ScannedPluginSources(Box::new(Pinned))));
+}
+
+fn replay(scanner: &dyn Fn(Value) -> Box<dyn PluginSourceScanner>) {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/goose.json"
@@ -91,7 +111,20 @@ fn replays_the_recorded_goose_calls() {
             .values()
             .filter(|p| p.get("imports").is_some())
             .count();
-        let serializer = GooseSerializer::with_plugin_sources(Box::new(Recorded(plugins)));
+        for (root, record) in plugins.as_object().unwrap() {
+            let scanned = ScannedPluginSources(Box::new(Pinned)).scan(root);
+            let want = record
+                .get("imports")
+                .map(|i| emit_rs::json::stringify(i, ""));
+            match (&scanned, want) {
+                (Ok(got), Some(want)) => {
+                    assert_eq!(emit_rs::json::stringify(got, ""), want, "{root}")
+                }
+                (Err(PluginScanError::Thrown), None) => {}
+                _ => panic!("{root}: got {scanned:?}, recorded {record}"),
+            }
+        }
+        let serializer = GooseSerializer::with_plugin_sources(scanner(plugins));
         for c in scenario["calls"].as_array().unwrap() {
             let f = c["fn"].as_str().unwrap();
             let warnings = RefCell::new(Vec::new());
@@ -149,21 +182,48 @@ fn replays_the_recorded_goose_calls() {
     );
 }
 
-/// Without recorded imports, a scan that meets a plugin package is held rather than
-/// reading it differently from the original.
+/// `GooseSerializer::new` reads a plugin package with the port of `scanPluginSource`.
 #[test]
-fn holds_a_scan_that_meets_a_plugin_package() {
-    let home = "/tmp/ht-goose-held-plugin";
+fn reads_a_plugin_package_with_the_scanner() {
+    let home = "/tmp/ht-goose-scanned-plugin";
     build_tree(
         home,
-        &[serde_json::json!([
-            "file",
-            ".agents/plugins/p/plugin.json",
-            "{\"name\":\"p\"}"
-        ])],
+        &[
+            serde_json::json!(["file", ".agents/plugins/p/plugin.json", "{\"name\":\"p\"}"]),
+            serde_json::json!(["file", ".agents/plugins/p/commands/c.md", "Run\n"]),
+        ],
     );
     let got = GooseSerializer::new().scan(home);
     let _ = fs::remove_dir_all(home);
+    let got = got.unwrap();
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0]["type"], "command");
+    assert_eq!(got[0]["source"], ".agents/plugins/p/commands/c.md");
+}
+
+/// A plugin package the scanner holds (here a skills folder linked out of the package) holds
+/// Goose's scan, rather than falling back to the package's hooks file as a throw does.
+#[test]
+fn holds_a_scan_whose_plugin_package_the_scanner_holds() {
+    let home = "/tmp/ht-goose-held-plugin";
+    let outside = "/tmp/ht-goose-held-plugin-out";
+    build_tree(
+        home,
+        &[
+            serde_json::json!(["file", ".agents/plugins/p/plugin.json", "{\"name\":\"p\"}"]),
+            serde_json::json!(["file", ".agents/plugins/p/hooks/hooks.json", "{}"]),
+        ],
+    );
+    build_tree(
+        outside,
+        &[serde_json::json!(["file", "SKILL.md", "Secret\n"])],
+    );
+    fs::create_dir_all(format!("{home}/.agents/plugins/p/skills")).unwrap();
+    std::os::unix::fs::symlink(outside, format!("{home}/.agents/plugins/p/skills/out")).unwrap();
+    let got = GooseSerializer::new().scan(home);
+    for dir in [home, outside] {
+        let _ = fs::remove_dir_all(dir);
+    }
     assert!(matches!(got, Err(e) if e.starts_with(HELD_PREFIX)));
 }
 

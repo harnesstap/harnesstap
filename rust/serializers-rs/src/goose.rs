@@ -12,11 +12,12 @@
 //!
 //! Held: a YAML source `yaml-rs` may not read as the original does (`.inf` or `.nan`, a shape
 //! the original refuses, or one `parse` does not support), in a config Goose scans or
-//! merges. Plugin packages are read through [`PluginSourceScanner`], since
-//! `scanPluginSource` is not ported; [`GooseSerializer::new`] holds when one is present.
+//! merges. Plugin packages are read through [`PluginSourceScanner`]; [`GooseSerializer::new`]
+//! reads them with `scanPluginSource` ([`crate::plugin_source`]), which holds what it holds.
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, relative};
+use crate::plugin_source::scan_plugin_source;
 use crate::support::{
     HELD_PREFIX, file, hook_entries, hook_resource_json, push_shared_config_file, spread,
     str_field, type_error,
@@ -48,15 +49,17 @@ pub trait PluginSourceScanner {
     fn scan(&self, plugin_root: &str) -> Result<Value, PluginScanError>;
 }
 
-/// The scanner [`GooseSerializer::new`] uses: `scanPluginSource` is not ported, so a scan that
-/// meets a plugin package is held.
-pub struct UnportedPluginSources;
+/// The scanner [`GooseSerializer::new`] uses: `scanPluginSource`, with `importedAt` from the
+/// clock. A held scan holds Goose's scan; any other error is the original's throw.
+pub struct ScannedPluginSources(pub Box<dyn models_rs::Clock>);
 
-impl PluginSourceScanner for UnportedPluginSources {
+impl PluginSourceScanner for ScannedPluginSources {
     fn scan(&self, plugin_root: &str) -> Result<Value, PluginScanError> {
-        Err(PluginScanError::Held(format!(
-            "{HELD_PREFIX}goose would import the plugin package at {plugin_root} with scanPluginSource, which is not ported"
-        )))
+        match scan_plugin_source(plugin_root, self.0.as_ref()) {
+            Ok(results) => Ok(Value::Array(results)),
+            Err(e) if e.starts_with(HELD_PREFIX) => Err(PluginScanError::Held(e)),
+            Err(_) => Err(PluginScanError::Thrown),
+        }
     }
 }
 
@@ -559,9 +562,11 @@ impl Default for GooseSerializer {
 }
 
 impl GooseSerializer {
-    /// A serializer that holds a scan meeting a plugin package.
+    /// A serializer that reads plugin packages with `scanPluginSource` and the system clock.
     pub fn new() -> Self {
-        Self::with_plugin_sources(Box::new(UnportedPluginSources))
+        Self::with_plugin_sources(Box::new(ScannedPluginSources(Box::new(
+            models_rs::SystemClock,
+        ))))
     }
 
     /// A serializer that reads plugin packages with `plugin_sources`.
