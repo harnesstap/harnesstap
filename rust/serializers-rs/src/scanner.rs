@@ -232,7 +232,8 @@ fn marker_directory_for_source(root_path: &str, resource: &Value) -> JsResult<Op
 
 /// `readPluginTranslationMarker`: the `{type, name}` of each valid entry, or `None`.
 fn read_marker_entries(marker_path: &str) -> Option<Vec<(String, String)>> {
-    if !exists(marker_path) || !fs::symlink_metadata(marker_path).ok()?.is_file() {
+    // `existsSync` then `lstatSync().isFile()`: a link is never a file under lstat, so lstat decides
+    if !fs::symlink_metadata(marker_path).ok()?.is_file() {
         return None;
     }
     let text = read_utf8(marker_path)?;
@@ -476,15 +477,14 @@ const GLOBAL_KEY_ORDER: &[(&str, &[&str], &[&str])] = &[
     ("neovate", &["skills"], &[]),
 ];
 
+/// The `globalPaths` keys the order table names; another key reads as unset, so a registry
+/// that grows one makes `configured_global_paths` hold.
 fn path_field(paths: &PlatformPaths, key: &str) -> Option<&'static str> {
     match key {
         "instructions" => paths.instructions,
-        "legacy_instructions" => paths.legacy_instructions,
         "skills" => paths.skills,
         "rules" => paths.rules,
-        "legacy_rules" => paths.legacy_rules,
         "mcp" => paths.mcp,
-        "permissions" => paths.permissions,
         "hooks" => paths.hooks,
         "agents" => paths.agents,
         "commands" => paths.commands,
@@ -499,8 +499,6 @@ fn alternates_field(paths: &PlatformPaths, key: &str) -> Option<&'static [&'stat
     match key {
         "commands" => alt.commands,
         "agents" => alt.agents,
-        "rules" => alt.rules,
-        "instructions" => alt.instructions,
         "skills" => alt.skills,
         "settings" => alt.settings,
         _ => None,

@@ -13,8 +13,9 @@ use serde_json::Value;
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::scanner::{
     ScanResult, detect_home_platforms, drop_harness_skills_duplicating_plugin_source,
-    has_shared_project_instruction_files, has_shared_project_resource_files, is_plugin_source_path,
-    load_scan_ignore, scan_home_defaults, scan_project,
+    has_plugin_source_layout, has_shared_project_instruction_files,
+    has_shared_project_resource_files, is_plugin_source_path, load_scan_ignore, scan_home_defaults,
+    scan_project,
 };
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
@@ -92,6 +93,7 @@ fn call(ctx: &Ctx, root: &str, f: &str, a: &[Value]) -> (Result<Value, String>, 
         "hasSharedProjectInstructionFiles" => {
             has_shared_project_instruction_files(root).map(Value::from)
         }
+        "hasPluginSourceLayout" => Ok(Value::from(has_plugin_source_layout(root))),
         "hasSharedProjectResourceFiles" => has_shared_project_resource_files(root).map(Value::from),
         "isPluginSourcePath" => {
             let rel = a[0].as_str().unwrap();
@@ -174,7 +176,7 @@ fn replays_the_recorded_scanner_calls() {
     }
     let _ = fs::remove_dir_all(root);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-    assert_eq!(checked, 3600);
+    assert_eq!(checked, 3960);
     assert_eq!(held, 29, "held calls");
     assert_eq!(warned, 21, "calls that warned");
     assert!(pinned > 50, "{pinned} scenarios with pin rows");
