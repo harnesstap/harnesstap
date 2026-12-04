@@ -11,9 +11,12 @@ apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+harness-rs = { path = "../harness-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
 models-rs = { path = "../models-rs" }
+platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+settings-rs = { path = "../settings-rs" }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

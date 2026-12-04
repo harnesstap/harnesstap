@@ -10,6 +10,7 @@ use crate::Host;
 use crate::commander::ActionCall;
 
 mod config;
+mod harness;
 mod help;
 mod lock;
 
@@ -18,14 +19,14 @@ pub struct Ctx<'a> {
     pub host: &'a dyn Host,
     /// argv without the program (`process.argv.slice(2)`).
     pub args: &'a [String],
-    /// Themed output would be plain text.
-    pub plain: bool,
+    /// Whether `lib.rs` prints an outcome (see [`Shown`]).
+    pub shown: Shown<'a>,
 }
 
 impl Ctx<'_> {
     /// Whether `lib.rs` prints an outcome, so its side effects may happen.
     pub fn answers(&self, themed: bool) -> bool {
-        !themed || self.plain
+        (self.shown)(0, themed)
     }
 
     /// `path.resolve(p)` against `process.cwd()`.
@@ -49,17 +50,30 @@ pub struct Printed {
     pub themed: bool,
 }
 
-/// Runs the action at `call.path`, or `None` when it is not ported or this run is left to
-/// the original.
-pub fn run(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
+/// Whether `lib.rs` prints an output with this exit code and theming. An action with side
+/// effects checks it for its success before it writes anything.
+pub type Shown<'a> = &'a dyn Fn(u8, bool) -> bool;
+
+/// Runs the action at `call.path`, or `None` when it is not ported.
+pub fn run(
+    call: &ActionCall,
+    host: &mut dyn Host,
+    args: &[String],
+    shown: Shown,
+) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
     match path.as_slice() {
         ["help"] => Some(help::help(call)),
         ["help", "scenario"] => Some(help::scenario(call)),
-        ["config", "show"] => config::show(call, ctx),
-        ["config", "validate"] => config::validate(call, ctx),
-        ["config", "init"] => config::init(call, ctx),
-        ["lock", "export"] => lock::export(call, ctx),
+        ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
+        ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
+        ["config", "init"] => config::init(call, &Ctx { host, args, shown }),
+        ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
+        ["harness", "list"] => harness::list(call, host),
+        ["harness", "set"] => harness::set(call, host, shown),
+        ["harness", "status"] => harness::status(call, host, shown),
+        ["harness", "project", "set"] => harness::project_set(call, host, shown),
+        ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,
     }
 }
