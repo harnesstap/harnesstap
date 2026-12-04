@@ -187,3 +187,12 @@ pub fn dirname(path: &str) -> String {
         Some(e) => path[..e].to_owned(),
     }
 }
+
+/// `path.basename` on POSIX (no extension argument).
+pub fn basename(path: &str) -> &str {
+    let trimmed = path.trim_end_matches('/');
+    match trimmed.rfind('/') {
+        Some(i) => &trimmed[i + 1..],
+        None => trimmed,
+    }
+}
