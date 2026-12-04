@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`ht pack` no longer reads a file through a symlinked folder, such as an `includes` entry or an attested `deployed_files` entry under `agents/link` when `agents/link` points outside the project. Pack stops with a symlink error that names the folder. A `deployed_files` entry outside the project now stops with a path error before anything is read.'
+time: 2026-12-03T12:00:00.000000Z
+custom:
+  Issue: ""

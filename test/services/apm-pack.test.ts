@@ -131,6 +131,144 @@ describe("packProject", () => {
     expect(() => packProject({ projectRoot: ctx.projectDir })).toThrow(/Symlinks are not allowed/);
   });
 
+  // With `.apm/` present, project config does not scan root `agents/`, so
+  // only pack's own reads stand between the link and the bundle.
+  function linkOutsideSecret(): void {
+    writeTextFile(join(ctx.homeDir, ".ssh", "id_rsa"), "SECRET\n");
+    mkdirSync(join(ctx.projectDir, ".apm"), { recursive: true });
+    mkdirSync(join(ctx.projectDir, "agents"), { recursive: true });
+    symlinkSync(join(ctx.homeDir, ".ssh"), join(ctx.projectDir, "agents", "link"));
+  }
+
+  it("rejects an includes path through a symlinked folder", () => {
+    writeManifest("includes: [agents/link/id_rsa]\n");
+    linkOutsideSecret();
+    expect(() => packProject({ projectRoot: ctx.projectDir, dryRun: true })).toThrow(
+      "Symlinks are not allowed in a bundle: agents/link",
+    );
+  });
+
+  it("rejects a deployed_files entry through a symlinked folder", () => {
+    writeManifest(`dependencies:
+  apm:
+    - https://github.com/acme/other-skill.git
+`);
+    linkOutsideSecret();
+    writeTextFile(
+      join(ctx.projectDir, "apm.lock.yaml"),
+      `lockfile_version: "1"
+dependencies:
+  - name: other-skill
+    deployed_files:
+      - agents/link/id_rsa
+    deployed_file_hashes:
+      agents/link/id_rsa: ${sha256Hex(Buffer.from("SECRET\n", "utf8"))}
+`,
+    );
+    expect(() => packProject({ projectRoot: ctx.projectDir, dryRun: true })).toThrow(
+      "Symlinks are not allowed in a bundle: agents/link",
+    );
+  });
+
+  it("rejects a deployed_files entry outside the project before reading it", () => {
+    writeManifest(`includes: [apm.yml]
+dependencies:
+  apm:
+    - https://github.com/acme/other-skill.git
+`);
+    writeTextFile(join(ctx.rootDir, "outside.md"), "SECRET\n");
+    writeTextFile(
+      join(ctx.projectDir, "apm.lock.yaml"),
+      `lockfile_version: "1"
+dependencies:
+  - name: other-skill
+    deployed_files:
+      - ../outside.md
+`,
+    );
+    expect(() => packProject({ projectRoot: ctx.projectDir, dryRun: true })).toThrow(
+      /Path escapes the package root: \.\.\/outside\.md/,
+    );
+  });
+
+  it("names a missing deployed_files entry outside the project as an escape", () => {
+    writeManifest(`includes: [apm.yml]
+dependencies:
+  apm:
+    - https://github.com/acme/other-skill.git
+`);
+    writeTextFile(
+      join(ctx.projectDir, "apm.lock.yaml"),
+      `lockfile_version: "1"
+dependencies:
+  - name: other-skill
+    deployed_files:
+      - ../missing.md
+`,
+    );
+    expect(() => packProject({ projectRoot: ctx.projectDir, dryRun: true })).toThrow(
+      /Path escapes the package root: \.\.\/missing\.md/,
+    );
+  });
+
+  it("rejects an authored plugin.json under a symlinked folder", () => {
+    writeManifest();
+    writeTextFile(
+      join(ctx.homeDir, "elsewhere", "plugin", "plugin.json"),
+      JSON.stringify({ name: "demo-pack", version: "1.2.0" }),
+    );
+    symlinkSync(join(ctx.homeDir, "elsewhere"), join(ctx.projectDir, ".github"));
+    expect(() => packProject({ projectRoot: ctx.projectDir, dryRun: true })).toThrow(
+      "Symlinks are not allowed in a bundle: .github",
+    );
+  });
+
+  it("packs explicit includes and attested files in nested folders", () => {
+    const body = "---\nname: other\n---\nBody\n";
+    writeManifest(`includes: [docs/guide/intro.md]
+dependencies:
+  apm:
+    - https://github.com/acme/other-skill.git
+`);
+    writeTextFile(join(ctx.projectDir, "docs", "guide", "intro.md"), "# Intro\n");
+    writeTextFile(
+      join(ctx.projectDir, "apm.lock.yaml"),
+      `lockfile_version: "1"
+dependencies:
+  - name: other-skill
+    deployed_files:
+      - agents/other.md
+`,
+    );
+    writeTextFile(join(ctx.projectDir, "agents", "other.md"), body);
+    const result = packProject({ projectRoot: ctx.projectDir, dryRun: true });
+    expect(result.files.map((file) => file.path)).toEqual(
+      expect.arrayContaining(["docs/guide/intro.md", "agents/other.md"]),
+    );
+  });
+
+  it("packs from a project root reached through a symlink", () => {
+    writeManifest(`dependencies:
+  apm:
+    - https://github.com/acme/other-skill.git
+`);
+    writeTextFile(join(ctx.projectDir, "agents", "other.md"), "# Other\n");
+    writeTextFile(
+      join(ctx.projectDir, "apm.lock.yaml"),
+      `lockfile_version: "1"
+dependencies:
+  - name: other-skill
+    deployed_files:
+      - ./agents/other.md
+      - agents/other.md
+`,
+    );
+    const linkedRoot = join(ctx.rootDir, "linked-project");
+    symlinkSync(ctx.projectDir, linkedRoot);
+    const result = packProject({ projectRoot: linkedRoot, dryRun: true });
+    expect(result.files.map((file) => file.path)).toContain("agents/other.md");
+  });
+
   it("writes a zip archive", () => {
     writeManifest();
     writeTextFile(
