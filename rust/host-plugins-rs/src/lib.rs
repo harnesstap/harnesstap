@@ -33,3 +33,4 @@ pub mod plugin_data_dir;
 pub mod runtime_modules;
 pub mod schema_registry;
 pub mod spec_emit;
+pub mod spec_mcp;
