@@ -2,9 +2,9 @@
 //! and the read half of `plugin-translation-marker.ts` (`dropPluginTranslatedResources`).
 //!
 //! It reads only: harness files through each serializer's `scan`/`scanGlobal`, and the
-//! plugin pin materialization rows through a read-only query. The persist step
-//! (`persistScanResults` and the rest) and `scanProjectWithPluginSource` (which needs
-//! `scanPluginSourceForMerge`) are not here.
+//! plugin pin materialization rows through a read-only query, and a project that is itself a
+//! plugin source through `scanPluginSourceForMerge` (`scanProjectWithPluginSource`). The persist
+//! step (`persistScanResults` and the rest) is in `scan_persist`.
 //!
 //! Errors are `${name}: ${message}` like the serializers'; a `HELD_PREFIX` error means the port
 //! cannot match the original there and the caller must hand back.
@@ -22,6 +22,7 @@ use serde_json::{Map, Value};
 use crate::HELD_PREFIX;
 use crate::js::JsResult;
 use crate::platform_serializers::get_platform_serializer;
+use crate::plugin_source::scan_plugin_source_for_merge;
 
 /// `SHARED_SCAN_PLATFORM_ID`.
 pub const SHARED_SCAN_PLATFORM_ID: &str = "shared";
@@ -772,6 +773,22 @@ pub fn scan_project(
         results.push(scan_platform(ctx, pid, project_root)?);
     }
     normalize_project_scan_results(project_root, results)
+}
+
+/// `scanProjectWithPluginSource(projectRoot, platformFilter)`: the harness scan and, where the
+/// project is itself a plugin source, its plugin scan (`PluginSourceScanResult[]` as JSON).
+pub fn scan_project_with_plugin_source(
+    ctx: &Ctx,
+    project_root: &str,
+    platform_filter: Option<&str>,
+) -> JsResult<(Vec<ScanResult>, Vec<Value>)> {
+    let harness = scan_project(ctx, project_root, platform_filter)?;
+    let plugin = if has_plugin_source_layout(project_root) {
+        scan_plugin_source_for_merge(project_root, ctx.clock)?
+    } else {
+        Vec::new()
+    };
+    Ok((harness, plugin))
 }
 
 fn is_shared_skill(resource: &Value) -> JsResult<bool> {
