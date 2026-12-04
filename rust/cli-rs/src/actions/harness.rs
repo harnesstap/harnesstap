@@ -64,14 +64,14 @@ fn opt<'a>(opts: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
 
 /// `getDb` + `initializeSchema`. `None` when either fails: the original's message is
 /// the driver's own.
-fn open(host: &dyn Host) -> Option<Db> {
+pub(super) fn open(host: &dyn Host) -> Option<Db> {
     let env = |name: &str| host.var(name);
     let db = db_rs::connection::open(&env).ok()?;
     db_rs::schema::initialize_schema(&db.conn, Default::default()).ok()?;
     Some(db)
 }
 
-fn ctx<'a>(db: &'a Db, env: &'a dyn db_rs::paths::Env) -> Ctx<'a> {
+pub(super) fn ctx<'a>(db: &'a Db, env: &'a dyn db_rs::paths::Env) -> Ctx<'a> {
     Ctx {
         db,
         env,
