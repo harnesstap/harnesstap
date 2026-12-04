@@ -22,8 +22,8 @@ use models_rs::resource::Resource;
 use serde_json::{Map, Value, json};
 
 use crate::policy::{
-    APM_POLICY_FILENAME, LoadOptions, OrgExecutablePolicy, PolicyError, load_project_policy,
-    match_policy_pattern,
+    APM_POLICY_FILENAME, LoadOptions, LoadResult, OrgExecutablePolicy, PolicyError,
+    load_project_policy, match_policy_pattern,
 };
 
 const APM_MANIFEST_FILENAME: &str = "apm.yml";
@@ -413,6 +413,15 @@ pub fn build_executable_trust_context(
         ..Default::default()
     })
     .map_err(TrustError::Io)?;
+    build_executable_trust_context_from(project_root, harnesstap_dir, loaded)
+}
+
+/// `buildExecutableTrustContext({ projectRoot, loaded })`: the policy already loaded.
+pub fn build_executable_trust_context_from(
+    project_root: &str,
+    harnesstap_dir: &str,
+    loaded: LoadResult,
+) -> Result<ExecutableTrustContext> {
     // A policy the original reads may be YAML yaml-rs refuses: the gate would then run with
     // no org policy where the original applies one.
     if loaded
