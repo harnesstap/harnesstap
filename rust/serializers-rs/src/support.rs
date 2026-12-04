@@ -235,6 +235,17 @@ pub(crate) fn hook_resource_json(hook: apm_rs::hook_serialization::HookResource)
 /// drop or replace user data the original does not back up; same question as #703).
 pub const HELD_PREFIX: &str = "Held: ";
 
+/// What Node throws for a failed file system call (`Error: CODE: text, syscall 'path'`), for the
+/// codes whose number and text are the same on Linux and macOS; any other is held.
+pub(crate) fn node_fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
+    match e.raw_os_error() {
+        Some(2 | 13 | 20 | 21) => format!("Error: {}", fs_layer_rs::node_error(e, syscall, path)),
+        _ => format!(
+            "{HELD_PREFIX}{syscall} '{path}' failed where this port may not word it as Node does ({e})"
+        ),
+    }
+}
+
 /// `{ ...metadata, name }` for each resource (the hook objects `buildHooksJson` and
 /// `emitKiroHookFiles` take).
 pub(crate) fn hook_entries(hooks: &[&Value]) -> Vec<Map<String, Value>> {

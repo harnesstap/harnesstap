@@ -55,7 +55,37 @@ pub fn get_platform_serializer(platform_id: &str) -> JsResult<PlatformSerializer
     })
 }
 
+/// Calls the same method on whichever serializer `$s` holds.
+macro_rules! each {
+    ($s:expr, $x:ident => $e:expr) => {
+        match $s {
+            PlatformSerializer::ClaudeCode($x) => $e,
+            PlatformSerializer::Cursor($x) => $e,
+            PlatformSerializer::Codex($x) => $e,
+            PlatformSerializer::Goose($x) => $e,
+            PlatformSerializer::OpenCode($x) => $e,
+            PlatformSerializer::Copilot($x) => $e,
+            PlatformSerializer::GeminiCli($x) => $e,
+            PlatformSerializer::GrokBuild($x) => $e,
+            PlatformSerializer::DeepSeekHarness($x) => $e,
+            PlatformSerializer::MuseCode($x) => $e,
+            PlatformSerializer::MiniMaxCode($x) => $e,
+            PlatformSerializer::Generic($x) => $e,
+        }
+    };
+}
+
 impl PlatformSerializer {
+    /// `scan(projectRoot)`: the resources the harness has under a project folder.
+    pub fn scan(&self, project_root: &str) -> JsResult<Vec<Value>> {
+        each!(self, s => s.scan(project_root))
+    }
+
+    /// `scanGlobal(homeRoot)` (every serializer here has one).
+    pub fn scan_global(&self, home_root: &str) -> JsResult<Vec<Value>> {
+        each!(self, s => s.scan_global(home_root))
+    }
+
     /// `serialize(resources, projectRoot, options)`: the files to write, never written here.
     pub fn serialize(
         &self,

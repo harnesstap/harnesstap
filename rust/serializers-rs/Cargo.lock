@@ -400,6 +400,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "harness-rs"
+version = "0.1.0"
+dependencies = [
+ "db-rs",
+ "models-rs",
+ "platforms-rs",
+]
+
+[[package]]
 name = "harness-scope-rs"
 version = "0.1.0"
 dependencies = [
@@ -625,6 +634,14 @@ name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
+name = "js-json-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+]
 
 [[package]]
 name = "js-sys"
@@ -1083,13 +1100,19 @@ version = "0.1.0"
 dependencies = [
  "apm-rs",
  "config-edit-rs",
+ "db-rs",
  "emit-rs",
  "frontmatter-rs",
  "fs-layer-rs",
+ "harness-rs",
  "harness-scope-rs",
  "host-plugins-rs",
+ "js-json-rs",
  "models-rs",
+ "picomatch-rs",
  "platforms-rs",
+ "rusqlite",
+ "serde",
  "serde_json",
  "serializer-services-rs",
  "yaml-rs",
