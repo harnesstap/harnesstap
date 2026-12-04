@@ -1,6 +1,8 @@
 //! The persisting half of `src/services/scanner.ts`: `persistScanResults` (with
 //! `cleanupSharedInstructionDuplicates`), `reconcileLocalSnapshotScan`, `applyScanConflicts` and
-//! `persistPluginSourceScanResults`, on the models-rs resource and imported-snapshot models. It
+//! `persistPluginSourceScanResults`, and `persistMergedProjectScan`, which scans a project (and
+//! the plugin source it may be) and runs them, on the models-rs resource and imported-snapshot
+//! models. It
 //! writes only the rows the original writes. Held (an error with `HELD_PREFIX`, returned before
 //! that call writes anything): a scanned field the original would bind to SQLite as is because it
 //! is not a string, metadata that is not an object, a `marketplace_name` that `String()` would
@@ -19,7 +21,9 @@ use serde_json::Value;
 
 use crate::HELD_PREFIX;
 use crate::js::JsResult;
-use crate::scanner::ScanResult;
+use crate::scanner::{
+    ScanResult, drop_harness_skills_duplicating_plugin_source, scan_project_with_plugin_source,
+};
 
 fn held(message: impl std::fmt::Display) -> String {
     format!("{HELD_PREFIX}scanner {message}")
@@ -143,10 +147,17 @@ pub fn persist_scan_results(
     results: &[ScanResult],
     options: PersistScanOptions,
 ) -> JsResult<PersistedScanResults> {
-    let policy = options.conflict_policy.unwrap_or(ConflictPolicy::Skip);
+    let inputs = scan_inputs(results, options)?;
+    write_scan_inputs(ctx, inputs, options)
+}
+
+/// The rows `persistScanResults` would upsert, each checked (held) before any is written.
+fn scan_inputs<'r>(
+    results: &'r [ScanResult],
+    options: PersistScanOptions,
+) -> JsResult<Vec<(&'r String, UpsertResourceInput)>> {
     let namespace = options.namespace.unwrap_or("");
     let origin_ref = options.origin_ref.unwrap_or("");
-    // every input is checked before the first write
     let mut inputs = Vec::new();
     for result in results {
         for r in &result.resources {
@@ -163,6 +174,17 @@ pub fn persist_scan_results(
             ));
         }
     }
+    Ok(inputs)
+}
+
+/// What `persistScanResults` writes for inputs `scan_inputs` checked.
+fn write_scan_inputs(
+    ctx: &Ctx,
+    inputs: Vec<(&String, UpsertResourceInput)>,
+    options: PersistScanOptions,
+) -> JsResult<PersistedScanResults> {
+    let policy = options.conflict_policy.unwrap_or(ConflictPolicy::Skip);
+    let namespace = options.namespace.unwrap_or("");
     let mut out = PersistedScanResults::default();
     let mut seen: Vec<String> = Vec::new();
     for (platform_id, incoming) in inputs {
@@ -249,25 +271,8 @@ pub fn reconcile_local_snapshot_scan(
     results: &[ScanResult],
     namespace: &str,
 ) -> JsResult<Vec<Resource>> {
-    // only the key of each normalized input is read
-    let mut fresh: Vec<String> = Vec::new();
-    for result in results {
-        for r in &result.resources {
-            let namespace = field(r, "namespace")?.unwrap_or(namespace);
-            fresh.push(dedup_key(
-                required(r, "type")?,
-                required(r, "name")?,
-                namespace,
-            ));
-        }
-    }
-    let candidates = list_resources_matching_origin_ref(ctx, origin_ref)?;
-    if candidates
-        .iter()
-        .any(|r| r.origin_kind != "local_snapshot" && is_live_library_ref(r).is_none())
-    {
-        return Err(held("would read content_status of null metadata and throw"));
-    }
+    let fresh = reconcile_keys(results, namespace)?;
+    let candidates = reconcile_candidates(ctx, origin_ref)?;
     let mut removed = Vec::new();
     for resource in candidates {
         let reconcileable = resource.origin_kind == "local_snapshot"
@@ -286,6 +291,34 @@ pub fn reconcile_local_snapshot_scan(
         }
     }
     Ok(removed)
+}
+
+/// The key of each normalized input `reconcileLocalSnapshotScan` reads.
+fn reconcile_keys(results: &[ScanResult], namespace: &str) -> JsResult<Vec<String>> {
+    let mut fresh: Vec<String> = Vec::new();
+    for result in results {
+        for r in &result.resources {
+            let namespace = field(r, "namespace")?.unwrap_or(namespace);
+            fresh.push(dedup_key(
+                required(r, "type")?,
+                required(r, "name")?,
+                namespace,
+            ));
+        }
+    }
+    Ok(fresh)
+}
+
+/// The rows `reconcileLocalSnapshotScan` weighs, held where the original would throw on one.
+fn reconcile_candidates(ctx: &Ctx, origin_ref: &str) -> JsResult<Vec<Resource>> {
+    let candidates = list_resources_matching_origin_ref(ctx, origin_ref)?;
+    if candidates
+        .iter()
+        .any(|r| r.origin_kind != "local_snapshot" && is_live_library_ref(r).is_none())
+    {
+        return Err(held("would read content_status of null metadata and throw"));
+    }
+    Ok(candidates)
 }
 
 /// `applyScanConflicts(conflicts, resolution)`; `overwrite` false is `skip`.
@@ -326,7 +359,23 @@ pub fn persist_plugin_source_scan_results(
     ctx: &Ctx,
     imports: &[Value],
 ) -> JsResult<PersistedPluginSourceResults> {
-    // every input is checked before the first write
+    let prepared = plugin_inputs(imports)?;
+    write_plugin_inputs(ctx, prepared)
+}
+
+/// One import as `persistPluginSourceScanResults` stores it: its snapshot fields and its rows.
+type PluginInput<'a> = (
+    &'a str,
+    &'a str,
+    &'a str,
+    Option<&'a str>,
+    &'a Value,
+    Vec<UpsertResourceInput>,
+);
+
+/// The imports `persistPluginSourceScanResults` would store, each checked (held) before any is
+/// written.
+fn plugin_inputs(imports: &[Value]) -> JsResult<Vec<PluginInput<'_>>> {
     let mut prepared = Vec::new();
     for result in imports {
         let source_kind = required(result, "source_kind")?;
@@ -373,6 +422,14 @@ pub fn persist_plugin_source_scan_results(
             inputs,
         ));
     }
+    Ok(prepared)
+}
+
+/// What `persistPluginSourceScanResults` writes for imports `plugin_inputs` checked.
+fn write_plugin_inputs(
+    ctx: &Ctx,
+    prepared: Vec<PluginInput>,
+) -> JsResult<PersistedPluginSourceResults> {
     let mut out = PersistedPluginSourceResults::default();
     let mut returned: Vec<String> = Vec::new();
     for (source_kind, source_label, plugin_name, plugin_version, metadata, inputs) in prepared {
@@ -403,6 +460,66 @@ pub fn persist_plugin_source_scan_results(
         )?);
     }
     Ok(out)
+}
+
+/// `PersistMergedProjectScanResults`. `plugin.imports` and `scan.plugin` are `scan_plugin`.
+#[derive(Debug, Clone, Default)]
+pub struct PersistedMergedProjectScan {
+    pub harness: PersistedScanResults,
+    pub plugin: PersistedPluginSourceResults,
+    pub resources: Vec<Resource>,
+    pub scan_harness: Vec<ScanResult>,
+    pub scan_plugin: Vec<Value>,
+}
+
+/// `persistMergedProjectScan(projectRoot, platformFilter, options)`. Every hold of the scan, the
+/// harness rows, the reconcile and the plugin imports is checked before the first write; a
+/// library row the reconcile would throw on holds even where the harness upsert would first
+/// overwrite it (the port refuses a run the original might finish).
+pub fn persist_merged_project_scan(
+    ctx: &Ctx,
+    project_root: &str,
+    platform_filter: Option<&str>,
+    options: PersistScanOptions,
+) -> JsResult<PersistedMergedProjectScan> {
+    let (raw, plugin) = scan_project_with_plugin_source(ctx, project_root, platform_filter)?;
+    let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin)?;
+    let origin_ref = options.origin_ref.unwrap_or(project_root);
+    let namespace = options.namespace.unwrap_or("project");
+    let options = PersistScanOptions {
+        origin_ref: Some(origin_ref),
+        namespace: Some(namespace),
+        ..options
+    };
+    // `scan_inputs` also checks every field the reconcile reads
+    let harness_inputs = scan_inputs(&harness, options)?;
+    reconcile_candidates(ctx, origin_ref)?;
+    let plugin_inputs = plugin_inputs(&plugin)?;
+
+    let harness_persisted = write_scan_inputs(ctx, harness_inputs, options)?;
+    reconcile_local_snapshot_scan(ctx, origin_ref, &harness, namespace)?;
+    let plugin_persisted = write_plugin_inputs(ctx, plugin_inputs)?;
+
+    let mut seen: Vec<String> = Vec::new();
+    let mut resources = Vec::new();
+    for resource in harness_persisted
+        .resolved
+        .iter()
+        .chain(&plugin_persisted.resources)
+    {
+        let key = dedup_key(&resource.resource_type, &resource.name, &resource.namespace);
+        if !seen.contains(&key) {
+            seen.push(key);
+            resources.push(resource.clone());
+        }
+    }
+    Ok(PersistedMergedProjectScan {
+        harness: harness_persisted,
+        plugin: plugin_persisted,
+        resources,
+        scan_harness: harness,
+        scan_plugin: plugin,
+    })
 }
 
 #[cfg(test)]
