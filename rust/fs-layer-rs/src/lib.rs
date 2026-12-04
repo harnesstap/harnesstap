@@ -89,7 +89,7 @@ pub(crate) fn basename(path: &str) -> String {
 }
 
 /// Node's message for a failed file system call: `CODE: description, syscall 'path'`.
-pub(crate) fn node_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
+pub fn node_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
     let (code, text) = match e.raw_os_error() {
         Some(2) => ("ENOENT", "no such file or directory"),
         Some(13) => ("EACCES", "permission denied"),

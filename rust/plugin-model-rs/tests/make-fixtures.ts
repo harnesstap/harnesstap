@@ -31,6 +31,8 @@ import * as fork from "../../../src/services/plugin-fork.ts";
 import * as names from "../../../src/services/agent-plugins/name.ts";
 import * as versioning from "../../../src/services/plugin-versioning.ts";
 import * as origin from "../../../src/services/plugin-origin.ts";
+import * as originLocator from "../../../src/services/plugin-origin-locator.ts";
+import { splitGitLocator } from "../../../src/utils/plugin-origin-locator.ts";
 import * as cloudError from "../../../src/services/cloud-api-error.ts";
 import * as dependency from "../../../src/services/plugin-dependency.ts";
 import * as resolveIndex from "../../../src/services/resolve/index.ts";
@@ -256,6 +258,12 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   isFullCommitSha: gitConstraint.isFullCommitSha,
   gitPinFetchRef: ((raw: string) => gitConstraint.gitPinFetchRef(gitConstraint.parseGitDependencyConstraint(raw))) as never,
   __hostLog: (() => hostLog.splice(0)) as never,
+  recoverOriginLocator: ((id: string) => originLocator.recoverOriginLocator(P(id))) as never,
+  parseOriginLocator: originLocator.parseOriginLocator,
+  formatOriginLocator: originLocator.formatOriginLocator,
+  splitGitLocator,
+  listOriginUpdateCandidates: originLocator.listOriginUpdateCandidates,
+  selectOriginUpdateTarget: ((ids: string[]) => originLocator.selectOriginUpdateTarget(ids.map((id) => P(id)))) as never,
   __exec: ((sql: string) => getDb().exec(sql)) as never,
   __query: ((sql: string) => (getDb().prepare(sql).all() as Record<string, unknown>[]).map((row) => Object.values(row))) as never,
   __writeConfig: ((text: string) => {
@@ -321,7 +329,67 @@ const PURE_EXTENDS = JSON.parse(String.raw`[{"fn": "parseExcludeEntry", "args": 
 const B = PURE_EXTENDS.length;
 const KID = { id: "kid-literal", name: "kid", version: "0.1.0", org_slug: "", catalog_slug: "" };
 
+const linkedResource = (id: string, originKind: string, originRef: string) =>
+  ({ fn: "__exec", args: [`INSERT INTO resources (id, type, name, metadata, content, origin_kind, origin_ref, created_at, updated_at) VALUES ('${id}', 'skill', '${id}', '{}', 'body', '${originKind}', '${originRef.replaceAll("'", "''")}', '${T}', '${T}')`] });
+const LOCATOR_TEXTS = ["", "   ", "acme/tools/lint", " acme/tools/lint ", "acme/tools/", "a//c", "acme/tools/lint/x", "acme@tools/x/y",
+  "lint@market", "lint@market#v1", "https://github.com/a/b.git", "https://github.com/a/b.git#v1.2.0", "https://github.com/a/b.git# ",
+  "https://github.com/a/b.git#", "#ref", "git@github.com:a/b.git", "git@github.com:a/b.git#main", "github:a/b", "github:a/b#x#y",
+  "a/b", "plain", "npm:pkg", "./local/path", "/abs/path", "file:../x", "x@y@z", "\u00a0acme/tools/lint\u00a0", "a/b/c@1"];
 const scenarios: Array<{ name: string; ops: Op[] }> = [
+  {
+    name: "origin locator",
+    ops: [
+      insertPlugin("pa", "authored-one", "1.0.0", { origin: "authored", origin_locator: "lint@market" }),
+      insertPlugin("pl", "loc", "1.0.0", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl2", "loc", "2.0.0", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl3", "loc", "1.10.0", { origin: "catalog", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl4", "loc", "v1.2.3", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl5", "loc", "abc", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl6", "aaa", "1.0", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pl7", "Loc", "zzz", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1" }),
+      insertPlugin("pf", "frozen", "3.0.0", { origin: "upstream", origin_locator: "https://github.com/a/b.git#v1", frozen_at: T }),
+      insertPlugin("pfe", "frozen-empty", "3.0.0", { origin: "upstream", origin_locator: "x@y", frozen_at: "" }),
+      insertPlugin("pe", "empty-locator", "1.0.0", { origin: "upstream", origin_locator: "" }),
+      insertPlugin("pw", "ws-locator", "1.0.0", { origin: "upstream", origin_locator: "   " }),
+      insertPlugin("pc", "cat", "1.0.0", { origin: "catalog", org_slug: "acme", catalog_slug: "tools" }),
+      insertPlugin("pc2", "cat2", "1.0.0", { origin: "catalog", org_slug: "acme", catalog_slug: "tools", ap_name: "cat2-ap" }),
+      insertPlugin("pc3", "cat3", "1.0.0", { origin: "catalog", org_slug: "acme", catalog_slug: "" }),
+      insertPlugin("pm", "linked", "1.0.0", { origin: "upstream" }),
+      insertPlugin("pg", "git-linked", "1.0.0", { origin: "upstream" }),
+      insertPlugin("pn", "nothing", "1.0.0", { origin: "upstream" }),
+      linkedResource("Rm0", "manual", "skip@market"),
+      linkedResource("Rm1", "marketplace_link", ""),
+      linkedResource("Rm2", "marketplace_link", "plain"),
+      linkedResource("Rm3", "marketplace_link", "lint@market"),
+      linkedResource("Rm4", "marketplace_link", "other@market"),
+      linkedResource("Rg1", "marketplace_link", "https://github.com/c/d.git#main"),
+      linkedResource("Rg2", "marketplace_link", "./local"),
+      { fn: "addResourceToPlugin", args: ["pm", "Rm0"] },
+      { fn: "addResourceToPlugin", args: ["pm", "Rm1"] },
+      { fn: "addResourceToPlugin", args: ["pm", "Rm2"] },
+      { fn: "addResourceToPlugin", args: ["pm", "Rm3"] },
+      { fn: "addResourceToPlugin", args: ["pm", "Rm4"] },
+      { fn: "addResourceToPlugin", args: ["pg", "Rg2"] },
+      { fn: "addResourceToPlugin", args: ["pg", "Rg1"] },
+      { fn: "addResourceToPlugin", args: ["pg", "Rm3"] },
+      { fn: "addResourceToPlugin", args: ["pn", "Rm0"] },
+      { fn: "addResourceToPlugin", args: ["pn", "Rg2"] },
+      ...["pa", "pl", "pf", "pe", "pw", "pc", "pc2", "pc3", "pm", "pg", "pn"].map((id) => ({ fn: "recoverOriginLocator", args: [id] })),
+      ...LOCATOR_TEXTS.map((t) => ({ fn: "parseOriginLocator", args: [JSON.parse(`"${t}"`)] })),
+      ...LOCATOR_TEXTS.map((t) => ({ fn: "splitGitLocator", args: [JSON.parse(`"${t}"`)] })),
+      { fn: "formatOriginLocator", args: [{ kind: "marketplace", ref: "a@b" }] },
+      { fn: "formatOriginLocator", args: [{ kind: "git", url: "u" }] },
+      { fn: "formatOriginLocator", args: [{ kind: "git", url: "u", ref: "r" }] },
+      { fn: "formatOriginLocator", args: [{ kind: "git", url: "u", ref: "" }] },
+      { fn: "formatOriginLocator", args: [{ kind: "catalog", org: "o", catalog: "c", slug: "s" }] },
+      { fn: "listOriginUpdateCandidates", args: [] },
+      { fn: "selectOriginUpdateTarget", args: [["pl", "pl2", "pl3", "pl4", "pl5", "pl6", "pl7", "pf", "pa", "pe", "pc", "pc2", "pm", "pg", "pn"]] },
+      { fn: "selectOriginUpdateTarget", args: [["pl7", "pl6", "pl5", "pl4"]] },
+      { fn: "selectOriginUpdateTarget", args: [["pl5", "pl7", "pl6"]] },
+      { fn: "selectOriginUpdateTarget", args: [["pn", "pa"]] },
+      { fn: "selectOriginUpdateTarget", args: [[]] },
+    ],
+  },
   {
     name: "create and select",
     ops: [
