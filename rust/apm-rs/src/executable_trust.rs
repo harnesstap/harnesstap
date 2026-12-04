@@ -367,19 +367,23 @@ fn read_text(path: &str) -> std::io::Result<String> {
 }
 
 /// `loadUserExecutables`: any failure reads as no grants.
-pub fn load_user_executables(harnesstap_dir: &str) -> ExecGrantMap {
+/// `loadUserExecutables`. The original swallows every error into empty grants; a held key is
+/// passed on instead, since the original keeps the user's other grants (their denies among
+/// them) where empty grants would drop them.
+pub fn load_user_executables(harnesstap_dir: &str) -> Result<ExecGrantMap> {
     let path = user_config_path(harnesstap_dir);
     if !exists(&path) {
-        return ExecGrantMap::default();
+        return Ok(ExecGrantMap::default());
     }
     let Ok(text) = read_text(&path) else {
-        return ExecGrantMap::default();
+        return Ok(ExecGrantMap::default());
     };
     match settings_rs::parse_jsonc(&text) {
-        Ok(Value::Object(parsed)) => {
-            parse_user_executables(parsed.get("executables")).unwrap_or_default()
-        }
-        _ => ExecGrantMap::default(),
+        Ok(Value::Object(parsed)) => match parse_user_executables(parsed.get("executables")) {
+            Err(held @ TrustError::Held(_)) => Err(held),
+            parsed => Ok(parsed.unwrap_or_default()),
+        },
+        _ => Ok(ExecGrantMap::default()),
     }
 }
 
@@ -421,7 +425,7 @@ pub fn build_executable_trust_context(
         )));
     }
     let project = load_project_executables(project_root)?;
-    let user = load_user_executables(harnesstap_dir);
+    let user = load_user_executables(harnesstap_dir)?;
     let policy = loaded.policy;
     let mut warnings = loaded.warnings;
     if let Some(p) = &policy {
@@ -1005,6 +1009,27 @@ pub fn context_json(context: &ExecutableTrustContext) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_held_user_grant_key_keeps_the_user_denies() {
+        let dir = std::env::temp_dir().join(format!("et-proto-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let dir_s = dir.to_string_lossy().into_owned();
+        let write = |text: &str| std::fs::write(dir.join("config.json"), text).unwrap();
+        write(
+            r#"{"executables":{"deny":{"acme/tools":{"bin":true}},"allow":{"__proto__":{"bin":true}}}}"#,
+        );
+        assert!(matches!(
+            load_user_executables(&dir_s),
+            Err(TrustError::Held(_))
+        ));
+        write(r#"{"executables":{"deny":{"acme/tools":{"bin":true}}}}"#);
+        assert_eq!(load_user_executables(&dir_s).unwrap().deny.len(), 1);
+        // Errors the original swallows still give empty grants.
+        write(r#"{"executables":{"deny":{"acme/tools":5}}}"#);
+        assert!(load_user_executables(&dir_s).unwrap().deny.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn comments_need_a_separator() {
