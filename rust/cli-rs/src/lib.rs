@@ -89,7 +89,10 @@ fn is_js_space(c: char) -> bool {
 /// `ensureErrorPrefix` (`src/copy/cli.ts`).
 pub fn ensure_error_prefix(message: &str) -> String {
     let mut rest = message;
-    if rest.len() >= 6 && rest[..6].eq_ignore_ascii_case("error:") {
+    if rest
+        .get(..6)
+        .is_some_and(|p| p.eq_ignore_ascii_case("error:"))
+    {
         rest = rest[6..].trim_start_matches(is_js_space);
     }
     let stripped = rest.trim_matches(is_js_space);

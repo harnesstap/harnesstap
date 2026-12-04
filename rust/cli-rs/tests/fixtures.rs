@@ -33,7 +33,9 @@ impl Host for Sandbox {
             "HARNESSTAP_TELEMETRY" | "FORCE_COLOR" => "0",
             "NO_COLOR" | "CI" | "HARNESSTAP_NO_INTERACTIVE" | "HARNESSTAP_SKIP_UPDATE_CHECK" => "1",
             "TERM" => "dumb",
-            // Never the real home: no run here should reach a database.
+            "TZ" => "UTC",
+            // Never the real home: the runs that reach a database (`resource list` with a
+            // bad type opens it before the error, as the original does) make it here.
             "HOME" => "/tmp/ht-cli-rs-sandbox",
             _ => return None,
         };

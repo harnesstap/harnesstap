@@ -538,6 +538,83 @@ proj(["audit", "--project", "sub", "--strip"], { files: { "sub/agents/a.md": "a\
 proj(["audit", "--project", "..", "--format", "json"], { files: { ...auditTrees.warn, "a/": null }, cwd: "a" });
 proj(["audit", "--strip"], { files: { "agents/a.md": "only\u00A0info\n" } });
 
+// resource list across libraries: every type, namespaces, marketplace plugins, instruction and
+// hook names, the per-type limit, long cells that wrap, and what the port hands back.
+const sqlText = (s) => `'${s.replaceAll("'", "''")}'`;
+let resourceId = 0;
+const res = (type, name, o = {}) => {
+  const id = `01J00000000000000000RES${String(resourceId++).padStart(3, "0")}`;
+  const at = o.at ?? "2024-05-01T10:00:00.000Z";
+  return `INSERT INTO resources (id, type, name, description, content, metadata, source, namespace, origin_kind, origin_ref, created_at, updated_at) VALUES ('${id}', '${type}', ${sqlText(name)}, ${sqlText(o.description ?? "")}, ${sqlText(o.content ?? "")}, ${sqlText(JSON.stringify(o.metadata ?? {}))}, ${sqlText(o.source ?? "manual")}, ${sqlText(o.namespace ?? "")}, '${o.kind ?? "manual"}', ${sqlText(o.ref ?? "")}, '2024-01-01T00:00:00.000Z', '${at}');`;
+};
+const libraries = {
+  full: [
+    res("instruction", "claude-instructions", { source: "CLAUDE.md", at: "2025-01-02T03:04:05Z" }),
+    res("instruction", "agents-instructions", { source: "AGENTS.md" }),
+    res("instruction", "codex-instructions", { source: "sub/dir\\AGENTS.md", namespace: "team" }),
+    res("instruction", "gemini-instructions", { at: "2099-01-01T00:00:00.000Z" }),
+    res("instruction", "notes", { source: "" }),
+    res("skill", "lint", { description: "Lints the toolkit", at: "2024-06-01T00:00:00.000Z" }),
+    res("skill", "deploy", { namespace: "acme" }),
+    res("skill", "blank-ns", { namespace: "  " }),
+    res("rule", "style", { source: "docs/AGENTS.md" }),
+    res("mcp_server", "github", { namespace: "acme-plugin", kind: "marketplace_link", ref: "acme-plugin@market" }),
+    res("mcp_server", "gitlab", { namespace: "other", kind: "marketplace_link", ref: "acme-plugin@market@x" }),
+    res("permission", "allow-bash"),
+    res("hook", "pre-tool-use-guard", { metadata: { event: "PreToolUse", script: "node ./hooks/guard.js --strict" } }),
+    res("hook", "session_start-x", { content: "FOO=1 bash -c 'echo hi'" }),
+    res("hook", "on-save", { metadata: { script: "  " } }),
+    res("hook", "custom", { metadata: { event: "before_build step", script: "npx" } }),
+    res("hook", "notify", { metadata: { event: 5, hook_entry: { type: "command" } }, content: "  \"/opt/my tools/run.sh\" --x" }),
+    res("agent", "reviewer", { at: "2023-12-31T23:59:59.999Z" }),
+    res("command", "ship"),
+    res("env_var", "API_URL", { content: "https://example.test" }),
+    res("model_config", "fast"),
+    res("plugin", "toolkit", { namespace: "market-a", kind: "marketplace_link", ref: "toolkit@market-a" }),
+    res("plugin", "toolkit", { namespace: "market-b" }),
+    res("plugin", " solo ", { at: "2024-05-01T10:00:00Z" }),
+  ].join("\n"),
+  many: [
+    ...Array.from({ length: 12 }, (_, i) => res("skill", `skill-${i}`, { at: `2024-03-${String(i + 1).padStart(2, "0")}T00:00:00.000Z` })),
+    ...Array.from({ length: 11 }, (_, i) => res("rule", `rule-${i}`, { namespace: i % 2 ? "ns" : "" })),
+    res("agent", "solo-agent"),
+  ].join("\n"),
+  long: [
+    res("skill", "a-really-long-skill-name-that-will-not-fit-in-the-name-column-of-the-table", { namespace: "a namespace with many words in it that wraps on word boundaries" }),
+    res("rule", "my rule with several words that is long enough to wrap in the column", { namespace: "averyveryverylongnamespacewithoutanyspacesthatcannotwrapatall" }),
+    res("command", "short"),
+  ].join("\n"),
+  unicode: [res("skill", "café"), res("rule", "plain")].join("\n"),
+  hookUnicode: [res("hook", "guard", { content: "node ✓.js" }), res("rule", "plain")].join("\n"),
+  badDate: [res("skill", "lint", { at: "2024-01-01 00:00:00" })].join("\n"),
+  oldDate: [res("skill", "lint", { at: "1999-12-31T23:59:59Z" })].join("\n"),
+};
+const listArgv = {
+  full: [
+    ["resource", "list"], ["resource", "ls", "--show-id"], ["r", "ls", "--all"], ["resource", "list", "--format", "json"],
+    ["resource", "list", "hook"], ["resource", "list", "--type", "plugin"], ["resource", "list", "plugin_pin", "--format", "json"],
+    ["resource", "list", "instruction", "--show-id"], ["resource", "list", "-s", "tool"], ["resource", "list", "--search", "zzz"],
+    ["resource", "list", "--search", ""], ["resource", "list", "skill", "--type", "rule"], ["resource", "list", "skill", "--type", "skill"],
+    ["resource", "list", "bogus"], ["resource", "list", "--type", "bogus", "--format", "json"], ["resource", "list", "--format", "yaml"],
+    ["resource", "list", "bogus", "--format", "xml"], ["resource", "list", ""], ["resource", "list", "--no-interactive", "--format=json"],
+    ["resource", "list", "--format", "human", "rule"], ["resource", "list", "Quote\"d\\"],
+  ],
+  many: [["resource", "list"], ["resource", "list", "--all"], ["resource", "list", "skill"], ["resource", "list", "skill", "--all", "--show-id"], ["resource", "list", "--format", "json"]],
+  long: [["resource", "list"], ["resource", "list", "--show-id"], ["resource", "list", "rule"]],
+  unicode: [["resource", "list"], ["resource", "list", "--format", "json"], ["resource", "list", "rule"]],
+  hookUnicode: [["resource", "list"], ["resource", "list", "--format", "json"]],
+  badDate: [["resource", "list"], ["resource", "list", "--format", "json"]],
+  oldDate: [["resource", "list"], ["resource", "list", "--format", "json"]],
+};
+for (const [label, argvs] of Object.entries(listArgv)) {
+  for (const args of argvs) proj(args, { db: libraries[label], label: `resources/${label}` });
+}
+for (const db of [true, undefined]) {
+  for (const args of [["resource", "list"], ["resource", "list", "--format", "json"], ["resource", "list", "skill"], ["resource", "list", "nope"], ["resource", "list", "--format", "xml"]]) {
+    proj(args, { db, label: db ? "resources/empty" : "resources/no-db" });
+  }
+}
+
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
   for (const k of ["HARNESSTAP_HOME", "HARNESSTAP_DEBUG", "GITHUB_TOKEN", "GH_TOKEN", "HARNESSTAP_TOKEN", "HARNESSTAP_CLOUD_TOKEN", "SOURCE_DATE_EPOCH"]) delete env[k];

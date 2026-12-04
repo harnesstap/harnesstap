@@ -15,6 +15,8 @@ mod harness;
 mod help;
 mod lock;
 mod pack;
+mod resource;
+mod table;
 mod targets;
 mod trust;
 
@@ -79,6 +81,7 @@ pub fn run(
         ["approve"] => trust::approve(call, &Ctx { host, args, shown }),
         ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
         ["policy", "explain"] => trust::explain(call, &Ctx { host, args, shown }),
+        ["resource", "list"] => resource::list(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
