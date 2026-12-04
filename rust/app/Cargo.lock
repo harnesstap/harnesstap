@@ -82,6 +82,7 @@ dependencies = [
  "node-semver-rs",
  "picomatch-rs",
  "platforms-rs",
+ "plugin-model-rs",
  "resolve-rs",
  "serde",
  "serde_json",
