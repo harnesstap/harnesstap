@@ -9,12 +9,14 @@ use serde_json::Value;
 use crate::Host;
 use crate::commander::ActionCall;
 
+mod audit;
 mod config;
 mod harness;
 mod help;
 mod lock;
 mod pack;
 mod targets;
+mod trust;
 
 /// What an action knows about the run besides its own options.
 pub struct Ctx<'a> {
@@ -73,6 +75,10 @@ pub fn run(
         ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
         ["targets"] => targets::targets(call, host, shown),
         ["pack"] => pack::pack(call, &Ctx { host, args, shown }),
+        ["audit"] => audit::audit(call, &Ctx { host, args, shown }),
+        ["approve"] => trust::approve(call, &Ctx { host, args, shown }),
+        ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
+        ["policy", "explain"] => trust::explain(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),

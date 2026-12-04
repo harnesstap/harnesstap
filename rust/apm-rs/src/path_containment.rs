@@ -1,6 +1,6 @@
 //! The contained-path checks of `src/utils/path-containment.ts` (POSIX), with the
-//! `path.posix` helpers they need. The directory walks (`listContainedFiles`,
-//! `listContainedRegularFiles`) wait for the bundle writers.
+//! `path.posix` helpers they need and `listContainedFiles` (`listContainedRegularFiles` is in
+//! `overlay.rs`).
 
 /// `PathEscapeError`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -118,4 +118,63 @@ pub fn assert_contained_path(root: &str, entry: &str) -> Result<(), PathEscapeEr
         entry: entry.to_owned(),
         message: format!("Path escapes the package root: {entry} (root: {root})"),
     })
+}
+
+/// What [`list_contained_files`] throws.
+#[derive(Debug)]
+pub enum WalkError {
+    Escape(PathEscapeError),
+    /// `readdirSync`, `realpathSync` or `statSync` failed.
+    Io(std::io::Error),
+}
+
+/// `listContainedFiles(root)`: every file under `root`, as a POSIX path relative to the root's
+/// real path. Entries go in `localeCompare` order; each one is resolved through `realpath`, a
+/// symlink that leaves the root throws, and a real folder already walked is skipped.
+pub fn list_contained_files(root: &str) -> Result<Vec<String>, WalkError> {
+    let real = |p: &str| {
+        std::fs::canonicalize(p)
+            .map(|r| r.to_string_lossy().into_owned())
+            .map_err(WalkError::Io)
+    };
+    fn walk(
+        dir: &str,
+        root: &str,
+        real: &dyn Fn(&str) -> Result<String, WalkError>,
+        visited: &mut Vec<String>,
+        files: &mut Vec<String>,
+    ) -> Result<(), WalkError> {
+        if visited.iter().any(|v| v == dir) {
+            return Ok(());
+        }
+        visited.push(dir.to_owned());
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .map_err(WalkError::Io)?
+            .map(|e| e.map(|e| e.file_name().to_string_lossy().into_owned()))
+            .collect::<Result<_, _>>()
+            .map_err(WalkError::Io)?;
+        collate_rs::sort_locale(&mut names);
+        for name in names {
+            let absolute = format!("{dir}/{name}");
+            let target = real(&absolute)?;
+            let rel = posix_relative(root, &target);
+            if rel == ".." || rel.starts_with("../") || rel.starts_with('/') {
+                let entry = posix_relative(root, &absolute);
+                return Err(WalkError::Escape(PathEscapeError {
+                    message: format!("Path escapes the package root: {entry} (root: {root})"),
+                    entry,
+                }));
+            }
+            if std::fs::metadata(&target).map_err(WalkError::Io)?.is_dir() {
+                walk(&target, root, real, visited, files)?;
+                continue;
+            }
+            files.push(posix_relative(root, &absolute));
+        }
+        Ok(())
+    }
+    let root = real(&posix_resolve(&[root]))?;
+    let mut files = Vec::new();
+    walk(&root, &root, &real, &mut Vec::new(), &mut files)?;
+    Ok(files)
 }

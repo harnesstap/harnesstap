@@ -83,7 +83,15 @@ pub fn materialize(root: &Path, entries: &[Value]) {
                 let _ = std::os::unix::fs::symlink(e["target"].as_str().expect("target"), &p);
             }
             _ => {
-                if fs::write(&p, e["content"].as_str().unwrap_or_default()).is_ok() {
+                let bytes = match e["bytes"].as_array() {
+                    Some(b) => b.iter().map(|n| n.as_u64().expect("byte") as u8).collect(),
+                    None => e["content"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .as_bytes()
+                        .to_vec(),
+                };
+                if fs::write(&p, bytes).is_ok() {
                     #[cfg(unix)]
                     if let Some(mode) = e["mode"].as_u64() {
                         use std::os::unix::fs::PermissionsExt;

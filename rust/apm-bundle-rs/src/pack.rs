@@ -222,6 +222,22 @@ fn assert_not_symlink(path: &str, relative_path: &str) -> R<()> {
     Ok(())
 }
 
+/// `assertNoSymlinkComponent`: every component of `relative_path` under `root`, not only the
+/// last, must not be a symlink. The error names the first symlinked component. Callers check
+/// containment first, so there is no `..` and no leading `/` here.
+fn assert_no_symlink_component(root: &str, relative_path: &str) -> R<()> {
+    let segments: Vec<&str> = relative_path.split('/').collect();
+    for (index, segment) in segments.iter().enumerate() {
+        // `./x` would check the project root itself, which may be a symlink.
+        if *segment == "." {
+            continue;
+        }
+        let prefix = segments[..=index].join("/");
+        assert_not_symlink(&join(root, &prefix), &prefix)?;
+    }
+    Ok(())
+}
+
 /// `readFileSync(path)`.
 fn read(path: &str) -> R<Vec<u8>> {
     fs::read(path).map_err(|e| PackError::Fs(fs_layer_rs::node_error(&e, "read", path)))
@@ -273,9 +289,8 @@ fn walk_regular_files(root: &str, current: &str, files: &mut Vec<String>) -> R<(
 /// `readBytes`.
 fn read_bytes(root: &str, relative_path: &str) -> R<Vec<u8>> {
     assert_contained_path(root, relative_path)?;
-    let absolute = join(root, relative_path);
-    assert_not_symlink(&absolute, relative_path)?;
-    read(&absolute)
+    assert_no_symlink_component(root, relative_path)?;
+    read(&join(root, relative_path))
 }
 
 fn remap_local_path(relative_path: &str, from_apm: bool) -> Option<String> {
@@ -507,12 +522,10 @@ fn json_bytes(value: &Value) -> Vec<u8> {
 
 fn load_authored_plugin_json(project_root: &str) -> R<Option<Vec<u8>>> {
     for relative_path in AUTHORED_PLUGIN_JSON_PATHS {
-        let absolute = join(project_root, relative_path);
-        if !exists(&absolute) {
+        if !exists(&join(project_root, relative_path)) {
             continue;
         }
-        assert_not_symlink(&absolute, relative_path)?;
-        let bytes = read(&absolute)?;
+        let bytes = read_bytes(project_root, relative_path)?;
         let Ok(parsed) = parse_json(&bytes, relative_path)? else {
             return Err(PackError::Pack(format!("Invalid JSON in {relative_path}")));
         };
@@ -539,12 +552,10 @@ fn load_authored_plugin_json(project_root: &str) -> R<Option<Vec<u8>>> {
 
 fn collect_mcp_json(project_root: &str, files: &mut Files) -> R<()> {
     for source in [".mcp.json", "mcp.json"] {
-        let absolute = join(project_root, source);
-        if !exists(&absolute) {
+        if !exists(&join(project_root, source)) {
             continue;
         }
-        assert_not_symlink(&absolute, source)?;
-        let bytes = read(&absolute)?;
+        let bytes = read_bytes(project_root, source)?;
         return files.put("mcp.json", bytes, Some(source));
     }
     Ok(())
@@ -591,38 +602,13 @@ fn spec_mcp_error(e: SpecMcpError) -> PackError {
     }
 }
 
-/// A plain token the YAML 1.2 core schema may read as a non-finite number: `.inf`, `.nan`,
-/// a decimal number too large for a double, or a hexadecimal or octal one that may be
-/// (counted by digits, so a few finite ones are held too).
-fn non_finite_token(token: &str) -> bool {
-    let unsigned = token.strip_prefix(['-', '+']).unwrap_or(token);
-    if unsigned.eq_ignore_ascii_case(".inf") || unsigned.eq_ignore_ascii_case(".nan") {
-        return true;
-    }
-    if let Some(hex) = unsigned.strip_prefix("0x") {
-        return hex.len() >= 256;
-    }
-    if let Some(octal) = unsigned.strip_prefix("0o") {
-        return octal.len() >= 342;
-    }
-    unsigned
-        .bytes()
-        .all(|b| b.is_ascii_digit() || b".eE+-".contains(&b))
-        && unsigned.parse::<f64>().is_ok_and(f64::is_infinite)
-}
-
 /// A lockfile `yaml-rs` would read differently from the original: aliases (the original
 /// writes the shared objects back with anchors) and non-finite numbers (read as `null`).
-/// ponytail: tokens are split on YAML indicators without parsing, so a quoted `1e999` is
-/// held too; a typed check comes with non-finite support in `yaml-rs`.
 fn lock_held(text: &str) -> Option<String> {
     if yaml_rs::has_alias(text) {
         return Some(format!("{PACK_LOCKFILE_NAME} uses YAML aliases"));
     }
-    let non_finite = text
-        .split(|c: char| c.is_whitespace() || ",:[]{}#'\"".contains(c))
-        .any(non_finite_token);
-    non_finite.then(|| {
+    yaml_rs::may_hold_non_finite(text).then(|| {
         format!("{PACK_LOCKFILE_NAME} may hold a non-finite number, which yaml-rs reads as null")
     })
 }
@@ -708,15 +694,14 @@ fn collect_attested_dependencies(
 
         for deployed in deployed_files {
             let relative_path = deployed.replace('\\', "/");
-            let absolute = join(project_root, &relative_path);
-            if !exists(&absolute) {
+            assert_contained_path(project_root, &relative_path)?;
+            if !exists(&join(project_root, &relative_path)) {
                 return Err(PackError::Pack(format!(
                     "Attested file {relative_path} from {} is missing. Run ht apply to restore it.",
                     dependency.name
                 )));
             }
-            assert_not_symlink(&absolute, &relative_path)?;
-            let bytes = read(&absolute)?;
+            let bytes = read_bytes(project_root, &relative_path)?;
             let expected = hashes
                 .iter()
                 .rev()

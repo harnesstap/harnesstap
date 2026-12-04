@@ -341,8 +341,8 @@ const packTrees = {
   includes: { "apm.yml": `${packYml}includes: [agents, notes/n.md, .mcp.json]\n`, "agents/a.md": "a\n", "notes/n.md": "n\n", ".mcp.json": "{}" },
   includesMissing: { "apm.yml": `${packYml}includes: [nope]\n` },
   includesBad: { "apm.yml": `${packYml}includes: 3\n` },
-  unicodeWarn: { "apm.yml": packYml, "agents/a.md": "zero​width\n" },
-  unicodeCritical: { "apm.yml": packYml, "agents/a.md": "bidi‮override\n" },
+  unicodeWarn: { "apm.yml": packYml, "agents/a.md": "zero\u200bwidth\n" },
+  unicodeCritical: { "apm.yml": packYml, "agents/a.md": "bidi\u202eoverride\n" },
   attested: {
     "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`,
     "apm.lock.yaml": `lockfile_version: "1"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:${createHash("sha256").update("o\n").digest("hex")}\n`,
@@ -382,6 +382,161 @@ proj(["pack", "--project", "sub"], { files: { "sub/apm.yml": packYml, "sub/agent
 proj(["pack", "--project", "missing", "--dry-run"], { files: packTrees.bare });
 proj(["pack", "--dry-run"], { files: { ...packTrees.bare, "sub/dir/": null }, cwd: "sub/dir" });
 proj(["pack"], { files: { "apm.yml/": null } });
+// approve, deny, policy explain: the trust gate on project trees (apm.yml grants, an org
+// policy, a lock whose plugins are in the database, a local plugin with `bin/`) and the
+// user config; apm-rs records the service itself on many more trees.
+const trustPlugin = (id, name, version, locator, resources) => [
+  `INSERT INTO plugins (id, name, version, origin, origin_locator, created_at, updated_at) VALUES ('${id}', '${name}', '${version}', 'upstream', '${locator}', 'x', 'x');`,
+  ...resources.map(([rid, type, metadata], i) => `INSERT INTO resources (id, type, name, metadata, created_at, updated_at) VALUES ('${rid}', '${type}', '${type}-${rid}', '${metadata}', 'x', 'x');
+INSERT INTO plugin_resources (plugin_id, resource_id, "order") VALUES ('${id}', '${rid}', ${i});`),
+].join("\n");
+const trustDb = [
+  trustPlugin("p1", "tools", "1.0.0", "", [["r1", "hook", "{}"], ["r2", "mcp_server", '{"command":"npx"}']]),
+  trustPlugin("p2", "helper", "2.0.0", "./local/helper", [["r3", "skill", "{}"]]),
+  trustPlugin("p3", "quiet", "1.0.0", "", [["r4", "mcp_server", "{}"], ["r5", "agent", "{}"]]),
+].join("\n");
+const trustLock = `lockfile_version: "1"
+root: demo
+generated_at: 2024-05-01T10:00:00Z
+plugins:
+  - name: tools
+    version: "1.0.0"
+    repo_url: https://github.com/acme/tools.git
+  - name: helper
+    version: "2.0.0"
+  - name: quiet
+    version: "1.0.0"
+    repo_url: github.com/acme/quiet
+  - name: gone
+    version: "3.0.0"
+    exec_status: denied
+`;
+const trustYml = "name: demo\nversion: 1.0.0\n";
+const trustTrees = {
+  bare: { files: {} },
+  manifest: { files: { "apm.yml": trustYml } },
+  grants: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    acme/tools: { hooks: true }\n  deny:\n    helper: { bin: true }\n` } },
+  gateOn: { files: { "apm.yml": `${trustYml}executables: {}\n` } },
+  lock: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock, "local/helper/bin/": null }, db: trustDb },
+  lockGateOff: { files: { "apm.yml": trustYml, "apm.lock.yaml": trustLock }, db: trustDb },
+  lockNoDb: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock } },
+  lockEmpty: { files: { "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": 'lockfile_version: "1"\nroot: demo\ngenerated_at: x\nplugins: []\n' } },
+  policy: {
+    files: {
+      "apm.yml": `${trustYml}executables:\n  allow:\n    acme/quiet: { mcp: true }\n`,
+      "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny: [\"evil/*\"]\n  require: [acme/tools, missing/pkg]\n  recommend: [acme/tools, acme/quiet]\n  enforce: [acme/extra]\nbin_deploy:\n  deny: [helper]\n",
+      "apm.lock.yaml": trustLock, "local/helper/bin/": null,
+    },
+    db: trustDb,
+  },
+  policyDenyAll: { files: { "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny_all: true\n" } },
+  policyBadGlob: { files: { "apm-policy.yml": "name: org\nversion: 1.0.0\nexecutables:\n  deny: [\"[\"]\n" } },
+  policyInvalid: { files: { "apm-policy.yml": "executables: [\n" } },
+  userGrants: { files: { "apm.yml": `${trustYml}executables: {}\n` }, home: { ".harnesstap/config.jsonc": '{\n  "executables": { "allow": { "acme/tools": { "hooks": true, "mcp": true } } },\n  "telemetry": false\n}\n' } },
+  userComment: { files: { "apm.yml": trustYml }, home: { ".harnesstap/config.jsonc": '// mine\n{ "executables": { "deny": { "acme/tools": { "bin": true } } } }\n' } },
+  userJson: { files: { "apm.yml": trustYml }, home: { ".harnesstap/config.json": '{"executables":{"allow":{"tools":{"hooks":true}}},"n":1e3}' } },
+  userArray: { home: { ".harnesstap/config.jsonc": "[1]" } },
+  userBadGrant: { files: { "apm.yml": `${trustYml}executables: {}\n` }, home: { ".harnesstap/config.jsonc": '{"executables": {"allow": "x"}}' } },
+  badGrant: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    acme/tools: true\n` } },
+  notMapping: { files: { "apm.yml": "- 1\n" } },
+  invalidYaml: { files: { "apm.yml": "name: [\n" } },
+  comment: { files: { "apm.yml": `# keep me\n${trustYml}` } },
+  alias: { files: { "apm.yml": `${trustYml}a: &x 1\nb: *x\n` } },
+  hashKey: { files: { "apm.yml": `${trustYml}executables:\n  allow:\n    tools#1.0.0: { hooks: true }\n` } },
+  protoRef: { files: { "apm.yml": trustYml } },
+};
+const fmtJson = ["--format", "json"];
+for (const [label, { files, home, db: dbSetup }] of Object.entries(trustTrees)) {
+  const c = { files, home, db: dbSetup, label };
+  for (const fmt of [[], fmtJson]) {
+    for (const flags of [["--list"], ["--pending"], ["--all"], ["--recommended"], ["acme/tools"], ["--user", "acme/tools", "x/y"]]) {
+      proj(["approve", ...flags, ...fmt], c);
+    }
+    proj(["deny", "acme/tools", ...fmt], c);
+    proj(["deny", "--user", "helper", ...fmt], c);
+    for (const ref of ["acme/tools", "tools", "evil/x", "helper"]) proj(["policy", "explain", ref, ...fmt], c);
+  }
+}
+proj(["approve"]);
+proj(["approve", "--format", "json"]);
+proj(["approve", "--pending", "--all"]);
+proj(["approve", "--list", "--all", "--recommended", "--format", "json"]);
+proj(["approve", "--format", "xml", "a/b"]);
+proj(["approve", "__proto__"], { files: trustTrees.protoRef.files });
+proj(["approve", "--user", "__proto__", "--format", "json"]);
+proj(["approve", "--project", "sub", "acme/tools"], { files: { "sub/apm.yml": trustYml } });
+proj(["approve", "--project", "missing", "acme/tools"]);
+proj(["approve", "--project", "..", "--list", "--format", "json"], { files: { ...trustTrees.lock.files, "a/": null }, db: trustDb, cwd: "a" });
+proj(["approve", "a b", "--format", "json"], { files: { "apm.yml/": null } });
+proj(["deny"]);
+proj(["deny", "--format", "json"]);
+proj(["deny", "--format", "xml", "a/b"]);
+proj(["deny", "--pending", "a/b"]);
+proj(["policy", "explain"]);
+proj(["policy", "explain", "a/b", "--format", "xml"]);
+proj(["policy", "explain", "a/b", "--project", "sub"], { files: { "sub/apm.yml": `${trustYml}executables: {}\n` } });
+// audit: hidden Unicode, the lockfile hashes, the project policy and required executables,
+// with every flag in both formats; apm-rs records auditProject itself on many more trees.
+const auditSha = (text) => `sha256:${createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex")}`;
+const auditLock = (hashes, plugins = "plugins: []") =>
+  `lockfile_version: "1"\nroot: demo\n${plugins}\nlocal_deployed_file_hashes:\n${Object.entries(hashes).map(([k, v]) => `  ${JSON.stringify(k)}: ${v}`).join("\n")}\n`;
+const auditTrees = {
+  empty: {},
+  clean: { "AGENTS.md": "# Agents\nPlain text.\n", "agents/a.md": "hello\n" },
+  info: { "CLAUDE.md": "nbsp\u00A0here\n" },
+  warn: { "agents/a.md": "zero\u200Bwidth\r\nand\u200Dmore\n", ".apm/skills/s/SKILL.md": "---\nname: s\n---\nok\n" },
+  critical: { "agents/a.md": "bidi\u202Eoverride\n", "commands/c.md": "tag\u{E0041}char and \u200B\n", "GEMINI.md": "\uFEFFbom\n" },
+  lockOk: { "deployed/x.md": "x\u200B\n", "AGENTS.md": "a\n", "apm.lock.yaml": auditLock({ "deployed/x.md": auditSha("x\u200B\n"), "AGENTS.md": auditSha("a\n") }) },
+  lockDrift: {
+    "deployed/x.md": "changed\n", "skills/k/SKILL.md": "k\n",
+    "apm.lock.yaml": auditLock({ "deployed/x.md": auditSha("x\n"), "deployed/gone.md": "sha256:aa", "../outside.md": "sha256:bb", "skills/k/SKILL.md": "SHA256:" + auditSha("k\n").slice(7).toUpperCase() }),
+  },
+  lockInvalid: { "AGENTS.md": "a\n", "apm.lock.yaml": "- 1\n" },
+  lockVersion: { "AGENTS.md": "a\n", "apm.lock.yaml": 'lockfile_version: "7"\n' },
+  lockYaml: { "AGENTS.md": "a\n", "apm.lock.yaml": "a: [\n" },
+  policyBlock: {
+    "apm.yml": "name: demo\nversion: 1.0.0\ndependencies:\n  apm: [evil/x, acme/ok]\n", "agents/a.md": "a\u200B\n",
+    "apm-policy.yml": "name: org\nenforcement: block\ndependencies:\n  deny: [\"evil/*\"]\nmanifest:\n  content_types:\n    allow: [skills]\n",
+  },
+  policyWarn: {
+    "apm.yml": "name: demo\nversion: 1.0.0\ndependencies:\n  apm: [evil/x]\n  mcp:\n    - name: srv\n", ".apm/agents/a.md": "a\n",
+    "apm-policy.yml": "name: org\nenforcement: warn\nextends: org/base\nunknown: 1\ndependencies:\n  deny: [\"evil/*\"]\n",
+  },
+  policyOk: { "apm.yml": "name: demo\nversion: 1.0.0\n", "apm-policy.yml": "name: org\nenforcement: block\n", "agents/a.md": "\u202E\n" },
+  policyFailed: { "apm-policy.yml": "- 1\n", "agents/a.md": "\u200B\n" },
+  policyYaml: { "apm-policy.yml": "name: [\n" },
+  policyPin: { "apm.yml": "name: demo\nversion: 1.0.0\npolicy:\n  hash: sha256:dead\n", "apm-policy.yml": "name: org\n" },
+  policyPinBad: { "apm.yml": "name: demo\nversion: 1.0.0\npolicy: 5\n" },
+  required: {
+    "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock, "local/helper/bin/": null, "agents/a.md": "a\n",
+    "apm-policy.yml": "name: org\nenforcement: off\nexecutables:\n  require: [acme/tools, missing/pkg, gone]\n",
+  },
+  manifestInvalid: { "apm.yml": "name: [\n", "AGENTS.md": "a\n" },
+};
+const auditFlags = [[], ["--ci"], ["--strip"], ["--strip", "--dry-run"], ["--ci", "--require-policy"]];
+for (const [label, files] of Object.entries(auditTrees)) {
+  const c = { files, label, db: label === "required" ? trustDb : undefined };
+  for (const fmt of [[], fmtJson]) {
+    for (const flags of auditFlags) proj(["audit", ...flags, ...fmt], c);
+  }
+}
+proj(["audit"], { files: { "apm.lock.yaml": trustLock } });
+proj(["audit", "--ci", "--format", "json"], { files: auditTrees.required });
+for (const flags of [["--ci", "--strip"], ["--ci", "--file", "a.md"], ["--ci", "--dry-run"], ["--dry-run"], ["--require-policy"],
+  ["--ci", "--require-policy", "--file", "x"], ["--file", "missing.md"], ["--file", "../outside.md"], ["--file", ""],
+  ["--format", "xml"], ["--format", "xml", "--strip", "--dry-run"], ["--project", "missing"], ["--policy", ""],
+  ["--policy", "missing.yml"], ["--policy", "../p.yml"], ["--policy", "policies/p.yml", "--ci"]]) {
+  proj(["audit", ...flags], { files: auditTrees.critical });
+  proj(["audit", ...flags, "--format", "json"], { files: { ...auditTrees.warn, "policies/p.yml": "name: custom\nenforcement: warn\n" } });
+}
+for (const file of ["agents/a.md", "AGENTS.md", "./agents/../agents/a.md", "agents"]) {
+  for (const extra of [[], ["--strip"], ["--strip", "--dry-run", "--format", "json"]]) {
+    proj(["audit", "--file", file, ...extra], { files: { ...auditTrees.critical, "AGENTS.md": "x\u200B\n" } });
+  }
+}
+proj(["audit", "--project", "sub", "--strip"], { files: { "sub/agents/a.md": "a\u200B\u202E\n" } });
+proj(["audit", "--project", "..", "--format", "json"], { files: { ...auditTrees.warn, "a/": null }, cwd: "a" });
+proj(["audit", "--strip"], { files: { "agents/a.md": "only\u00A0info\n" } });
 
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
