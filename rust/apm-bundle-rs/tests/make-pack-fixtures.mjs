@@ -1,5 +1,6 @@
 // Records src/services/apm-pack.ts (packProject) for tests/pack_fixtures.rs. Each case is a
-// project tree under <base>/proj (with <base>/outside/secret.md beside it), the pack options,
+// project tree under <base>/proj (with <base>/outside/secret.md beside it, and <base>/projlink, a
+// symlink to proj that a case packs from when it sets root), the pack options,
 // and what the original returned or threw, with what it wrote (an archive as its members' paths
 // and content hashes). The clock is pinned.
 // Run from the repo root under Node:
@@ -171,6 +172,7 @@ function build(tree) {
   mkdirSync(join(base, "proj"), { recursive: true });
   mkdirSync(join(base, "outside"), { recursive: true });
   writeFileSync(join(base, "outside", "secret.md"), "secret\n");
+  symlinkSync("proj", join(base, "projlink"));
   for (const node of tree) {
     const abs = join(base, "proj", node.path);
     try {
@@ -204,7 +206,7 @@ function run(c) {
   build(c.tree);
   c.tree = c.tree.filter((n) => n.ok).map(({ ok, ...n }) => n);
   build(c.tree);
-  const options = { projectRoot: join(base, "proj"), ...c.options };
+  const options = { projectRoot: join(base, c.root ?? "proj"), ...c.options };
   if (c.preexist) {
     try {
       const probe = packProject({ ...options, dryRun: true });
@@ -219,6 +221,7 @@ function run(c) {
   }
   const out = { tree: c.tree.map(({ ok, ...n }) => n), options: c.options };
   if (c.held) out.held = c.held;
+  if (c.root) out.root = c.root;
   let result;
   try {
     result = packProject(options);
@@ -293,6 +296,54 @@ const fixed = [
     c.file("agents", Buffer.from("a file named agents\n"));
     c.file("apm.lock.yaml", Buffer.from("lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [.apm/agents/a.md]\n"));
     c.options = { archive: true };
+  }),
+  // Explicit reads check every component under the project root for a symlink, not only the last.
+  ...[
+    "includes: [agents/link/secret.md]",
+    "includes: [agents/link]",
+    "includes: [agents/inner/secret.md]",
+  ].map((line) => minimal((c) => {
+    c.file("apm.yml", Buffer.from(`name: demo-pack\nversion: "1.2.0"\n${line}\n`));
+    c.link("agents/link", "../../outside");
+    c.file("docs/secret.md", Buffer.from("inside\n"));
+    c.link("agents/inner", "../docs");
+  })),
+  ...[
+    `deployed_files: [agents/link/secret.md]\n    deployed_file_hashes:\n      agents/link/secret.md: ${sha(Buffer.from("secret\n"))}`,
+    "deployed_files: [agents/link/secret.md]",
+    "deployed_files: [agents/inner/secret.md]",
+    "deployed_files: [notes/secret.md]",
+    "deployed_files: [../outside/secret.md]",
+    "deployed_files: [../outside/missing.md]",
+    "deployed_files: [agents/r.md, ./agents/r.md]",
+  ].map((line) => minimal((c) => {
+    c.file("apm.yml", Buffer.from("name: demo-pack\nversion: \"1.2.0\"\ndependencies:\n  apm:\n    - acme/other\n"));
+    c.file("apm.lock.yaml", Buffer.from(`lockfile_version: "1"\ndependencies:\n  - name: other\n    ${line}\n`));
+    c.file("agents/r.md", Buffer.from("R\n"));
+    c.link("agents/link", "../../outside");
+    c.file("docs/secret.md", Buffer.from("inside\n"));
+    c.link("agents/inner", "../docs");
+    c.link("notes", "../outside");
+  })),
+  minimal((c) => {
+    c.file("ghsrc/plugin/plugin.json", Buffer.from(JSON.stringify({ name: "authored", version: "2.0.0" })));
+    c.link(".github", "ghsrc");
+  }),
+  minimal((c) => {
+    c.file("ghsrc/plugin.json", Buffer.from(JSON.stringify({ name: "authored", version: "2.0.0" })));
+    c.dir(".claude-plugin");
+    c.link(".cursor-plugin", "ghsrc");
+  }),
+  // A project root reached through a symlink still packs: `./` does not check the root itself.
+  minimal((c) => {
+    c.file("apm.yml", Buffer.from("name: demo-pack\nversion: \"1.2.0\"\nincludes: [docs/guide/intro.md, ./agents]\ndependencies:\n  apm:\n    - acme/other\n"));
+    c.file("docs/guide/intro.md", Buffer.from("# Intro\n"));
+    c.file("agents/r.md", Buffer.from("R\n"));
+    c.file(".claude-plugin/plugin.json", Buffer.from(JSON.stringify({ name: "authored", version: "2.0.0" })));
+    c.file(".mcp.json", Buffer.from(JSON.stringify({ mcpServers: { s: { command: "npx" } } })));
+    c.file("apm.lock.yaml", Buffer.from("lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [./agents/r.md, .apm/agents/a.md]\n"));
+    c.root = "projlink";
+    c.options = { dryRun: true };
   }),
 ];
 for (const c of fixed) cases.push(run(c));
