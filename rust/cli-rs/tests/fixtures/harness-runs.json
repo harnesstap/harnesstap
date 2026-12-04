@@ -140,7 +140,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -172,7 +172,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -204,7 +204,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -243,7 +243,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -280,7 +280,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -312,7 +312,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -353,7 +353,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -392,7 +392,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -432,7 +432,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -463,7 +463,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -496,7 +496,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -529,7 +529,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -562,7 +562,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -615,7 +615,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -666,7 +666,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -721,7 +721,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -774,7 +774,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -829,7 +829,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -873,7 +873,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -926,7 +926,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -957,7 +957,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -980,16 +980,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5NBZ3YCGH5D19XD1GZH",
+      "id": "01M8ZA8WSSHDN0NG9EZFVJPFR9",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.675Z",
-      "updated_at": "2026-11-27T15:10:13.675Z"
+      "created_at": "2026-12-04T01:21:34.521Z",
+      "updated_at": "2026-12-04T01:21:34.521Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5NEP78YD2J8A7GRBB1C",
+      "id": "01M8ZA8WSWQ2T4Z0FMVY08QPYQ",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -999,8 +999,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.678Z",
-      "updated_at": "2026-11-27T15:10:13.678Z",
+      "created_at": "2026-12-04T01:21:34.524Z",
+      "updated_at": "2026-12-04T01:21:34.524Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1022,7 +1022,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1083,7 +1083,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1107,16 +1107,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5NEHH24E93CS8HBHVGS",
+      "id": "01M8ZA8WSSPHVETPDGD43K16Z3",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.677Z",
-      "updated_at": "2026-11-27T15:10:13.677Z"
+      "created_at": "2026-12-04T01:21:34.521Z",
+      "updated_at": "2026-12-04T01:21:34.521Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5NGQF599138PGVEGC2J",
+      "id": "01M8ZA8WSWE6S0H32KDH2HBS5P",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1126,8 +1126,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.680Z",
-      "updated_at": "2026-11-27T15:10:13.680Z",
+      "created_at": "2026-12-04T01:21:34.524Z",
+      "updated_at": "2026-12-04T01:21:34.524Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1149,7 +1149,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1210,7 +1210,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1235,16 +1235,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5NGJW1SBHE87EJS1VQ9",
+      "id": "01M8ZA8WSWCC8GW4QHRFXBK6C9",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.680Z",
-      "updated_at": "2026-11-27T15:10:13.680Z"
+      "created_at": "2026-12-04T01:21:34.523Z",
+      "updated_at": "2026-12-04T01:21:34.523Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5NKAS9B3N6RZDGGW9B5",
+      "id": "01M8ZA8WSZ0FR4HHF45AM8BW36",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1254,8 +1254,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.683Z",
-      "updated_at": "2026-11-27T15:10:13.683Z",
+      "created_at": "2026-12-04T01:21:34.527Z",
+      "updated_at": "2026-12-04T01:21:34.527Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1277,7 +1277,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1338,7 +1338,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1363,16 +1363,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5NXYEB6PT1J5T9KQ1BF",
+      "id": "01M8ZA8WT2BXA6YECCV5XXH1CW",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.693Z",
-      "updated_at": "2026-11-27T15:10:13.693Z"
+      "created_at": "2026-12-04T01:21:34.529Z",
+      "updated_at": "2026-12-04T01:21:34.529Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5P09WK0M8ZQKH8SEQQ5",
+      "id": "01M8ZA8WT59XQEGNFQ4BCA17KJ",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1382,8 +1382,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.696Z",
-      "updated_at": "2026-11-27T15:10:13.696Z",
+      "created_at": "2026-12-04T01:21:34.533Z",
+      "updated_at": "2026-12-04T01:21:34.533Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1405,7 +1405,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1466,7 +1466,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1491,16 +1491,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5P43HGVFYFB13SBFTNZ",
+      "id": "01M8ZA8WW8259WF3NVAF7PQ4EK",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.700Z",
-      "updated_at": "2026-11-27T15:10:13.700Z"
+      "created_at": "2026-12-04T01:21:34.599Z",
+      "updated_at": "2026-12-04T01:21:34.599Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5P7CV0JDDHTXN96S3YF",
+      "id": "01M8ZA8WWAB75VHXEWVJF3WS1W",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1510,8 +1510,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.703Z",
-      "updated_at": "2026-11-27T15:10:13.703Z",
+      "created_at": "2026-12-04T01:21:34.602Z",
+      "updated_at": "2026-12-04T01:21:34.602Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1533,7 +1533,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1594,7 +1594,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1617,16 +1617,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5PY1YKGREY6FQFHYF8V",
+      "id": "01M8ZA8WWCYYCH3B8VYMBB7TW9",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.726Z",
-      "updated_at": "2026-11-27T15:10:13.726Z"
+      "created_at": "2026-12-04T01:21:34.604Z",
+      "updated_at": "2026-12-04T01:21:34.604Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5Q17WPPB5SQQJNAF0NX",
+      "id": "01M8ZA8WWEFZV8GPNHFN8SRTTT",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1636,8 +1636,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.729Z",
-      "updated_at": "2026-11-27T15:10:13.729Z",
+      "created_at": "2026-12-04T01:21:34.606Z",
+      "updated_at": "2026-12-04T01:21:34.606Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1659,7 +1659,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1720,7 +1720,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1745,16 +1745,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5WGCB6RJ70DGFFWTQWE",
+      "id": "01M8ZA8X08BZ9N223SG0RARV7K",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.903Z",
-      "updated_at": "2026-11-27T15:10:13.903Z"
+      "created_at": "2026-12-04T01:21:34.727Z",
+      "updated_at": "2026-12-04T01:21:34.727Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5WJRKMA041C22ZJV8BD",
+      "id": "01M8ZA8X0AV8XA62W4NKVM6WN2",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1764,8 +1764,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.906Z",
-      "updated_at": "2026-11-27T15:10:13.906Z",
+      "created_at": "2026-12-04T01:21:34.730Z",
+      "updated_at": "2026-12-04T01:21:34.730Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1787,7 +1787,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1848,7 +1848,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1873,16 +1873,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX5WPAREQJAJYMNHPW0BA",
+      "id": "01M8ZA8X0G65EDS73ATWM2PT2B",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:13.909Z",
-      "updated_at": "2026-11-27T15:10:13.909Z"
+      "created_at": "2026-12-04T01:21:34.735Z",
+      "updated_at": "2026-12-04T01:21:34.735Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX5WSD8HQDBN7T6WK2140",
+      "id": "01M8ZA8X0JWRRGFCDAHD1ME8H1",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -1892,8 +1892,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:13.913Z",
-      "updated_at": "2026-11-27T15:10:13.913Z",
+      "created_at": "2026-12-04T01:21:34.738Z",
+      "updated_at": "2026-12-04T01:21:34.738Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -1915,7 +1915,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -1976,7 +1976,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2001,16 +2001,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX641QXKKWWKGZVMPHQ55",
+      "id": "01M8ZA8X7WYFY8YENCTXTAE2H2",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.145Z",
-      "updated_at": "2026-11-27T15:10:14.145Z"
+      "created_at": "2026-12-04T01:21:34.972Z",
+      "updated_at": "2026-12-04T01:21:34.972Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX644NFDD3WKZ8RVWVCB6",
+      "id": "01M8ZA8X7YQH3P34N17B6BGYDH",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2020,8 +2020,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.148Z",
-      "updated_at": "2026-11-27T15:10:14.148Z",
+      "created_at": "2026-12-04T01:21:34.974Z",
+      "updated_at": "2026-12-04T01:21:34.974Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2043,7 +2043,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2111,7 +2111,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2134,16 +2134,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX641X4ZZT5ESS6CSZAF6",
+      "id": "01M8ZA8X7WDS4RGR5HVCQTJ4MF",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.145Z",
-      "updated_at": "2026-11-27T15:10:14.145Z"
+      "created_at": "2026-12-04T01:21:34.972Z",
+      "updated_at": "2026-12-04T01:21:34.972Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6449BBXNNY4W75W8BB4",
+      "id": "01M8ZA8X7ZTZHG8NW2FJG44ZWE",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2153,8 +2153,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.148Z",
-      "updated_at": "2026-11-27T15:10:14.148Z",
+      "created_at": "2026-12-04T01:21:34.975Z",
+      "updated_at": "2026-12-04T01:21:34.975Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2176,7 +2176,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2244,7 +2244,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2269,16 +2269,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6447R6DG2RSWRS8M114",
+      "id": "01M8ZA8X7YBAA24K4KPDH1N7AG",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.148Z",
-      "updated_at": "2026-11-27T15:10:14.148Z"
+      "created_at": "2026-12-04T01:21:34.974Z",
+      "updated_at": "2026-12-04T01:21:34.974Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6481PHZR40SP122D559",
+      "id": "01M8ZA8X81FE7FXKFW6FYCAAR4",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2288,8 +2288,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.152Z",
-      "updated_at": "2026-11-27T15:10:14.152Z",
+      "created_at": "2026-12-04T01:21:34.977Z",
+      "updated_at": "2026-12-04T01:21:34.977Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2311,7 +2311,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2372,7 +2372,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2399,16 +2399,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX645678KWHHSAA88DFXR",
+      "id": "01M8ZA8X8P2GD5H0N1R0RRWJVN",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.148Z",
-      "updated_at": "2026-11-27T15:10:14.148Z"
+      "created_at": "2026-12-04T01:21:34.994Z",
+      "updated_at": "2026-12-04T01:21:34.994Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX648P8WN8V4SY860PF3T",
+      "id": "01M8ZA8X8VZ4HW7SBVGSMV3CSR",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2418,8 +2418,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.152Z",
-      "updated_at": "2026-11-27T15:10:14.152Z",
+      "created_at": "2026-12-04T01:21:35.003Z",
+      "updated_at": "2026-12-04T01:21:35.003Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2441,7 +2441,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2509,7 +2509,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2534,16 +2534,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX645705RVD9R00Y6S1XQ",
+      "id": "01M8ZA8XASJAGMCB7NP2DWYY63",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.148Z",
-      "updated_at": "2026-11-27T15:10:14.148Z"
+      "created_at": "2026-12-04T01:21:35.064Z",
+      "updated_at": "2026-12-04T01:21:35.064Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX648GB6MVM4SBRCPSK3E",
+      "id": "01M8ZA8XAVF96BNNP2G6B5REH4",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2553,8 +2553,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.152Z",
-      "updated_at": "2026-11-27T15:10:14.152Z",
+      "created_at": "2026-12-04T01:21:35.067Z",
+      "updated_at": "2026-12-04T01:21:35.067Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2576,7 +2576,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2644,7 +2644,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2670,16 +2670,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX65TZCTRKC3QSC39KXS1",
+      "id": "01M8ZA8XATHXFBQZGX4H1ZAKW8",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.202Z",
-      "updated_at": "2026-11-27T15:10:14.202Z"
+      "created_at": "2026-12-04T01:21:35.066Z",
+      "updated_at": "2026-12-04T01:21:35.066Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX65XD9444DFVGX2TK8MW",
+      "id": "01M8ZA8XAX6QQK2DXPFRH3WKCZ",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2689,8 +2689,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.205Z",
-      "updated_at": "2026-11-27T15:10:14.205Z",
+      "created_at": "2026-12-04T01:21:35.069Z",
+      "updated_at": "2026-12-04T01:21:35.069Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2712,7 +2712,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2780,7 +2780,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2804,16 +2804,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6BGDE67FWMCZA3DW6M2",
+      "id": "01M8ZA8XFAYT2Q1YECWWYF1J8K",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.384Z",
-      "updated_at": "2026-11-27T15:10:14.384Z"
+      "created_at": "2026-12-04T01:21:35.209Z",
+      "updated_at": "2026-12-04T01:21:35.209Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6BKEZ7P894PZ38A5YVK",
+      "id": "01M8ZA8XFC2JRVA78530BJBK38",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2823,8 +2823,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.387Z",
-      "updated_at": "2026-11-27T15:10:14.387Z",
+      "created_at": "2026-12-04T01:21:35.212Z",
+      "updated_at": "2026-12-04T01:21:35.212Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2846,7 +2846,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2907,7 +2907,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -2933,16 +2933,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6BKZXXZ62MEJ2Z0MV7T",
+      "id": "01M8ZA8XFJC6QZRNPRVWME8Y9Z",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.387Z",
-      "updated_at": "2026-11-27T15:10:14.387Z"
+      "created_at": "2026-12-04T01:21:35.218Z",
+      "updated_at": "2026-12-04T01:21:35.218Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6BPMZREBVCJJ841N6JH",
+      "id": "01M8ZA8XFNM25D0Z5EZ63WQ0CY",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -2952,8 +2952,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.390Z",
-      "updated_at": "2026-11-27T15:10:14.390Z",
+      "created_at": "2026-12-04T01:21:35.221Z",
+      "updated_at": "2026-12-04T01:21:35.221Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -2975,7 +2975,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3036,7 +3036,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3062,16 +3062,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6JSTCEYXY3XC4HDXG78",
+      "id": "01M8ZA8XNQCW5FBCS7H83VDZYS",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.616Z",
-      "updated_at": "2026-11-27T15:10:14.616Z"
+      "created_at": "2026-12-04T01:21:35.415Z",
+      "updated_at": "2026-12-04T01:21:35.415Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6JWP18KNRX5H2T3KVTV",
+      "id": "01M8ZA8XNTNTD8ZV87T4TXQXH2",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3081,8 +3081,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.620Z",
-      "updated_at": "2026-11-27T15:10:14.620Z",
+      "created_at": "2026-12-04T01:21:35.418Z",
+      "updated_at": "2026-12-04T01:21:35.418Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3104,7 +3104,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3165,7 +3165,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3191,16 +3191,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6JSF5TNSPB9RNRE90Q4",
+      "id": "01M8ZA8XNQKA1866D86G6F44YV",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.616Z",
-      "updated_at": "2026-11-27T15:10:14.616Z"
+      "created_at": "2026-12-04T01:21:35.415Z",
+      "updated_at": "2026-12-04T01:21:35.415Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6JW5Q24C5XE6GCTS6GG",
+      "id": "01M8ZA8XNTWZ3RBPPVR1MAGJ5E",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3210,8 +3210,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.620Z",
-      "updated_at": "2026-11-27T15:10:14.620Z",
+      "created_at": "2026-12-04T01:21:35.418Z",
+      "updated_at": "2026-12-04T01:21:35.418Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3233,7 +3233,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3294,7 +3294,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3320,16 +3320,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6JRK4VSQB3F9YX0FDAP",
+      "id": "01M8ZA8XNP8H9FH9AE85WX6SJ4",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.616Z",
-      "updated_at": "2026-11-27T15:10:14.616Z"
+      "created_at": "2026-12-04T01:21:35.414Z",
+      "updated_at": "2026-12-04T01:21:35.414Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6JWX7DHH3AMZJ5G49SA",
+      "id": "01M8ZA8XNSB602X9R44205N8QT",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3339,8 +3339,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.620Z",
-      "updated_at": "2026-11-27T15:10:14.620Z",
+      "created_at": "2026-12-04T01:21:35.417Z",
+      "updated_at": "2026-12-04T01:21:35.417Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3362,7 +3362,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3443,7 +3443,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3467,16 +3467,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6JTBK82G976NY93GK84",
+      "id": "01M8ZA8XNSR2E5B77MAC9HFB9J",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.618Z",
-      "updated_at": "2026-11-27T15:10:14.618Z"
+      "created_at": "2026-12-04T01:21:35.417Z",
+      "updated_at": "2026-12-04T01:21:35.417Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6JX1DFQC1Z32GFHGMDZ",
+      "id": "01M8ZA8XNWTATDT897SZG19GHQ",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3486,8 +3486,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.621Z",
-      "updated_at": "2026-11-27T15:10:14.621Z",
+      "created_at": "2026-12-04T01:21:35.420Z",
+      "updated_at": "2026-12-04T01:21:35.420Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3509,7 +3509,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3590,7 +3590,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3618,16 +3618,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6JTC0EFFPYCCQKE2SEQ",
+      "id": "01M8ZA8XR5DXM3E0VTGT99Z1JN",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.618Z",
-      "updated_at": "2026-11-27T15:10:14.618Z"
+      "created_at": "2026-12-04T01:21:35.493Z",
+      "updated_at": "2026-12-04T01:21:35.493Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6JXPH2745NAE0DBWMK2",
+      "id": "01M8ZA8XR7DEC4QSRX9KTVRVMR",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3637,8 +3637,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.621Z",
-      "updated_at": "2026-11-27T15:10:14.621Z",
+      "created_at": "2026-12-04T01:21:35.495Z",
+      "updated_at": "2026-12-04T01:21:35.495Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3660,7 +3660,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3741,7 +3741,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3767,16 +3767,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6MDCD0FR48GSXFTP8C9",
+      "id": "01M8ZA8XR4REZXM58WNK366J1N",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.668Z",
-      "updated_at": "2026-11-27T15:10:14.668Z"
+      "created_at": "2026-12-04T01:21:35.492Z",
+      "updated_at": "2026-12-04T01:21:35.492Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6MG7KK4QFXPS311WQ34",
+      "id": "01M8ZA8XR79PMAJMZDRGZB5PG4",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3786,8 +3786,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.672Z",
-      "updated_at": "2026-11-27T15:10:14.672Z",
+      "created_at": "2026-12-04T01:21:35.495Z",
+      "updated_at": "2026-12-04T01:21:35.495Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3809,7 +3809,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3890,7 +3890,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -3918,16 +3918,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6TPK7ZEA9WR2XGYK08F",
+      "id": "01M8ZA8XXBTQ45GHCQ76VA53W5",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.869Z",
-      "updated_at": "2026-11-27T15:10:14.869Z"
+      "created_at": "2026-12-04T01:21:35.659Z",
+      "updated_at": "2026-12-04T01:21:35.659Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6TRQBXMCHPPNTRHZF89",
+      "id": "01M8ZA8XXDW5NQ49Y5DAAV7MT8",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -3937,8 +3937,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.872Z",
-      "updated_at": "2026-11-27T15:10:14.872Z",
+      "created_at": "2026-12-04T01:21:35.661Z",
+      "updated_at": "2026-12-04T01:21:35.661Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -3960,7 +3960,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4041,7 +4041,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4067,16 +4067,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX6TWM0FC70TH1FQGPAPE",
+      "id": "01M8ZA8XXM5CD0X58B94CH05TY",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:14.876Z",
-      "updated_at": "2026-11-27T15:10:14.876Z"
+      "created_at": "2026-12-04T01:21:35.667Z",
+      "updated_at": "2026-12-04T01:21:35.667Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX6TZ5394NW569993P9A6",
+      "id": "01M8ZA8XXPXRN2NBS83WFBQ4RK",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -4086,8 +4086,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:14.879Z",
-      "updated_at": "2026-11-27T15:10:14.879Z",
+      "created_at": "2026-12-04T01:21:35.670Z",
+      "updated_at": "2026-12-04T01:21:35.670Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -4109,7 +4109,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4181,7 +4181,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4207,16 +4207,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX71F3SDJ8GQXFCGJYA85",
+      "id": "01M8ZA8Y3Y7K9SMB00FJA3NWM1",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:15.087Z",
-      "updated_at": "2026-11-27T15:10:15.087Z"
+      "created_at": "2026-12-04T01:21:35.870Z",
+      "updated_at": "2026-12-04T01:21:35.870Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX71JZ28BYJT44PK9V8D3",
+      "id": "01M8ZA8Y418YPZF15M8DH3W282",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -4226,8 +4226,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:15.090Z",
-      "updated_at": "2026-11-27T15:10:15.090Z",
+      "created_at": "2026-12-04T01:21:35.873Z",
+      "updated_at": "2026-12-04T01:21:35.873Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -4249,7 +4249,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4330,7 +4330,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4354,16 +4354,16 @@
    "tables": {
     "environments": [
      {
-      "id": "01M8ERX71F0VCY89W26Q8017CB",
+      "id": "01M8ZA8Y3WQ2GQD7CCNKQX3RZW",
       "name": "default",
       "description": "Default environment",
-      "created_at": "2026-11-27T15:10:15.087Z",
-      "updated_at": "2026-11-27T15:10:15.087Z"
+      "created_at": "2026-12-04T01:21:35.868Z",
+      "updated_at": "2026-12-04T01:21:35.868Z"
      }
     ],
     "plugins": [
      {
-      "id": "01M8ERX71J7JT1RZKMQMCJ8XHJ",
+      "id": "01M8ZA8Y3Z4VEZB4QH6PA87MGQ",
       "name": "global default",
       "version": "1.0.0",
       "org_slug": "",
@@ -4373,8 +4373,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-11-27T15:10:15.090Z",
-      "updated_at": "2026-11-27T15:10:15.090Z",
+      "created_at": "2026-12-04T01:21:35.871Z",
+      "updated_at": "2026-12-04T01:21:35.871Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -4396,7 +4396,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4457,7 +4457,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4480,12 +4480,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.090Z"
+      "updated_at": "2026-12-04T01:21:35.882Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4509,7 +4509,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4533,12 +4533,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.095Z"
+      "updated_at": "2026-12-04T01:21:35.889Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4562,7 +4562,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4587,12 +4587,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.104Z"
+      "updated_at": "2026-12-04T01:21:35.945Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4616,7 +4616,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4641,12 +4641,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.146Z"
+      "updated_at": "2026-12-04T01:21:35.944Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4670,7 +4670,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4695,12 +4695,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.339Z"
+      "updated_at": "2026-12-04T01:21:36.097Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4724,7 +4724,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4747,12 +4747,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.362Z"
+      "updated_at": "2026-12-04T01:21:36.113Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4776,7 +4776,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4801,12 +4801,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.557Z"
+      "updated_at": "2026-12-04T01:21:36.316Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4830,7 +4830,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4855,12 +4855,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.557Z"
+      "updated_at": "2026-12-04T01:21:36.315Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4884,7 +4884,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4909,12 +4909,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.557Z"
+      "updated_at": "2026-12-04T01:21:36.318Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4938,7 +4938,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4961,12 +4961,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.562Z"
+      "updated_at": "2026-12-04T01:21:36.327Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -4990,7 +4990,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5015,12 +5015,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.580Z"
+      "updated_at": "2026-12-04T01:21:36.379Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5044,7 +5044,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5071,12 +5071,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.596Z"
+      "updated_at": "2026-12-04T01:21:36.379Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5100,7 +5100,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5125,12 +5125,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.793Z"
+      "updated_at": "2026-12-04T01:21:36.531Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5154,7 +5154,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5180,12 +5180,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:15.828Z"
+      "updated_at": "2026-12-04T01:21:36.545Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5209,7 +5209,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5233,12 +5233,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.033Z"
+      "updated_at": "2026-12-04T01:21:36.750Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5262,7 +5262,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5288,12 +5288,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.035Z"
+      "updated_at": "2026-12-04T01:21:36.750Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5317,7 +5317,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5343,12 +5343,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.035Z"
+      "updated_at": "2026-12-04T01:21:36.750Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5372,7 +5372,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5398,12 +5398,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.036Z"
+      "updated_at": "2026-12-04T01:21:36.754Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5427,7 +5427,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5453,12 +5453,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.038Z"
+      "updated_at": "2026-12-04T01:21:36.820Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5502,7 +5502,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5526,12 +5526,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.039Z"
+      "updated_at": "2026-12-04T01:21:36.819Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5575,7 +5575,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5603,12 +5603,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.263Z"
+      "updated_at": "2026-12-04T01:21:36.967Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5652,7 +5652,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5678,12 +5678,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.271Z"
+      "updated_at": "2026-12-04T01:21:36.972Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5727,7 +5727,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5755,12 +5755,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.500Z"
+      "updated_at": "2026-12-04T01:21:37.180Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5804,7 +5804,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5830,12 +5830,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.501Z"
+      "updated_at": "2026-12-04T01:21:37.181Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5870,7 +5870,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5896,12 +5896,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.511Z"
+      "updated_at": "2026-12-04T01:21:37.194Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5945,7 +5945,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5969,12 +5969,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"codex\",\"claude-code\"]",
-      "updated_at": "2026-11-27T15:10:16.525Z"
+      "updated_at": "2026-12-04T01:21:37.192Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -5998,7 +5998,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6019,27 +6019,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8F1XQE9T00CRGXWZR2E",
+      "project_id": "01M8ZA8ZFWWMXS9KD7PZ83C7XE",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:16.550Z",
+      "updated_at": "2026-12-04T01:21:37.280Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8F1XQE9T00CRGXWZR2E",
+      "id": "01M8ZA8ZFWWMXS9KD7PZ83C7XE",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:16.545Z"
+      "created_at": "2026-12-04T01:21:37.276Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6076,7 +6076,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6098,27 +6098,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8F56PG0AEVDFGNAAQ14",
+      "project_id": "01M8ZA8ZFWSWKHHC2YS61BRE0V",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:16.554Z",
+      "updated_at": "2026-12-04T01:21:37.280Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8F56PG0AEVDFGNAAQ14",
+      "id": "01M8ZA8ZFWSWKHHC2YS61BRE0V",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:16.549Z"
+      "created_at": "2026-12-04T01:21:37.276Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6155,7 +6155,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6178,27 +6178,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8Q98QQAYFRXNCGPC45P",
+      "project_id": "01M8ZA8ZMQQ7BQMKB5CN4V04KM",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:16.813Z",
+      "updated_at": "2026-12-04T01:21:37.434Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8Q98QQAYFRXNCGPC45P",
+      "id": "01M8ZA8ZMQQ7BQMKB5CN4V04KM",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:16.808Z"
+      "created_at": "2026-12-04T01:21:37.430Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6235,7 +6235,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6258,27 +6258,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8QJ1FY7JJF72K5PNJP5",
+      "project_id": "01M8ZA8ZMW38RXPXD7AJSSEJ8B",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:16.823Z",
+      "updated_at": "2026-12-04T01:21:37.439Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8QJ1FY7JJF72K5PNJP5",
+      "id": "01M8ZA8ZMW38RXPXD7AJSSEJ8B",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:16.817Z"
+      "created_at": "2026-12-04T01:21:37.436Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6315,7 +6315,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6338,27 +6338,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8ZJEA8HYKX72PYQN2SS",
+      "project_id": "01M8ZA8ZV2RSJTRF5CAAVBHP48",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.079Z",
+      "updated_at": "2026-12-04T01:21:37.638Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8ZJEA8HYKX72PYQN2SS",
+      "id": "01M8ZA8ZV2RSJTRF5CAAVBHP48",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.073Z"
+      "created_at": "2026-12-04T01:21:37.633Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6395,7 +6395,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6416,27 +6416,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8ZJ2FV2TRN94FREE8J7",
+      "project_id": "01M8ZA8ZV6PW1Z5ATCHEZ2TFQS",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.079Z",
+      "updated_at": "2026-12-04T01:21:37.642Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8ZJ2FV2TRN94FREE8J7",
+      "id": "01M8ZA8ZV6PW1Z5ATCHEZ2TFQS",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.073Z"
+      "created_at": "2026-12-04T01:21:37.637Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6473,7 +6473,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6496,27 +6496,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8ZHQVCMZ572MVXX239Q",
+      "project_id": "01M8ZA8ZV4RM0ZM3KQ56H692WG",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.078Z",
+      "updated_at": "2026-12-04T01:21:37.640Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8ZHQVCMZ572MVXX239Q",
+      "id": "01M8ZA8ZV4RM0ZM3KQ56H692WG",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.072Z"
+      "created_at": "2026-12-04T01:21:37.636Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6553,7 +6553,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6576,27 +6576,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX8ZQ0SS1CZKT3V6YGDTQ",
+      "project_id": "01M8ZA8ZVZZYHPWRV8EVY6S9QE",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.084Z",
+      "updated_at": "2026-12-04T01:21:37.667Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX8ZQ0SS1CZKT3V6YGDTQ",
+      "id": "01M8ZA8ZVZZYHPWRV8EVY6S9QE",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.078Z"
+      "created_at": "2026-12-04T01:21:37.663Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6633,7 +6633,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6656,27 +6656,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX903APMTZ1V72ZB05ACT",
+      "project_id": "01M8ZA8ZXR45YS1589ACJFB0GZ",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.096Z",
+      "updated_at": "2026-12-04T01:21:37.723Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX903APMTZ1V72ZB05ACT",
+      "id": "01M8ZA8ZXR45YS1589ACJFB0GZ",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.090Z"
+      "created_at": "2026-12-04T01:21:37.719Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6720,7 +6720,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6741,27 +6741,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX909Y71097RR7X9C6KV0",
+      "project_id": "01M8ZA8ZXQ3ST3GXT686H0YVSV",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.103Z",
+      "updated_at": "2026-12-04T01:21:37.723Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX909Y71097RR7X9C6KV0",
+      "id": "01M8ZA8ZXQ3ST3GXT686H0YVSV",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.095Z"
+      "created_at": "2026-12-04T01:21:37.718Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6805,7 +6805,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6828,27 +6828,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX9GHG044SKBPN3TFZ3KS",
+      "project_id": "01M8ZA902DH1BW4K0FEDWAQ5MK",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.622Z",
+      "updated_at": "2026-12-04T01:21:37.873Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX9GHG044SKBPN3TFZ3KS",
+      "id": "01M8ZA902DH1BW4K0FEDWAQ5MK",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.616Z"
+      "created_at": "2026-12-04T01:21:37.869Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6885,7 +6885,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6910,27 +6910,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX9GHST5VGWGKG8H1RAYG",
+      "project_id": "01M8ZA902C07V41DZX5H9TAP3X",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:17.622Z",
+      "updated_at": "2026-12-04T01:21:37.872Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX9GHST5VGWGKG8H1RAYG",
+      "id": "01M8ZA902C07V41DZX5H9TAP3X",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:17.616Z"
+      "created_at": "2026-12-04T01:21:37.868Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6974,7 +6974,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -6997,27 +6997,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERX9Y5FX021JQSTRVEPZ88",
+      "project_id": "01M8ZA908V4EG3CEQA41TSSNB8",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.057Z",
+      "updated_at": "2026-12-04T01:21:38.079Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERX9Y5FX021JQSTRVEPZ88",
+      "id": "01M8ZA908V4EG3CEQA41TSSNB8",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.053Z"
+      "created_at": "2026-12-04T01:21:38.075Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7061,7 +7061,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7085,27 +7085,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXATPYXHV0Q310HJ6BXXS",
+      "project_id": "01M8ZA908VSQT8WG3KNHX4XEY0",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.971Z",
+      "updated_at": "2026-12-04T01:21:38.079Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXATPYXHV0Q310HJ6BXXS",
+      "id": "01M8ZA908VSQT8WG3KNHX4XEY0",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.966Z"
+      "created_at": "2026-12-04T01:21:38.075Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7149,7 +7149,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7171,27 +7171,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXANXVF5VX7HRCXT3A30S",
+      "project_id": "01M8ZA90932AD3S6Y2B53W37Y4",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.817Z",
+      "updated_at": "2026-12-04T01:21:38.087Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXANXVF5VX7HRCXT3A30S",
+      "id": "01M8ZA90932AD3S6Y2B53W37Y4",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.813Z"
+      "created_at": "2026-12-04T01:21:38.082Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7228,7 +7228,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7252,27 +7252,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXA31YV8ZCJS8G9V6H5GT",
+      "project_id": "01M8ZA909S68C3QC82V66DK4FT",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.213Z",
+      "updated_at": "2026-12-04T01:21:38.109Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXA31YV8ZCJS8G9V6H5GT",
+      "id": "01M8ZA909S68C3QC82V66DK4FT",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.209Z"
+      "created_at": "2026-12-04T01:21:38.104Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7309,7 +7309,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7333,27 +7333,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXATGDE4008E87Y1DDNGM",
+      "project_id": "01M8ZA90BT91F19WTJY3DXDCNN",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.964Z",
+      "updated_at": "2026-12-04T01:21:38.174Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXATGDE4008E87Y1DDNGM",
+      "id": "01M8ZA90BT91F19WTJY3DXDCNN",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.959Z"
+      "created_at": "2026-12-04T01:21:38.170Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7390,7 +7390,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7414,27 +7414,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXATXK5YYJBXJ8S1ZENRW",
+      "project_id": "01M8ZA90BVP0GNN1SXQTHS86F2",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.978Z",
+      "updated_at": "2026-12-04T01:21:38.174Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXATXK5YYJBXJ8S1ZENRW",
+      "id": "01M8ZA90BVP0GNN1SXQTHS86F2",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.973Z"
+      "created_at": "2026-12-04T01:21:38.171Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7471,7 +7471,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7495,27 +7495,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXATAH5B0ZT09WFB7A339",
+      "project_id": "01M8ZA90G2NG25451W1PSFHPEE",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:18.958Z",
+      "updated_at": "2026-12-04T01:21:38.310Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXATAH5B0ZT09WFB7A339",
+      "id": "01M8ZA90G2NG25451W1PSFHPEE",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:18.953Z"
+      "created_at": "2026-12-04T01:21:38.306Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7552,7 +7552,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7574,27 +7574,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXB1TSRS759XD30KK71FA",
+      "project_id": "01M8ZA90G1PTGCWZXFHED51QZH",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.199Z",
+      "updated_at": "2026-12-04T01:21:38.309Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXB1TSRS759XD30KK71FA",
+      "id": "01M8ZA90G1PTGCWZXFHED51QZH",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.193Z"
+      "created_at": "2026-12-04T01:21:38.305Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7631,7 +7631,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7657,27 +7657,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXB1TGEVVKZTQH32J3BHD",
+      "project_id": "01M8ZA90PMNAHCT17BXTQEX0QF",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.198Z",
+      "updated_at": "2026-12-04T01:21:38.520Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXB1TGEVVKZTQH32J3BHD",
+      "id": "01M8ZA90PMNAHCT17BXTQEX0QF",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.193Z"
+      "created_at": "2026-12-04T01:21:38.516Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7714,7 +7714,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7738,27 +7738,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXB2RSYAMHM0R4VJ291Y7",
+      "project_id": "01M8ZA90PMM5902VK1EJ50BS2E",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.228Z",
+      "updated_at": "2026-12-04T01:21:38.521Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXB2RSYAMHM0R4VJ291Y7",
+      "id": "01M8ZA90PMM5902VK1EJ50BS2E",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.223Z"
+      "created_at": "2026-12-04T01:21:38.516Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7795,7 +7795,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7821,27 +7821,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXB72CSFATJTGZY9ARQWZ",
+      "project_id": "01M8ZA90Q12DQCQTQPSKEX4F3R",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.366Z",
+      "updated_at": "2026-12-04T01:21:38.533Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXB72CSFATJTGZY9ARQWZ",
+      "id": "01M8ZA90Q12DQCQTQPSKEX4F3R",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.362Z"
+      "created_at": "2026-12-04T01:21:38.529Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7894,7 +7894,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7918,27 +7918,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXBB6EZHZ8DK0B8EVBA8E",
+      "project_id": "01M8ZA90QPDG8MHSDS4J4NZXE7",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.500Z",
+      "updated_at": "2026-12-04T01:21:38.555Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXBB6EZHZ8DK0B8EVBA8E",
+      "id": "01M8ZA90QPDG8MHSDS4J4NZXE7",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.493Z"
+      "created_at": "2026-12-04T01:21:38.550Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7975,7 +7975,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -7999,27 +7999,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXBBKH2YK3M82X19P409P",
+      "project_id": "01M8ZA90T3MVXFRDJSP7S0S63D",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.512Z",
+      "updated_at": "2026-12-04T01:21:38.631Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXBBKH2YK3M82X19P409P",
+      "id": "01M8ZA90T3MVXFRDJSP7S0S63D",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.507Z"
+      "created_at": "2026-12-04T01:21:38.626Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8072,7 +8072,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8094,27 +8094,27 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M8ERXBBTXPSE1G3YJ9STVA0A",
+      "project_id": "01M8ZA90T3771D01ECY1BR0DGX",
       "registered_harnesses": "[\"cursor\",\"codex\"]",
       "materialization_strategy": "copy",
-      "updated_at": "2026-11-27T15:10:19.519Z",
+      "updated_at": "2026-12-04T01:21:38.631Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M8ERXBBTXPSE1G3YJ9STVA0A",
+      "id": "01M8ZA90T3771D01ECY1BR0DGX",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-11-27T15:10:19.513Z"
+      "created_at": "2026-12-04T01:21:38.627Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8151,7 +8151,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8358,7 +8358,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8400,7 +8400,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8442,7 +8442,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8491,7 +8491,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8538,7 +8538,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8580,7 +8580,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8631,7 +8631,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8680,7 +8680,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8730,7 +8730,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8771,7 +8771,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8814,7 +8814,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8857,7 +8857,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8900,7 +8900,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -8963,7 +8963,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9024,7 +9024,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9089,7 +9089,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9152,7 +9152,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9217,7 +9217,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9271,7 +9271,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9334,7 +9334,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9375,7 +9375,7 @@
    "tables": {
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9399,12 +9399,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.838Z"
+      "updated_at": "2026-12-04T01:21:39.613Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9429,7 +9429,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9454,12 +9454,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.838Z"
+      "updated_at": "2026-12-04T01:21:39.613Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9484,7 +9484,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9510,12 +9510,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.840Z"
+      "updated_at": "2026-12-04T01:21:39.642Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9540,7 +9540,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9566,12 +9566,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.849Z"
+      "updated_at": "2026-12-04T01:21:39.663Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9596,7 +9596,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9622,12 +9622,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.848Z"
+      "updated_at": "2026-12-04T01:21:39.662Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9652,7 +9652,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9676,12 +9676,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.856Z"
+      "updated_at": "2026-12-04T01:21:39.711Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9706,7 +9706,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9732,12 +9732,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.858Z"
+      "updated_at": "2026-12-04T01:21:39.737Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9762,7 +9762,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9788,12 +9788,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:21.862Z"
+      "updated_at": "2026-12-04T01:21:39.739Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9818,7 +9818,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9844,12 +9844,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.349Z"
+      "updated_at": "2026-12-04T01:21:40.078Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9874,7 +9874,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9898,12 +9898,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.356Z"
+      "updated_at": "2026-12-04T01:21:40.079Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9928,7 +9928,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9954,12 +9954,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.353Z"
+      "updated_at": "2026-12-04T01:21:40.102Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -9984,7 +9984,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10012,12 +10012,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.355Z"
+      "updated_at": "2026-12-04T01:21:40.105Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10042,7 +10042,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10068,12 +10068,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.357Z"
+      "updated_at": "2026-12-04T01:21:40.110Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10098,7 +10098,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10125,12 +10125,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.352Z"
+      "updated_at": "2026-12-04T01:21:40.176Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10155,7 +10155,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10180,12 +10180,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.353Z"
+      "updated_at": "2026-12-04T01:21:40.181Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10210,7 +10210,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10237,12 +10237,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.356Z"
+      "updated_at": "2026-12-04T01:21:40.183Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10267,7 +10267,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10294,12 +10294,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.828Z"
+      "updated_at": "2026-12-04T01:21:40.518Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10324,7 +10324,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10351,12 +10351,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.828Z"
+      "updated_at": "2026-12-04T01:21:40.516Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10381,7 +10381,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10408,12 +10408,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.828Z"
+      "updated_at": "2026-12-04T01:21:40.529Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10458,7 +10458,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10483,12 +10483,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.835Z"
+      "updated_at": "2026-12-04T01:21:40.537Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10533,7 +10533,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10562,12 +10562,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.835Z"
+      "updated_at": "2026-12-04T01:21:40.538Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10612,7 +10612,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10639,12 +10639,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.832Z"
+      "updated_at": "2026-12-04T01:21:40.625Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10689,7 +10689,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10718,12 +10718,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.847Z"
+      "updated_at": "2026-12-04T01:21:40.633Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10768,7 +10768,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10795,12 +10795,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:22.855Z"
+      "updated_at": "2026-12-04T01:21:40.633Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10836,7 +10836,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10863,12 +10863,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:23.255Z"
+      "updated_at": "2026-12-04T01:21:40.934Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10913,7 +10913,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10938,12 +10938,12 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"warp\"]",
-      "updated_at": "2026-11-27T15:10:23.255Z"
+      "updated_at": "2026-12-04T01:21:40.934Z"
      }
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
@@ -10968,7 +10968,7 @@
     ],
     "schema_version": [
      {
-      "version": 44
+      "version": 45
      }
     ]
    }
