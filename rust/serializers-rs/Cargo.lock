@@ -1111,10 +1111,12 @@ dependencies = [
  "models-rs",
  "picomatch-rs",
  "platforms-rs",
+ "regex",
  "rusqlite",
  "serde",
  "serde_json",
  "serializer-services-rs",
+ "ulid",
  "yaml-rs",
 ]
 
