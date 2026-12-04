@@ -311,7 +311,10 @@ fn run_project(
         let opened = db_rs::connection::open(&env).unwrap();
         db_rs::schema::initialize_schema(&opened.conn, Default::default()).unwrap();
         if let Some(sql) = db.as_str() {
-            opened.conn.execute_batch(sql).unwrap();
+            opened
+                .conn
+                .execute_batch(&sql.replace("[ROOT]", &root_s))
+                .unwrap();
         }
     }
     let mut before = BTreeMap::new();
