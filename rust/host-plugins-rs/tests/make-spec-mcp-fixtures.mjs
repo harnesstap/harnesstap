@@ -142,6 +142,11 @@ for (let i = 0; i < 2500; i++) {
   builds.push({ from: "metadata", ...run(s, chance(0.5)) });
 }
 
+// Fixed cases, no random draws (the stream above stays as recorded): an explicit
+// streamable-http transport with an SSE connection type, and an own `__proto__` env key.
+builds.push({ from: "metadata", ...run({ s: { transport: "http", url: "https://mcp.example/x", http_transport: "streamable-http", connection_type: "sse" } }, false) });
+builds.push({ from: "metadata", ...run({ s: JSON.parse('{"transport":"stdio","command":"x","env":{"__proto__":"v"}}') }, false) });
+
 const texts = [...VALUES];
 const ALPHA = ["$", "{", "}", "A", "_", "1", "PLUGIN_ROOT", "PLUGIN_DATA", "x", "é", "😀", " "];
 for (let i = 0; i < 3000; i++) texts.push(Array.from({ length: int(10) }, () => pick(ALPHA)).join(""));

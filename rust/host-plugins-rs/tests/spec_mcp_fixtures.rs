@@ -9,6 +9,15 @@ use host_plugins_rs::spec_mcp::{
 };
 use serde_json::{Value, json};
 
+/// `Value` equality ignores object key order; the maps promise `Object.keys` order.
+fn key_order(v: &Value) -> Value {
+    match v {
+        Value::Object(m) => Value::Array(m.iter().map(|(k, x)| json!([k, key_order(x)])).collect()),
+        Value::Array(xs) => Value::Array(xs.iter().map(key_order).collect()),
+        other => other.clone(),
+    }
+}
+
 fn fixture() -> Value {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -45,6 +54,11 @@ fn builds_match_the_recording() {
             "warnings": built.warnings,
         });
         assert_eq!(value, b["build"], "build {i}");
+        assert_eq!(
+            key_order(&value),
+            key_order(&b["build"]),
+            "build {i}: key order"
+        );
         // Key order matters for the written text: compare the bytes.
         assert_eq!(
             format_spec_mcp_json(&built.document),
@@ -62,7 +76,7 @@ fn builds_match_the_recording() {
         matched += 1;
     }
     eprintln!("{matched} builds matched ({tomls} toml), {held} held");
-    assert_eq!((matched, held, tomls), (4068, 932, 1981));
+    assert_eq!((matched, held, tomls), (4069, 933, 1981));
 }
 
 #[test]
