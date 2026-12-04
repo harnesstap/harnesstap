@@ -475,6 +475,68 @@ proj(["deny", "--pending", "a/b"]);
 proj(["policy", "explain"]);
 proj(["policy", "explain", "a/b", "--format", "xml"]);
 proj(["policy", "explain", "a/b", "--project", "sub"], { files: { "sub/apm.yml": `${trustYml}executables: {}\n` } });
+// audit: hidden Unicode, the lockfile hashes, the project policy and required executables,
+// with every flag in both formats; apm-rs records auditProject itself on many more trees.
+const auditSha = (text) => `sha256:${createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex")}`;
+const auditLock = (hashes, plugins = "plugins: []") =>
+  `lockfile_version: "1"\nroot: demo\n${plugins}\nlocal_deployed_file_hashes:\n${Object.entries(hashes).map(([k, v]) => `  ${JSON.stringify(k)}: ${v}`).join("\n")}\n`;
+const auditTrees = {
+  empty: {},
+  clean: { "AGENTS.md": "# Agents\nPlain text.\n", "agents/a.md": "hello\n" },
+  info: { "CLAUDE.md": "nbsp\u00A0here\n" },
+  warn: { "agents/a.md": "zero\u200Bwidth\r\nand\u200Dmore\n", ".apm/skills/s/SKILL.md": "---\nname: s\n---\nok\n" },
+  critical: { "agents/a.md": "bidi\u202Eoverride\n", "commands/c.md": "tag\u{E0041}char and \u200B\n", "GEMINI.md": "\uFEFFbom\n" },
+  lockOk: { "deployed/x.md": "x\u200B\n", "AGENTS.md": "a\n", "apm.lock.yaml": auditLock({ "deployed/x.md": auditSha("x\u200B\n"), "AGENTS.md": auditSha("a\n") }) },
+  lockDrift: {
+    "deployed/x.md": "changed\n", "skills/k/SKILL.md": "k\n",
+    "apm.lock.yaml": auditLock({ "deployed/x.md": auditSha("x\n"), "deployed/gone.md": "sha256:aa", "../outside.md": "sha256:bb", "skills/k/SKILL.md": "SHA256:" + auditSha("k\n").slice(7).toUpperCase() }),
+  },
+  lockInvalid: { "AGENTS.md": "a\n", "apm.lock.yaml": "- 1\n" },
+  lockVersion: { "AGENTS.md": "a\n", "apm.lock.yaml": 'lockfile_version: "7"\n' },
+  lockYaml: { "AGENTS.md": "a\n", "apm.lock.yaml": "a: [\n" },
+  policyBlock: {
+    "apm.yml": "name: demo\nversion: 1.0.0\ndependencies:\n  apm: [evil/x, acme/ok]\n", "agents/a.md": "a\u200B\n",
+    "apm-policy.yml": "name: org\nenforcement: block\ndependencies:\n  deny: [\"evil/*\"]\nmanifest:\n  content_types:\n    allow: [skills]\n",
+  },
+  policyWarn: {
+    "apm.yml": "name: demo\nversion: 1.0.0\ndependencies:\n  apm: [evil/x]\n  mcp:\n    - name: srv\n", ".apm/agents/a.md": "a\n",
+    "apm-policy.yml": "name: org\nenforcement: warn\nextends: org/base\nunknown: 1\ndependencies:\n  deny: [\"evil/*\"]\n",
+  },
+  policyOk: { "apm.yml": "name: demo\nversion: 1.0.0\n", "apm-policy.yml": "name: org\nenforcement: block\n", "agents/a.md": "\u202E\n" },
+  policyFailed: { "apm-policy.yml": "- 1\n", "agents/a.md": "\u200B\n" },
+  policyYaml: { "apm-policy.yml": "name: [\n" },
+  policyPin: { "apm.yml": "name: demo\nversion: 1.0.0\npolicy:\n  hash: sha256:dead\n", "apm-policy.yml": "name: org\n" },
+  policyPinBad: { "apm.yml": "name: demo\nversion: 1.0.0\npolicy: 5\n" },
+  required: {
+    "apm.yml": `${trustYml}executables: {}\n`, "apm.lock.yaml": trustLock, "local/helper/bin/": null, "agents/a.md": "a\n",
+    "apm-policy.yml": "name: org\nenforcement: off\nexecutables:\n  require: [acme/tools, missing/pkg, gone]\n",
+  },
+  manifestInvalid: { "apm.yml": "name: [\n", "AGENTS.md": "a\n" },
+};
+const auditFlags = [[], ["--ci"], ["--strip"], ["--strip", "--dry-run"], ["--ci", "--require-policy"]];
+for (const [label, files] of Object.entries(auditTrees)) {
+  const c = { files, label, db: label === "required" ? trustDb : undefined };
+  for (const fmt of [[], fmtJson]) {
+    for (const flags of auditFlags) proj(["audit", ...flags, ...fmt], c);
+  }
+}
+proj(["audit"], { files: { "apm.lock.yaml": trustLock } });
+proj(["audit", "--ci", "--format", "json"], { files: auditTrees.required });
+for (const flags of [["--ci", "--strip"], ["--ci", "--file", "a.md"], ["--ci", "--dry-run"], ["--dry-run"], ["--require-policy"],
+  ["--ci", "--require-policy", "--file", "x"], ["--file", "missing.md"], ["--file", "../outside.md"], ["--file", ""],
+  ["--format", "xml"], ["--format", "xml", "--strip", "--dry-run"], ["--project", "missing"], ["--policy", ""],
+  ["--policy", "missing.yml"], ["--policy", "../p.yml"], ["--policy", "policies/p.yml", "--ci"]]) {
+  proj(["audit", ...flags], { files: auditTrees.critical });
+  proj(["audit", ...flags, "--format", "json"], { files: { ...auditTrees.warn, "policies/p.yml": "name: custom\nenforcement: warn\n" } });
+}
+for (const file of ["agents/a.md", "AGENTS.md", "./agents/../agents/a.md", "agents"]) {
+  for (const extra of [[], ["--strip"], ["--strip", "--dry-run", "--format", "json"]]) {
+    proj(["audit", "--file", file, ...extra], { files: { ...auditTrees.critical, "AGENTS.md": "x\u200B\n" } });
+  }
+}
+proj(["audit", "--project", "sub", "--strip"], { files: { "sub/agents/a.md": "a\u200B\u202E\n" } });
+proj(["audit", "--project", "..", "--format", "json"], { files: { ...auditTrees.warn, "a/": null }, cwd: "a" });
+proj(["audit", "--strip"], { files: { "agents/a.md": "only\u00A0info\n" } });
 
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
