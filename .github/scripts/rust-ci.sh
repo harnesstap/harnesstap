@@ -35,6 +35,18 @@ has_front_door() {
 # declare rust-version = "1.90".
 IGNORE_MSRV=(--ignore-rust-version)
 
+# Crates with crate-type = ["cdylib", "rlib"] (the rust-anything N-API ports)
+# get no hash in their file names, so every crate that builds one writes the
+# same target/<profile>/deps/lib<name>.rlib, against its own build of shared
+# dependencies such as serde_json. Cargo still sees that file as fresh for the
+# next crate, which then fails with E0308 "two different versions of crate".
+# Delete those unhashed outputs before each crate so cargo rebuilds them.
+drop_unhashed_libs() {
+  [ -d "${CARGO_TARGET_DIR:-}" ] || return 0
+  find "${CARGO_TARGET_DIR}" -path '*/deps/lib*' -type f ! -name '*-*' \
+    \( -name '*.rlib' -o -name '*.rmeta' -o -name '*.so' -o -name '*.dylib' \) -delete
+}
+
 run_fmt() {
   if ! has_crates; then
     echo "No Cargo.toml files under rust/; skipping fmt."
@@ -60,6 +72,7 @@ run_clippy() {
   local manifest failed=0
   while IFS= read -r manifest; do
     echo "::group::cargo clippy --manifest-path ${manifest}"
+    drop_unhashed_libs
     if ! cargo clippy --manifest-path "${manifest}" --all-targets --locked "${IGNORE_MSRV[@]}" -- -D warnings; then
       echo "::error::cargo clippy failed for ${manifest}"
       failed=1
@@ -77,6 +90,7 @@ run_test() {
   local manifest failed=0
   while IFS= read -r manifest; do
     echo "::group::cargo test --manifest-path ${manifest}"
+    drop_unhashed_libs
     if ! cargo test --manifest-path "${manifest}" --locked "${IGNORE_MSRV[@]}"; then
       echo "::error::cargo test failed for ${manifest}"
       failed=1
