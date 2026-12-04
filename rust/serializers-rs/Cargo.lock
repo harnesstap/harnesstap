@@ -1086,6 +1086,7 @@ dependencies = [
  "fs-layer-rs",
  "harness-scope-rs",
  "host-plugins-rs",
+ "models-rs",
  "platforms-rs",
  "serde_json",
  "serializer-services-rs",
