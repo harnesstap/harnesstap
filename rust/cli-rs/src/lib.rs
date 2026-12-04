@@ -389,7 +389,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
             // (`Outcome::Acted`), so the exit code no longer decides it.
             let plain = root_help_is_plain(host, args);
             let shown = move |_code: u8, themed: bool| !themed || plain;
-            let Some(printed) = actions::run(&call, host, &shown) else {
+            let Some(printed) = actions::run(&call, host, args, &shown) else {
                 return Outcome::Original;
             };
             if !shown(printed.code, printed.themed) {

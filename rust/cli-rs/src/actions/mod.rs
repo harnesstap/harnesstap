@@ -1,14 +1,45 @@
 //! Actions answered without the original, one module per command group. Each builds its
-//! whole output in memory; `lib.rs` prints it only when the original would print nothing
-//! after it (a failure, or a success with the update check skipped).
+//! whole output in memory; `lib.rs` prints it unless it is themed and colors are on. An
+//! action that writes files or the database decides its outcome first and writes only when
+//! [`Ctx::answers`] says that outcome is printed, so the original never runs after a partial
+//! write.
 
 use serde_json::Value;
 
 use crate::Host;
 use crate::commander::ActionCall;
 
+mod config;
 mod harness;
 mod help;
+mod lock;
+
+/// What an action knows about the run besides its own options.
+pub struct Ctx<'a> {
+    pub host: &'a dyn Host,
+    /// argv without the program (`process.argv.slice(2)`).
+    pub args: &'a [String],
+    /// Whether `lib.rs` prints an outcome (see [`Shown`]).
+    pub shown: Shown<'a>,
+}
+
+impl Ctx<'_> {
+    /// Whether `lib.rs` prints an outcome, so its side effects may happen.
+    pub fn answers(&self, themed: bool) -> bool {
+        (self.shown)(0, themed)
+    }
+
+    /// `path.resolve(p)` against `process.cwd()`.
+    pub fn resolve(&self, path: &str) -> Option<String> {
+        Some(db_rs::paths::posix_resolve(&self.host.cwd()?, path))
+    }
+}
+
+impl db_rs::paths::Env for Ctx<'_> {
+    fn var(&self, name: &str) -> Option<String> {
+        self.host.var(name)
+    }
+}
 
 /// What an action printed and its exit code.
 pub struct Printed {
@@ -24,17 +55,100 @@ pub struct Printed {
 pub type Shown<'a> = &'a dyn Fn(u8, bool) -> bool;
 
 /// Runs the action at `call.path`, or `None` when it is not ported.
-pub fn run(call: &ActionCall, host: &mut dyn Host, shown: Shown) -> Option<Printed> {
+pub fn run(
+    call: &ActionCall,
+    host: &mut dyn Host,
+    args: &[String],
+    shown: Shown,
+) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
     match path.as_slice() {
         ["help"] => Some(help::help(call)),
         ["help", "scenario"] => Some(help::scenario(call)),
+        ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
+        ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
+        ["config", "init"] => config::init(call, &Ctx { host, args, shown }),
+        ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
         ["harness", "project", "set"] => harness::project_set(call, host, shown),
         ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,
+    }
+}
+
+/// A string option value (`opts.<key>`).
+pub(crate) fn opt_str<'a>(call: &'a ActionCall, key: &str) -> Option<&'a str> {
+    call.opts().get(key).and_then(Value::as_str)
+}
+
+/// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`): themed.
+impl Printed {
+    fn ui() -> Self {
+        Printed {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 0,
+            themed: true,
+        }
+    }
+
+    /// `console.log(line)`.
+    fn log(&mut self, line: &str) {
+        self.stdout.push_str(line);
+        self.stdout.push('\n');
+    }
+
+    /// `ui.success`.
+    fn success(&mut self, message: &str) {
+        self.log(&format!("✓ {message}"));
+    }
+
+    /// `ui.warn`.
+    fn warn(&mut self, message: &str) {
+        self.log(&format!("⚠ {message}"));
+    }
+
+    /// `ui.danger` (stderr).
+    fn danger(&mut self, message: &str) {
+        self.stderr.push_str(&format!("✗ {message}\n"));
+    }
+
+    /// `ui.hint`.
+    fn hint(&mut self, message: &str) {
+        self.log(&format!("  → {message}"));
+    }
+
+    /// `ui.kvBlock` rows with the default key width and indent.
+    fn kv(&mut self, key: &str, value: &str) {
+        let pad = 20usize.saturating_sub(emit_rs::js::utf16_len(key));
+        self.log(&format!("  {key}{}  {value}", " ".repeat(pad)));
+    }
+}
+
+/// `fail(message, { hints })` (`src/cli/shared.ts`), exit code 1.
+pub(crate) fn fail(message: &str, hints: &[&str]) -> Printed {
+    let error = crate::ensure_error_prefix(message);
+    let mut stderr = format!("{error}\n");
+    let mut printed = vec![error];
+    for hint in hints {
+        if emit_rs::js::trim(hint).is_empty() {
+            continue;
+        }
+        let key = crate::ensure_error_prefix(hint);
+        if printed.contains(&key) {
+            continue;
+        }
+        printed.push(key);
+        stderr.push_str(hint);
+        stderr.push('\n');
+    }
+    Printed {
+        stdout: String::new(),
+        stderr,
+        code: 1,
+        themed: false,
     }
 }
 
@@ -48,6 +162,7 @@ pub(crate) fn thrown(message: &str) -> Printed {
     }
 }
 
+#[derive(Clone, Copy)]
 pub(crate) enum Format {
     Human,
     Json,
