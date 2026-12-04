@@ -5,9 +5,12 @@
 // from every path the registry configures, with .harnesstapignore files, plugin translation
 // markers, plugin pin materialization rows, symlinks, plugin manifests and unreadable files.
 // The test rebuilds each tree at the same ROOT and the rows in a database at the same DB folder.
-// Run under Node (not bun: bun's readdirSync does not sort names the way libuv does), from the
-// repo root with TZ=UTC:
-//   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-scanner-fixtures.mjs
+// Record on Linux, under Node, as a user who is not root (unreadable files must stay unreadable):
+// bun's readdirSync does not sort names the way libuv does, and on macOS' case-insensitive file
+// system a registry path such as `Agents.md` would also answer a lookup of `AGENTS.md`, which
+// Linux CI does not. From the main checkout (node_modules there, linked as ./node_modules here):
+//   docker run --rm --user node -e TZ=UTC -v "$PWD":/w -w /w/<worktree> node:24 \
+//     node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-scanner-fixtures.mjs
 // better-sqlite3 stands on node:sqlite here, so its native build is not needed: the scan only
 // reads plugin_pin_materializations, and the recorder only writes those rows.
 import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -233,7 +236,10 @@ function seedPins(rows) {
 const SOURCES = ["AGENTS.md", ".claude/skills/alpha/SKILL.md", ".claude/agents/beta.md", "a/b/c.md", "/abs/x.md", ".agents/skills/alpha/SKILL.md", ".codex/config.toml", ".cursor"];
 const scenarios = [];
 for (let s = 0; s < 360; s++) {
-  const ops = build(tree());
+  const planned = tree();
+  // a .harnesstapignore that is a folder (readFileSync throws EISDIR), outside the random stream
+  if (s % 45 === 7) planned.push(["dir", ".harnesstapignore"]);
+  const ops = build(planned);
   const rows = pins();
   seedPins(rows);
   const calls = [];
@@ -247,6 +253,7 @@ for (let s = 0; s < 360; s++) {
   await call("scanHomeDefaults", [hid], () => scanner.scanHomeDefaults(hid, ROOT));
   await call("hasSharedProjectInstructionFiles", [], () => scanner.hasSharedProjectInstructionFiles(ROOT));
   await call("hasSharedProjectResourceFiles", [], () => scanner.hasSharedProjectResourceFiles(ROOT));
+  await call("hasPluginSourceLayout", [], () => scanner.hasPluginSourceLayout(ROOT));
   await call("isPluginSourcePath", [""], () => scanner.isPluginSourcePath(ROOT));
   await call("isPluginSourcePath", ["sub/marketplace.json"], () => scanner.isPluginSourcePath(`${ROOT}/sub/marketplace.json`));
   await call("ignores", [SOURCES], () => {
