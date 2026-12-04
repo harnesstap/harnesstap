@@ -40,6 +40,7 @@ fn build(base: &Path, tree: &[Value]) {
     fs::create_dir_all(base.join("proj")).unwrap();
     fs::create_dir_all(base.join("outside")).unwrap();
     fs::write(base.join("outside/secret.md"), "secret\n").unwrap();
+    std::os::unix::fs::symlink("proj", base.join("projlink")).unwrap();
     for node in tree {
         let path = base.join("proj").join(node["path"].as_str().unwrap());
         fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -116,7 +117,7 @@ fn packs_match_the_recording() {
         let before = list(&base);
         let o = &case["options"];
         let options = PackOptions {
-            project_root: format!("{base_str}/proj"),
+            project_root: format!("{base_str}/{}", case["root"].as_str().unwrap_or("proj")),
             output_dir: o["outputDir"].as_str().map(str::to_owned),
             archive: o["archive"] == true,
             dry_run: o["dryRun"] == true,
@@ -186,5 +187,5 @@ fn packs_match_the_recording() {
     }
     fs::remove_dir_all(&base).unwrap();
     eprintln!("{packed} packed, {errors} errors, {held} held");
-    assert_eq!((packed, errors, held), (973, 974, 74));
+    assert_eq!((packed, errors, held), (975, 985, 74));
 }

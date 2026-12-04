@@ -117,6 +117,23 @@ function assertNotSymlink(path: string, relativePath: string): void {
   }
 }
 
+/**
+ * Reject `relativePath` when any of its components under `root` is a
+ * symlink, not only the last one: `agents/link/id_rsa` with `agents/link`
+ * pointing outside the project must not be read. The error names the first
+ * symlinked component. Callers check containment first, so no `..` and no
+ * leading `/` here.
+ */
+function assertNoSymlinkComponent(root: string, relativePath: string): void {
+  const segments = relativePath.split("/");
+  for (let index = 0; index < segments.length; index += 1) {
+    // `./x` would check the project root itself, which may be a symlink.
+    if (segments[index] === ".") continue;
+    const prefix = segments.slice(0, index + 1).join("/");
+    assertNotSymlink(join(root, prefix), prefix);
+  }
+}
+
 function walkRegularFiles(root: string, current: string, files: string[]): void {
   assertNotSymlink(current, posixRelative(root, current) || ".");
   for (const entry of readdirSync(current, { withFileTypes: true })) {
@@ -139,9 +156,8 @@ function walkRegularFiles(root: string, current: string, files: string[]): void 
 
 function readBytes(root: string, relativePath: string): Buffer {
   assertContainedPath(root, relativePath);
-  const absolute = join(root, relativePath);
-  assertNotSymlink(absolute, relativePath);
-  return readFileSync(absolute);
+  assertNoSymlinkComponent(root, relativePath);
+  return readFileSync(join(root, relativePath));
 }
 
 function remapLocalPath(relativePath: string, fromApm: boolean): string | undefined {
@@ -336,8 +352,7 @@ function loadAuthoredPluginJson(projectRoot: string): Buffer | undefined {
   for (const relativePath of AUTHORED_PLUGIN_JSON_PATHS) {
     const absolute = join(projectRoot, relativePath);
     if (!existsSync(absolute)) continue;
-    assertNotSymlink(absolute, relativePath);
-    const bytes = readFileSync(absolute);
+    const bytes = readBytes(projectRoot, relativePath);
     let parsed: unknown;
     try {
       parsed = JSON.parse(bytes.toString("utf8")) as unknown;
@@ -363,10 +378,8 @@ function loadAuthoredPluginJson(projectRoot: string): Buffer | undefined {
 
 function collectMcpJson(projectRoot: string, files: Map<string, PackedFile>): void {
   for (const source of [".mcp.json", "mcp.json"]) {
-    const absolute = join(projectRoot, source);
-    if (!existsSync(absolute)) continue;
-    assertNotSymlink(absolute, source);
-    putFile(files, "mcp.json", readFileSync(absolute), source);
+    if (!existsSync(join(projectRoot, source))) continue;
+    putFile(files, "mcp.json", readBytes(projectRoot, source), source);
     return;
   }
 }
@@ -474,14 +487,13 @@ function collectAttestedDependencies(
 
     for (const deployed of deployedFiles) {
       const relativePath = deployed.split("\\").join("/");
-      const absolute = join(projectRoot, relativePath);
-      if (!existsSync(absolute)) {
+      assertContainedPath(projectRoot, relativePath);
+      if (!existsSync(join(projectRoot, relativePath))) {
         throw new PackError(
           `Attested file ${relativePath} from ${dependency.name} is missing. Run ht apply to restore it.`,
         );
       }
-      assertNotSymlink(absolute, relativePath);
-      const bytes = readFileSync(absolute);
+      const bytes = readBytes(projectRoot, relativePath);
       const expected = hashes[relativePath];
       if (expected && normalizeSha256(expected) !== sha256Hex(bytes)) {
         throw new PackError(

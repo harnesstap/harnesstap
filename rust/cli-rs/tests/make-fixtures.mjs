@@ -341,8 +341,8 @@ const packTrees = {
   includes: { "apm.yml": `${packYml}includes: [agents, notes/n.md, .mcp.json]\n`, "agents/a.md": "a\n", "notes/n.md": "n\n", ".mcp.json": "{}" },
   includesMissing: { "apm.yml": `${packYml}includes: [nope]\n` },
   includesBad: { "apm.yml": `${packYml}includes: 3\n` },
-  unicodeWarn: { "apm.yml": packYml, "agents/a.md": "zero​width\n" },
-  unicodeCritical: { "apm.yml": packYml, "agents/a.md": "bidi‮override\n" },
+  unicodeWarn: { "apm.yml": packYml, "agents/a.md": "zero\u200bwidth\n" },
+  unicodeCritical: { "apm.yml": packYml, "agents/a.md": "bidi\u202eoverride\n" },
   attested: {
     "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`,
     "apm.lock.yaml": `lockfile_version: "1"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:${createHash("sha256").update("o\n").digest("hex")}\n`,
