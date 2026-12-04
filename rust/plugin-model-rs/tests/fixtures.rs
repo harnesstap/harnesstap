@@ -16,6 +16,7 @@ use plugin_model_rs::dependency::{self, AddDependencyOptions};
 use plugin_model_rs::extends;
 use plugin_model_rs::git_constraint;
 use plugin_model_rs::origin::{self, AuthoredCapability};
+use plugin_model_rs::origin_locator;
 use plugin_model_rs::resolve;
 use plugin_model_rs::upstream::{self, PluginUpstream, UpstreamRow};
 use plugin_model_rs::versioning;
@@ -280,6 +281,23 @@ fn call(ctx: &Ctx, home: &str, f: &str, a: &[Value]) -> Result<Value> {
         )?),
         "parsePluginSelectorString" => to_value(parse_plugin_selector_string(s(0))),
         "getPluginById" => to_value(get_plugin_by_id(ctx, s(0))?),
+        "recoverOriginLocator" => {
+            let plugin = get_plugin_by_id(ctx, s(0))?.expect("a recorded plugin");
+            to_value(origin_locator::recover_origin_locator(ctx, &plugin)?)
+        }
+        "parseOriginLocator" => to_value(origin_locator::parse_origin_locator(s(0))),
+        "formatOriginLocator" => json!(origin_locator::format_origin_locator(&from(&a[0])?)),
+        "splitGitLocator" => to_value(origin_locator::split_git_locator(s(0))),
+        "listOriginUpdateCandidates" => {
+            to_value(origin_locator::list_origin_update_candidates(ctx)?)
+        }
+        "selectOriginUpdateTarget" => {
+            let plugins = strs(0)
+                .iter()
+                .map(|id| get_plugin_by_id(ctx, id).map(|p| p.expect("a recorded plugin")))
+                .collect::<Result<Vec<_>>>()?;
+            to_value(origin_locator::select_origin_update_target(ctx, &plugins)?)
+        }
         "getPlugin" => to_value(get_plugin(ctx, s(0))?),
         "getPluginByName" => to_value(get_plugin_by_name(
             ctx,
