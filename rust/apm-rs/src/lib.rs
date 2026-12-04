@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod dependencies;
+pub mod executable_trust;
 pub mod git_resolve;
 pub mod hook_serialization;
 pub mod license;
