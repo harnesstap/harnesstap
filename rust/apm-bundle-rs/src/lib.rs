@@ -1,7 +1,7 @@
 //! Reading Agent Plugins bundles as `src/services/apm-bundle.ts` does: an `.ap.json`
 //! envelope (`agent-plugins/envelope.ts`), a `.zip` bundle or a package folder, each checked
 //! against the `pack.bundle_files` hashes of its `apm.lock.yaml`. Read only: nothing here
-//! writes.
+//! writes, except [`pack`], which packs a project into a new bundle.
 //!
 //! A file map is a list of `(path, value)` in `Object.keys` order (array-index keys first,
 //! ascending, then the rest in insertion order), the order the original iterates in.
@@ -15,6 +15,8 @@
 //! `null` too, where the original's mismatch message prints `infinity` or `nan`). Each refuses the bundle; none accepts one the original refuses.
 
 #![forbid(unsafe_code)]
+
+pub mod pack;
 
 use apm_rs::path_containment::{PathEscapeError, assert_contained_path, posix_resolve};
 use apm_rs::zip_archive::{ZipError, read_zip_archive};

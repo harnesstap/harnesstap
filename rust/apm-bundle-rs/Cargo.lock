@@ -16,11 +16,15 @@ name = "apm-bundle-rs"
 version = "0.1.0"
 dependencies = [
  "apm-rs",
+ "collate-rs",
  "emit-rs",
  "fs-layer-rs",
+ "host-plugins-rs",
  "js-json-rs",
+ "plugin-model-rs",
  "ryu-js",
  "serde_json",
+ "serializer-services-rs",
  "sha2",
  "yaml-rs",
 ]
@@ -450,6 +454,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1"
 dependencies = [
  "hashbrown 0.15.5",
+]
+
+[[package]]
+name = "host-plugins-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "config-edit-rs",
+ "db-rs",
+ "emit-rs",
+ "fs-layer-rs",
+ "models-rs",
+ "node-semver-rs",
+ "plugin-model-rs",
+ "rusqlite",
+ "serde_json",
+ "settings-rs",
 ]
 
 [[package]]
@@ -1066,6 +1087,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "serializer-services-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "config-edit-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "harness-scope-rs",
+ "platforms-rs",
+ "serde_json",
 ]
 
 [[package]]
