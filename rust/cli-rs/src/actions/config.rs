@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use apm_rs::manifest::ManifestError;
 use apm_rs::project_config::{
     ProfileSource, ProjectConfig, ProjectProfileEntry, ResolvedProjectConfig, find_project_config,
     resolve_profile_environment, validate_project_config,
@@ -35,18 +36,21 @@ fn find(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Found> {
     match find_project_config(Path::new(&start)) {
         Ok(Some(config)) => Some(Found::Config(Box::new(config))),
         Ok(None) => Some(Found::Missing),
-        Err(e) => {
-            let faithful = matches!(
-                e.name.as_str(),
-                "Error" | "PolicyError" | "BundleSymlinkError"
-            ) && !e.message.starts_with("Invalid YAML in ")
-                && !e
-                    .message
-                    .starts_with("Invalid project local overrides TOML: ")
-                && !e.message.contains("(os error ");
-            faithful.then_some(Found::Error(e.message))
-        }
+        Err(e) => faithful(&e).then_some(Found::Error(e.message)),
     }
+}
+
+/// Whether a `findProjectConfig` error reads as the original's: YAML, TOML and file system
+/// messages are worded differently here.
+pub(super) fn faithful(e: &ManifestError) -> bool {
+    matches!(
+        e.name.as_str(),
+        "Error" | "PolicyError" | "BundleSymlinkError"
+    ) && !e.message.starts_with("Invalid YAML in ")
+        && !e
+            .message
+            .starts_with("Invalid project local overrides TOML: ")
+        && !e.message.contains("(os error ")
 }
 
 fn path_str(path: &Path) -> String {

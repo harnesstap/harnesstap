@@ -115,7 +115,7 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
     Some(themed(render_table(
         [("ID", 20), ("NAME", 20), ("SUPPORTS", 40)],
         &rows,
-        &format!("{} harnesses", platforms.len()),
+        Some(&format!("{} harnesses", platforms.len())),
         "No harnesses found.",
     )))
 }
@@ -123,10 +123,10 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
 /// `renderTable` off a TTY (100 columns, ASCII borders, no wrap) for plain columns, then
 /// `console.log`. ponytail: widths count chars, which is JS `length` only for BMP text;
 /// the registry is ASCII. Port cli-table3 whole when a caller passes other text or options.
-fn render_table(
-    columns: [(&str, usize); 3],
-    rows: &[[String; 3]],
-    summary: &str,
+pub(super) fn render_table<const N: usize>(
+    columns: [(&str, usize); N],
+    rows: &[[String; N]],
+    summary: Option<&str>,
     empty: &str,
 ) -> String {
     if rows.is_empty() {
@@ -215,7 +215,10 @@ fn render_table(
         out.push_str(&line(cells));
     }
     out.push_str(&border());
-    format!("{out}\n{summary}\n")
+    match summary {
+        Some(summary) => format!("{out}\n{summary}\n"),
+        None => out,
+    }
 }
 
 /// `truncateTableCell` for text without ANSI codes.

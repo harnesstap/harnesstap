@@ -269,6 +269,53 @@ for (const epoch of ["1700000000", "9e15", "abc", "1.5"]) {
   proj(["lock", "export"], { files: { "apm.lock.yaml": lockfile }, env: { SOURCE_DATE_EPOCH: epoch } });
 }
 
+// targets: the database is opened without its schema (a fresh HOME fails on `projects`),
+// then the project's harnesses, the global preference, apm.yml targets and the tree signals.
+const pref = (list) => `INSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '${list}', 'x');`;
+const projectAt = (list, path = "[ROOT]") =>
+  `INSERT INTO projects (id, local_id, name, local_path, created_at) VALUES ('01JP', 'p', 'p', '${path}', 'x');
+INSERT INTO project_harnesses (project_id, registered_harnesses, updated_at) VALUES ('01JP', '${list}', 'x');`;
+const targetTrees = {
+  none: {},
+  manifest: { "apm.yml": "name: demo\nversion: 1.0.0\ntargets: [claude, cursor]\n" },
+  manifestUnknown: { "apm.yml": "name: demo\nversion: 1.0.0\ntargets: [claude, nope, vscode]\n" },
+  manifestAll: { "apm.yml": "name: demo\nversion: 1.0.0\ntarget: all\n" },
+  manifestEmpty: { "apm.yml": "name: demo\nversion: 1.0.0\ntargets: []\n" },
+  signals: { ".claude/": null, ".cursor/rules/x.mdc": "x", ".github/copilot-instructions.md": "x", "AGENTS.md": "x" },
+  fallback: { ".goose/": null, "GEMINI.md": "x", ".opencode/": null },
+  invalidYaml: { "apm.yml": "name: [\n" },
+  notMapping: { "apm.yml": "- 1\n" },
+};
+const targetDbs = {
+  fresh: undefined,
+  schema: true,
+  pref: pref('["codex","cursor"]'),
+  prefUnsupported: pref('["nope","codex"]'),
+  prefEmpty: pref("[]"),
+  project: `${projectAt('["goose","claude-code","goose"]')}\n${pref('["codex"]')}`,
+  projectEmpty: `${projectAt("[]")}\n${pref('["codex"]')}`,
+  projectElsewhere: `${projectAt('["goose"]', "/elsewhere")}\n${pref('["codex"]')}`,
+  projectUnsupported: projectAt('["zzz"]'),
+};
+for (const [tree, files] of Object.entries(targetTrees)) {
+  for (const [dbName, dbSetup] of Object.entries(targetDbs)) {
+    for (const flags of [[], ["--json"], ["--all", "--format", "json"], ["--all"]]) {
+      proj(["targets", ...flags], { files, db: dbSetup, label: `${tree}/${dbName}` });
+    }
+  }
+}
+proj(["targets", "--format", "xml"], { db });
+proj(["targets", "--json", "--format", "xml"], { db });
+proj(["targets", "--format", "xml", "--project", "missing"], { db });
+proj(["targets", "--project", "missing"], { db });
+proj(["targets", "--project", "  sub  "], { db, files: { "sub/AGENTS.md": "x" } });
+proj(["targets", "--project", "..", "--json"], { db, files: { ".claude/": null, "a/": null }, cwd: "a" });
+proj(["targets", "--project", "file"], { db, files: { file: "x" } });
+proj(["targets", "--project", "~"], { db, home: { ".cursor/": null } });
+proj(["targets", "--project", "~/work", "--json"], { db, home: { "work/.claude/": null } });
+proj(["targets", "--project", "~nope"], { db });
+proj(["targets", "extra"], { db });
+
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
   for (const k of ["HARNESSTAP_HOME", "HARNESSTAP_DEBUG", "GITHUB_TOKEN", "GH_TOKEN", "HARNESSTAP_TOKEN", "HARNESSTAP_CLOUD_TOKEN", "SOURCE_DATE_EPOCH"]) delete env[k];
@@ -351,7 +398,7 @@ async function projectWorker() {
         await run("node", [bin, "zzz-setup"], { cwd: root, env: sandboxEnv(home) }).catch(() => {});
         if (typeof c.db === "string") {
           const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
-          db.exec(c.db);
+          db.exec(c.db.replaceAll("[ROOT]", root));
           db.close();
         }
       }
@@ -424,7 +471,7 @@ function normHome(text, home) {
 const normAll = (text, home) => normHome(text, home)
   .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
   .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
-function snapshot(home, norm) {
+function harnessSnapshot(home, norm) {
   const files = {};
   const walk = (dir, rel) => {
     for (const name of readdirSync(dir).sort()) {
@@ -489,9 +536,9 @@ async function harnessWorker() {
       const out = await sandboxed(home, setup);
       if (out.code !== 0) throw new Error(`setup ${setup.join(" ")} failed: ${out.stderr}`);
     }
-    const before = snapshot(home, normHome);
+    const before = harnessSnapshot(home, normHome);
     const out = await sandboxed(home, args);
-    const after = snapshot(home, normAll);
+    const after = harnessSnapshot(home, normAll);
     harnessResults[i] = { state, args, before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, after };
     rmSync(home, { recursive: true, force: true });
   }
