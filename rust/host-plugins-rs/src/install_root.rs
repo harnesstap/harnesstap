@@ -88,7 +88,7 @@ fn list_plugin_manifests(source_path: &str) -> Result<Listed, String> {
 
 /// The `isCacheVersionDirectoryName` of plugin-source-import.ts:
 /// `/^[0-9a-f]{7,40}$/i` or `/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/`.
-fn is_cache_version_directory_name(name: &str) -> bool {
+pub fn is_cache_version_directory_name(name: &str) -> bool {
     let sha = (7..=40).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_hexdigit());
     sha || is_semver_dir(name)
 }
