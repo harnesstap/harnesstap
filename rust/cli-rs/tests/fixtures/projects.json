@@ -11079,5 +11079,2059 @@
    "plugins": [],
    "environments": []
   }
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "label": "bare",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "label": "bare",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "label": "bare",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "label": "bare",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "label": "primitives",
+  "stdout": "✓ Packed 6 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "# A\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: aa1237b773c38dbddef583c4868aaea7a44c5237ea7923aecca5513764b42d80\n    commands/c.md: a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\n    hooks/h.json: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n    skills/s/SKILL.md: 6f6b5b3c347e2b11d5425462dde67b09a9f7207ecf4b06dc59bd14aa80134f2c\n",
+   "[ROOT]/build/demo-pack/commands/": null,
+   "[ROOT]/build/demo-pack/commands/c.md": "c\n",
+   "[ROOT]/build/demo-pack/hooks/": null,
+   "[ROOT]/build/demo-pack/hooks/h.json": "{}\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n",
+   "[ROOT]/build/demo-pack/skills/": null,
+   "[ROOT]/build/demo-pack/skills/s/": null,
+   "[ROOT]/build/demo-pack/skills/s/SKILL.md": "---\nname: s\n---\nBody\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "label": "primitives",
+  "stdout": "✓ Packed 6 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "label": "primitives",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 6,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"commands/c.md\"\n    },\n    {\n      \"path\": \"hooks/h.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    },\n    {\n      \"path\": \"skills/s/SKILL.md\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "# A\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: aa1237b773c38dbddef583c4868aaea7a44c5237ea7923aecca5513764b42d80\n    commands/c.md: a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\n    hooks/h.json: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n    skills/s/SKILL.md: 6f6b5b3c347e2b11d5425462dde67b09a9f7207ecf4b06dc59bd14aa80134f2c\n",
+   "[ROOT]/build/demo-pack/commands/": null,
+   "[ROOT]/build/demo-pack/commands/c.md": "c\n",
+   "[ROOT]/build/demo-pack/hooks/": null,
+   "[ROOT]/build/demo-pack/hooks/h.json": "{}\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n",
+   "[ROOT]/build/demo-pack/skills/": null,
+   "[ROOT]/build/demo-pack/skills/s/": null,
+   "[ROOT]/build/demo-pack/skills/s/SKILL.md": "---\nname: s\n---\nBody\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "label": "primitives",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 6,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"commands/c.md\"\n    },\n    {\n      \"path\": \"hooks/h.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    },\n    {\n      \"path\": \"skills/s/SKILL.md\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndescription: From apm\nauthor: Jane Doe\nkeywords: [a, b]\nlicense: MIT\n",
+   ".apm/skills/s/SKILL.md": "---\nname: s\n---\n",
+   ".apm/agents/a.md": "a\n",
+   "agents/root.md": "r\n"
+  },
+  "label": "apm",
+  "stdout": "⚠ Skipping root-level agents/ because .apm/ is present. Move publishable files to .apm/agents/ or remove agents/ to silence this warning.\n✓ Packed 4 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "a\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\n    plugin.json: 21633eaa55a4b82484ed6db4fadded63c5afd17276bbb9161359bc98ea73b205\n    skills/s/SKILL.md: 99863dfb8978c9e1bd2498df1619f3a03daa3307c7f45b7337cb5c6bb2cf3b44\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"description\": \"From apm\",\n  \"author\": {\n    \"name\": \"Jane Doe\"\n  },\n  \"license\": \"MIT\",\n  \"keywords\": [\n    \"a\",\n    \"b\"\n  ]\n}\n",
+   "[ROOT]/build/demo-pack/skills/": null,
+   "[ROOT]/build/demo-pack/skills/s/": null,
+   "[ROOT]/build/demo-pack/skills/s/SKILL.md": "---\nname: s\n---\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndescription: From apm\nauthor: Jane Doe\nkeywords: [a, b]\nlicense: MIT\n",
+   ".apm/skills/s/SKILL.md": "---\nname: s\n---\n",
+   ".apm/agents/a.md": "a\n",
+   "agents/root.md": "r\n"
+  },
+  "label": "apm",
+  "stdout": "⚠ Skipping root-level agents/ because .apm/ is present. Move publishable files to .apm/agents/ or remove agents/ to silence this warning.\n✓ Packed 4 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndescription: From apm\nauthor: Jane Doe\nkeywords: [a, b]\nlicense: MIT\n",
+   ".apm/skills/s/SKILL.md": "---\nname: s\n---\n",
+   ".apm/agents/a.md": "a\n",
+   "agents/root.md": "r\n"
+  },
+  "label": "apm",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 4,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\",\n      \"remappedFrom\": \".apm/agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    },\n    {\n      \"path\": \"skills/s/SKILL.md\",\n      \"remappedFrom\": \".apm/skills/s/SKILL.md\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipping root-level agents/ because .apm/ is present. Move publishable files to .apm/agents/ or remove agents/ to silence this warning.\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "a\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\n    plugin.json: 21633eaa55a4b82484ed6db4fadded63c5afd17276bbb9161359bc98ea73b205\n    skills/s/SKILL.md: 99863dfb8978c9e1bd2498df1619f3a03daa3307c7f45b7337cb5c6bb2cf3b44\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"description\": \"From apm\",\n  \"author\": {\n    \"name\": \"Jane Doe\"\n  },\n  \"license\": \"MIT\",\n  \"keywords\": [\n    \"a\",\n    \"b\"\n  ]\n}\n",
+   "[ROOT]/build/demo-pack/skills/": null,
+   "[ROOT]/build/demo-pack/skills/s/": null,
+   "[ROOT]/build/demo-pack/skills/s/SKILL.md": "---\nname: s\n---\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndescription: From apm\nauthor: Jane Doe\nkeywords: [a, b]\nlicense: MIT\n",
+   ".apm/skills/s/SKILL.md": "---\nname: s\n---\n",
+   ".apm/agents/a.md": "a\n",
+   "agents/root.md": "r\n"
+  },
+  "label": "apm",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 4,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\",\n      \"remappedFrom\": \".apm/agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    },\n    {\n      \"path\": \"skills/s/SKILL.md\",\n      \"remappedFrom\": \".apm/skills/s/SKILL.md\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipping root-level agents/ because .apm/ is present. Move publishable files to .apm/agents/ or remove agents/ to silence this warning.\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".mcp.json": "{\"mcpServers\":{\"s\":{\"command\":\"npx\",\"args\":[\"-y\",\"x\"],\"env\":{\"API_KEY\":\"k\",\"A\":\"1\"}}}}"
+  },
+  "label": "mcpClaude",
+  "stdout": "✓ Packed 4 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    com.harnesstap/mcp.toml: ce22ec3ac4a3131c3dd3f0f1d5d4728b1dd81cd30f9fb4f58194a6f07e34009a\n    mcp.json: 6a7630528bb4934f0885afb29bb59d355b5867b5380ea660ac3dc11083a44aa4\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/com.harnesstap/": null,
+   "[ROOT]/build/demo-pack/com.harnesstap/mcp.toml": "schema = \"urn:harnesstap:ap-extension:v1\"\n\n[servers.s.env]\nAPI_KEY = \"k\"\n\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {\n    \"s\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"x\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      }\n    }\n  }\n}\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".mcp.json": "{\"mcpServers\":{\"s\":{\"command\":\"npx\",\"args\":[\"-y\",\"x\"],\"env\":{\"API_KEY\":\"k\",\"A\":\"1\"}}}}"
+  },
+  "label": "mcpClaude",
+  "stdout": "✓ Packed 4 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".mcp.json": "{\"mcpServers\":{\"s\":{\"command\":\"npx\",\"args\":[\"-y\",\"x\"],\"env\":{\"API_KEY\":\"k\",\"A\":\"1\"}}}}"
+  },
+  "label": "mcpClaude",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 4,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"com.harnesstap/mcp.toml\"\n    },\n    {\n      \"path\": \"mcp.json\",\n      \"remappedFrom\": \".mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    com.harnesstap/mcp.toml: ce22ec3ac4a3131c3dd3f0f1d5d4728b1dd81cd30f9fb4f58194a6f07e34009a\n    mcp.json: 6a7630528bb4934f0885afb29bb59d355b5867b5380ea660ac3dc11083a44aa4\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/com.harnesstap/": null,
+   "[ROOT]/build/demo-pack/com.harnesstap/mcp.toml": "schema = \"urn:harnesstap:ap-extension:v1\"\n\n[servers.s.env]\nAPI_KEY = \"k\"\n\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {\n    \"s\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"x\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      }\n    }\n  }\n}\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".mcp.json": "{\"mcpServers\":{\"s\":{\"command\":\"npx\",\"args\":[\"-y\",\"x\"],\"env\":{\"API_KEY\":\"k\",\"A\":\"1\"}}}}"
+  },
+  "label": "mcpClaude",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 4,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"com.harnesstap/mcp.toml\"\n    },\n    {\n      \"path\": \"mcp.json\",\n      \"remappedFrom\": \".mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}"
+  },
+  "label": "mcpSpec",
+  "stdout": "✓ Packed 3 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    mcp.json: 35106c98ae68cdffdf82dbf0e7f8dccf3e8483fb1e19d1785d1ba18b17425a5f\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}"
+  },
+  "label": "mcpSpec",
+  "stdout": "✓ Packed 3 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}"
+  },
+  "label": "mcpSpec",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    mcp.json: 35106c98ae68cdffdf82dbf0e7f8dccf3e8483fb1e19d1785d1ba18b17425a5f\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"s\":{\"command\":\"npx\"}}}"
+  },
+  "label": "mcpSpec",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{"
+  },
+  "label": "mcpInvalid",
+  "stdout": "⚠ mcp.json is not valid JSON; packed as is (not a valid Agent Plugins mcp.json)\n✓ Packed 3 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    mcp.json: 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{"
+  },
+  "label": "mcpInvalid",
+  "stdout": "⚠ mcp.json is not valid JSON; packed as is (not a valid Agent Plugins mcp.json)\n✓ Packed 3 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{"
+  },
+  "label": "mcpInvalid",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": [\n    \"mcp.json is not valid JSON; packed as is (not a valid Agent Plugins mcp.json)\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    mcp.json: 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "mcp.json": "{"
+  },
+  "label": "mcpInvalid",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": [\n    \"mcp.json is not valid JSON; packed as is (not a valid Agent Plugins mcp.json)\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"authored\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authored",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/authored\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/authored\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/authored/": null,
+   "[ROOT]/build/authored/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 745726823df92327208ed5f5800830d83eccc6850f24e9f2bef4479cdd66b886\n",
+   "[ROOT]/build/authored/plugin.json": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"authored\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authored",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/authored (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/authored\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"authored\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authored",
+  "stdout": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"output\": \"[ROOT]/build/authored\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/authored/": null,
+   "[ROOT]/build/authored/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 745726823df92327208ed5f5800830d83eccc6850f24e9f2bef4479cdd66b886\n",
+   "[ROOT]/build/authored/plugin.json": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"authored\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authored",
+  "stdout": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"output\": \"[ROOT]/build/authored\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".claude-plugin/plugin.json": "{\"$schema\":\"\",\"name\":\"authored\",\"version\":\"2.0.0\",\"description\":\"x\"}"
+  },
+  "label": "authoredClaude",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/authored\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/authored\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/authored/": null,
+   "[ROOT]/build/authored/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0ab008f3e8d60510f7081f70cffd0dedf49b2243a8d0d3877dc1bad464c4b578\n",
+   "[ROOT]/build/authored/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"description\": \"x\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".claude-plugin/plugin.json": "{\"$schema\":\"\",\"name\":\"authored\",\"version\":\"2.0.0\",\"description\":\"x\"}"
+  },
+  "label": "authoredClaude",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/authored (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/authored\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".claude-plugin/plugin.json": "{\"$schema\":\"\",\"name\":\"authored\",\"version\":\"2.0.0\",\"description\":\"x\"}"
+  },
+  "label": "authoredClaude",
+  "stdout": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"output\": \"[ROOT]/build/authored\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/authored/": null,
+   "[ROOT]/build/authored/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0ab008f3e8d60510f7081f70cffd0dedf49b2243a8d0d3877dc1bad464c4b578\n",
+   "[ROOT]/build/authored/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"description\": \"x\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   ".claude-plugin/plugin.json": "{\"$schema\":\"\",\"name\":\"authored\",\"version\":\"2.0.0\",\"description\":\"x\"}"
+  },
+  "label": "authoredClaude",
+  "stdout": "{\n  \"name\": \"authored\",\n  \"version\": \"2.0.0\",\n  \"output\": \"[ROOT]/build/authored\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{"
+  },
+  "label": "authoredBad",
+  "stdout": "",
+  "stderr": "Error: Invalid JSON in plugin.json.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{"
+  },
+  "label": "authoredBad",
+  "stdout": "",
+  "stderr": "Error: Invalid JSON in plugin.json.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{"
+  },
+  "label": "authoredBad",
+  "stdout": "",
+  "stderr": "Error: Invalid JSON in plugin.json.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{"
+  },
+  "label": "authoredBad",
+  "stdout": "",
+  "stderr": "Error: Invalid JSON in plugin.json.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "[]"
+  },
+  "label": "authoredArray",
+  "stdout": "",
+  "stderr": "Error: plugin.json must be a JSON object.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "[]"
+  },
+  "label": "authoredArray",
+  "stdout": "",
+  "stderr": "Error: plugin.json must be a JSON object.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "[]"
+  },
+  "label": "authoredArray",
+  "stdout": "",
+  "stderr": "Error: plugin.json must be a JSON object.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "[]"
+  },
+  "label": "authoredArray",
+  "stdout": "",
+  "stderr": "Error: plugin.json must be a JSON object.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"Bad Name\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authoredInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid Agent Plugins manifest:\n  name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"Bad Name\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authoredInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid Agent Plugins manifest:\n  name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"Bad Name\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authoredInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid Agent Plugins manifest:\n  name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "plugin.json": "{\"name\":\"Bad Name\",\"version\":\"2.0.0\"}"
+  },
+  "label": "authoredInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid Agent Plugins manifest:\n  name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: \"Demo Pack!\"\nversion: 0.1.0\n"
+  },
+  "label": "slug",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 3c626e8b54eb5ac75c6a34dbce758d202f576fb8d56f373b31d05d41db09296d\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"0.1.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: \"Demo Pack!\"\nversion: 0.1.0\n"
+  },
+  "label": "slug",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: \"Demo Pack!\"\nversion: 0.1.0\n"
+  },
+  "label": "slug",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"0.1.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 3c626e8b54eb5ac75c6a34dbce758d202f576fb8d56f373b31d05d41db09296d\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"0.1.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: \"Demo Pack!\"\nversion: 0.1.0\n"
+  },
+  "label": "slug",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"0.1.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [agents, notes/n.md, .mcp.json]\n",
+   "agents/a.md": "a\n",
+   "notes/n.md": "n\n",
+   ".mcp.json": "{}"
+  },
+  "label": "includes",
+  "stdout": "✓ Packed 5 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "a\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\n    mcp.json: 1788697eb2d3aa1caa8da59a62331a92529e24885f0e7151418f915000fbf7fd\n    notes/n.md: a4fb621495a0122493b2203591c448903c472e306a1ede54fabad829e01075c0\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {}\n}\n",
+   "[ROOT]/build/demo-pack/notes/": null,
+   "[ROOT]/build/demo-pack/notes/n.md": "n\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [agents, notes/n.md, .mcp.json]\n",
+   "agents/a.md": "a\n",
+   "notes/n.md": "n\n",
+   ".mcp.json": "{}"
+  },
+  "label": "includes",
+  "stdout": "✓ Packed 5 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [agents, notes/n.md, .mcp.json]\n",
+   "agents/a.md": "a\n",
+   "notes/n.md": "n\n",
+   ".mcp.json": "{}"
+  },
+  "label": "includes",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 5,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\",\n      \"remappedFrom\": \".mcp.json\"\n    },\n    {\n      \"path\": \"notes/n.md\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "a\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\n    mcp.json: 1788697eb2d3aa1caa8da59a62331a92529e24885f0e7151418f915000fbf7fd\n    notes/n.md: a4fb621495a0122493b2203591c448903c472e306a1ede54fabad829e01075c0\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {}\n}\n",
+   "[ROOT]/build/demo-pack/notes/": null,
+   "[ROOT]/build/demo-pack/notes/n.md": "n\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [agents, notes/n.md, .mcp.json]\n",
+   "agents/a.md": "a\n",
+   "notes/n.md": "n\n",
+   ".mcp.json": "{}"
+  },
+  "label": "includes",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 5,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"mcp.json\",\n      \"remappedFrom\": \".mcp.json\"\n    },\n    {\n      \"path\": \"notes/n.md\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [nope]\n"
+  },
+  "label": "includesMissing",
+  "stdout": "",
+  "stderr": "Error: includes path nope is missing and cannot be packed.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [nope]\n"
+  },
+  "label": "includesMissing",
+  "stdout": "",
+  "stderr": "Error: includes path nope is missing and cannot be packed.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [nope]\n"
+  },
+  "label": "includesMissing",
+  "stdout": "",
+  "stderr": "Error: includes path nope is missing and cannot be packed.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: [nope]\n"
+  },
+  "label": "includesMissing",
+  "stdout": "",
+  "stderr": "Error: includes path nope is missing and cannot be packed.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: 3\n"
+  },
+  "label": "includesBad",
+  "stdout": "",
+  "stderr": "Error: apm.yml field includes must be \"auto\" or a list of paths.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: 3\n"
+  },
+  "label": "includesBad",
+  "stdout": "",
+  "stderr": "Error: apm.yml field includes must be \"auto\" or a list of paths.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: 3\n"
+  },
+  "label": "includesBad",
+  "stdout": "",
+  "stderr": "Error: apm.yml field includes must be \"auto\" or a list of paths.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\nincludes: 3\n"
+  },
+  "label": "includesBad",
+  "stdout": "",
+  "stderr": "Error: apm.yml field includes must be \"auto\" or a list of paths.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "zero​width\n"
+  },
+  "label": "unicodeWarn",
+  "stdout": "⚠ agents/a.md:1:5 U+200B Zero-width space\n✓ Packed 3 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "zero​width\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: b52e81afd0cc509e7be6152c57c25564c402067b35bf9e991a253f3073e9b92f\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "zero​width\n"
+  },
+  "label": "unicodeWarn",
+  "stdout": "⚠ agents/a.md:1:5 U+200B Zero-width space\n✓ Packed 3 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "zero​width\n"
+  },
+  "label": "unicodeWarn",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": [\n    \"agents/a.md:1:5 U+200B Zero-width space\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/a.md": "zero​width\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: b52e81afd0cc509e7be6152c57c25564c402067b35bf9e991a253f3073e9b92f\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "zero​width\n"
+  },
+  "label": "unicodeWarn",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": [\n    \"agents/a.md:1:5 U+200B Zero-width space\"\n  ]\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "bidi‮override\n"
+  },
+  "label": "unicodeCritical",
+  "stdout": "",
+  "stderr": "Error: Pack blocked: critical hidden Unicode in agents/a.md (U+202E Right-to-left override (RLO)).\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "bidi‮override\n"
+  },
+  "label": "unicodeCritical",
+  "stdout": "",
+  "stderr": "Error: Pack blocked: critical hidden Unicode in agents/a.md (U+202E Right-to-left override (RLO)).\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "bidi‮override\n"
+  },
+  "label": "unicodeCritical",
+  "stdout": "",
+  "stderr": "Error: Pack blocked: critical hidden Unicode in agents/a.md (U+202E Right-to-left override (RLO)).\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "bidi‮override\n"
+  },
+  "label": "unicodeCritical",
+  "stdout": "",
+  "stderr": "Error: Pack blocked: critical hidden Unicode in agents/a.md (U+202E Right-to-left override (RLO)).\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n",
+   "agents/o.md": "o\n",
+   ".claude/agents/o.md": "c\n"
+  },
+  "label": "attested",
+  "stdout": "✓ Packed 3 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/o.md": "o\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files:\n      - .claude/agents/o.md\n      - agents/o.md\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/o.md: 7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n",
+   "agents/o.md": "o\n",
+   ".claude/agents/o.md": "c\n"
+  },
+  "label": "attested",
+  "stdout": "✓ Packed 3 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n",
+   "agents/o.md": "o\n",
+   ".claude/agents/o.md": "c\n"
+  },
+  "label": "attested",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"agents/o.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/agents/": null,
+   "[ROOT]/build/demo-pack/agents/o.md": "o\n",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files:\n      - .claude/agents/o.md\n      - agents/o.md\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/o.md: 7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704\n",
+   "agents/o.md": "o\n",
+   ".claude/agents/o.md": "c\n"
+  },
+  "label": "attested",
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": true,\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"path\": \"agents/o.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+   "agents/o.md": "o\n"
+  },
+  "label": "attestedMismatch",
+  "stdout": "",
+  "stderr": "Error: agents/o.md does not match the hash recorded in apm.lock.yaml.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+   "agents/o.md": "o\n"
+  },
+  "label": "attestedMismatch",
+  "stdout": "",
+  "stderr": "Error: agents/o.md does not match the hash recorded in apm.lock.yaml.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+   "agents/o.md": "o\n"
+  },
+  "label": "attestedMismatch",
+  "stdout": "",
+  "stderr": "Error: agents/o.md does not match the hash recorded in apm.lock.yaml.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+   "agents/o.md": "o\n"
+  },
+  "label": "attestedMismatch",
+  "stdout": "",
+  "stderr": "Error: agents/o.md does not match the hash recorded in apm.lock.yaml.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/gone.md]\n"
+  },
+  "label": "attestedMissing",
+  "stdout": "",
+  "stderr": "Error: Attested file agents/gone.md from other is missing. Run ht apply to restore it.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/gone.md]\n"
+  },
+  "label": "attestedMissing",
+  "stdout": "",
+  "stderr": "Error: Attested file agents/gone.md from other is missing. Run ht apply to restore it.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/gone.md]\n"
+  },
+  "label": "attestedMissing",
+  "stdout": "",
+  "stderr": "Error: Attested file agents/gone.md from other is missing. Run ht apply to restore it.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/gone.md]\n"
+  },
+  "label": "attestedMissing",
+  "stdout": "",
+  "stderr": "Error: Attested file agents/gone.md from other is missing. Run ht apply to restore it.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm_modules/": null
+  },
+  "label": "cacheNoAttest",
+  "stdout": "",
+  "stderr": "Error: Dependency other has cached primitives but no deployed_files in apm.lock.yaml. Run ht apply so the content is attested.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm_modules/": null
+  },
+  "label": "cacheNoAttest",
+  "stdout": "",
+  "stderr": "Error: Dependency other has cached primitives but no deployed_files in apm.lock.yaml. Run ht apply so the content is attested.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm_modules/": null
+  },
+  "label": "cacheNoAttest",
+  "stdout": "",
+  "stderr": "Error: Dependency other has cached primitives but no deployed_files in apm.lock.yaml. Run ht apply so the content is attested.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\ndependencies:\n  apm:\n    - acme/other\n",
+   "apm_modules/": null
+  },
+  "label": "cacheNoAttest",
+  "stdout": "",
+  "stderr": "Error: Dependency other has cached primitives but no deployed_files in apm.lock.yaml. Run ht apply so the content is attested.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "- 1\n"
+  },
+  "label": "lockNotMapping",
+  "stdout": "",
+  "stderr": "Error: Invalid lockfile in [ROOT]/apm.lock.yaml: expected a YAML mapping.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "- 1\n"
+  },
+  "label": "lockNotMapping",
+  "stdout": "",
+  "stderr": "Error: Invalid lockfile in [ROOT]/apm.lock.yaml: expected a YAML mapping.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "- 1\n"
+  },
+  "label": "lockNotMapping",
+  "stdout": "",
+  "stderr": "Error: Invalid lockfile in [ROOT]/apm.lock.yaml: expected a YAML mapping.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "- 1\n"
+  },
+  "label": "lockNotMapping",
+  "stdout": "",
+  "stderr": "Error: Invalid lockfile in [ROOT]/apm.lock.yaml: expected a YAML mapping.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "a: [\n"
+  },
+  "label": "lockInvalid",
+  "stdout": "",
+  "stderr": "Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\na: [\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "a: [\n"
+  },
+  "label": "lockInvalid",
+  "stdout": "",
+  "stderr": "Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\na: [\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "a: [\n"
+  },
+  "label": "lockInvalid",
+  "stdout": "",
+  "stderr": "Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\na: [\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "apm.lock.yaml": "a: [\n"
+  },
+  "label": "lockInvalid",
+  "stdout": "",
+  "stderr": "Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\na: [\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: [x\n"
+  },
+  "label": "apmInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid YAML in [ROOT]/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [x\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: [x\n"
+  },
+  "label": "apmInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid YAML in [ROOT]/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [x\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: [x\n"
+  },
+  "label": "apmInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid YAML in [ROOT]/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [x\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run",
+   "--format=json"
+  ],
+  "files": {
+   "apm.yml": "name: [x\n"
+  },
+  "label": "apmInvalid",
+  "stdout": "",
+  "stderr": "Error: Invalid YAML in [ROOT]/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [x\n\n^.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "stdout": "",
+  "stderr": "Error: No apm.yml found under [ROOT]. Run ht config init or add an apm.yml at the project root.\nht config init\nht apply\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "xml"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "stdout": "",
+  "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--archive"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "stdout": "✓ Packed 6 files -> [ROOT]/build/demo-pack-1.2.0.zip\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack-1.2.0.zip\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/": null,
+   "[ROOT]/build/demo-pack-1.2.0.zip": "PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000v\u000e9�\u0006\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u000b\u0000\u0000\u0000agents/a.mdSVp�\u0002\u0000PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000��݊Y\u0001\u0000\u0000\u0006\u0002\u0000\u0000\r\u0000\u0000\u0000apm.lock.yaml-�Mn\u001b1\f\u0005�O!d\u001f[\")Q37(�]��&��\u0012�cO�Iz�b�n�\u0003>�oY�2�K<��������P\u001e\u000e�b����X?��9�����|;��\u0017��{\u0006\u0019�c��L�3�Tf�G��琒~�|����v&%y���v����$R\u0000Y�Ѱ��Ǩ\u001d�z�\"!,DV\u00019�'@\t3�� 7R\u0002��.�z��ͷ�}�(5�ԑ�*����4T�\u001a�@\u0018ë6V�\fD\u00066�Ʌy�B����^����mۇ0A/\rU4׊�t`�V(��\u0007j\f\u000e\u0011+�-ԹuaLA\u0004X۝�^c��,��Fi*��}\b\u0002H\r\u0011ɹ3��֩C'�\u0010�`�\u000e�����r^����~����t���Uѐ8@K�JP��{4�<�4\u00182�\r����^H��4�\u000e�\u0000PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000����\u0004\u0000\u0000\u0000\u0002\u0000\u0000\u0000\r\u0000\u0000\u0000commands/c.mdK�\u0002\u0000PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0006���\u0005\u0000\u0000\u0000\u0003\u0000\u0000\u0000\f\u0000\u0000\u0000hooks/h.json���\u0002\u0000PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000�\u0002�ga\u0000\u0000\u0000{\u0000\u0000\u0000\u000b\u0000\u0000\u0000plugin.json%�1\u000e� \f\u0000w^����M:�\u001b�X��\u0018�i���\u0010����Zx�8\u0007�\u0016R�U=Q�,}��O<D��H�QZѡ�ipB<�\b<�JB���9������G�aV|�\u0003�3PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000�Gu�\u0017\u0000\u0000\u0000\u0015\u0000\u0000\u0000\u0011\u0000\u0000\u0000skills/s/SKILL.md�����K�M�R(�����r�O��\u0002\u0000PK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000v\u000e9�\u0006\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u000b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000��\u0000\u0000\u0000\u0000agents/a.mdPK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000��݊Y\u0001\u0000\u0000\u0006\u0002\u0000\u0000\r\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000��/\u0000\u0000\u0000apm.lock.yamlPK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000����\u0004\u0000\u0000\u0000\u0002\u0000\u0000\u0000\r\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000���\u0001\u0000\u0000commands/c.mdPK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0006���\u0005\u0000\u0000\u0000\u0003\u0000\u0000\u0000\f\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000���\u0001\u0000\u0000hooks/h.jsonPK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000�\u0002�ga\u0000\u0000\u0000{\u0000\u0000\u0000\u000b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000��\u0011\u0002\u0000\u0000plugin.jsonPK\u0001\u0002\u0014\u0003\u0014\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000�Gu�\u0017\u0000\u0000\u0000\u0015\u0000\u0000\u0000\u0011\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000���\u0002\u0000\u0000skills/s/SKILL.mdPK\u0005\u0006\u0000\u0000\u0000\u0000\u0006\u0000\u0006\u0000a\u0001\u0000\u0000�\u0002\u0000\u0000\u0000\u0000"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--archive",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "stdout": "✓ Packed 6 files -> [ROOT]/build/demo-pack-1.2.0.zip (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack-1.2.0.zip\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--archive",
+   "--dry-run",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack-1.2.0.zip\",\n  \"archive\": true,\n  \"dry_run\": true,\n  \"file_count\": 6,\n  \"files\": [\n    {\n      \"path\": \"agents/a.md\"\n    },\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"commands/c.md\"\n    },\n    {\n      \"path\": \"hooks/h.json\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    },\n    {\n      \"path\": \"skills/s/SKILL.md\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "build/demo-pack/old.md": "kept?\n"
+  },
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/demo-pack/old.md": "$deleted",
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--format",
+   "json"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "build/demo-pack": "a file\n"
+  },
+  "stdout": "{\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\",\n  \"output\": \"[ROOT]/build/demo-pack\",\n  \"archive\": false,\n  \"dry_run\": false,\n  \"file_count\": 2,\n  \"files\": [\n    {\n      \"path\": \"apm.lock.yaml\"\n    },\n    {\n      \"path\": \"plugin.json\",\n      \"remappedFrom\": \"apm.yml\"\n    }\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/build/demo-pack": "$deleted",
+   "[ROOT]/build/demo-pack/": null,
+   "[ROOT]/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "-o",
+   "out/deep"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "agents/a.md": "# A\n",
+   "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+   "commands/c.md": "c\n",
+   "hooks/h.json": "{}\n",
+   ".hidden/x": "x",
+   "other/y.md": "y\n"
+  },
+  "stdout": "✓ Packed 6 files -> [ROOT]/out/deep/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/out/deep/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/out/": null,
+   "[ROOT]/out/deep/": null,
+   "[ROOT]/out/deep/demo-pack/": null,
+   "[ROOT]/out/deep/demo-pack/agents/": null,
+   "[ROOT]/out/deep/demo-pack/agents/a.md": "# A\n",
+   "[ROOT]/out/deep/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: aa1237b773c38dbddef583c4868aaea7a44c5237ea7923aecca5513764b42d80\n    commands/c.md: a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\n    hooks/h.json: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n    skills/s/SKILL.md: 6f6b5b3c347e2b11d5425462dde67b09a9f7207ecf4b06dc59bd14aa80134f2c\n",
+   "[ROOT]/out/deep/demo-pack/commands/": null,
+   "[ROOT]/out/deep/demo-pack/commands/c.md": "c\n",
+   "[ROOT]/out/deep/demo-pack/hooks/": null,
+   "[ROOT]/out/deep/demo-pack/hooks/h.json": "{}\n",
+   "[ROOT]/out/deep/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n",
+   "[ROOT]/out/deep/demo-pack/skills/": null,
+   "[ROOT]/out/deep/demo-pack/skills/s/": null,
+   "[ROOT]/out/deep/demo-pack/skills/s/SKILL.md": "---\nname: s\n---\nBody\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "-o",
+   ""
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "stdout": "✓ Packed 2 files -> [ROOT]/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/demo-pack/": null,
+   "[ROOT]/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "-o",
+   "out/../alt",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "stdout": "✓ Packed 2 files -> [ROOT]/alt/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/alt/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--output",
+   "has space"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "stdout": "✓ Packed 2 files -> [ROOT]/has space/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply \"[ROOT]/has space/demo-pack\"\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/has space/": null,
+   "[ROOT]/has space/demo-pack/": null,
+   "[ROOT]/has space/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/has space/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--project",
+   "sub"
+  ],
+  "files": {
+   "sub/apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "sub/agents/a.md": "a\n"
+  },
+  "stdout": "✓ Packed 3 files -> [ROOT]/sub/build/demo-pack\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/sub/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {
+   "[ROOT]/sub/build/": null,
+   "[ROOT]/sub/build/demo-pack/": null,
+   "[ROOT]/sub/build/demo-pack/agents/": null,
+   "[ROOT]/sub/build/demo-pack/agents/a.md": "a\n",
+   "[ROOT]/sub/build/demo-pack/apm.lock.yaml": "lockfile_version: \"1\"\npack:\n  format: plugin\n  packed_at: <ts>\n  bundle_files:\n    agents/a.md: 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\n    plugin.json: 0eff137a2074f16badbe0dfa322a5eaaa00873632ff982843deaa3e7c5d2406a\n",
+   "[ROOT]/sub/build/demo-pack/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo-pack\",\n  \"version\": \"1.2.0\"\n}\n"
+  },
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--project",
+   "missing",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n"
+  },
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack",
+   "--dry-run"
+  ],
+  "files": {
+   "apm.yml": "name: demo-pack\nversion: 1.2.0\n",
+   "sub/dir/": null
+  },
+  "cwd": "sub/dir",
+  "stdout": "✓ Packed 2 files -> [ROOT]/build/demo-pack (dry run)\nPlugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.\nShare with: ht apply [ROOT]/build/demo-pack\n",
+  "stderr": "",
+  "code": 0,
+  "changes": {},
+  "rows": null
+ },
+ {
+  "args": [
+   "pack"
+  ],
+  "files": {
+   "apm.yml/": null
+  },
+  "stdout": "",
+  "stderr": "Error: EISDIR: illegal operation on a directory, read.\n",
+  "code": 1,
+  "changes": {},
+  "rows": null
  }
 ]

@@ -12,6 +12,7 @@
 // Then the harness actions across states (tests/fixtures/harness-runs.json): see below.
 // Run from the repo root: node rust/cli-rs/tests/make-fixtures.mjs
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
@@ -315,6 +316,72 @@ proj(["targets", "--project", "~"], { db, home: { ".cursor/": null } });
 proj(["targets", "--project", "~/work", "--json"], { db, home: { "work/.claude/": null } });
 proj(["targets", "--project", "~nope"], { db });
 proj(["targets", "extra"], { db });
+// pack: the action paths (formats, dry run, writes, archive, errors with and without hints,
+// an existing output); apm-bundle-rs records packProject itself on many more trees.
+const packYml = "name: demo-pack\nversion: 1.2.0\n";
+const packTrees = {
+  bare: { "apm.yml": packYml },
+  primitives: {
+    "apm.yml": packYml, "agents/a.md": "# A\n", "skills/s/SKILL.md": "---\nname: s\n---\nBody\n",
+    "commands/c.md": "c\n", "hooks/h.json": "{}\n", ".hidden/x": "x", "other/y.md": "y\n",
+  },
+  apm: {
+    "apm.yml": `${packYml}description: From apm\nauthor: Jane Doe\nkeywords: [a, b]\nlicense: MIT\n`,
+    ".apm/skills/s/SKILL.md": "---\nname: s\n---\n", ".apm/agents/a.md": "a\n", "agents/root.md": "r\n",
+  },
+  mcpClaude: { "apm.yml": packYml, ".mcp.json": JSON.stringify({ mcpServers: { s: { command: "npx", args: ["-y", "x"], env: { API_KEY: "k", A: "1" } } } }) },
+  mcpSpec: { "apm.yml": packYml, "mcp.json": JSON.stringify({ $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", mcpServers: { s: { command: "npx" } } }) },
+  mcpInvalid: { "apm.yml": packYml, "mcp.json": "{" },
+  authored: { "apm.yml": packYml, "plugin.json": JSON.stringify({ name: "authored", version: "2.0.0" }) },
+  authoredClaude: { "apm.yml": packYml, ".claude-plugin/plugin.json": JSON.stringify({ $schema: "", name: "authored", version: "2.0.0", description: "x" }) },
+  authoredBad: { "apm.yml": packYml, "plugin.json": "{" },
+  authoredArray: { "apm.yml": packYml, "plugin.json": "[]" },
+  authoredInvalid: { "apm.yml": packYml, "plugin.json": JSON.stringify({ name: "Bad Name", version: "2.0.0" }) },
+  slug: { "apm.yml": "name: \"Demo Pack!\"\nversion: 0.1.0\n" },
+  includes: { "apm.yml": `${packYml}includes: [agents, notes/n.md, .mcp.json]\n`, "agents/a.md": "a\n", "notes/n.md": "n\n", ".mcp.json": "{}" },
+  includesMissing: { "apm.yml": `${packYml}includes: [nope]\n` },
+  includesBad: { "apm.yml": `${packYml}includes: 3\n` },
+  unicodeWarn: { "apm.yml": packYml, "agents/a.md": "zero​width\n" },
+  unicodeCritical: { "apm.yml": packYml, "agents/a.md": "bidi‮override\n" },
+  attested: {
+    "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`,
+    "apm.lock.yaml": `lockfile_version: "1"\ndependencies:\n  - name: other\n    deployed_files: [.claude/agents/o.md, agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:${createHash("sha256").update("o\n").digest("hex")}\n`,
+    "agents/o.md": "o\n", ".claude/agents/o.md": "c\n",
+  },
+  attestedMismatch: {
+    "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`,
+    "apm.lock.yaml": `lockfile_version: "1"\ndependencies:\n  - name: other\n    deployed_files: [agents/o.md]\n    deployed_file_hashes:\n      agents/o.md: sha256:${"0".repeat(64)}\n`,
+    "agents/o.md": "o\n",
+  },
+  attestedMissing: {
+    "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`,
+    "apm.lock.yaml": "lockfile_version: \"1\"\ndependencies:\n  - name: other\n    deployed_files: [agents/gone.md]\n",
+  },
+  cacheNoAttest: { "apm.yml": `${packYml}dependencies:\n  apm:\n    - acme/other\n`, "apm_modules/": null },
+  lockNotMapping: { "apm.yml": packYml, "apm.lock.yaml": "- 1\n" },
+  lockInvalid: { "apm.yml": packYml, "apm.lock.yaml": "a: [\n" },
+  apmInvalid: { "apm.yml": "name: [x\n" },
+};
+for (const [label, files] of Object.entries(packTrees)) {
+  for (const extra of [[], ["--dry-run"], ["--format", "json"], ["--dry-run", "--format=json"]]) {
+    proj(["pack", ...extra], { files, label });
+  }
+}
+proj(["pack"]);
+proj(["pack", "--format", "xml"], { files: packTrees.bare });
+proj(["pack", "--archive"], { files: packTrees.primitives });
+proj(["pack", "--archive", "--dry-run"], { files: packTrees.primitives });
+proj(["pack", "--archive", "--dry-run", "--format", "json"], { files: packTrees.primitives });
+proj(["pack"], { files: { ...packTrees.bare, "build/demo-pack/old.md": "kept?\n" } });
+proj(["pack", "--format", "json"], { files: { ...packTrees.bare, "build/demo-pack": "a file\n" } });
+proj(["pack", "-o", "out/deep"], { files: packTrees.primitives });
+proj(["pack", "-o", ""], { files: packTrees.bare });
+proj(["pack", "-o", "out/../alt", "--dry-run"], { files: packTrees.bare });
+proj(["pack", "--output", "has space"], { files: packTrees.bare });
+proj(["pack", "--project", "sub"], { files: { "sub/apm.yml": packYml, "sub/agents/a.md": "a\n" } });
+proj(["pack", "--project", "missing", "--dry-run"], { files: packTrees.bare });
+proj(["pack", "--dry-run"], { files: { ...packTrees.bare, "sub/dir/": null }, cwd: "sub/dir" });
+proj(["pack"], { files: { "apm.yml/": null } });
 
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
@@ -415,7 +482,9 @@ async function projectWorker() {
         code = error.code ?? 1;
       }
       const after = { ...snapshot(root, "[ROOT]"), ...snapshot(home, "[HOME]") };
-      const norm = (text) => text.replaceAll(root, "[ROOT]").replaceAll(home, "[HOME]");
+      // `pack` writes `packed_at: new Date().toISOString()` into the bundle's lockfile.
+      const norm = (text) => text.replaceAll(root, "[ROOT]").replaceAll(home, "[HOME]")
+        .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>");
       const changes = {};
       for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
         if (before[key] !== after[key]) changes[key] = key in after ? (after[key] === null ? null : norm(after[key])) : "$deleted";

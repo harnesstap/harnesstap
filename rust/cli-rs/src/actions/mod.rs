@@ -13,6 +13,7 @@ mod config;
 mod harness;
 mod help;
 mod lock;
+mod pack;
 mod targets;
 
 /// What an action knows about the run besides its own options.
@@ -71,6 +72,7 @@ pub fn run(
         ["config", "init"] => config::init(call, &Ctx { host, args, shown }),
         ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
         ["targets"] => targets::targets(call, host, shown),
+        ["pack"] => pack::pack(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),

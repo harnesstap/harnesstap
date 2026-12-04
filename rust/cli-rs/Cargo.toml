@@ -7,6 +7,7 @@ publish = false
 description = "The CLI front end of `ht`: src/bin.ts and src/cli/runtime.ts before the action runs, on a port of commander 13's parser over the original's dumped command tree"
 
 [dependencies]
+apm-bundle-rs = { path = "../apm-bundle-rs" }
 apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
 db-rs = { path = "../db-rs" }

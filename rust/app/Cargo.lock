@@ -68,6 +68,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "apm-bundle-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "collate-rs",
+ "emit-rs",
+ "fs-layer-rs",
+ "host-plugins-rs",
+ "js-json-rs",
+ "plugin-model-rs",
+ "ryu-js",
+ "serde_json",
+ "serializer-services-rs",
+ "sha2",
+ "yaml-rs",
+]
+
+[[package]]
 name = "apm-rs"
 version = "0.1.0"
 dependencies = [
@@ -193,6 +211,7 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 name = "cli-rs"
 version = "0.1.0"
 dependencies = [
+ "apm-bundle-rs",
  "apm-rs",
  "collate-rs",
  "db-rs",
@@ -398,6 +417,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-layer-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "config-edit-rs",
+ "db-rs",
+ "emit-rs",
+ "models-rs",
+ "platforms-rs",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "futures"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -575,6 +608,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1"
 dependencies = [
  "hashbrown 0.15.5",
+]
+
+[[package]]
+name = "host-plugins-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "config-edit-rs",
+ "db-rs",
+ "emit-rs",
+ "fs-layer-rs",
+ "models-rs",
+ "node-semver-rs",
+ "plugin-model-rs",
+ "rusqlite",
+ "serde_json",
+ "settings-rs",
 ]
 
 [[package]]
@@ -786,6 +836,14 @@ name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
+name = "js-json-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+]
 
 [[package]]
 name = "js-sys"
@@ -1316,6 +1374,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "serializer-services-rs"
+version = "0.1.0"
+dependencies = [
+ "collate-rs",
+ "config-edit-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "harness-scope-rs",
+ "platforms-rs",
+ "serde_json",
 ]
 
 [[package]]
