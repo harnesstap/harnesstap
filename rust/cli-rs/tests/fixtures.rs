@@ -328,7 +328,15 @@ fn run_project(
         env: run.env.clone().unwrap_or_default(),
         skip_update_check,
     };
-    let norm = |s: &str| s.replace(&root_s, "[ROOT]").replace(&home_s, "[HOME]");
+    // `pack` writes `packed_at: new Date().toISOString()` into the bundle's lockfile.
+    let iso = regex::Regex::new(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z").unwrap();
+    let norm = |s: &str| {
+        iso.replace_all(
+            &s.replace(&root_s, "[ROOT]").replace(&home_s, "[HOME]"),
+            "<ts>",
+        )
+        .into_owned()
+    };
     let outcome = match cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version()) {
         Outcome::Answer {
             stdout,
