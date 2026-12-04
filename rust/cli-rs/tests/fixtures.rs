@@ -1,9 +1,19 @@
 //! Replays `tests/fixtures/runs.json` (recorded by `make-fixtures.mjs` from the original
 //! under `rust/run-sandboxed.sh`): every argv the port answers must give the original's
 //! stdout, stderr and exit code byte for byte. The rest must be left to the original.
+//! `tests/fixtures/projects.json` adds project folders, HOME files and databases: an answered
+//! run must also leave the same files and rows, and one left to the original nothing at all.
+//! `tests/fixtures/harness-runs.json` adds the harness actions across states: each run
+//! rebuilds the state (files and database rows), and an answered run must also leave the
+//! same rows and files.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use cli_rs::{Host, Outcome, ProfileNames};
 use serde::Deserialize;
+use serde_json::{Map, Value, json};
 
 #[derive(Deserialize)]
 struct Run {
@@ -23,6 +33,8 @@ impl Host for Sandbox {
             "HARNESSTAP_TELEMETRY" | "FORCE_COLOR" => "0",
             "NO_COLOR" | "CI" | "HARNESSTAP_NO_INTERACTIVE" | "HARNESSTAP_SKIP_UPDATE_CHECK" => "1",
             "TERM" => "dumb",
+            // Never the real home: no run here should reach a database.
+            "HOME" => "/tmp/ht-cli-rs-sandbox",
             _ => return None,
         };
         Some(value.to_string())
@@ -137,4 +149,552 @@ fn colored_runs_go_to_the_original_and_answers_run_the_prologue() {
         Outcome::Answer { code: 1, .. }
     ));
     assert_eq!(host.prologues, 1);
+}
+
+/// A run of `tests/fixtures/projects.json`: the state it starts from and what it left.
+#[derive(Deserialize)]
+struct ProjectRun {
+    args: Vec<String>,
+    #[serde(default)]
+    files: Option<Map<String, Value>>,
+    #[serde(default)]
+    home: Option<Map<String, Value>>,
+    /// `true` for the schema, or SQL to run on it.
+    #[serde(default)]
+    db: Option<Value>,
+    #[serde(default)]
+    cwd: Option<String>,
+    #[serde(default)]
+    env: Option<Map<String, Value>>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    changes: Map<String, Value>,
+    rows: Option<Value>,
+}
+
+/// The sandbox's environment around one project folder and HOME.
+struct Project {
+    home: String,
+    cwd: String,
+    env: Map<String, Value>,
+    skip_update_check: bool,
+}
+
+impl Host for Project {
+    fn var(&self, name: &str) -> Option<String> {
+        if let Some(v) = self.env.get(name) {
+            return v.as_str().map(str::to_string);
+        }
+        match name {
+            "HOME" => Some(self.home.clone()),
+            "XDG_CONFIG_HOME" => Some(format!("{}/.config", self.home)),
+            "XDG_DATA_HOME" => Some(format!("{}/.local/share", self.home)),
+            "XDG_CACHE_HOME" => Some(format!("{}/.cache", self.home)),
+            "XDG_STATE_HOME" => Some(format!("{}/.local/state", self.home)),
+            "HARNESSTAP_SKIP_UPDATE_CHECK" if !self.skip_update_check => None,
+            _ => Sandbox.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        false
+    }
+    fn stderr_is_tty(&self) -> bool {
+        false
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Unknown
+    }
+    fn cwd(&self) -> Option<String> {
+        Some(self.cwd.clone())
+    }
+}
+
+fn write_tree(base: &Path, files: &Option<Map<String, Value>>) {
+    for (rel, content) in files.iter().flatten() {
+        let path = base.join(rel);
+        match content.as_str() {
+            None => std::fs::create_dir_all(&path).unwrap(),
+            Some(text) => {
+                std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                std::fs::write(&path, text).unwrap();
+            }
+        }
+    }
+}
+
+fn is_db_file(name: &str) -> bool {
+    ["", "-wal", "-shm", "-journal"]
+        .iter()
+        .any(|s| name == format!("harnesstap.db{s}"))
+}
+
+/// `snapshot` of the recorder: files by path under `tag`, folders as `path/` with no content.
+fn snapshot(dir: &Path, tag: &str, out: &mut BTreeMap<String, Option<String>>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries {
+        let entry = entry.unwrap();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let rel = format!("{tag}/{name}");
+        let path = entry.path();
+        if std::fs::symlink_metadata(&path).unwrap().is_dir() {
+            out.insert(format!("{rel}/"), None);
+            snapshot(&path, &rel, out);
+        } else if !is_db_file(&name) {
+            out.insert(rel, Some(std::fs::read_to_string(&path).unwrap()));
+        }
+    }
+}
+
+/// `dumpDb` of the recorder.
+fn dump_db(home: &Path) -> Value {
+    let path = home.join(".harnesstap/harnesstap.db");
+    if !path.exists() {
+        return Value::Null;
+    }
+    let conn =
+        rusqlite::Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let rows = |sql: &str| -> Value {
+        let Ok(mut stmt) = conn.prepare(sql) else {
+            return Value::Null;
+        };
+        let n = stmt.column_count();
+        let rows: Vec<Value> = stmt
+            .query_map([], |row| {
+                Ok(Value::Array(
+                    (0..n)
+                        .map(|i| match row.get_ref(i).unwrap() {
+                            rusqlite::types::ValueRef::Text(t) => {
+                                Value::String(String::from_utf8_lossy(t).into_owned())
+                            }
+                            other => Value::String(format!("{other:?}")),
+                        })
+                        .collect(),
+                ))
+            })
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        Value::Array(rows)
+    };
+    serde_json::json!({
+        "plugins": rows("SELECT name, version, description, tags, origin FROM plugins ORDER BY name, version"),
+        "environments": rows("SELECT name, description FROM environments ORDER BY name"),
+    })
+}
+
+static PROJECT_DIRS: AtomicUsize = AtomicUsize::new(0);
+
+/// Builds the run's starting state, runs the port on it and returns its outcome, the changes on
+/// disk (as the recorder words them) and the database rows before and after.
+fn run_project(
+    run: &ProjectRun,
+    skip_update_check: bool,
+) -> (Outcome, Map<String, Value>, Value, Value) {
+    let n = PROJECT_DIRS.fetch_add(1, Ordering::SeqCst);
+    let base = std::env::temp_dir().join(format!("cli-rs-proj-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(base.join("project")).unwrap();
+    std::fs::create_dir_all(base.join("home")).unwrap();
+    let base = base.canonicalize().unwrap();
+    let (root, home) = (base.join("project"), base.join("home"));
+    write_tree(&root, &run.files);
+    write_tree(&home, &run.home);
+    let home_s = home.to_string_lossy().into_owned();
+    let root_s = root.to_string_lossy().into_owned();
+    if let Some(db) = &run.db {
+        let env = |name: &str| (name == "HOME").then(|| home_s.clone());
+        let opened = db_rs::connection::open(&env).unwrap();
+        db_rs::schema::initialize_schema(&opened.conn, Default::default()).unwrap();
+        if let Some(sql) = db.as_str() {
+            opened.conn.execute_batch(sql).unwrap();
+        }
+    }
+    let mut before = BTreeMap::new();
+    snapshot(&root, "[ROOT]", &mut before);
+    snapshot(&home, "[HOME]", &mut before);
+    let rows_before = dump_db(&home);
+    let mut host = Project {
+        home: home_s.clone(),
+        cwd: root
+            .join(run.cwd.as_deref().unwrap_or(""))
+            .to_string_lossy()
+            .trim_end_matches('/')
+            .to_string(),
+        env: run.env.clone().unwrap_or_default(),
+        skip_update_check,
+    };
+    let norm = |s: &str| s.replace(&root_s, "[ROOT]").replace(&home_s, "[HOME]");
+    let outcome = match cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version()) {
+        Outcome::Answer {
+            stdout,
+            stderr,
+            code,
+        } => Outcome::Answer {
+            stdout: norm(&stdout),
+            stderr: norm(&stderr),
+            code,
+        },
+        Outcome::Acted {
+            stdout,
+            stderr,
+            code,
+        } => Outcome::Acted {
+            stdout: norm(&stdout),
+            stderr: norm(&stderr),
+            code,
+        },
+        Outcome::Original => Outcome::Original,
+    };
+    let mut after = BTreeMap::new();
+    snapshot(&root, "[ROOT]", &mut after);
+    snapshot(&home, "[HOME]", &mut after);
+    let rows_after = dump_db(&home);
+    let mut changes = Map::new();
+    for key in before.keys().chain(after.keys()) {
+        if before.get(key) != after.get(key) {
+            let value = match after.get(key) {
+                None => Value::String("$deleted".into()),
+                Some(None) => Value::Null,
+                Some(Some(text)) => Value::String(norm(text)),
+            };
+            changes.insert(key.clone(), value);
+        }
+    }
+    std::fs::remove_dir_all(&base).unwrap();
+    (outcome, changes, rows_before, rows_after)
+}
+
+#[test]
+fn project_runs_match_the_original() {
+    let runs: Vec<ProjectRun> = serde_json::from_str(include_str!("fixtures/projects.json"))
+        .expect("fixtures/projects.json");
+    let mut answered = 0;
+    let mut failures = Vec::new();
+    for run in &runs {
+        let (outcome, changes, rows_before, rows_after) = run_project(run, true);
+        // The ported update notice runs after a Rust answer (ADR-019), so turning the update
+        // check on must not change the outcome.
+        if run_project(run, false).0 != outcome {
+            failures.push(format!("{:?} differs with the update check on", run.args));
+        }
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                let want_rows = run.rows.clone().unwrap_or(Value::Null);
+                if (stdout.as_str(), stderr.as_str(), code)
+                    != (run.stdout.as_str(), run.stderr.as_str(), run.code)
+                    || changes != run.changes
+                    || rows_after != want_rows
+                {
+                    failures.push(format!(
+                        "{:?}\n  want ({}) {:?} {:?} {:?} {want_rows}\n  got  ({code}) {stdout:?} {stderr:?} {changes:?} {rows_after}",
+                        run.args, run.code, run.stdout, run.stderr, run.changes
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if !changes.is_empty() || rows_before != rows_after {
+                    failures.push(format!(
+                        "{:?} handed back after writing {changes:?}",
+                        run.args
+                    ));
+                }
+            }
+        }
+    }
+    eprintln!("{answered} of {} project runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert!(
+        answered * 10 >= runs.len() * 8,
+        "only {answered} of {} answered",
+        runs.len()
+    );
+}
+
+#[derive(Deserialize)]
+struct HarnessRun {
+    state: String,
+    args: Vec<String>,
+    before: Value,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    after: Value,
+}
+
+/// The sandbox in a HOME of its own, run from `HOME/proj`.
+struct InHome {
+    home: String,
+    cwd: String,
+}
+
+impl Host for InHome {
+    fn var(&self, name: &str) -> Option<String> {
+        if name == "HOME" {
+            return Some(self.home.clone());
+        }
+        Sandbox.var(name)
+    }
+    fn stdout_is_tty(&self) -> bool {
+        false
+    }
+    fn stderr_is_tty(&self) -> bool {
+        false
+    }
+    fn stdin_is_tty(&self) -> bool {
+        false
+    }
+    fn cwd(&self) -> Option<String> {
+        Some(self.cwd.clone())
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+fn real(path: &str) -> String {
+    std::fs::canonicalize(path)
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// The recorder's normalization: `$HOME`, then (`all`) `<ts>` and `<id>`.
+fn norm(text: &str, home: &str, all: bool) -> String {
+    let text = text.replace(&real(home), "$HOME").replace(home, "$HOME");
+    if !all {
+        return text;
+    }
+    let ts = regex::Regex::new(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z").unwrap();
+    let id = regex::Regex::new(r"\b[0-9A-HJKMNP-TV-Z]{26}\b").unwrap();
+    let text = ts.replace_all(&text, "<ts>");
+    id.replace_all(&text, "<id>").into_owned()
+}
+
+fn db_env(home: &str) -> impl Fn(&str) -> Option<String> + '_ {
+    move |name: &str| (name == "HOME").then(|| home.to_string())
+}
+
+fn sql_value(v: &Value) -> rusqlite::types::Value {
+    use rusqlite::types::Value as V;
+    match v {
+        Value::Null => V::Null,
+        Value::Number(n) => n
+            .as_i64()
+            .map_or_else(|| V::Real(n.as_f64().unwrap()), V::Integer),
+        Value::String(s) => V::Text(s.clone()),
+        other => {
+            let hex = other["$blob"].as_str().unwrap();
+            V::Blob(
+                (0..hex.len())
+                    .step_by(2)
+                    .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                    .collect(),
+            )
+        }
+    }
+}
+
+/// Writes the recorded files and database rows (`$HOME` read as `home`'s real path).
+fn rebuild(home: &str, before: &Value) {
+    let text = before.to_string().replace("$HOME", &real(home));
+    let before: Value = serde_json::from_str(&text).unwrap();
+    for (path, content) in before["files"].as_object().unwrap() {
+        let full = format!("{home}/{path}");
+        match content {
+            Value::Bool(true) => std::fs::create_dir_all(&full).unwrap(),
+            Value::String(s) if s != "<db>" => std::fs::write(&full, s).unwrap(),
+            _ => {}
+        }
+    }
+    let tables = before["tables"].as_object().unwrap();
+    if tables.is_empty() {
+        return;
+    }
+    let env = db_env(home);
+    let db = db_rs::connection::open(&env).unwrap();
+    db_rs::schema::initialize_schema(&db.conn, Default::default()).unwrap();
+    db.conn.execute_batch("PRAGMA foreign_keys = OFF").unwrap();
+    for (table, rows) in tables {
+        db.conn
+            .execute(&format!("DELETE FROM \"{table}\""), [])
+            .unwrap();
+        for row in rows.as_array().unwrap() {
+            let row = row.as_object().unwrap();
+            let columns: Vec<String> = row.keys().map(|k| format!("\"{k}\"")).collect();
+            let marks = vec!["?"; row.len()].join(", ");
+            let values: Vec<_> = row.values().map(sql_value).collect();
+            db.conn
+                .execute(
+                    &format!(
+                        "INSERT INTO \"{table}\" ({}) VALUES ({marks})",
+                        columns.join(", ")
+                    ),
+                    rusqlite::params_from_iter(values),
+                )
+                .unwrap();
+        }
+    }
+}
+
+/// The files under `home` and every non-empty table, like the recorder's `snapshot`,
+/// with rows (and the recorded ones) sorted the same way.
+fn harness_snapshot(home: &str) -> Value {
+    fn walk(dir: &std::path::Path, rel: &str, files: &mut serde_json::Map<String, Value>) {
+        let mut entries: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let path = format!("{rel}{name}");
+            if e.path().is_dir() {
+                files.insert(format!("{path}/"), Value::Bool(true));
+                walk(&e.path(), &format!("{path}/"), files);
+            } else if [".db", ".db-wal", ".db-shm", ".db-journal"]
+                .iter()
+                .any(|x| name.ends_with(x))
+            {
+                files.insert(path, json!("<db>"));
+            } else {
+                files.insert(path, json!(std::fs::read_to_string(e.path()).unwrap()));
+            }
+        }
+    }
+    let mut files = serde_json::Map::new();
+    walk(std::path::Path::new(home), "", &mut files);
+    let mut tables = serde_json::Map::new();
+    let db_path = format!("{home}/.harnesstap/harnesstap.db");
+    if std::path::Path::new(&db_path).exists() {
+        let conn = rusqlite::Connection::open(&db_path).unwrap();
+        let mut names = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+            .unwrap();
+        let names: Vec<String> = names
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        for name in names {
+            let mut stmt = conn.prepare(&format!("SELECT * FROM \"{name}\"")).unwrap();
+            let columns: Vec<String> = stmt.column_names().iter().map(|c| c.to_string()).collect();
+            let rows: Vec<Value> = stmt
+                .query_map([], |r| {
+                    let mut row = serde_json::Map::new();
+                    for (i, c) in columns.iter().enumerate() {
+                        use rusqlite::types::ValueRef as V;
+                        let v = match r.get_ref(i)? {
+                            V::Null => Value::Null,
+                            V::Integer(n) => json!(n),
+                            V::Real(f) if f.fract() == 0.0 => json!(f as i64),
+                            V::Real(f) => json!(f),
+                            V::Text(t) => json!(String::from_utf8_lossy(t)),
+                            V::Blob(b) => json!({ "$blob": b.iter().map(|x| format!("{x:02x}")).collect::<String>() }),
+                        };
+                        row.insert(c.clone(), v);
+                    }
+                    Ok(Value::Object(row))
+                })
+                .unwrap()
+                .map(Result::unwrap)
+                .collect();
+            if !rows.is_empty() {
+                tables.insert(name, Value::Array(rows));
+            }
+        }
+    }
+    let text = json!({ "files": files, "tables": tables }).to_string();
+    sorted(serde_json::from_str(&norm(&text, home, true)).unwrap())
+}
+
+fn sorted(mut snapshot: Value) -> Value {
+    if let Some(tables) = snapshot["tables"].as_object_mut() {
+        for rows in tables.values_mut() {
+            if let Some(rows) = rows.as_array_mut() {
+                rows.sort_by_key(|r| r.to_string());
+            }
+        }
+    }
+    snapshot
+}
+
+#[test]
+fn harness_runs_match_the_original() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/harness-runs.json"))
+        .expect("fixtures/harness-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-harness-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (0, Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        // An action answers with `Acted` (the update notice runs after it).
+        if let Outcome::Answer {
+            stdout,
+            stderr,
+            code,
+        }
+        | Outcome::Acted {
+            stdout,
+            stderr,
+            code,
+        } = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version)
+        {
+            answered += 1;
+            let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+            if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                failures.push(format!(
+                    "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                    run.state, run.args, run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                ));
+            }
+            let after = harness_snapshot(&home);
+            let want = sorted(run.after.clone());
+            if after != want {
+                failures.push(format!(
+                    "[{}] {:?} state\n  want {want}\n  got  {after}",
+                    run.state, run.args
+                ));
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("{answered} of {} harness runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Everything but `harness sync` is answered in this sandbox.
+    let sync = runs
+        .iter()
+        .filter(|r| r.args.contains(&"sync".to_string()))
+        .count();
+    assert_eq!(answered, runs.len() - sync);
 }

@@ -29,6 +29,14 @@ pub trait Host {
     fn var(&self, name: &str) -> Option<String>;
     fn stdout_is_tty(&self) -> bool;
     fn stderr_is_tty(&self) -> bool;
+    /// `process.stdin.isTTY`. Defaults to a TTY, where actions that would prompt hand back.
+    fn stdin_is_tty(&self) -> bool {
+        true
+    }
+    /// `process.cwd()`; `None` sends actions that resolve paths to the original.
+    fn cwd(&self) -> Option<String> {
+        None
+    }
     /// Opens the database (creating and migrating it like `getDb` + `initializeSchema`) and
     /// lists the profile plugin names (`listProfilePluginsCommand`).
     fn profile_names(&mut self) -> ProfileNames;
@@ -376,10 +384,15 @@ fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
             if args.iter().any(|a| a == "-v" || a == "--verbose") {
                 return Outcome::Original;
             }
-            let Some(printed) = actions::run(&call) else {
+            // Whether output is printed by the Rust answer: themed output only when it
+            // would be plain. The update notice now runs after a Rust action
+            // (`Outcome::Acted`), so the exit code no longer decides it.
+            let plain = root_help_is_plain(host, args);
+            let shown = move |_code: u8, themed: bool| !themed || plain;
+            let Some(printed) = actions::run(&call, host, args, &shown) else {
                 return Outcome::Original;
             };
-            if printed.themed && !root_help_is_plain(host, args) {
+            if !shown(printed.code, printed.themed) {
                 return Outcome::Original;
             }
             Outcome::Acted {
