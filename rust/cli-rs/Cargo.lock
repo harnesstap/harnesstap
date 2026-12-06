@@ -1158,6 +1158,7 @@ dependencies = [
  "models-rs",
  "picomatch-rs",
  "platforms-rs",
+ "plugin-model-rs",
  "serde",
  "serde_json",
  "serializer-services-rs",

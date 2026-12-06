@@ -12,6 +12,7 @@ pub mod codex;
 pub mod copilot;
 pub mod cursor;
 pub mod deepseek_harness;
+pub mod environment_cascade;
 pub mod gemini_cli;
 pub mod generic_agents;
 pub mod goose;

@@ -18,6 +18,7 @@ harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
+plugin-model-rs = { path = "../plugin-model-rs" }
 picomatch-rs = { path = "../picomatch-rs" }
 platforms-rs = { path = "../platforms-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
