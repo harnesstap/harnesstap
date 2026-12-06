@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::Host;
 use crate::commander::ActionCall;
 
+mod apply;
 mod audit;
 mod config;
 mod harness;
@@ -81,6 +82,8 @@ pub fn run(
         ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
         ["targets"] => targets::targets(call, host, shown),
         ["pack"] => pack::pack(call, &Ctx { host, args, shown }),
+        ["apply"] => apply::apply(call, &Ctx { host, args, shown }),
+        ["install"] => apply::install(call, &Ctx { host, args, shown }),
         ["audit"] => audit::audit(call, &Ctx { host, args, shown }),
         ["approve"] => trust::approve(call, &Ctx { host, args, shown }),
         ["deny"] => trust::deny(call, &Ctx { host, args, shown }),

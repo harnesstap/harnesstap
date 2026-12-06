@@ -15,6 +15,8 @@ pub struct ActionCall {
     pub path: Vec<String>,
     pub args: Vec<Value>,
     pub opts: Vec<Map<String, Value>>,
+    /// The command's `args`: its operands, then the unknown options it allows.
+    pub operands: Vec<String>,
 }
 
 impl ActionCall {
@@ -357,6 +359,7 @@ fn parse_command(chain: &mut Vec<Frame<'_>>, operands: Vec<String>, unknown: Vec
                 path: path_of(chain),
                 args: processed_args(node, &args),
                 opts: chain.iter().map(|f| f.values.clone()).collect(),
+                operands: args,
             },
             group_help: node.group_help_action,
         };
