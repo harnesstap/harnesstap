@@ -293,6 +293,7 @@ const TREES = {
   target: { "apm.yml": "name: p\nversion: 1.0.0\ntarget: copilot\n" },
   unknown: { "apm.yml": "name: p\nversion: 1.0.0\ntargets: [nope]\n" },
   badyaml: { "apm.yml": "name: [\n" },
+  list: { "apm.yml": "- 1\n" },
   empty: { "apm.yml": "name: p\nversion: 1.0.0\ntargets: []\n", ".cursor/x": "y" },
 };
 const PREFS = [null, ["claude-code"], ["cursor", "codex"], ["nope"], []];
