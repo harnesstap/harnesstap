@@ -711,3 +711,132 @@ fn harness_runs_match_the_original() {
         .count();
     assert_eq!(answered, runs.len() - sync);
 }
+
+/// The content hashes of plugin imports: their metadata carries `imported_at`, so the hash (and
+/// the blob it names) changes with the clock.
+/// Each is named by its row (`<import:type/namespace/name>`).
+fn import_hashes(snapshot: &Value) -> Vec<(String, String)> {
+    snapshot["tables"]["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| {
+            r["metadata"]
+                .as_str()
+                .is_some_and(|m| m.contains("\"imported_at\""))
+        })
+        .filter_map(|r| {
+            let hex = r["content_hash"].as_str()?.strip_prefix("sha256:")?;
+            let field = |k: &str| r[k].as_str().unwrap_or("").to_owned();
+            let name = format!(
+                "<import:{}/{}/{}>",
+                field("type"),
+                field("namespace"),
+                field("name")
+            );
+            Some((hex.to_owned(), name))
+        })
+        .collect()
+}
+
+/// `text` with those hashes (and their blob paths) masked.
+fn mask_hashes(text: &str, hashes: &[(String, String)]) -> String {
+    hashes.iter().fold(text.to_owned(), |t, (hex, name)| {
+        t.replace(&format!("{}/{hex}", &hex[..2]), name)
+            .replace(hex.as_str(), name)
+    })
+}
+
+/// A snapshot with its import hashes masked, without the blob folders they name.
+fn mask_imports(snapshot: Value) -> Value {
+    let hashes = import_hashes(&snapshot);
+    let mut masked: Value =
+        serde_json::from_str(&mask_hashes(&snapshot.to_string(), &hashes)).unwrap();
+    if let Some(files) = masked["files"].as_object_mut() {
+        files.retain(|k, _| {
+            !(k.starts_with(".harnesstap/blobs/sha256/")
+                && k.len() == ".harnesstap/blobs/sha256/00/".len())
+        });
+    }
+    sorted(masked)
+}
+
+/// `tests/fixtures/scan-runs.json` (`make-scan-fixtures.mjs`): `scan` over project trees and
+/// plugin sources on a fresh library, a scanned one, one with conflicting edits and one whose
+/// project row moved. An answered run must print and leave what the original did; a run handed
+/// back must leave every file and row as it found them.
+#[test]
+fn scan_runs_match_the_original() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
+        .expect("fixtures/scan-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-scan-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (0, Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                let (mine, theirs) = (import_hashes(&after), import_hashes(&run.after));
+                let got = (
+                    mask_hashes(&norm(&stdout, &home, true), &mine),
+                    norm(&stderr, &home, true),
+                    code,
+                );
+                let want_out = mask_hashes(&run.stdout, &theirs);
+                if got != (want_out.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, run.code, want_out, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let (after, want) = (mask_imports(after), mask_imports(run.after.clone()));
+                if after != want {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {want}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing\n  before {before}\n  after  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("{answered} of {} scan runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: a git origin project, the Goose plugin CHECK failure, the broken manifest
+    // and `--global` installs. Any other hand-back is a regression in what the port covers.
+    assert_eq!(answered, 392);
+}

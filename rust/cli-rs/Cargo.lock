@@ -132,6 +132,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "serializers-rs",
  "settings-rs",
 ]
 
@@ -1133,6 +1134,29 @@ dependencies = [
  "harness-scope-rs",
  "platforms-rs",
  "serde_json",
+]
+
+[[package]]
+name = "serializers-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "config-edit-rs",
+ "db-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "fs-layer-rs",
+ "harness-rs",
+ "harness-scope-rs",
+ "host-plugins-rs",
+ "js-json-rs",
+ "models-rs",
+ "picomatch-rs",
+ "platforms-rs",
+ "serde",
+ "serde_json",
+ "serializer-services-rs",
+ "yaml-rs",
 ]
 
 [[package]]
