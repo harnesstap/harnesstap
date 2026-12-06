@@ -1,0 +1,5 @@
+kind: Changed
+body: GitHub Releases attach a SHA256SUMS file for the Desktop installers, and each installer and that checksums file has a build provenance attestation. After downloading an installer, check it with sha256sum -c SHA256SUMS and gh attestation verify <file> -R harnesstap/harnesstap.
+time: 2026-12-06T00:50:00.000000Z
+custom:
+  Issue: ""
