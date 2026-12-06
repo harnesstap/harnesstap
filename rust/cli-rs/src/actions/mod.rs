@@ -16,6 +16,7 @@ mod help;
 mod init;
 mod lock;
 mod pack;
+mod plugin;
 mod resource;
 mod resource_show;
 mod scan;
@@ -97,6 +98,11 @@ pub fn run(
         }
         ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
+        ["plugin", "list"] => plugin::list(call, &Ctx { host, args, shown }),
+        ["plugin", "show"] => plugin::show(call, &Ctx { host, args, shown }),
+        ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
+        ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
+        ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
