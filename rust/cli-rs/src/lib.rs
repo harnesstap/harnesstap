@@ -8,6 +8,8 @@
 pub mod actions;
 pub mod apply_summary;
 pub mod commander;
+pub mod host_plugin_view_policy;
+pub mod plugin_apply_source;
 pub mod tree;
 
 use commander::Stop;
