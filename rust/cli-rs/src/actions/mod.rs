@@ -16,6 +16,7 @@ mod help;
 mod lock;
 mod pack;
 mod resource;
+mod resource_show;
 mod table;
 mod targets;
 mod trust;
@@ -82,12 +83,39 @@ pub fn run(
         ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
         ["policy", "explain"] => trust::explain(call, &Ctx { host, args, shown }),
         ["resource", "list"] => resource::list(call, &Ctx { host, args, shown }),
+        ["resource", "show"] => {
+            with_selector_notices(|| resource_show::show(call, &Ctx { host, args, shown }))
+        }
+        ["resource", "delete"] => {
+            with_selector_notices(|| resource::delete(call, &Ctx { host, args, shown }))
+        }
+        ["resource", "scope"] => {
+            with_selector_notices(|| resource::scope(call, &Ctx { host, args, shown }))
+        }
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
         ["harness", "project", "set"] => harness::project_set(call, host, shown),
         ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,
+    }
+}
+
+/// Runs an action that resolves resource selectors, then warns of the deprecated ones it read
+/// (`plugin_pin:`), as `runHarnesstapCli` does once the action returns.
+fn with_selector_notices(action: impl FnOnce() -> Option<Printed>) -> Option<Printed> {
+    models_rs::services::resource_selector::take_selector_deprecations();
+    let mut out = action()?;
+    selector_notices(&mut out);
+    Some(out)
+}
+
+/// `ui.warn` for each deprecated selector resolved since the last call. An action that writes
+/// calls it before it checks [`Ctx::answers`], since the notices theme its output.
+fn selector_notices(out: &mut Printed) {
+    for notice in models_rs::services::resource_selector::take_selector_deprecations() {
+        out.warn(&notice);
+        out.themed = true;
     }
 }
 
