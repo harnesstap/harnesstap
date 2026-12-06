@@ -1,0 +1,498 @@
+//! The local half of what `handleProjectApplyCommand` (`src/cli/commands/plugin.ts`) runs
+//! before it writes: the root selectors and the resolution (`resolveApplyRootSelectors`,
+//! `resolveApplyPlugins`), the plugin pins to prepare (`collectPluginPinsForPrepare`,
+//! `preparePluginPinsForApply`, `src/services/plugin-pin-apply.ts`), the harness targets
+//! (`resolveApplyHarnessTargets`), the conflict policy (`resolveApplyConflictPolicy`,
+//! `materialization-conflicts.ts`) and the install scope (`resolvePluginInstallScope`,
+//! `plugin-install.ts`). What reaches the network, imports a plugin export or would prompt is
+//! held.
+
+use std::path::Path;
+
+use apm_rs::project_config::find_project_config;
+use apm_rs::targets::{
+    ResolveCompileTargetsInput, ResolvedCompileTargets, TargetError, resolve_compile_targets,
+    unique_harness_targets,
+};
+use models_rs::Ctx;
+use models_rs::resource::AttachedResource;
+use plugin_model_rs::composition::find_plugin_resource_by_pin;
+use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
+use plugin_model_rs::resolve::resolve_composition;
+use plugin_model_rs::{Plugin, get_plugin_by_id, merge_plugins_by_id};
+use resolve_rs::plugin_constraints::satisfies_constraint;
+use resolve_rs::types::{ResolutionResult, ResolveError};
+use serde::Serialize;
+use serde_json::Value;
+use std::collections::HashMap;
+
+use crate::plugin_apply_source::{
+    ResolvedApplyPluginSource, SourceError, resolve_apply_plugin_source,
+};
+
+/// What the original throws (by error name and message, with a `PluginResolveError`'s hints), or
+/// a held case.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ApplyError {
+    Thrown {
+        name: String,
+        message: String,
+        hints: Vec<String>,
+    },
+    /// `Held: …`: the original goes on to the network, a prompt or code not ported.
+    Held(String),
+}
+
+impl ApplyError {
+    fn error(message: impl Into<String>) -> Self {
+        ApplyError::Thrown {
+            name: "Error".into(),
+            message: message.into(),
+            hints: Vec::new(),
+        }
+    }
+}
+
+impl From<SourceError> for ApplyError {
+    fn from(e: SourceError) -> Self {
+        match e {
+            SourceError::Resolve { message, hints } => ApplyError::Thrown {
+                name: "PluginResolveError".into(),
+                message,
+                hints,
+            },
+            SourceError::Thrown(message) => ApplyError::error(message),
+            SourceError::Held(message) => ApplyError::Held(message),
+        }
+    }
+}
+
+impl From<ResolveError> for ApplyError {
+    fn from(e: ResolveError) -> Self {
+        match e {
+            ResolveError::Message(message) => ApplyError::error(message),
+            ResolveError::Unsatisfiable(e) => ApplyError::Thrown {
+                name: e.name.into(),
+                message: e.message,
+                hints: e.hints,
+            },
+            ResolveError::SingletonConflict(e) => ApplyError::Thrown {
+                name: e.name.into(),
+                message: e.message,
+                hints: e.hints,
+            },
+        }
+    }
+}
+
+/// `{ selectors, rootPluginIds }`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RootSelectors {
+    pub selectors: Vec<String>,
+    pub root_plugin_ids: Vec<String>,
+}
+
+/// `resolveApplyRootSelectors`. The original resolves every selector at once
+/// (`Promise.all`): a selector that goes to the network may still install while another one's
+/// error is reported, and with two errors the one reported depends on how many `await`s each
+/// took, so both cases are held.
+pub fn resolve_apply_root_selectors(
+    ctx: &Ctx,
+    plugin_names: &[String],
+    can_prompt: bool,
+) -> Result<RootSelectors, ApplyError> {
+    let mut sources = Vec::new();
+    let mut errors = Vec::new();
+    for selector in plugin_names {
+        match resolve_apply_plugin_source(ctx, selector, can_prompt) {
+            Ok(source) => sources.push(source),
+            Err(SourceError::Held(message)) => return Err(ApplyError::Held(message)),
+            Err(e) => errors.push(e),
+        }
+    }
+    match errors.len() {
+        0 => {}
+        1 => return Err(errors.remove(0).into()),
+        _ => {
+            return Err(ApplyError::Held(
+                "Held: two apply selectors fail, and which error the original reports depends on timing"
+                    .into(),
+            ));
+        }
+    }
+    let mut roots = RootSelectors::default();
+    for source in &sources {
+        match source {
+            ResolvedApplyPluginSource::PluginExport { .. } if sources.len() > 1 => {
+                return Err(ApplyError::error(
+                    "Plugin export paths and URLs cannot be mixed with plugin selectors.",
+                ));
+            }
+            ResolvedApplyPluginSource::PluginExport { path } => {
+                return Err(ApplyError::Held(format!(
+                    "Held: applying {path} inspects and imports the plugin export"
+                )));
+            }
+            ResolvedApplyPluginSource::Local { plugin_id } => {
+                let plugin = get_plugin_by_id(ctx, plugin_id)
+                    .map_err(ApplyError::error)?
+                    .ok_or_else(|| ApplyError::error(format!("Plugin not found: {plugin_id}")))?;
+                roots
+                    .selectors
+                    .push(format!("{}@{}", plugin.name, plugin.version));
+                roots.root_plugin_ids.push(plugin.id);
+            }
+        }
+    }
+    Ok(roots)
+}
+
+/// What `resolveApplyPlugins` returns.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ApplyPlugins {
+    pub plugins: Vec<Plugin>,
+    pub resources: Vec<AttachedResource>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claude: Option<Value>,
+    pub configured_plugin_ids: Vec<String>,
+    pub primary_configured_plugin_id: String,
+    pub resolution: ResolutionResult,
+    pub root_plugin_ids: Vec<String>,
+}
+
+/// `resolveApplyPlugins` given its roots (`resolveApplyRootSelectors`, or `resolvedRoots`).
+pub fn resolve_apply_plugins(
+    ctx: &Ctx,
+    roots: RootSelectors,
+    locked_versions: Option<&HashMap<String, String>>,
+) -> Result<ApplyPlugins, ApplyError> {
+    let resolution = resolve_composition(ctx, &roots.selectors, locked_versions)?;
+    let ephemeral = resolution.root.ephemeral;
+    let mut plugins = Vec::new();
+    for selected in &resolution.selected {
+        if selected.depth == 0.0 && ephemeral {
+            continue;
+        }
+        if let Some(plugin) =
+            get_plugin_by_id(ctx, &selected.plugin_id).map_err(ApplyError::error)?
+        {
+            plugins.push(plugin);
+        }
+    }
+    let claude = merge_claude_configs_for_resolution(ctx, &resolution)?;
+    let configured_plugin_ids: Vec<String> = plugins.iter().map(|p| p.id.clone()).collect();
+    let primary_configured_plugin_id = if ephemeral {
+        configured_plugin_ids.last().cloned().unwrap_or_default()
+    } else {
+        resolution.root.plugin_id.clone()
+    };
+    Ok(ApplyPlugins {
+        plugins,
+        resources: resolution.resources.clone(),
+        claude,
+        configured_plugin_ids,
+        primary_configured_plugin_id,
+        resolution,
+        root_plugin_ids: roots.root_plugin_ids,
+    })
+}
+
+/// `mergeClaudeConfigsForResolution`: deeper plugins first, so nearer ones win.
+fn merge_claude_configs_for_resolution(
+    ctx: &Ctx,
+    resolution: &ResolutionResult,
+) -> Result<Option<Value>, ApplyError> {
+    let mut ordered: Vec<_> = resolution.selected.iter().collect();
+    // `b.depth - a.depth || b.declarationIndex - a.declarationIndex`
+    ordered.sort_by(|a, b| {
+        (b.depth - a.depth)
+            .partial_cmp(&0.0)
+            .filter(|o| o.is_ne())
+            .or_else(|| (b.declaration_index - a.declaration_index).partial_cmp(&0.0))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let mut ids = Vec::new();
+    for selected in ordered {
+        if let Some(plugin) =
+            get_plugin_by_id(ctx, &selected.plugin_id).map_err(ApplyError::error)?
+        {
+            ids.push(plugin.id);
+        }
+    }
+    Ok(merge_plugins_by_id(ctx, &ids)
+        .map_err(ApplyError::error)?
+        .claude)
+}
+
+/// `PluginConstraintPin`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct PluginConstraintPin {
+    #[serde(rename = "ref")]
+    pub reference: String,
+    pub version_constraint: String,
+}
+
+/// `collectPluginPinsForPrepare`: the marketplace and git dependencies of the given plugins,
+/// one per ref (a later one keeps the first one's place).
+pub fn collect_plugin_pins_for_prepare(
+    ctx: &Ctx,
+    plugin_ids: &[String],
+) -> Result<Vec<PluginConstraintPin>, ApplyError> {
+    let mut pins: Vec<PluginConstraintPin> = Vec::new();
+    for plugin_id in plugin_ids {
+        for dependency in list_dependencies(ctx, plugin_id).map_err(ApplyError::error)? {
+            if !matches!(dependency.source_kind.as_str(), Some("marketplace" | "git")) {
+                continue;
+            }
+            let Some(constraint) = dependency.version_constraint.as_str() else {
+                return Err(ApplyError::Held(format!(
+                    "Held: the dependency {} has a version constraint that is not a string",
+                    dependency.reference
+                )));
+            };
+            let pin = PluginConstraintPin {
+                reference: dependency.reference.clone(),
+                version_constraint: constraint.to_owned(),
+            };
+            match pins.iter_mut().find(|p| p.reference == pin.reference) {
+                Some(existing) => *existing = pin,
+                None => pins.push(pin),
+            }
+        }
+    }
+    Ok(pins)
+}
+
+/// `PluginValidationIssue`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct PluginValidationIssue {
+    #[serde(rename = "ref")]
+    pub reference: String,
+    pub constraint: String,
+    pub installed: String,
+    pub message: String,
+}
+
+/// `validatePluginPinsAgainstInventory`.
+pub fn validate_plugin_pins_against_inventory(
+    ctx: &Ctx,
+    pins: &[PluginConstraintPin],
+) -> Result<Vec<PluginValidationIssue>, ApplyError> {
+    let mut issues = Vec::new();
+    for pin in pins {
+        if pin.version_constraint.is_empty() {
+            continue;
+        }
+        let resource =
+            find_plugin_resource_by_pin(ctx, &pin.reference, Some(&pin.version_constraint))
+                .map_err(ApplyError::error)?;
+        let resolved = resource
+            .as_ref()
+            .and_then(|r| r.metadata.get("resolved_version"));
+        let resolved = match resolved {
+            None | Some(Value::Null | Value::Bool(false)) => "",
+            Some(Value::String(s)) => s.as_str(),
+            Some(Value::Number(n)) if n.as_f64() == Some(0.0) => "",
+            Some(other) => {
+                return Err(ApplyError::Held(format!(
+                    "Held: the plugin pin {} has a resolved version that is not a string: {other}",
+                    pin.reference
+                )));
+            }
+        };
+        if resolved.is_empty() {
+            issues.push(PluginValidationIssue {
+                reference: pin.reference.clone(),
+                constraint: pin.version_constraint.clone(),
+                installed: "never_synced".into(),
+                message: format!(
+                    "Plugin pin {} has no resolved version. Run: ht resource sync plugin_pin:{}",
+                    pin.reference, pin.reference
+                ),
+            });
+            continue;
+        }
+        // A git dependency's constraint was enforced by the fetch.
+        if parse_dependency_ref(&pin.reference).source_kind == "git" {
+            continue;
+        }
+        if satisfies_constraint(&pin.version_constraint, resolved).map_err(ApplyError::error)? {
+            continue;
+        }
+        issues.push(PluginValidationIssue {
+            reference: pin.reference.clone(),
+            constraint: pin.version_constraint.clone(),
+            installed: resolved.to_owned(),
+            message: format!(
+                "Plugin pin version mismatch: {} requires {}, library has {resolved}. Run: ht resource sync plugin_pin:{}",
+                pin.reference, pin.version_constraint, pin.reference
+            ),
+        });
+    }
+    Ok(issues)
+}
+
+/// `preparePluginPinsForApply`, where it neither installs nor syncs: with `skip_sync`, or no
+/// pins and no Claude config. Its result is then the base resources as they are, nothing
+/// installed or synced, and these validation issues. The rest registers marketplaces, runs the
+/// harnesses' own CLIs and installs from the network: held.
+pub fn prepare_plugin_pins_for_apply(
+    ctx: &Ctx,
+    pins: &[PluginConstraintPin],
+    claude_config: Option<&Value>,
+    skip_sync: bool,
+) -> Result<Vec<PluginValidationIssue>, ApplyError> {
+    if !skip_sync && (claude_config.is_some() || !pins.is_empty()) {
+        return Err(ApplyError::Held(
+            "Held: preparing the plugin pins registers marketplaces and installs or syncs plugins"
+                .into(),
+        ));
+    }
+    validate_plugin_pins_against_inventory(ctx, pins)
+}
+
+/// `resolveApplyHarnessTargets`: `resolveProjectCompileTargets` with the apply flags. The
+/// warnings are returned for the caller to print (`ui.warn`), in order.
+pub fn resolve_apply_harness_targets(
+    ctx: &Ctx,
+    cwd: &str,
+    project_root: &str,
+    target: Option<&str>,
+    all: bool,
+    harness: Option<&str>,
+) -> Result<(Vec<String>, Vec<String>), ApplyError> {
+    let manifest = match find_project_config(Path::new(project_root)) {
+        Ok(m) => m,
+        Err(e) if crate::actions::faithful_manifest_error(&e) => {
+            return Err(ApplyError::Thrown {
+                name: e.name,
+                message: e.message,
+                hints: Vec::new(),
+            });
+        }
+        Err(e) => {
+            return Err(ApplyError::Held(format!(
+                "Held: reading the project manifest failed in a way the original may word differently: {}",
+                e.message
+            )));
+        }
+    };
+    let preference =
+        crate::actions::preference_harnesses(ctx, cwd, project_root).map_err(ApplyError::error)?;
+    let fallback: Vec<String> = harness_rs::scanner::detect_platforms(project_root)
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+    let resolved: ResolvedCompileTargets = resolve_compile_targets(&ResolveCompileTargetsInput {
+        project_root: project_root.to_owned(),
+        cli_target: target.map(str::to_owned),
+        cli_all: all,
+        cli_harness: harness.map(str::to_owned),
+        manifest_harness_targets: manifest
+            .map(|m| m.harness_targets)
+            .filter(|t| !t.is_empty()),
+        preference_harnesses: Some(preference),
+        fallback_harnesses: Some(unique_harness_targets(&fallback)),
+    })
+    .map_err(|e| match e {
+        // `TargetFlagError` (a `CliUsageError` that exits 2).
+        TargetError::Flag(message) => ApplyError::Thrown {
+            name: "TargetFlagError".into(),
+            message,
+            hints: Vec::new(),
+        },
+        TargetError::Unsupported(m) => ApplyError::error(m),
+    })?;
+    Ok((resolved.harness_targets, resolved.warnings))
+}
+
+/// `resolveApplyConflictPolicy`. `env` reads the process environment; the two flags say whether
+/// stdin and stdout are terminals.
+pub fn resolve_apply_conflict_policy(
+    on_conflict: Option<&str>,
+    no_interactive: bool,
+    env: &dyn Fn(&str) -> Option<String>,
+    stdin_is_tty: bool,
+    stdout_is_tty: bool,
+) -> Result<&'static str, ApplyError> {
+    if let Some(value) = on_conflict.filter(|v| !v.is_empty()) {
+        // `parseOnConflict` without `merge`.
+        let mapped = match value {
+            "overwrite" => "replace",
+            "ignore" => "skip",
+            "fail" => "cancel",
+            other => other,
+        };
+        return match mapped {
+            "replace" => Ok("replace"),
+            "skip" => Ok("skip"),
+            "prompt" => Ok("prompt"),
+            "cancel" => Ok("cancel"),
+            _ => Err(ApplyError::error(format!(
+                "Invalid --on-conflict value: {value}. Use replace, skip, prompt or cancel."
+            ))),
+        };
+    }
+    if no_interactive
+        || env("CI").as_deref() == Some("true")
+        || env("HARNESSTAP_NO_INTERACTIVE").as_deref() == Some("1")
+        || !stdin_is_tty
+        || !stdout_is_tty
+    {
+        return Ok("cancel");
+    }
+    Ok("prompt")
+}
+
+/// `resolvePluginInstallScope`.
+pub fn resolve_plugin_install_scope(project_root: &str, has_git_origin: bool) -> &'static str {
+    if has_git_origin || !project_root.is_empty() {
+        "project"
+    } else {
+        "user"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conflict_policy_reads_the_flag_then_the_terminal() {
+        let none = |_: &str| None;
+        let ci = |k: &str| (k == "CI").then(|| "true".to_owned());
+        let p = |v, ni, env: &dyn Fn(&str) -> Option<String>, i, o| {
+            resolve_apply_conflict_policy(v, ni, env, i, o)
+        };
+        assert_eq!(
+            p(Some("overwrite"), true, &none, false, false),
+            Ok("replace")
+        );
+        assert_eq!(p(Some("ignore"), false, &none, true, true), Ok("skip"));
+        assert_eq!(p(Some("fail"), false, &none, true, true), Ok("cancel"));
+        assert_eq!(p(Some("prompt"), true, &none, false, false), Ok("prompt"));
+        assert!(matches!(
+            p(Some("merge"), false, &none, true, true),
+            Err(ApplyError::Thrown { .. })
+        ));
+        assert_eq!(p(Some(""), false, &none, true, true), Ok("prompt"));
+        assert_eq!(p(None, false, &none, true, true), Ok("prompt"));
+        assert_eq!(p(None, true, &none, true, true), Ok("cancel"));
+        assert_eq!(p(None, false, &ci, true, true), Ok("cancel"));
+        let ni = |k: &str| (k == "HARNESSTAP_NO_INTERACTIVE").then(|| "1".to_owned());
+        assert_eq!(p(None, false, &ni, true, true), Ok("cancel"));
+        let ci_one = |k: &str| (k == "CI").then(|| "1".to_owned());
+        assert_eq!(p(None, false, &ci_one, true, true), Ok("prompt"));
+        assert_eq!(p(None, false, &none, false, true), Ok("cancel"));
+        assert_eq!(p(None, false, &none, true, false), Ok("cancel"));
+    }
+
+    #[test]
+    fn install_scope() {
+        assert_eq!(resolve_plugin_install_scope("", true), "project");
+        assert_eq!(resolve_plugin_install_scope("/p", false), "project");
+        assert_eq!(resolve_plugin_install_scope("", false), "user");
+    }
+}

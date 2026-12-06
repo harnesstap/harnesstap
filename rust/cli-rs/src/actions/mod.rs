@@ -26,6 +26,9 @@ mod table;
 mod targets;
 mod trust;
 
+pub(crate) use config::faithful as faithful_manifest_error;
+pub(crate) use targets::preference_harnesses;
+
 /// What an action knows about the run besides its own options.
 pub struct Ctx<'a> {
     pub host: &'a dyn Host,
