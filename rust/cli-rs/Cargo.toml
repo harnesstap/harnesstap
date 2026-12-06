@@ -21,6 +21,7 @@ models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+resolve-rs = { path = "../resolve-rs" }
 settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }
 serializers-rs = { path = "../serializers-rs" }

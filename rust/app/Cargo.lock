@@ -228,6 +228,7 @@ dependencies = [
  "platforms-rs",
  "plugin-model-rs",
  "regex",
+ "resolve-rs",
  "serde",
  "serde_json",
  "serializers-rs",
