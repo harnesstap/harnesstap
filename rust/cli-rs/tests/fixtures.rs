@@ -840,3 +840,79 @@ fn scan_runs_match_the_original() {
     // and `--global` installs. Any other hand-back is a regression in what the port covers.
     assert_eq!(answered, 392);
 }
+
+/// With colors on, a human `scan` (themed) and the JSON one that warns about `--global` go to
+/// the original before anything is written; plain JSON is still answered.
+#[test]
+fn colored_scans_hand_back_before_writing() {
+    struct Colored(InHome);
+    impl Host for Colored {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "FORCE_COLOR" => Some("1".into()),
+                "NO_COLOR" => None,
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
+        .expect("fixtures/scan-runs.json");
+    let find = |state: &str, args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == state && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-scan-color-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        (find("claude/fresh", &["scan"]), false),
+        (
+            find(
+                "codexPlugin/fresh",
+                &["scan", "--global", "--dry-run", "--format", "json"],
+            ),
+            false,
+        ),
+        (
+            find("codexPlugin/fresh", &["scan", "--format", "json"]),
+            true,
+        ),
+    ];
+    for (i, (run, answered)) in cases.into_iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = Colored(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{:?}",
+            run.args
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
