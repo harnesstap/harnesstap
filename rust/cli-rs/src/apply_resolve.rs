@@ -291,10 +291,11 @@ pub fn validate_plugin_pins_against_inventory(
         let resolved = resource
             .as_ref()
             .and_then(|r| r.metadata.get("resolved_version"));
+        // `if (!resolved)`: a missing, `null` or empty version was never synced. Any other value
+        // that is not a string (`0`, `false`, a number) is held rather than read as JavaScript.
         let resolved = match resolved {
-            None | Some(Value::Null | Value::Bool(false)) => "",
+            None | Some(Value::Null) => "",
             Some(Value::String(s)) => s.as_str(),
-            Some(Value::Number(n)) if n.as_f64() == Some(0.0) => "",
             Some(other) => {
                 return Err(ApplyError::Held(format!(
                     "Held: the plugin pin {} has a resolved version that is not a string: {other}",
