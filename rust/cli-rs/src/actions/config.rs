@@ -385,7 +385,7 @@ pub(super) fn validate(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
 }
 
 /// `JSON.parse(readFileSync(path)).name` when it is a non-empty string.
-fn read_name_file(path: &str) -> Option<String> {
+pub(super) fn read_name_file(path: &str) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     match serde_json::from_str::<Value>(&text).ok()?.get("name")? {
         Value::String(s) if !s.is_empty() => Some(s.clone()),
@@ -394,7 +394,7 @@ fn read_name_file(path: &str) -> Option<String> {
 }
 
 /// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
-fn write_name_file(dir: &str, file: &str, name: &str) -> std::io::Result<()> {
+pub(super) fn write_name_file(dir: &str, file: &str, name: &str) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     std::fs::write(
         db_rs::paths::posix_join(&[dir, file]),
