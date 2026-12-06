@@ -221,3 +221,49 @@ fn a_gated_type_the_gate_does_not_know_is_held() {
     let _ = std::fs::remove_dir_all(root);
     assert!(matches!(got, Err(TrustError::Held(_))), "{got:?}");
 }
+
+/// The pin reaches the policy load: a hash the policy file does not have fails the evaluation.
+#[test]
+fn the_policy_pin_is_checked() {
+    let resolution: ResolutionResult = serde_json::from_value(json!({
+        "root": { "name": "r", "version": "1.0.0", "pluginId": "r", "ephemeral": false },
+        "selected": [], "resources": [], "decisions": [], "warnings": []
+    }))
+    .unwrap();
+    let root = "/tmp/ht-apply-gate-pin";
+    let _ = std::fs::remove_dir_all(root);
+    std::fs::create_dir_all(root).unwrap();
+    std::fs::write(
+        format!("{root}/apm-policy.yml"),
+        "name: org\nversion: 1.0.0\n",
+    )
+    .unwrap();
+    let db = db("");
+    let env = |_: &str| None;
+    let ctx = Ctx {
+        db: &db,
+        env: &env,
+        clock: &SystemClock,
+        ids: &UlidIds,
+    };
+    let evaluate = |pin| {
+        let e = evaluate_apply_policy(
+            &ctx,
+            ApplyPolicyInput {
+                project_root: root,
+                resolution: &resolution,
+                resources: &[],
+                apm_dependencies: &[],
+                mcp_dependencies: &[],
+                git_locks: &[],
+                pin,
+            },
+        )
+        .unwrap();
+        serde_json::to_value(e).unwrap()["status"].clone()
+    };
+    let pin = apm_rs::policy::parse_apm_policy_pin(Some(&json!({ "hash": "sha256:00" }))).unwrap();
+    assert_eq!(evaluate(None), json!("evaluated"));
+    assert_eq!(evaluate(pin), json!("failed"));
+    let _ = std::fs::remove_dir_all(root);
+}
