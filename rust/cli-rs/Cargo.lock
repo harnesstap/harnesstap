@@ -129,6 +129,7 @@ dependencies = [
  "host-plugins-rs",
  "lockfile-rs",
  "models-rs",
+ "node-semver-rs",
  "platforms-rs",
  "plugin-model-rs",
  "regex",
@@ -137,6 +138,7 @@ dependencies = [
  "serde_json",
  "serializers-rs",
  "settings-rs",
+ "telemetry-rs",
 ]
 
 [[package]]
@@ -1236,6 +1238,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "telemetry-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+ "settings-rs",
 ]
 
 [[package]]

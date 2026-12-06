@@ -224,6 +224,7 @@ dependencies = [
  "host-plugins-rs",
  "lockfile-rs",
  "models-rs",
+ "node-semver-rs",
  "platforms-rs",
  "plugin-model-rs",
  "regex",
@@ -231,6 +232,7 @@ dependencies = [
  "serde_json",
  "serializers-rs",
  "settings-rs",
+ "telemetry-rs",
 ]
 
 [[package]]
