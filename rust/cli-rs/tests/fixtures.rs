@@ -528,6 +528,14 @@ fn sql_value(v: &Value) -> rusqlite::types::Value {
     }
 }
 
+/// The bytes of a recorded `{"$hex": ...}` file.
+fn from_hex(hex: &str) -> Vec<u8> {
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect()
+}
+
 /// Writes the recorded files and database rows (`$HOME` read as `home`'s real path).
 fn rebuild(home: &str, before: &Value) {
     let text = before.to_string().replace("$HOME", &real(home));
@@ -537,9 +545,10 @@ fn rebuild(home: &str, before: &Value) {
         match content {
             Value::Bool(true) => std::fs::create_dir_all(&full).unwrap(),
             Value::String(s) if s != "<db>" => std::fs::write(&full, s).unwrap(),
-            Value::Object(link) => {
-                std::os::unix::fs::symlink(link["$link"].as_str().unwrap(), &full).unwrap()
-            }
+            Value::Object(o) => match o.get("$hex").and_then(Value::as_str) {
+                Some(hex) => std::fs::write(&full, from_hex(hex)).unwrap(),
+                None => std::os::unix::fs::symlink(o["$link"].as_str().unwrap(), &full).unwrap(),
+            },
             _ => {}
         }
     }
@@ -594,7 +603,14 @@ fn harness_snapshot(home: &str) -> Value {
             {
                 files.insert(path, json!("<db>"));
             } else {
-                files.insert(path, json!(std::fs::read_to_string(e.path()).unwrap()));
+                let bytes = std::fs::read(e.path()).unwrap();
+                let content = match String::from_utf8(bytes) {
+                    Ok(text) => json!(text),
+                    Err(e) => {
+                        json!({ "$hex": e.as_bytes().iter().map(|b| format!("{b:02x}")).collect::<String>() })
+                    }
+                };
+                files.insert(path, content);
             }
         }
     }
@@ -1833,6 +1849,181 @@ fn apply_runs_match_the_original() {
     // Handed back: `--global`, a manifest with selectors, an environment to import or bad
     // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression.
     assert_eq!(answered, 311);
+}
+
+/// `tests/fixtures/apply-local-runs.json` (`make-apply-local-fixtures.mjs`): `apply <plugin>` of
+/// local library plugins (one resource or several, an MCP server, Unicode names, two plugins, a
+/// dependency, a stale file, an edited file) into bare, Claude, manifest and conflicting
+/// projects. An answered run must print and leave what the original did; a run handed back must
+/// leave every file and row untouched.
+#[test]
+fn apply_local_runs_match_the_original() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+            .expect("fixtures/apply-local-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-apply-local-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (0, Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                let want = (run.stdout.clone(), run.stderr.clone(), run.code);
+                if got != want {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, want.2, want.0, want.1, got.2, got.0, got.1
+                    ));
+                }
+                let left = if run.after.is_null() {
+                    before
+                } else {
+                    sorted(run.after.clone())
+                };
+                if after != left {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {left}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing\n  before {before}\n  after  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("{answered} of {} apply-local runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: a plugin with a dependency (catalog installs, pin syncs), an MCP server whose
+    // library row has an origin (held by `generateFiles`), `--explain`, and a selector not in the
+    // library (the catalog). Any other hand-back is a regression.
+    assert_eq!(answered, 147);
+}
+
+/// Off the sandbox, an apply of a local plugin goes to the original before writing when the
+/// original would report it to telemetry, show spinners on a TTY, color its human output or
+/// prompt (the wizard forced on); JSON with colors on is still answered.
+#[test]
+fn apply_local_off_the_sandbox_hands_back_before_writing() {
+    struct Off(InHome, &'static str);
+    impl Host for Off {
+        fn var(&self, name: &str) -> Option<String> {
+            match (self.1, name) {
+                ("telemetry", "HARNESSTAP_TELEMETRY") => Some("1".into()),
+                ("colored", "FORCE_COLOR") => Some("1".into()),
+                ("colored", "NO_COLOR") => None,
+                ("wizard", "HARNESSTAP_FORCE_WIZARD") => Some("1".into()),
+                ("wizard", "CI" | "HARNESSTAP_NO_INTERACTIVE") => None,
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            self.1 == "tty"
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+            .expect("fixtures/apply-local-runs.json");
+    let find = |args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == "bare/one" && r.args == args)
+            .unwrap()
+    };
+    let human = find(&["apply", "demo", "--target", "claude-code"]);
+    let json = find(&[
+        "apply",
+        "demo",
+        "--target",
+        "claude-code",
+        "--format",
+        "json",
+    ]);
+    let base = "/tmp/ht-cli-apply-local-host-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        ("telemetry", human, false),
+        ("telemetry", json, false),
+        ("tty", human, false),
+        ("tty", json, false),
+        ("colored", human, false),
+        ("colored", json, true),
+        ("wizard", human, false),
+    ];
+    for (i, (kind, run, answered)) in cases.into_iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = Off(
+            InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            kind,
+        );
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{kind} {:?}",
+            run.args
+        );
+        if !answered {
+            assert_eq!(
+                harness_snapshot(&home),
+                before,
+                "{kind} {:?} wrote",
+                run.args
+            );
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
 }
 
 /// The sandbox with the wizard forced on and neither `CI` nor `HARNESSTAP_NO_INTERACTIVE`, as

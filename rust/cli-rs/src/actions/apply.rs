@@ -12,6 +12,7 @@ use apm_rs::mcp_manifest::apm_manifest_path;
 use apm_rs::project_config::find_project_config;
 use serde_json::Value;
 
+use super::apply_local::{Opts, apply_local};
 use super::harness::open;
 use super::resource::wizard;
 use super::targets::resolve_user_path;
@@ -110,7 +111,12 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
             &[],
         )
     } else {
-        return None;
+        // `--explain` prints the resolution (not ported).
+        if flag(call, "explain") {
+            return None;
+        }
+        let selectors: Vec<String> = plugins.iter().map(|p| (*p).to_owned()).collect();
+        return apply_local(ctx, out, &root, &selectors, &Opts::from(call, format));
     };
     out.stderr = refusal.stderr;
     out.code = refusal.code;

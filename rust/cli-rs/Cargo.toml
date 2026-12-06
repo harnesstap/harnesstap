@@ -25,6 +25,7 @@ resolve-rs = { path = "../resolve-rs" }
 settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }
 serializers-rs = { path = "../serializers-rs" }
+serializer-services-rs = { path = "../serializer-services-rs" }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

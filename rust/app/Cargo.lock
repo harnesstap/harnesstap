@@ -231,6 +231,7 @@ dependencies = [
  "resolve-rs",
  "serde",
  "serde_json",
+ "serializer-services-rs",
  "serializers-rs",
  "settings-rs",
  "telemetry-rs",
