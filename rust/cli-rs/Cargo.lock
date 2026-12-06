@@ -1161,6 +1161,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serializer-services-rs",
+ "settings-rs",
  "yaml-rs",
 ]
 
