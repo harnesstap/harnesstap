@@ -1,5 +1,6 @@
 //! The read side of `src/plugins/cursor-local-plugin.ts`: folder naming and
-//! the sidecar reader. `pruneManagedCursorLocalPlugins` (a removal path) is not ported.
+//! the sidecar reader. `pruneManagedCursorLocalPlugins` is in `serializers-rs`, with the writes
+//! that remove what it lists.
 
 use crate::js;
 use serde_json::{Value, json};

@@ -241,6 +241,7 @@ fn materialization_plan_matches_the_recording() {
                 current_snapshot_id: current,
                 replace_owned_snapshot_ids: &replace_owned,
                 dry_run: false,
+                stderr: Vec::new(),
             };
             f(&mut options)
         };
@@ -344,36 +345,4 @@ fn file_contents_drift_matches_the_recording() {
     }
     eprintln!("{held} held");
     assert_eq!(held, 0, "held");
-}
-
-/// A plan with nothing to cancel would write: held, and nothing is written.
-#[test]
-fn a_real_write_is_held() {
-    let root = std::env::temp_dir().join(format!("ht-materialize-held-{}", std::process::id()));
-    fs::create_dir_all(&root).unwrap();
-    let root = root.to_string_lossy().into_owned();
-    let conn = rusqlite::Connection::open_in_memory().unwrap();
-    initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
-    let db = Db::from_connection(conn, ":memory:");
-    let env = |_: &str| None;
-    let ctx = Ctx {
-        db: &db,
-        env: &env,
-        clock: &models_rs::SystemClock,
-        ids: &models_rs::UlidIds,
-    };
-    let files = [json!({ "path": "AGENTS.md", "content": "x\n" })];
-    let got = materialize_files(
-        &ctx,
-        &files,
-        &root,
-        &mut MaterializeOptions::default(),
-        None,
-    );
-    assert_eq!(
-        got.unwrap_err(),
-        format!("{HELD_PREFIX}materializeFiles would write files; the writes are not ported yet")
-    );
-    assert!(!Path::new(&root).join("AGENTS.md").exists());
-    let _ = fs::remove_dir_all(&root);
 }

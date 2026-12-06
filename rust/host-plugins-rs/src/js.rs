@@ -89,6 +89,8 @@ pub struct DirEntry {
     pub name: String,
     /// `Dirent.isDirectory()`: links are not directories.
     pub is_dir: bool,
+    /// `Dirent.isFile()`: links are not files.
+    pub is_file: bool,
 }
 
 /// `readdirSync(dir, { withFileTypes: true })`: libuv sorts the names by byte value.
@@ -99,6 +101,7 @@ pub fn read_dir(dir: &str) -> Result<Vec<DirEntry>, JsError> {
         .map(|e| DirEntry {
             name: e.file_name().to_string_lossy().into_owned(),
             is_dir: e.file_type().is_ok_and(|t| t.is_dir()),
+            is_file: e.file_type().is_ok_and(|t| t.is_file()),
         })
         .collect();
     out.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
