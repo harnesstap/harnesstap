@@ -3,6 +3,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod apply_gate;
 pub mod audit;
 pub mod dependencies;
 pub mod deploy_gate;
