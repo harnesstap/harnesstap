@@ -1273,3 +1273,254 @@ fn resource_show_on_a_tty_answers_only_json() {
     }
     let _ = std::fs::remove_dir_all(base);
 }
+
+#[derive(Deserialize)]
+struct PluginRun {
+    state: String,
+    args: Vec<String>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    /// Absent when the original left every file and row as it found them.
+    after: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct PluginRuns {
+    /// Each state's files and rows before a run.
+    states: Map<String, Value>,
+    runs: Vec<PluginRun>,
+}
+
+/// `tests/fixtures/plugin-runs.json` (`make-plugin-fixtures.mjs`): `plugin list`, `show`,
+/// `versions`, `doctor --list-checks` and `why` with no database, an empty one, a library of
+/// plugins, one with an installed Agent Plugins package, and a project with a lockfile. An
+/// answered run must print and leave what the original did; a run handed back must leave every
+/// file and row as it found them.
+#[test]
+fn plugin_runs_match_the_original() {
+    let fixtures: PluginRuns = serde_json::from_str(include_str!("fixtures/plugin-runs.json"))
+        .expect("fixtures/plugin-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-plugin-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {want}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                handed_back.push(format!("[{}] {}", run.state, run.args.join(" ")));
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Tables with text whose width is not measured, the remote catalog, a time stamp not in
+    // `toISOString`'s form, a missing or empty name (the original may prompt), an invalid
+    // `--format` thrown past the action, the doctor checks, a root to resolve, and a name the
+    // original would match against an installed package's `plugin.json`.
+    assert_eq!(
+        handed_back,
+        [
+            "[ascii] plugin list --remote",
+            "[ascii] plugin list --remote-only --format json",
+            "[lib] plugin list",
+            "[lib] plugin list --show-id",
+            "[lib] plugin list --local-only --no-interactive",
+            "[lib] plugin list --remote",
+            "[lib] plugin list --remote-only",
+            "[lib] plugin show caf\u{e9}",
+            "[lib] plugin show baddate",
+            "[lib] plugin show ",
+            "[lib] plugin show work --format xml",
+            "[lib] plugin show",
+            "[lib] plugin versions multi --format xml",
+            "[lib] plugin doctor --list-checks --format xml",
+            "[lib] plugin doctor work",
+            "[lib] plugin why team --root work",
+            "[lib] plugin why team --format xml",
+            "[pkg] plugin show nope",
+            "[pkg] plugin show lonely",
+            "[lock] plugin why team",
+        ]
+    );
+}
+
+/// Paths the sandbox cannot record: with telemetry on, a `show` that finds its plugin (the
+/// original sends `plugin_used`) hands back; with colors on, human answers hand back; on a
+/// TTY only JSON answers. Each hand-back leaves files and rows as they were.
+#[test]
+fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
+    struct Telemetry(InHome);
+    impl Host for Telemetry {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "HARNESSTAP_TELEMETRY" => Some("1".into()),
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: PluginRuns = serde_json::from_str(include_str!("fixtures/plugin-runs.json"))
+        .expect("fixtures/plugin-runs.json");
+    let run_of = |state: &str, args: &[&str]| {
+        fixtures
+            .runs
+            .iter()
+            .find(|r| r.state == state && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-plugin-hosts-rs";
+    let _ = std::fs::remove_dir_all(base);
+    // (state, argv, host kind, answered): 0 telemetry, 1 colors, 2 TTY.
+    let cases: [(&str, &[&str], u8, bool); 14] = [
+        ("lib", &["plugin", "show", "team"], 0, false),
+        (
+            "lib",
+            &["plugin", "show", "team", "--format", "json"],
+            0,
+            false,
+        ),
+        ("lib", &["plugin", "show", "nope"], 0, true),
+        ("lib", &["plugin", "list", "-s", "TEAM"], 0, true),
+        ("ascii", &["plugin", "list"], 1, false),
+        ("lib", &["plugin", "show", "team"], 1, false),
+        ("lib", &["plugin", "versions", "multi"], 1, false),
+        ("nodb", &["plugin", "doctor", "--list-checks"], 1, false),
+        ("lib", &["plugin", "why", "base"], 1, false),
+        (
+            "lib",
+            &["plugin", "show", "team", "--format", "json"],
+            1,
+            true,
+        ),
+        ("ascii", &["plugin", "list"], 2, false),
+        ("lib", &["plugin", "show", "team"], 2, false),
+        ("lib", &["plugin", "versions", "multi"], 2, false),
+        ("lib", &["plugin", "ls", "--format", "json"], 2, true),
+    ];
+    for (i, (state, args, kind, answered)) in cases.into_iter().enumerate() {
+        let run = run_of(state, args);
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[state]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = match kind {
+            0 => cli_rs::run(
+                &mut Telemetry(in_home),
+                "dist/bin.js",
+                &run.args,
+                &package_version(),
+            ),
+            1 => cli_rs::run(
+                &mut Colored(in_home),
+                "dist/bin.js",
+                &run.args,
+                &package_version(),
+            ),
+            _ => cli_rs::run(
+                &mut Tty(in_home),
+                "dist/bin.js",
+                &run.args,
+                &package_version(),
+            ),
+        };
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{kind} {args:?}"
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{kind} {args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
