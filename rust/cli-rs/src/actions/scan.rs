@@ -265,7 +265,7 @@ fn entries(dir: &Path, out: &mut HashSet<PathBuf>) {
 /// Runs `work` on the opened library. A run it hands back (`None`) leaves the library as it
 /// found it: the transaction `work` opens rolls back, and this removes the blobs
 /// `upsertResource` wrote outside it, and the database (and its folder) when this run made it.
-fn library(ctx: &Ctx, work: impl FnOnce(&Db) -> Option<Printed>) -> Option<Printed> {
+pub(super) fn library(ctx: &Ctx, work: impl FnOnce(&Db) -> Option<Printed>) -> Option<Printed> {
     let dir = PathBuf::from(db_rs::paths::harnesstap_dir(ctx));
     let db_path = db_rs::paths::db_path(ctx);
     let (had_dir, had_db) = (dir.exists(), Path::new(&db_path).exists());

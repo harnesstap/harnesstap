@@ -847,36 +847,38 @@ fn scan_runs_match_the_original() {
     assert_eq!(answered, 392);
 }
 
+/// The sandbox with colors forced on (chalk's FORCE_COLOR).
+struct Colored(InHome);
+impl Host for Colored {
+    fn var(&self, name: &str) -> Option<String> {
+        match name {
+            "FORCE_COLOR" => Some("1".into()),
+            "NO_COLOR" => None,
+            _ => self.0.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        false
+    }
+    fn stderr_is_tty(&self) -> bool {
+        false
+    }
+    fn stdin_is_tty(&self) -> bool {
+        false
+    }
+    fn cwd(&self) -> Option<String> {
+        self.0.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
 /// With colors on, a human `scan` (themed) and the JSON one that warns about `--global` go to
 /// the original before anything is written; plain JSON is still answered.
 #[test]
 fn colored_scans_hand_back_before_writing() {
-    struct Colored(InHome);
-    impl Host for Colored {
-        fn var(&self, name: &str) -> Option<String> {
-            match name {
-                "FORCE_COLOR" => Some("1".into()),
-                "NO_COLOR" => None,
-                _ => self.0.var(name),
-            }
-        }
-        fn stdout_is_tty(&self) -> bool {
-            false
-        }
-        fn stderr_is_tty(&self) -> bool {
-            false
-        }
-        fn stdin_is_tty(&self) -> bool {
-            false
-        }
-        fn cwd(&self) -> Option<String> {
-            self.0.cwd()
-        }
-        fn profile_names(&mut self) -> ProfileNames {
-            ProfileNames::Names(Vec::new())
-        }
-        fn telemetry_prologue(&mut self, _: &[String]) {}
-    }
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
         .expect("fixtures/scan-runs.json");
     let find = |state: &str, args: &[&str]| {
@@ -899,6 +901,155 @@ fn colored_scans_hand_back_before_writing() {
             find("codexPlugin/fresh", &["scan", "--format", "json"]),
             true,
         ),
+    ];
+    for (i, (run, answered)) in cases.into_iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = Colored(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{:?}",
+            run.args
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// A status JSON output with the hashes of plugin imports masked: their metadata carries
+/// `imported_at`, so the hash changes with the clock.
+fn mask_import_status_hashes(stdout: &str) -> String {
+    let Ok(mut value) = serde_json::from_str::<Value>(stdout) else {
+        return stdout.to_owned();
+    };
+    if let Some(resources) = value
+        .pointer_mut("/project_resources/on_disk/resources")
+        .and_then(Value::as_array_mut)
+    {
+        for r in resources {
+            if r["metadata"].to_string().contains("imported_at") {
+                r["content_hash"] = json!("<hash>");
+            }
+        }
+    }
+    value.to_string()
+}
+
+/// `tests/fixtures/status-runs.json` (`make-status-fixtures.mjs`): `status` over project trees,
+/// plugin sources (one the port holds), a git origin and a lockfile, with no database, an empty one, an import with
+/// no project (fresh, edited or with files removed), a linked project, a pending update and an
+/// active profile or environment. An answered run must print what the original did and leave
+/// what it left (`after` is `null` when it changed nothing); a run handed back must leave every
+/// file and row as it found them.
+#[test]
+fn status_runs_match_the_original() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/status-runs.json"))
+        .expect("fixtures/status-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-status-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (0, Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                let got = (
+                    mask_import_status_hashes(&norm(&stdout, &home, true)),
+                    norm(&stderr, &home, true),
+                    code,
+                );
+                let want = (
+                    mask_import_status_hashes(&run.stdout),
+                    run.stderr.clone(),
+                    run.code,
+                );
+                if got != want {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, want.2, want.0, want.1, got.2, got.0, got.1
+                    ));
+                }
+                let left = if run.after.is_null() {
+                    before
+                } else {
+                    sorted(run.after.clone())
+                };
+                if after != left {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {left}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing\n  before {before}\n  after  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("{answered} of {} status runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: a git origin, a lockfile, an active profile or environment, a pending
+    // update, a linked project and a held plugin scan. Any other hand-back is a regression in what the port covers.
+    assert_eq!(answered, 219);
+}
+
+/// With colors on, a human `status` (themed) goes to the original before the database is
+/// created; JSON is still answered.
+#[test]
+fn colored_status_hands_back_before_writing() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/status-runs.json"))
+        .expect("fixtures/status-runs.json");
+    let find = |state: &str, args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == state && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-status-color-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        (find("claude/fresh", &["status"]), false),
+        (find("claude/fresh", &["status", "--check"]), false),
+        (find("claude/fresh", &["status", "--format", "json"]), true),
     ];
     for (i, (run, answered)) in cases.into_iter().enumerate() {
         let home = format!("{base}/{i}");
@@ -1010,32 +1161,6 @@ fn resource_runs_match_the_original() {
 /// one still answers.
 #[test]
 fn colored_resource_writes_hand_back_before_writing() {
-    struct Colored(InHome);
-    impl Host for Colored {
-        fn var(&self, name: &str) -> Option<String> {
-            match name {
-                "FORCE_COLOR" => Some("1".into()),
-                "NO_COLOR" => None,
-                _ => self.0.var(name),
-            }
-        }
-        fn stdout_is_tty(&self) -> bool {
-            false
-        }
-        fn stderr_is_tty(&self) -> bool {
-            false
-        }
-        fn stdin_is_tty(&self) -> bool {
-            false
-        }
-        fn cwd(&self) -> Option<String> {
-            self.0.cwd()
-        }
-        fn profile_names(&mut self) -> ProfileNames {
-            ProfileNames::Names(Vec::new())
-        }
-        fn telemetry_prologue(&mut self, _: &[String]) {}
-    }
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
         .expect("fixtures/resource-runs.json");
     let find = |args: &[&str]| {

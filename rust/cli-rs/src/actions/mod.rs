@@ -18,6 +18,7 @@ mod pack;
 mod resource;
 mod resource_show;
 mod scan;
+mod status;
 mod table;
 mod targets;
 mod trust;
@@ -94,6 +95,7 @@ pub fn run(
             with_selector_notices(|| resource::scope(call, &Ctx { host, args, shown }))
         }
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
+        ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
