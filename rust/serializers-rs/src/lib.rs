@@ -19,6 +19,7 @@ pub mod goose;
 pub mod grok_build;
 pub mod js;
 pub mod kiro_hooks;
+pub mod materialize;
 pub mod minimax_code;
 pub mod muse_code;
 pub mod opencode;
