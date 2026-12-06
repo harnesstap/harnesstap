@@ -14,6 +14,7 @@ mod audit;
 mod config;
 mod harness;
 mod help;
+mod init;
 mod lock;
 mod pack;
 mod plugin;
@@ -98,6 +99,7 @@ pub fn run(
         ["resource", "scope"] => {
             with_selector_notices(|| resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
         ["plugin", "list"] => plugin::list(call, &Ctx { host, args, shown }),
         ["plugin", "show"] => plugin::show(call, &Ctx { host, args, shown }),

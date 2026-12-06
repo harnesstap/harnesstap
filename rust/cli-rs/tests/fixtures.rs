@@ -1274,6 +1274,237 @@ fn resource_show_on_a_tty_answers_only_json() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// A snapshot whose `plugin_resources` rows are compared as a set, with their `order` values
+/// as a sorted list: `seedDefaultProfileFromLibrary` attaches in `listResources()` order
+/// (`updated_at DESC`), and which upserts share a millisecond depends on timing in the
+/// original as in the port.
+fn attachments_unordered(mut snapshot: Value) -> Value {
+    if let Some(rows) = snapshot["tables"]["plugin_resources"].as_array_mut() {
+        let mut orders: Vec<i64> = rows.iter().filter_map(|r| r["order"].as_i64()).collect();
+        orders.sort_unstable();
+        for row in rows.iter_mut() {
+            if let Some(row) = row.as_object_mut() {
+                row.remove("order");
+            }
+        }
+        rows.sort_by_key(Value::to_string);
+        snapshot["tables"]["plugin_resource_orders"] = json!(orders);
+    }
+    snapshot
+}
+
+/// `tests/fixtures/init-runs.json` (`make-init-fixtures.mjs`): `init` over HOME trees (harness
+/// folders, a broken settings file, non-ASCII names, custom tracked directories, a bad tracked
+/// file) by every flag on a fresh HOME, and the main argvs on an empty database, an earlier
+/// init, a harness preference, another profile, the legacy `default` profile, an `empty` active
+/// pointer, an existing environment and files that arrive after an init. An answered run must
+/// print what the original did and leave what it left; a run handed back must leave every file
+/// and row as it found them.
+#[test]
+fn init_runs_match_the_original() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+        .expect("fixtures/init-runs.json");
+    let version = package_version();
+    // The recorder's own base: path cells are measured before `$HOME` replaces them.
+    let base = "/tmp/ht-cli-init";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (0, Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let left = if run.after.is_null() {
+                    before
+                } else {
+                    sorted(run.after.clone())
+                };
+                let (after, left) = (attachments_unordered(after), attachments_unordered(left));
+                if after != left {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {left}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing\n  before {before}\n  after  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("{answered} of {} init runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: the legacy `default` profile (24) and a human table with a non-ASCII
+    // tracked path (21). Any other hand-back is a regression in what the port covers.
+    assert_eq!(answered, 267);
+}
+
+/// The sandbox with some variables changed and stdout maybe a TTY.
+struct Tweaked {
+    inner: InHome,
+    vars: &'static [(&'static str, Option<&'static str>)],
+    tty: bool,
+}
+impl Host for Tweaked {
+    fn var(&self, name: &str) -> Option<String> {
+        match self.vars.iter().find(|(k, _)| *k == name) {
+            Some((_, v)) => v.map(str::to_owned),
+            None => self.inner.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        self.tty
+    }
+    fn stderr_is_tty(&self) -> bool {
+        false
+    }
+    fn stdin_is_tty(&self) -> bool {
+        false
+    }
+    fn cwd(&self) -> Option<String> {
+        self.inner.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+/// `init` hands back before writing on a TTY (wizard, completion and catalog prompts), with
+/// colors on for human output, and with `HARNESSTAP_FORCE_WIZARD` outside CI; JSON with colors
+/// on still answers.
+#[test]
+fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+        .expect("fixtures/init-runs.json");
+    let find = |args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == "claude/fresh" && r.args == args)
+            .unwrap()
+    };
+    const COLORS: &[(&str, Option<&str>)] = &[("FORCE_COLOR", Some("1")), ("NO_COLOR", None)];
+    const WIZARD: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", None),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    // argv, variables changed, stdout a TTY, answered.
+    type Case = (
+        &'static [&'static str],
+        &'static [(&'static str, Option<&'static str>)],
+        bool,
+        bool,
+    );
+    // `CI` counts unless blank, `0`, `false` or `no` (trimmed, any case).
+    const CI_ZERO: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", Some("0")),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const CI_FALSE: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", Some(" FALSE ")),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const CI_NO: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", Some("no")),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const CI_BLANK: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", Some(" ")),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const CI_ON: &[(&str, Option<&str>)] = &[
+        ("HARNESSTAP_FORCE_WIZARD", Some("1")),
+        ("CI", Some("1")),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    let cases: [Case; 11] = [
+        (&["init"], &[], true, false),
+        (&["init", "--format", "json"], &[], true, false),
+        (&["init"], COLORS, false, false),
+        (&["init", "--format", "json"], COLORS, false, true),
+        (&["init"], WIZARD, false, false),
+        (
+            &["init", "--harnesses", "codex,claude-code"],
+            WIZARD,
+            false,
+            true,
+        ),
+        (&["init"], CI_ZERO, false, false),
+        (&["init"], CI_FALSE, false, false),
+        (&["init"], CI_NO, false, false),
+        (&["init"], CI_BLANK, false, false),
+        (&["init"], CI_ON, false, true),
+    ];
+    let base = "/tmp/ht-cli-init-tweak";
+    let _ = std::fs::remove_dir_all(base);
+    for (i, (args, vars, tty, answered)) in cases.into_iter().enumerate() {
+        let run = find(args);
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = Tweaked {
+            inner: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            vars,
+            tty,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{args:?} {vars:?} tty={tty}"
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
 #[derive(Deserialize)]
 struct PluginRun {
     state: String,
