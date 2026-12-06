@@ -1,0 +1,336 @@
+//! `scan` (`handleScanCommand` in `src/cli/commands/project.ts`), on the `serializers_rs`
+//! scanner: `scanPluginSource` with `persistPluginSourceScanResults`, and
+//! `scanProjectWithPluginSource` with `persistMergedProjectScan`, then the project link.
+//!
+//! Every database write runs in one transaction, committed only once the output is built: a
+//! hold or any error the port does not word rolls it back and hands the run back. Handed back
+//! as well: a TTY (spinner, conflict prompt), colored output, `--global` installs of a plugin
+//! source, and a project keyed by its git origin (`resolveProjectIdentity` is ported for path
+//! keys only).
+
+use std::collections::HashSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use db_rs::connection::Db;
+
+use emit_rs::js::truthy;
+use harness_rs::project_identity::{
+    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+};
+use harness_rs::scanner::detect_platforms;
+use models_rs::SystemClock;
+use models_rs::resource::ConflictPolicy;
+use serde_json::{Map, Value, json};
+use serializers_rs::plugin_source::scan_plugin_source;
+use serializers_rs::scan_persist::{
+    PersistScanOptions, persist_merged_project_scan, persist_plugin_source_scan_results,
+};
+use serializers_rs::scanner::{
+    ScanResult, drop_harness_skills_duplicating_plugin_source, has_shared_project_resource_files,
+    is_plugin_source_path, scan_project_with_plugin_source,
+};
+
+use super::audit::count;
+use super::harness::{ctx as model_ctx, open};
+use super::targets::resolve_user_path;
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown};
+use crate::commander::ActionCall;
+
+/// `  · <type> <name>` for each resource (muted).
+fn resource_lines(out: &mut Printed, resources: &[Value]) -> Option<()> {
+    for r in resources {
+        let field = |k: &str| r.get(k).and_then(Value::as_str);
+        out.log(&format!("  · {} {}", field("type")?, field("name")?));
+    }
+    Some(())
+}
+
+/// `printPluginScanDryRun` and the plugin lines after a persist (`ui.success`).
+fn plugin_lines(out: &mut Printed, imports: &[Value], prefix: &str) -> Option<()> {
+    for import in imports {
+        let resources = import.get("resources")?.as_array()?;
+        let name = import.get("plugin_name")?.as_str()?;
+        out.log(&format!(
+            "{prefix}✓ {name} · {}",
+            count(resources.len(), "resource")
+        ));
+        resource_lines(out, resources)?;
+    }
+    Some(())
+}
+
+/// `printProjectScanResults`.
+fn project_lines(out: &mut Printed, results: &[ScanResult], counts: Option<&[(String, usize)]>) {
+    for result in results.iter().filter(|r| !r.resources.is_empty()) {
+        let (prefix, n) = match counts {
+            None => ("[dry run] ", result.resources.len()),
+            Some(counts) => (
+                "",
+                counts
+                    .iter()
+                    .find(|(id, _)| *id == result.platform_id)
+                    .map_or(result.resources.len(), |(_, n)| *n),
+            ),
+        };
+        out.log(&format!(
+            "{prefix}✓ {} · {}",
+            result.platform_id,
+            count(n, "resource")
+        ));
+        // Every resource the scan returned has a string type and name.
+        let _ = resource_lines(out, &result.resources);
+    }
+}
+
+fn values<T: serde::Serialize>(items: &[T]) -> Option<Value> {
+    serde_json::to_value(items).ok()
+}
+
+/// `scan [path]`.
+pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let host = ctx.host;
+    // A TTY shows a spinner and may prompt on conflicts.
+    if host.stdout_is_tty() {
+        return None;
+    }
+    // The original opens the database first, so before each error it prints.
+    let format = match output_format(call) {
+        Ok(f) => f,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    let opts = call.opts();
+    let flag = |k: &str| opts.get(k).is_some_and(truthy);
+    let (dry_run, global) = (flag("dryRun"), flag("global"));
+    let harness = opt_str(call, "harness").filter(|s| !s.is_empty());
+    let json = matches!(format, Format::Json);
+    let arg = call.args.first().and_then(Value::as_str).unwrap_or(".");
+    let cwd = host.cwd()?;
+    let env = |name: &str| host.var(name);
+    let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
+    let root = resolve_user_path(arg, &home, &cwd);
+    if !Path::new(&root).exists() {
+        open(host)?;
+        return Some(fail(&format!("Directory not found: {arg}."), &[]));
+    }
+    let has_harness_signals =
+        !detect_platforms(&root).is_empty() || has_shared_project_resource_files(&root).ok()?;
+    let plugin_source = !has_harness_signals && is_plugin_source_path(&root);
+    let error = if plugin_source && harness.is_some() && !global {
+        Some("--harness without --global is not supported when scanning a plugin source")
+    } else if !plugin_source && global {
+        Some("--global is only supported when scanning a plugin source")
+    } else {
+        None
+    };
+    if let Some(message) = error {
+        open(host)?;
+        return Some(thrown(message));
+    }
+    // `ui` lines are themed: colored output stays with the original.
+    let warns_global = plugin_source && dry_run && global;
+    if (!json || warns_global) && !ctx.answers(true) {
+        return None;
+    }
+    if plugin_source {
+        if dry_run {
+            return plugin_dry_run(ctx, &root, json, global);
+        }
+        // Installing into the harnesses' global folders is not ported.
+        if global {
+            return None;
+        }
+        return persist_plugin_source(ctx, &root, json);
+    }
+    if !has_harness_signals {
+        open(host)?;
+        let mut out = Printed::ui();
+        out.warn(&format!(
+            "No harness resources found in this directory ({root})."
+        ));
+        out.hint("If you need to scan your global harness configuration, use `ht init`.");
+        return Some(out);
+    }
+    // JSON returns before the project link; a git origin key is not ported.
+    let identity = (!dry_run && !json).then(|| resolve_project_identity(&cwd, &root));
+    if identity == Some(Identity::Origin) {
+        return None;
+    }
+    let namespace = opt_str(call, "namespace").unwrap_or("project");
+    library(ctx, |db| {
+        let model = model_ctx(db, &env);
+        if dry_run {
+            let (raw, plugin) = scan_project_with_plugin_source(&model, &root, harness).ok()?;
+            let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin).ok()?;
+            if json {
+                return Some(print_json(
+                    &json!({ "dry_run": true, "harness": values(&harness)?, "plugin": plugin }),
+                ));
+            }
+            let mut out = Printed::ui();
+            project_lines(&mut out, &harness, None);
+            plugin_lines(&mut out, &plugin, "[dry run] ")?;
+            return Some(out);
+        }
+        // `resolveScanConflictPolicy` off a TTY.
+        let policy = if flag("overwrite") {
+            ConflictPolicy::Overwrite
+        } else if flag("skipExisting") {
+            ConflictPolicy::Skip
+        } else {
+            ConflictPolicy::Fail
+        };
+        // Rolled back when dropped: on a hold, an error or a hand-back.
+        let tx = db.conn.unchecked_transaction().ok()?;
+        let merged = persist_merged_project_scan(
+            &model,
+            &root,
+            harness,
+            PersistScanOptions {
+                conflict_policy: Some(policy),
+                namespace: Some(namespace),
+                origin_ref: Some(&root),
+            },
+        )
+        .ok()?;
+        let persisted = &merged.harness;
+        let printed = if !persisted.conflicts.is_empty() {
+            thrown(&format!(
+                "{}. Use --overwrite or --skip-existing.",
+                count(persisted.conflicts.len(), "resource conflict")
+            ))
+        } else if json {
+            let counts: Map<String, Value> = persisted
+                .imported_counts
+                .iter()
+                .map(|(id, n)| (id.clone(), json!(n)))
+                .collect();
+            print_json(&json!({
+                "harness": {
+                    "resources": values(&persisted.resources)?,
+                    "resolved": values(&persisted.resolved)?,
+                    "importedCounts": counts,
+                    "conflicts": [],
+                },
+                "plugin": merged.scan_plugin,
+            }))
+        } else {
+            let mut out = Printed::ui();
+            project_lines(
+                &mut out,
+                &merged.scan_harness,
+                Some(&persisted.imported_counts),
+            );
+            plugin_lines(&mut out, &merged.scan_plugin, "")?;
+            let identity = identity.as_ref()?;
+            let existing = find_project_for_root(&model, identity)?.ok()?;
+            let name = ensure_project_for_root(&model, identity)?.ok()?.name;
+            match existing {
+                None => {
+                    out.log("");
+                    out.success(&format!("Project linked: {name}"));
+                    out.hint("Enables apply snapshots, drift checks (status --check), history, and revert for this folder.");
+                }
+                Some(p) if db_rs::paths::posix_resolve(&cwd, &p.local_path) != root => {
+                    out.hint(&format!("Updated local path for {name}."));
+                }
+                Some(_) => {}
+            }
+            out
+        };
+        tx.commit().ok()?;
+        Some(printed)
+    })
+}
+
+/// Paths under `dir` (and `dir`), without following links.
+fn entries(dir: &Path, out: &mut HashSet<PathBuf>) {
+    if fs::symlink_metadata(dir).is_err() {
+        return;
+    }
+    out.insert(dir.to_path_buf());
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            entries(&path, out);
+        } else {
+            out.insert(path);
+        }
+    }
+}
+
+/// Runs `work` on the opened library. A run it hands back (`None`) leaves the library as it
+/// found it: the transaction `work` opens rolls back, and this removes the blobs
+/// `upsertResource` wrote outside it, and the database (and its folder) when this run made it.
+fn library(ctx: &Ctx, work: impl FnOnce(&Db) -> Option<Printed>) -> Option<Printed> {
+    let dir = PathBuf::from(db_rs::paths::harnesstap_dir(ctx));
+    let db_path = db_rs::paths::db_path(ctx);
+    let (had_dir, had_db) = (dir.exists(), Path::new(&db_path).exists());
+    let blobs = dir.join("blobs");
+    let mut before = HashSet::new();
+    entries(&blobs, &mut before);
+    let printed = open(ctx.host).and_then(|db| work(&db));
+    if printed.is_none() {
+        let mut after = HashSet::new();
+        entries(&blobs, &mut after);
+        let mut added: Vec<_> = after.difference(&before).collect();
+        // Deepest first: a folder after what it holds.
+        added.sort_by(|a, b| b.cmp(a));
+        for path in added {
+            let _ = fs::remove_file(path).or_else(|_| fs::remove_dir(path));
+        }
+        if !had_db {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                let _ = fs::remove_file(format!("{db_path}{suffix}"));
+            }
+        }
+        if !had_dir {
+            let _ = fs::remove_dir(&dir);
+        }
+    }
+    printed
+}
+
+/// `scan --dry-run` of a plugin source: `scanPluginSource`, nothing stored.
+fn plugin_dry_run(ctx: &Ctx, root: &str, json: bool, global: bool) -> Option<Printed> {
+    let imports = scan_plugin_source(root, &SystemClock).ok()?;
+    open(ctx.host)?;
+    let mut out = if json {
+        print_json(&json!({ "dry_run": true, "imports": imports }))
+    } else {
+        let mut out = Printed::ui();
+        plugin_lines(&mut out, &imports, "[dry run] ")?;
+        out
+    };
+    if global {
+        out.stdout = format!("⚠ --global is ignored with --dry-run\n{}", out.stdout);
+        out.themed = true;
+    }
+    Some(out)
+}
+
+/// `scanAndPersistPluginSource` and its output.
+fn persist_plugin_source(ctx: &Ctx, root: &str, json: bool) -> Option<Printed> {
+    let imports = scan_plugin_source(root, &SystemClock).ok()?;
+    let env = |name: &str| ctx.host.var(name);
+    library(ctx, |db| {
+        let tx = db.conn.unchecked_transaction().ok()?;
+        let persisted = persist_plugin_source_scan_results(&model_ctx(db, &env), &imports).ok()?;
+        let printed = if json {
+            print_json(&json!({
+                "imports": imports,
+                "resources": values(&persisted.resources)?,
+                "snapshots": values(&persisted.snapshots)?,
+            }))
+        } else {
+            let mut out = Printed::ui();
+            plugin_lines(&mut out, &imports, "")?;
+            out
+        };
+        tx.commit().ok()?;
+        Some(printed)
+    })
+}

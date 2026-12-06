@@ -24,7 +24,7 @@ use crate::Host;
 use crate::commander::ActionCall;
 
 /// `resolveUserPath(arg, { mustExist: true })` against `cwd`.
-fn resolve_user_path(arg: &str, home: &str, cwd: &str) -> String {
+pub(super) fn resolve_user_path(arg: &str, home: &str, cwd: &str) -> String {
     let trimmed = emit_rs::js::trim(arg);
     let expanded = if trimmed == "~" {
         home.to_owned()
