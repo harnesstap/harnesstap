@@ -537,6 +537,9 @@ fn rebuild(home: &str, before: &Value) {
         match content {
             Value::Bool(true) => std::fs::create_dir_all(&full).unwrap(),
             Value::String(s) if s != "<db>" => std::fs::write(&full, s).unwrap(),
+            Value::Object(link) => {
+                std::os::unix::fs::symlink(link["$link"].as_str().unwrap(), &full).unwrap()
+            }
             _ => {}
         }
     }
@@ -579,7 +582,10 @@ fn harness_snapshot(home: &str) -> Value {
         for e in entries {
             let name = e.file_name().to_string_lossy().into_owned();
             let path = format!("{rel}{name}");
-            if e.path().is_dir() {
+            if e.file_type().unwrap().is_symlink() {
+                let target = std::fs::read_link(e.path()).unwrap();
+                files.insert(path, json!({ "$link": target.to_string_lossy() }));
+            } else if e.path().is_dir() {
                 files.insert(format!("{path}/"), Value::Bool(true));
                 walk(&e.path(), &format!("{path}/"), files);
             } else if [".db", ".db-wal", ".db-shm", ".db-journal"]
@@ -913,6 +919,232 @@ fn colored_scans_hand_back_before_writing() {
         if !answered {
             assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
         }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// `tests/fixtures/resource-runs.json` (`make-resource-fixtures.mjs`): `resource show`,
+/// `delete`, `scope` and `sync` with no database, an empty one and a library with files,
+/// plugins and attachments. An answered run must print and leave what the original did; a run
+/// handed back must leave every file and row as it found them.
+#[test]
+fn resource_runs_match_the_original() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+        .expect("fixtures/resource-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-resource-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        // The real path: `show` shortens paths under HOME, which the recorded rows hold real.
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state, run.args, run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = sorted(run.after.clone());
+                if after != want {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {want}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                handed_back.push(format!("[{}] {}", run.state, run.args.join(" ")));
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Plugins shown for humans, `null` metadata, a timestamp not in `toISOString`'s form, and
+    // `sync`.
+    assert_eq!(
+        handed_back,
+        [
+            "[lib] resource show toolkit",
+            "[lib] resource show nullmeta",
+            "[lib] resource show baddate",
+            "[lib] resource sync --dry-run",
+        ]
+    );
+}
+
+/// A human answer that writes is themed: with colors on it hands back before writing; a JSON
+/// one still answers.
+#[test]
+fn colored_resource_writes_hand_back_before_writing() {
+    struct Colored(InHome);
+    impl Host for Colored {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "FORCE_COLOR" => Some("1".into()),
+                "NO_COLOR" => None,
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+        .expect("fixtures/resource-runs.json");
+    let find = |args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == "lib" && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-resource-color-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        (find(&["resource", "delete", "lint"]), false),
+        (
+            find(&["resource", "scope", "deploy", "--add", "cursor"]),
+            false,
+        ),
+        (find(&["resource", "show", "lint"]), false),
+        (
+            find(&[
+                "resource",
+                "scope",
+                "deploy",
+                "--add",
+                "gemini-cli",
+                "--format",
+                "json",
+            ]),
+            true,
+        ),
+    ];
+    for (i, (run, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = Colored(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{:?}",
+            run.args
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// On a TTY a human `show` hands back (the original may style or size it to the terminal);
+/// JSON still answers.
+#[test]
+fn resource_show_on_a_tty_answers_only_json() {
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+        .expect("fixtures/resource-runs.json");
+    let find = |args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == "lib" && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-resource-tty-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        (find(&["resource", "show", "lint"]), false),
+        (
+            find(&["resource", "show", "lint", "--format", "json"]),
+            true,
+        ),
+    ];
+    for (i, (run, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &run.before);
+        let mut host = Tty(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{:?}",
+            run.args
+        );
     }
     let _ = std::fs::remove_dir_all(base);
 }

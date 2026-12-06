@@ -1,15 +1,18 @@
 //! `resource list` (`handleResourceListCommand` in `src/cli/commands/resource.ts`), with
 //! `handlers/resource-list.ts`, the non-interactive tables of `ui/resource-list-render.ts`,
 //! the names of `ui/resource-display.ts` and `ui/hook-display.ts`, and `formatRelativeTime`.
-//! The other `resource` subcommands stay in the original. The wizard, a TTY, colors, text
-//! other than printable ASCII in the table, and timestamps this port does not read hand
-//! back.
+//! The wizard, a TTY, colors, text other than printable ASCII in the table, and timestamps
+//! this port does not read hand back. `resource delete` and `resource scope` live here too;
+//! `show` is in `resource_show.rs`; `sync` stays in the original.
 
 use std::collections::{HashMap, HashSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use emit_rs::js::{trim, truthy};
-use models_rs::resource::{LISTABLE_RESOURCE_TYPES, ListFilters, Resource, list_resources};
+use emit_rs::js::{trim, truthy, utf16_len};
+use models_rs::resource::{
+    LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup, delete_resource,
+    list_resources, resolve_resource,
+};
 use regex::Regex;
 use serde_json::Value;
 
@@ -25,7 +28,7 @@ const RESOURCE_TYPES: [&str; 11] = LISTABLE_RESOURCE_TYPES;
 const PER_TYPE_LIMIT: usize = 10;
 
 /// `quoteName` (`src/copy/cli.ts`).
-fn quote_name(name: &str) -> String {
+pub(super) fn quote_name(name: &str) -> String {
     format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
@@ -147,15 +150,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let show_id = call.opts().get("showId").is_some_and(truthy);
     let limit = (!call.opts().get("all").is_some_and(truthy)).then_some(PER_TYPE_LIMIT);
-    let clock = Clock {
-        now_ms: SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .ok()?
-            .as_millis()
-            .try_into()
-            .ok()?,
-        utc: matches!(host.var("TZ").as_deref(), Some("UTC" | "Etc/UTC")),
-    };
+    let clock = Clock::now(host)?;
     let total = rows.len();
     let text = if resource_type.is_some() {
         render_section(&rows, show_id, limit, &clock, Some(&count(total)))?
@@ -185,6 +180,220 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         stderr: String::new(),
         code: 0,
         themed: true,
+    })
+}
+
+/// `shouldUseWizard({ format, missingRequiredArgs: true })`. ponytail: either TTY counts
+/// (the original needs both), so a run that might prompt hands back.
+pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
+    let host = ctx.host;
+    let ci = host
+        .var("CI")
+        .map(|v| trim(&v).to_lowercase())
+        .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
+    (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
+        || host.stdin_is_tty()
+        || host.stdout_is_tty())
+        && !ci
+        && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
+        && !ctx.args.iter().any(|a| a == "--no-interactive")
+        && !json
+}
+
+/// `resource delete`. Hands back the wizard; deletes only when Rust prints the outcome.
+pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let host = ctx.host;
+    let selector = call
+        .args
+        .first()
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
+    // The original opens the database before parsing --format.
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    if selector.is_none() && wizard(ctx, matches!(format, Format::Json)) {
+        return None;
+    }
+    let db = open(host)?;
+    let Some(selector) = selector else {
+        return Some(fail(
+            "missing required argument 'resource'",
+            &["Run ht resource delete --help to see the options."],
+        ));
+    };
+    let env = |name: &str| host.var(name);
+    let mctx = model_ctx(&db, &env);
+    let not_found = || {
+        fail(
+            &format!("No resource named {}.", quote_name(selector)),
+            &["Run ht resource list to see your resources."],
+        )
+    };
+    match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+        ResourceLookup::NotFound => Some(not_found()),
+        ResourceLookup::Ambiguous { matches } => {
+            let mut out = fail(
+                &format!("Ambiguous resource name: {}.", quote_name(selector)),
+                &[],
+            );
+            for m in matches {
+                let pad = 14usize.saturating_sub(utf16_len(&m.resource_type));
+                out.stdout.push_str(&format!(
+                    "  {} {}{} {}\n",
+                    m.id,
+                    m.resource_type,
+                    " ".repeat(pad),
+                    m.name
+                ));
+            }
+            out.themed = true;
+            Some(out)
+        }
+        ResourceLookup::Found { resource } => {
+            if !ctx.answers(true) {
+                return None;
+            }
+            if !delete_resource(&mctx, &resource.id).ok()? {
+                return Some(not_found());
+            }
+            let mut out = Printed::ui();
+            out.success(&format!(
+                "Deleted {} \"{}\"",
+                resource.resource_type, resource.name
+            ));
+            Some(out)
+        }
+    }
+}
+
+/// `resource scope <name> --add <harnesses>` (`addHarnessesToResourceScope` in
+/// `services/resource-scope.ts`, `scopeLine` in `copy/scope.ts`). Every scope is worked out
+/// before the writes, which run in one transaction once the outcome is known to be printed.
+pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let host = ctx.host;
+    let selector = call.args.first().and_then(Value::as_str)?;
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    let raw = super::opt_str(call, "add")?;
+    // parseHarnessIdList
+    let mut ids: Vec<&str> = Vec::new();
+    for id in raw.split(',').map(trim).filter(|id| !id.is_empty()) {
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    let db = open(host)?;
+    let env = |name: &str| host.var(name);
+    let mctx = model_ctx(&db, &env);
+    let error = |message: String| Some(fail(&message, &[]));
+    let resource = match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+        ResourceLookup::NotFound => {
+            return error(format!("Error: \"{selector}\" isn't in your library."));
+        }
+        ResourceLookup::Ambiguous { .. } => {
+            return error(format!(
+                "Error: \"{selector}\" matches more than one resource."
+            ));
+        }
+        ResourceLookup::Found { resource } => resource,
+    };
+    if let Some(unknown) = ids
+        .iter()
+        .find(|id| platforms_rs::get_platform(id).is_none())
+    {
+        return error(format!("Error: Unknown harness \"{unknown}\"."));
+    }
+    if ids.is_empty() {
+        return error("Error: Pass at least one harness id.".into());
+    }
+    let added = serde_json::json!({ "kind": "subset", "harnesses": ids });
+    let plugins = plugin_model_rs::list_plugins_attaching_resource(&mctx, &resource.id).ok()?;
+    if plugins.is_empty() {
+        return error(format!(
+            "Error: \"{}\" isn't attached to a profile or plugin.",
+            resource.name
+        ));
+    }
+    let mut scopes = Vec::new();
+    for plugin in &plugins {
+        let current =
+            plugin_model_rs::get_plugin_resource_harness_scope(&mctx, &plugin.id, &resource.id)
+                .ok()?;
+        let union = harness_scope_rs::port::union_harness_scopes(current, added.clone()).ok()?;
+        scopes.push((plugin.id.as_str(), union));
+    }
+    let last = scopes.last()?.1.clone();
+    let json = matches!(format, Format::Json);
+    let out = if json {
+        print_json(&serde_json::json!({
+            "name": resource.name,
+            "type": resource.resource_type,
+            "scope": last,
+            "plugins_updated": plugins.len(),
+        }))
+    } else {
+        let mut out = Printed::ui();
+        out.success(&format!(
+            "Updated \"{}\" scope. {}.",
+            resource.name,
+            scope_line(&last)?
+        ));
+        out
+    };
+    let mut out = out;
+    super::selector_notices(&mut out);
+    if !ctx.answers(out.themed) {
+        return None;
+    }
+    let tx = db.conn.unchecked_transaction().ok()?;
+    for (plugin_id, scope) in &scopes {
+        plugin_model_rs::set_plugin_resource_harness_scope(&mctx, plugin_id, &resource.id, scope)
+            .ok()?;
+    }
+    tx.commit().ok()?;
+    Some(out)
+}
+
+/// `scopeLine(scope)`.
+fn scope_line(scope: &Value) -> Option<String> {
+    if scope.get("kind")?.as_str()? == "all" {
+        return Some("Applies to all your harnesses".into());
+    }
+    let ids = scope
+        .get("harnesses")?
+        .as_array()?
+        .iter()
+        .map(|v| v.as_str())
+        .collect::<Option<Vec<_>>>()?;
+    let name =
+        |id: &&str| platforms_rs::get_platform(id).map_or((*id).to_owned(), |p| p.name.to_owned());
+    Some(match ids.len() {
+        0 => "Not set up for any harness yet".into(),
+        1 => format!("Only on {}", name(&ids[0])),
+        2 => format!("Only on {} and {}", name(&ids[0]), name(&ids[1])),
+        3 => format!(
+            "Only on {}, {} and {}",
+            name(&ids[0]),
+            name(&ids[1]),
+            name(&ids[2])
+        ),
+        n => format!(
+            "Only on {}, {}, {} and {} more",
+            name(&ids[0]),
+            name(&ids[1]),
+            name(&ids[2]),
+            n - 3
+        ),
     })
 }
 
@@ -296,7 +505,7 @@ fn render_section(
 }
 
 /// `shortenId` (`src/ui/format.ts`).
-fn shorten_id(id: &str) -> String {
+pub(super) fn shorten_id(id: &str) -> String {
     if id.chars().count() <= 10 || !id.is_ascii() {
         return id.to_owned();
     }
@@ -339,7 +548,7 @@ fn duplicate_plugin_names(resources: &[Resource]) -> HashSet<String> {
 }
 
 /// `formatResourceDisplayName` with `disambiguatePlugin`.
-fn display_name(resource: &Resource, human: &str, disambiguate: bool) -> String {
+pub(super) fn display_name(resource: &Resource, human: &str, disambiguate: bool) -> String {
     if resource.resource_type == "instruction" || is_agents_md(resource) {
         return human.to_owned();
     }
@@ -372,7 +581,7 @@ fn is_agents_md(resource: &Resource) -> bool {
 
 /// `resourceHumanName`. `None` for a hook whose text is not ASCII, where JavaScript's
 /// regular expressions and case mapping are not ported.
-fn human_name(resource: &Resource) -> Option<String> {
+pub(super) fn human_name(resource: &Resource) -> Option<String> {
     if resource.resource_type == "instruction" || is_agents_md(resource) {
         return Some(instruction_label(resource));
     }
@@ -647,7 +856,7 @@ fn command_short_token(command: &str) -> String {
 }
 
 /// `Date.parse` of `toISOString`'s form (`YYYY-MM-DDTHH:MM:SS[.sss]Z`), in milliseconds.
-fn parse_iso_ms(value: &str) -> Option<i64> {
+pub(super) fn parse_iso_ms(value: &str) -> Option<i64> {
     let b = value.as_bytes();
     let digits = |range: std::ops::Range<usize>| -> Option<i64> {
         let part = value.get(range)?;
@@ -709,15 +918,43 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 }
 
 /// `Date.now()` and whether the local time zone is UTC.
-struct Clock {
+pub(super) struct Clock {
     now_ms: i64,
-    utc: bool,
+    pub(super) utc: bool,
 }
 
 impl Clock {
+    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock> {
+        Some(Clock {
+            now_ms: SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .ok()?
+                .as_millis()
+                .try_into()
+                .ok()?,
+            utc: matches!(host.var("TZ").as_deref(), Some("UTC" | "Etc/UTC")),
+        })
+    }
+
+    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` outside UTC.
+    pub(super) fn absolute(&self, ms: i64) -> Option<String> {
+        const DAY: i64 = 86_400_000;
+        if !self.utc {
+            return None;
+        }
+        let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
+        let secs = ms.rem_euclid(DAY) / 1000;
+        Some(format!(
+            "{y}-{m:02}-{d:02} {:02}:{:02}:{:02}",
+            secs / 3600,
+            secs / 60 % 60,
+            secs % 60
+        ))
+    }
+
     /// `formatRelativeTime`. `None` for an absolute date outside UTC: the original prints
     /// it in the local time zone, which is not ported.
-    fn relative(&self, ms: i64) -> Option<String> {
+    pub(super) fn relative(&self, ms: i64) -> Option<String> {
         const MINUTE: i64 = 60_000;
         const HOUR: i64 = 60 * MINUTE;
         const DAY: i64 = 24 * HOUR;
@@ -743,6 +980,103 @@ impl Clock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct Fake {
+        vars: Vec<(&'static str, &'static str)>,
+        stdin: bool,
+        stdout: bool,
+    }
+
+    impl crate::Host for Fake {
+        fn var(&self, name: &str) -> Option<String> {
+            self.vars
+                .iter()
+                .find(|(k, _)| *k == name)
+                .map(|(_, v)| (*v).to_owned())
+        }
+        fn stdout_is_tty(&self) -> bool {
+            self.stdout
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            self.stdin
+        }
+        fn profile_names(&mut self) -> crate::ProfileNames {
+            crate::ProfileNames::Failed
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+
+    fn prompts(
+        vars: &[(&'static str, &'static str)],
+        tty: (bool, bool),
+        args: &[&str],
+        json: bool,
+    ) -> bool {
+        let host = Fake {
+            vars: vars.to_vec(),
+            stdin: tty.0,
+            stdout: tty.1,
+        };
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        let shown = |_: u8, _: bool| true;
+        wizard(
+            &Ctx {
+                host: &host,
+                args: &args,
+                shown: &shown,
+            },
+            json,
+        )
+    }
+
+    #[test]
+    fn wizard_like_should_use_wizard() {
+        const FORCE: (&str, &str) = ("HARNESSTAP_FORCE_WIZARD", "1");
+        assert!(!prompts(&[], (false, false), &[], false));
+        assert!(prompts(&[FORCE], (false, false), &[], false));
+        assert!(prompts(&[], (true, false), &[], false));
+        assert!(prompts(&[], (false, true), &[], false));
+        assert!(!prompts(
+            &[("HARNESSTAP_FORCE_WIZARD", "yes")],
+            (false, false),
+            &[],
+            false
+        ));
+        for ci in ["0", "false", "no", " ", "FALSE"] {
+            assert!(
+                prompts(&[FORCE, ("CI", ci)], (false, false), &[], false),
+                "{ci}"
+            );
+        }
+        assert!(!prompts(
+            &[FORCE, ("CI", " 1 ")],
+            (false, false),
+            &[],
+            false
+        ));
+        assert!(!prompts(
+            &[FORCE, ("HARNESSTAP_NO_INTERACTIVE", "1")],
+            (false, false),
+            &[],
+            false
+        ));
+        assert!(prompts(
+            &[FORCE, ("HARNESSTAP_NO_INTERACTIVE", "0")],
+            (false, false),
+            &[],
+            false
+        ));
+        assert!(!prompts(
+            &[FORCE],
+            (false, false),
+            &["--no-interactive"],
+            false
+        ));
+        assert!(!prompts(&[FORCE], (false, false), &[], true));
+    }
 
     #[test]
     fn relative_time_like_format_ts() {
