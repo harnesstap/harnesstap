@@ -40,7 +40,11 @@ pub(super) fn resolve_user_path(arg: &str, home: &str, cwd: &str) -> String {
 }
 
 /// `collectApplyPreferenceHarnesses`: the project's harnesses, else the global preference.
-fn preference_harnesses(ctx: &Ctx, cwd: &str, root: &str) -> Result<Vec<String>, String> {
+pub(crate) fn preference_harnesses(
+    ctx: &Ctx,
+    cwd: &str,
+    root: &str,
+) -> Result<Vec<String>, String> {
     let config = match get_project_by_local_path(ctx, cwd, root)? {
         Some(project) => get_project_harness_config(ctx, &project.id)?,
         None => None,

@@ -42,7 +42,7 @@ fn find(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Found> {
 
 /// Whether a `findProjectConfig` error reads as the original's: YAML, TOML and file system
 /// messages are worded differently here.
-pub(super) fn faithful(e: &ManifestError) -> bool {
+pub(crate) fn faithful(e: &ManifestError) -> bool {
     matches!(
         e.name.as_str(),
         "Error" | "PolicyError" | "BundleSymlinkError"
