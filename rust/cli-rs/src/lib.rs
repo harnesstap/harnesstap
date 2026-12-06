@@ -6,6 +6,7 @@
 //! (colored help, errors under `--verbose`) it says so and the original runs.
 
 pub mod actions;
+pub mod apply_summary;
 pub mod commander;
 pub mod tree;
 

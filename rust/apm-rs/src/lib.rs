@@ -5,6 +5,7 @@
 
 pub mod audit;
 pub mod dependencies;
+pub mod deploy_gate;
 pub mod executable_trust;
 pub mod git_resolve;
 pub mod hook_serialization;
