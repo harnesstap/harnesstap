@@ -313,6 +313,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       # The bundled ht-agent sidecar reports the package version, not -dev+<sha>.
       HT_RELEASE: "1"
@@ -453,6 +455,7 @@ jobs:
           echo "AppImage bundle succeeded: ${images[*]}"
 
       - name: Attach installers to GitHub release
+        id: attach
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -499,11 +502,26 @@ jobs:
           fi
           gh release upload "$TAG" "${files[@]}" --clobber --repo "${{ github.repository }}"
           echo "Uploaded ${files[*]} to $TAG"
+          {
+            echo "subject_path<<EOF"
+            printf '%s\n' "${files[@]}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # Attest the same local bytes that were just uploaded (after the macOS
+      # reseal and DMG recreation). Globs would match empty types on other
+      # platforms and fail, so the subject list is the uploaded files only.
+      - name: Attest Desktop installers
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.attach.outputs.subject_path }}
 
   # Publish the draft only when the npm package checked out and every desktop
   # installer is attached. Expected per tag: 2 .dmg (macOS aarch64, x64), 2
   # NSIS .exe and 2 .msi (Windows x64, arm64), 2 .AppImage, 2 .deb and 2 .rpm
-  # (Linux x64, arm64): 12 assets.
+  # (Linux x64, arm64): 12 installers. SHA256SUMS is written, uploaded, and
+  # attested while the release is still a draft. Releases are immutable once
+  # published, so that file must land before the undraft.
   publish-release:
     name: publish GitHub release
     needs:
@@ -514,13 +532,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
-      - name: Check installers and publish
+      - name: Check out sources
+        uses: actions/checkout@v4
+        with:
+          # workflow_dispatch backfill uses this workflow revision so the
+          # SHA256SUMS script is present even when the tag predates it.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || needs.release.outputs.tag }}
+
+      - name: Check installers, write SHA256SUMS, and upload it
+        id: sums
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
+          SUMS_PATH: ${{ runner.temp }}/SHA256SUMS
+          ASSET_DIR: ${{ runner.temp }}/release-assets
         run: |
           set -euo pipefail
+          echo "skip=true" >> "$GITHUB_OUTPUT"
           INFO="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
           if [ "$(jq -r .isDraft <<<"$INFO")" != "true" ]; then
             echo "Release $TAG is already published."
@@ -539,6 +570,34 @@ jobs:
             jq -r '.assets[].name' <<<"$INFO"
             exit 1
           fi
+          mkdir -p "$ASSET_DIR"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSET_DIR" \
+            --pattern '*.dmg' --pattern '*.exe' --pattern '*.msi' \
+            --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
+          bash scripts/release-sha256sums.sh "$ASSET_DIR" "$SUMS_PATH"
+          lines="$(grep -c . "$SUMS_PATH" || true)"
+          if [ "$lines" -ne 12 ]; then
+            echo "::error::SHA256SUMS has $lines entries, expected 12."
+            cat "$SUMS_PATH"
+            exit 1
+          fi
+          gh release upload "$TAG" "$SUMS_PATH" --clobber --repo "$GITHUB_REPOSITORY"
+          echo "Uploaded SHA256SUMS to $TAG."
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Attest SHA256SUMS
+        if: steps.sums.outputs.skip != 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/SHA256SUMS
+
+      - name: Publish GitHub release
+        if: steps.sums.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
           # Mark latest only when no published release has a higher version
           # (a backfill onto an older tag must not take over "latest").
           HIGHEST="$( { gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 200 --json tagName --jq '.[].tagName'; echo "$TAG"; } | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"

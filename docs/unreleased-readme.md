@@ -19,3 +19,12 @@ New text for the Install section of README.md.
 - `<!-- append -->` adds the body after the target's existing text.
 - `<!-- insert-after -->` adds a whole new section after the target section ends (its subsections included). The body may contain headings, written at `###` or deeper; the fold shifts them so the shallowest becomes the target's own level.
 - Only `insert-after` bodies may contain headings. Do not use level-1 or level-2 headings inside a body.
+
+## Desktop
+<!-- append -->
+Each GitHub Release includes a `SHA256SUMS` file for the Desktop installers. Each installer and that checksums file has a build provenance attestation. After you download an installer and `SHA256SUMS`, verify the digest and the attestation:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify <file> -R harnesstap/harnesstap
+```
