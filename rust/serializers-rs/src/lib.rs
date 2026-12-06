@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod applier;
 pub mod base;
 pub mod claude_code;
 pub mod codex;
@@ -24,5 +25,6 @@ pub mod platform_serializers;
 pub mod plugin_source;
 pub mod scan_persist;
 pub mod scanner;
+pub mod shared_emit_paths;
 mod support;
 pub use support::HELD_PREFIX;

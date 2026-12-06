@@ -228,7 +228,7 @@ fn local_mcp_create_inputs_from_document(
 }
 
 /// `isHostPluginPinResource(resource)`.
-fn is_host_plugin_pin_resource(resource: &Value) -> JsResult<bool> {
+pub(crate) fn is_host_plugin_pin_resource(resource: &Value) -> JsResult<bool> {
     if resource.get("type").and_then(Value::as_str) != Some("plugin") {
         return Ok(false);
     }
