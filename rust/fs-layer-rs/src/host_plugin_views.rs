@@ -231,6 +231,15 @@ pub enum WrittenHash {
     Unknown,
 }
 
+/// `isInHostPluginViewCreatedByHarnessTap`: the path is inside a host plugin folder a HarnessTap
+/// install created.
+pub fn is_in_host_plugin_view_created_by_harness_tap(ctx: &Ctx, absolute_path: &str) -> bool {
+    let records = read_host_plugin_view_records(ctx);
+    view_containing(&records, absolute_path)
+        .and_then(|view| get(&records, &view).map(|record| record.created))
+        .unwrap_or(false)
+}
+
 /// `hostPluginViewWrittenHash`.
 pub fn host_plugin_view_written_hash(ctx: &Ctx, absolute_path: &str) -> WrittenHash {
     let records = read_host_plugin_view_records(ctx);
