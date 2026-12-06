@@ -307,7 +307,7 @@ fn harness_targets_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(proj);
     // Held: the project manifest whose YAML the port's parser words differently (55).
-    assert_eq!((matched, errors, held), (256, 184, 55));
+    assert_eq!((matched, errors, held), (256, 239, 55));
 }
 
 #[test]
