@@ -1,7 +1,7 @@
 //! The port of `src/services/shared-emit-paths.ts` that `generateFiles` uses: where each skill
 //! tree lands (`pinSkillEmitsToExistingLivePaths`) and the shared instructions files several
-//! harnesses write (`mergeSharedInstructionEmits`). `preferSharedSkillEmits`,
-//! `skillPlacementsFromPaths` and `flattenUniqueFiles` are not ported yet.
+//! harnesses write (`mergeSharedInstructionEmits`), plus `preferSharedSkillEmits`,
+//! `skillPlacementsFromPaths` and `flattenUniqueFiles`.
 
 use crate::applier::ApplyResult;
 use crate::base::SerializerTarget;
@@ -189,6 +189,22 @@ pub fn collect_managed_skill_placements(
     placements
 }
 
+/// `skillPlacementsFromPaths(paths)`: skill name to the folders its `SKILL.md` was written to,
+/// from a previous apply's lock or materialization paths.
+pub fn skill_placements_from_paths<'p>(
+    paths: impl IntoIterator<Item = &'p str>,
+) -> HashMap<String, Vec<String>> {
+    let mut placements = HashMap::new();
+    for path in paths {
+        if let Some(parsed) = parse_skill_emit_path(path)
+            && parsed.rest == "SKILL.md"
+        {
+            add_skill_placement(&mut placements, &parsed.name, &parsed.skills_dir);
+        }
+    }
+    placements
+}
+
 /// `collectSkillTreeByRest(results, name)`: the first file emitted for each path in the tree.
 fn collect_skill_tree_by_rest(results: &[ApplyResult], name: &str) -> Vec<(String, Value)> {
     let mut by_rest: Vec<(String, Value)> = Vec::new();
@@ -350,6 +366,105 @@ pub fn pin_skill_emits_to_existing_live_paths(
         place_skill_on_host(&mut results, host, name, dir, &consume);
     }
     results
+}
+
+/// `preferredSharedDir(platformIds, target)`: the best-ranked skill folder that two or more of
+/// these harnesses read, in first-seen order on a tie.
+fn preferred_shared_dir(platform_ids: &[String], target: SerializerTarget) -> Option<String> {
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for id in platform_ids {
+        let mut seen: Vec<String> = Vec::new();
+        for dir in skill_consume_dirs(id, target) {
+            if seen.contains(&dir) {
+                continue;
+            }
+            match counts.iter_mut().find(|(d, _)| *d == dir) {
+                Some((_, count)) => *count += 1,
+                None => counts.push((dir.clone(), 1)),
+            }
+            seen.push(dir);
+        }
+    }
+    let mut best = None;
+    let mut best_rank = 0;
+    for (dir, count) in counts {
+        if count < 2 {
+            continue;
+        }
+        let rank = shared_skill_dir_rank(&dir);
+        if rank > best_rank {
+            best = Some(dir);
+            best_rank = rank;
+        }
+    }
+    best
+}
+
+/// `preferSharedSkillEmits(results, platformIds, target, { skipSkillNames })`: when two or more
+/// harnesses read a shared skill folder, each skill is written once there and the native
+/// copies of those harnesses are dropped.
+pub fn prefer_shared_skill_emits(
+    mut results: Vec<ApplyResult>,
+    platform_ids: &[String],
+    target: SerializerTarget,
+    skip_skill_names: Option<&HashSet<String>>,
+) -> Vec<ApplyResult> {
+    let Some(preferred) = preferred_shared_dir(platform_ids, target) else {
+        return results;
+    };
+    let consume: Consume = platform_ids
+        .iter()
+        .map(|id| {
+            (
+                id.clone(),
+                skill_consume_dirs(id, target).into_iter().collect(),
+            )
+        })
+        .collect();
+    let mut skill_names: Vec<String> = Vec::new();
+    for file in results.iter().flat_map(|r| &r.files) {
+        if let Some(parsed) = parse_skill_emit_path(file_path(file))
+            && !skill_names.contains(&parsed.name)
+        {
+            skill_names.push(parsed.name);
+        }
+    }
+    if results.is_empty() {
+        return results;
+    }
+    let host = results
+        .iter()
+        .position(|r| consumes(&consume, &r.platform_id, &preferred))
+        .unwrap_or(0);
+    for name in skill_names {
+        if skip_skill_names.is_some_and(|skip| skip.contains(&name)) {
+            continue;
+        }
+        place_skill_on_host(&mut results, host, &name, &preferred, &consume);
+    }
+    results
+}
+
+/// `flattenUniqueFiles(results)`: every file once, by POSIX path; a later file replaces an
+/// earlier one in its place.
+pub fn flatten_unique_files(results: &[ApplyResult]) -> Vec<Value> {
+    let mut files: Vec<Value> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    for file in results.iter().flat_map(|r| &r.files) {
+        let path = posix(file_path(file));
+        let mut file = file.clone();
+        if let Value::Object(map) = &mut file {
+            map.insert("path".into(), Value::String(path.clone()));
+        }
+        match index.get(&path) {
+            Some(&at) => files[at] = file,
+            None => {
+                index.insert(path, files.len());
+                files.push(file);
+            }
+        }
+    }
+    files
 }
 
 /// `instructionSinkPaths(platformIds)`: the markdown instructions files of these harnesses.
