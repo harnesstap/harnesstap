@@ -207,6 +207,25 @@ pub fn record_host_plugin_view_files(
     write_records(ctx, &records);
 }
 
+/// `recordHostPluginViewWrite`: an apply wrote `absolute_path` inside a recorded host plugin
+/// folder; record its bytes too.
+pub fn record_host_plugin_view_write(ctx: &Ctx, absolute_path: &str, hash: &str) {
+    let mut records = read_host_plugin_view_records(ctx);
+    let Some(view) = view_containing(&records, absolute_path) else {
+        return;
+    };
+    let Some(mut record) = get(&records, &view).cloned() else {
+        return;
+    };
+    js_assign(
+        &mut record.files,
+        &path_in_view(&view, absolute_path),
+        Value::String(hash.to_owned()),
+    );
+    put(&mut records, view, record);
+    write_records(ctx, &records);
+}
+
 fn view_containing(records: &HostPluginViewRecords, absolute_path: &str) -> Option<String> {
     let target = resolve(&[absolute_path]);
     records

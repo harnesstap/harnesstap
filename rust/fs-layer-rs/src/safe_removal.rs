@@ -625,7 +625,7 @@ fn stash_pristine_file(
 /// `backupFileForRemoval`: back the file or link up before it is removed or
 /// replaced outside the safe removal (a removal backup row, the bytes in the
 /// apply's trash folder).
-pub(crate) fn backup_file_for_removal(
+pub fn backup_file_for_removal(
     ctx: &Ctx,
     root_path: &str,
     relative_path: &str,

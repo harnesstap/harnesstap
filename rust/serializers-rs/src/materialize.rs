@@ -1,35 +1,62 @@
-//! The planning half of the apply writes (`src/services/applier.ts`): the path check
-//! (`assertMaterializedPathIsSafe`), the "already on disk" checks (`semanticallyMatchesExisting`,
-//! with `fileContentsEquivalentForDrift` from `file-contents-drift.ts`), the conflict plan
-//! (`planMaterializationConflicts`, `planMaterialization`, `planMaterializationAcrossHarnesses`)
-//! and `materializeFiles` up to the point where it writes: a cancelled plan and a dry run.
-//! Nothing here writes, renames or removes.
+//! The apply writes (`src/services/applier.ts`): the path check (`assertMaterializedPathIsSafe`),
+//! the "already on disk" checks (`semanticallyMatchesExisting`, with
+//! `fileContentsEquivalentForDrift` from `file-contents-drift.ts`), the conflict plan
+//! (`planMaterializationConflicts`, `planMaterialization`, `planMaterializationAcrossHarnesses`),
+//! `materializeFiles` (with `writeSerializedFile`, the Cursor local plugin prune and the legacy
+//! emit repair it runs first) and the removals (`removeGlobalMaterializedFiles`,
+//! `removeStaleProjectDeployedFiles`).
 //!
-//! Held (an error with `HELD_PREFIX`): `materializeFiles` past a cancelled plan or a dry run. The
-//! writes (with the Cursor local plugin prune and the legacy emit repair that run before them) are
-//! not ported yet.
+//! `materializeFiles` decides everything that can hold before it writes anything. Held (an error
+//! with `HELD_PREFIX`, nothing written):
+//! - a planned path that leaves the root, when the plan did not check it already (the original
+//!   throws there after the prune, the repair and the files before it are written);
+//! - a path the Cursor local plugin prune or the legacy emit repair would remove or rewrite whose
+//!   folders lead out of the root, or (for a rewrite) that is itself a link out of the root, or
+//!   whose path climbs out with `..`. The original resolves those paths as they are
+//!   (`applier.ts` `pruneCursorLocalPlugins`, `legacy-emit-repair.ts` `repairLegacyHarnessEmits`).
+//!
+//! A file system error while writing is thrown as the original throws it, after the writes before
+//! it, as in the original; an error whose Node wording this port does not know is held instead.
 
 use crate::HELD_PREFIX;
 use crate::applier::ApplyResult;
-use crate::js::{JsResult, dirname, resolve};
+use crate::js::{JsResult, basename, dirname, resolve};
+use crate::legacy_emit_repair::{execute_legacy_emit_repair, plan_legacy_emit_repair};
 use crate::support::node_fs_error;
 use apm_rs::path_containment::has_parent_traversal_segment;
 use config_edit_rs::{parse_toml, toml_date};
+use fs_layer_rs::claude_enabled_keys::{
+    forget_missing_enabled_keys, is_claude_settings_path, record_added_enabled_keys,
+};
+use fs_layer_rs::claude_marketplaces::{
+    forget_missing_settings_marketplaces, record_added_settings_marketplaces,
+};
 use fs_layer_rs::host_plugin_views::{
     WrittenHash, host_plugin_view_written_hash, is_in_host_plugin_view_created_by_harness_tap,
+    record_host_plugin_view_write,
 };
 use fs_layer_rs::js_bytes::{from_base64, utf8_lossy};
 use fs_layer_rs::merged_host_config::is_mergeable_host_config_path;
 use fs_layer_rs::safe_removal::{
-    Ownership, classify_managed_path_ownership, hash_file_or_link, is_harness_tap_owned_path,
-    leaf_link_leaves_root,
+    Ownership, SafeFileRemovalOptions, SafeFileRemovalResult, SafeRemovalSkip, SkipReason,
+    backup_and_rewrite_file, backup_file_for_removal, classify_managed_path_ownership,
+    execute_safe_file_removals, has_current_harness_tap_materialization,
+    has_harness_tap_materialization, hash_file_or_link, hash_on_disk_file,
+    is_harness_tap_owned_path, leaf_link_leaves_root,
 };
+use host_plugins_rs::cursor_local::{
+    CURSOR_LOCAL_PLUGIN_SCHEMA, CURSOR_LOCAL_PLUGIN_SIDECAR, CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT,
+    read_cursor_local_plugin_sidecar,
+};
+use host_plugins_rs::js as hp_js;
 use js_json_rs::JsonValue;
 use models_rs::Ctx;
 use models_rs::imported_snapshot::find_imported_snapshot_owners_by_file;
+use models_rs::preexisting_path::record_preexisting_path;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -115,6 +142,8 @@ pub struct MaterializeOptions<'a> {
     pub current_snapshot_id: Option<&'a str>,
     pub replace_owned_snapshot_ids: &'a [String],
     pub dry_run: bool,
+    /// The lines the call printed to stderr (`warning: ...`), in order, kept when it fails.
+    pub stderr: Vec<String>,
 }
 
 /// `MaterializationResult`; `adopted` and `unchanged` are `None` where the original leaves the
@@ -682,9 +711,7 @@ pub fn materialize_files(
         });
     }
     if !options.dry_run {
-        return Err(held(
-            "materializeFiles would write files; the writes are not ported yet",
-        ));
+        return write_planned_files(ctx, files, root_path, plan, &mut options.stderr);
     }
     let mut preexisting = HashSet::new();
     for file in files {
@@ -728,9 +755,515 @@ pub fn materialize_files(
     })
 }
 
+/// An error from `fs-layer-rs` as the original throws it (`Error: ...`), or held when this port
+/// does not know Node's wording for it.
+fn layer_error(message: String) -> String {
+    const KNOWN: [&str; 8] = [
+        "ENOENT:",
+        "EACCES:",
+        "EPERM:",
+        "EEXIST:",
+        "ENOTDIR:",
+        "EISDIR:",
+        "ELOOP:",
+        "Refusing ",
+    ];
+    if message.starts_with(HELD_PREFIX) {
+        message
+    } else if KNOWN.iter().any(|k| message.starts_with(k)) {
+        format!("Error: {message}")
+    } else {
+        held(format!(
+            "a write failed where this port may not word the error as Node does ({message})"
+        ))
+    }
+}
+
+/// A failed file system call as Node words it, or held for an error this port cannot word.
+fn fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
+    match e.raw_os_error() {
+        Some(1 | 2 | 13 | 17 | 20 | 21 | 40) => {
+            format!("Error: {}", fs_layer_rs::node_error(e, syscall, path))
+        }
+        _ => node_fs_error(e, syscall, path),
+    }
+}
+
+/// `readFileSync(path)`, failing as Node does.
+fn read_bytes(path: &str) -> JsResult<Vec<u8>> {
+    fs::read(path).map_err(|e| {
+        let syscall = if e.raw_os_error() == Some(21) {
+            "read"
+        } else {
+            "open"
+        };
+        fs_error(&e, syscall, path)
+    })
+}
+
+/// `file.mode & 0o777` when the mode is a number.
+fn file_mode(file: &Value) -> Option<u32> {
+    let mode = file.get("mode")?.as_f64()?;
+    let int32 = if mode.is_finite() {
+        mode.trunc().rem_euclid(4_294_967_296.0) as u64
+    } else {
+        0
+    };
+    Some((int32 & 0o777) as u32)
+}
+
+/// `CLAUDE_INSTALLED_PLUGINS_PATH`.
+fn is_claude_installed_plugins_path(path: &str) -> bool {
+    const FILE: &str = ".claude/plugins/installed_plugins.json";
+    path == FILE || path.ends_with(&format!("/{FILE}"))
+}
+
+/// `writeSerializedFile`.
+fn write_serialized_file(
+    ctx: &Ctx,
+    root_path: &str,
+    full_path: &str,
+    file: &Value,
+) -> JsResult<()> {
+    let path = path_of(file);
+    let bytes = serialized_file_bytes(file);
+    let exists = Path::new(full_path).exists();
+    // Claude Code's plugin registry is shared with Claude itself: back it up before it is
+    // rewritten.
+    if is_claude_installed_plugins_path(path) && exists {
+        return backup_and_rewrite_file(
+            ctx,
+            root_path,
+            path,
+            Some(&bytes),
+            &ctx.ids.ulid(),
+            None,
+            file_mode(file),
+        )
+        .map_err(layer_error);
+    }
+    let dir = dirname(full_path);
+    fs::create_dir_all(&dir).map_err(|e| fs_error(&e, "mkdir", &dir))?;
+    // `backUpSharedConfigBeforeRewrite`: a config shared with the user and other tools is backed
+    // up before an apply changes it.
+    if is_mergeable_host_config_path(path) && exists && read_bytes(full_path)? != bytes {
+        backup_file_for_removal(ctx, root_path, path, &ctx.ids.ulid(), None)
+            .map_err(layer_error)?;
+    }
+    let settings = is_claude_settings_path(path);
+    let before = if settings && exists {
+        Some(utf8_lossy(&read_bytes(full_path)?))
+    } else {
+        None
+    };
+    fs::write(full_path, &bytes).map_err(|e| fs_error(&e, "open", full_path))?;
+    if let Some(mode) = file_mode(file) {
+        // Some file systems do not support chmod.
+        let _ = fs::set_permissions(full_path, fs::Permissions::from_mode(mode));
+    }
+    if settings {
+        let content = text(file, "content");
+        // The enabledPlugins keys (and extraKnownMarketplaces entries) this write added are
+        // HarnessTap's to take out again.
+        record_added_enabled_keys(ctx, full_path, before.as_deref(), content);
+        forget_missing_enabled_keys(ctx, full_path, None);
+        record_added_settings_marketplaces(ctx, full_path, before.as_deref(), content);
+        forget_missing_settings_marketplaces(ctx, full_path, None);
+    }
+    Ok(())
+}
+
+/// `noteHostPluginViewWrite`: keep a host plugin folder's record in step with what an apply
+/// writes into it.
+fn note_host_plugin_view_write(ctx: &Ctx, full_path: &str) {
+    if !full_path.contains("/plugins/cache/")
+        || host_plugin_view_written_hash(ctx, full_path) == WrittenHash::Unknown
+    {
+        return;
+    }
+    if let Some(hash) = hash_file_or_link(full_path) {
+        record_host_plugin_view_write(ctx, full_path, &hash);
+    }
+}
+
+/// A path a cleanup before the writes would remove or rewrite: held when it leaves the root
+/// (through `..`, or a folder that links out), or for a rewrite when it is a link out of the root.
+/// Where a write to `full_path` lands: the link chain followed to its end, each link read from
+/// the real folder it is in, the last path's folder resolved. `None` when that cannot be told (a
+/// loop, an unreadable link, a missing folder).
+fn write_target(full_path: &str) -> Option<String> {
+    let real = |p: &str| {
+        fs::canonicalize(p)
+            .ok()
+            .map(|r| r.to_string_lossy().into_owned())
+    };
+    let mut path = full_path.to_owned();
+    for _ in 0..40 {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            // The chain ends where nothing is: the write creates the file in that folder.
+            return Some(format!("{}/{}", real(&dirname(&path))?, basename(&path)));
+        };
+        if !meta.file_type().is_symlink() {
+            return real(&path);
+        }
+        let link = fs::read_link(&path).ok()?;
+        path = resolve(&[&real(&dirname(&path))?, &link.to_string_lossy()]);
+    }
+    None
+}
+
+/// A leaf link a write would follow out of the root although `leafLinkLeavesRoot` lets it
+/// through: a dangling link judged by where its text points (`safe-file-removal.ts:176`), whose
+/// real target is reached through a folder link or another link that leaves the root. The
+/// original's `writeFileSync` and `chmodSync` then write outside the root.
+fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
+    if !fs::symlink_metadata(full_path).is_ok_and(|m| m.file_type().is_symlink())
+        || leaf_link_leaves_root(root_path, full_path)
+    {
+        return false;
+    }
+    let Ok(root) = fs::canonicalize(root_path) else {
+        return true;
+    };
+    let root = root.to_string_lossy();
+    write_target(full_path).is_none_or(|t| !inside(&t, &root))
+}
+
+fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) -> JsResult<()> {
+    let full_path = assert_materialized_path_is_safe(root_path, path).map_err(|e| {
+        held(format!(
+            "{what} would {} {path}, which leaves the root ({e}); the original goes through",
+            if rewrite { "rewrite" } else { "remove" }
+        ))
+    })?;
+    if rewrite
+        && (leaf_link_leaves_root(root_path, &full_path)
+            || link_write_escapes(root_path, &full_path))
+    {
+        return Err(held(format!(
+            "{what} would rewrite {path}, a link out of the root; the original writes through it"
+        )));
+    }
+    Ok(())
+}
+
+/// `materializeFiles` past a cancelled plan and a dry run: the Cursor local plugin prune, the
+/// legacy emit repair, then each file written unless skipped, a link out of the root, someone
+/// else's file, or already on disk.
+fn write_planned_files(
+    ctx: &Ctx,
+    files: &[Value],
+    root_path: &str,
+    plan: Plan,
+    stderr: &mut Vec<String>,
+) -> JsResult<MaterializationResult> {
+    // Everything that can hold, before anything is written.
+    let mut full_paths = Vec::with_capacity(files.len());
+    for file in files {
+        let path = path_of(file);
+        if plan.decision(path) == Some(Resolution::Skip) {
+            full_paths.push(None);
+            continue;
+        }
+        let full_path = assert_materialized_path_is_safe(root_path, path).map_err(|e| {
+            held(format!(
+                "materializeFiles would stop at {path} ({e}) after the cleanups and the writes before it"
+            ))
+        })?;
+        if link_write_escapes(root_path, &full_path) {
+            return Err(held(format!(
+                "materializeFiles would write {path} through a link whose target is outside the root; the original follows it"
+            )));
+        }
+        full_paths.push(Some(full_path));
+    }
+    let undesired = prune_managed_cursor_local_plugins(root_path, files);
+    for path in &undesired {
+        guard_cleanup_path(root_path, path, false, "The Cursor local plugin prune")?;
+    }
+    let desired: Vec<&str> = files.iter().map(path_of).collect();
+    let repair = plan_legacy_emit_repair(ctx, root_path, &desired, &mut |path, rewrite| {
+        guard_cleanup_path(root_path, path, rewrite, "The legacy emit repair")
+    });
+    if let Err(e) = &repair
+        && e.starts_with(HELD_PREFIX)
+    {
+        return Err(e.clone());
+    }
+
+    let prune = execute_safe_file_removals(
+        ctx,
+        root_path,
+        &undesired,
+        &SafeFileRemovalOptions::default(),
+    )
+    .map_err(layer_error)?;
+    stderr.extend(prune.warnings.iter().map(|w| format!("warning: {w}")));
+    let repaired = execute_legacy_emit_repair(ctx, root_path, repair.map_err(layer_error)?)
+        .map_err(layer_error)?;
+    stderr.extend(repaired.warnings.iter().map(|w| format!("warning: {w}")));
+
+    let mut written = Vec::new();
+    let mut skipped = Vec::new();
+    let mut adopted = Vec::new();
+    let mut unchanged = Vec::new();
+    for (file, full_path) in files.iter().zip(full_paths) {
+        let path = path_of(file);
+        let Some(full_path) = full_path else {
+            skipped.push(path.to_owned());
+            continue;
+        };
+        if leaf_link_leaves_root(root_path, &full_path) {
+            stderr.push(format!(
+                "warning: Kept {path}: it is your link to a file outside your home, and HarnessTap never writes through it."
+            ));
+            skipped.push(path.to_owned());
+            continue;
+        }
+        // A host plugin folder a HarnessTap install created holds HarnessTap's bytes: never
+        // record them as preexisting. Anything else in it is the user's and never adopted.
+        let exists = Path::new(&full_path).exists();
+        let ht_view_bytes = exists && holds_harness_tap_host_view_bytes(ctx, &full_path);
+        if exists && !is_harness_tap_owned_path(ctx, root_path, path) && !ht_view_bytes {
+            if !has_harness_tap_materialization(ctx, root_path, path) {
+                let hash = hash_on_disk_file(&full_path).unwrap_or_default();
+                record_preexisting_path(ctx, root_path, path, Some(&hash)).map_err(layer_error)?;
+            }
+            if !should_preserve_unowned_file(path) {
+                skipped.push(path.to_owned());
+                continue;
+            }
+        }
+        if semantically_matches_existing(&full_path, file) {
+            if ht_view_bytes && !has_current_harness_tap_materialization(ctx, root_path, path) {
+                adopted.push(path.to_owned());
+            }
+            unchanged.push(path.to_owned());
+            skipped.push(path.to_owned());
+            continue;
+        }
+        write_serialized_file(ctx, root_path, &full_path, file)?;
+        written.push(path.to_owned());
+        note_host_plugin_view_write(ctx, &full_path);
+    }
+    Ok(MaterializationResult {
+        cancelled: false,
+        written_files: written,
+        skipped_files: skipped,
+        adopted_files: Some(adopted),
+        unchanged_files: Some(unchanged),
+        conflicts: plan.conflicts,
+    })
+}
+
+// ---- plugins/cursor-local-plugin.ts ----
+/// `originRefFromSidecarContent`.
+fn origin_ref_from_sidecar_content(content: &str) -> Option<String> {
+    let parsed: Value = serde_json::from_str(content).ok()?;
+    if parsed.get("schema").and_then(Value::as_str) != Some(CURSOR_LOCAL_PLUGIN_SCHEMA) {
+        return None;
+    }
+    parsed
+        .get("origin_ref")
+        .and_then(Value::as_str)
+        .filter(|r| r.contains('@'))
+        .map(str::to_owned)
+}
+
+/// `findCursorLocalPluginDirectory`, as the folder's name under the local plugins root.
+fn find_cursor_local_plugin_folder(home_root: &str, origin_ref: &str) -> Option<String> {
+    let root = hp_js::join(&[home_root, CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT]);
+    if !hp_js::exists(&root) {
+        return None;
+    }
+    hp_js::read_dir(&root).ok()?.into_iter().find_map(|entry| {
+        (entry.is_dir
+            && !entry.name.starts_with('.')
+            && read_cursor_local_plugin_sidecar(&hp_js::join(&[&root, &entry.name])).as_deref()
+                == Some(origin_ref))
+        .then_some(entry.name)
+    })
+}
+
+/// `cursorLocalPluginFolderFromRelative`.
+fn folder_from_relative(path: &str) -> Option<String> {
+    let normalized = path.replace('\\', "/");
+    let rest = normalized.strip_prefix(&format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/"))?;
+    let folder = rest.split('/').next().unwrap_or_default();
+    (!folder.is_empty()).then(|| folder.to_owned())
+}
+
+/// `collectUndesiredFiles`: files (not links) under the folder that are not desired.
+fn collect_undesired_files(
+    absolute_dir: &str,
+    relative_dir: &str,
+    desired: &[String],
+    undesired: &mut Vec<String>,
+) {
+    let Ok(entries) = hp_js::read_dir(absolute_dir) else {
+        return;
+    };
+    for entry in entries {
+        let absolute = hp_js::join(&[absolute_dir, &entry.name]);
+        let relative_path = format!("{relative_dir}/{}", entry.name);
+        if entry.is_dir {
+            collect_undesired_files(&absolute, &relative_path, desired, undesired);
+            continue;
+        }
+        if !entry.is_file || desired.contains(&relative_path) {
+            continue;
+        }
+        undesired.push(relative_path);
+    }
+}
+
+/// `pruneManagedCursorLocalPlugins`: paths under a HarnessTap Cursor local plugin (one whose
+/// sidecar this apply writes) that the apply no longer emits, including those left in the
+/// plugin's previous folder. `files` are `SerializedFile` objects (`path`, `content`).
+pub fn prune_managed_cursor_local_plugins(root_path: &str, files: &[Value]) -> Vec<String> {
+    let path_of = |f: &Value| {
+        f.get("path")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .replace('\\', "/")
+    };
+    let mut undesired = Vec::new();
+    let mut desired_by_folder: Vec<(String, Vec<String>)> = Vec::new();
+    for file in files {
+        let path = path_of(file);
+        let Some(folder) = folder_from_relative(&path) else {
+            continue;
+        };
+        match desired_by_folder.iter_mut().find(|(f, _)| *f == folder) {
+            Some((_, desired)) => desired.push(path),
+            None => desired_by_folder.push((folder, vec![path])),
+        }
+    }
+    for (folder, desired) in &desired_by_folder {
+        let sidecar_path =
+            format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/{folder}/{CURSOR_LOCAL_PLUGIN_SIDECAR}");
+        if !desired.contains(&sidecar_path) {
+            continue;
+        }
+        let origin_ref = files
+            .iter()
+            .find(|f| path_of(f) == sidecar_path)
+            .and_then(|f| f.get("content").and_then(Value::as_str))
+            .and_then(origin_ref_from_sidecar_content);
+        if let Some(origin_ref) = origin_ref
+            && let Some(previous) = find_cursor_local_plugin_folder(root_path, &origin_ref)
+            && previous != *folder
+        {
+            collect_undesired_files(
+                &hp_js::join(&[root_path, CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT, &previous]),
+                &format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/{previous}"),
+                &[],
+                &mut undesired,
+            );
+        }
+        let absolute_folder = hp_js::join(&[root_path, CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT, folder]);
+        if !hp_js::exists(&absolute_folder) {
+            continue;
+        }
+        collect_undesired_files(
+            &absolute_folder,
+            &format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/{folder}"),
+            desired,
+            &mut undesired,
+        );
+    }
+    undesired
+}
+
+/// `isCursorHostManagedSkillsPath`: Cursor's own `.cursor/skills-cursor` folder and what is in it.
+fn is_cursor_host_managed_skills_path(path: &str) -> bool {
+    const DIR: &str = ".cursor/skills-cursor";
+    let path = path.replace('\\', "/");
+    let bytes = path.as_bytes();
+    path.match_indices(DIR).any(|(at, _)| {
+        (at == 0 || bytes[at - 1] == b'/') && matches!(bytes.get(at + DIR.len()), None | Some(b'/'))
+    })
+}
+
+/// `removeGlobalMaterializedFiles`: the safe removal of the given paths, except Cursor's own
+/// skills folder; a path whose folders lead out of the root is never touched, only reported.
+pub fn remove_global_materialized_files(
+    ctx: &Ctx,
+    root_path: &str,
+    file_paths: &[String],
+    options: &SafeFileRemovalOptions,
+) -> JsResult<SafeFileRemovalResult> {
+    let mut seen = HashSet::new();
+    let mut safe = Vec::new();
+    let mut unsafe_skips = Vec::new();
+    for path in file_paths {
+        if !seen.insert(path.as_str()) || is_cursor_host_managed_skills_path(path) {
+            continue;
+        }
+        if assert_materialized_path_is_safe(root_path, path).is_ok() {
+            safe.push(path.clone());
+        } else {
+            unsafe_skips.push(SafeRemovalSkip {
+                path: path.clone(),
+                reason: SkipReason::Unmanaged,
+                blocked_by: None,
+                message: format!(
+                    "Skipped removing {path} (a folder above it links outside your home)."
+                ),
+                forceable: None,
+            });
+        }
+    }
+    let mut result =
+        execute_safe_file_removals(ctx, root_path, &safe, options).map_err(layer_error)?;
+    result
+        .warnings
+        .extend(unsafe_skips.iter().map(|s| s.message.clone()));
+    result.skipped.extend(unsafe_skips);
+    Ok(result)
+}
+
+/// `removeStaleProjectDeployedFiles`: the paths deployed before that this apply no longer
+/// deploys, removed as `removeGlobalMaterializedFiles` removes them.
+pub fn remove_stale_project_deployed_files(
+    ctx: &Ctx,
+    project_root: &str,
+    previous_paths: &[String],
+    desired_paths: &[String],
+    options: &SafeFileRemovalOptions,
+) -> JsResult<SafeFileRemovalResult> {
+    let normalize = |path: &str| {
+        let path = path.replace('\\', "/");
+        path.strip_prefix("./").map_or(path.clone(), str::to_owned)
+    };
+    let desired: HashSet<String> = desired_paths.iter().map(|p| normalize(p)).collect();
+    let stale: Vec<String> = previous_paths
+        .iter()
+        .map(|p| normalize(p))
+        .filter(|p| !p.is_empty() && !desired.contains(p))
+        .collect();
+    remove_global_materialized_files(ctx, project_root, &stale, options)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cursor_host_managed_skills_match_whole_segments() {
+        for (path, want) in [
+            (".cursor/skills-cursor", true),
+            (".cursor/skills-cursor/x/SKILL.md", true),
+            ("home/.cursor/skills-cursor/x", true),
+            ("home\\.cursor\\skills-cursor\\x", true),
+            ("a.cursor/skills-cursor/x", false),
+            (".cursor/skills-cursorx/y", false),
+            ("x/.cursor/skills", false),
+            ("a.cursor/skills-cursor/.cursor/skills-cursor", true),
+        ] {
+            assert_eq!(is_cursor_host_managed_skills_path(path), want, "{path}");
+        }
+    }
 
     #[test]
     fn json_equality_follows_object_is() {
