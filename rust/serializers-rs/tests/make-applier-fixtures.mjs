@@ -4,7 +4,7 @@
 // previously written, linked out of the tree, in a link loop), shared instruction files (one of
 // them not UTF-8), host configs (some broken) and unicode names, with materialization rows,
 // managed entry records, preexisting paths and settings (native agent plugins on or off) in
-// the database, and each option generateFiles reads. Each scenario also records
+// the database, and each option generateFiles reads (resolved environments included). Each scenario also records
 // pinSkillEmitsToExistingLivePaths alone on made-up results; the pure shared-emit-paths helpers
 // are recorded on their own at the end.
 // Each scenario runs against a fresh database and tree; the test rebuilds both from what is
@@ -275,6 +275,20 @@ const FIXED = [
   { target: "project", platforms: ["claude-code", "codex"], tree: [], skill: "review", placed: [[".claude/skills/review/SKILL.md", "claude-code"], [".agents/skills/review/SKILL.md", "codex"]] },
 ];
 
+// Resolved environments: array-index keys (enumerated first), a key an env_var resource also
+// sets, values that are not strings, an empty one (it still drops the environment resources),
+// `vars` missing or null (the original throws), and a null environment (no environment).
+const ENVIRONMENTS = [
+  { vars: { K: "v" }, secretRefs: {} },
+  { vars: { HT: "2", 10: "a", 2: "b", "é": "x" }, secretRefs: { S: { provider: "env", ref: "X" } } },
+  { vars: {}, secretRefs: {} },
+  { vars: { N: 1, B: true, O: { a: 1 }, Z: null }, secretRefs: {} },
+  { vars: { main: "x", review: "y" }, secretRefs: {} },
+  { secretRefs: {} },
+  { vars: null, secretRefs: {} },
+  null,
+];
+
 const scenarios = [];
 for (let s = 0; s < 360 + FIXED.length; s++) {
   const fx = FIXED[s - 360];
@@ -335,7 +349,8 @@ for (let s = 0; s < 360 + FIXED.length; s++) {
   if (chance(0.3)) options.mergeLiveSkillMarkdown = chance(0.5);
   if (chance(0.15)) options.pinSkillEmits = false;
   if (chance(0.15)) options.previousManagedPlacements = [[pick(SKILLS), [pick([".claude/skills/", ".agents/skills/", ".cursor/skills/"])]]];
-  if (chance(0.05)) options.resolvedEnvironment = { vars: { K: "v" }, secretRefs: {} };
+  // Picked by scenario, not by rand(), so the other draws stay where they were.
+  if (chance(0.25)) options.resolvedEnvironment = ENVIRONMENTS[s % ENVIRONMENTS.length];
   if (chance(0.06)) options.claudeConfig = { plugins: ["x@y"] };
   if (chance(0.1)) options.replacesHarnessTapRegistrations = true;
 

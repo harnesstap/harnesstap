@@ -3,7 +3,6 @@
 //! settings and the live files the serializers merge into).
 //!
 //! Held (an error with `HELD_PREFIX`; nothing here writes, so a hold changes nothing):
-//! - a `resolvedEnvironment` (`environment-cascade.ts` is not ported);
 //! - a Claude Code `claudeConfig` (`applyClaudePluginExtensions`) and the global registration
 //!   prune (`pruneLeavingClaudeRegistrations`);
 //! - native agent plugins turned on for Codex or Copilot CLI (`native-agent-plugins.ts`);
@@ -17,6 +16,7 @@
 
 use crate::HELD_PREFIX;
 use crate::base::{SerializeOptions, SerializerTarget};
+use crate::environment_cascade::merge_resolved_environment_into_resources;
 use crate::js::JsResult;
 use crate::platform_serializers::{ResourcePaths, get_platform_serializer};
 use crate::shared_emit_paths::{
@@ -351,11 +351,12 @@ pub fn generate_files(
     options: &GenerateFilesOptions,
 ) -> JsResult<Vec<ApplyResult>> {
     let target = options.target.unwrap_or_default();
-    if truthy(options.resolved_environment) {
-        return Err(held(
-            "with a resolved environment (environment-cascade.ts is not ported)",
-        ));
-    }
+    let serialized = match options.resolved_environment {
+        Some(cascade) if truthy(Some(cascade)) => {
+            merge_resolved_environment_into_resources(ctx, resources, cascade)?
+        }
+        _ => resources.to_vec(),
+    };
     let skill_source_root = options.skill_source_root.or_else(|| {
         resources
             .iter()
@@ -365,7 +366,7 @@ pub fn generate_files(
     let mut results = Vec::with_capacity(platforms.len());
     for pid in platforms {
         let mut applies = Vec::new();
-        for r in resources {
+        for r in &serialized {
             if resource_applies_to_harness(r.clone(), pid.clone())? {
                 applies.push(r.clone());
             }

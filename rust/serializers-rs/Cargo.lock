@@ -1113,6 +1113,7 @@ dependencies = [
  "models-rs",
  "picomatch-rs",
  "platforms-rs",
+ "plugin-model-rs",
  "regex",
  "rusqlite",
  "serde",

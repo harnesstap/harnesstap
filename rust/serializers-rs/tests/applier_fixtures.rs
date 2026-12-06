@@ -242,7 +242,7 @@ fn generate_files_matches_the_recording() {
         "{matched} matched ({files} files), {errors} errors matched, {held} held, {pins} pins"
     );
     assert_eq!(pins, 363);
-    assert_eq!((matched, errors, held), (284, 21, 58), "counts");
+    assert_eq!((matched, errors, held), (274, 48, 41), "counts");
 }
 
 #[test]
