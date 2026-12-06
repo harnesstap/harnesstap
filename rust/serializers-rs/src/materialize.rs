@@ -20,7 +20,7 @@
 
 use crate::HELD_PREFIX;
 use crate::applier::ApplyResult;
-use crate::js::{JsResult, dirname, resolve};
+use crate::js::{JsResult, basename, dirname, resolve};
 use crate::legacy_emit_repair::{execute_legacy_emit_repair, plan_legacy_emit_repair};
 use crate::support::node_fs_error;
 use apm_rs::path_containment::has_parent_traversal_segment;
@@ -888,6 +888,47 @@ fn note_host_plugin_view_write(ctx: &Ctx, full_path: &str) {
 
 /// A path a cleanup before the writes would remove or rewrite: held when it leaves the root
 /// (through `..`, or a folder that links out), or for a rewrite when it is a link out of the root.
+/// Where a write to `full_path` lands: the link chain followed to its end, each link read from
+/// the real folder it is in, the last path's folder resolved. `None` when that cannot be told (a
+/// loop, an unreadable link, a missing folder).
+fn write_target(full_path: &str) -> Option<String> {
+    let real = |p: &str| {
+        fs::canonicalize(p)
+            .ok()
+            .map(|r| r.to_string_lossy().into_owned())
+    };
+    let mut path = full_path.to_owned();
+    for _ in 0..40 {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            // The chain ends where nothing is: the write creates the file in that folder.
+            return Some(format!("{}/{}", real(&dirname(&path))?, basename(&path)));
+        };
+        if !meta.file_type().is_symlink() {
+            return real(&path);
+        }
+        let link = fs::read_link(&path).ok()?;
+        path = resolve(&[&real(&dirname(&path))?, &link.to_string_lossy()]);
+    }
+    None
+}
+
+/// A leaf link a write would follow out of the root although `leafLinkLeavesRoot` lets it
+/// through: a dangling link judged by where its text points (`safe-file-removal.ts:176`), whose
+/// real target is reached through a folder link or another link that leaves the root. The
+/// original's `writeFileSync` and `chmodSync` then write outside the root.
+fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
+    if !fs::symlink_metadata(full_path).is_ok_and(|m| m.file_type().is_symlink())
+        || leaf_link_leaves_root(root_path, full_path)
+    {
+        return false;
+    }
+    let Ok(root) = fs::canonicalize(root_path) else {
+        return true;
+    };
+    let root = root.to_string_lossy();
+    write_target(full_path).is_none_or(|t| !inside(&t, &root))
+}
+
 fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) -> JsResult<()> {
     let full_path = assert_materialized_path_is_safe(root_path, path).map_err(|e| {
         held(format!(
@@ -895,7 +936,10 @@ fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) ->
             if rewrite { "rewrite" } else { "remove" }
         ))
     })?;
-    if rewrite && leaf_link_leaves_root(root_path, &full_path) {
+    if rewrite
+        && (leaf_link_leaves_root(root_path, &full_path)
+            || link_write_escapes(root_path, &full_path))
+    {
         return Err(held(format!(
             "{what} would rewrite {path}, a link out of the root; the original writes through it"
         )));
@@ -926,6 +970,11 @@ fn write_planned_files(
                 "materializeFiles would stop at {path} ({e}) after the cleanups and the writes before it"
             ))
         })?;
+        if link_write_escapes(root_path, &full_path) {
+            return Err(held(format!(
+                "materializeFiles would write {path} through a link whose target is outside the root; the original follows it"
+            )));
+        }
         full_paths.push(Some(full_path));
     }
     let undesired = prune_managed_cursor_local_plugins(root_path, files);

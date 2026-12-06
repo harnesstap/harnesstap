@@ -170,6 +170,19 @@ fn section_index(content: &[u16], block: &[u16]) -> Option<usize> {
     None
 }
 
+/// `.replace(/\n{3,}/g, "\n\n")`.
+fn collapse_blank_runs(text: &[u16]) -> Vec<u16> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut run = 0;
+    for &u in text {
+        run = if u == NL { run + 1 } else { 0 };
+        if run <= 2 {
+            out.push(u);
+        }
+    }
+    out
+}
+
 /// `stripConcatenatedRuleBlocks`: (kept, stripped, skipped).
 fn strip_concatenated_rule_blocks(
     ctx: &Ctx,
@@ -195,20 +208,7 @@ fn strip_concatenated_rule_blocks(
     if resources.len() < resource_ids.len() {
         skipped.push("(unknown rule)".to_owned());
     }
-    // `.replace(/\n{3,}/g, "\n\n")`
-    let mut collapsed: Vec<u16> = Vec::with_capacity(remaining.len());
-    let mut run = 0;
-    for &u in &remaining {
-        if u == NL {
-            run += 1;
-            if run <= 2 {
-                collapsed.push(u);
-            }
-        } else {
-            run = 0;
-            collapsed.push(u);
-        }
-    }
+    let collapsed = collapse_blank_runs(&remaining);
     Ok((
         String::from_utf16_lossy(trim(&collapsed)),
         stripped,
@@ -434,6 +434,12 @@ mod tests {
         assert!(list_markdown_files(&d).is_empty());
         assert!(list_markdown_files(&format!("{d}/missing")).is_empty());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn runs_of_three_newlines_or_more_become_two() {
+        let got = collapse_blank_runs(&u("a\n\n\n\nb\nc\n\n\nd\n\ne"));
+        assert_eq!(String::from_utf16(&got).unwrap(), "a\n\nb\nc\n\nd\n\ne");
     }
 
     #[test]

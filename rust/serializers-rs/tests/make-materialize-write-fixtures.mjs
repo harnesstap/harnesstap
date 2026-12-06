@@ -134,6 +134,12 @@ const TARGETS = [
   [`${VIEW}/README.md`, ["readme\n"], ["user readme\n"]],
   ["leaf-out.md", ["out\n"], []],
   ["leaf-in.md", ["in\n"], ["old in\n"]],
+  // Dangling leaf links: out of the root, inside it, through a folder link out of the root,
+  // and through a second link that dangles outside.
+  ["leaf-dangling-out.md", ["d\n"], []],
+  ["leaf-dangling-in.md", ["d\n"], []],
+  ["leaf-escape.md", ["e\n"], []],
+  ["leaf-chain.md", ["c\n"], []],
   ["out/file.md", ["x\n"], []],
   ["ro.md", ["ro\n"], ["old ro\n"]],
   ["locked/x.md", ["x\n"], []],
@@ -268,7 +274,7 @@ for (let s = 0; s < 320; s++) {
   const resources = []; // [name, content]
   for (const [path, planned, others] of TARGETS) {
     // Paths whose write fails (or whose plan fails) end the call: rare, so most calls get through.
-    const rare = ["out/file.md", ".harnesstap/cache/native-agent-plugins/codex/a.json", "ro.md", "locked/x.md", "blocker/x.md"].includes(path);
+    const rare = ["out/file.md", ".harnesstap/cache/native-agent-plugins/codex/a.json", "ro.md", "locked/x.md", "blocker/x.md", "leaf-escape.md", "leaf-chain.md"].includes(path);
     if (!chance(rare ? 0.05 : 0.4)) continue;
     const content = pick(planned);
     const mode = path === "bin/tool" || chance(0.1) ? pick([0o755, 0o100644, 0o600, 493.9]) : undefined;
@@ -277,7 +283,15 @@ for (let s = 0; s < 320; s++) {
     const live = state === "planned" ? content : state === "other" && others.length > 0 ? pick(others) : null;
     if (path === "out/file.md") ops.push(["link", "out", OUTSIDE]);
     else if (path === "leaf-out.md") ops.push(["link", "leaf-out.md", `${OUTSIDE}/file.md`]);
-    else if (path === "leaf-in.md") {
+    else if (path === "leaf-dangling-out.md") ops.push(["link", path, `${OUTSIDE}/dangling-new.md`]);
+    else if (path === "leaf-dangling-in.md") ops.push(["link", path, pick([`${root}/dangling-target.md`, "dangling-target.md"])]);
+    else if (path === "leaf-escape.md") {
+      ops.push(["link", "sub-out", OUTSIDE]);
+      ops.push(["link", path, "sub-out/escape-new.md"]);
+    } else if (path === "leaf-chain.md") {
+      ops.push(["link", "chain-mid", pick([`${OUTSIDE}/chain-new.md`, `${OUTSIDE}/file.md`])]);
+      ops.push(["link", path, "chain-mid"]);
+    } else if (path === "leaf-in.md") {
       ops.push(["file", "leaf-target.md", bytesOf(live ?? "old in\n").toString("base64")]);
       ops.push(["link", "leaf-in.md", `${root}/leaf-target.md`]);
     } else if (path === "locked/x.md") {

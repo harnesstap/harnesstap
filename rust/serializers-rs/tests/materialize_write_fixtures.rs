@@ -415,7 +415,7 @@ fn apply_writes_match_the_recording() {
     eprintln!("{written} files written, {errors} errors, {held} held, {removals} removals");
     assert_eq!(
         (written, errors, held, removals),
-        (657, 67, 23, 297),
+        (761, 70, 38, 282),
         "counts"
     );
 }
