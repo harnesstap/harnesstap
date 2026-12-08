@@ -1,6 +1,7 @@
 {
  "fresh": {
   "files": {},
+  "between": [],
   "runs": [
    {
     "firstRun": true
@@ -56,6 +57,9 @@
  },
  "fresh-twice": {
   "files": {},
+  "between": [
+   {}
+  ],
   "runs": [
    {
     "firstRun": true
@@ -125,6 +129,9 @@
    ".codex/AGENTS.md": "# Codex\n\nUse tests.\n",
    ".gemini/GEMINI.md": "Gemini rules.\n"
   },
+  "between": [
+   {}
+  ],
   "runs": [
    {
     "firstRun": true
@@ -216,6 +223,7 @@
    ".harnesstap/active-profile.json": "{\n  \"name\": \"empty\"\n}\n",
    ".claude/skills/one/SKILL.md": "---\nname: one\ndescription: First\n---\n\n# one\n\nDo the one thing.\n"
   },
+  "between": [],
   "runs": [
    {
     "firstRun": true
@@ -274,11 +282,281 @@
    }
   }
  },
+ "other-profile": {
+  "files": {},
+  "between": [
+   {
+    "sql": [
+     "UPDATE plugins SET name = 'work' WHERE name = 'global default'"
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "firstRun": true
+   },
+   {
+    "firstRun": false
+   }
+  ],
+  "home": {
+   "files": [
+    "active-environment.json",
+    "active-profile.json"
+   ],
+   "texts": {
+    "active-environment.json": "{\n  \"name\": \"default\"\n}\n",
+    "active-profile.json": "{\n  \"name\": \"global default\"\n}\n"
+   },
+   "tables": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+     "{\"id\":\"<id>\",\"name\":\"default\",\"description\":\"Default environment\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_resources": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+     "{\"id\":\"<id>\",\"name\":\"work\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+     "{\"version\":45}"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+   }
+  }
+ },
+ "new-resource-after-seed": {
+  "files": {
+   ".claude/skills/one/SKILL.md": "---\nname: one\ndescription: First\n---\n\n# one\n\nDo the one thing.\n"
+  },
+  "between": [
+   {
+    "files": {
+     ".claude/skills/two/SKILL.md": "---\nname: two\ndescription: Second\n---\n\n# two\n\nDo the two thing.\n"
+    }
+   }
+  ],
+  "runs": [
+   {
+    "firstRun": true
+   },
+   {
+    "firstRun": false
+   }
+  ],
+  "home": {
+   "files": [
+    "active-environment.json",
+    "active-profile.json",
+    "blobs/sha256/32/321e81537ed35ce2e8c7856c9c5c1109b59e9d6fd26a679bbd812faf29ecd189",
+    "blobs/sha256/e3/e3e96a555dd9281e0bd57bcacbcf0f5ff1f9e563e9d521ddfffa15079b687181"
+   ],
+   "texts": {
+    "active-environment.json": "{\n  \"name\": \"default\"\n}\n",
+    "active-profile.json": "{\n  \"name\": \"global default\"\n}\n"
+   },
+   "tables": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+     "{\"id\":\"<id>\",\"name\":\"default\",\"description\":\"Default environment\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_resources": [
+     "{\"plugin_id\":\"<id>\",\"resource_id\":\"<id>\",\"order\":\"<n>\",\"harness_scope\":\"[\\\"claude-code\\\"]\"}"
+    ],
+    "plugin_working_snapshots": [],
+    "plugins": [
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+     "{\"id\":\"<id>\",\"type\":\"skill\",\"name\":\"one\",\"description\":\"First\",\"content\":\"---\\nname: one\\ndescription: First\\n---\\n\\n# one\\n\\nDo the one thing.\\n\",\"metadata\":\"{}\",\"source\":\"~/.claude/skills/one/SKILL.md\",\"namespace\":\"\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"<HOME>\",\"content_hash\":\"sha256:e3e96a555dd9281e0bd57bcacbcf0f5ff1f9e563e9d521ddfffa15079b687181\",\"content_blob_ref\":\"blobs/sha256/e3/e3e96a555dd9281e0bd57bcacbcf0f5ff1f9e563e9d521ddfffa15079b687181\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+     "{\"id\":\"<id>\",\"type\":\"skill\",\"name\":\"two\",\"description\":\"Second\",\"content\":\"---\\nname: two\\ndescription: Second\\n---\\n\\n# two\\n\\nDo the two thing.\\n\",\"metadata\":\"{}\",\"source\":\"~/.claude/skills/two/SKILL.md\",\"namespace\":\"\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"<HOME>\",\"content_hash\":\"sha256:321e81537ed35ce2e8c7856c9c5c1109b59e9d6fd26a679bbd812faf29ecd189\",\"content_blob_ref\":\"blobs/sha256/32/321e81537ed35ce2e8c7856c9c5c1109b59e9d6fd26a679bbd812faf29ecd189\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}"
+    ],
+    "schema_version": [
+     "{\"version\":45}"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+   }
+  }
+ },
+ "pointer-cleared": {
+  "files": {},
+  "between": [
+   {
+    "files": {
+     ".harnesstap/active-profile.json": "{\n  \"name\": \" empty \"\n}\n"
+    }
+   }
+  ],
+  "runs": [
+   {
+    "firstRun": true
+   },
+   {
+    "firstRun": false
+   }
+  ],
+  "home": {
+   "files": [
+    "active-environment.json",
+    "active-profile.json"
+   ],
+   "texts": {
+    "active-environment.json": "{\n  \"name\": \"default\"\n}\n",
+    "active-profile.json": "{\n  \"name\": \"global default\"\n}\n"
+   },
+   "tables": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+     "{\"id\":\"<id>\",\"name\":\"default\",\"description\":\"Default environment\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_resources": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+     "{\"version\":45}"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+   }
+  }
+ },
+ "pointer-elsewhere": {
+  "files": {},
+  "between": [
+   {
+    "files": {
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n"
+    }
+   }
+  ],
+  "runs": [
+   {
+    "firstRun": true
+   },
+   {
+    "firstRun": false
+   }
+  ],
+  "home": {
+   "files": [
+    "active-environment.json",
+    "active-profile.json"
+   ],
+   "texts": {
+    "active-environment.json": "{\n  \"name\": \"default\"\n}\n",
+    "active-profile.json": "{\n  \"name\": \"work\"\n}\n"
+   },
+   "tables": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+     "{\"id\":\"<id>\",\"name\":\"default\",\"description\":\"Default environment\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_resources": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+     "{\"version\":45}"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+   }
+  }
+ },
  "pointers-blank": {
   "files": {
    ".harnesstap/active-environment.json": "{\"name\":\"\"}",
    ".harnesstap/active-profile.json": "not json"
   },
+  "between": [],
   "runs": [
    {
     "firstRun": true

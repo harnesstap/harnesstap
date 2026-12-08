@@ -13,9 +13,14 @@ if (process.argv[2] === "--one") {
   const name = process.argv[3] ?? "";
   const home = join("/tmp", `ht-boot-${name}`);
   const { bootstrapLocalLibrary } = await import("../../../src/services/bootstrap-local-library.ts");
-  const { dumpHome } = await import("./boot-scenarios.ts");
+  const { applyStep, dumpHome } = await import("./boot-scenarios.ts");
   const runs: unknown[] = [];
-  for (let run = 0; run < (scenarios[name]?.boots ?? 1); run++) {
+  const between = scenarios[name]?.between ?? [];
+  for (let run = 0; run <= between.length; run++) {
+    if (run > 0) {
+      // The next boot sees what the step changed, as a later sidecar start would.
+      applyStep(home, between[run - 1] ?? {});
+    }
     try {
       const result = await bootstrapLocalLibrary();
       runs.push({ firstRun: result.firstRun });
@@ -51,7 +56,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
     throw new Error(`${name}: ${child.stderr}`);
   }
   const lines = child.stdout.trim().split("\n");
-  fixtures[name] = { files: scenario.files, ...JSON.parse(lines[lines.length - 1] ?? "null") };
+  fixtures[name] = { files: scenario.files, between: scenario.between ?? [], ...JSON.parse(lines[lines.length - 1] ?? "null") };
   rmSync(home, { recursive: true, force: true });
 }
 writeFileSync(out, `${JSON.stringify(fixtures, null, 1)}\n`);

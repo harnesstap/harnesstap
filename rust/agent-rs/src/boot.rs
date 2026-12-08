@@ -87,9 +87,9 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Result<
         Some(p) => (p.clone(), false),
         None if plugins.iter().any(is_profile) => return Ok(false),
         None => {
+            // `version: "1.0.0"` is `createPlugin`'s default.
             let input = plugin_model_rs::CreatePluginInput {
                 name: GLOBAL_DEFAULT_PROFILE_NAME.to_owned(),
-                version: Some("1.0.0".to_owned()),
                 description: Some("Bootstrap profile from init".to_owned()),
                 tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
                 ..Default::default()
@@ -174,4 +174,26 @@ pub fn boot(env: &dyn Env) -> Result<bool, String> {
     }
     tx.commit().map_err(|e| e.to_string())?;
     Ok(first_run)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_data_folder_that_cannot_be_written_fails_the_boot() {
+        let file = std::env::temp_dir().join(format!("agent-rs-not-a-dir-{}", std::process::id()));
+        std::fs::write(&file, "x").unwrap();
+        let dir = file.to_string_lossy().into_owned();
+        assert_eq!(
+            assert_home_writable(&dir),
+            Err(format!("HarnessTap data folder is not writable: {dir}"))
+        );
+        std::fs::remove_file(&file).unwrap();
+        let ok = std::env::temp_dir().join(format!("agent-rs-writable-{}", std::process::id()));
+        let ok_dir = ok.to_string_lossy().into_owned();
+        assert_eq!(assert_home_writable(&ok_dir), Ok(()));
+        assert!(!ok.join(".write-probe").exists());
+        std::fs::remove_dir_all(&ok).unwrap();
+    }
 }

@@ -1,12 +1,19 @@
 // The HOMEs tests/make-boot-fixtures.ts boots the original on, and the dump both sides compare.
 // The fixture keeps each scenario's files, so tests/boot_fixtures.rs boots the same HOMEs.
 import { Database } from "bun:sqlite";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+
+/** What changes after one boot and before the next: files under HOME and SQL on the library. */
+export interface BootStep {
+  files?: Record<string, string>;
+  sql?: string[];
+}
 
 export interface BootScenario {
   files: Record<string, string>;
-  boots?: number;
+  /** One step per boot after the first. */
+  between?: BootStep[];
 }
 
 const skill = (name: string, description: string) =>
@@ -14,9 +21,9 @@ const skill = (name: string, description: string) =>
 
 export const scenarios: Record<string, BootScenario> = {
   fresh: { files: {} },
-  "fresh-twice": { files: {}, boots: 2 },
+  "fresh-twice": { files: {}, between: [{}] },
   "home-harnesses": {
-    boots: 2,
+    between: [{}],
     files: {
       ".claude/skills/review/SKILL.md": skill("review", "Review a change"),
       ".claude/skills/review/notes.md": "extra\n",
@@ -36,6 +43,22 @@ export const scenarios: Record<string, BootScenario> = {
       ".harnesstap/active-profile.json": "{\n  \"name\": \"empty\"\n}\n",
       ".claude/skills/one/SKILL.md": skill("one", "First"),
     },
+  },
+  "other-profile": {
+    files: {},
+    between: [{ sql: ["UPDATE plugins SET name = 'work' WHERE name = 'global default'"] }],
+  },
+  "new-resource-after-seed": {
+    files: { ".claude/skills/one/SKILL.md": skill("one", "First") },
+    between: [{ files: { ".claude/skills/two/SKILL.md": skill("two", "Second") } }],
+  },
+  "pointer-cleared": {
+    files: {},
+    between: [{ files: { ".harnesstap/active-profile.json": "{\n  \"name\": \" empty \"\n}\n" } }],
+  },
+  "pointer-elsewhere": {
+    files: {},
+    between: [{ files: { ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n" } }],
   },
   "pointers-blank": {
     files: {
@@ -94,4 +117,17 @@ export function dumpHome(home: string): unknown {
     texts,
     tables,
   };
+}
+
+/** Writes a step's files under `home` and runs its SQL on the library. */
+export function applyStep(home: string, step: BootStep): void {
+  for (const [path, text] of Object.entries(step.files ?? {})) {
+    mkdirSync(dirname(join(home, path)), { recursive: true });
+    writeFileSync(join(home, path), text);
+  }
+  if (step.sql?.length) {
+    const db = new Database(join(home, ".harnesstap", "harnesstap.db"));
+    for (const statement of step.sql) db.exec(statement);
+    db.close();
+  }
 }

@@ -109,6 +109,28 @@ fn write_files(home: &str, files: &[(&str, &str)]) {
     }
 }
 
+/// `applyStep` in `boot-scenarios.ts`.
+fn apply_step(home: &str, step: &Value) {
+    let files: Vec<(&str, &str)> = step["files"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(path, text)| (path.as_str(), text.as_str().unwrap()))
+        .collect();
+    for (path, text) in files {
+        let path = Path::new(home).join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    if let Some(sql) = step["sql"].as_array() {
+        let conn =
+            rusqlite::Connection::open(Path::new(home).join(".harnesstap/harnesstap.db")).unwrap();
+        for statement in sql {
+            conn.execute_batch(statement.as_str().unwrap()).unwrap();
+        }
+    }
+}
+
 fn boot(home: &str) -> Result<bool, String> {
     let env = |name: &str| match name {
         "HOME" => Some(home.to_owned()),
@@ -135,16 +157,23 @@ fn boots_match_the_original() {
             .map(|(path, text)| (path.as_str(), text.as_str().unwrap()))
             .collect();
         write_files(&home, &files);
-        let runs: Vec<Value> = expected["runs"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|_| match boot(&home) {
+        let steps = expected["between"].as_array().unwrap();
+        let mut runs = Vec::new();
+        for run in 0..=steps.len() {
+            if run > 0 {
+                apply_step(&home, &steps[run - 1]);
+            }
+            runs.push(match boot(&home) {
                 Ok(first_run) => json!({ "firstRun": first_run }),
                 Err(error) => json!({ "error": error }),
-            })
-            .collect();
-        let actual = json!({ "files": expected["files"], "runs": runs, "home": dump_home(&home) });
+            });
+        }
+        let actual = json!({
+            "files": expected["files"],
+            "between": expected["between"],
+            "runs": runs,
+            "home": dump_home(&home),
+        });
         let _ = std::fs::remove_dir_all(&home);
         if &actual != expected {
             if let Ok(dir) = std::env::var("BOOT_FIXTURE_DUMP") {
