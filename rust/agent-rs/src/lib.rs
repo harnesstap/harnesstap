@@ -15,6 +15,7 @@ pub mod boot;
 pub mod cors;
 mod environments;
 mod health;
+mod library;
 mod profiles;
 mod telemetry;
 
@@ -125,6 +126,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
