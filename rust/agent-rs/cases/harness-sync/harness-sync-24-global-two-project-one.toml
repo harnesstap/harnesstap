@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/harness"
+body = '{"global": {"registered_harnesses": ["cursor", "goose"]}, "project": {"path": "/tmp/ht-agent-projects/harness-sync/p1", "override": true, "registered_harnesses": ["codex", "", "codex"]}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

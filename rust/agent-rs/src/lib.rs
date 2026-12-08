@@ -19,6 +19,7 @@ mod health;
 mod library;
 mod profiles;
 mod stash;
+mod sync;
 mod telemetry;
 
 use db_rs::paths::Env;
@@ -128,6 +129,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,
         ("GET", "/v1/harness") => harness::handle_harness_get(request, &target, ctx)?,
         ("PUT", "/v1/harness") => harness::handle_harness_put(request, ctx)?,
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
