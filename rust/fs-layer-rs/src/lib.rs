@@ -191,13 +191,13 @@ pub(crate) fn js_spread(value: &Value) -> Vec<(String, Value)> {
     }
 }
 
-/// `readdirSync(dir)`: libuv sorts the names by byte value.
+/// `readdirSync(dir)`, in the current [`emit_rs::listing`] order.
 pub(crate) fn read_dir_names(dir: &str) -> std::io::Result<Vec<String>> {
     let mut names: Vec<String> = std::fs::read_dir(dir)?
         .filter_map(|e| e.ok())
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
-    names.sort();
+    emit_rs::listing::arrange(&mut names, |n| n.as_bytes());
     Ok(names)
 }
 

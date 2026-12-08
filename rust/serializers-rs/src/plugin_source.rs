@@ -303,13 +303,13 @@ impl Tree {
     }
 }
 
-/// `readdirSync(dir)`: names in byte order (libuv sorts with `strcmp`).
+/// `readdirSync(dir)`, in the current [`emit_rs::listing`] order.
 fn read_dir_sorted(dir: &Path) -> std::io::Result<Vec<String>> {
     let mut names: Vec<String> = fs::read_dir(dir)?
         .filter_map(Result::ok)
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
-    names.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    emit_rs::listing::arrange(&mut names, |n| n.as_bytes());
     Ok(names)
 }
 

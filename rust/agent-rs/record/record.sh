@@ -14,9 +14,12 @@ cases="$repo/rust/agent-rs/cases/$group"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/ht-agent-record.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 bun="${BUN:-$(command -v bun || echo "$HOME/.bun/bin/bun")}"
+# A group that pins a listing order needs a file system that lists by creation time (tmpfs).
+tmp_home_dir="${TMPDIR:-/tmp}"
+[ -f "$cases/setup/reverse-disk-order" ] && tmp_home_dir=/dev/shm
 cat > "$scratch/serve.sh" <<SH
 #!/usr/bin/env bash
-export HT_RELEASE=1 AGENT_GROUP="$group"
+export HT_RELEASE=1 AGENT_GROUP="$group" TMPDIR="$tmp_home_dir"
 cd "$repo"
 exec bash "$repo/rust/run-sandboxed.sh" "$bun" "$here/serve-original.ts"
 SH
