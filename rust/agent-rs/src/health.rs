@@ -31,3 +31,33 @@ pub(crate) fn handle_health(ctx: &Ctx) -> Response {
         }),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn home_root(vars: &[(&str, &str)]) -> String {
+        let env = |name: &str| {
+            vars.iter()
+                .find(|(k, _)| *k == name)
+                .map(|(_, v)| (*v).to_owned())
+        };
+        let ctx = Ctx {
+            token: "",
+            port: 0,
+            version: "",
+            first_run: false,
+            env: &env,
+        };
+        resolve_home_root(&ctx)
+    }
+
+    #[test]
+    fn home_then_userprofile_then_the_password_database() {
+        assert_eq!(home_root(&[("HOME", "/h"), ("USERPROFILE", "/u")]), "/h");
+        assert_eq!(home_root(&[("HOME", ""), ("USERPROFILE", "/u")]), "");
+        assert_eq!(home_root(&[("USERPROFILE", "/u")]), "/u");
+        assert_eq!(home_root(&[]), os_homedir());
+        assert!(!os_homedir().is_empty());
+    }
+}
