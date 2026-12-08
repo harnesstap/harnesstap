@@ -1,0 +1,23 @@
+{"name": "profile-rename-01-no-token", "method": "POST", "path": "/v1/profiles/work/rename", "body": "{\"name\":\"x\"}"}
+{"name": "profile-rename-02-not-json", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "not json"}
+{"name": "profile-rename-03-array", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-rename-04-number-name", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":5}"}
+{"name": "profile-rename-05-no-name", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-rename-06-reserved-selector", "method": "POST", "path": "/v1/profiles/%20empty/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"x\"}"}
+{"name": "profile-rename-07-blank-name", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"   \"}"}
+{"name": "profile-rename-08-reserved-name", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\" empty \"}"}
+{"name": "profile-rename-09-missing", "method": "POST", "path": "/v1/profiles/nope/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"x\"}"}
+{"name": "profile-rename-10-not-a-profile", "method": "POST", "path": "/v1/profiles/notprof/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"x\"}"}
+{"name": "profile-rename-11-taken", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"taken\"}"}
+{"name": "profile-rename-12-same-name", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\" work \"}"}
+{"name": "profile-rename-13-inactive", "method": "POST", "path": "/v1/profiles/other/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\" other2 \"}"}
+{"name": "profile-rename-14-work", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"renamed\"}"}
+{"name": "profile-rename-15-profiles", "method": "GET", "path": "/v1/profiles", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-rename-16-resources", "method": "GET", "path": "/v1/library/resources", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-rename-17-name-at-version", "method": "POST", "path": "/v1/profiles/dup@1.0.0/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"dupnew\"}"}
+{"name": "profile-rename-18-by-id", "method": "POST", "path": "/v1/profiles/01JDT000000000000000000002/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"a/b\"}"}
+{"name": "profile-rename-19-empty-body", "method": "POST", "path": "/v1/profiles/work/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "profile-rename-20-profiles", "method": "GET", "path": "/v1/profiles?step=20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-rename-21-active", "method": "POST", "path": "/v1/profiles/global%20default/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\" main \"}"}
+{"name": "profile-rename-22-active-same-name", "method": "POST", "path": "/v1/profiles/main/rename", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\":\"main\"}"}
+{"name": "profile-rename-23-profiles", "method": "GET", "path": "/v1/profiles?step=23", "headers": {"Authorization": "Bearer ht-replay-token"}}
