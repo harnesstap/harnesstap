@@ -54,17 +54,21 @@ fn openable(path: &str) -> Option<Option<String>> {
     Some(None)
 }
 
-/// `resolveExistingResourceFilesystemPath(resource)`, relative paths resolved against `cwd`.
+/// `resolveExistingResourceFilesystemPath(resource, pathHint)`, relative paths resolved against `cwd`.
 /// `None` hands back (an install root the port holds, a real path that is not UTF-8).
 pub fn resolve_existing_resource_filesystem_path(
     mctx: &models_rs::Ctx,
     resource: &Resource,
+    path_hint: Option<&str>,
     home: &str,
     cwd: &str,
 ) -> Option<Option<String>> {
     let source = trim(&resource.source);
     let origin = trim(&resource.origin_ref);
     let mut candidates = Vec::new();
+    if let Some(hint) = path_hint.map(trim).filter(|h| !h.is_empty()) {
+        candidates.push(hint);
+    }
     if !source.is_empty() && resource.source != "manual" {
         candidates.push(source);
     }
