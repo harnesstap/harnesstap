@@ -1,0 +1,7 @@
+{
+  "numStartups": 3,
+  "mcpServers": {
+    "fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]},
+    "git": {"command": "uvx", "args": ["mcp-server-git"]}
+  }
+}

@@ -1,8 +1,10 @@
 //! `syncConfiguredHarnesses` (`src/services/harness-union-sync.ts`) at the global scope: the dry
 //! run (what a harness sync would write, and how many resources it would add, remove or change
 //! per harness; nothing is written) and the real sync (`global_sync`), which writes the files
-//! through the apply, rescans and records what it wrote, holding first on any removal, shared
-//! config merge, instruction link or plugin material it would write.
+//! through the apply, rescans and records what it wrote, holding first on any removal,
+//! instruction link or plugin material it would write. Shared configs (MCP configs, Claude
+//! settings, `CLAUDE.md` and `AGENTS.md` sections) are merged key by key by the apply, which
+//! backs up what it replaces and skips unmanaged or modified files with a warning.
 //!
 //! The steps follow the original: scan each registered harness (`scanGlobal`, then
 //! `dropPluginTranslatedResources`) with the mtime of each resource's source, union them
@@ -26,11 +28,9 @@ use models_rs::Ctx;
 use serde_json::{Map, Value, json};
 
 use fs_layer_rs::capture::{Encoding, SerializedFile};
-use fs_layer_rs::claude_enabled_keys::is_claude_settings_path;
 use fs_layer_rs::materialization_ownership::{
     OwnedFile, PlatformWriteResult, ResourceOwnership, persist_written_materializations,
 };
-use fs_layer_rs::merged_host_config::is_mergeable_host_config_path;
 use fs_layer_rs::safe_removal::{Ownership, classify_managed_path_ownership};
 use models_rs::resource::{ConflictPolicy as ModelConflictPolicy, find_resource_by_key};
 
@@ -44,9 +44,9 @@ use crate::host_plugin_material::{
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    MaterializationResult, MaterializeOptions, is_mcp_config_managed_path,
-    is_native_agent_plugin_cache_path, is_plugin_registry_managed_path, materialize_files,
-    prune_managed_cursor_local_plugins, semantically_matches_existing, serialized_file_bytes,
+    MaterializationResult, MaterializeOptions, is_native_agent_plugin_cache_path,
+    is_plugin_registry_managed_path, materialize_files, prune_managed_cursor_local_plugins,
+    semantically_matches_existing,
 };
 use crate::platform_serializers::get_platform_serializer;
 use crate::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
@@ -338,18 +338,9 @@ fn held_write(what: &str) -> String {
     format!("{HELD_PREFIX}harness sync {what}")
 }
 
-/// A path whose write the apply merges or backs up when it is already there: a shared host
-/// config, a plugin registry, an MCP config. (Claude's settings and host plugin folders are held
-/// outright in `check_writes`.)
-fn is_shared_config_path(path: &str) -> bool {
-    is_mergeable_host_config_path(path)
-        || is_plugin_registry_managed_path(path)
-        || is_mcp_config_managed_path(path)
-}
-
 /// The holds a real sync checks before it writes anything: what the port does not write yet
-/// (instruction links, the plugin skill hub and translation markers, merges into a shared
-/// config) and every removal the apply would make (the Cursor local plugin prune, the legacy
+/// (instruction links, the plugin skill hub and translation markers, plugin registries and host
+/// plugin folders) and every removal the apply would make (the Cursor local plugin prune, the legacy
 /// emit repair).
 fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), String> {
     if planned.links > 0 && planned.mode != LinkMode::Copy {
@@ -360,23 +351,12 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), Str
     }
     for file in &planned.files {
         let path = file.get("path").and_then(Value::as_str).unwrap_or_default();
-        if file.get("managedKeys").is_some() || file.get("managedEntries").is_some() {
-            return Err(held_write(&format!("that would merge {path} key by key")));
-        }
-        if is_claude_settings_path(path)
+        // Plugin registries and host plugin folders go with plugin installs, not ported here.
+        if is_plugin_registry_managed_path(path)
             || path.contains("/plugins/cache/")
             || is_native_agent_plugin_cache_path(path)
         {
             return Err(held_write(&format!("that would write {path}")));
-        }
-        if is_shared_config_path(path) {
-            let full_path = join(&[root_path, path]);
-            let exists = std::fs::symlink_metadata(&full_path).is_ok();
-            if exists && std::fs::read(&full_path).ok() != Some(serialized_file_bytes(file)) {
-                return Err(held_write(&format!(
-                    "that would back up and rewrite the shared config {path}"
-                )));
-            }
         }
     }
     if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
@@ -734,7 +714,7 @@ mod tests {
     }
 
     #[test]
-    fn writes_the_port_does_not_make_are_held() {
+    fn writes_the_port_does_not_make_are_held_and_config_merges_are_not() {
         let dir = std::env::temp_dir().join(format!("harness-union-write-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join(".claude")).unwrap();
@@ -770,18 +750,9 @@ mod tests {
                 Some("that would write host plugin material")
             );
 
-            let keyed = json!({ "path": "x.json", "content": "{}", "managedKeys": {} });
-            assert_eq!(
-                held_for(ctx, &root, &planned(vec![keyed], LinkMode::Copy)).as_deref(),
-                Some("that would merge x.json key by key")
-            );
-            let entries = json!({ "path": "y.json", "content": "{}", "managedEntries": {} });
-            assert_eq!(
-                held_for(ctx, &root, &planned(vec![entries], LinkMode::Copy)).as_deref(),
-                Some("that would merge y.json key by key")
-            );
             for path in [
-                ".claude/settings.json",
+                ".claude/plugins/installed_plugins.json",
+                ".claude/plugins/known_marketplaces.json",
                 ".claude/plugins/cache/m/p/1/x.md",
                 ".harnesstap/cache/native-agent-plugins/p/x.md",
             ] {
@@ -791,34 +762,17 @@ mod tests {
                 );
             }
 
-            // A shared config: created or already holding the bytes, written; otherwise held.
-            let claude =
-                |content: &str| planned(vec![file(".claude/CLAUDE.md", content)], LinkMode::Copy);
-            assert_eq!(held_for(ctx, &root, &claude("Mine.")), None);
-            assert_eq!(
-                held_for(ctx, &root, &claude("Theirs.")).as_deref(),
-                Some("that would back up and rewrite the shared config .claude/CLAUDE.md")
-            );
-            for path in [
-                ".codex/AGENTS.md",
-                ".cursor/mcp.json",
-                ".claude/plugins/installed_plugins.json",
+            // Shared configs merge key by key and are backed up by the apply: written, even
+            // when already there with other bytes.
+            let keyed = json!({ "path": ".cursor/mcp.json", "content": "{}", "managedKeys": {}, "managedEntries": {} });
+            for files in [
+                vec![keyed],
+                vec![file(".claude/CLAUDE.md", "Theirs.")],
+                vec![file(".claude/settings.json", "{}")],
+                vec![file(".codex/AGENTS.md", "x")],
             ] {
-                assert!(is_shared_config_path(path), "{path}");
-                assert_eq!(
-                    held_for(ctx, &root, &planned(vec![file(path, "{}")], LinkMode::Copy)),
-                    None
-                );
-                std::fs::create_dir_all(dir.join(path).parent().unwrap()).unwrap();
-                std::fs::write(dir.join(path), "old").unwrap();
-                assert_eq!(
-                    held_for(ctx, &root, &planned(vec![file(path, "{}")], LinkMode::Copy)),
-                    Some(format!(
-                        "that would back up and rewrite the shared config {path}"
-                    )),
-                );
+                assert_eq!(held_for(ctx, &root, &planned(files, LinkMode::Copy)), None);
             }
-            assert!(!is_shared_config_path(".claude/skills/a/SKILL.md"));
         });
         let _ = std::fs::remove_dir_all(&dir);
     }
