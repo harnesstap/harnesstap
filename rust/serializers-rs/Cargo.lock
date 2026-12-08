@@ -408,6 +408,7 @@ dependencies = [
  "db-rs",
  "models-rs",
  "platforms-rs",
+ "serde_json",
 ]
 
 [[package]]

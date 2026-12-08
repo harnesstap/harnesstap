@@ -4,6 +4,7 @@
 //! (`src/services/scanner.ts`), and the path-keyed half of
 //! `src/services/project-identity.ts` with `getGitOrigin` (`src/services/git.ts`).
 
+pub mod instruction_links;
 pub mod project_identity;
 pub mod scanner;
 
