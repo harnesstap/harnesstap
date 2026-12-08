@@ -7,8 +7,9 @@
 //! a snapshot saved before the writes). An error once its writes have started is the original's
 //! `500 harness_sync_failed`.
 //!
-//! Held (`None`, the original answers): a sync that would remove files, link instruction files
-//! or write host plugin material (see `sync`), a sync any step of which holds or throws before
+//! Held (`None`, the original answers): a sync that would remove files, or replace anything
+//! with an instruction link, a plugin skill folder or a translation marker (see
+//! `serializers_rs::harness_sync_material`), a sync any step of which holds or throws before
 //! it writes, a project path that is not absolute (the original resolves it against its own
 //! working folder), a project folder with a git `origin` (the original may move path-keyed
 //! rows), and a library that cannot be read.
