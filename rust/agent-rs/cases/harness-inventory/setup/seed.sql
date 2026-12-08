@@ -12,4 +12,10 @@ INSERT INTO resources (id, type, name, description, content, metadata, source, n
   ('seed-old-cmd', 'command', 'old', '', '', '{}', '~/.config/opencode/command/old.md', 'seed', 'manual', 'relative/origin', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
   ('seed-foreign-origin', 'skill', 'foreign', '', '', '{}', '~/.claude/skills/foreign/SKILL.md', '', 'local_snapshot', '/srv/elsewhere', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
   ('seed-home-origin', 'agent', 'helper', '', '', '{}', '~/.claude/agents/helper.md', '', 'local_snapshot', '/tmp/ht-agent-projects/../ht-agent-projects', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
-  ('seed-plugin', 'skill', 'plug-skill', '', '', '{}', '~/.claude/skills/plug/SKILL.md', 'seed', 'marketplace_link', 'p@m', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z');
+  ('seed-plugin', 'skill', 'plug-skill', '', '', '{}', '~/.claude/skills/plug/SKILL.md', 'seed', 'marketplace_link', 'p@m', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-hub-origin', 'skill', 'ghost', '', '', '{}', '~/.claude/skills/ghost/SKILL.md', 'seed', 'manual', 'skills/hubbed', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-plugin-hint', 'skill', 'hinted', '', '', '{}', '~/.claude/skills/hinted/SKILL.md', 'seed', 'manual', 'hinted@market', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-composition', 'skill', 'composed', '', '', '{}', '~/.claude/skills/composed/SKILL.md', 'seed', 'manual', 'composition:abc', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-padded-origin', 'agent', 'padded', '', '', '{}', '~/.claude/agents/padded.md', 'seed', 'manual', '  ~/.claude/agents/reviewer.md  ', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-missing-dir', 'agent', 'nowhere', '', '', '{}', '~/.claude/agents/nowhere.md', 'seed', 'manual', '/nonexistent/dir', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z'),
+  ('seed-tilde-only', 'agent', 'tilde', '', '', '{}', '~/.claude/agents/tilde.md', 'seed', 'manual', '~', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z');

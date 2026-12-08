@@ -930,7 +930,7 @@ fn lookup_roots(
     roots.push(join(&[home_root, ".agents"]));
     let mut unique: Vec<String> = Vec::new();
     for root in roots {
-        if !root.is_empty() && !unique.contains(&root) {
+        if !unique.contains(&root) {
             unique.push(root);
         }
     }
@@ -946,10 +946,8 @@ fn filesystem_path(
     let roots = lookup_roots(model, resource, home_root).ok_or(())?;
     let source = models_rs::js_trim(&resource.source);
     let origin = models_rs::js_trim(&resource.origin_ref);
-    let mut candidates = Vec::new();
-    if !source.is_empty() && resource.source != "manual" {
-        candidates.push(source);
-    }
+    // Only home rows come here, so `source` starts with `~/` or `/` (never empty or `manual`).
+    let mut candidates = vec![source];
     if !origin.is_empty() {
         candidates.push(origin);
     }
@@ -1004,11 +1002,8 @@ fn cursor_host_managed_skills(home_root: &str, configured: &str) -> Result<Vec<V
     for entry in entries {
         let Ok(entry) = entry else { continue };
         let entry = entry.file_name().into_string().map_err(|_| ())?;
-        let entry_path = join(&[&full, &entry]);
-        let skill_md = join(&[&entry_path, "SKILL.md"]);
-        if !is_dir(&entry_path) || !exists(&skill_md) {
-            continue;
-        }
+        // The original's `isDirectory` and `existsSync` checks come down to this read failing.
+        let skill_md = join(&[&full, &entry, "SKILL.md"]);
         let Ok(bytes) = fs::read(&skill_md) else {
             continue;
         };
@@ -1358,5 +1353,182 @@ mod tests {
             ),
             "absent"
         );
+    }
+
+    fn resource(source: &str, origin: &str) -> Resource {
+        Resource {
+            id: "r".into(),
+            resource_type: "skill".into(),
+            name: "n".into(),
+            description: String::new(),
+            content: String::new(),
+            metadata: json!({}),
+            source: source.into(),
+            namespace: String::new(),
+            origin_kind: "manual".into(),
+            origin_ref: origin.into(),
+            content_hash: String::new(),
+            content_blob_ref: String::new(),
+            created_at: String::new(),
+            updated_at: String::new(),
+        }
+    }
+
+    #[test]
+    fn home_rows_keep_origins_inside_home() {
+        let row = |origin: &str| is_home_inventory_row(&resource("~/.a/b", origin), "/h");
+        assert!(row(""));
+        assert!(row("/h"));
+        assert!(row("rel"));
+        assert!(row("/h/project"));
+        assert!(!row("/h/"));
+        assert!(!row("/other"));
+        assert!(!row("/h/../x"));
+        assert!(!is_home_inventory_row(&resource("rel/b", ""), "/h"));
+    }
+
+    #[test]
+    fn hooks_need_an_event_or_a_script() {
+        let mut hook = resource("~/.a", "");
+        hook.resource_type = "hook".into();
+        hook.metadata = json!({ "event": " Stop " });
+        assert_eq!(
+            hook_wire(&hook),
+            Some(json!({ "event": "Stop", "script": "" }))
+        );
+        hook.metadata = json!([]);
+        hook.content = " run ".into();
+        assert_eq!(
+            hook_wire(&hook),
+            Some(json!({ "event": "", "script": "run" }))
+        );
+        hook.content = " ".into();
+        assert_eq!(hook_wire(&hook), None);
+        hook.resource_type = "skill".into();
+        hook.content = "run".into();
+        assert_eq!(hook_wire(&hook), None);
+    }
+
+    #[test]
+    fn candidate_kinds() {
+        assert!(is_plugin_ref_hint("p@m"));
+        assert!(!is_plugin_ref_hint("p@m/x"));
+        assert!(!is_plugin_ref_hint("p@m\\x"));
+        assert!(!is_plugin_ref_hint("pm"));
+        assert!(looks_like_filesystem_source("a"));
+        assert!(!looks_like_filesystem_source(""));
+        assert!(!looks_like_filesystem_source("manual"));
+        assert!(!looks_like_filesystem_source("composition:x"));
+        assert!(is_bare_relative_path("skills/x"));
+        assert!(!is_bare_relative_path("~x"));
+        assert!(!is_bare_relative_path("/x"));
+        assert!(!is_bare_relative_path("p@m"));
+        assert!(!is_bare_relative_path("manual"));
+    }
+
+    #[test]
+    fn user_paths_expand_against_home_or_the_working_folder() {
+        assert_eq!(expand_user_path(" ~/a/../b ", "/h"), "/h/b");
+        assert_eq!(expand_user_path("~", "/h"), "/h");
+        let here = std::env::current_dir().unwrap();
+        assert_eq!(
+            expand_user_path("x", "/h"),
+            here.join("x").to_string_lossy()
+        );
+        assert_eq!(cwd(), here.to_string_lossy());
+    }
+
+    #[test]
+    fn lookup_roots_add_an_existing_origin_folder_and_the_hub() {
+        let root = std::env::temp_dir().join(format!("agent-rs-roots-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let home = root.join("home");
+        let origin = root.join("origin");
+        fs::create_dir_all(&origin).unwrap();
+        fs::create_dir_all(origin.join("skills/x")).unwrap();
+        fs::write(origin.join("skills/x/SKILL.md"), "x").unwrap();
+        let home = home.to_string_lossy().into_owned();
+        let origin = origin.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home.clone());
+        let db = open_library(&env).unwrap();
+        let model = model(&db, &env);
+        let roots = lookup_roots(&model, &resource("~/.a", &origin), &home).unwrap();
+        assert_eq!(
+            roots,
+            [
+                origin.clone(),
+                format!("{origin}/.agents"),
+                format!("{home}/.agents")
+            ]
+        );
+        let roots = lookup_roots(&model, &resource("~/.a", "/no/such/dir"), &home).unwrap();
+        assert_eq!(roots, [format!("{home}/.agents")]);
+        let roots = lookup_roots(&model, &resource("~/.a", "p@m"), &home).unwrap();
+        assert_eq!(roots, [format!("{home}/.agents")]);
+        let hub = format!("{home}/.agents");
+        fs::create_dir_all(&hub).unwrap();
+        let roots = lookup_roots(&model, &resource("~/.a", &hub), &home).unwrap();
+        assert_eq!(roots, [hub.clone(), format!("{hub}/.agents")]);
+        // Folders in the working folder named like a plugin ref or a composition are not roots.
+        let tag = format!("agent-rs-roots-{}", std::process::id());
+        for name in [format!("{tag}@m"), format!("composition:{tag}")] {
+            fs::create_dir_all(&name).unwrap();
+            let roots = lookup_roots(&model, &resource("~/.a", &name), &home).unwrap();
+            fs::remove_dir_all(&name).unwrap();
+            assert_eq!(roots, std::slice::from_ref(&hub), "{name}");
+        }
+        fs::create_dir_all(&tag).unwrap();
+        let roots = lookup_roots(&model, &resource("~/.a", &tag), &home).unwrap();
+        fs::remove_dir_all(&tag).unwrap();
+        assert_eq!(roots.len(), 3);
+        let mut row = resource("~/.missing", "skills/x");
+        assert_eq!(filesystem_path(&model, &row, &home), Ok(None));
+        row.origin_ref = format!("{origin}/skills/x");
+        assert_eq!(
+            filesystem_path(&model, &row, &home),
+            Ok(Some(format!("{origin}/skills/x/SKILL.md")))
+        );
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn related_locations_without_a_registry_surface_are_skipped() {
+        static RELATED: [platforms_rs::RelatedLocation; 2] = [
+            platforms_rs::RelatedLocation {
+                path: "~/.x/",
+                surfaces: &["unknown"],
+            },
+            platforms_rs::RelatedLocation {
+                path: "",
+                surfaces: &["skills"],
+            },
+        ];
+        let mut platform = *get_platform("warp").unwrap();
+        platform.related_locations = Some(&RELATED);
+        let (global, project) = key_order(&platform).unwrap();
+        let locations = inventory_locations(&platform, &global, &project, &HashMap::new(), true);
+        assert!(
+            locations
+                .iter()
+                .all(|l| !l.path.is_empty() && l.path != "~/.x/")
+        );
+    }
+
+    #[test]
+    fn cursor_settings_come_from_the_user_data_folder_first() {
+        let env = |name: &str| match name {
+            "HOME" => Some("/h".to_owned()),
+            "APPDATA" => Some("/appdata".to_owned()),
+            _ => None,
+        };
+        let expected = if cfg!(target_os = "macos") {
+            "/h/Library/Application Support/Cursor"
+        } else if cfg!(windows) {
+            "/appdata/Cursor"
+        } else {
+            "/h/.config/Cursor"
+        };
+        assert_eq!(cursor_user_data_dir("/h", &env), expected);
+        assert_eq!(cursor_user_data_dir("/other", &env), "/other/.config/Cursor");
     }
 }
