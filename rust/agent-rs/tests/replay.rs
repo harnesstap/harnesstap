@@ -194,6 +194,66 @@ fn sandbox_env(home: &str) -> BTreeMap<String, String> {
     env
 }
 
+/// Whether this file system lists a folder's names newest first (tmpfs on recent kernels) or
+/// oldest first; panics on one that lists by neither (`record/serve-original.ts` does the same).
+fn lists_newest_first(parent: &Path) -> bool {
+    let probe = parent.join(format!(".ht-order-probe-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&probe);
+    std::fs::create_dir_all(&probe).unwrap();
+    std::fs::write(probe.join("a"), "").unwrap();
+    std::fs::write(probe.join("b"), "").unwrap();
+    let names = listing(&probe);
+    std::fs::remove_dir_all(&probe).unwrap();
+    match names.join(",").as_str() {
+        "b,a" => true,
+        "a,b" => false,
+        other => panic!("cannot set a listing order on this file system ({other})"),
+    }
+}
+
+/// The names `read_dir` returns, in its order.
+fn listing(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect()
+}
+
+/// `copyInReverseByteOrder` from `record/serve-original.ts`: every folder ends up listing its
+/// names in reverse byte order, which the sidecar (Bun) reads as is.
+fn copy_tree_in_reverse_byte_order(from: &Path, to: &Path, newest_first: bool) {
+    std::fs::create_dir_all(to).unwrap();
+    let mut want = listing(from);
+    want.sort_by(|a, b| b.as_bytes().cmp(a.as_bytes()));
+    let mut create = want.clone();
+    if newest_first {
+        create.reverse();
+    }
+    for name in &create {
+        let source = from.join(name);
+        if source.is_dir() {
+            std::fs::create_dir(to.join(name)).unwrap();
+        } else {
+            std::fs::copy(&source, to.join(name)).unwrap();
+        }
+    }
+    for name in &want {
+        if from.join(name).is_dir() {
+            copy_tree_in_reverse_byte_order(&from.join(name), &to.join(name), newest_first);
+        }
+    }
+    let copied: Vec<String> = listing(to)
+        .into_iter()
+        .filter(|n| want.contains(n))
+        .collect();
+    assert_eq!(
+        copied,
+        want,
+        "{} does not list in reverse byte order",
+        to.display()
+    );
+}
+
 fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for entry in std::fs::read_dir(from).unwrap().flatten() {
@@ -211,9 +271,17 @@ fn replay_group(dir: &Path) -> Vec<String> {
     let patterns = normalizers(dir);
     let cases = load_cases(dir);
     assert!(!cases.is_empty(), "no cases in {}", dir.display());
-    // The recordings ran under /tmp/ht-home.XXXXXX (run-sandboxed.sh with TMPDIR unset).
+    // The recordings ran under /tmp/ht-home.XXXXXX (run-sandboxed.sh with TMPDIR unset), or
+    // /dev/shm/ht-home.XXXXXX for a group that pins its listing order (`record.sh`).
+    let setup = dir.join("setup");
+    let reverse_disk_order = setup.join("reverse-disk-order").is_file();
     let home = format!(
-        "/tmp/ht-home.replay-{}-{}",
+        "{}/ht-home.replay-{}-{}",
+        if reverse_disk_order {
+            "/dev/shm"
+        } else {
+            "/tmp"
+        },
         std::process::id(),
         dir.file_name().unwrap().to_string_lossy()
     );
@@ -223,9 +291,13 @@ fn replay_group(dir: &Path) -> Vec<String> {
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();
     // `record/serve-original.ts`'s setup: the home files and projects, the boot, the seed.
-    let setup = dir.join("setup");
     if setup.join("home").is_dir() {
-        copy_tree(&setup.join("home"), Path::new(&home));
+        if reverse_disk_order {
+            let newest_first = lists_newest_first(Path::new("/dev/shm"));
+            copy_tree_in_reverse_byte_order(&setup.join("home"), Path::new(&home), newest_first);
+        } else {
+            copy_tree(&setup.join("home"), Path::new(&home));
+        }
     }
     let group = dir.file_name().unwrap().to_string_lossy().into_owned();
     if setup.join("projects").is_dir() {

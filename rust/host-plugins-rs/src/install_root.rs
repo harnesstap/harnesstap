@@ -241,6 +241,7 @@ fn resolve_existing_install_root(candidate: &str) -> Result<Option<String>, Stri
             children.push((name, child));
         }
     }
+    emit_rs::listing::arrange(&mut children, |c| c.0.as_bytes());
     match children.len() {
         0 => Ok(Some(candidate.to_string())),
         1 => Ok(children.pop().map(|(_, path)| path)),

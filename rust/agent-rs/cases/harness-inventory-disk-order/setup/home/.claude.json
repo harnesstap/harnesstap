@@ -1,0 +1,1 @@
+{"mcpServers":{"home-mcp":{"command":"node","args":["x.js"]}},"projects":{"/tmp/ht-agent-projects/harness-inventory/p1":{"mcpServers":{"local-mcp":{"command":"bun"}}}}}
