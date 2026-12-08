@@ -1,0 +1,1 @@
+{"profile":{"id":"[..]","name":"orphan","version":"1.0.0","description":"","tags":["profile"],"dirty":false,"updated_at":"[..]"},"active":false,"dependencies":[],"resources":[],"upstream":{"kind":"extends","ref":"ghost","version_at_link":"2.0.0"},"excludes":[],"inherited":[],"parent_missing":"Parent ghost of orphan is not installed."}

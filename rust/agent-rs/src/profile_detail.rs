@@ -1,0 +1,256 @@
+//! `GET /v1/profiles/:name` (`handleProfileDetail` in `src/agent/profile-edit-handlers.ts`,
+//! `getProfileDetail` in `src/services/profile-edit.ts`): a profile's metadata, plugin
+//! dependencies, direct attachments and, for a kept-in-sync profile, its upstream link,
+//! hidden entries and inherited items.
+//!
+//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a library that
+//! cannot be read, and an inherited-items failure other than a missing parent.
+
+use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
+use plugin_model_rs::{AttachedResource, Plugin};
+use serde_json::{Map, Value, json};
+
+use crate::auth::require_agent_bearer_auth;
+use crate::boot::{model, open_library};
+use crate::health::resolve_home_root_in;
+use crate::{Ctx, Request, Response};
+
+/// `CLEARED_GLOBAL_PROFILE_NAME`.
+const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
+/// `PROFILE_PLUGIN_TAG`.
+const PROFILE_PLUGIN_TAG: &str = "profile";
+
+/// `^/v1/profiles/([^/]+)$`: the still-encoded name. `cloud` is an exact route of its own.
+pub(crate) fn detail_segment(pathname: &str) -> Option<&str> {
+    pathname
+        .strip_prefix("/v1/profiles/")
+        .filter(|s| !s.is_empty() && !s.contains('/') && *s != "cloud")
+}
+
+pub(crate) fn handle_profile_detail(
+    request: &Request,
+    segment: &str,
+    ctx: &Ctx,
+) -> Option<Response> {
+    // The route decodes the name before the handler checks the token.
+    let selector = crate::library_resource_files::decode_uri_component(segment)?;
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let error = |status: u16, error: &str, message: String| {
+        Response::json(status, &json!({"error": error, "message": message}))
+    };
+    // `resolveProfilePlugin`.
+    if emit_rs::js::trim(&selector) == CLEARED_GLOBAL_PROFILE_NAME {
+        return Some(error(
+            400,
+            "reserved_name",
+            format!(
+                "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
+            ),
+        ));
+    }
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let Some(profile) = plugin_model_rs::resolve_plugin_selector(&mctx, &selector).ok()? else {
+        return Some(error(
+            404,
+            "not_found",
+            format!("Profile not found: {selector}"),
+        ));
+    };
+    if !profile.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG) {
+        return Some(error(
+            400,
+            "not_a_profile",
+            format!("Plugin \"{}\" is not tagged as a profile", profile.name),
+        ));
+    }
+    let active = crate::library_resource_detail::active_profile_name(ctx.env)
+        .is_some_and(|name| name == profile.name);
+    let attached = plugin_model_rs::get_plugin_resources(&mctx, &profile.id).ok()?;
+    let dependencies: Vec<Value> = plugin_model_rs::list_plugin_dependencies(&mctx, &profile.id)
+        .ok()?
+        .into_iter()
+        .map(|dep| {
+            json!({
+                "dependency_name": dep.dependency_name,
+                "version_constraint": dep.version_constraint,
+                "order": dep.order,
+                "resource_id": plugin_ref_resource_id(&attached, &dep.dependency_name),
+            })
+        })
+        .collect();
+    // `registeredHarnessIds`.
+    let registered = models_rs::harness::get_harness_preference(&mctx)
+        .ok()?
+        .map(|pref| apm_rs::targets::unique_harness_targets(&pref.registered_harnesses))
+        .unwrap_or_default();
+    // The original resolves relative sources against its own working folder.
+    let cwd = std::env::current_dir()
+        .ok()?
+        .into_os_string()
+        .into_string()
+        .ok()?;
+    let home = resolve_home_root_in(ctx.env);
+    let mut resources = Vec::new();
+    for resource in attached.iter().filter(|r| is_editable_direct(r)) {
+        let path = resolve_existing_resource_filesystem_path(
+            &mctx,
+            &resource.resource,
+            None,
+            &home,
+            &cwd,
+        )?;
+        resources.push(contents_resource(resource, path, &registered));
+    }
+    let mut out = Map::new();
+    out.insert(
+        "profile".into(),
+        json!({
+            "id": profile.id,
+            "name": profile.name,
+            "version": profile.version,
+            "description": profile.description,
+            "tags": profile.tags,
+            "dirty": profile.dirty,
+            "updated_at": profile.updated_at,
+        }),
+    );
+    out.insert("active".into(), json!(active));
+    out.insert("dependencies".into(), json!(dependencies));
+    out.insert("resources".into(), json!(resources));
+    extends_detail(&mctx, &profile, &mut out)?;
+    Some(Response::json(200, &Value::Object(out)))
+}
+
+/// `metadata.source_kind`, when a string.
+fn source_kind(resource: &AttachedResource) -> Option<&str> {
+    resource.resource.metadata.get("source_kind")?.as_str()
+}
+
+/// `editableDirectResources`: material resources and plugin pins, not nested local plugins.
+fn is_editable_direct(resource: &AttachedResource) -> bool {
+    resource.resource.resource_type != "plugin" || source_kind(resource) != Some("local")
+}
+
+/// `pluginRefResourceId`: the attached local plugin row named `dependency_name`.
+fn plugin_ref_resource_id(attached: &[AttachedResource], dependency_name: &str) -> Option<String> {
+    attached
+        .iter()
+        .find(|r| {
+            r.resource.resource_type == "plugin"
+                && r.resource.name == dependency_name
+                && source_kind(r) == Some("local")
+        })
+        .map(|r| r.resource.id.clone())
+}
+
+/// `toContentsResource(resource)` with the registered harness set.
+fn contents_resource(
+    attached: &AttachedResource,
+    filesystem_path: Option<String>,
+    registered: &[String],
+) -> Value {
+    let resource = &attached.resource;
+    let mut map = Map::new();
+    map.insert("id".into(), json!(resource.id));
+    map.insert("type".into(), json!(resource.resource_type));
+    map.insert("name".into(), json!(resource.name));
+    map.insert("source".into(), json!(resource.source));
+    if !resource.origin_kind.is_empty() {
+        map.insert("origin_kind".into(), json!(resource.origin_kind));
+    }
+    if !resource.origin_ref.is_empty() {
+        map.insert("origin_ref".into(), json!(resource.origin_ref));
+    }
+    if let Some(path) = filesystem_path.filter(|p| !p.is_empty()) {
+        map.insert("filesystem_path".into(), json!(path));
+    }
+    if let Some(hook) = crate::library_resources::hook_inventory_wire(resource) {
+        map.insert("hook".into(), hook);
+    }
+    let subset = subset_harnesses(attached.harness_scope.as_ref());
+    if let Some(harnesses) = &subset {
+        map.insert("harness_scope".into(), json!(harnesses));
+    }
+    // `whereResourceApplies`.
+    let ordered = apm_rs::targets::unique_harness_targets(registered);
+    let apply: Vec<&String> = match &subset {
+        Some(allowed) => ordered.iter().filter(|id| allowed.contains(id)).collect(),
+        None => ordered.iter().collect(),
+    };
+    map.insert("apply_harnesses".into(), json!(apply));
+    map.insert("apply_not_set_up".into(), json!(ordered.is_empty()));
+    Value::Object(map)
+}
+
+/// `resourceHarnessScope`: the harnesses of a `subset` scope, `None` for `all` or no scope.
+fn subset_harnesses(scope: Option<&Value>) -> Option<Vec<String>> {
+    let scope = scope?;
+    if scope.get("kind")?.as_str()? == "all" {
+        return None;
+    }
+    Some(
+        scope
+            .get("harnesses")?
+            .as_array()?
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect(),
+    )
+}
+
+/// `extendsDetail(plugin)`: `upstream`, then for `extends` the hidden list and inherited items.
+fn extends_detail(
+    mctx: &models_rs::Ctx,
+    plugin: &Plugin,
+    out: &mut Map<String, Value>,
+) -> Option<()> {
+    let Some(upstream) = &plugin.upstream else {
+        return Some(());
+    };
+    out.insert("upstream".into(), serde_json::to_value(upstream).ok()?);
+    if upstream.kind != "extends" {
+        return Some(());
+    }
+    let excludes = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;
+    out.insert("excludes".into(), json!(excludes));
+    match plugin_model_rs::extends::list_inherited_items(mctx, &plugin.id) {
+        Ok(items) => {
+            out.insert("inherited".into(), serde_json::to_value(items).ok()?);
+        }
+        Err(message) if message == plugin_model_rs::extends::parent_missing_error(plugin) => {
+            out.insert("inherited".into(), json!([]));
+            out.insert("parent_missing".into(), json!(message));
+        }
+        Err(_) => return None,
+    }
+    Some(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detail_segments() {
+        assert_eq!(detail_segment("/v1/profiles/work"), Some("work"));
+        assert_eq!(detail_segment("/v1/profiles/a%2Fb"), Some("a%2Fb"));
+        assert_eq!(detail_segment("/v1/profiles/"), None);
+        assert_eq!(detail_segment("/v1/profiles/cloud"), None);
+        assert_eq!(detail_segment("/v1/profiles/a/b"), None);
+        assert_eq!(detail_segment("/v1/profiles"), None);
+    }
+
+    #[test]
+    fn subset_scopes() {
+        assert_eq!(subset_harnesses(None), None);
+        assert_eq!(subset_harnesses(Some(&json!({"kind": "all"}))), None);
+        assert_eq!(
+            subset_harnesses(Some(&json!({"kind": "subset", "harnesses": ["a", "b"]}))),
+            Some(vec!["a".to_owned(), "b".to_owned()])
+        );
+    }
+}

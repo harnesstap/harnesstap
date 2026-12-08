@@ -247,7 +247,7 @@ fn attacher_payload(
 }
 
 /// `getActiveProfileName`: a non-empty string `name` in `active-profile.json`, except `empty`.
-fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
+pub(crate) fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
     let path =
         db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(env), "active-profile.json"]);
     let bytes = std::fs::read(path).ok()?;
