@@ -17,6 +17,7 @@ mod environments;
 mod health;
 mod library;
 mod profiles;
+mod resource_directories;
 mod stash;
 mod telemetry;
 
@@ -127,6 +128,9 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("GET", "/v1/library/resource-directories") => {
+            resource_directories::handle_resource_directories_list(request, ctx)?
+        }
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,

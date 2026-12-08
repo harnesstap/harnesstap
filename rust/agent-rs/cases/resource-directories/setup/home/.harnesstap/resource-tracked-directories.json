@@ -1,0 +1,12 @@
+{
+  "directories": [
+    "/tmp/ht-agent-projects/resource-directories/p1",
+    "/tmp/ht-agent-projects/resource-directories/empty-dir",
+    "/tmp/ht-agent-projects/resource-directories/missing",
+    "   ",
+    42,
+    null,
+    "/tmp/ht-agent-projects/resource-directories/p1/",
+    "/tmp/ht-agent-projects/resource-directories/x/../p1"
+  ]
+}

@@ -1,0 +1,2 @@
+{"name": "resource-directories-home-01-no-token", "method": "GET", "path": "/v1/library/resource-directories"}
+{"name": "resource-directories-home-02-list", "method": "GET", "path": "/v1/library/resource-directories?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
