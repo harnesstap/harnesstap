@@ -1,0 +1,5 @@
+---
+description: Lint rule
+alwaysApply: true
+---
+Keep lint clean.
