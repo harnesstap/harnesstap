@@ -10,6 +10,7 @@
 //! `record/record.sh` (cases in `cases/<group>/`) against [`handle`].
 
 pub mod auth;
+pub mod body;
 pub mod cors;
 mod health;
 
