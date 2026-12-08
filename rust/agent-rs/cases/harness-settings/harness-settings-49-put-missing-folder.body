@@ -1,0 +1,1 @@
+{"global":{"registered_harnesses":["gemini-cli"]},"project":{"available":true,"override":true,"registered_harnesses":["cursor"],"materialization_strategy":"symlink-preferred"}}

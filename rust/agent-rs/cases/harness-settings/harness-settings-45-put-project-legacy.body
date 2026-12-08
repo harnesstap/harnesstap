@@ -1,0 +1,1 @@
+{"global":{"registered_harnesses":["cursor"]},"project":{"available":true,"override":true,"registered_harnesses":["opencode"],"materialization_strategy":"symlink-preferred"}}

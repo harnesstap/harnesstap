@@ -11,9 +11,11 @@ apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+harness-rs = { path = "../harness-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
+platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 serializers-rs = { path = "../serializers-rs" }
 settings-rs = { path = "../settings-rs" }
