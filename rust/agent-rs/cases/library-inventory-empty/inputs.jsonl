@@ -1,0 +1,1 @@
+{"name": "library-inventory-empty-01", "method": "GET", "path": "/v1/library/inventory", "headers": {"Authorization": "Bearer ht-replay-token"}}

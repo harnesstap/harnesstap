@@ -1,0 +1,1 @@
+{"rows":[{"listKind":"plugin-package","id":"inv-pkg-shop","name":"shop","type":"plugin","namespace":null,"description":"From the shop","source":null,"updated_at":"[..]","origin_kind":"marketplace_link","origin_ref":"shop@acme","version":"2.0.0","dirty":false,"pluginOrigin":"catalog","tags":[],"format_label":"HarnessTap legacy"}],"total":1,"type_counts":{"plugin":1},"offset":0}

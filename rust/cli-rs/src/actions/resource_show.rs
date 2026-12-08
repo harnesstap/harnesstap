@@ -18,12 +18,11 @@ use models_rs::resource::{ListFilters, ResolveMode, Resource, ResourceLookup, li
 use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open, render_table};
-use super::resource::{
-    Clock, display_name, human_name, parse_iso_ms, quote_name, shorten_id, wizard,
-};
+use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use super::table::printable;
 use super::{Ctx, Format, Printed, fail, output_format, print_json};
 use crate::commander::ActionCall;
+use serializers_rs::resource_display::{display_name, human_name};
 
 /// `DEFAULT_CONTENT_LINE_LIMIT`.
 const CONTENT_LINE_LIMIT: usize = 15;

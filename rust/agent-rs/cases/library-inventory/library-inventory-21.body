@@ -1,0 +1,1 @@
+{"rows":[{"listKind":"plugin-package","id":"inv-pkg-dup","name":"dup","type":"plugin","namespace":null,"description":"Package dup","source":null,"updated_at":"[..]","origin_kind":"manual","origin_ref":"dup@pkg","version":"0.1.0","dirty":false,"pluginOrigin":"authored","tags":[],"format_label":"HarnessTap"}],"total":1,"type_counts":{"plugin":1},"offset":0}
