@@ -1,0 +1,22 @@
+name: p1
+version: 1.0.0
+profiles:
+  - name: work
+    source: local
+  - name: multi
+    source: local
+  - name: empty
+    source: local
+  - name: ghost
+    source: local
+  - name: alias
+    source: local
+    selector: Zeta
+  - name: project default
+    source: local
+  - name: inline-one
+    source: inline
+    plugin: tooling
+  - name: Beta
+    source: catalog
+    selector: acme/tools/work

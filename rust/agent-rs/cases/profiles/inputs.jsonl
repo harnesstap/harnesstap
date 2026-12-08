@@ -1,0 +1,12 @@
+{"name": "profiles-01-list", "method": "GET", "path": "/v1/profiles"}
+{"name": "profiles-02-empty-path", "method": "GET", "path": "/v1/profiles?projectPath="}
+{"name": "profiles-03-project", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p1"}
+{"name": "profiles-04-subfolder", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p1/sub"}
+{"name": "profiles-05-missing", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p1/missing/deeper"}
+{"name": "profiles-06-file", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p1/apm.yml"}
+{"name": "profiles-07-percent", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/my%20proj"}
+{"name": "profiles-08-plus", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/my+proj"}
+{"name": "profiles-09-first-wins", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p2&projectPath=/tmp/ht-agent-projects/profiles/p1"}
+{"name": "profiles-10-no-config", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/none-here"}
+{"name": "profiles-11-origin", "method": "GET", "path": "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/p1&step=origin", "headers": {"Origin": "tauri://localhost", "Authorization": "Bearer nope"}}
+{"name": "profiles-12-other-param", "method": "GET", "path": "/v1/profiles?projectpath=/tmp/ht-agent-projects/profiles/p1"}

@@ -16,7 +16,7 @@ trap 'rm -rf "$scratch"' EXIT
 bun="${BUN:-$(command -v bun || echo "$HOME/.bun/bin/bun")}"
 cat > "$scratch/serve.sh" <<SH
 #!/usr/bin/env bash
-export HT_RELEASE=1
+export HT_RELEASE=1 AGENT_GROUP="$group"
 cd "$repo"
 exec bash "$repo/rust/run-sandboxed.sh" "$bun" "$here/serve-original.ts"
 SH

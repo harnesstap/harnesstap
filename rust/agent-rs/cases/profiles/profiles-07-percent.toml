@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/v1/profiles?projectPath=/tmp/ht-agent-projects/profiles/my%20proj"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

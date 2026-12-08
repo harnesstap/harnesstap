@@ -6,6 +6,8 @@ version = 4
 name = "agent-rs"
 version = "0.1.0"
 dependencies = [
+ "apm-rs",
+ "collate-rs",
  "db-rs",
  "emit-rs",
  "harness-scope-rs",

@@ -189,6 +189,18 @@ fn sandbox_env(home: &str) -> BTreeMap<String, String> {
     env
 }
 
+fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            copy_tree(&path, &to.join(entry.file_name()));
+        } else {
+            std::fs::copy(&path, to.join(entry.file_name())).unwrap();
+        }
+    }
+}
+
 /// The failures of one group, one line block per case.
 fn replay_group(dir: &Path) -> Vec<String> {
     let patterns = normalizers(dir);
@@ -205,8 +217,22 @@ fn replay_group(dir: &Path) -> Vec<String> {
     let vars = sandbox_env(&home);
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();
+    // `record/serve-original.ts`'s setup: the projects, then the boot, then the seed.
+    let setup = dir.join("setup");
+    let group = dir.file_name().unwrap().to_string_lossy().into_owned();
+    if setup.join("projects").is_dir() {
+        let projects = PathBuf::from("/tmp/ht-agent-projects").join(&group);
+        let _ = std::fs::remove_dir_all(&projects);
+        copy_tree(&setup.join("projects"), &projects);
+    }
     // The original boots before it listens (`bootAgentDatabase`).
     let first_run = agent_rs::boot::boot(&env).unwrap();
+    if let Ok(seed) = std::fs::read_to_string(setup.join("seed.sql")) {
+        rusqlite::Connection::open(Path::new(&home).join(".harnesstap/harnesstap.db"))
+            .unwrap()
+            .execute_batch(&seed)
+            .unwrap();
+    }
     let ctx = agent_rs::Ctx {
         token: REPLAY_TOKEN,
         port: 7474,
