@@ -1,0 +1,27 @@
+{"name": "telemetry-01-get-no-token", "method": "GET", "path": "/v1/telemetry"}
+{"name": "telemetry-02-get-wrong-token", "method": "GET", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer nope"}}
+{"name": "telemetry-03-get-lowercase-scheme", "method": "GET", "path": "/v1/telemetry", "headers": {"Authorization": "bearer ht-replay-token"}}
+{"name": "telemetry-04-get", "method": "GET", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "telemetry-05-get-padded-token", "method": "GET", "path": "/v1/telemetry?x=1", "headers": {"Authorization": "Bearer   ht-replay-token  ", "Origin": "http://localhost:1420"}}
+{"name": "telemetry-06-put-no-token", "method": "PUT", "path": "/v1/telemetry", "body": "{\"enabled\":true}"}
+{"name": "telemetry-07-put-empty", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "telemetry-08-put-not-json", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{enabled: true}"}
+{"name": "telemetry-09-put-null", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "telemetry-10-put-string", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"on\""}
+{"name": "telemetry-11-put-zero", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "0"}
+{"name": "telemetry-12-put-true", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "true"}
+{"name": "telemetry-13-put-array", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[true]"}
+{"name": "telemetry-14-put-object-no-enabled", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "telemetry-15-put-enabled-string", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"enabled\":\"yes\"}"}
+{"name": "telemetry-16-put-enabled-number", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"enabled\":1}"}
+{"name": "telemetry-17-put-enabled-true", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}, "body": "{\"enabled\":true}"}
+{"name": "telemetry-18-get-after-true", "method": "GET", "path": "/v1/telemetry?step=get-after-true", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "telemetry-19-put-enabled-false", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"enabled\":false,\"other\":1}"}
+{"name": "telemetry-20-get-after-false", "method": "GET", "path": "/v1/telemetry?step=get-after-false", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "telemetry-21-put-enabled-null", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"enabled\":null}"}
+{"name": "telemetry-22-get-after-null", "method": "GET", "path": "/v1/telemetry?step=get-after-null", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "telemetry-23-put-duplicate-keys", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"enabled\":\"x\",\"enabled\":false}"}
+{"name": "telemetry-24-put-bom", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\ufeff{\"enabled\":true}"}
+{"name": "telemetry-25-put-proto", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"__proto__\":{\"enabled\":true}}"}
+{"name": "telemetry-26-put-whitespace", "method": "PUT", "path": "/v1/telemetry", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": " \n{ \"enabled\" : null } \n"}
+{"name": "telemetry-28-get-final", "method": "GET", "path": "/v1/telemetry?step=get-final", "headers": {"Authorization": "Bearer ht-replay-token"}}

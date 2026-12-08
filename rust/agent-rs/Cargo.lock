@@ -18,6 +18,8 @@ dependencies = [
  "rusqlite",
  "serde_json",
  "serializers-rs",
+ "settings-rs",
+ "telemetry-rs",
  "toml 0.8.23",
  "url",
 ]
@@ -1224,6 +1226,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "telemetry-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+ "settings-rs",
 ]
 
 [[package]]

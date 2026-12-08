@@ -16,6 +16,8 @@ js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 serializers-rs = { path = "../serializers-rs" }
+settings-rs = { path = "../settings-rs" }
+telemetry-rs = { path = "../telemetry-rs" }
 serde_json = { version = "1", features = ["preserve_order"] }
 url = "2"
 
