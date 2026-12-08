@@ -19,6 +19,7 @@ mod health;
 mod inventory;
 mod library;
 mod library_inventory;
+mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplaces;

@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-snap-comp","type":"command","name":"comp","namespace":null,"description":null,"source":"composition:x","origin_kind":"local_snapshot","origin_ref":"x","filesystem_path":null,"updated_at":"[..]","content":"kept","content_truncated":false,"attached_profiles":[],"attached_plugins":[],"active_profile":"global default","in_active_profile":false}}
