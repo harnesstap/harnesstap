@@ -1,0 +1,12 @@
+{
+  // Registered marketplaces for GET /v1/marketplaces.
+  "plugins": {
+    "marketplaceRefreshMaxAgeMinutes": 1e21,
+    "marketplaces": [
+      { "name": "team", "url": "https://github.com/acme/team.git/", "platforms": ["claude-code", "cursor"], "trackedBranches": ["main", "dev"] },
+      { "name": "cursor-public", "url": "", "platforms": ["goose", "cursor"] },
+      { "name": "local", "url": "/srv/market.GIT", "platforms": ["cursor"], "trackedBranches": [] },
+      { "name": "home-rel", "url": "~/markets/m1", "platforms": ["copilot-cli"] },
+    ],
+  },
+}
