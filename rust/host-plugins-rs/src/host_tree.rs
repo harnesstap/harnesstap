@@ -160,8 +160,8 @@ pub fn assign_cursor_local_plugin_folders(
     Ok(assigned)
 }
 
-/// `collectPluginFiles(root)`: a depth-first walk (last folder listed first), names in
-/// libuv's byte order; links, `.git`, `node_modules`, `.refresh*` and the Cursor sidecar
+/// `collectPluginFiles(root)`: a depth-first walk (last folder listed first), names in the
+/// current [`emit_rs::listing`] order; links, `.git`, `node_modules`, `.refresh*` and the Cursor sidecar
 /// skipped; a file with a NUL byte as base64.
 pub fn collect_plugin_files(root: &str) -> Vec<HostPluginTreeFile> {
     let mut files = Vec::new();
@@ -180,7 +180,7 @@ pub fn collect_plugin_files(root: &str) -> Vec<HostPluginTreeFile> {
                 ))
             })
             .collect();
-        entries.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+        emit_rs::listing::arrange(&mut entries, |e| e.0.as_bytes());
         for (name, kind) in entries {
             if SKIP_DIR_NAMES.contains(&name.as_str()) || name.starts_with(".refresh") {
                 continue;

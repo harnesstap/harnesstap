@@ -289,11 +289,13 @@ impl ClaudeHost for FsClaudeHost {
         // `readdirSync` throws when the path is not a directory.
         let entries =
             std::fs::read_dir(&root).map_err(|e| format!("{}, scandir '{}'", e, root.display()))?;
-        Ok(entries
+        let mut names: Vec<String> = entries
             .filter_map(|e| e.ok())
             .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
             .map(|e| e.file_name().to_string_lossy().into_owned())
-            .collect())
+            .collect();
+        emit_rs::listing::arrange(&mut names, |n| n.as_bytes());
+        Ok(names)
     }
 
     fn marketplace_plugin_names(

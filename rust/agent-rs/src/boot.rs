@@ -120,8 +120,15 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Result<
     Ok(created || !active_profile)
 }
 
-/// `bootAgentDatabase`: `Ok(first_run)`, the value `getAgentFirstRun` then returns.
+/// `bootAgentDatabase`: `Ok(first_run)`, the value `getAgentFirstRun` then returns. Folders
+/// are listed in the file system's order, as the Bun sidecar lists them (see [`crate::handle`]).
 pub fn boot(env: &dyn Env) -> Result<bool, String> {
+    emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Disk, || {
+        boot_in_disk_order(env)
+    })
+}
+
+fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     let dir = db_rs::paths::harnesstap_dir(env);
     assert_home_writable(&dir)?;
     let first_run = !Path::new(&db_rs::paths::db_path(env)).exists();
