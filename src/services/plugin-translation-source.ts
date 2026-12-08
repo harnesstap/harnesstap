@@ -14,6 +14,8 @@ export interface PluginTranslationSource {
 export interface PluginTranslationMarkerEntry extends PluginTranslationSource {
   type: string;
   name: string;
+  /** For a skill folder HarnessTap copied: the folder's hash when the sync wrote it. */
+  content_hash?: string;
 }
 
 export interface PluginTranslationMarkerFile {

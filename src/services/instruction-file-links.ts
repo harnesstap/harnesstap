@@ -1,8 +1,16 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readlinkSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { ulid } from "ulid";
 import type { SerializedFile } from "../types.js";
 import { materializeFromSource, replaceWithRelativeSymlink } from "./link-materialize.js";
 import type { PluginResourceMode } from "./plugin-resource-mode.js";
+import { classifyManagedPathOwnership, leafLinkLeavesRoot } from "./safe-file-removal.js";
+import {
+  clearForReplace,
+  type LeftAlone,
+  type LeftAloneReason,
+  lstatOrNull,
+} from "./sync-replace-guard.js";
 
 const INSTRUCTION_BASENAMES = new Set(["AGENTS.md", "CLAUDE.md"]);
 
@@ -95,23 +103,81 @@ export function pairInstructionFiles(
   return { files: filesOut, links };
 }
 
+export interface AppliedInstructionLinks {
+  /** Links this call made (new, or in place of a copy HarnessTap wrote). */
+  linked: InstructionLink[];
+  /** Links left alone because the path holds something HarnessTap does not own. */
+  left: LeftAlone[];
+}
+
+type LinkPlace = "free" | "identical" | LeftAloneReason | "replace";
+
+function holdsSameBytes(path: string, otherPath: string): boolean {
+  try {
+    return readFileSync(path).equals(readFileSync(otherPath));
+  } catch {
+    return false;
+  }
+}
+
+function whatIsAt(
+  rootPath: string,
+  link: InstructionLink,
+  mode: PluginResourceMode,
+  relativeTarget: string,
+): LinkPlace {
+  const dest = join(rootPath, link.path);
+  const stat = lstatOrNull(dest);
+  if (!stat) return "free";
+  if (mode === "symlink" && stat.isSymbolicLink() && readlinkSync(dest) === relativeTarget) {
+    return "identical";
+  }
+  if (stat.isDirectory() || leafLinkLeavesRoot(rootPath, dest)) return "unowned";
+  // A plain file that already holds the bytes of the canonical file.
+  const sameBytes = stat.isFile() && holdsSameBytes(dest, join(rootPath, link.target));
+  // HarnessTap's own file: the manifest has it and the hash still matches.
+  const ownership = classifyManagedPathOwnership(rootPath, link.path);
+  if (ownership === "owned") return mode === "clone" && sameBytes ? "identical" : "replace";
+  if (ownership === "unowned" && sameBytes) return "identical";
+  return ownership;
+}
+
+/**
+ * Make the links the pairing planned. Nothing is removed unless the manifest
+ * says HarnessTap wrote it and its hash still matches; that is backed up first.
+ * A link that already points where planned stays, and anything else at the
+ * path (the user's file, or one changed since HarnessTap wrote it) is left as
+ * it is and reported.
+ */
 export function applyInstructionLinks(
   rootPath: string,
   links: readonly InstructionLink[],
   mode: PluginResourceMode,
-): void {
-  if (mode === "copy" || links.length === 0) return;
+  options: { applyId?: string } = {},
+): AppliedInstructionLinks {
+  const result: AppliedInstructionLinks = { linked: [], left: [] };
+  if (mode === "copy" || links.length === 0) return result;
+  const applyId = options.applyId ?? ulid();
 
   for (const link of links) {
     const dest = join(rootPath, link.path);
     const canonical = join(rootPath, link.target);
+    const relativeTarget = relative(dirname(dest), canonical) || basename(canonical);
     mkdirSync(dirname(dest), { recursive: true });
+    const place = whatIsAt(rootPath, link, mode, relativeTarget);
+    if (place === "identical") continue;
+    if (place === "unowned" || place === "modified" || place === "unverified") {
+      result.left.push({ path: link.path, reason: place });
+      continue;
+    }
+    if (place === "replace" && !clearForReplace(rootPath, link.path, applyId)) {
+      result.left.push({ path: link.path, reason: "modified" });
+      continue;
+    }
     switch (mode) {
-      case "symlink": {
-        const relativeTarget = relative(dirname(dest), canonical) || basename(canonical);
+      case "symlink":
         replaceWithRelativeSymlink(dest, relativeTarget);
         break;
-      }
       case "clone":
         materializeFromSource(dest, canonical, "clone");
         break;
@@ -120,5 +186,7 @@ export function applyInstructionLinks(
         throw new Error(`Unsupported instruction link mode: ${exhaustive}`);
       }
     }
+    result.linked.push(link);
   }
+  return result;
 }

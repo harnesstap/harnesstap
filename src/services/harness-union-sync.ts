@@ -1,5 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
+import { ulid } from "ulid";
 import { loadSettings } from "../config/settings.js";
 import { getHarnesstapDir } from "../db/connection.js";
 import {
@@ -47,6 +48,7 @@ import {
   pairInstructionFiles,
 } from "./instruction-file-links.js";
 import { persistWrittenMaterializations } from "./materialization-ownership.js";
+import { type LeftAlone, leftAloneMessage } from "./sync-replace-guard.js";
 import { getPlatformSerializer } from "./platform-serializers.js";
 import {
   DEFAULT_PLUGIN_RESOURCE_MODE,
@@ -353,13 +355,24 @@ export async function syncConfiguredHarnesses(
   payload.surface_warnings.push(
     ...skippedUnownedWarnings(rootPath, materialized, [...preferred, ...extraResults]),
   );
-  applyInstructionLinks(rootPath, paired.links, pluginResourceMode);
-  materializeSkillHubPlan(rootPath, skillHubPlans, pluginResourceMode);
+  // Links and hub folders replace only what the manifest says HarnessTap wrote
+  // and nobody changed, with a backup; anything else is left and reported.
+  const replaceApplyId = ulid();
+  const linked = applyInstructionLinks(rootPath, paired.links, pluginResourceMode, {
+    applyId: replaceApplyId,
+  });
+  const hub = materializeSkillHubPlan(rootPath, skillHubPlans, pluginResourceMode, {
+    applyId: replaceApplyId,
+  });
+  for (const link of linked.linked) writtenByApply.add(link.path);
+  payload.surface_warnings.push(
+    ...leftAloneWarnings([...linked.left, ...hub.left], [...preferred, ...extraResults]),
+  );
   await writeHarnessSyncPluginTranslationMarkers({
     rootPath,
     scope: target === "global" ? "global" : "project",
     extracted,
-    skillHubPlans,
+    skillHubPlans: hub.materialized,
     extraResults,
     portablePlatforms,
     target,
@@ -395,6 +408,21 @@ export async function syncConfiguredHarnesses(
   });
 
   return payload;
+}
+
+/** One warning per link or folder the sync left as it was (see `LeftAlone`). */
+function leftAloneWarnings(
+  left: readonly LeftAlone[],
+  results: readonly ApplyResult[],
+): SurfaceWarning[] {
+  return left.map((item) => ({
+    harness: results.find((result) => result.files.some((file) => file.path === item.path))
+      ?.platformId ?? "",
+    path: item.path,
+    category: "unowned-file",
+    message: leftAloneMessage(item),
+    alias_harnesses: [],
+  }));
 }
 
 /**

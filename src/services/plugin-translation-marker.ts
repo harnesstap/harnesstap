@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ResourceCreateInput } from "../types.js";
 import type { ApplyResult } from "./applier.js";
@@ -19,12 +19,16 @@ import {
   type PluginTranslationMarkerEntry,
   type PluginTranslationMarkerFile,
 } from "./plugin-translation-source.js";
+import { readPluginTranslationMarker } from "./plugin-translation-marker-file.js";
+import { hashFolder } from "./sync-replace-guard.js";
 
 function resolveConfiguredPath(rootPath: string, configuredPath: string): string {
   return configuredPath.startsWith("~/")
     ? join(rootPath, configuredPath.slice(2))
     : join(rootPath, configuredPath);
 }
+
+export { readPluginTranslationMarker } from "./plugin-translation-marker-file.js";
 
 export {
   PLUGIN_TRANSLATION_SCHEMA,
@@ -33,41 +37,6 @@ export {
   type PluginTranslationSource,
   pluginTranslationSourceFromPin,
 } from "./plugin-translation-source.js";
-
-function parseMarkerFile(raw: string): PluginTranslationMarkerFile | null {
-  try {
-    const parsed = JSON.parse(raw) as Partial<PluginTranslationMarkerFile>;
-    if (parsed.schema !== PLUGIN_TRANSLATION_SCHEMA) return null;
-    if (!Array.isArray(parsed.entries)) return null;
-    return {
-      schema: PLUGIN_TRANSLATION_SCHEMA,
-      entries: parsed.entries.filter(
-        (entry): entry is PluginTranslationMarkerEntry =>
-          typeof entry === "object"
-          && entry !== null
-          && typeof entry.type === "string"
-          && typeof entry.name === "string"
-          && typeof entry.plugin === "string"
-          && typeof entry.marketplace === "string"
-          && typeof entry.origin_ref === "string",
-      ),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function readPluginTranslationMarker(
-  markerPath: string,
-): PluginTranslationMarkerFile | null {
-  if (!existsSync(markerPath)) return null;
-  try {
-    if (!lstatSync(markerPath).isFile()) return null;
-    return parseMarkerFile(readFileSync(markerPath, "utf8"));
-  } catch {
-    return null;
-  }
-}
 
 function entryKey(entry: Pick<PluginTranslationMarkerEntry, "type" | "name">): string {
   return `${entry.type}:${entry.name}`;
@@ -82,16 +51,42 @@ function writeMarkerFile(markerPath: string, entries: PluginTranslationMarkerEnt
   writeFileSync(markerPath, `${JSON.stringify(file, null, 2)}\n`, "utf8");
 }
 
-/** Skill directories get an exclusive marker; shared parent dirs merge entries. */
+const PLUGIN_SOURCE_SEGMENTS = ["/plugins/cache/", "/plugins/marketplaces/"];
+
+/**
+ * A marker goes only where no `.harnesstap` exists yet or the one there is a
+ * HarnessTap marker, and never into a host plugin's own folder (a link in the
+ * skills hub leads there): those files are not the sync's to change.
+ */
+function markerMayBeWritten(markerDirectory: string, markerPath: string): boolean {
+  try {
+    const real = `${realpathSync(markerDirectory).replace(/\\/g, "/")}/`;
+    if (PLUGIN_SOURCE_SEGMENTS.some((segment) => real.includes(segment))) return false;
+  } catch {
+    // The folder does not exist yet: nothing there to be a plugin folder.
+  }
+  try {
+    lstatSync(markerPath);
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOENT";
+  }
+  return readPluginTranslationMarker(markerPath) !== null;
+}
+
+/**
+ * Skill directories get an exclusive marker; shared parent dirs merge entries.
+ * Returns false when the marker was left unwritten (see `markerMayBeWritten`).
+ */
 export function writePluginTranslationMarker(
   markerDirectory: string,
   entry: PluginTranslationMarkerEntry,
   options?: { exclusive?: boolean },
-): void {
+): boolean {
   const markerPath = join(markerDirectory, ".harnesstap");
+  if (!markerMayBeWritten(markerDirectory, markerPath)) return false;
   if (options?.exclusive) {
     writeMarkerFile(markerPath, [entry]);
-    return;
+    return true;
   }
   const existing = readPluginTranslationMarker(markerPath);
   const byKey = new Map<string, PluginTranslationMarkerEntry>();
@@ -100,6 +95,7 @@ export function writePluginTranslationMarker(
   }
   byKey.set(entryKey(entry), entry);
   writeMarkerFile(markerPath, [...byKey.values()]);
+  return true;
 }
 
 function markerDirectoryForSource(
@@ -188,9 +184,17 @@ export async function writeHarnessSyncPluginTranslationMarkers(input: {
       type: "skill",
       name: skillName,
     };
-    writePluginTranslationMarker(join(input.rootPath, plan.destDir), entry, {
-      exclusive: true,
-    });
+    // A link leads into the plugin's own folder, which is never written to.
+    // A folder HarnessTap copied records its hash, so a later sync can tell
+    // whether the user changed it.
+    const hubDir = join(input.rootPath, plan.destDir);
+    if (!lstatSync(hubDir).isSymbolicLink()) {
+      writePluginTranslationMarker(
+        hubDir,
+        { ...entry, content_hash: hashFolder(hubDir) },
+        { exclusive: true },
+      );
+    }
     recordTranslationProvenance({
       scope: input.scope,
       rootPath: input.rootPath,
