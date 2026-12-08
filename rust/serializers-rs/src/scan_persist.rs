@@ -151,6 +151,11 @@ pub fn persist_scan_results(
     write_scan_inputs(ctx, inputs, options)
 }
 
+/// Whether `persist_scan_results` would hold on these results; writes nothing.
+pub fn check_scan_results(results: &[ScanResult], options: PersistScanOptions) -> JsResult<()> {
+    scan_inputs(results, options).map(|_| ())
+}
+
 /// The rows `persistScanResults` would upsert, each checked (held) before any is written.
 fn scan_inputs<'r>(
     results: &'r [ScanResult],

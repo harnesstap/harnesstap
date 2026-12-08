@@ -401,6 +401,146 @@ fn copy_tree(from: &Path, to: &Path) {
 }
 
 /// The failures of one group, one line block per case.
+/// `record/state.ts`'s `GET /__replay/state`: the HOME tree and the library's rows, blanked and
+/// sorted the same way.
+const STATE_PATH: &str = "/__replay/state";
+
+fn blank(text: &str, home: &str) -> String {
+    static PATTERNS: std::sync::OnceLock<[(Regex, &str); 3]> = std::sync::OnceLock::new();
+    let patterns = PATTERNS.get_or_init(|| {
+        [
+            (Regex::new(r"\b[0-9A-HJKMNP-TV-Z]{26}\b").unwrap(), "[ULID]"),
+            (
+                Regex::new(
+                    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z?",
+                )
+                .unwrap(),
+                "[TS]",
+            ),
+            (Regex::new(r"\b1[6-9][0-9]{11}\b").unwrap(), "[MS]"),
+        ]
+    });
+    patterns
+        .iter()
+        .fold(text.replace(home, "[HOME]"), |out, (p, with)| {
+            p.replace_all(&out, *with).into_owned()
+        })
+}
+
+fn by_bytes(a: &String, b: &String) -> std::cmp::Ordering {
+    a.as_bytes().cmp(b.as_bytes())
+}
+
+fn walk_state(home: &Path, relative: &str, out: &mut Vec<String>) {
+    use sha2::Digest;
+    use std::os::unix::fs::PermissionsExt;
+    for entry in std::fs::read_dir(home.join(relative)).unwrap().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = if relative.is_empty() {
+            name.clone()
+        } else {
+            format!("{relative}/{name}")
+        };
+        if relative.is_empty()
+            && (name == ".cache" || name == ".bun" || name.starts_with(".ht-order-probe-"))
+        {
+            continue;
+        }
+        // The library itself (read as rows) and the files only a listening server writes.
+        const SKIP_FILES: [&str; 6] = [
+            ".harnesstap/harnesstap.db",
+            ".harnesstap/harnesstap.db-wal",
+            ".harnesstap/harnesstap.db-shm",
+            ".harnesstap/harnesstap.db-journal",
+            ".harnesstap/agent-port",
+            ".harnesstap/agent-token",
+        ];
+        if SKIP_FILES.contains(&path.as_str()) {
+            continue;
+        }
+        let full = home.join(&path);
+        let meta = std::fs::symlink_metadata(&full).unwrap();
+        if meta.file_type().is_symlink() {
+            let target = std::fs::read_link(&full).unwrap();
+            out.push(format!("l {path} -> {}", target.to_string_lossy()));
+        } else if meta.is_dir() {
+            out.push(format!("d {path}"));
+            walk_state(home, &path, out);
+        } else {
+            let digest = sha2::Sha256::digest(std::fs::read(&full).unwrap());
+            let sha: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+            out.push(format!(
+                "f {path} {:o} {sha}",
+                meta.permissions().mode() & 0o777
+            ));
+        }
+    }
+}
+
+/// A cell as `JSON.stringify` prints what `bun:sqlite` returns: a whole real as an integer, a
+/// blob as hex.
+fn state_cell(value: rusqlite::types::ValueRef) -> Value {
+    use rusqlite::types::ValueRef;
+    match value {
+        ValueRef::Null => Value::Null,
+        ValueRef::Integer(i) => Value::from(i),
+        ValueRef::Real(f) if f.fract() == 0.0 && f.abs() < 9.007_199_254_740_992e15 => {
+            Value::from(f as i64)
+        }
+        ValueRef::Real(f) => Value::from(f),
+        ValueRef::Text(t) => Value::from(String::from_utf8_lossy(t).into_owned()),
+        ValueRef::Blob(b) => Value::from(b.iter().map(|x| format!("{x:02x}")).collect::<String>()),
+    }
+}
+
+fn replay_state(home: &Path) -> String {
+    let mut files = Vec::new();
+    walk_state(home, "", &mut files);
+    let home_text = home.to_string_lossy();
+    let mut files: Vec<String> = files.iter().map(|f| blank(f, &home_text)).collect();
+    files.sort_by(by_bytes);
+    let db = rusqlite::Connection::open_with_flags(
+        home.join(".harnesstap/harnesstap.db"),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    let mut tables: Vec<String> = db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    tables.sort_by(by_bytes);
+    let mut rows = serde_json::Map::new();
+    for table in tables {
+        if table == "plugin_resources" {
+            continue;
+        }
+        let mut statement = db.prepare(&format!("SELECT * FROM \"{table}\"")).unwrap();
+        let columns = statement.column_count();
+        let mut lines: Vec<String> = statement
+            .query_map([], |row| {
+                let cells: Vec<Value> = (0..columns)
+                    .map(|i| state_cell(row.get_ref(i).unwrap()))
+                    .collect();
+                Ok(blank(&Value::Array(cells).to_string(), &home_text))
+            })
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        lines.sort_by(by_bytes);
+        rows.insert(table, lines.into());
+    }
+    let mut state = serde_json::Map::new();
+    state.insert("db".into(), rows.into());
+    state.insert("home".into(), files.into());
+    format!(
+        "{}\n",
+        serde_json::to_string_pretty(&Value::Object(state)).unwrap()
+    )
+}
+
 fn replay_group(dir: &Path) -> Vec<String> {
     let patterns = normalizers(dir);
     let cases = load_cases(dir);
@@ -456,7 +596,16 @@ fn replay_group(dir: &Path) -> Vec<String> {
     };
     let mut failures = Vec::new();
     for case in &cases {
-        let Some(response) = agent_rs::handle(&case.request, &ctx) else {
+        let response = if case.request.target.split('?').next() == Some(STATE_PATH) {
+            Some(agent_rs::Response {
+                status: 200,
+                headers: vec![("content-type".into(), "application/json".into())],
+                body: replay_state(Path::new(&home)).into_bytes(),
+            })
+        } else {
+            agent_rs::handle(&case.request, &ctx)
+        };
+        let Some(response) = response else {
             failures.push(format!("{}: not answered by Rust", case.name));
             continue;
         };
