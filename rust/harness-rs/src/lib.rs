@@ -2,10 +2,12 @@
 //! `resolveHarnessSelection` (`src/services/harness-config.ts`) with the
 //! `harness-targets.ts` and `parse-flags.ts` helpers, `detectPlatforms`
 //! (`src/services/scanner.ts`), and the path-keyed half of
-//! `src/services/project-identity.ts` with `getGitOrigin` (`src/services/git.ts`).
+//! `src/services/project-identity.ts` with `getGitOrigin` (`src/services/git.ts`), and the
+//! resource union `harness sync` starts from (`harness-resource-union.ts`).
 
 pub mod instruction_links;
 pub mod project_identity;
+pub mod resource_union;
 pub mod scanner;
 
 use models_rs::harness::normalize_registered_harnesses;

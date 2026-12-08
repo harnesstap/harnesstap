@@ -273,7 +273,7 @@ fn read_marker_entries(marker_path: &str) -> Option<Vec<(String, String)>> {
 }
 
 /// `isPluginTranslatedResource`.
-fn is_plugin_translated(ctx: &Ctx, root_path: &str, resource: &Value) -> JsResult<bool> {
+pub fn is_plugin_translated(ctx: &Ctx, root_path: &str, resource: &Value) -> JsResult<bool> {
     let kind = resource.get("type");
     let name = resource.get("name");
     let (Some(Value::String(kind)), Some(Value::String(name))) = (kind, name) else {

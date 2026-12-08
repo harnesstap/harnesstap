@@ -8,9 +8,12 @@ description = "What `ht harness` reaches: the non-interactive harness selection 
 
 [dependencies]
 db-rs = { path = "../db-rs" }
+emit-rs = { path = "../emit-rs" }
 models-rs = { path = "../models-rs" }
 platforms-rs = { path = "../platforms-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+serializer-services-rs = { path = "../serializer-services-rs" }
+sha2 = "0.10"
 
 [dev-dependencies]
 regex = "1"
