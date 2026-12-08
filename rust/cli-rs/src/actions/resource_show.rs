@@ -7,11 +7,12 @@
 //! metadata (the original throws), file names or contents that are not UTF-8, and an
 //! ambiguous selector's table with text other than printable ASCII.
 
-use std::collections::HashSet;
 use std::fs;
-use std::path::{Path, PathBuf};
 
 use emit_rs::js::{trim, truthy, utf16_len};
+use host_plugins_rs::contained_files::{
+    is_package_entry, list_contained_files_page, package_directory_display_path,
+};
 use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
 use models_rs::resource::{ListFilters, ResolveMode, Resource, ResourceLookup, list_resources};
 use serde_json::{Value, json};
@@ -148,16 +149,16 @@ fn render(
     }
     let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
     let cwd = ctx.host.cwd()?;
-    let file = resolve_existing_resource_filesystem_path(mctx, resource, &home, &cwd)?;
+    let file = resolve_existing_resource_filesystem_path(mctx, resource, None, &home, &cwd)?;
     // packageResourceShowExtras: the package folder's files when the resource is its entry file.
     let contained = match file
         .as_deref()
         .filter(|f| is_package_entry(f.rsplit(['/', '\\']).next().unwrap_or("")))
     {
-        Some(f) => tree_files(&db_rs::paths::posix_resolve(
-            &cwd,
-            &package_directory_display_path(f),
-        ))?,
+        Some(f) => {
+            let root = db_rs::paths::posix_resolve(&cwd, &package_directory_display_path(f));
+            list_contained_files_page(&root, None, 0)?.files
+        }
         None => Vec::new(),
     };
 
@@ -281,33 +282,6 @@ fn read_utf8(path: &str) -> Option<Option<String>> {
     }
 }
 
-/// `isPackageEntryFileName`.
-fn is_package_entry(name: &str) -> bool {
-    matches!(
-        trim(name).to_lowercase().as_str(),
-        "skill.md" | "plugin.json"
-    )
-}
-
-/// `packageDirectoryDisplayPath`.
-fn package_directory_display_path(path: &str) -> String {
-    let trimmed = trim(path);
-    if trimmed.is_empty() {
-        return String::new();
-    }
-    let separator = if trimmed.contains('\\') && !trimmed.contains('/') {
-        "\\"
-    } else {
-        "/"
-    };
-    let normalized = trimmed.trim_end_matches(['/', '\\']);
-    let parts: Vec<&str> = normalized.split(['/', '\\']).collect();
-    if parts.len() < 2 || !is_package_entry(parts[parts.len() - 1]) {
-        return trimmed.to_owned();
-    }
-    parts[..parts.len() - 1].join(separator)
-}
-
 /// `formatOriginDisplayLabel(kind, ref)` for the kinds the schema allows.
 fn origin_label(kind: &str, origin_ref: &str) -> String {
     let label = match kind {
@@ -323,84 +297,12 @@ fn origin_label(kind: &str, origin_ref: &str) -> String {
     }
 }
 
-/// `listPluginTreeRelativePaths(root)` without a limit: every file under `root` (`.git` and
-/// `node_modules` skipped), as `/` paths in `localeCompare` order; empty where
-/// `listContainedFilesPage` throws (a missing root, an entry that resolves outside it). `None`
-/// hands back a name that is not UTF-8.
-fn tree_files(root: &str) -> Option<Vec<String>> {
-    enum Stop {
-        Thrown,
-        Unported,
-    }
-    fn name_of(path: &Path) -> Result<&str, Stop> {
-        path.to_str().ok_or(Stop::Unported)
-    }
-    fn walk(
-        root: &Path,
-        dir: &Path,
-        visited: &mut HashSet<PathBuf>,
-        files: &mut Vec<String>,
-    ) -> Result<(), Stop> {
-        if !visited.insert(dir.to_path_buf()) {
-            return Ok(());
-        }
-        let mut names = Vec::new();
-        for entry in fs::read_dir(dir).map_err(|_| Stop::Thrown)? {
-            let entry = entry.map_err(|_| Stop::Thrown)?;
-            names.push(
-                entry
-                    .file_name()
-                    .into_string()
-                    .map_err(|_| Stop::Unported)?,
-            );
-        }
-        names.sort_by(|a, b| collate_rs::locale_compare(a, b));
-        for name in names {
-            let absolute = dir.join(&name);
-            let real = fs::canonicalize(&absolute).map_err(|_| Stop::Thrown)?;
-            name_of(&real)?;
-            if real.strip_prefix(root).is_err() {
-                return Err(Stop::Thrown);
-            }
-            if fs::metadata(&real).map_err(|_| Stop::Thrown)?.is_dir() {
-                if name == ".git" || name == "node_modules" {
-                    continue;
-                }
-                walk(root, &real, visited, files)?;
-                continue;
-            }
-            let rel = absolute.strip_prefix(root).map_err(|_| Stop::Thrown)?;
-            files.push(name_of(rel)?.to_owned());
-        }
-        Ok(())
-    }
-    let Ok(root) = fs::canonicalize(root) else {
-        return Some(Vec::new());
-    };
-    name_of(&root).ok()?;
-    let mut files = Vec::new();
-    match walk(&root, &root, &mut HashSet::new(), &mut files) {
-        Ok(()) => {
-            collate_rs::sort_locale(&mut files);
-            Some(files)
-        }
-        Err(Stop::Thrown) => Some(Vec::new()),
-        Err(Stop::Unported) => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn package_paths_and_labels() {
-        assert_eq!(package_directory_display_path(" a/b/SKILL.md/ "), "a/b");
-        assert_eq!(package_directory_display_path("a\\Plugin.JSON"), "a");
-        assert_eq!(package_directory_display_path("a\\b\\SKILL.md"), "a\\b");
-        assert_eq!(package_directory_display_path("a/b\\c/SKILL.md"), "a/b/c");
-        assert_eq!(package_directory_display_path("SKILL.md"), "SKILL.md");
-        assert_eq!(package_directory_display_path("a/x.md"), "a/x.md");
         assert_eq!(origin_label("local_snapshot", " ~/p "), "Local (~/p)");
         assert_eq!(origin_label("marketplace_link", ""), "Marketplace");
         assert_eq!(truncate_content("a\nb"), "a\nb");

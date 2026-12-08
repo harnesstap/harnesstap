@@ -27,7 +27,7 @@ pub(crate) fn handle_library_resources(request: &Request, ctx: &Ctx) -> Option<R
     let resources = models_rs::resource::list_resources(&mctx, &ListFilters::default()).ok()?;
     let mut out = Vec::with_capacity(resources.len());
     for resource in &resources {
-        let path = resolve_existing_resource_filesystem_path(&mctx, resource, &home, &cwd)?;
+        let path = resolve_existing_resource_filesystem_path(&mctx, resource, None, &home, &cwd)?;
         let mut entry = json!({
             "id": resource.id,
             "name": resource.name,
