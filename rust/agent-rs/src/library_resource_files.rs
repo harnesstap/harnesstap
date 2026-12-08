@@ -15,16 +15,17 @@ use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
 use crate::{Ctx, Request, Response, Target};
 
-/// The routes under `/v1/library/resources/`: `/files`, the detail, and `/delete-plan`, which
-/// hands back (a parity route, not ported).
+/// The routes under `/v1/library/resources/`: `/delete-plan`, `/files` and the detail.
 pub(crate) fn handle_library_resource_subpath(
     request: &Request,
     target: &Target,
     ctx: &Ctx,
 ) -> Option<Response> {
     let rest = target.pathname.strip_prefix("/v1/library/resources/")?;
-    if is_delete_plan(rest) {
-        return None;
+    if let Some(selector) = delete_plan_segment(rest) {
+        return crate::library_resource_delete_plan::handle_library_resource_delete_plan(
+            request, selector, ctx,
+        );
     }
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
@@ -48,10 +49,10 @@ pub(crate) fn handle_library_resource_subpath(
     handle_library_resource_files(&selector, path_hint.as_deref(), limit, offset, ctx)
 }
 
-/// `^/v1/library/resources/([^/]+)/delete-plan$`, after the prefix.
-fn is_delete_plan(rest: &str) -> bool {
+/// `^/v1/library/resources/([^/]+)/delete-plan$`, after the prefix: the raw selector.
+fn delete_plan_segment(rest: &str) -> Option<&str> {
     rest.strip_suffix("/delete-plan")
-        .is_some_and(|s| !s.is_empty() && !s.contains('/'))
+        .filter(|s| !s.is_empty() && !s.contains('/'))
 }
 
 /// `parseIncludeContained`: on unless `0`, `false` or `no`.
@@ -294,10 +295,10 @@ mod tests {
 
     #[test]
     fn delete_plan_and_include_contained() {
-        assert!(is_delete_plan("x/delete-plan"));
-        assert!(!is_delete_plan("/delete-plan"));
-        assert!(!is_delete_plan("a/b/delete-plan"));
-        assert!(!is_delete_plan("x"));
+        assert_eq!(delete_plan_segment("x/delete-plan"), Some("x"));
+        assert_eq!(delete_plan_segment("/delete-plan"), None);
+        assert_eq!(delete_plan_segment("a/b/delete-plan"), None);
+        assert_eq!(delete_plan_segment("x"), None);
         assert!(parse_include_contained(None));
         assert!(parse_include_contained(Some(" ")));
         assert!(parse_include_contained(Some("yes")));

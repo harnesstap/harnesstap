@@ -1,0 +1,1 @@
+{"resource":{"id":"[..]","type":"skill","name":"mine","namespace":""},"locations":[{"scope":"source","project_id":null,"project_name":null,"root_path":"/tmp/ht-home.[..]/myskills/s","path":"/tmp/ht-home.[..]/myskills/s/SKILL.md","ownership_key":"skill:mine","action":"delete-file","reason":"Owned skill file"}],"blockers":[],"confirmations":[],"can_delete_from_disk":true}

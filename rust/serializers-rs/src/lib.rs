@@ -17,6 +17,7 @@ pub mod gemini_cli;
 pub mod generic_agents;
 pub mod goose;
 pub mod grok_build;
+pub mod host_plugin_extract;
 pub mod host_plugin_material;
 pub mod js;
 pub mod kiro_hooks;
