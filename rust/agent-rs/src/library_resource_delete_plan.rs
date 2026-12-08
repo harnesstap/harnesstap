@@ -9,7 +9,7 @@ use fs_layer_rs::hash::hash_generated_content;
 use models_rs::resource::{ResolveMode, Resource, ResourceLookup};
 use serde_json::{Value, json};
 use serializer_services_rs::mcp_target::is_claude_local_mcp_resource;
-use serializers_rs::js::{dirname, relative, resolve};
+use serializers_rs::js::{dirname, resolve};
 use serializers_rs::materialize::is_cursor_host_managed_skills_path;
 
 use crate::auth::require_agent_bearer_auth;
@@ -137,9 +137,7 @@ fn upsert(candidates: &mut Vec<Candidate>, candidate: Candidate) {
         *existing = candidate;
         return;
     }
-    if existing.from_ledger && !candidate.from_ledger {
-        return;
-    }
+    // A ledger row's scope is `global` or `project`, never `source`, so nothing found replaces it.
     if existing.scope == "source" && candidate.scope != "source" {
         *existing = candidate;
     }
@@ -164,11 +162,10 @@ fn collect_ledger_candidates(
                 .map(|p| p.name),
             None => None,
         };
-        let relative_path = if row.path.starts_with('/') {
-            relative_under_root(&row.root_path, &absolute)
-        } else {
-            Some(row.path.clone())
-        };
+        // Only the Cursor host-managed check reads `relative_path`. Derived from the resolved
+        // path it can never match where the path does not, so only a recorded relative path,
+        // kept as written, is worth carrying.
+        let relative_path = (!row.path.starts_with('/')).then(|| row.path.clone());
         upsert(
             candidates,
             Candidate {
@@ -214,8 +211,8 @@ fn collect_source_candidates(resource: &Resource, home: &str, candidates: &mut V
                 scope: "source".into(),
                 project_id: None,
                 project_name: None,
-                relative_path: relative_under_root(&root_path, &absolute),
-                action: infer_action_from_path(&absolute, resource).into(),
+                relative_path: None,
+                action: infer_action_from_path(&absolute).into(),
                 root_path,
                 path: absolute,
                 ownership_key: ownership_key(resource),
@@ -246,7 +243,8 @@ fn collect_discovery_candidates(
         }
     }
     for project in models_rs::project::list_projects(mctx).ok()? {
-        if project.local_path.is_empty() || !exists(&project.local_path) {
+        // An empty `local_path` never exists either.
+        if !exists(&project.local_path) {
             continue;
         }
         for platform_id in harness_rs::scanner::detect_platforms(&project.local_path) {
@@ -286,8 +284,8 @@ fn found(
         project_id,
         project_name,
         root_path: root.to_owned(),
-        relative_path: relative_under_root(root, &path),
-        action: infer_action_from_path(&path, resource).into(),
+        relative_path: None,
+        action: infer_action_from_path(&path).into(),
         path,
         ownership_key: ownership_key(resource),
         generated_hash: String::new(),
@@ -331,11 +329,9 @@ fn discovered_path(
     Some(exists(&absolute).then_some(absolute))
 }
 
-/// `inferActionFromPath` for a resource that is not a `plugin`.
-fn infer_action_from_path(path: &str, resource: &Resource) -> &'static str {
-    if resource.resource_type == "skill" && path.ends_with("/SKILL.md") {
-        return "delete-file";
-    }
+/// `inferActionFromPath` for a resource that is not a `plugin`. Its first rule (a skill's
+/// `SKILL.md` is a file to delete) gives what the last one does anyway.
+fn infer_action_from_path(path: &str) -> &'static str {
     if path.ends_with("mcp.json")
         || path.ends_with("hooks.json")
         || path.ends_with("installed_plugins.json")
@@ -366,12 +362,6 @@ fn to_absolute_under_root(root: &str, value: &str, home: &str) -> String {
         return resolve(&[value]);
     }
     resolve(&[root, value])
-}
-
-/// `relativeUnderRoot`.
-fn relative_under_root(root: &str, path: &str) -> Option<String> {
-    let rel = relative(&resolve(&[root]), &resolve(&[path]));
-    (!rel.is_empty() && !rel.starts_with("..") && !rel.starts_with('/')).then_some(rel)
 }
 
 fn exists(path: &str) -> bool {
@@ -429,7 +419,8 @@ fn is_safe_absolute_path(root: &str, path: &str) -> Option<bool> {
 
 /// `readTextIfExists`: a regular file (not through a symlink), decoded as UTF-8.
 fn read_text_if_exists(path: &str) -> Option<String> {
-    if !exists(path) || !fs::symlink_metadata(path).ok()?.is_file() {
+    // `existsSync` then `lstat`: a missing path or a broken link fails `lstat` or is no file.
+    if !fs::symlink_metadata(path).ok()?.is_file() {
         return None;
     }
     fs::read(path)
@@ -580,4 +571,102 @@ fn evaluate_candidate(candidate: &Candidate, resource: &Resource) -> Option<Loca
         Ok(()) => here("edit-file", "Surgical edit of shared aggregate file"),
         Err(reason) => here("protected", reason),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn resource(content_hash: &str) -> Resource {
+        Resource {
+            id: "r".into(),
+            resource_type: "skill".into(),
+            name: "s".into(),
+            description: String::new(),
+            content: String::new(),
+            metadata: json!({}),
+            source: String::new(),
+            namespace: "ns".into(),
+            origin_kind: "manual".into(),
+            origin_ref: String::new(),
+            content_hash: content_hash.into(),
+            content_blob_ref: String::new(),
+            created_at: String::new(),
+            updated_at: String::new(),
+        }
+    }
+
+    /// A scratch folder under the system temp folder, emptied first.
+    fn scratch(name: &str) -> String {
+        let dir =
+            std::env::temp_dir().join(format!("ht-delete-plan-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::canonicalize(dir)
+            .unwrap()
+            .into_os_string()
+            .into_string()
+            .unwrap()
+    }
+
+    #[test]
+    fn scanned_entries_match_on_type_name_namespace_and_hash() {
+        let dir = scratch("match");
+        fs::write(format!("{dir}/SKILL.md"), "x").unwrap();
+        let r = resource("sha256:a");
+        let found = Some(Some(format!("{dir}/SKILL.md")));
+        let entry = |v: Value| discovered_path(&v, &r, &dir, "/home");
+        let base = json!({"type": "skill", "name": "s", "namespace": "ns", "source": "SKILL.md"});
+        assert_eq!(entry(base.clone()), found);
+        for (key, value) in [
+            ("type", json!("rule")),
+            ("name", json!("t")),
+            ("namespace", json!("")),
+            ("content_hash", json!("sha256:b")),
+            ("source", json!("manual")),
+            ("source", json!("")),
+            ("source", json!("missing.md")),
+        ] {
+            let mut v = base.clone();
+            v[key] = value;
+            assert_eq!(entry(v), Some(None), "{key}");
+        }
+        let mut same_hash = base.clone();
+        same_hash["content_hash"] = json!("sha256:a");
+        assert_eq!(entry(same_hash), found);
+        let mut empty_hash = base.clone();
+        empty_hash["content_hash"] = json!("");
+        assert_eq!(entry(empty_hash), found);
+        let unhashed = resource("");
+        let mut other_hash = base.clone();
+        other_hash["content_hash"] = json!("sha256:b");
+        assert_eq!(
+            discovered_path(&other_hash, &unhashed, &dir, "/home"),
+            found
+        );
+        let mut odd = base;
+        odd["name"] = json!(5);
+        assert_eq!(entry(odd), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn safe_paths_stay_inside_the_root_through_links() {
+        let dir = scratch("safe");
+        let root = format!("{dir}/root");
+        fs::create_dir_all(format!("{root}/sub")).unwrap();
+        fs::write(format!("{root}/sub/in.md"), "x").unwrap();
+        fs::write(format!("{dir}/out.md"), "x").unwrap();
+        std::os::unix::fs::symlink(format!("{dir}/out.md"), format!("{root}/escape.md")).unwrap();
+        std::os::unix::fs::symlink(format!("{root}/sub/in.md"), format!("{dir}/into.md")).unwrap();
+        std::os::unix::fs::symlink(&dir, format!("{root}/up")).unwrap();
+        let safe = |p: &str| is_safe_absolute_path(&root, p);
+        assert_eq!(safe(&format!("{root}/sub/in.md")), Some(true));
+        assert_eq!(safe(&format!("{root}/new/deeper/x.md")), Some(true));
+        assert_eq!(safe(&format!("{root}/escape.md")), Some(false));
+        assert_eq!(safe(&format!("{dir}/into.md")), Some(false));
+        assert_eq!(safe(&format!("{root}/up/missing.md")), Some(false));
+        assert_eq!(safe(&format!("{dir}/out.md")), Some(false));
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

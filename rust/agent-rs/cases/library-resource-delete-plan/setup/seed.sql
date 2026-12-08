@@ -20,7 +20,8 @@ INSERT INTO resources (id, type, name, description, content, metadata, source, n
   ('01JDP000000000000000000017', 'skill', 'twin', '', '', '{}', 'manual', 'a', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('01JDP000000000000000000018', 'skill', 'twin', '', '', '{}', 'manual', 'b', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('01JDP000000000000000000019', 'rule', 'lonely', '', '', '{}', 'manual', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01JDP000000000000000000020', 'rule', 'abs', '', '', '{}', '/tmp/ht-agent-projects/library-resource-delete-plan/root/rules/nohash.md', '', 'manual', '/tmp/ht-agent-projects/library-resource-delete-plan/root/missing-origin.md', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
+  ('01JDP000000000000000000020', 'rule', 'abs', '', '', '{}', '/tmp/ht-agent-projects/library-resource-delete-plan/root/rules/nohash.md', '', 'manual', '/tmp/ht-agent-projects/library-resource-delete-plan/root/missing-origin.md', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01JDP000000000000000000021', 'mcp_server', 'ip-mcp', '', '', '{}', '~/cfg/installed_plugins.json', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
 INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, created_at) VALUES
   ('proj-demo', '', 'demo', 'Demo', '/tmp/ht-agent-projects/library-resource-delete-plan/proj', '', '2026-01-01T00:00:00.000Z'),
   ('proj-gone', '', 'gone', 'Gone', '/tmp/ht-agent-projects/library-resource-delete-plan/nowhere', '', '2026-01-01T00:00:00.000Z'),
@@ -49,6 +50,8 @@ INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_
   ('m21', '01JDP000000000000000000005', 'project', 'proj-root', '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'claude-code', 'skills/owned', 'delete-file', 'skill:owned', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('m22', '01JDP000000000000000000007', 'global', NULL, '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'codex', 'config2.toml', 'edit-file', 'mcp_server:gh-mcp', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('m23', '01JDP000000000000000000007', 'global', NULL, '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'grok-build', 'config3.toml', 'edit-file', 'mcp_server:gh-mcp', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('m24', '01JDP000000000000000000007', 'global', NULL, '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'zed', 'zed.json', 'edit-file', 'mcp_server:gh-mcp', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
+  ('m24', '01JDP000000000000000000007', 'global', NULL, '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'zed', 'zed.json', 'edit-file', 'mcp_server:gh-mcp', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('m25', '01JDP000000000000000000004', 'project', 'proj-root', '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'cursor', '.cursor/skills-cursor/../../rules/nohash.md', 'delete-file', 'rule:multi@team', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('m26', '01JDP000000000000000000004', 'project', 'proj-root', '/tmp/ht-agent-projects/library-resource-delete-plan/root', 'cursor', 'nodir/missing.md', 'delete-file', 'rule:multi@team', '', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
 -- The boot imports the home skills and Cursor MCP; one of them gets a hash no scan matches.
 UPDATE resources SET content_hash = 'sha256:0000' WHERE type = 'skill' AND name = 'mid';

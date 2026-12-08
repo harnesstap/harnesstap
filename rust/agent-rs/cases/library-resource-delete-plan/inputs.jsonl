@@ -27,3 +27,4 @@
 {"name": "library-resource-delete-plan-27", "method": "GET", "path": "/v1/library/resources/abs/delete-plan", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-delete-plan-28", "method": "GET", "path": "/v1/library/resources/twin%40a/delete-plan", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-delete-plan-29", "method": "GET", "path": "/v1/library/resources/%20standalone%20/delete-plan", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-delete-plan-30", "method": "GET", "path": "/v1/library/resources/ip-mcp/delete-plan", "headers": {"Authorization": "Bearer ht-replay-token"}}
