@@ -75,15 +75,6 @@ pub struct MaterialPlan {
     provenance: Vec<Provenance>,
 }
 
-impl MaterialPlan {
-    pub fn is_empty(&self) -> bool {
-        self.links.is_empty()
-            && self.hub.is_empty()
-            && self.markers.is_empty()
-            && self.provenance.is_empty()
-    }
-}
-
 fn in_plugin_cache(relative_path: &str) -> bool {
     relative_path.starts_with("plugins/cache/")
         || relative_path.contains("/plugins/cache/")
@@ -405,6 +396,8 @@ pub fn plan_material(input: &MaterialInput) -> Result<MaterialPlan, String> {
         .filter_map(|f| f.get("path").and_then(Value::as_str))
         .map(|p| p.replace('\\', "/"))
         .collect();
+    // As the original passes them; only Cursor reads `skill_cursor_mode`, and Cursor loads host
+    // plugin trees, so it is never among the portable harnesses here.
     let options = SerializeOptions {
         target: Some(input.target),
         skill_cursor_mode: input.skill_cursor_mode,
@@ -484,10 +477,6 @@ fn copy_tree(source: &Path, dest: &Path) -> std::io::Result<()> {
     fs::copy(source, dest).map(|_| ())
 }
 
-fn io(error: std::io::Error) -> String {
-    error.to_string()
-}
-
 /// Make the writes [`plan_material`] decided, then record each translated file's provenance.
 pub fn write_material(
     ctx: &Ctx,
@@ -498,21 +487,21 @@ pub fn write_material(
     for link in &plan.links {
         match link {
             LinkWrite::Symlink { dest, target } => {
-                fs::create_dir_all(dirname(dest)).map_err(io)?;
-                std::os::unix::fs::symlink(target, dest).map_err(io)?;
+                fs::create_dir_all(dirname(dest)).map_err(|e| e.to_string())?;
+                std::os::unix::fs::symlink(target, dest).map_err(|e| e.to_string())?;
             }
             LinkWrite::Clone { dest, source } => {
-                copy_tree(Path::new(source), Path::new(dest)).map_err(io)?;
+                copy_tree(Path::new(source), Path::new(dest)).map_err(|e| e.to_string())?;
             }
         }
     }
     for (dest, source) in &plan.hub {
-        fs::create_dir_all(dirname(dest)).map_err(io)?;
-        copy_tree(Path::new(&resolve(&[source])), Path::new(dest)).map_err(io)?;
+        fs::create_dir_all(dirname(dest)).map_err(|e| e.to_string())?;
+        copy_tree(Path::new(&resolve(&[source])), Path::new(dest)).map_err(|e| e.to_string())?;
     }
     for (path, text) in &plan.markers {
-        fs::create_dir_all(dirname(path)).map_err(io)?;
-        fs::write(path, text).map_err(io)?;
+        fs::create_dir_all(dirname(path)).map_err(|e| e.to_string())?;
+        fs::write(path, text).map_err(|e| e.to_string())?;
     }
     for record in &plan.provenance {
         let pin_id = find_plugin_pin_resource_id_by_origin_ref(ctx, &record.origin_ref)
@@ -654,6 +643,20 @@ mod tests {
         );
         fs::remove_file(&dest).unwrap();
         assert_eq!(plan(LinkMode::Clone, &[]).unwrap().links.len(), 1);
+        // A target that is the link's own folder links to its name (`|| basename(canonical)`).
+        let parent = vec![InstructionLink {
+            path: "a/CLAUDE.md".into(),
+            target: "a".into(),
+        }];
+        assert_eq!(
+            plan_material(&input(root, LinkMode::Symlink, &parent, &[], &none, &[]))
+                .unwrap()
+                .links,
+            vec![LinkWrite::Symlink {
+                dest: join(&[root, "a/CLAUDE.md"]),
+                target: "a".into(),
+            }]
+        );
         fs::remove_file(join(&[root, ".codex/AGENTS.md"])).unwrap();
         std::os::unix::fs::symlink("elsewhere.md", join(&[root, ".codex/AGENTS.md"])).unwrap();
         assert_eq!(
@@ -812,6 +815,10 @@ mod tests {
         let base = r#""type":"c","name":"n","plugin":"p","marketplace":"m","origin_ref":"p@m""#;
         assert_eq!(with(&format!("{{{base},\"n\":1}}")), Err(()));
         assert_eq!(with(&format!("{{{base},\"7\":\"x\"}}")), Err(()));
+        // The largest array index is 2^32 - 2.
+        assert_eq!(with(&format!("{{{base},\"4294967294\":\"x\"}}")), Err(()));
+        let not_index = with(&format!("{{{base},\"4294967295\":\"x\"}}"));
+        assert_eq!(not_index.map(|e| e.map(|e| e.len())), Ok(Some(1)));
         let repeated = with(&format!("{{{base},\"name\":\"z\"}}"))
             .unwrap()
             .unwrap();
@@ -898,5 +905,18 @@ mod tests {
         assert_eq!(read(".agents/skills/s/SKILL.md"), "S");
         assert_eq!(read(".agents/skills/s/deep/x.md"), "X");
         assert_eq!(read(".agents/skills/s/.harnesstap"), "M\n");
+
+        // An error once the writes have started is the file system's, as the original throws it.
+        let again = MaterialPlan {
+            links: vec![LinkWrite::Symlink {
+                dest: join(&[root, "GEMINI.md"]),
+                target: ".codex/AGENTS.md".into(),
+            }],
+            ..MaterialPlan::default()
+        };
+        assert_eq!(
+            write_material(&ctx, "global", root, &again),
+            Err("File exists (os error 17)".to_owned())
+        );
     }
 }
