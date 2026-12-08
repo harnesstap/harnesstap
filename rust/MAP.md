@@ -302,6 +302,25 @@ before the front door can keep a command's action in Rust.
 `src/agent/` and `parity-handlers/`, recorded with `app record --http`, wired by
 route (ADR-011).
 
+The routes go into `rust/agent-rs`. `agent_rs::handle` is `createAgentFetchHandler`'s
+dispatch for the routes ported so far and returns `None` for the rest, which the original
+still answers; a branch that cannot match the original yet is held the same way. No Rust
+server binds yet: the Desktop keeps starting the original sidecar until wave 4.
+
+Recording: `bash rust/agent-rs/record/record.sh <group>` starts the real `startAgentServer`
+(`record/serve-original.ts`, bun, through `run-sandboxed.sh` with `HT_RELEASE=1`) with the
+bearer token fixed to `ht-replay-token`, and runs `rust-anything app record --http` on
+`cases/<group>/inputs.jsonl` in a scratch repository, so `app-cases/rust-anything.json` stays a
+CLI config. The cases are copied into `cases/<group>/`. `tests/replay.rs` replays every group
+against `agent_rs::handle` the way `app replay` replays a server: one fresh HOME per group,
+requests in case-name order, status, recorded headers and body compared with the recording's
+normalizers and wildcards. Every case of a group must be answered by Rust, so `cargo test`
+(rust-check) is the route replay.
+
+| Route group | State | Notes |
+| --- | --- | --- |
+| `core`: `OPTIONS *`, `withCors`, `GET /v1/health`, `auth.ts` | done | 21 cases. `first_run` is the boot state the caller passes |
+
 ### Wave 4: cutover
 
 Lift, per-platform npm packages, Homebrew formula and cask, installers

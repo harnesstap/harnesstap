@@ -1,0 +1,6 @@
+[request]
+method = "OPTIONS"
+path = "/v1/health"
+
+[response]
+status = 204

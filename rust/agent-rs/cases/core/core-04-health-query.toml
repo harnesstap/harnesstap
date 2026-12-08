@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/v1/health?x=1&y="
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

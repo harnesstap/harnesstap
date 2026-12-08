@@ -1,0 +1,293 @@
+//! Replays the requests recorded from the original sidecar (`record/record.sh`, one folder per
+//! route group under `cases/`) against `agent_rs::handle`, the way `rust-anything app replay`
+//! replays a server: one fresh HOME per group, the requests in case-name order, then status,
+//! the recorded headers and the body compared with the recording's normalizers and `[..]` and
+//! `...` wildcards. Every case of a group must be answered by Rust: a group is recorded once all
+//! its routes are ported.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use regex::Regex;
+use serde_json::Value;
+
+const REPLAY_TOKEN: &str = "ht-replay-token";
+const TIMESTAMP: &str = r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{2} \d{4} \d{2}:\d{2}:\d{2} GMT[+-]\d{4}(?: \([^)\n]*\))?|\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?|\b\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\b";
+const UUID: &str =
+    r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b";
+
+struct Case {
+    name: String,
+    request: agent_rs::Request,
+    status: u16,
+    headers: BTreeMap<String, String>,
+    body: Option<String>,
+}
+
+fn crate_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// The version an `HT_RELEASE=1` build bakes: package.json's.
+fn package_version() -> String {
+    let text = std::fs::read_to_string(crate_dir().join("../../package.json")).unwrap();
+    let json: Value = serde_json::from_str(&text).unwrap();
+    json["version"].as_str().unwrap().to_owned()
+}
+
+fn normalizers(dir: &Path) -> Vec<Regex> {
+    let text = std::fs::read_to_string(dir.join("normalize.json")).unwrap_or("{}".into());
+    let config: Value = serde_json::from_str(&text).unwrap();
+    let mut patterns = Vec::new();
+    for name in config["normalize"].as_array().into_iter().flatten() {
+        match name.as_str().unwrap() {
+            "timestamps" => patterns.push(TIMESTAMP.to_owned()),
+            "uuids" => patterns.push(UUID.to_owned()),
+            other => panic!("normalizer {other} is not supported here"),
+        }
+    }
+    if let Some(own) = config["normalizers"].as_object() {
+        patterns.extend(own.values().map(|v| v.as_str().unwrap().to_owned()));
+    }
+    patterns.iter().map(|p| Regex::new(p).unwrap()).collect()
+}
+
+fn normalize(patterns: &[Regex], text: &str) -> String {
+    patterns.iter().fold(text.to_owned(), |out, p| {
+        p.replace_all(&out, "[..]").into_owned()
+    })
+}
+
+fn strings(table: Option<&toml::Value>) -> BTreeMap<String, String> {
+    table
+        .and_then(toml::Value::as_table)
+        .map(|t| {
+            t.iter()
+                .map(|(k, v)| (k.clone(), v.as_str().unwrap().to_owned()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn load_cases(dir: &Path) -> Vec<Case> {
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    paths.sort();
+    paths
+        .iter()
+        .map(|path| {
+            let doc: toml::Value = std::fs::read_to_string(path).unwrap().parse().unwrap();
+            let request = &doc["request"];
+            let response = &doc["response"];
+            let body_file = path.with_extension("body");
+            Case {
+                name: path.file_stem().unwrap().to_string_lossy().into_owned(),
+                request: agent_rs::Request {
+                    method: request["method"].as_str().unwrap().to_owned(),
+                    target: request["path"].as_str().unwrap().to_owned(),
+                    headers: strings(request.get("headers")).into_iter().collect(),
+                    body: request
+                        .get("body")
+                        .and_then(toml::Value::as_str)
+                        .unwrap_or_default()
+                        .as_bytes()
+                        .to_vec(),
+                },
+                status: u16::try_from(response["status"].as_integer().unwrap()).unwrap(),
+                headers: strings(response.get("headers")),
+                body: body_file
+                    .exists()
+                    .then(|| std::fs::read_to_string(&body_file).unwrap()),
+            }
+        })
+        .collect()
+}
+
+/// `[..]` is any text within a line.
+fn line_matches(expected: &str, actual: &str) -> bool {
+    if !expected.contains("[..]") {
+        return expected == actual;
+    }
+    let parts: Vec<&str> = expected.split("[..]").collect();
+    let (first, last) = (parts[0], parts[parts.len() - 1]);
+    let Some(rest) = actual.strip_prefix(first) else {
+        return false;
+    };
+    let Some(mut rest) = rest.strip_suffix(last) else {
+        return false;
+    };
+    for mid in &parts[1..parts.len() - 1] {
+        match rest.find(mid) {
+            Some(i) => rest = &rest[i + mid.len()..],
+            None => return false,
+        }
+    }
+    true
+}
+
+fn lines(text: &str) -> Vec<&str> {
+    let text = text.strip_suffix('\n').unwrap_or(text);
+    if text.is_empty() {
+        return Vec::new();
+    }
+    text.split('\n')
+        .map(|l| l.strip_suffix('\r').unwrap_or(l))
+        .collect()
+}
+
+/// trycmd's matching: a `...` line is any number of lines.
+fn text_matches(expected: &str, actual: &str) -> bool {
+    let (e, a) = (lines(expected), lines(actual));
+    let m = a.len();
+    let mut next = vec![false; m + 1];
+    next[m] = true;
+    for line in e.iter().rev() {
+        let mut cur = vec![false; m + 1];
+        for j in (0..=m).rev() {
+            cur[j] = if *line == "..." {
+                next[j] || (j < m && cur[j + 1])
+            } else {
+                j < m && line_matches(line, a[j]) && next[j + 1]
+            };
+        }
+        next = cur;
+    }
+    next[0]
+}
+
+/// The variables `rust/run-sandboxed.sh` sets, with HOME a fresh folder.
+fn sandbox_env(home: &str) -> BTreeMap<String, String> {
+    let mut env = BTreeMap::new();
+    for (k, v) in [
+        ("HOME", home),
+        ("HARNESSTAP_TELEMETRY", "0"),
+        ("NO_COLOR", "1"),
+        ("FORCE_COLOR", "0"),
+        ("TERM", "dumb"),
+        ("CI", "1"),
+        ("TZ", "UTC"),
+        ("HTTP_PROXY", "http://127.0.0.1:9"),
+        ("HTTPS_PROXY", "http://127.0.0.1:9"),
+        ("HARNESSTAP_CLOUD_URL", "http://127.0.0.1:9"),
+        ("HARNESSTAP_MCP_REGISTRY_URL", "http://127.0.0.1:9"),
+        ("HARNESSTAP_NO_INTERACTIVE", "1"),
+    ] {
+        env.insert(k.to_owned(), v.to_owned());
+    }
+    for (k, sub) in [
+        ("XDG_CONFIG_HOME", ".config"),
+        ("XDG_DATA_HOME", ".local/share"),
+        ("XDG_CACHE_HOME", ".cache"),
+        ("XDG_STATE_HOME", ".local/state"),
+    ] {
+        env.insert(k.to_owned(), format!("{home}/{sub}"));
+    }
+    env
+}
+
+/// The failures of one group, one line block per case.
+fn replay_group(dir: &Path) -> Vec<String> {
+    let patterns = normalizers(dir);
+    let cases = load_cases(dir);
+    assert!(!cases.is_empty(), "no cases in {}", dir.display());
+    // The recordings ran under /tmp/ht-home.XXXXXX (run-sandboxed.sh with TMPDIR unset).
+    let home = format!(
+        "/tmp/ht-home.replay-{}-{}",
+        std::process::id(),
+        dir.file_name().unwrap().to_string_lossy()
+    );
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::create_dir_all(&home).unwrap();
+    let vars = sandbox_env(&home);
+    let env = |name: &str| vars.get(name).cloned();
+    let version = package_version();
+    let db = db_rs::paths::db_path(&env);
+    let ctx = agent_rs::Ctx {
+        token: REPLAY_TOKEN,
+        port: 7474,
+        version: &version,
+        first_run: !Path::new(&db).exists(),
+        env: &env,
+    };
+    let mut failures = Vec::new();
+    for case in &cases {
+        let Some(response) = agent_rs::handle(&case.request, &ctx) else {
+            failures.push(format!("{}: not answered by Rust", case.name));
+            continue;
+        };
+        let mut problems = Vec::new();
+        if response.status != case.status {
+            problems.push(format!(
+                "status: expected {}, got {}",
+                case.status, response.status
+            ));
+        }
+        for (key, expected) in &case.headers {
+            let actual = response
+                .headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                .map(|(_, v)| v.as_str());
+            match actual {
+                None => problems.push(format!("header {key}: missing, expected {expected}")),
+                Some(actual) => {
+                    let (e, a) = (normalize(&patterns, expected), normalize(&patterns, actual));
+                    if !line_matches(&e, &a) {
+                        problems.push(format!("header {key}:\n- {e}\n+ {a}"));
+                    }
+                }
+            }
+        }
+        if let Some(expected) = &case.body {
+            let actual = String::from_utf8_lossy(&response.body);
+            let (e, a) = (
+                normalize(&patterns, expected),
+                normalize(&patterns, &actual),
+            );
+            if !text_matches(&e, &a) {
+                problems.push(format!("body:\n- {e}\n+ {a}"));
+            }
+        }
+        if !problems.is_empty() {
+            failures.push(format!("{}:\n{}", case.name, problems.join("\n")));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&home);
+    failures
+}
+
+#[test]
+fn recorded_sidecar_cases_match() {
+    let mut groups: Vec<PathBuf> = std::fs::read_dir(crate_dir().join("cases"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    groups.sort();
+    let mut failures = Vec::new();
+    let mut total = 0;
+    for group in &groups {
+        total += load_cases(group).len();
+        failures.extend(replay_group(group));
+    }
+    assert!(
+        failures.is_empty(),
+        "{} of {total} cases differ:\n{}",
+        failures.len(),
+        failures.join("\n\n")
+    );
+    eprintln!("{total}/{total} recorded sidecar cases match");
+}
+
+#[test]
+fn wildcards_match_as_trycmd_does() {
+    assert!(line_matches("a [..] b", "a 1 2 b"));
+    assert!(!line_matches("a [..] b", "a 1 2 c"));
+    assert!(text_matches("x\n...\nz\n", "x\ny\ny\nz\n"));
+    assert!(!text_matches("x\nz\n", "x\ny\nz\n"));
+}

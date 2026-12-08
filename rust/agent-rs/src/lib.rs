@@ -1,0 +1,126 @@
+//! The Desktop sidecar's HTTP routes (`src/agent/`), ported route by route (ADR-011).
+//!
+//! [`handle`] is `createAgentFetchHandler`'s dispatch: it answers the routes ported so far and
+//! returns `None` for everything else, which the original still answers (the same status
+//! codes and bodies either way). A branch that cannot match the original yet is held the same
+//! way: `None`, so the original answers it. No server binds here yet; the Desktop keeps
+//! starting the original sidecar until the cutover (wave 4).
+//!
+//! `tests/replay.rs` replays the requests recorded from the original by
+//! `record/record.sh` (cases in `cases/<group>/`) against [`handle`].
+
+pub mod auth;
+pub mod cors;
+mod health;
+
+use db_rs::paths::Env;
+use serde_json::Value;
+
+/// One request as the sidecar receives it.
+#[derive(Debug, Clone, Default)]
+pub struct Request {
+    pub method: String,
+    /// The request target: the path and query as sent (`/v1/status?depth=fast`).
+    pub target: String,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl Request {
+    /// `Headers.get`: the first value under `name`, matched without regard to case.
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
+    }
+}
+
+/// One response: status, headers in the order they are set, body bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Response {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl Response {
+    /// `Response.json(body, { status })` as Bun answers it.
+    pub fn json(status: u16, body: &Value) -> Response {
+        Response {
+            status,
+            headers: vec![(
+                "content-type".to_owned(),
+                "application/json;charset=utf-8".to_owned(),
+            )],
+            body: body.to_string().into_bytes(),
+        }
+    }
+
+    /// `new Response(null, { status })`.
+    pub fn empty(status: u16) -> Response {
+        Response {
+            status,
+            headers: Vec::new(),
+            body: Vec::new(),
+        }
+    }
+
+    /// `Headers.set`: replaces every value under `name`, or appends it.
+    pub fn set_header(&mut self, name: &str, value: &str) {
+        self.headers.retain(|(k, _)| !k.eq_ignore_ascii_case(name));
+        self.headers
+            .push((name.to_ascii_lowercase(), value.to_owned()));
+    }
+}
+
+/// What a route reads besides the request: the sidecar's token and port, the build's
+/// `PACKAGE_VERSION`, the boot state and the environment.
+pub struct Ctx<'a> {
+    pub token: &'a str,
+    pub port: u16,
+    pub version: &'a str,
+    /// `getAgentFirstRun`: set once at boot.
+    pub first_run: bool,
+    pub env: &'a dyn Env,
+}
+
+/// The parts of the request URL the routes read (`new URL(request.url)`).
+pub(crate) struct Target {
+    pub pathname: String,
+    pub url: url::Url,
+}
+
+impl Target {
+    fn parse(target: &str) -> Option<Target> {
+        let url = url::Url::parse(&format!("http://127.0.0.1{target}")).ok()?;
+        Some(Target {
+            pathname: url.path().to_owned(),
+            url,
+        })
+    }
+
+    /// `url.searchParams.get(name)`.
+    #[expect(dead_code, reason = "used by the first route with a query parameter")]
+    pub fn param(&self, name: &str) -> Option<String> {
+        self.url
+            .query_pairs()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.into_owned())
+    }
+}
+
+/// `createAgentFetchHandler`'s dispatch, for the routes ported so far. `None`: the original
+/// answers this request.
+pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
+    let method = request.method.to_uppercase();
+    if method == "OPTIONS" {
+        return Some(cors::with_cors(request, Response::empty(204)));
+    }
+    let target = Target::parse(&request.target)?;
+    let response = match (method.as_str(), target.pathname.as_str()) {
+        ("GET", "/v1/health") => health::handle_health(ctx),
+        _ => return None,
+    };
+    Some(cors::with_cors(request, response))
+}
