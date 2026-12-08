@@ -3,8 +3,9 @@
 //! per harness; nothing is written) and the real sync (`global_sync`), which writes the files
 //! through the apply, rescans and records what it wrote, holding first on any removal,
 //! instruction link or plugin material it would write. Shared configs (MCP configs, Claude
-//! settings, `CLAUDE.md` and `AGENTS.md` sections) are merged key by key by the apply, which
-//! backs up what it replaces and skips unmanaged or modified files with a warning.
+//! settings, `CLAUDE.md` and `AGENTS.md` sections, plugin registries) are merged key by key by
+//! the apply, which backs up what it replaces; host plugin folders are written file by file.
+//! Unmanaged or modified files are skipped with a warning.
 //!
 //! The steps follow the original: scan each registered harness (`scanGlobal`, then
 //! `dropPluginTranslatedResources`) with the mtime of each resource's source, union them
@@ -44,9 +45,8 @@ use crate::host_plugin_material::{
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    MaterializationResult, MaterializeOptions, is_native_agent_plugin_cache_path,
-    is_plugin_registry_managed_path, materialize_files, prune_managed_cursor_local_plugins,
-    semantically_matches_existing,
+    MaterializationResult, MaterializeOptions, materialize_files,
+    prune_managed_cursor_local_plugins, semantically_matches_existing,
 };
 use crate::platform_serializers::get_platform_serializer;
 use crate::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
@@ -339,8 +339,7 @@ fn held_write(what: &str) -> String {
 }
 
 /// The holds a real sync checks before it writes anything: what the port does not write yet
-/// (instruction links, the plugin skill hub and translation markers, plugin registries and host
-/// plugin folders) and every removal the apply would make (the Cursor local plugin prune, the legacy
+/// (instruction links, the plugin skill hub and translation markers) and every removal the apply would make (the Cursor local plugin prune, the legacy
 /// emit repair).
 fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), String> {
     if planned.links > 0 && planned.mode != LinkMode::Copy {
@@ -348,16 +347,6 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), Str
     }
     if planned.skill_hub_plans > 0 || planned.extracted_resources > 0 {
         return Err(held_write("that would write host plugin material"));
-    }
-    for file in &planned.files {
-        let path = file.get("path").and_then(Value::as_str).unwrap_or_default();
-        // Plugin registries and host plugin folders go with plugin installs, not ported here.
-        if is_plugin_registry_managed_path(path)
-            || path.contains("/plugins/cache/")
-            || is_native_agent_plugin_cache_path(path)
-        {
-            return Err(held_write(&format!("that would write {path}")));
-        }
     }
     if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
         return Err(held_write(
@@ -750,6 +739,7 @@ mod tests {
                 Some("that would write host plugin material")
             );
 
+            // Plugin registries and host plugin folders are written through the apply.
             for path in [
                 ".claude/plugins/installed_plugins.json",
                 ".claude/plugins/known_marketplaces.json",
@@ -758,7 +748,7 @@ mod tests {
             ] {
                 assert_eq!(
                     held_for(ctx, &root, &planned(vec![file(path, "{}")], LinkMode::Copy)),
-                    Some(format!("that would write {path}")),
+                    None
                 );
             }
 
