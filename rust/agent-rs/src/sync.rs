@@ -1,0 +1,178 @@
+//! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with the selection half of
+//! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks and
+//! the two refusals (`no_registered_harnesses`, `need_two_harnesses`).
+//!
+//! Held (`None`, the original answers): every sync that gets past the refusals (the scan,
+//! union, generation and writes are not ported yet, so nothing is written here), a project
+//! path that is not absolute (the original resolves it against its own working folder), a
+//! project folder with a git `origin` (the original may move path-keyed rows), and a library
+//! that cannot be read.
+
+use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
+use models_rs::harness::{get_harness_preference, get_project_harness_config};
+use models_rs::js_trim;
+use serde_json::json;
+
+use crate::auth::require_agent_bearer_auth;
+use crate::boot::{model, open_library};
+use crate::{Ctx, Request, Response};
+
+fn error(status: u16, code: &str, message: &str) -> Response {
+    Response::json(status, &json!({ "error": code, "message": message }))
+}
+
+/// `uniqueHarnessTargets`: no empties, first occurrence wins.
+fn unique_harness_targets(harnesses: &[String]) -> Vec<&str> {
+    let mut out: Vec<&str> = Vec::new();
+    for harness in harnesses {
+        if !harness.is_empty() && !out.contains(&harness.as_str()) {
+            out.push(harness);
+        }
+    }
+    out
+}
+
+/// The parsed body's `project`, or the `400` the handler answers.
+fn parse_body(request: &Request) -> Result<Option<String>, Response> {
+    let text = String::from_utf8_lossy(&request.body);
+    // `request.text()` drops one leading byte order mark.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    if js_trim(text).is_empty() {
+        return Ok(None);
+    }
+    let Ok(body) = js_json_rs::parse(text) else {
+        return Err(error(400, "invalid_json", "Request body must be JSON"));
+    };
+    match &body {
+        js_json_rs::JsonValue::Null
+        | js_json_rs::JsonValue::Object(_)
+        | js_json_rs::JsonValue::Array(_) => {}
+        _ => return Err(error(400, "invalid_body", "Request body must be an object")),
+    }
+    Ok(match body.get("project") {
+        Some(js_json_rs::JsonValue::String(s)) if !js_trim(s).is_empty() => {
+            Some(js_trim(s).to_owned())
+        }
+        _ => None,
+    })
+}
+
+pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let project = match parse_body(request) {
+        Ok(project) => project,
+        Err(response) => return Some(response),
+    };
+    let identity = match &project {
+        Some(path) if !path.starts_with('/') => return None,
+        Some(path) => match resolve_project_identity("/", path) {
+            identity @ Identity::Path { .. } => Some(identity),
+            Identity::Origin => return None,
+        },
+        None => None,
+    };
+    let db = open_library(ctx.env).ok()?;
+    let model = model(&db, ctx.env);
+    // `resolveConfiguredSelection`: the project's own set when it has one.
+    let mut registered = Vec::new();
+    if let Some(identity) = identity
+        && let Some(project) = find_project_for_root(&model, &identity)?.ok()?
+        && let Some(config) = get_project_harness_config(&model, &project.id).ok()?
+    {
+        registered = config.registered_harnesses;
+    }
+    if unique_harness_targets(&registered).is_empty() {
+        registered = get_harness_preference(&model)
+            .ok()?
+            .map(|p| p.registered_harnesses)
+            .unwrap_or_default();
+    }
+    let platforms = unique_harness_targets(&registered);
+    if platforms.is_empty() {
+        return Some(error(
+            400,
+            "no_registered_harnesses",
+            "No harnesses configured. Run ht harness set --harnesses <slugs>.",
+        ));
+    }
+    if platforms.len() < 2 {
+        return Some(error(
+            400,
+            "need_two_harnesses",
+            "Add another harness to sync.",
+        ));
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn targets_drop_empties_and_repeats() {
+        let list = ["a", "", "b", "a"].map(String::from);
+        assert_eq!(unique_harness_targets(&list), ["a", "b"]);
+    }
+
+    #[test]
+    fn bodies_parse_as_the_handler_reads_them() {
+        let parse = |body: &str| {
+            parse_body(&Request {
+                body: body.as_bytes().to_vec(),
+                ..Request::default()
+            })
+        };
+        assert_eq!(parse(" \n").unwrap(), None);
+        assert_eq!(parse("null").unwrap(), None);
+        assert_eq!(parse("[]").unwrap(), None);
+        assert_eq!(
+            parse(r#"{"project":"  /p  "}"#).unwrap().as_deref(),
+            Some("/p")
+        );
+        assert_eq!(parse(r#"{"project":" "}"#).unwrap(), None);
+        assert_eq!(parse(r#"{"project":1}"#).unwrap(), None);
+        assert_eq!(parse("1").unwrap_err().status, 400);
+        assert_eq!(parse("{").unwrap_err().status, 400);
+    }
+
+    #[test]
+    fn syncs_past_the_refusals_and_relative_projects_are_held() {
+        let root = std::env::temp_dir().join(format!("agent-rs-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let home = root.join("home").to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 7474,
+            version: "0.0.0",
+            first_run: false,
+            env: &env,
+        };
+        crate::boot::boot(&env).unwrap();
+        let sync = |body: &str| {
+            handle_harness_sync(
+                &Request {
+                    method: "POST".into(),
+                    target: "/v1/harness/sync".into(),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: body.as_bytes().to_vec(),
+                },
+                &ctx,
+            )
+            .map(|r| r.status)
+        };
+        let set = |harnesses: &[&str]| {
+            let db = open_library(&env).unwrap();
+            models_rs::harness::set_harness_preference(&model(&db, &env), harnesses).unwrap();
+        };
+        set(&["claude-code"]);
+        assert_eq!(sync("{}"), Some(400));
+        assert_eq!(sync(r#"{"project":"relative/p1"}"#), None);
+        set(&["claude-code", "cursor"]);
+        assert_eq!(sync("{}"), None);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "team-dup": { "source": { "source": "github", "repo": "acme/team" } },
+  "gh2": { "source": { "source": "github", "repo": " https://github.com/x/y.git " } },
+  "team": { "source": { "source": "github", "repo": "other/team" } },
+  "dir1": { "source": { "source": "directory", "path": "/tmp/ht-agent-projects/marketplaces/m1" }, "installLocation": "/tmp/ht-agent-projects/marketplaces/m1" },
+  "dir2": { "source": { "source": "directory" }, "installLocation": " /tmp/ht-agent-projects/marketplaces/m2 " },
+  "dir3": { "source": { "source": "directory", "path": " /some/where " } },
+  "dir4": { "source": { "source": "directory" }, "installLocation": "/tmp/ht-agent-projects/marketplaces/not-there" },
+  "dir5": { "source": { "source": "directory", "path": "/p5" }, "installLocation": "/tmp/ht-agent-projects/marketplaces/m3" },
+  "  ": { "source": { "source": "github", "repo": "blank/name" } },
+  "weird": ["source"],
+  "nosrc": {},
+  "svn": { "source": { "source": "git", "url": "https://example.com/r.git" } },
+  "10": { "source": { "source": "github", "repo": "num/key" } },
+  "cursor-public": { "source": { "source": "github", "repo": "cursor/plugins" } },
+  "gh-blank": { "source": { "source": "github", "repo": "  " } },
+  "local-dup": { "source": { "source": "directory", "path": "/srv/market" } },
+  " padded ": { "source": { "source": "github", "repo": "pad/ded" } }
+}

@@ -1,0 +1,1 @@
+{"marketplaces":[{"name":"cursor-public","url":"https://github.com/cursor/plugins.git","platforms":["cursor","claude-code"],"managed":false}],"marketplaceRefreshMaxAgeMinutes":60}
