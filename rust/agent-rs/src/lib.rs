@@ -90,7 +90,6 @@ pub struct Ctx<'a> {
 /// The parts of the request URL the routes read (`new URL(request.url)`).
 pub(crate) struct Target {
     pub pathname: String,
-    pub url: url::Url,
 }
 
 impl Target {
@@ -98,17 +97,7 @@ impl Target {
         let url = url::Url::parse(&format!("http://127.0.0.1{target}")).ok()?;
         Some(Target {
             pathname: url.path().to_owned(),
-            url,
         })
-    }
-
-    /// `url.searchParams.get(name)`.
-    #[expect(dead_code, reason = "used by the first route with a query parameter")]
-    pub fn param(&self, name: &str) -> Option<String> {
-        self.url
-            .query_pairs()
-            .find(|(k, _)| k == name)
-            .map(|(_, v)| v.into_owned())
     }
 }
 
