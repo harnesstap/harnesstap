@@ -1,0 +1,89 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\".agents/skills/beta/SKILL.md\",\"sha256:69b2f9e8a9f960a303333ad07e465de0c0288f7c1bc576d3f01a931f6bf02da1\",\"[TS]\"]",
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\".cursor/rules/style.mdc\",\"sha256:0cc8a4aa250918a3d3de2d7c26987a6f5b7825d7040eac52ffb361827c6ecaf0\",\"[TS]\"]"
+    ],
+    "project_harnesses": [
+      "[\"seed-p2\",\"[\\\"cursor\\\",\\\"codex\\\"]\",\"symlink-preferred\",\"[TS]\",\"always-on\"]"
+    ],
+    "project_plugins": [],
+    "projects": [
+      "[\"seed-p2\",\"\",\"path:/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"p2\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [
+      "[\"[ULID]\",\"[ULID]\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"cursor\",\".cursor/rules/agents-instructions.mdc\",\"delete-file\",\"instruction:agents-instructions\",\"sha256:875fb0b0bbcfaf3e56ef131376a95a7686a91ec0536acff778e8188489780c1c\",0,\"[TS]\",\"[TS]\",null]",
+      "[\"[ULID]\",\"[ULID]\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"cursor\",\".cursor/rules/beta.mdc\",\"delete-file\",\"skill:beta\",\"sha256:6e3295a26528f3f164f30f609ba793743cb29258b1a5beb2f673a51f84c5c473\",0,\"[TS]\",\"[TS]\",null]",
+      "[\"[ULID]\",\"[ULID]\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"cursor\",\".cursor/rules/codex-instructions.mdc\",\"delete-file\",\"instruction:codex-instructions\",\"sha256:db65daea0b442c63078ec65fe1c6e058f16c93ce9dc4d93510927549c45d5b33\",0,\"[TS]\",\"[TS]\",null]",
+      "[\"seed-m1\",\"seed-r1\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"codex\",\"AGENTS.md\",\"edit-file\",\"instruction:style\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",0,\"[TS]\",\"[TS]\",null]"
+    ],
+    "resources": [
+      "[\"[ULID]\",\"instruction\",\"agents-instructions\",\"\",\"# Agents\\n\\nMy own edits.\\n\",\"{}\",\"AGENTS.md\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"sha256:b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\",\"blobs/sha256/b6/b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"beta\",\"Beta skill\",\"Do beta.\",\"{}\",\".cursor/rules/beta.mdc\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"sha256:5a66d2d44495f8da15010516f01e646a55dd08a971858802837498a4653519d9\",\"blobs/sha256/5a/5a66d2d44495f8da15010516f01e646a55dd08a971858802837498a4653519d9\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"codex-instructions\",\"codex-instructions\",\"# Agents\\n\\nMy own edits.\",\"{}\",\".cursor/rules/codex-instructions.mdc\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"sha256:b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\",\"blobs/sha256/b6/b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"beta\",\"Beta skill\",\"---\\nname: beta\\ndescription: Beta skill\\n---\\nDo beta.\\n\",\"{}\",\".agents/skills/beta/SKILL.md\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"sha256:cbbcdcb0a11fcd20e25c2092b191a505954cdf8fcb90a0ef7785ad4bb60391f3\",\"blobs/sha256/cb/cbbcdcb0a11fcd20e25c2092b191a505954cdf8fcb90a0ef7785ad4bb60391f3\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r1\",\"instruction\",\"style\",\"Style\",\"Use spaces.\",\"{}\",\".cursor/rules/style.mdc\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"sha256:f64b0cc653f98789d7f61e2247672152d3403cad3672391079366a553fee13a6\",\"blobs/sha256/f6/f64b0cc653f98789d7f61e2247672152d3403cad3672391079366a553fee13a6\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [
+      "[\"[ULID]\",\"seed-p2\",\"Before harness sync (cursor, codex)\",\"{\\\"plugins\\\":[],\\\"resources\\\":[{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"agents-instructions\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"# Agents\\\\n\\\\nMy own edits.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\"AGENTS.md\\\",\\\"id\\\":\\\"sync:instruction:agents-instructions:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\"AGENTS.md\\\",\\\"content_hash\\\":\\\"sha256:b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"style\\\",\\\"description\\\":\\\"Style\\\",\\\"content\\\":\\\"Use spaces.\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".cursor/rules/style.mdc\\\",\\\"id\\\":\\\"sync:instruction:style:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".cursor/rules/style.mdc\\\",\\\"content_hash\\\":\\\"sha256:f64b0cc653f98789d7f61e2247672152d3403cad3672391079366a553fee13a6\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"skill\\\",\\\"name\\\":\\\"beta\\\",\\\"description\\\":\\\"Beta skill\\\",\\\"content\\\":\\\"---\\\\nname: beta\\\\ndescription: Beta skill\\\\n---\\\\nDo beta.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".agents/skills/beta/SKILL.md\\\",\\\"id\\\":\\\"sync:skill:beta:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".agents/skills/beta/SKILL.md\\\",\\\"content_hash\\\":\\\"sha256:cbbcdcb0a11fcd20e25c2092b191a505954cdf8fcb90a0ef7785ad4bb60391f3\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"codex-instructions\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"# Agents\\\\n\\\\nMy own edits.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\"AGENTS.md\\\",\\\"id\\\":\\\"sync:instruction:codex-instructions:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\"AGENTS.md\\\",\\\"content_hash\\\":\\\"sha256:b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"}],\\\"platform_files\\\":{\\\"cursor\\\":{\\\".cursor/rules/agents-instructions.mdc\\\":\\\"---\\\\ndescription: agents-instructions\\\\nalwaysApply: true\\\\n---\\\\n# Agents\\\\n\\\\nMy own edits.\\\\n\\\",\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse spaces.\\\\n\\\",\\\".cursor/rules/beta.mdc\\\":\\\"---\\\\nname: beta\\\\ndescription: Beta skill\\\\nalwaysApply: true\\\\n---\\\\nDo beta.\\\\n\\\",\\\".cursor/rules/codex-instructions.mdc\\\":\\\"---\\\\ndescription: codex-instructions\\\\nalwaysApply: true\\\\n---\\\\n# Agents\\\\n\\\\nMy own edits.\\\\n\\\",\\\".agents/skills/beta/SKILL.md\\\":\\\"---\\\\nname: beta\\\\ndescription: Beta skill\\\\n---\\\\nDo beta.\\\\n\\\"},\\\"codex\\\":{\\\"AGENTS.md\\\":\\\"# Agents\\\\n\\\\nMy own edits.\\\\n\\\\n\\\\nUse spaces.\\\\n\\\\n# Agents\\\\n\\\\nMy own edits.\\\\n\\\"}},\\\"disk_files\\\":{\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse spaces.\\\\n\\\",\\\".agents/skills/beta/SKILL.md\\\":\\\"---\\\\nname: beta\\\\ndescription: Beta skill\\\\n---\\\\nDo beta.\\\\n\\\",\\\"AGENTS.md\\\":\\\"# Agents\\\\n\\\\nMy own edits.\\\\n\\\"},\\\"disk_modes\\\":{\\\".cursor/rules/style.mdc\\\":420,\\\".agents/skills/beta/SKILL.md\\\":420,\\\"AGENTS.md\\\":420},\\\"absent_paths\\\":[\\\".cursor/rules/agents-instructions.mdc\\\",\\\".cursor/rules/beta.mdc\\\",\\\".cursor/rules/codex-instructions.mdc\\\"]}\",\"[TS]\"]"
+    ],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/5a",
+    "d .harnesstap/blobs/sha256/b6",
+    "d .harnesstap/blobs/sha256/cb",
+    "d .harnesstap/blobs/sha256/f6",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/5a/5a66d2d44495f8da15010516f01e646a55dd08a971858802837498a4653519d9 644 1ac7d6570927f60dbedbf38c1fee430c00433102217bba9355752f3d21c3de8c",
+    "f .harnesstap/blobs/sha256/b6/b6453e2aca5f8ea7a32f1d1a04b8ba497381ef731be65b5c0ceb47846b7e2df1 644 da816ab8562d1ce3f510490c7152051b895a3ffd766a10c186302a747e79819b",
+    "f .harnesstap/blobs/sha256/cb/cbbcdcb0a11fcd20e25c2092b191a505954cdf8fcb90a0ef7785ad4bb60391f3 644 1819d0055291e8ea13a09437437795047facd6c37394e3046db05cc1dd3395f2",
+    "f .harnesstap/blobs/sha256/f6/f64b0cc653f98789d7f61e2247672152d3403cad3672391079366a553fee13a6 644 fbee04054abd48f574ac7a8866edcc90add45bdf4852b2b04d3d2166bfd7ade5"
+  ],
+  "projects": [
+    "d p2",
+    "d p2/.agents",
+    "d p2/.agents/skills",
+    "d p2/.agents/skills/beta",
+    "d p2/.cursor",
+    "d p2/.cursor/rules",
+    "f p2/.agents/skills/beta/SKILL.md 644 1819d0055291e8ea13a09437437795047facd6c37394e3046db05cc1dd3395f2",
+    "f p2/.cursor/rules/agents-instructions.mdc 644 9d3b3e9df07fc768873f691e841e1c9c79bcd0887500287b6ca98ec8e24e8278",
+    "f p2/.cursor/rules/beta.mdc 644 e0a89c0dbbceb173d25d350a4af3e4ab6e27117d3dc4a5377195ac89c0ebccab",
+    "f p2/.cursor/rules/codex-instructions.mdc 644 6436e02a403bf697df75d420f2c2e6a4f52d1fb745f0e76614bb5252ffad701d",
+    "f p2/.cursor/rules/style.mdc 644 d81fd627cd3366724df4a50f17d151cde32f92eabfb62c13f92c6deddf2e9174",
+    "f p2/AGENTS.md 644 da816ab8562d1ce3f510490c7152051b895a3ffd766a10c186302a747e79819b"
+  ]
+}

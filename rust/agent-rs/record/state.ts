@@ -40,17 +40,23 @@ function blankBytes(bytes: Uint8Array, home: string): Uint8Array {
   return Buffer.from(blank(text, home));
 }
 
-function walk(home: string, relative: string, out: string[], hashes: Map<string, string>): void {
-  for (const name of readdirSync(join(home, relative))) {
+function walk(
+  root: string,
+  relative: string,
+  out: string[],
+  hashes: Map<string, string>,
+  home: string,
+): void {
+  for (const name of readdirSync(join(root, relative))) {
     const path = relative ? `${relative}/${name}` : name;
     if (!relative && (SKIP_TOP.has(name) || name.startsWith(".ht-order-probe-"))) continue;
     if (SKIP_FILE.test(path)) continue;
-    const full = join(home, path);
+    const full = join(root, path);
     const stat = lstatSync(full);
     if (stat.isSymbolicLink()) out.push(`l ${path} -> ${readlinkSync(full)}`);
     else if (stat.isDirectory()) {
       out.push(`d ${path}`);
-      walk(home, path, out, hashes);
+      walk(root, path, out, hashes, home);
     } else {
       const bytes = readFileSync(full);
       const raw = sha256(bytes);
@@ -79,10 +85,13 @@ function swapHashes(text: string, hashes: Map<string, string>): string {
   return text.replace(/[0-9a-f]{64}/g, (hex) => hashes.get(hex) ?? hex);
 }
 
-export function replayState(home: string): string {
+export function replayState(home: string, projects?: string): string {
   const files: string[] = [];
   const hashes = new Map<string, string>();
-  walk(home, "", files, hashes);
+  walk(home, "", files, hashes, home);
+  // `?projects`: the group's project folders too (outside HOME), listed the same way.
+  const projectFiles: string[] = [];
+  if (projects) walk(projects, "", projectFiles, hashes, home);
   const db = new Database(join(home, ".harnesstap/harnesstap.db"), { readonly: true });
   const tables = db
     .query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
@@ -101,5 +110,10 @@ export function replayState(home: string): string {
       .sort(byBytes);
   }
   db.close();
-  return `${JSON.stringify({ db: rows, home: files.map((line) => blank(line, home)).sort(byBytes) }, null, 2)}\n`;
+  const state: Record<string, unknown> = {
+    db: rows,
+    home: files.map((line) => blank(line, home)).sort(byBytes),
+  };
+  if (projects) state.projects = projectFiles.map((line) => blank(line, home)).sort(byBytes);
+  return `${JSON.stringify(state, null, 2)}\n`;
 }
