@@ -11,7 +11,9 @@ apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+frontmatter-rs = { path = "../frontmatter-rs" }
 harness-rs = { path = "../harness-rs" }
+host-plugins-rs = { path = "../host-plugins-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
