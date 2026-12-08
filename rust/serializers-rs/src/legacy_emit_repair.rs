@@ -419,6 +419,19 @@ mod tests {
     }
 
     #[test]
+    fn a_plan_is_empty_without_steps_or_removals() {
+        let plan = |steps: Vec<Step>, removable: Vec<String>| LegacyEmitRepairPlan {
+            rows_by_path: Vec::new(),
+            steps,
+            removable,
+            result: LegacyEmitRepairResult::default(),
+        };
+        assert!(plan(Vec::new(), Vec::new()).is_empty());
+        assert!(!plan(vec![Step::Forget(".roomodes".into())], Vec::new()).is_empty());
+        assert!(!plan(Vec::new(), vec![".roomodes".into()]).is_empty());
+    }
+
+    #[test]
     fn legacy_emits_are_the_roo_modes_file_and_the_workflow_folders() {
         assert!(legacy_emit_for("roo", ".roomodes") == Some(Emit(0)));
         assert!(legacy_emit_for("roo", ".roo/rules/a.md").is_none());

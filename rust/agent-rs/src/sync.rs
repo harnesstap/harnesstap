@@ -240,6 +240,37 @@ mod tests {
         let project = root.join("p2").to_string_lossy().into_owned();
         std::fs::create_dir_all(&project).unwrap();
         assert_eq!(sync(&format!(r#"{{"project":"{project}"}}"#)), None);
+
+        // A shared config the sync would back up and rewrite: held.
+        let write = |path: &str, content: &str| {
+            let full = std::path::Path::new(&home).join(path);
+            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
+            std::fs::write(full, content).unwrap();
+        };
+        write(
+            ".claude.json",
+            r#"{"mcpServers":{"fs":{"command":"npx","args":["fs"]}}}"#,
+        );
+        write(".cursor/mcp.json", r#"{"mcpServers":{}}"#);
+        assert_eq!(sync("{}"), None);
+        std::fs::remove_file(std::path::Path::new(&home).join(".claude.json")).unwrap();
+        std::fs::remove_file(std::path::Path::new(&home).join(".cursor/mcp.json")).unwrap();
+
+        // A write that fails once the writes have started: the original's 500.
+        write(
+            ".claude/agents/helper.md",
+            "---\nname: helper\ndescription: A helper agent\n---\n\nHelp.\n",
+        );
+        let cursor = std::path::Path::new(&home).join(".cursor");
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&cursor, std::fs::Permissions::from_mode(0o555)).unwrap();
+        // Root writes through the mode: nothing fails there.
+        let enforced = std::fs::write(cursor.join(".probe"), "").is_err();
+        let failed = sync("{}");
+        std::fs::set_permissions(&cursor, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if enforced {
+            assert_eq!(failed, Some(500));
+        }
         std::fs::remove_dir_all(&root).unwrap();
     }
 }
