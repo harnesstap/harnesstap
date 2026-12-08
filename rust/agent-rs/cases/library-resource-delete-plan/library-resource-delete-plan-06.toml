@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/library/resources/%E0%A4%A/delete-plan"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
