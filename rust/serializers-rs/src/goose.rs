@@ -534,7 +534,7 @@ fn instruction_name_for_path(relative_path: &str) -> String {
     }
 }
 
-/// `readdirSync`: the names in byte order (as libuv sorts them); an error throws.
+/// `readdirSync`: the names in the current [`emit_rs::listing`] order; an error throws.
 pub(crate) fn readdir(path: &str) -> JsResult<Vec<String>> {
     let entries =
         std::fs::read_dir(path).map_err(|e| crate::support::node_fs_error(&e, "scandir", path))?;
@@ -542,7 +542,7 @@ pub(crate) fn readdir(path: &str) -> JsResult<Vec<String>> {
         .filter_map(Result::ok)
         .map(|e| e.file_name().into_encoded_bytes())
         .collect();
-    names.sort();
+    emit_rs::listing::arrange(&mut names, Vec::as_slice);
     Ok(names
         .iter()
         .map(|n| String::from_utf8_lossy(n).into_owned())

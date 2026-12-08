@@ -1,0 +1,1 @@
+{"name": "library-resource-detail-not-profile-01-attached", "method": "GET", "path": "/v1/library/resources/notes", "headers": {"Authorization": "Bearer ht-replay-token"}}

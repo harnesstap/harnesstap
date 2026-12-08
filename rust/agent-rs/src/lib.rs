@@ -18,6 +18,7 @@ mod harness;
 mod health;
 mod inventory;
 mod library;
+mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplaces;
@@ -125,7 +126,17 @@ impl Target {
 
 /// `createAgentFetchHandler`'s dispatch, for the routes ported so far. `None`: the original
 /// answers this request.
+///
+/// The original sidecar runs on Bun, whose `readdirSync` lists folders in the file system's
+/// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
+/// Node's sorted order, the default).
 pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
+    emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Disk, || {
+        dispatch(request, ctx)
+    })
+}
+
+fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     let method = request.method.to_uppercase();
     if method == "OPTIONS" {
         return Some(cors::with_cors(request, Response::empty(204)));

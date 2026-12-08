@@ -15,23 +15,51 @@ use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
 use crate::{Ctx, Request, Response, Target};
 
-/// The routes under `/v1/library/resources/`. Only `/files` is ported; the detail and
-/// `/delete-plan` routes hand back.
+/// The routes under `/v1/library/resources/`: `/files`, the detail, and `/delete-plan`, which
+/// hands back (a parity route, not ported).
 pub(crate) fn handle_library_resource_subpath(
     request: &Request,
     target: &Target,
     ctx: &Ctx,
 ) -> Option<Response> {
-    let segment = files_segment(&target.pathname)?;
+    let rest = target.pathname.strip_prefix("/v1/library/resources/")?;
+    if is_delete_plan(rest) {
+        return None;
+    }
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    // decodeURIComponent throws on a malformed escape; the original's error path answers.
-    let selector = decode_uri_component(segment)?;
     let path_hint = target.param("path");
+    let Some(segment) = files_segment(&target.pathname) else {
+        // decodeURIComponent throws on a malformed escape; the original's error path answers.
+        let selector = decode_uri_component(rest)?;
+        let include_contained =
+            parse_include_contained(target.param("include_contained").as_deref());
+        return crate::library_resource_detail::handle_library_resource_detail(
+            &selector,
+            path_hint.as_deref(),
+            include_contained,
+            ctx,
+        );
+    };
+    let selector = decode_uri_component(segment)?;
     let limit = parse_page_int(target.param("limit").as_deref());
     let offset = parse_page_int(target.param("offset").as_deref()).unwrap_or(0);
     handle_library_resource_files(&selector, path_hint.as_deref(), limit, offset, ctx)
+}
+
+/// `^/v1/library/resources/([^/]+)/delete-plan$`, after the prefix.
+fn is_delete_plan(rest: &str) -> bool {
+    rest.strip_suffix("/delete-plan")
+        .is_some_and(|s| !s.is_empty() && !s.contains('/'))
+}
+
+/// `parseIncludeContained`: on unless `0`, `false` or `no`.
+fn parse_include_contained(raw: Option<&str>) -> bool {
+    let Some(raw) = raw.map(emit_rs::js::trim).filter(|r| !r.is_empty()) else {
+        return true;
+    };
+    !matches!(raw.to_lowercase().as_str(), "0" | "false" | "no")
 }
 
 /// `^/v1/library/resources/([^/]+)/files$`: the still-encoded selector.
@@ -51,10 +79,7 @@ fn handle_library_resource_files(
 ) -> Option<Response> {
     let trimmed = emit_rs::js::trim(selector);
     if trimmed.is_empty() {
-        return Some(Response::json(
-            400,
-            &json!({"error": "invalid_selector", "message": "Resource selector is required"}),
-        ));
+        return Some(invalid_selector());
     }
     if is_untracked_selector(trimmed) {
         return Some(Response::json(
@@ -64,67 +89,103 @@ fn handle_library_resource_files(
     }
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    let resource = match models_rs::resource::resolve_resource(&mctx, trimmed, ResolveMode::Display)
-        .ok()?
-    {
-        ResourceLookup::NotFound => {
-            return Some(Response::json(
-                404,
-                &json!({"error": "not_found", "message": format!("Resource not found: {trimmed}")}),
-            ));
-        }
-        ResourceLookup::Ambiguous { matches } => {
-            let matches: Vec<Value> = matches.iter().map(match_entry).collect();
-            return Some(Response::json(
-                409,
-                &json!({
-                    "error": "ambiguous",
-                    "message": format!("Ambiguous resource name: {trimmed}"),
-                    "matches": matches,
-                }),
-            ));
-        }
-        ResourceLookup::Found { resource } => resource,
+    let resource = match lookup(&mctx, trimmed)? {
+        Ok(resource) => resource,
+        Err(response) => return Some(response),
     };
     // A plugin lists its install tree (`pluginResourceShowExtras`), not ported yet.
     if resource.resource_type == "plugin" {
         return None;
     }
-    // listPackageContainedFiles: the package folder's files when the resource is its entry file.
-    let cwd = std::env::current_dir()
-        .ok()?
-        .into_os_string()
-        .into_string()
-        .ok()?;
+    let cwd = process_cwd()?;
     let home = resolve_home_root_in(ctx.env);
-    let file = resolve_existing_resource_filesystem_path(&mctx, &resource, path_hint, &home, &cwd)?;
-    let package_dir = file
-        .filter(|f| is_package_entry(f.rsplit(['/', '\\']).next().unwrap_or("")))
-        .map(|f| package_directory_display_path(&f));
-    let (files, has_more) = match package_dir {
-        Some(dir) => {
-            let root = db_rs::paths::posix_resolve(&cwd, &dir);
-            let page = list_contained_files_page(&root, limit, offset)?;
-            let files: Vec<Value> = page
-                .files
-                .iter()
-                .map(|relative| {
-                    json!({
-                        "type": infer_package_contained_file_type(relative),
-                        "name": contained_file_stem(relative),
-                        "path": host_plugins_rs::js::join(&[&dir, relative]),
-                        "relative_path": relative,
-                    })
-                })
-                .collect();
-            (files, page.has_more)
-        }
-        None => (Vec::new(), false),
-    };
+    let page = package_files(&mctx, &resource, path_hint, &home, &cwd, limit, offset)?;
+    let (files, has_more) = page.unwrap_or_default();
     Some(Response::json(
         200,
         &json!({"files": files, "has_more": has_more}),
     ))
+}
+
+/// The process working folder, against which the original resolves relative paths.
+pub(crate) fn process_cwd() -> Option<String> {
+    std::env::current_dir()
+        .ok()?
+        .into_os_string()
+        .into_string()
+        .ok()
+}
+
+/// `listPackageContainedFiles`: the package folder's files, each `{type, name, path,
+/// relative_path}`, when the resource resolves to its entry file; `Some(None)` when it does not.
+/// `None` hands back.
+pub(crate) fn package_files(
+    mctx: &models_rs::Ctx,
+    resource: &Resource,
+    path_hint: Option<&str>,
+    home: &str,
+    cwd: &str,
+    limit: Option<usize>,
+    offset: usize,
+) -> Option<Option<(Vec<Value>, bool)>> {
+    let file = resolve_existing_resource_filesystem_path(mctx, resource, path_hint, home, cwd)?;
+    let Some(dir) = file
+        .filter(|f| is_package_entry(f.rsplit(['/', '\\']).next().unwrap_or("")))
+        .map(|f| package_directory_display_path(&f))
+    else {
+        return Some(None);
+    };
+    let root = db_rs::paths::posix_resolve(cwd, &dir);
+    let page = list_contained_files_page(&root, limit, offset)?;
+    let files = page
+        .files
+        .iter()
+        .map(|relative| {
+            json!({
+                "type": infer_package_contained_file_type(relative),
+                "name": contained_file_stem(relative),
+                "path": host_plugins_rs::js::join(&[&dir, relative]),
+                "relative_path": relative,
+            })
+        })
+        .collect();
+    Some(Some((files, page.has_more)))
+}
+
+/// `resolveResource(selector)` (display mode): the resource, or the 404 or 409 answer.
+/// `None`: the library cannot be read.
+pub(crate) fn lookup(
+    mctx: &models_rs::Ctx,
+    trimmed: &str,
+) -> Option<Result<Box<Resource>, Response>> {
+    Some(
+        match models_rs::resource::resolve_resource(mctx, trimmed, ResolveMode::Display).ok()? {
+            ResourceLookup::Found { resource } => Ok(resource),
+            ResourceLookup::NotFound => Err(not_found(&format!("Resource not found: {trimmed}"))),
+            ResourceLookup::Ambiguous { matches } => {
+                let matches: Vec<Value> = matches.iter().map(match_entry).collect();
+                Err(Response::json(
+                    409,
+                    &json!({
+                        "error": "ambiguous",
+                        "message": format!("Ambiguous resource name: {trimmed}"),
+                        "matches": matches,
+                    }),
+                ))
+            }
+        },
+    )
+}
+
+pub(crate) fn not_found(message: &str) -> Response {
+    Response::json(404, &json!({"error": "not_found", "message": message}))
+}
+
+pub(crate) fn invalid_selector() -> Response {
+    Response::json(
+        400,
+        &json!({"error": "invalid_selector", "message": "Resource selector is required"}),
+    )
 }
 
 fn match_entry(resource: &Resource) -> Value {
@@ -143,15 +204,19 @@ fn match_entry(resource: &Resource) -> Value {
 /// `parseUntrackedResourceSelector(selector) !== null`: `untracked:<type>:<name>`, both parts
 /// non-empty.
 fn is_untracked_selector(trimmed: &str) -> bool {
-    let Some(rest) = trimmed.strip_prefix("untracked:") else {
-        return false;
-    };
-    matches!(rest.find(':'), Some(separator) if separator > 0 && separator + 1 < rest.len())
+    parse_untracked_selector(trimmed).is_some()
+}
+
+/// `parseUntrackedResourceSelector`: `(type, name)`.
+pub(crate) fn parse_untracked_selector(trimmed: &str) -> Option<(&str, &str)> {
+    let rest = trimmed.strip_prefix("untracked:")?;
+    let separator = rest.find(':').filter(|&s| s > 0 && s + 1 < rest.len())?;
+    Some((&rest[..separator], &rest[separator + 1..]))
 }
 
 /// `decodeURIComponent`: `None` where it throws (a `%` not followed by two hex digits, bytes
 /// that are not UTF-8).
-fn decode_uri_component(text: &str) -> Option<String> {
+pub(crate) fn decode_uri_component(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -219,6 +284,30 @@ mod tests {
         assert_eq!(files_segment("/v1/library/resources/a/b/files"), None);
         assert_eq!(files_segment("/v1/library/resources/a"), None);
         assert_eq!(files_segment("/v1/library/resources/a/delete-plan"), None);
+    }
+
+    #[test]
+    fn relative_paths_resolve_against_the_process_folder() {
+        let cwd = std::env::current_dir().unwrap();
+        assert_eq!(process_cwd().as_deref(), cwd.to_str());
+    }
+
+    #[test]
+    fn delete_plan_and_include_contained() {
+        assert!(is_delete_plan("x/delete-plan"));
+        assert!(!is_delete_plan("/delete-plan"));
+        assert!(!is_delete_plan("a/b/delete-plan"));
+        assert!(!is_delete_plan("x"));
+        assert!(parse_include_contained(None));
+        assert!(parse_include_contained(Some(" ")));
+        assert!(parse_include_contained(Some("yes")));
+        assert!(!parse_include_contained(Some(" FALSE ")));
+        assert!(!parse_include_contained(Some("0")));
+        assert!(!parse_include_contained(Some("No")));
+        assert_eq!(
+            parse_untracked_selector("untracked:skill:a:b"),
+            Some(("skill", "a:b"))
+        );
     }
 
     #[test]

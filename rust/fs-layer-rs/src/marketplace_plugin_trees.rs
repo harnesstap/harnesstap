@@ -98,7 +98,7 @@ fn recorded_hash<'a>(recorded: &'a Value, rel: &str) -> Option<&'a str> {
     }
 }
 
-/// `readdirSync(dir, { withFileTypes: true })`, sorted by bytes as on Node.
+/// `readdirSync(dir, { withFileTypes: true })`, in the current [`emit_rs::listing`] order.
 fn read_dir_entries(dir: &str) -> Option<Vec<(String, fs::FileType)>> {
     let mut out: Vec<(String, fs::FileType)> = fs::read_dir(dir)
         .ok()?
@@ -108,7 +108,7 @@ fn read_dir_entries(dir: &str) -> Option<Vec<(String, fs::FileType)>> {
             Some((e.file_name().to_string_lossy().into_owned(), kind))
         })
         .collect();
-    out.sort_by(|a, b| a.0.cmp(&b.0));
+    emit_rs::listing::arrange(&mut out, |e| e.0.as_bytes());
     Some(out)
 }
 

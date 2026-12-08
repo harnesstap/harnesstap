@@ -6,7 +6,24 @@
 // A group's optional setup (cases/<group>/setup/, mirrored by tests/replay.rs): home/ is
 // copied into HOME and projects/ to /tmp/ht-agent-projects/<group>/ before the start, and
 // seed.sql runs on the library once the boot is through, before the first request.
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+//
+// A group with setup/reverse-disk-order runs on a tmpfs HOME (record.sh) and gets its home/
+// copied so that every folder lists its names in reverse byte order: the sidecar runs on Bun,
+// whose readdirSync returns the file system's order, so those cases pin a listing order that is
+// not the sorted one. tests/replay.rs builds the same order before replaying.
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 import { spyOn } from "bun:test";
 import { getDb } from "../../../src/db/connection.ts";
 import * as token from "../../../src/agent/token.ts";
@@ -28,8 +45,49 @@ if (group && existsSync(`${setup}/projects`)) {
   rmSync(projects, { recursive: true, force: true });
   cpSync(`${setup}/projects`, projects, { recursive: true });
 }
+const byBytes = (a: string, b: string) => Buffer.compare(Buffer.from(a), Buffer.from(b));
+
+// Whether this file system lists a folder's names newest first (tmpfs on recent kernels) or
+// oldest first.
+function listsNewestFirst(parent: string): boolean {
+  const probe = mkdtempSync(join(parent, ".ht-order-probe-"));
+  writeFileSync(join(probe, "a"), "");
+  writeFileSync(join(probe, "b"), "");
+  const names = readdirSync(probe);
+  rmSync(probe, { recursive: true, force: true });
+  if (names.join() === "b,a") return true;
+  if (names.join() === "a,b") return false;
+  throw new Error(`cannot set a listing order on this file system (${names.join()})`);
+}
+
+function copyInReverseByteOrder(from: string, to: string, newestFirst: boolean): void {
+  mkdirSync(to, { recursive: true });
+  const want = readdirSync(from).sort(byBytes).reverse();
+  const create = newestFirst ? [...want].reverse() : want;
+  for (const name of create) {
+    const source = join(from, name);
+    if (statSync(source).isDirectory()) mkdirSync(join(to, name));
+    else copyFileSync(source, join(to, name));
+  }
+  for (const name of want) {
+    if (statSync(join(from, name)).isDirectory()) {
+      copyInReverseByteOrder(join(from, name), join(to, name), newestFirst);
+    }
+  }
+  // Only the copied names: HOME may already hold Bun's own cache folder.
+  const got = readdirSync(to)
+    .filter((name) => want.includes(name))
+    .join("/");
+  if (got !== want.join("/")) throw new Error(`${to} lists ${got}, not ${want.join("/")}`);
+}
+
 if (group && existsSync(`${setup}/home`)) {
-  cpSync(`${setup}/home`, process.env.HOME ?? "", { recursive: true });
+  const home = process.env.HOME ?? "";
+  if (existsSync(`${setup}/reverse-disk-order`)) {
+    copyInReverseByteOrder(`${setup}/home`, home, listsNewestFirst(dirname(home)));
+  } else {
+    cpSync(`${setup}/home`, home, { recursive: true });
+  }
 }
 const server = await startAgentServer({ port });
 if (group && existsSync(`${setup}/seed.sql`)) {
