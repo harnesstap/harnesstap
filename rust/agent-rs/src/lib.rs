@@ -16,6 +16,7 @@ pub mod cors;
 mod environments;
 mod harness;
 mod health;
+mod inventory;
 mod library;
 mod marketplaces;
 mod profiles;
@@ -131,6 +132,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
+        ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("GET", "/v1/library/resource-directories") => {
             resource_directories::handle_resource_directories_list(request, ctx)?
         }
