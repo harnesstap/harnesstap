@@ -430,8 +430,12 @@ name = "harness-rs"
 version = "0.1.0"
 dependencies = [
  "db-rs",
+ "emit-rs",
  "models-rs",
  "platforms-rs",
+ "serde_json",
+ "serializer-services-rs",
+ "sha2",
 ]
 
 [[package]]
