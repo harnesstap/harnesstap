@@ -12,8 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use emit_rs::js::{trim, truthy, utf16_len};
-use host_plugins_rs::install_root::list_existing_install_roots;
-use host_plugins_rs::js::join;
+use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
 use models_rs::resource::{ListFilters, ResolveMode, Resource, ResourceLookup, list_resources};
 use serde_json::{Value, json};
 
@@ -149,7 +148,7 @@ fn render(
     }
     let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
     let cwd = ctx.host.cwd()?;
-    let file = existing_path(mctx, resource, &home, &cwd)?;
+    let file = resolve_existing_resource_filesystem_path(mctx, resource, &home, &cwd)?;
     // packageResourceShowExtras: the package folder's files when the resource is its entry file.
     let contained = match file
         .as_deref()
@@ -322,102 +321,6 @@ fn origin_label(kind: &str, origin_ref: &str) -> String {
     } else {
         format!("{label} ({reference})")
     }
-}
-
-/// `looksLikeFilesystemSource`.
-fn looks_like_fs(candidate: &str) -> bool {
-    let t = trim(candidate);
-    !t.is_empty() && t != "manual" && !t.starts_with("composition:")
-}
-
-/// `isPluginRefHint`.
-fn is_plugin_ref_hint(candidate: &str) -> bool {
-    candidate.contains('@') && !candidate.contains('/') && !candidate.contains('\\')
-}
-
-/// `expandUserPath`.
-fn expand(candidate: &str, home: &str, cwd: &str) -> String {
-    let t = trim(candidate);
-    if let Some(rest) = t.strip_prefix("~/") {
-        return join(&[home, rest]);
-    }
-    if t == "~" {
-        return home.to_owned();
-    }
-    db_rs::paths::posix_resolve(cwd, t)
-}
-
-fn is_file(path: &str) -> bool {
-    fs::metadata(path).is_ok_and(|m| m.is_file())
-}
-
-/// `openableFileOrSkill`: the file's real path, else its folder's `SKILL.md`. `None` (hand
-/// back) for a real path that is not UTF-8.
-fn openable(path: &str) -> Option<Option<String>> {
-    let real = |p: &str| match fs::canonicalize(p) {
-        Ok(real) => real.into_os_string().into_string().ok(),
-        Err(_) => Some(p.to_owned()),
-    };
-    if is_file(path) {
-        return real(path).map(Some);
-    }
-    let skill = join(&[path, "SKILL.md"]);
-    if is_file(&skill) {
-        return real(&skill).map(Some);
-    }
-    Some(None)
-}
-
-/// `resolveExistingResourceFilesystemPath(resource)`. `None` hands back.
-fn existing_path(
-    mctx: &models_rs::Ctx,
-    resource: &Resource,
-    home: &str,
-    cwd: &str,
-) -> Option<Option<String>> {
-    let source = trim(&resource.source);
-    let origin = trim(&resource.origin_ref);
-    let mut candidates = Vec::new();
-    if !source.is_empty() && resource.source != "manual" {
-        candidates.push(source);
-    }
-    if !origin.is_empty() {
-        candidates.push(origin);
-    }
-    // lookupRootsForResource: plugin install trees, the origin folder, then `~/.agents`.
-    let mut roots: Vec<String> = Vec::new();
-    if !origin.is_empty() {
-        roots.extend(list_existing_install_roots(mctx, origin, home, cwd).ok()?);
-        if looks_like_fs(origin) && !is_plugin_ref_hint(origin) {
-            let dir = expand(origin, home, cwd);
-            if fs::metadata(&dir).is_ok_and(|m| m.is_dir()) {
-                roots.push(dir.clone());
-                roots.push(join(&[&dir, ".agents"]));
-            }
-        }
-    }
-    // uniquePaths is left out: no root is empty, and a root seen twice finds the same file.
-    roots.push(join(&[home, ".agents"]));
-
-    for candidate in candidates {
-        // resolveExistingEditorPath. An absolute candidate resolves to itself under any root,
-        // so the original's isAbsolute test changes nothing.
-        let bare = looks_like_fs(candidate)
-            && !candidate.starts_with('~')
-            && !is_plugin_ref_hint(candidate);
-        if bare {
-            for root in &roots {
-                let root = db_rs::paths::posix_resolve(cwd, root);
-                if let Some(found) = openable(&db_rs::paths::posix_resolve(&root, candidate))? {
-                    return Some(Some(found));
-                }
-            }
-        }
-        if let Some(found) = openable(&expand(candidate, home, cwd))? {
-            return Some(Some(found));
-        }
-    }
-    Some(None)
 }
 
 /// `listPluginTreeRelativePaths(root)` without a limit: every file under `root` (`.git` and
