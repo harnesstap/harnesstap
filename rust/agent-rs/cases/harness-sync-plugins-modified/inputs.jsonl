@@ -1,0 +1,4 @@
+{"name": "harness-sync-plugins-modified-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"claude-code\"]}}"}
+{"name": "harness-sync-plugins-modified-02-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-plugins-modified-03-sync", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-plugins-modified-04-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}
