@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/harness"
+body = '{"global":{"alias_harnesses":"x"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

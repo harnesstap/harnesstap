@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/harness"
+body = '{"global":{"registered_harnesses":["cursor"]},"project":{"path":"/tmp/ht-agent-projects/harness-settings/p1","override":true,"main_harness":"opencode","materialization_strategy":"hardlink"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
