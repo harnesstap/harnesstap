@@ -1,0 +1,5 @@
+{
+  "theme": "dark",
+  "permissions": {"allow": ["Bash(ls:*)"]},
+  "env": {"FOO": "bar"}
+}

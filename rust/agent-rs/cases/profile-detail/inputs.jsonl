@@ -1,0 +1,17 @@
+{"name": "profile-detail-01-no-token", "method": "GET", "path": "/v1/profiles/work"}
+{"name": "profile-detail-02-work", "method": "GET", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-03-by-id", "method": "GET", "path": "/v1/profiles/01JDT000000000000000000001", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-04-name-at-version", "method": "GET", "path": "/v1/profiles/work@1.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-05-default", "method": "GET", "path": "/v1/profiles/default", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-06-global-default", "method": "GET", "path": "/v1/profiles/global%20default", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-07-empty", "method": "GET", "path": "/v1/profiles/empty", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-08-padded-empty", "method": "GET", "path": "/v1/profiles/%20empty%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-09-missing", "method": "GET", "path": "/v1/profiles/nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-10-not-a-profile", "method": "GET", "path": "/v1/profiles/notprof", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-11-extends", "method": "GET", "path": "/v1/profiles/child", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-12-parent-missing", "method": "GET", "path": "/v1/profiles/orphan", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-13-fork", "method": "GET", "path": "/v1/profiles/forked", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-14-parent", "method": "GET", "path": "/v1/profiles/parent", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-15-bare", "method": "GET", "path": "/v1/profiles/bare", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-16-encoded-slash", "method": "GET", "path": "/v1/profiles/a%2Fb", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-detail-17-stash-route", "method": "GET", "path": "/v1/profiles/stash", "headers": {"Authorization": "Bearer ht-replay-token"}}

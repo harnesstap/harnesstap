@@ -26,6 +26,7 @@ dependencies = [
  "serializer-services-rs",
  "serializers-rs",
  "settings-rs",
+ "sha2",
  "telemetry-rs",
  "toml 0.8.23",
  "url",
