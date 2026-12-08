@@ -1,0 +1,21 @@
+{"name": "core-01-health", "method": "GET", "path": "/v1/health"}
+{"name": "core-02-health-with-token", "method": "GET", "path": "/v1/health", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "core-03-health-wrong-token", "method": "GET", "path": "/v1/health", "headers": {"Authorization": "Bearer nope"}}
+{"name": "core-04-health-query", "method": "GET", "path": "/v1/health?x=1&y="}
+{"name": "core-05-health-origin-localhost", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://localhost:1420"}}
+{"name": "core-06-health-origin-tauri", "method": "GET", "path": "/v1/health", "headers": {"Origin": "tauri://localhost"}}
+{"name": "core-07-health-origin-tauri-localhost", "method": "GET", "path": "/v1/health", "headers": {"Origin": "https://tauri.localhost"}}
+{"name": "core-08-health-origin-ipv6", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://[::1]:5173"}}
+{"name": "core-09-health-origin-ipc", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://ipc.localhost"}}
+{"name": "core-10-health-origin-remote", "method": "GET", "path": "/v1/health", "headers": {"Origin": "https://example.com"}}
+{"name": "core-11-health-origin-file", "method": "GET", "path": "/v1/health", "headers": {"Origin": "file://localhost"}}
+{"name": "core-12-health-origin-null", "method": "GET", "path": "/v1/health", "headers": {"Origin": "null"}}
+{"name": "core-13-health-origin-lookalike", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://localhost.example.com"}}
+{"name": "core-14-health-origin-127", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://127.0.0.1:7474"}}
+{"name": "core-15-health-origin-userinfo", "method": "GET", "path": "/v1/health", "headers": {"Origin": "http://user@localhost"}}
+{"name": "core-16-health-origin-upper", "method": "GET", "path": "/v1/health", "headers": {"Origin": "HTTP://LOCALHOST"}}
+{"name": "core-17-options-no-origin", "method": "OPTIONS", "path": "/v1/health"}
+{"name": "core-18-options-localhost", "method": "OPTIONS", "path": "/v1/profiles", "headers": {"Origin": "http://localhost:1420", "Access-Control-Request-Method": "POST"}}
+{"name": "core-19-options-remote", "method": "OPTIONS", "path": "/v1/status", "headers": {"Origin": "https://example.com"}}
+{"name": "core-20-options-unknown-path", "method": "OPTIONS", "path": "/nowhere", "headers": {"Origin": "tauri://localhost"}}
+{"name": "core-22-health-trailing-slash-query", "method": "GET", "path": "/v1/health?"}

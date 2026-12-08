@@ -1,0 +1,20 @@
+[package]
+name = "agent-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "The Desktop sidecar's routes (src/agent/), ported route by route and replayed against `app record --http` cases (ADR-011)"
+
+[dependencies]
+db-rs = { path = "../db-rs" }
+js-json-rs = { path = "../js-json-rs" }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+
+[dev-dependencies]
+regex = "1"
+toml = "0.8"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
