@@ -324,6 +324,7 @@ normalizers and wildcards. Every case of a group must be answered by Rust, so `c
 | `environments`: `GET /v1/environments` | done | 5 cases, replayed after the Rust boot |
 | `profiles`: `GET /v1/profiles` (`listProfilesWithScopes`, `listProfilePluginsCommand`) | done | 12 cases on a seeded library (`setup/seed.sql`: catalog copies, latest versions, project profiles, accents) and three projects (`setup/projects/`, copied to `/tmp/ht-agent-projects/profiles/`). Held: a relative `projectPath`, an `apm.yml` that `findProjectConfig` rejects, a library that cannot be read |
 | `library-plugins`: `GET /v1/library/plugins` (`handleLibraryPlugins`) | done | 4 cases on a seeded library (catalog copies, several versions, capitals, accents, emoji, quotes and control characters in text), `listPlugins` order (`ORDER BY name, version`). Held: a library that cannot be read |
+| `stash`: `GET /v1/profiles/stash` (`handleProfileStashList`, `readProfileStashFile`, `hydrateStashEntry`) | done | 11 cases in 4 groups (`setup/home/` files: a rich stash file, not JSON, a BOM, no file). Written with `emit_rs::json::stringify` (`Object.keys` order, JS numbers). Held: an entry whose `contents` has no `resources` array (`buildProfileContents`), an infinite number |
 | `telemetry`: `GET` and `PUT /v1/telemetry` (`telemetry-handlers.ts`, `consent.ts`) | done | 27 cases. Held: a `PUT` that leaves telemetry enabled (the original then sends `trackDesktopStartup`), and a `PUT` over a config file that is not a JSON object (the original replaces it) |
 
 ### Wave 4: cutover

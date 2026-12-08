@@ -3,9 +3,9 @@
 // fixed REPLAY_TOKEN, so recorded requests can carry it. Run through record.sh, which gives
 // every start a fresh HOME the way rust/run-sandboxed.sh does.
 //
-// A group's optional setup (cases/<group>/setup/, mirrored by tests/replay.rs): projects/ is
-// copied to /tmp/ht-agent-projects/<group>/ before the start, and seed.sql runs on the library
-// once the boot is through, before the first request.
+// A group's optional setup (cases/<group>/setup/, mirrored by tests/replay.rs): home/ is
+// copied into HOME and projects/ to /tmp/ht-agent-projects/<group>/ before the start, and
+// seed.sql runs on the library once the boot is through, before the first request.
 import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { spyOn } from "bun:test";
 import { getDb } from "../../../src/db/connection.ts";
@@ -27,6 +27,9 @@ if (group && existsSync(`${setup}/projects`)) {
   const projects = `/tmp/ht-agent-projects/${group}`;
   rmSync(projects, { recursive: true, force: true });
   cpSync(`${setup}/projects`, projects, { recursive: true });
+}
+if (group && existsSync(`${setup}/home`)) {
+  cpSync(`${setup}/home`, process.env.HOME ?? "", { recursive: true });
 }
 const server = await startAgentServer({ port });
 if (group && existsSync(`${setup}/seed.sql`)) {

@@ -1,0 +1,2 @@
+{"name": "stash-broken-01-no-token", "method": "GET", "path": "/v1/profiles/stash"}
+{"name": "stash-broken-10-list", "method": "GET", "path": "/v1/profiles/stash?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}

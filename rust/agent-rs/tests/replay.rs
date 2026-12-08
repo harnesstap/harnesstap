@@ -89,7 +89,12 @@ fn load_cases(dir: &Path) -> Vec<Case> {
                 request: agent_rs::Request {
                     method: request["method"].as_str().unwrap().to_owned(),
                     target: request["path"].as_str().unwrap().to_owned(),
-                    headers: strings(request.get("headers")).into_iter().collect(),
+                    // An HTTP server drops the spaces and tabs around a header value
+                    // (RFC 9110 field values), so the original never sees them.
+                    headers: strings(request.get("headers"))
+                        .into_iter()
+                        .map(|(k, v)| (k, v.trim_matches([' ', '\t']).to_owned()))
+                        .collect(),
                     body: request
                         .get("body")
                         .and_then(toml::Value::as_str)
@@ -217,8 +222,11 @@ fn replay_group(dir: &Path) -> Vec<String> {
     let vars = sandbox_env(&home);
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();
-    // `record/serve-original.ts`'s setup: the projects, then the boot, then the seed.
+    // `record/serve-original.ts`'s setup: the home files and projects, the boot, the seed.
     let setup = dir.join("setup");
+    if setup.join("home").is_dir() {
+        copy_tree(&setup.join("home"), Path::new(&home));
+    }
     let group = dir.file_name().unwrap().to_string_lossy().into_owned();
     if setup.join("projects").is_dir() {
         let projects = PathBuf::from("/tmp/ht-agent-projects").join(&group);

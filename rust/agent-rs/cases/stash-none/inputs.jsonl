@@ -1,0 +1,4 @@
+{"name": "stash-none-01-no-token", "method": "GET", "path": "/v1/profiles/stash"}
+{"name": "stash-none-02-wrong-token", "method": "GET", "path": "/v1/profiles/stash?step=wrong", "headers": {"Authorization": "Bearer nope"}}
+{"name": "stash-none-03-padded-token", "method": "GET", "path": "/v1/profiles/stash?step=padded", "headers": {"Authorization": "  Bearer ht-replay-token  "}}
+{"name": "stash-none-10-list", "method": "GET", "path": "/v1/profiles/stash?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
