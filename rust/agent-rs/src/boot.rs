@@ -1,0 +1,177 @@
+//! The sidecar's boot (`bootAgentDatabase` in `src/agent/serve.ts`): `assertHomeWritable`,
+//! then `bootstrapLocalLibrary` (`src/services/bootstrap-local-library.ts`): the schema,
+//! `ensureDefaultEnvironment`, `scanAndPersistHomeDefaults` and
+//! `seedDefaultProfileFromLibrary`. The status refresh worker and the update check schedule
+//! are not started here.
+//!
+//! Every row is written in one transaction, committed once the boot is through; the two
+//! pointer files are written just before. Held (`Err("Held: ...")`, nothing written): a
+//! legacy `default` profile that the original renames, and what the home scan holds.
+
+use std::path::Path;
+
+use db_rs::connection::Db;
+use db_rs::paths::{Env, posix_join};
+use models_rs::resource::{ConflictPolicy, ListFilters, list_resources};
+use models_rs::{SystemClock, UlidIds};
+use serializers_rs::scan_persist::{
+    PersistScanOptions, persist_scan_results, reconcile_local_snapshot_scan,
+};
+use serializers_rs::scanner::{ScanResult, scan_home_defaults};
+
+use crate::health::resolve_home_root_in;
+
+const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
+const LEGACY_DEFAULT_PROFILE_NAME: &str = "default";
+const PROFILE_PLUGIN_TAG: &str = "profile";
+
+/// `getDb` + `initializeSchema`.
+pub fn open_library(env: &dyn Env) -> Result<Db, String> {
+    let db = db_rs::connection::open(env)?;
+    db_rs::schema::initialize_schema(&db.conn, Default::default()).map_err(|e| e.to_string())?;
+    Ok(db)
+}
+
+/// The model context the ported services take.
+pub fn model<'a>(db: &'a Db, env: &'a dyn Env) -> models_rs::Ctx<'a> {
+    models_rs::Ctx {
+        db,
+        env,
+        clock: &SystemClock,
+        ids: &UlidIds,
+    }
+}
+
+/// `readActiveEnvironmentName` and `getActiveProfileName`'s read: a non-empty string `name`.
+fn read_name_file(path: &str) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    match js_json_rs::parse(&text).ok()?.get("name")? {
+        js_json_rs::JsonValue::String(s) if !s.is_empty() => Some(s.clone()),
+        _ => None,
+    }
+}
+
+/// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
+fn write_name_file(dir: &str, file: &str, name: &str) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    std::fs::write(
+        posix_join(&[dir, file]),
+        emit_rs::json::to_file_string(&serde_json::json!({ "name": name })),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// `assertHomeWritable`.
+fn assert_home_writable(dir: &str) -> Result<(), String> {
+    let probe = posix_join(&[dir, ".write-probe"]);
+    std::fs::create_dir_all(dir)
+        .and_then(|()| std::fs::write(&probe, "ok"))
+        .and_then(|()| std::fs::remove_file(&probe))
+        .map_err(|_| format!("HarnessTap data folder is not writable: {dir}"))
+}
+
+fn held(what: &str) -> String {
+    format!("Held: {what}")
+}
+
+/// `seedDefaultProfileFromLibrary`: whether the active profile pointer is to be set.
+fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Result<bool, String> {
+    let plugins = plugin_model_rs::list_plugins(model).map_err(|e| e.to_string())?;
+    let is_profile = |p: &plugin_model_rs::Plugin| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
+    let named = |n: &str| plugins.iter().find(|p| p.name == n && is_profile(p));
+    if named(GLOBAL_DEFAULT_PROFILE_NAME).is_none() && named(LEGACY_DEFAULT_PROFILE_NAME).is_some()
+    {
+        return Err(held("the legacy default profile rename"));
+    }
+    let (plugin, created) = match named(GLOBAL_DEFAULT_PROFILE_NAME) {
+        Some(p) => (p.clone(), false),
+        None if plugins.iter().any(is_profile) => return Ok(false),
+        None => {
+            let input = plugin_model_rs::CreatePluginInput {
+                name: GLOBAL_DEFAULT_PROFILE_NAME.to_owned(),
+                version: Some("1.0.0".to_owned()),
+                description: Some("Bootstrap profile from init".to_owned()),
+                tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
+                ..Default::default()
+            };
+            let plugin =
+                plugin_model_rs::create_plugin(model, &input).map_err(|e| e.to_string())?;
+            (plugin, true)
+        }
+    };
+    let attached =
+        plugin_model_rs::get_plugin_resources(model, &plugin.id).map_err(|e| e.to_string())?;
+    if !attached
+        .iter()
+        .any(|a| a.resource.resource_type != "plugin")
+    {
+        let resources =
+            list_resources(model, &ListFilters::default()).map_err(|e| e.to_string())?;
+        for resource in resources {
+            if resource.resource_type == "plugin" {
+                continue;
+            }
+            let value = serde_json::to_value(&resource).map_err(|e| e.to_string())?;
+            let scope = harness_scope_rs::port::disk_capture_harness_scope(value)?;
+            plugin_model_rs::add_resource_to_plugin(model, &plugin.id, &resource.id, Some(&scope))
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(created || !active_profile)
+}
+
+/// `bootAgentDatabase`: `Ok(first_run)`, the value `getAgentFirstRun` then returns.
+pub fn boot(env: &dyn Env) -> Result<bool, String> {
+    let dir = db_rs::paths::harnesstap_dir(env);
+    assert_home_writable(&dir)?;
+    let first_run = !Path::new(&db_rs::paths::db_path(env)).exists();
+    let home_root = resolve_home_root_in(env);
+    let environment_file = posix_join(&[&dir, "active-environment.json"]);
+    let profile_file = posix_join(&[&dir, "active-profile.json"]);
+    let db = open_library(env)?;
+    let model = model(&db, env);
+    // Rolled back when dropped: on a hold or an error.
+    let tx = db.conn.unchecked_transaction().map_err(|e| e.to_string())?;
+    // ensureDefaultEnvironment
+    let mut environment_pointer = false;
+    if models_rs::environment::list_environments(&model)
+        .map_err(|e| e.to_string())?
+        .is_empty()
+    {
+        models_rs::environment::create_environment(&model, "default", Some("Default environment"))
+            .map_err(|e| e.to_string())?;
+        environment_pointer = read_name_file(&environment_file).is_none();
+    }
+    // scanAndPersistHomeDefaults
+    let (results, _warnings) =
+        scan_home_defaults(&model, None, &home_root).map_err(|e| e.to_string())?;
+    let scanned: Vec<ScanResult> = results
+        .iter()
+        .map(|r| ScanResult {
+            platform_id: r.platform_id.clone(),
+            resources: r.resources.clone(),
+        })
+        .collect();
+    persist_scan_results(
+        &model,
+        &scanned,
+        PersistScanOptions {
+            conflict_policy: Some(ConflictPolicy::Skip),
+            namespace: None,
+            origin_ref: Some(&home_root),
+        },
+    )
+    .map_err(|e| e.to_string())?;
+    reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").map_err(|e| e.to_string())?;
+    // seedDefaultProfileFromLibrary
+    let active = read_name_file(&profile_file).is_some_and(|n| emit_rs::js::trim(&n) != "empty");
+    let profile_pointer = seed_default_profile(&model, active)?;
+    if environment_pointer {
+        write_name_file(&dir, "active-environment.json", "default")?;
+    }
+    if profile_pointer {
+        write_name_file(&dir, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME)?;
+    }
+    tx.commit().map_err(|e| e.to_string())?;
+    Ok(first_run)
+}
