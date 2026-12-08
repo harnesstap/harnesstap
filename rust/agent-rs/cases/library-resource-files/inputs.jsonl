@@ -1,0 +1,23 @@
+{"name": "library-resource-files-01-no-token", "method": "GET", "path": "/v1/library/resources/pkg/files"}
+{"name": "library-resource-files-02-full", "method": "GET", "path": "/v1/library/resources/pkg/files?step=full", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-03-limit", "method": "GET", "path": "/v1/library/resources/pkg/files?limit=3", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-04-offset", "method": "GET", "path": "/v1/library/resources/pkg/files?limit=3&offset=3", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-05-offset-only", "method": "GET", "path": "/v1/library/resources/pkg/files?offset=12", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-06-bad-params", "method": "GET", "path": "/v1/library/resources/pkg/files?limit=abc&offset=-1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-07-limit-zero", "method": "GET", "path": "/v1/library/resources/pkg/files?limit=0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-08-limit-junk", "method": "GET", "path": "/v1/library/resources/pkg/files?limit=2x&offset=%2B1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-09-typed", "method": "GET", "path": "/v1/library/resources/skill%3Apkg/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-10-by-id", "method": "GET", "path": "/v1/library/resources/seed-pkg/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-11-not-package", "method": "GET", "path": "/v1/library/resources/notpkg/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-12-manual", "method": "GET", "path": "/v1/library/resources/plain/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-13-missing", "method": "GET", "path": "/v1/library/resources/nope/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-14-ambiguous", "method": "GET", "path": "/v1/library/resources/dup/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-15-untracked", "method": "GET", "path": "/v1/library/resources/untracked%3Askill%3Ax/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-16-untracked-bad", "method": "GET", "path": "/v1/library/resources/untracked%3Askill/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-17-blank", "method": "GET", "path": "/v1/library/resources/%20/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-18-path-hint", "method": "GET", "path": "/v1/library/resources/notpkg/files?path=~/.agents/skills/pkg/SKILL.md", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-19-plugin-json", "method": "GET", "path": "/v1/library/resources/plugjson/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-20-unicode", "method": "GET", "path": "/v1/library/resources/%C3%A9mile/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-21-padded", "method": "GET", "path": "/v1/library/resources/%20pkg%20/files?limit=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-files-22-origin", "method": "GET", "path": "/v1/library/resources/pkg/files?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "library-resource-files-23-twin", "method": "GET", "path": "/v1/library/resources/twin/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
