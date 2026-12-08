@@ -1,0 +1,84 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [
+      "[\"[ULID]\",\"[HOME]\",\".claude/commands/build.md\",\"sha256:67897bb9da128fc2f181f3713c77979e2264ef5ccdcfdc6591419a0edddd7bd4\",\"[TS]\"]",
+      "[\"[ULID]\",\"[HOME]\",\".claude/skills/alpha/SKILL.md\",\"sha256:b00b9e7152e5ab241b16013f9a6f9eeb61d3ab4a7400324e89a63cd076ff0736\",\"[TS]\"]",
+      "[\"[ULID]\",\"[HOME]\",\".cursor/agents/helper.md\",\"sha256:1ebb7e4d31bf9aa553fcf3fe3e6927f9c36219aa27c13181f782da8524bbf8b0\",\"[TS]\"]",
+      "[\"[ULID]\",\"[HOME]\",\".cursor/skills/lint/SKILL.md\",\"sha256:59123ae32e585e82d166865140fedc9a16a5f174d644b609d91e6fb9248b2d38\",\"[TS]\"]"
+    ],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [
+      "[\"[ULID]\",\"[ULID]\",\"global\",null,\"[HOME]\",\"claude-code\",\".claude/skills/lint/SKILL.md\",\"delete-file\",\"skill:lint\",\"sha256:59123ae32e585e82d166865140fedc9a16a5f174d644b609d91e6fb9248b2d38\",0,\"[TS]\",\"[TS]\",null]",
+      "[\"seed-m1\",\"[ULID]\",\"global\",null,\"[HOME]\",\"claude-code\",\".claude/agents/helper.md\",\"delete-file\",\"agent:helper\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",0,\"[TS]\",\"[TS]\",null]"
+    ],
+    "resources": [
+      "[\"[ULID]\",\"agent\",\"helper\",\"A helper agent\",\"---\\nname: helper\\ndescription: A helper agent\\n---\\n\\nHelp.\\n\",\"{\\\"wire_format\\\":\\\"markdown-frontmatter\\\"}\",\"~/.claude/agents/helper.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:9e483b781c140948b6df757cbfd197b9310743afc02752470f6886f8e4cb8465\",\"blobs/sha256/9e/9e483b781c140948b6df757cbfd197b9310743afc02752470f6886f8e4cb8465\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"command\",\"build\",\"\",\"Build.\\n\",\"{}\",\"~/.claude/commands/build.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:45d92df1774c3fbb0b58283188b472a112e2b65744b00b6eda7c576ccdbe8b28\",\"blobs/sha256/45/45d92df1774c3fbb0b58283188b472a112e2b65744b00b6eda7c576ccdbe8b28\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"alpha\",\"A\",\"---\\nname: alpha\\ndescription: A\\n---\\n\\nA.\\n\",\"{}\",\"~/.claude/skills/alpha/SKILL.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7\",\"blobs/sha256/40/40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"lint\",\"Lint the code\",\"---\\nname: lint\\ndescription: Lint the code\\n---\\n\\nRun the linter.\\n\",\"{}\",\"~/.cursor/skills/lint/SKILL.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:87f3d41b36d1df71b352bd55599f1c5cc58f7a54428522f3db64522fe584974b\",\"blobs/sha256/87/87f3d41b36d1df71b352bd55599f1c5cc58f7a54428522f3db64522fe584974b\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .claude",
+    "d .claude/agents",
+    "d .claude/commands",
+    "d .claude/skills",
+    "d .claude/skills/alpha",
+    "d .claude/skills/lint",
+    "d .cursor",
+    "d .cursor/agents",
+    "d .cursor/skills",
+    "d .cursor/skills/lint",
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/40",
+    "d .harnesstap/blobs/sha256/45",
+    "d .harnesstap/blobs/sha256/87",
+    "d .harnesstap/blobs/sha256/9e",
+    "f .claude/agents/helper.md 644 e32df15bfe147544061bcbe95f093a199e20bd0d1c548f2d070ffedfa2e2afca",
+    "f .claude/commands/build.md 644 022cd0b2709f3ee8bf99fd1cf1862f804557df58ddaf588ffca6c422799729fe",
+    "f .claude/skills/alpha/SKILL.md 644 58377fc7c923570316f4ba89de1c09c9d4a94c0745838a57c0666c168a582954",
+    "f .claude/skills/lint/SKILL.md 644 8c21d25639a8d9a6f10ef9ef002f9c4ebad14046f484c13b867a9119e1df93a4",
+    "f .cursor/agents/helper.md 644 dbf8a07d746f1d73974b59568705e5eb00a0bb3f5b35ce34369edb806c6702c7",
+    "f .cursor/skills/lint/SKILL.md 644 8c21d25639a8d9a6f10ef9ef002f9c4ebad14046f484c13b867a9119e1df93a4",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/40/40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7 644 58377fc7c923570316f4ba89de1c09c9d4a94c0745838a57c0666c168a582954",
+    "f .harnesstap/blobs/sha256/45/45d92df1774c3fbb0b58283188b472a112e2b65744b00b6eda7c576ccdbe8b28 644 022cd0b2709f3ee8bf99fd1cf1862f804557df58ddaf588ffca6c422799729fe",
+    "f .harnesstap/blobs/sha256/87/87f3d41b36d1df71b352bd55599f1c5cc58f7a54428522f3db64522fe584974b 644 8c21d25639a8d9a6f10ef9ef002f9c4ebad14046f484c13b867a9119e1df93a4",
+    "f .harnesstap/blobs/sha256/9e/9e483b781c140948b6df757cbfd197b9310743afc02752470f6886f8e4cb8465 644 e32df15bfe147544061bcbe95f093a199e20bd0d1c548f2d070ffedfa2e2afca"
+  ]
+}

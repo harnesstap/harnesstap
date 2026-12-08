@@ -1,0 +1,10 @@
+{"name": "harness-sync-merge-01-register-two", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"claude-code\", \"cursor\"]}}"}
+{"name": "harness-sync-merge-02-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-merge-03-sync", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-merge-04-state-after-sync", "method": "GET", "path": "/__replay/state?at=after-sync", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-merge-05-sync-again", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\", \"again\": true}"}
+{"name": "harness-sync-merge-06-state-after-again", "method": "GET", "path": "/__replay/state?at=after-again", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-merge-10-register-three", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"claude-code\", \"cursor\", \"codex\"]}}"}
+{"name": "harness-sync-merge-11-sync-three", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\", \"three\": true}"}
+{"name": "harness-sync-merge-12-state-after-three", "method": "GET", "path": "/__replay/state?at=after-three", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-merge-13-dry-run", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"copy\", \"note\": \"after\"}"}

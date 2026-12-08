@@ -1,0 +1,93 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"env_var\",\"BAR\",\"\",\"\",\"{\\\"key\\\":\\\"BAR\\\",\\\"value\\\":\\\"baz\\\"}\",\"~/.codex/config.toml\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:d9badc0bf1961e8a8eb016b3bc564ec83bcad1d0b0f5abe00987b11fd1941743\",\"blobs/sha256/d9/d9badc0bf1961e8a8eb016b3bc564ec83bcad1d0b0f5abe00987b11fd1941743\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"FOO\",\"\",\"\",\"{\\\"key\\\":\\\"FOO\\\",\\\"value\\\":\\\"bar\\\"}\",\"~/.claude/settings.json\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:656d4d581b5d2fb21b649acab8fdc7d8391d8baa972961ff11bed8b0758e5e48\",\"blobs/sha256/65/656d4d581b5d2fb21b649acab8fdc7d8391d8baa972961ff11bed8b0758e5e48\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"codex-instructions\",\"\",\"# Codex rules\\n\\nBe terse.\\n\",\"{}\",\"~/.codex/AGENTS.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:42cb08cc849d439e9ab250273b27f823108fd882d92d2af0676efd6ddeefaaa8\",\"blobs/sha256/42/42cb08cc849d439e9ab250273b27f823108fd882d92d2af0676efd6ddeefaaa8\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"style\",\"Style\",\"Use tabs.\",\"{}\",\"~/.cursor/rules/style.mdc\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"mcp_server\",\"fs\",\"\",\"\",\"{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"-y\\\",\\\"@modelcontextprotocol/server-filesystem\\\",\\\"/tmp\\\"]}\",\"~/.claude.json\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:0234a04d7e23fe5b6f8cab3189c48ac049a117f24c12e393700b9859489c091e\",\"blobs/sha256/02/0234a04d7e23fe5b6f8cab3189c48ac049a117f24c12e393700b9859489c091e\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"mcp_server\",\"git\",\"\",\"\",\"{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"uvx\\\",\\\"args\\\":[\\\"mcp-server-git\\\"]}\",\"~/.claude.json\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:1f9c214e1fc67061518421004b00cb397b4a6f077ed093719132af5559264981\",\"blobs/sha256/1f/1f9c214e1fc67061518421004b00cb397b4a6f077ed093719132af5559264981\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"mcp_server\",\"web\",\"\",\"\",\"{\\\"transport\\\":\\\"http\\\",\\\"url\\\":\\\"https://example.com/mcp\\\"}\",\"~/.cursor/mcp.json\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:e5692fb3997b1c1cccc5b74fea97fb97893ed67e28077db2f301400935009bc5\",\"blobs/sha256/e5/e5692fb3997b1c1cccc5b74fea97fb97893ed67e28077db2f301400935009bc5\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"permission\",\"allow-Bash(ls:*)\",\"\",\"\",\"{\\\"action\\\":\\\"allow\\\",\\\"pattern\\\":\\\"Bash(ls:*)\\\"}\",\"~/.claude/settings.json\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:da6307e2fa482019c43468dec7d0fd4b9e13339128cbce87adaf6b1b5fe3765f\",\"blobs/sha256/da/da6307e2fa482019c43468dec7d0fd4b9e13339128cbce87adaf6b1b5fe3765f\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"lint\",\"Lint\",\"Lint.\",\"{\\\"globs\\\":[],\\\"always_apply\\\":false}\",\"~/.cursor/rules/lint.mdc\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:318b516025ab25a613f7bbf357c8b67212c0908908d8072d55a6a74d91416ce8\",\"blobs/sha256/31/318b516025ab25a613f7bbf357c8b67212c0908908d8072d55a6a74d91416ce8\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"alpha\",\"A\",\"---\\nname: alpha\\ndescription: A\\n---\\n\\nA.\\n\",\"{}\",\"~/.claude/skills/alpha/SKILL.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7\",\"blobs/sha256/40/40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .claude",
+    "d .claude/skills",
+    "d .claude/skills/alpha",
+    "d .codex",
+    "d .cursor",
+    "d .cursor/rules",
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/02",
+    "d .harnesstap/blobs/sha256/1f",
+    "d .harnesstap/blobs/sha256/31",
+    "d .harnesstap/blobs/sha256/40",
+    "d .harnesstap/blobs/sha256/42",
+    "d .harnesstap/blobs/sha256/65",
+    "d .harnesstap/blobs/sha256/d9",
+    "d .harnesstap/blobs/sha256/da",
+    "d .harnesstap/blobs/sha256/e5",
+    "d .harnesstap/blobs/sha256/f1",
+    "f .claude.json 644 3ddc1e118edfa211e77fded0dced61cdd145b81502d9cdbe9b54a2c8c4689c2d",
+    "f .claude/settings.json 644 5468c4afd33c04b70a6852cc67f551b80db22de22ce2b339ec53d98c1bc874ac",
+    "f .claude/skills/alpha/SKILL.md 644 58377fc7c923570316f4ba89de1c09c9d4a94c0745838a57c0666c168a582954",
+    "f .codex/AGENTS.md 644 ea3c19577f163613d86e9c2459326df8a78d6fe2ed99651f9bd8e1d9b2b071dc",
+    "f .codex/config.toml 644 f8f140b04ff1ec5bbed9fe9801c0ac49a9fece98830911fcda45b3cb2ce73c9d",
+    "f .cursor/cli-config.json 644 60645c9c594e1380c872dcf22c8811d03343947c6d32c99b3e327858406daa04",
+    "f .cursor/mcp.json 644 9edf94bf16771709307f7a7d70a89900305379517a2ae061a7f83c8be625286d",
+    "f .cursor/rules/lint.mdc 644 eb1796a6598c45da54b4a1e6fff82f59bf494b0d10ea48e4875a4ca1985572a3",
+    "f .cursor/rules/style.mdc 644 b1ae7330e8b1245b92cd4fb1bd3d4b46a2ca123a5fed06f9c42f8183abe6c142",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/02/0234a04d7e23fe5b6f8cab3189c48ac049a117f24c12e393700b9859489c091e 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/1f/1f9c214e1fc67061518421004b00cb397b4a6f077ed093719132af5559264981 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/31/318b516025ab25a613f7bbf357c8b67212c0908908d8072d55a6a74d91416ce8 644 e3bd3b90c18aa03da8769eb39e88bd7c2fd07f04ff2f7179f628240d12bd6773",
+    "f .harnesstap/blobs/sha256/40/40e715a5f5b7c6e4d5d986a1a3fadbaa5d8575d60e5110d78716443bf55f7fe7 644 58377fc7c923570316f4ba89de1c09c9d4a94c0745838a57c0666c168a582954",
+    "f .harnesstap/blobs/sha256/42/42cb08cc849d439e9ab250273b27f823108fd882d92d2af0676efd6ddeefaaa8 644 ea3c19577f163613d86e9c2459326df8a78d6fe2ed99651f9bd8e1d9b2b071dc",
+    "f .harnesstap/blobs/sha256/65/656d4d581b5d2fb21b649acab8fdc7d8391d8baa972961ff11bed8b0758e5e48 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/d9/d9badc0bf1961e8a8eb016b3bc564ec83bcad1d0b0f5abe00987b11fd1941743 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/da/da6307e2fa482019c43468dec7d0fd4b9e13339128cbce87adaf6b1b5fe3765f 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/e5/e5692fb3997b1c1cccc5b74fea97fb97893ed67e28077db2f301400935009bc5 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013 644 3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1"
+  ]
+}

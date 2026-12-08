@@ -62,7 +62,7 @@ fn string_field(value: Option<&Value>) -> String {
 }
 
 /// `hookInventoryWireFromResource` (`src/ui/hook-display.ts`).
-fn hook_inventory_wire(resource: &Resource) -> Option<Value> {
+pub(crate) fn hook_inventory_wire(resource: &Resource) -> Option<Value> {
     if resource.resource_type != "hook" {
         return None;
     }
