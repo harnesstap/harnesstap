@@ -1,0 +1,7 @@
+{"name": "harness-sync-project-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"claude-code\", \"cursor\"]}}"}
+{"name": "harness-sync-project-02-state-before", "method": "GET", "path": "/__replay/state?at=before&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-project-03-dry-run", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"project\": \"/tmp/ht-agent-projects/harness-sync-project/p1\", \"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-project-04-sync", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync-project/p1\", \"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-project-05-state-after-sync", "method": "GET", "path": "/__replay/state?at=after-sync&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-project-06-sync-again", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync-project/p1\", \"plugin_resource_mode\": \"copy\", \"again\": true}"}
+{"name": "harness-sync-project-07-state-after-again", "method": "GET", "path": "/__replay/state?at=after-again&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
