@@ -10,6 +10,7 @@ dependencies = [
  "collate-rs",
  "db-rs",
  "emit-rs",
+ "frontmatter-rs",
  "harness-rs",
  "harness-scope-rs",
  "host-plugins-rs",
@@ -431,8 +432,12 @@ name = "harness-rs"
 version = "0.1.0"
 dependencies = [
  "db-rs",
+ "emit-rs",
  "models-rs",
  "platforms-rs",
+ "serde_json",
+ "serializer-services-rs",
+ "sha2",
 ]
 
 [[package]]

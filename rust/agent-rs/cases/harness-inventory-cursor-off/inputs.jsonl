@@ -1,0 +1,2 @@
+{"name": "harness-inventory-cursor-off-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"opencode\"]}}"}
+{"name": "harness-inventory-cursor-off-02-inventory", "method": "GET", "path": "/v1/harness/inventory", "headers": {"Authorization": "Bearer ht-replay-token"}}
