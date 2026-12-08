@@ -93,7 +93,7 @@ pub struct DirEntry {
     pub is_file: bool,
 }
 
-/// `readdirSync(dir, { withFileTypes: true })`: libuv sorts the names by byte value.
+/// `readdirSync(dir, { withFileTypes: true })`, in the current [`emit_rs::listing`] order.
 pub fn read_dir(dir: &str) -> Result<Vec<DirEntry>, JsError> {
     let entries = std::fs::read_dir(dir).map_err(|e| node_error(&e, "scandir", dir))?;
     let mut out: Vec<DirEntry> = entries
@@ -104,7 +104,7 @@ pub fn read_dir(dir: &str) -> Result<Vec<DirEntry>, JsError> {
             is_file: e.file_type().is_ok_and(|t| t.is_file()),
         })
         .collect();
-    out.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
+    emit_rs::listing::arrange(&mut out, |e| e.name.as_bytes());
     Ok(out)
 }
 

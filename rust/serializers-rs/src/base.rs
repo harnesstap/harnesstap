@@ -92,7 +92,7 @@ impl BaseSerializer {
         Path::new(path).exists()
     }
 
-    /// `listDir`: the names in byte order (as libuv sorts them), empty on any error.
+    /// `listDir`: the names in the current [`emit_rs::listing`] order, empty on any error.
     pub fn list_dir(&self, path: &str) -> Vec<String> {
         let Ok(entries) = std::fs::read_dir(path) else {
             return Vec::new();
@@ -101,7 +101,7 @@ impl BaseSerializer {
             .filter_map(Result::ok)
             .map(|e| e.file_name().into_encoded_bytes())
             .collect();
-        names.sort();
+        emit_rs::listing::arrange(&mut names, Vec::as_slice);
         names
             .iter()
             .map(|n| String::from_utf8_lossy(n).into_owned())

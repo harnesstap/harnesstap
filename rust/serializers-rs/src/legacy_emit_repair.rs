@@ -81,12 +81,12 @@ fn list_markdown_files(dir: &str) -> Vec<String> {
     let Ok(entries) = fs::read_dir(dir) else {
         return Vec::new();
     };
-    // `readdirSync`: libuv sorts the names by byte value.
+    // `readdirSync`, in the current listing order.
     let mut names: Vec<String> = entries
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
-    names.sort();
+    emit_rs::listing::arrange(&mut names, |n| n.as_bytes());
     let mut out = Vec::new();
     for name in names {
         if !name.ends_with(".md") {
