@@ -106,31 +106,48 @@ interface RuleSectionStrip {
 }
 
 /**
+ * `content` with CRLF read as LF, for finding sections, and where each of its
+ * characters sits in `content`, so a range found in one can be cut from the other.
+ */
+function lfView(content: string): { text: string; origin: number[] } {
+  let text = "";
+  const origin: number[] = [];
+  for (let i = 0; i < content.length; i++) {
+    if (content[i] === "\r" && content[i + 1] === "\n") continue;
+    text += content[i];
+    origin.push(i);
+  }
+  return { text, origin };
+}
+
+/**
  * Takes HarnessTap's own rule sections out of a `.roomodes` the user also
  * edited. A section that no longer matches what HarnessTap wrote stays in
- * the file and is reported as skipped.
+ * the file and is reported as skipped. Everything outside the removed
+ * sections stays byte for byte: line endings and blank lines included.
  */
 function stripConcatenatedRuleBlocks(
   content: string,
   resourceIds: readonly string[],
 ): RuleSectionStrip {
-  let remaining = content.replace(/\r\n/g, "\n");
+  let remaining = content;
   const resources = getResourcesByIds([...resourceIds]);
   const stripped: string[] = [];
   const skipped: string[] = [];
   for (const resource of resources) {
     const block = `## ${resource.name}\n\n${resource.content}`;
-    const at = sectionIndex(remaining, block);
+    const view = lfView(remaining);
+    const at = sectionIndex(view.text, block);
     if (at < 0) {
       skipped.push(resource.name);
       continue;
     }
-    const end = at + block.trimEnd().length;
-    remaining = remaining.slice(0, at) + remaining.slice(end);
+    const last = at + block.trimEnd().length - 1;
+    remaining = remaining.slice(0, view.origin[at]) + remaining.slice((view.origin[last] ?? 0) + 1);
     stripped.push(resource.name);
   }
   if (resources.length < resourceIds.length) skipped.push("(unknown rule)");
-  return { kept: remaining.replace(/\n{3,}/g, "\n\n").trim(), stripped, skipped };
+  return { kept: remaining, stripped, skipped };
 }
 
 /**
@@ -175,11 +192,12 @@ export function repairLegacyHarnessEmits(
           `kept rule section${strip.skipped.length === 1 ? "" : "s"} ${strip.skipped.join(", ")} in ${path}: changed since HarnessTap wrote ${strip.skipped.length === 1 ? "it" : "them"} (${emit.hint})`,
         );
       }
-      if (strip.stripped.length > 0 && strip.kept) {
+      const keptSomething = strip.kept.trim() !== "";
+      if (strip.stripped.length > 0 && keptSomething) {
         backupAndRewriteFile({
           rootPath,
           relativePath: path,
-          nextContent: `${strip.kept}\n`,
+          nextContent: strip.kept,
           applyId,
           snapshotId: options.snapshotId,
         });
@@ -189,7 +207,7 @@ export function repairLegacyHarnessEmits(
           `removed HarnessTap rules from ${path} and kept your content (${emit.hint})`,
         );
       }
-      if (strip.stripped.length > 0 && !strip.kept) {
+      if (strip.stripped.length > 0 && !keptSomething) {
         result.warnings.push(`kept ${path}: only whitespace changed since HarnessTap wrote it (${emit.hint})`);
       }
       // An edited file is never removed whole here; keep it and move on.

@@ -82,12 +82,33 @@ describe("legacy emit repair", () => {
 
       expect(result.removed).toEqual([]);
       expect(result.rewritten).toEqual([".roomodes"]);
-      expect(readFileSync(full, "utf-8")).toBe(`${userModes}\n`);
+      // Only the section goes: the user's bytes, blank line included, stay as they were.
+      expect(readFileSync(full, "utf-8")).toBe(`${userModes}\n\n`);
       expect(readFileSync(join(applyTrashRoot(), "roo-mixed", ".roomodes"), "utf-8")).toBe(
         `${userModes}\n\n${API_BLOCK}`,
       );
       expect(result.warnings.join("\n")).toContain("kept your content");
       expect(listMaterializationsForRootPath(root, ".roomodes")).toEqual([]);
+    } finally {
+      await context.cleanup();
+    }
+  });
+
+  it("keeps every byte outside HarnessTap's sections in .roomodes: CRLF, blank runs, no trailing newline", async () => {
+    const context = await createInitializedTestContext("legacy-roomodes-bytes");
+    try {
+      const root = context.projectDir;
+      const before = "customModes:\r\n  - slug: docs\r\n\r\n\r\n\r\n  - slug: ui\r\n";
+      const after = "\r\n\r\n\r\n# Notes\r\nmine  ";
+      const original = `${before}## api\r\n\r\nUse Zod\r\n${after}`;
+      const full = write(root, ".roomodes", original);
+      own(root, "roo", ".roomodes", API_BLOCK, { name: "api", content: "Use Zod" });
+
+      const result = repairLegacyHarnessEmits(root, [], { applyId: "roo-bytes" });
+
+      expect(result.rewritten).toEqual([".roomodes"]);
+      expect(readFileSync(full, "utf-8")).toBe(`${before}\r\n${after}`);
+      expect(readFileSync(join(applyTrashRoot(), "roo-bytes", ".roomodes"), "utf-8")).toBe(original);
     } finally {
       await context.cleanup();
     }
