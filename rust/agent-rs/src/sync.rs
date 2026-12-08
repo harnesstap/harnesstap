@@ -1,12 +1,13 @@
-//! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with the selection half of
-//! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks and
-//! the two refusals (`no_registered_harnesses`, `need_two_harnesses`).
+//! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with
+//! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks, the
+//! two refusals (`no_registered_harnesses`, `need_two_harnesses`) and the global dry run
+//! (`serializers_rs::harness_union_sync::global_dry_run`), which writes nothing.
 //!
-//! Held (`None`, the original answers): every sync that gets past the refusals (the scan,
-//! union, generation and writes are not ported yet, so nothing is written here), a project
-//! path that is not absolute (the original resolves it against its own working folder), a
-//! project folder with a git `origin` (the original may move path-keyed rows), and a library
-//! that cannot be read.
+//! Held (`None`, the original answers): every real sync (the writes, removals and config
+//! merges are not ported), every project-scope sync, a dry run any step of which holds or
+//! throws, a project path that is not absolute (the original resolves it against its own
+//! working folder), a project folder with a git `origin` (the original may move path-keyed
+//! rows), and a library that cannot be read.
 
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
 use models_rs::harness::{get_harness_preference, get_project_harness_config};
