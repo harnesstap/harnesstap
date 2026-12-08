@@ -1,0 +1,10 @@
+[request]
+method = "PATCH"
+path = "/v1/profiles/work"
+body = '{"description":"x"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

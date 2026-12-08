@@ -1,0 +1,24 @@
+{"name": "profile-patch-01-no-token", "method": "PATCH", "path": "/v1/profiles/work", "body": "{\"description\":\"x\"}"}
+{"name": "profile-patch-02-not-json", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "profile-patch-03-array", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-patch-04-nothing", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-patch-05-number-description", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":5}"}
+{"name": "profile-patch-06-string-tags", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"tags\":\"x\"}"}
+{"name": "profile-patch-07-number-tag", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"tags\":[\"a\",1]}"}
+{"name": "profile-patch-08-both-bad", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":5,\"tags\":\"x\"}"}
+{"name": "profile-patch-09-null-description", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":null}"}
+{"name": "profile-patch-10-null-tags", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"tags\":null}"}
+{"name": "profile-patch-11-empty-bad-body", "method": "PATCH", "path": "/v1/profiles/empty", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-patch-12-empty", "method": "PATCH", "path": "/v1/profiles/%20empty", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"x\"}"}
+{"name": "profile-patch-13-missing", "method": "PATCH", "path": "/v1/profiles/nope", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"x\"}"}
+{"name": "profile-patch-14-not-a-profile", "method": "PATCH", "path": "/v1/profiles/notprof", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"x\"}"}
+{"name": "profile-patch-15-older-version", "method": "PATCH", "path": "/v1/profiles/work@1.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"New\"}"}
+{"name": "profile-patch-16-tags", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"tags\":[\" a \",\"b\",\"a\",\"\",\"   \",\"profile\"]}"}
+{"name": "profile-patch-17-no-tags", "method": "PATCH", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"tags\":[]}"}
+{"name": "profile-patch-18-both", "method": "PATCH", "path": "/v1/profiles/01JDT000000000000000000001", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"\",\"tags\":[\"z\",\" team \"]}"}
+{"name": "profile-patch-19-frozen", "method": "PATCH", "path": "/v1/profiles/frozen", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"Thawed?\",\"tags\":[\"x\"]}"}
+{"name": "profile-patch-20-frozen-after", "method": "GET", "path": "/v1/profiles/frozen", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-patch-21-blank-frozen-at", "method": "PATCH", "path": "/v1/profiles/thawed", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"ok\"}"}
+{"name": "profile-patch-22-default", "method": "PATCH", "path": "/v1/profiles/default", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"Main\"}"}
+{"name": "profile-patch-23-profiles", "method": "GET", "path": "/v1/profiles?step=23", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-patch-24-work-1", "method": "GET", "path": "/v1/profiles/work@1.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}}
