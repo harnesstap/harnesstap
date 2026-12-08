@@ -21,7 +21,8 @@ INSERT INTO resources (id, type, name, description, content, metadata, source, n
   ('01JDP000000000000000000018', 'skill', 'twin', '', '', '{}', 'manual', 'b', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('01JDP000000000000000000019', 'rule', 'lonely', '', '', '{}', 'manual', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
   ('01JDP000000000000000000020', 'rule', 'abs', '', '', '{}', '/tmp/ht-agent-projects/library-resource-delete-plan/root/rules/nohash.md', '', 'manual', '/tmp/ht-agent-projects/library-resource-delete-plan/root/missing-origin.md', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01JDP000000000000000000021', 'mcp_server', 'ip-mcp', '', '', '{}', '~/cfg/installed_plugins.json', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
+  ('01JDP000000000000000000021', 'mcp_server', 'ip-mcp', '', '', '{}', '~/cfg/installed_plugins.json', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01JDP000000000000000000022', 'rule', 'skill-shaped', '', '', '{}', '~/myskills/s/SKILL.md', '', 'manual', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
 INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, created_at) VALUES
   ('proj-demo', '', 'demo', 'Demo', '/tmp/ht-agent-projects/library-resource-delete-plan/proj', '', '2026-01-01T00:00:00.000Z'),
   ('proj-gone', '', 'gone', 'Gone', '/tmp/ht-agent-projects/library-resource-delete-plan/nowhere', '', '2026-01-01T00:00:00.000Z'),

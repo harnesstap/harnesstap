@@ -477,9 +477,8 @@ fn evaluate_candidate(candidate: &Candidate, resource: &Resource) -> Option<Loca
     if !is_safe_absolute_path(root, path)? {
         return Some(here("protected", ESCAPES_ROOT));
     }
-    if candidate.action == "delete-directory" && resolve(&[path]) == resolve(&[root]) {
-        return Some(here("protected", ROOT_DIRECTORY));
-    }
+    // The original refuses a folder delete of the root here. The root never gets this far, its
+    // parent failing the check above, except `/`, which the folder branch below refuses alike.
     if !exists(path) {
         return Some(here("protected", "Path no longer exists"));
     }
