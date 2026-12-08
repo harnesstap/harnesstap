@@ -58,6 +58,9 @@ mod tests {
         assert_eq!(home_root(&[("HOME", ""), ("USERPROFILE", "/u")]), "");
         assert_eq!(home_root(&[("USERPROFILE", "/u")]), "/u");
         assert_eq!(home_root(&[]), os_homedir());
-        assert!(!os_homedir().is_empty());
+        // std's lookup reads the process HOME first, as Node's homedir() does.
+        if let Ok(home) = std::env::var("HOME") {
+            assert_eq!(os_homedir(), home);
+        }
     }
 }
