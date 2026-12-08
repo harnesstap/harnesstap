@@ -1,0 +1,8 @@
+{
+  "enabledPlugins": {
+    "superpowers@obra": true,
+    "reviewer@obra": true,
+    "planner@obra": true,
+    "agentsmith@obra": true
+  }
+}
