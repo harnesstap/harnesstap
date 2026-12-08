@@ -8,6 +8,7 @@
 pub mod project_identity;
 pub mod resource_union;
 pub mod scanner;
+pub mod sync_preview;
 
 use models_rs::harness::normalize_registered_harnesses;
 use models_rs::js_trim;
