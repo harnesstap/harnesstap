@@ -1,0 +1,3 @@
+{"name": "marketplaces-01-no-token", "method": "GET", "path": "/v1/marketplaces"}
+{"name": "marketplaces-02-list", "method": "GET", "path": "/v1/marketplaces?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-03-origin", "method": "GET", "path": "/v1/marketplaces?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}

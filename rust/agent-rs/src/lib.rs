@@ -18,6 +18,7 @@ mod harness;
 mod health;
 mod inventory;
 mod library;
+mod marketplaces;
 mod profiles;
 mod resource_directories;
 mod stash;
@@ -131,6 +132,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
         ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,
         ("GET", "/v1/library/resource-directories") => {
