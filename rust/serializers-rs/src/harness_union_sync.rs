@@ -3,8 +3,9 @@
 //! per harness; nothing is written) and the real sync (`global_sync`), which writes the files
 //! through the apply, rescans and records what it wrote, holding first on any removal,
 //! instruction link or plugin material it would write. Shared configs (MCP configs, Claude
-//! settings, `CLAUDE.md` and `AGENTS.md` sections) are merged key by key by the apply, which
-//! backs up what it replaces and skips unmanaged or modified files with a warning.
+//! settings, `CLAUDE.md` and `AGENTS.md` sections, plugin registries) are merged key by key by
+//! the apply, which backs up what it replaces; host plugin folders are written file by file.
+//! Unmanaged or modified files are skipped with a warning.
 //!
 //! The steps follow the original: scan each registered harness (`scanGlobal`, then
 //! `dropPluginTranslatedResources`) with the mtime of each resource's source, union them
@@ -27,12 +28,17 @@ use harness_rs::sync_preview::{Extracted as PreviewExtracted, count_harness_sync
 use models_rs::Ctx;
 use serde_json::{Map, Value, json};
 
-use fs_layer_rs::capture::{Encoding, SerializedFile};
+use fs_layer_rs::capture::{
+    CaptureInput, Encoding, GeneratedFile, GeneratedPlatform, SerializedFile,
+    capture_managed_snapshot_state,
+};
 use fs_layer_rs::materialization_ownership::{
     OwnedFile, PlatformWriteResult, ResourceOwnership, persist_written_materializations,
 };
 use fs_layer_rs::safe_removal::{Ownership, classify_managed_path_ownership};
+use harness_rs::project_identity::{Identity, ensure_project_for_root, resolve_project_identity};
 use models_rs::resource::{ConflictPolicy as ModelConflictPolicy, find_resource_by_key};
+use models_rs::snapshot::create_snapshot;
 
 use crate::HELD_PREFIX;
 use crate::applier::{ApplyResult, GenerateFilesOptions, generate_files};
@@ -44,14 +50,13 @@ use crate::host_plugin_material::{
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    MaterializationResult, MaterializeOptions, is_native_agent_plugin_cache_path,
-    is_plugin_registry_managed_path, materialize_files, prune_managed_cursor_local_plugins,
-    semantically_matches_existing,
+    MaterializationResult, MaterializeOptions, materialize_files,
+    prune_managed_cursor_local_plugins, semantically_matches_existing,
 };
 use crate::platform_serializers::get_platform_serializer;
 use crate::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
 use crate::scanner::ScanResult;
-use crate::scanner::drop_plugin_translated_resources;
+use crate::scanner::{drop_plugin_translated_resources, scan_platform};
 use crate::shared_emit_paths::{
     collect_managed_skill_placements, flatten_unique_files, pin_skill_emits_to_existing_live_paths,
     prefer_shared_skill_emits,
@@ -101,11 +106,21 @@ fn resource_mtime_ms(root_path: &str, resource: &Value) -> Result<Option<f64>, S
 }
 
 /// `scanConfiguredSlices(platformIds, "global", rootPath)`.
-fn scan_slices(ctx: &Ctx, platforms: &[String], root_path: &str) -> Result<Vec<ScanSlice>, String> {
+fn scan_slices(
+    ctx: &Ctx,
+    platforms: &[String],
+    target: SerializerTarget,
+    root_path: &str,
+) -> Result<Vec<ScanSlice>, String> {
     let mut slices = Vec::new();
     for platform_id in platforms {
-        let scanned = get_platform_serializer(platform_id)?.scan_global(root_path)?;
-        let resources = drop_plugin_translated_resources(ctx, root_path, scanned)?;
+        let resources = match target {
+            SerializerTarget::Global => {
+                let scanned = get_platform_serializer(platform_id)?.scan_global(root_path)?;
+                drop_plugin_translated_resources(ctx, root_path, scanned)?
+            }
+            SerializerTarget::Project => scan_platform(ctx, platform_id, root_path)?.resources,
+        };
         let mut mtimes = HashMap::new();
         for resource in &resources {
             if let Some(mtime) = resource_mtime_ms(root_path, resource)? {
@@ -148,6 +163,26 @@ struct Planned {
 /// least two harnesses: the payload the original answers with. `platforms` are the unique
 /// registered harnesses, `plugin_resource_mode` the request's or the settings' mode, `cwd` the
 /// working folder relative plugin refs resolve against.
+/// Where a sync writes: the home (`global`) or a project folder with its own Cursor skill mode.
+#[derive(Debug, Clone, Copy)]
+pub struct SyncScope<'a> {
+    pub target: SerializerTarget,
+    pub root_path: &'a str,
+    pub home_root: &'a str,
+    pub skill_cursor_mode: Option<&'a str>,
+}
+
+impl<'a> SyncScope<'a> {
+    pub fn global(home_root: &'a str) -> Self {
+        SyncScope {
+            target: SerializerTarget::Global,
+            root_path: home_root,
+            home_root,
+            skill_cursor_mode: None,
+        }
+    }
+}
+
 pub fn global_dry_run(
     ctx: &Ctx,
     platforms: &[String],
@@ -155,21 +190,39 @@ pub fn global_dry_run(
     plugin_resource_mode: &str,
     cwd: &str,
 ) -> Result<Value, String> {
-    plan_global(ctx, platforms, home_root, plugin_resource_mode, cwd)
+    dry_run(
+        ctx,
+        platforms,
+        SyncScope::global(home_root),
+        plugin_resource_mode,
+        cwd,
+    )
+}
+
+/// The dry run of either scope: what the sync would write; nothing is written.
+pub fn dry_run(
+    ctx: &Ctx,
+    platforms: &[String],
+    scope: SyncScope,
+    plugin_resource_mode: &str,
+    cwd: &str,
+) -> Result<Value, String> {
+    plan(ctx, platforms, scope, plugin_resource_mode, cwd)
         .map(|planned| Value::Object(planned.payload))
 }
 
-fn plan_global(
+fn plan(
     ctx: &Ctx,
     platforms: &[String],
-    home_root: &str,
+    scope: SyncScope,
     plugin_resource_mode: &str,
     cwd: &str,
 ) -> Result<Planned, String> {
-    let root_path = home_root;
-    let target = SerializerTarget::Global;
+    let root_path = scope.root_path;
+    let home_root = scope.home_root;
+    let target = scope.target;
     let mode = link_mode(plugin_resource_mode)?;
-    let slices = scan_slices(ctx, platforms, root_path)?;
+    let slices = scan_slices(ctx, platforms, target, root_path)?;
     let unioned =
         union_harness_resources(&slices).map_err(|_| held("where the union would throw"))?;
     let emit_resources = to_portable_emit_resources(&unioned.resources)
@@ -184,6 +237,7 @@ fn plan_global(
     let options = GenerateFilesOptions {
         target: Some(target),
         previous_managed_placements: pin_from_previous,
+        skill_cursor_mode: scope.skill_cursor_mode,
         ..GenerateFilesOptions::default()
     };
     let generated = generate_files(ctx, &emit_resources, platforms, root_path, &options)?;
@@ -199,7 +253,7 @@ fn plan_global(
     let mut extra_results: Vec<ApplyResult> = Vec::new();
     let mut extracted = crate::host_plugin_extract::Extracted::default();
     let mut skill_hub_plans = Vec::new();
-    if !portable_platforms.is_empty() {
+    if target == SerializerTarget::Global && !portable_platforms.is_empty() {
         let occupied: Vec<String> = unioned.resources.iter().map(resource_identity).collect();
         extracted = extract_host_plugin_material(
             ctx,
@@ -339,8 +393,7 @@ fn held_write(what: &str) -> String {
 }
 
 /// The holds a real sync checks before it writes anything: what the port does not write yet
-/// (instruction links, the plugin skill hub and translation markers, plugin registries and host
-/// plugin folders) and every removal the apply would make (the Cursor local plugin prune, the legacy
+/// (instruction links, the plugin skill hub and translation markers) and every removal the apply would make (the Cursor local plugin prune, the legacy
 /// emit repair).
 fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), String> {
     if planned.links > 0 && planned.mode != LinkMode::Copy {
@@ -348,16 +401,6 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), Str
     }
     if planned.skill_hub_plans > 0 || planned.extracted_resources > 0 {
         return Err(held_write("that would write host plugin material"));
-    }
-    for file in &planned.files {
-        let path = file.get("path").and_then(Value::as_str).unwrap_or_default();
-        // Plugin registries and host plugin folders go with plugin installs, not ported here.
-        if is_plugin_registry_managed_path(path)
-            || path.contains("/plugins/cache/")
-            || is_native_agent_plugin_cache_path(path)
-        {
-            return Err(held_write(&format!("that would write {path}")));
-        }
     }
     if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
         return Err(held_write(
@@ -429,6 +472,19 @@ fn skipped_unowned_warnings(
             })
         })
         .collect()
+}
+
+/// A generated file as the snapshot capture reads it.
+fn generated_file(file: &Value) -> GeneratedFile {
+    let owned = owned_file(file).file;
+    GeneratedFile {
+        path: owned.path,
+        content: file
+            .get("content")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        encoding: owned.encoding,
+    }
 }
 
 fn owned_file(file: &Value) -> OwnedFile {
@@ -557,7 +613,27 @@ pub fn global_sync(
     plugin_resource_mode: &str,
     cwd: &str,
 ) -> Result<Value, String> {
-    let root_path = home_root;
+    sync(
+        ctx,
+        platforms,
+        SyncScope::global(home_root),
+        plugin_resource_mode,
+        cwd,
+    )
+}
+
+/// The real sync of either scope. A project sync first registers the project
+/// (`ensureProjectForRoot`) and saves a snapshot of what it is about to change; both come after
+/// every hold, so a held sync leaves the library as it found it.
+pub fn sync(
+    ctx: &Ctx,
+    platforms: &[String],
+    scope: SyncScope,
+    plugin_resource_mode: &str,
+    cwd: &str,
+) -> Result<Value, String> {
+    let root_path = scope.root_path;
+    let target = scope.target;
     let persist = PersistScanOptions {
         conflict_policy: Some(ModelConflictPolicy::Overwrite),
         namespace: None,
@@ -573,23 +649,61 @@ pub fn global_sync(
             ))
         }
     };
-    let mut planned =
-        plan_global(ctx, platforms, home_root, plugin_resource_mode, cwd).map_err(as_held)?;
+    let mut planned = plan(ctx, platforms, scope, plugin_resource_mode, cwd).map_err(as_held)?;
     check_writes(ctx, root_path, &planned).map_err(as_held)?;
     check_scan_results(&scan_results(&planned.slices), persist).map_err(as_held)?;
-    let row_files =
-        with_resource_row_ids(ctx, &planned.results, &planned.emit_resources).map_err(as_held)?;
+    // Checked here so that it holds before the writes; read again after the rescan below, which
+    // creates the rows a first project sync records under (the original reads them there).
+    with_resource_row_ids(ctx, &planned.results, &planned.emit_resources).map_err(as_held)?;
+
+    let project = match target {
+        SerializerTarget::Global => None,
+        SerializerTarget::Project => {
+            let identity = resolve_project_identity("/", root_path);
+            if identity == Identity::Origin {
+                return Err(held_write("for a project folder with a git origin"));
+            }
+            Some(identity)
+        }
+    };
+    if let Some(identity) = &project {
+        // The project (an idempotent upsert) and its snapshot are the first writes: a failure
+        // here hands the request back, whose wording this port does not model.
+        let failed = |e: String| held_write(&format!("where the snapshot step fails ({e})"));
+        let project = ensure_project_for_root(ctx, identity)
+            .expect("a path identity")
+            .map_err(failed)?;
+        // A project sync extracts no plugin material, so its results are the original's
+        // `preferred`.
+        let generated: Vec<GeneratedPlatform> = planned
+            .results
+            .iter()
+            .map(|r| GeneratedPlatform {
+                platform_id: r.platform_id.clone(),
+                files: r.files.iter().map(generated_file).collect(),
+            })
+            .collect();
+        let state = capture_managed_snapshot_state(&CaptureInput {
+            root_path,
+            resources: Some(planned.emit_resources.clone()),
+            generated: &generated,
+            ..CaptureInput::default()
+        });
+        let label = format!("Before harness sync ({})", platforms.join(", "));
+        create_snapshot(ctx, &project.id, &label, &state).map_err(failed)?;
+    }
 
     // No policy is the original's `conflictPolicy: "replace"` (`plan_materialization`'s default).
     let mut options = MaterializeOptions::default();
     let materialized = materialize_files(ctx, &planned.files, root_path, &mut options, None)?;
-    let after = || -> Result<(), String> {
+    let mut after = || -> Result<(), String> {
         let warnings = skipped_unowned_warnings(ctx, root_path, &materialized, &planned.results);
         if let Some(Value::Array(list)) = planned.payload.get_mut("surface_warnings") {
             list.extend(warnings);
         }
-        let after_slices = scan_slices(ctx, platforms, root_path)?;
+        let after_slices = scan_slices(ctx, platforms, target, root_path)?;
         persist_scan_results(ctx, &scan_results(&after_slices), persist)?;
+        let row_files = with_resource_row_ids(ctx, &planned.results, &planned.emit_resources)?;
         let written: Vec<String> = materialized
             .written_files
             .iter()
@@ -608,7 +722,11 @@ pub fn global_sync(
                 unchanged_paths: Vec::new(),
             })
             .collect();
-        persist_written_materializations(ctx, "global", None, root_path, &platform_results)
+        let scope_name = match target {
+            SerializerTarget::Global => "global",
+            SerializerTarget::Project => "project",
+        };
+        persist_written_materializations(ctx, scope_name, None, root_path, &platform_results)
     };
     // A hold past this point would hand the original a half-written home: answer as a failure.
     after().map_err(|e| e.strip_prefix(HELD_PREFIX).map_or(e.clone(), str::to_owned))?;
@@ -750,6 +868,7 @@ mod tests {
                 Some("that would write host plugin material")
             );
 
+            // Plugin registries and host plugin folders are written through the apply.
             for path in [
                 ".claude/plugins/installed_plugins.json",
                 ".claude/plugins/known_marketplaces.json",
@@ -758,7 +877,7 @@ mod tests {
             ] {
                 assert_eq!(
                     held_for(ctx, &root, &planned(vec![file(path, "{}")], LinkMode::Copy)),
-                    Some(format!("that would write {path}")),
+                    None
                 );
             }
 

@@ -1,0 +1,64 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [
+      "[\"seed-p2\",\"[\\\"cursor\\\",\\\"codex\\\"]\",\"symlink-preferred\",\"[TS]\",\"always-on\"]"
+    ],
+    "project_plugins": [],
+    "projects": [
+      "[\"seed-p2\",\"\",\"path:/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"p2\",\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [
+      "[\"seed-m1\",\"seed-r1\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project-own/p2\",\"codex\",\"AGENTS.md\",\"edit-file\",\"instruction:style\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",0,\"[TS]\",\"[TS]\",null]"
+    ],
+    "resources": [
+      "[\"seed-r1\",\"instruction\",\"style\",\"\",\"\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d p2",
+    "d p2/.agents",
+    "d p2/.agents/skills",
+    "d p2/.agents/skills/beta",
+    "d p2/.cursor",
+    "d p2/.cursor/rules",
+    "f p2/.agents/skills/beta/SKILL.md 644 1819d0055291e8ea13a09437437795047facd6c37394e3046db05cc1dd3395f2",
+    "f p2/.cursor/rules/style.mdc 644 d81fd627cd3366724df4a50f17d151cde32f92eabfb62c13f92c6deddf2e9174",
+    "f p2/AGENTS.md 644 da816ab8562d1ce3f510490c7152051b895a3ffd766a10c186302a747e79819b"
+  ]
+}

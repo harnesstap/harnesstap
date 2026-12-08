@@ -26,6 +26,7 @@ mod library_resources;
 mod marketplaces;
 mod profile_detail;
 mod profile_patch;
+mod profile_rename;
 mod profile_tag;
 mod profiles;
 mod resource_directories;
@@ -171,6 +172,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_patch::handle_profile_patch(
                 request,
                 profile_detail::detail_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_rename::rename_segment(path).is_some() => {
+            profile_rename::handle_profile_rename(
+                request,
+                profile_rename::rename_segment(path)?,
                 ctx,
             )?
         }

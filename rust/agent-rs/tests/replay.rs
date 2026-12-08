@@ -8,7 +8,7 @@
 //! Every case of a group must be answered by Rust: a group is recorded once all its routes are
 //! ported.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -431,10 +431,31 @@ fn by_bytes(a: &String, b: &String) -> std::cmp::Ordering {
     a.as_bytes().cmp(b.as_bytes())
 }
 
-fn walk_state(home: &Path, relative: &str, out: &mut Vec<String>) {
+fn sha256_hex(bytes: &[u8]) -> String {
     use sha2::Digest;
+    sha2::Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// UTF-8 bytes blanked as text; anything else as is.
+fn blank_bytes(bytes: &[u8], home: &str) -> Vec<u8> {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => blank(text, home).into_bytes(),
+        Err(_) => bytes.to_vec(),
+    }
+}
+
+fn walk_state(
+    root: &Path,
+    relative: &str,
+    out: &mut Vec<String>,
+    hashes: &mut HashMap<String, String>,
+    home: &Path,
+) {
     use std::os::unix::fs::PermissionsExt;
-    for entry in std::fs::read_dir(home.join(relative)).unwrap().flatten() {
+    for entry in std::fs::read_dir(root.join(relative)).unwrap().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let path = if relative.is_empty() {
             name.clone()
@@ -458,17 +479,21 @@ fn walk_state(home: &Path, relative: &str, out: &mut Vec<String>) {
         if SKIP_FILES.contains(&path.as_str()) {
             continue;
         }
-        let full = home.join(&path);
+        let full = root.join(&path);
         let meta = std::fs::symlink_metadata(&full).unwrap();
         if meta.file_type().is_symlink() {
             let target = std::fs::read_link(&full).unwrap();
             out.push(format!("l {path} -> {}", target.to_string_lossy()));
         } else if meta.is_dir() {
             out.push(format!("d {path}"));
-            walk_state(home, &path, out);
+            walk_state(root, &path, out, hashes, home);
         } else {
-            let digest = sha2::Sha256::digest(std::fs::read(&full).unwrap());
-            let sha: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+            let bytes = std::fs::read(&full).unwrap();
+            let raw = sha256_hex(&bytes);
+            let sha = sha256_hex(&blank_bytes(&bytes, &home.to_string_lossy()));
+            if sha != raw {
+                hashes.insert(raw, sha.clone());
+            }
             out.push(format!(
                 "f {path} {:o} {sha}",
                 meta.permissions().mode() & 0o777
@@ -479,7 +504,7 @@ fn walk_state(home: &Path, relative: &str, out: &mut Vec<String>) {
 
 /// A cell as `JSON.stringify` prints what `bun:sqlite` returns: a whole real as an integer, a
 /// blob as hex.
-fn state_cell(value: rusqlite::types::ValueRef) -> Value {
+fn state_cell(value: rusqlite::types::ValueRef, home: &str) -> Value {
     use rusqlite::types::ValueRef;
     match value {
         ValueRef::Null => Value::Null,
@@ -489,13 +514,24 @@ fn state_cell(value: rusqlite::types::ValueRef) -> Value {
         }
         ValueRef::Real(f) => Value::from(f),
         ValueRef::Text(t) => Value::from(String::from_utf8_lossy(t).into_owned()),
-        ValueRef::Blob(b) => Value::from(b.iter().map(|x| format!("{x:02x}")).collect::<String>()),
+        ValueRef::Blob(b) => Value::from(
+            blank_bytes(b, home)
+                .iter()
+                .map(|x| format!("{x:02x}"))
+                .collect::<String>(),
+        ),
     }
 }
 
-fn replay_state(home: &Path) -> String {
+fn replay_state(home: &Path, projects: Option<&Path>) -> String {
     let mut files = Vec::new();
-    walk_state(home, "", &mut files);
+    let mut hashes = HashMap::new();
+    walk_state(home, "", &mut files, &mut hashes, home);
+    // `?projects`: the group's project folders too (outside HOME), listed the same way.
+    let mut project_files = Vec::new();
+    if let Some(projects) = projects {
+        walk_state(projects, "", &mut project_files, &mut hashes, home);
+    }
     let home_text = home.to_string_lossy();
     let mut files: Vec<String> = files.iter().map(|f| blank(f, &home_text)).collect();
     files.sort_by(by_bytes);
@@ -512,6 +548,10 @@ fn replay_state(home: &Path) -> String {
         .map(Result::unwrap)
         .collect();
     tables.sort_by(by_bytes);
+    let hex64 = Regex::new("[0-9a-f]{64}").unwrap();
+    let registry =
+        Regex::new(r"(?:^|/)plugins/(?:installed_plugins|known_marketplaces|installed)\.json$")
+            .unwrap();
     let mut rows = serde_json::Map::new();
     for table in tables {
         if table == "plugin_resources" {
@@ -519,12 +559,33 @@ fn replay_state(home: &Path) -> String {
         }
         let mut statement = db.prepare(&format!("SELECT * FROM \"{table}\"")).unwrap();
         let columns = statement.column_count();
+        let names: Vec<String> = statement
+            .column_names()
+            .iter()
+            .map(|n| (*n).to_owned())
+            .collect();
+        let path_at = names.iter().position(|n| n == "path");
+        let hash_at = names.iter().position(|n| n == "generated_hash");
         let mut lines: Vec<String> = statement
             .query_map([], |row| {
-                let cells: Vec<Value> = (0..columns)
-                    .map(|i| state_cell(row.get_ref(i).unwrap()))
+                let mut cells: Vec<Value> = (0..columns)
+                    .map(|i| state_cell(row.get_ref(i).unwrap(), &home_text))
                     .collect();
-                Ok(blank(&Value::Array(cells).to_string(), &home_text))
+                // A plugin registry row's generated_hash covers `lastUpdated` (state.ts).
+                if let (Some(p), Some(h)) = (path_at, hash_at)
+                    && cells[p].as_str().is_some_and(|p| registry.is_match(p))
+                {
+                    cells[h] = Value::from("[CLOCK]");
+                }
+                let text = hex64
+                    .replace_all(&Value::Array(cells).to_string(), |c: &regex::Captures| {
+                        hashes
+                            .get(&c[0])
+                            .cloned()
+                            .unwrap_or_else(|| c[0].to_owned())
+                    })
+                    .into_owned();
+                Ok(blank(&text, &home_text))
             })
             .unwrap()
             .map(Result::unwrap)
@@ -535,6 +596,12 @@ fn replay_state(home: &Path) -> String {
     let mut state = serde_json::Map::new();
     state.insert("db".into(), rows.into());
     state.insert("home".into(), files.into());
+    if projects.is_some() {
+        let mut project_files: Vec<String> =
+            project_files.iter().map(|f| blank(f, &home_text)).collect();
+        project_files.sort_by(by_bytes);
+        state.insert("projects".into(), project_files.into());
+    }
     format!(
         "{}\n",
         serde_json::to_string_pretty(&Value::Object(state)).unwrap()
@@ -574,6 +641,7 @@ fn replay_group(dir: &Path) -> Vec<String> {
         }
     }
     let group = dir.file_name().unwrap().to_string_lossy().into_owned();
+    let projects_dir = PathBuf::from("/tmp/ht-agent-projects").join(&group);
     if setup.join("projects").is_dir() {
         let projects = PathBuf::from("/tmp/ht-agent-projects").join(&group);
         let _ = std::fs::remove_dir_all(&projects);
@@ -596,11 +664,19 @@ fn replay_group(dir: &Path) -> Vec<String> {
     };
     let mut failures = Vec::new();
     for case in &cases {
+        let wants_projects = case.request.target.split_once('?').is_some_and(|(_, q)| {
+            q.split('&')
+                .any(|p| p == "projects" || p.starts_with("projects="))
+        });
         let response = if case.request.target.split('?').next() == Some(STATE_PATH) {
             Some(agent_rs::Response {
                 status: 200,
                 headers: vec![("content-type".into(), "application/json".into())],
-                body: replay_state(Path::new(&home)).into_bytes(),
+                body: replay_state(
+                    Path::new(&home),
+                    wants_projects.then_some(projects_dir.as_path()),
+                )
+                .into_bytes(),
             })
         } else {
             agent_rs::handle(&case.request, &ctx)
