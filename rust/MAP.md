@@ -320,7 +320,7 @@ normalizers and wildcards. Every case of a group must be answered by Rust, so `c
 | Route group | State | Notes |
 | --- | --- | --- |
 | `core`: `OPTIONS *`, `withCors`, `GET /v1/health`, `auth.ts` | done | 21 cases. `first_run` is the boot state the caller passes |
-| boot: `bootAgentDatabase` (`assertHomeWritable`, `bootstrapLocalLibrary`) | done | `agent_rs::boot::boot`. `tests/make-boot-fixtures.ts` boots the original on 5 HOMEs (fresh, twice, harness files, set and blank pointers); `tests/boot_fixtures.rs` compares every table's rows and the files under `~/.harnesstap`. Attachment order is compared as a set: it follows `ORDER BY updated_at DESC` over rows written in one millisecond, so it changes between runs of the original. Held: the legacy `default` profile rename (nothing written) |
+| boot: `bootAgentDatabase` (`assertHomeWritable`, `bootstrapLocalLibrary`) | done | `agent_rs::boot::boot`. `tests/make-boot-fixtures.ts` boots the original on 9 HOMEs (fresh, twice, harness files, set and blank pointers, another profile, a resource added after the seed, an active pointer cleared or pointing elsewhere between boots); `tests/boot_fixtures.rs` compares every table's rows and the files under `~/.harnesstap`. Attachment order is compared as a set: it follows `ORDER BY updated_at DESC` over rows written in one millisecond, so it changes between runs of the original. Held: the legacy `default` profile rename (nothing written) |
 | `environments`: `GET /v1/environments` | done | 5 cases, replayed after the Rust boot |
 
 ### Wave 4: cutover
