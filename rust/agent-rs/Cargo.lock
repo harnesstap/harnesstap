@@ -12,6 +12,7 @@ dependencies = [
  "emit-rs",
  "harness-rs",
  "harness-scope-rs",
+ "host-plugins-rs",
  "js-json-rs",
  "models-rs",
  "platforms-rs",

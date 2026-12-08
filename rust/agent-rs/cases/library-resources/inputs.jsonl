@@ -1,0 +1,3 @@
+{"name": "library-resources-01-no-token", "method": "GET", "path": "/v1/library/resources"}
+{"name": "library-resources-02-list", "method": "GET", "path": "/v1/library/resources?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resources-03-origin", "method": "GET", "path": "/v1/library/resources?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}

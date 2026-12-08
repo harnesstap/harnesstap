@@ -17,6 +17,7 @@ mod environments;
 mod harness;
 mod health;
 mod library;
+mod library_resources;
 mod profiles;
 mod stash;
 mod telemetry;
@@ -131,6 +132,9 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/harness") => harness::handle_harness_get(request, &target, ctx)?,
         ("PUT", "/v1/harness") => harness::handle_harness_put(request, ctx)?,
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
+        ("GET", "/v1/library/resources") => {
+            library_resources::handle_library_resources(request, ctx)?
+        }
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
