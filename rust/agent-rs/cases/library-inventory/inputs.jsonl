@@ -24,3 +24,5 @@
 {"name": "library-inventory-24", "method": "GET", "path": "/v1/library/inventory?step=24&type=plugin", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-inventory-25", "method": "GET", "path": "/v1/library/inventory?step=25&q=skill%3A%20%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-inventory-26", "method": "GET", "path": "/v1/library/inventory?step=26&limit=3x&offset=2.9", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-inventory-27", "method": "GET", "path": "/v1/library/inventory?step=27&q=dup%40mkt-b", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-inventory-28", "method": "GET", "path": "/v1/library/inventory?step=28&q=lonely%40mkt-c", "headers": {"Authorization": "Bearer ht-replay-token"}}

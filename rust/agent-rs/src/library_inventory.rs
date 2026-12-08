@@ -136,17 +136,14 @@ fn build_rows(mctx: &models_rs::Ctx) -> Option<Vec<Row>> {
     Some(rows)
 }
 
-/// `registeredHarnessIds`: the default preference's harnesses, empties and repeats dropped.
+/// `registeredHarnessIds`: the default preference, already normalized by the model.
 fn registered_harness_ids(mctx: &models_rs::Ctx) -> Option<Vec<String>> {
-    let mut ids: Vec<String> = Vec::new();
-    if let Some(preference) = models_rs::harness::get_harness_preference(mctx).ok()? {
-        for id in preference.registered_harnesses {
-            if !id.is_empty() && !ids.contains(&id) {
-                ids.push(id);
-            }
-        }
-    }
-    Some(ids)
+    Some(
+        models_rs::harness::get_harness_preference(mctx)
+            .ok()?
+            .map(|preference| preference.registered_harnesses)
+            .unwrap_or_default(),
+    )
 }
 
 /// `resourceToInventoryRow`. A listed resource has no harness scope, so it applies wherever a
@@ -174,18 +171,9 @@ fn resource_row(resource: &Resource, registered: &[String]) -> Option<Row> {
         map.insert("apply_harnesses".into(), json!(registered));
         map.insert("apply_not_set_up".into(), json!(registered.is_empty()));
     }
-    // resourceHumanName reads a row's `hook` wire, never its stored body.
-    let metadata = match &hook {
-        Some(h) => json!({"event": h["event"], "script": h["script"]}),
-        None => json!({}),
-    };
-    let shown = Resource {
-        content: String::new(),
-        metadata,
-        namespace: namespace.clone().unwrap_or_default(),
-        origin_ref: origin_ref.clone().unwrap_or_default(),
-        ..resource.clone()
-    };
+    // The label reads the row's `hook` wire, which is the stored event and script (or trimmed
+    // body), so the stored resource names it the same way.
+    let shown = resource.clone();
     Some(Row {
         package: false,
         name: resource.name.clone(),
@@ -311,10 +299,8 @@ fn matches_search(rows: Vec<Row>, q: &str) -> Vec<Row> {
     if q.is_empty() {
         return rows;
     }
-    let section = q
-        .find(':')
-        .filter(|&i| i > 0)
-        .map(|i| (&q[..i], &q[i + 1..]));
+    // A colon first leaves an empty section, never a prefix, so all of `q` stays the text.
+    let section = q.find(':').map(|i| (&q[..i], &q[i + 1..]));
     let prefix = section
         .map(|(s, _)| s.to_lowercase())
         .filter(|s| TYPE_PREFIXES.contains(&s.as_str()));
