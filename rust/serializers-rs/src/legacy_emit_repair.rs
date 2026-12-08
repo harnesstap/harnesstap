@@ -233,6 +233,13 @@ pub struct LegacyEmitRepairPlan {
     result: LegacyEmitRepairResult,
 }
 
+impl LegacyEmitRepairPlan {
+    /// Whether the repair would rewrite, remove or forget nothing.
+    pub fn is_empty(&self) -> bool {
+        self.steps.is_empty() && self.removable.is_empty()
+    }
+}
+
 /// Plans `repairLegacyHarnessEmits`: reads rows and files, writes nothing. `guard` sees every
 /// path the repair would rewrite (`true`) or hand to the safe removal (`false`); its error ends
 /// the plan. An error here is the one the original throws, after the caller's earlier steps.
@@ -409,6 +416,19 @@ mod tests {
 
     fn u(s: &str) -> Vec<u16> {
         s.encode_utf16().collect()
+    }
+
+    #[test]
+    fn a_plan_is_empty_without_steps_or_removals() {
+        let plan = |steps: Vec<Step>, removable: Vec<String>| LegacyEmitRepairPlan {
+            rows_by_path: Vec::new(),
+            steps,
+            removable,
+            result: LegacyEmitRepairResult::default(),
+        };
+        assert!(plan(Vec::new(), Vec::new()).is_empty());
+        assert!(!plan(vec![Step::Forget(".roomodes".into())], Vec::new()).is_empty());
+        assert!(!plan(Vec::new(), vec![".roomodes".into()]).is_empty());
     }
 
     #[test]
