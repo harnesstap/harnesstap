@@ -318,8 +318,10 @@ bearer token fixed to `ht-replay-token`, and runs `rust-anything app record --ht
 `cases/<group>/inputs.jsonl` in a scratch repository, so `app-cases/rust-anything.json` stays a
 CLI config. The cases are copied into `cases/<group>/`. `tests/replay.rs` replays every group
 against `agent_rs::handle` the way `app replay` replays a server: one fresh HOME per group,
-requests in case-name order, status, recorded headers and body compared with the recording's
-normalizers and wildcards. Every case of a group must be answered by Rust, so `cargo test`
+requests in case-name order, status, recorded headers and body. A JSON body is compared as a
+tree: same keys in the same order, same array items, and a recorded `[..]` stands for exactly one
+scalar. Strings are compared after the recording's normalizers, with the replay HOME written as
+the recorder's. Only bodies that are not JSON, and headers, use text wildcards. Every case of a group must be answered by Rust, so `cargo test`
 (rust-check) is the route replay.
 
 Listing order: the sidecar runs on Bun, whose `readdirSync` returns names in the file system's
