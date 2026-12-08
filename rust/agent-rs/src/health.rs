@@ -5,10 +5,9 @@ use serde_json::json;
 use crate::{Ctx, Response};
 
 /// `resolveHomeRoot`: `HOME`, else `USERPROFILE`, else `os.homedir()`.
-pub(crate) fn resolve_home_root(ctx: &Ctx) -> String {
-    ctx.env
-        .var("HOME")
-        .or_else(|| ctx.env.var("USERPROFILE"))
+pub(crate) fn resolve_home_root_in(env: &dyn db_rs::paths::Env) -> String {
+    env.var("HOME")
+        .or_else(|| env.var("USERPROFILE"))
         .unwrap_or_else(os_homedir)
 }
 
@@ -27,7 +26,7 @@ pub(crate) fn handle_health(ctx: &Ctx) -> Response {
             "version": ctx.version,
             "port": ctx.port,
             "first_run": ctx.first_run,
-            "home": resolve_home_root(ctx),
+            "home": resolve_home_root_in(ctx.env),
         }),
     )
 }
@@ -42,14 +41,7 @@ mod tests {
                 .find(|(k, _)| *k == name)
                 .map(|(_, v)| (*v).to_owned())
         };
-        let ctx = Ctx {
-            token: "",
-            port: 0,
-            version: "",
-            first_run: false,
-            env: &env,
-        };
-        resolve_home_root(&ctx)
+        resolve_home_root_in(&env)
     }
 
     #[test]

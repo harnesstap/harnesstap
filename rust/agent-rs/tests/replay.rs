@@ -205,12 +205,13 @@ fn replay_group(dir: &Path) -> Vec<String> {
     let vars = sandbox_env(&home);
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();
-    let db = db_rs::paths::db_path(&env);
+    // The original boots before it listens (`bootAgentDatabase`).
+    let first_run = agent_rs::boot::boot(&env).unwrap();
     let ctx = agent_rs::Ctx {
         token: REPLAY_TOKEN,
         port: 7474,
         version: &version,
-        first_run: !Path::new(&db).exists(),
+        first_run,
         env: &env,
     };
     let mut failures = Vec::new();

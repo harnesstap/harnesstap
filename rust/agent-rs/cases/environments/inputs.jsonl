@@ -1,0 +1,5 @@
+{"name": "environments-01-no-token", "method": "GET", "path": "/v1/environments"}
+{"name": "environments-02-wrong-token", "method": "GET", "path": "/v1/environments", "headers": {"Authorization": "Bearer nope"}}
+{"name": "environments-03-list", "method": "GET", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environments-04-list-query-origin", "method": "GET", "path": "/v1/environments?scope=home", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}
+{"name": "environments-05-health-after-boot", "method": "GET", "path": "/v1/health"}

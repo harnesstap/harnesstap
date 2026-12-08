@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/environments"
+
+[request.headers]
+Authorization = "Bearer nope"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
