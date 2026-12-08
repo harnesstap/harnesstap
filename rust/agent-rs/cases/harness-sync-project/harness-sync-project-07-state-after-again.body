@@ -1,0 +1,93 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\".claude/commands/test.md\",\"sha256:00ecd8c6e2426efd5f4493e47a58811e32a30c403b158c1ad8ce083de7ca69c7\",\"[TS]\"]",
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\".claude/skills/alpha/SKILL.md\",\"sha256:d068020be529987ba93a5b56650940874a563ed2146ce00291d0dec7791e7769\",\"[TS]\"]",
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\".cursor/rules/style.mdc\",\"sha256:04e738519545ec0bcb19a96120ce3bd0ded30406b1172d0e4b51a52c60ecfd64\",\"[TS]\"]",
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\".mcp.json\",\"sha256:7f338296375dec9f3264101641500f0ce0072528a3a76c506a52c2b7ca4e104e\",\"[TS]\"]",
+      "[\"[ULID]\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"CLAUDE.md\",\"sha256:63156e9b5fbf924d643c8db8c47d238db234d48e6a3ff7a654fbe4433b5ea26a\",\"[TS]\"]"
+    ],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [
+      "[\"[ULID]\",\"\",\"path:/tmp/ht-agent-projects/harness-sync-project/p1\",\"p1\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [
+      "[\"[ULID]\",\"[ULID]\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"cursor\",\".cursor/mcp.json\",\"edit-file\",\"mcp_server:fs\",\"sha256:a09c2561eaa81dfea283678ade838c85f9290e667473ee652313bd9ea453259b\",0,\"[TS]\",\"[TS]\",\"{\\\"mcpServers.fs.args\\\":[\\\"5a153541ae9658d4\\\"],\\\"mcpServers.fs.command\\\":[\\\"9d141730c5ec2795\\\"]}\"]",
+      "[\"[ULID]\",\"[ULID]\",\"project\",null,\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"cursor\",\".cursor/rules/claude-instructions.mdc\",\"delete-file\",\"instruction:claude-instructions\",\"sha256:cf888d9ae80920edd92fcd8eb70037c1f90953d91694befd8ce46e3d1bcec84a\",0,\"[TS]\",\"[TS]\",null]"
+    ],
+    "resources": [
+      "[\"[ULID]\",\"command\",\"test\",\"\",\"Run the tests.\\n\",\"{}\",\".claude/commands/test.md\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"sha256:cd6707c5f1489275c409db04cf09909c8e787b1fd75847f82d39c56ed2868eab\",\"blobs/sha256/cd/cd6707c5f1489275c409db04cf09909c8e787b1fd75847f82d39c56ed2868eab\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"claude-instructions\",\"\",\"# Project notes\\n\\nBuild with make.\\n\",\"{}\",\"CLAUDE.md\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"sha256:9ed920d7193b6550e4bf79493a3b8e2350a75d6a84cc9f97281978ac839d78e5\",\"blobs/sha256/9e/9ed920d7193b6550e4bf79493a3b8e2350a75d6a84cc9f97281978ac839d78e5\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"style\",\"Style\",\"Use tabs.\",\"{}\",\".cursor/rules/style.mdc\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"mcp_server\",\"fs\",\"\",\"\",\"{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"fs-server\\\"]}\",\".mcp.json\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"sha256:6c9d67a5210bc15176ec207777a2b4d12e310b53dd89061e3dfcb1c65710679c\",\"blobs/sha256/6c/6c9d67a5210bc15176ec207777a2b4d12e310b53dd89061e3dfcb1c65710679c\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"alpha\",\"Alpha skill\",\"---\\nname: alpha\\ndescription: Alpha skill\\n---\\nDo alpha.\\n\",\"{}\",\".claude/skills/alpha/SKILL.md\",\"\",\"local_snapshot\",\"/tmp/ht-agent-projects/harness-sync-project/p1\",\"sha256:a4f2c5d288fde78b61b09cfbab446ff7af42ab7bbba79a7d3da83d699378e0ca\",\"blobs/sha256/a4/a4f2c5d288fde78b61b09cfbab446ff7af42ab7bbba79a7d3da83d699378e0ca\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [
+      "[\"[ULID]\",\"[ULID]\",\"Before harness sync (claude-code, cursor)\",\"{\\\"plugins\\\":[],\\\"resources\\\":[{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"claude-instructions\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\"CLAUDE.md\\\",\\\"id\\\":\\\"sync:instruction:claude-instructions:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\"CLAUDE.md\\\",\\\"content_hash\\\":\\\"sha256:9ed920d7193b6550e4bf79493a3b8e2350a75d6a84cc9f97281978ac839d78e5\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"skill\\\",\\\"name\\\":\\\"alpha\\\",\\\"description\\\":\\\"Alpha skill\\\",\\\"content\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".claude/skills/alpha/SKILL.md\\\",\\\"id\\\":\\\"sync:skill:alpha:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".claude/skills/alpha/SKILL.md\\\",\\\"content_hash\\\":\\\"sha256:a4f2c5d288fde78b61b09cfbab446ff7af42ab7bbba79a7d3da83d699378e0ca\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"mcp_server\\\",\\\"name\\\":\\\"fs\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"\\\",\\\"metadata\\\":{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"fs-server\\\"],\\\"connection_type\\\":\\\"stdio\\\"},\\\"source\\\":\\\"manual\\\",\\\"id\\\":\\\"sync:mcp_server:fs:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".cursor/mcp.json\\\",\\\"content_hash\\\":\\\"sha256:20de03b862466db7bb867ff0c0455098bca9de498707a8bb1a3b15c25ef428ae\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"command\\\",\\\"name\\\":\\\"test\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"Run the tests.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".claude/commands/test.md\\\",\\\"id\\\":\\\"sync:command:test:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".claude/commands/test.md\\\",\\\"content_hash\\\":\\\"sha256:cd6707c5f1489275c409db04cf09909c8e787b1fd75847f82d39c56ed2868eab\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"style\\\",\\\"description\\\":\\\"Style\\\",\\\"content\\\":\\\"Use tabs.\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".cursor/rules/style.mdc\\\",\\\"id\\\":\\\"sync:instruction:style:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".cursor/rules/style.mdc\\\",\\\"content_hash\\\":\\\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"}],\\\"platform_files\\\":{\\\"claude-code\\\":{\\\"CLAUDE.md\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\\n\\\\nUse tabs.\\\",\\\".mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": { \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\", \\\\\\\"args\\\\\\\": [\\\\\\\"fs-server\\\\\\\"] }\\\\n  }\\\\n}\\\\n\\\",\\\".claude/commands/test.md\\\":\\\"Run the tests.\\\\n\\\",\\\".claude/skills/alpha/SKILL.md\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\"},\\\"cursor\\\":{\\\".cursor/rules/claude-instructions.mdc\\\":\\\"---\\\\ndescription: claude-instructions\\\\nalwaysApply: true\\\\n---\\\\n# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse tabs.\\\\n\\\",\\\".cursor/mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": {\\\\n      \\\\\\\"type\\\\\\\": \\\\\\\"stdio\\\\\\\",\\\\n      \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\",\\\\n      \\\\\\\"args\\\\\\\": [\\\\n        \\\\\\\"fs-server\\\\\\\"\\\\n      ]\\\\n    }\\\\n  }\\\\n}\\\\n\\\"}},\\\"disk_files\\\":{\\\"CLAUDE.md\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\".mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": { \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\", \\\\\\\"args\\\\\\\": [\\\\\\\"fs-server\\\\\\\"] }\\\\n  }\\\\n}\\\\n\\\",\\\".claude/commands/test.md\\\":\\\"Run the tests.\\\\n\\\",\\\".claude/skills/alpha/SKILL.md\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\",\\\".cursor/rules/claude-instructions.mdc\\\":\\\"---\\\\ndescription: claude-instructions\\\\nalwaysApply: true\\\\n---\\\\n# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse tabs.\\\\n\\\",\\\".cursor/mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": {\\\\n      \\\\\\\"type\\\\\\\": \\\\\\\"stdio\\\\\\\",\\\\n      \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\",\\\\n      \\\\\\\"args\\\\\\\": [\\\\n        \\\\\\\"fs-server\\\\\\\"\\\\n      ]\\\\n    }\\\\n  }\\\\n}\\\\n\\\"},\\\"disk_modes\\\":{\\\"CLAUDE.md\\\":420,\\\".mcp.json\\\":420,\\\".claude/commands/test.md\\\":420,\\\".claude/skills/alpha/SKILL.md\\\":420,\\\".cursor/rules/claude-instructions.mdc\\\":420,\\\".cursor/rules/style.mdc\\\":420,\\\".cursor/mcp.json\\\":420}}\",\"[TS]\"]",
+      "[\"[ULID]\",\"[ULID]\",\"Before harness sync (claude-code, cursor)\",\"{\\\"plugins\\\":[],\\\"resources\\\":[{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"claude-instructions\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\"CLAUDE.md\\\",\\\"id\\\":\\\"sync:instruction:claude-instructions:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\"CLAUDE.md\\\",\\\"content_hash\\\":\\\"sha256:9ed920d7193b6550e4bf79493a3b8e2350a75d6a84cc9f97281978ac839d78e5\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"skill\\\",\\\"name\\\":\\\"alpha\\\",\\\"description\\\":\\\"Alpha skill\\\",\\\"content\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".claude/skills/alpha/SKILL.md\\\",\\\"id\\\":\\\"sync:skill:alpha:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".claude/skills/alpha/SKILL.md\\\",\\\"content_hash\\\":\\\"sha256:a4f2c5d288fde78b61b09cfbab446ff7af42ab7bbba79a7d3da83d699378e0ca\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"mcp_server\\\",\\\"name\\\":\\\"fs\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"\\\",\\\"metadata\\\":{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"fs-server\\\"]},\\\"source\\\":\\\"manual\\\",\\\"id\\\":\\\"sync:mcp_server:fs:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".mcp.json\\\",\\\"content_hash\\\":\\\"sha256:6c9d67a5210bc15176ec207777a2b4d12e310b53dd89061e3dfcb1c65710679c\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"command\\\",\\\"name\\\":\\\"test\\\",\\\"description\\\":\\\"\\\",\\\"content\\\":\\\"Run the tests.\\\\n\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".claude/commands/test.md\\\",\\\"id\\\":\\\"sync:command:test:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".claude/commands/test.md\\\",\\\"content_hash\\\":\\\"sha256:cd6707c5f1489275c409db04cf09909c8e787b1fd75847f82d39c56ed2868eab\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"},{\\\"type\\\":\\\"instruction\\\",\\\"name\\\":\\\"style\\\",\\\"description\\\":\\\"Style\\\",\\\"content\\\":\\\"Use tabs.\\\",\\\"metadata\\\":{},\\\"source\\\":\\\".cursor/rules/style.mdc\\\",\\\"id\\\":\\\"sync:instruction:style:\\\",\\\"namespace\\\":\\\"\\\",\\\"origin_kind\\\":\\\"manual\\\",\\\"origin_ref\\\":\\\".cursor/rules/style.mdc\\\",\\\"content_hash\\\":\\\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\\\",\\\"content_blob_ref\\\":\\\"\\\",\\\"created_at\\\":\\\"\\\",\\\"updated_at\\\":\\\"\\\"}],\\\"platform_files\\\":{\\\"claude-code\\\":{\\\"CLAUDE.md\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\\n\\\\nUse tabs.\\\",\\\".mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": { \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\", \\\\\\\"args\\\\\\\": [\\\\\\\"fs-server\\\\\\\"] }\\\\n  }\\\\n}\\\\n\\\",\\\".claude/commands/test.md\\\":\\\"Run the tests.\\\\n\\\",\\\".claude/skills/alpha/SKILL.md\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\"},\\\"cursor\\\":{\\\".cursor/rules/claude-instructions.mdc\\\":\\\"---\\\\ndescription: claude-instructions\\\\nalwaysApply: true\\\\n---\\\\n# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse tabs.\\\\n\\\",\\\".cursor/mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": {\\\\n      \\\\\\\"type\\\\\\\": \\\\\\\"stdio\\\\\\\",\\\\n      \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\",\\\\n      \\\\\\\"args\\\\\\\": [\\\\n        \\\\\\\"fs-server\\\\\\\"\\\\n      ]\\\\n    }\\\\n  }\\\\n}\\\\n\\\"}},\\\"disk_files\\\":{\\\"CLAUDE.md\\\":\\\"# Project notes\\\\n\\\\nBuild with make.\\\\n\\\",\\\".mcp.json\\\":\\\"{\\\\n  \\\\\\\"mcpServers\\\\\\\": {\\\\n    \\\\\\\"fs\\\\\\\": { \\\\\\\"command\\\\\\\": \\\\\\\"npx\\\\\\\", \\\\\\\"args\\\\\\\": [\\\\\\\"fs-server\\\\\\\"] }\\\\n  }\\\\n}\\\\n\\\",\\\".claude/commands/test.md\\\":\\\"Run the tests.\\\\n\\\",\\\".claude/skills/alpha/SKILL.md\\\":\\\"---\\\\nname: alpha\\\\ndescription: Alpha skill\\\\n---\\\\nDo alpha.\\\\n\\\",\\\".cursor/rules/style.mdc\\\":\\\"---\\\\ndescription: Style\\\\nalwaysApply: true\\\\n---\\\\nUse tabs.\\\\n\\\"},\\\"disk_modes\\\":{\\\"CLAUDE.md\\\":420,\\\".mcp.json\\\":420,\\\".claude/commands/test.md\\\":420,\\\".claude/skills/alpha/SKILL.md\\\":420,\\\".cursor/rules/style.mdc\\\":420},\\\"absent_paths\\\":[\\\".cursor/rules/claude-instructions.mdc\\\",\\\".cursor/mcp.json\\\"]}\",\"[TS]\"]"
+    ],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/6c",
+    "d .harnesstap/blobs/sha256/9e",
+    "d .harnesstap/blobs/sha256/a4",
+    "d .harnesstap/blobs/sha256/cd",
+    "d .harnesstap/blobs/sha256/f1",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/6c/6c9d67a5210bc15176ec207777a2b4d12e310b53dd89061e3dfcb1c65710679c 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f .harnesstap/blobs/sha256/9e/9ed920d7193b6550e4bf79493a3b8e2350a75d6a84cc9f97281978ac839d78e5 644 8d4a28e85e407828d0345ca3e9dd92aa2bb18d1e5d9bc9ef1480316e7a6e3513",
+    "f .harnesstap/blobs/sha256/a4/a4f2c5d288fde78b61b09cfbab446ff7af42ab7bbba79a7d3da83d699378e0ca 644 3ad824bfa32d2dc2f429fb9658dbfc6e3306a43842c683ffdc26a01767b62d4f",
+    "f .harnesstap/blobs/sha256/cd/cd6707c5f1489275c409db04cf09909c8e787b1fd75847f82d39c56ed2868eab 644 f86d6e98791303218361ab75cdd635cd7ccf10b75742205ce1d7a63f6e298cfe",
+    "f .harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013 644 3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1"
+  ],
+  "projects": [
+    "d p1",
+    "d p1/.claude",
+    "d p1/.claude/commands",
+    "d p1/.claude/skills",
+    "d p1/.claude/skills/alpha",
+    "d p1/.cursor",
+    "d p1/.cursor/rules",
+    "f p1/.claude/commands/test.md 644 f86d6e98791303218361ab75cdd635cd7ccf10b75742205ce1d7a63f6e298cfe",
+    "f p1/.claude/skills/alpha/SKILL.md 644 3ad824bfa32d2dc2f429fb9658dbfc6e3306a43842c683ffdc26a01767b62d4f",
+    "f p1/.cursor/mcp.json 644 608608f92c75b2d4aa11bb1d8c6af11bbfe01ddd26674aab4b6db5d6496bec60",
+    "f p1/.cursor/rules/claude-instructions.mdc 644 238243771c53295f14d95ee15e1b4dcb79ee46e2c7b1b3b5b0f09e726c7547f8",
+    "f p1/.cursor/rules/style.mdc 644 57bbc6794395f7cca2a4ae8c6439591cf163a136da3f9363ee6e891499a2276d",
+    "f p1/.mcp.json 644 7a3c67eebc28a79d0782c6184f71e50b7e4dfb46ce49bd1c7d054babbac7348c",
+    "f p1/CLAUDE.md 644 8d4a28e85e407828d0345ca3e9dd92aa2bb18d1e5d9bc9ef1480316e7a6e3513"
+  ]
+}

@@ -448,13 +448,14 @@ fn blank_bytes(bytes: &[u8], home: &str) -> Vec<u8> {
 }
 
 fn walk_state(
-    home: &Path,
+    root: &Path,
     relative: &str,
     out: &mut Vec<String>,
     hashes: &mut HashMap<String, String>,
+    home: &Path,
 ) {
     use std::os::unix::fs::PermissionsExt;
-    for entry in std::fs::read_dir(home.join(relative)).unwrap().flatten() {
+    for entry in std::fs::read_dir(root.join(relative)).unwrap().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let path = if relative.is_empty() {
             name.clone()
@@ -478,14 +479,14 @@ fn walk_state(
         if SKIP_FILES.contains(&path.as_str()) {
             continue;
         }
-        let full = home.join(&path);
+        let full = root.join(&path);
         let meta = std::fs::symlink_metadata(&full).unwrap();
         if meta.file_type().is_symlink() {
             let target = std::fs::read_link(&full).unwrap();
             out.push(format!("l {path} -> {}", target.to_string_lossy()));
         } else if meta.is_dir() {
             out.push(format!("d {path}"));
-            walk_state(home, &path, out, hashes);
+            walk_state(root, &path, out, hashes, home);
         } else {
             let bytes = std::fs::read(&full).unwrap();
             let raw = sha256_hex(&bytes);
@@ -522,10 +523,15 @@ fn state_cell(value: rusqlite::types::ValueRef, home: &str) -> Value {
     }
 }
 
-fn replay_state(home: &Path) -> String {
+fn replay_state(home: &Path, projects: Option<&Path>) -> String {
     let mut files = Vec::new();
     let mut hashes = HashMap::new();
-    walk_state(home, "", &mut files, &mut hashes);
+    walk_state(home, "", &mut files, &mut hashes, home);
+    // `?projects`: the group's project folders too (outside HOME), listed the same way.
+    let mut project_files = Vec::new();
+    if let Some(projects) = projects {
+        walk_state(projects, "", &mut project_files, &mut hashes, home);
+    }
     let home_text = home.to_string_lossy();
     let mut files: Vec<String> = files.iter().map(|f| blank(f, &home_text)).collect();
     files.sort_by(by_bytes);
@@ -590,6 +596,12 @@ fn replay_state(home: &Path) -> String {
     let mut state = serde_json::Map::new();
     state.insert("db".into(), rows.into());
     state.insert("home".into(), files.into());
+    if projects.is_some() {
+        let mut project_files: Vec<String> =
+            project_files.iter().map(|f| blank(f, &home_text)).collect();
+        project_files.sort_by(by_bytes);
+        state.insert("projects".into(), project_files.into());
+    }
     format!(
         "{}\n",
         serde_json::to_string_pretty(&Value::Object(state)).unwrap()
@@ -629,6 +641,7 @@ fn replay_group(dir: &Path) -> Vec<String> {
         }
     }
     let group = dir.file_name().unwrap().to_string_lossy().into_owned();
+    let projects_dir = PathBuf::from("/tmp/ht-agent-projects").join(&group);
     if setup.join("projects").is_dir() {
         let projects = PathBuf::from("/tmp/ht-agent-projects").join(&group);
         let _ = std::fs::remove_dir_all(&projects);
@@ -651,11 +664,19 @@ fn replay_group(dir: &Path) -> Vec<String> {
     };
     let mut failures = Vec::new();
     for case in &cases {
+        let wants_projects = case.request.target.split_once('?').is_some_and(|(_, q)| {
+            q.split('&')
+                .any(|p| p == "projects" || p.starts_with("projects="))
+        });
         let response = if case.request.target.split('?').next() == Some(STATE_PATH) {
             Some(agent_rs::Response {
                 status: 200,
                 headers: vec![("content-type".into(), "application/json".into())],
-                body: replay_state(Path::new(&home)).into_bytes(),
+                body: replay_state(
+                    Path::new(&home),
+                    wants_projects.then_some(projects_dir.as_path()),
+                )
+                .into_bytes(),
             })
         } else {
             agent_rs::handle(&case.request, &ctx)
