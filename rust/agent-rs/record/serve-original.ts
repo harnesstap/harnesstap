@@ -27,11 +27,26 @@ import { dirname, join } from "node:path";
 import { spyOn } from "bun:test";
 import { getDb } from "../../../src/db/connection.ts";
 import * as token from "../../../src/agent/token.ts";
+import * as routes from "../../../src/agent/routes.ts";
 import { startAgentServer } from "../../../src/agent/serve.ts";
+import { replayState, STATE_PATH } from "./state.ts";
 
 export const REPLAY_TOKEN = "ht-replay-token";
 
 spyOn(token, "generateAgentToken").mockImplementation(() => REPLAY_TOKEN);
+
+// `GET /__replay/state` answers what the requests so far left on disk and in the library
+// (state.ts); every other request goes to the original's handler.
+const createHandler = routes.createAgentFetchHandler;
+spyOn(routes, "createAgentFetchHandler").mockImplementation((...args) => {
+  const handler = createHandler(...args);
+  return (request: Request) =>
+    new URL(request.url).pathname === STATE_PATH
+      ? new Response(replayState(process.env.HOME ?? ""), {
+          headers: { "content-type": "application/json" },
+        })
+      : handler(request);
+});
 
 const port = Number.parseInt(process.env.PORT ?? "", 10);
 if (!Number.isInteger(port)) {
