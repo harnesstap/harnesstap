@@ -1176,7 +1176,7 @@ pub fn prune_managed_cursor_local_plugins(root_path: &str, files: &[Value]) -> V
 }
 
 /// `isCursorHostManagedSkillsPath`: Cursor's own `.cursor/skills-cursor` folder and what is in it.
-fn is_cursor_host_managed_skills_path(path: &str) -> bool {
+pub fn is_cursor_host_managed_skills_path(path: &str) -> bool {
     const DIR: &str = ".cursor/skills-cursor";
     let path = path.replace('\\', "/");
     let bytes = path.as_bytes();
