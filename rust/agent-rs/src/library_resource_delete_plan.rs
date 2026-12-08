@@ -660,6 +660,7 @@ mod tests {
         std::os::unix::fs::symlink(format!("{dir}/out.md"), format!("{root}/escape.md")).unwrap();
         std::os::unix::fs::symlink(format!("{root}/sub/in.md"), format!("{dir}/into.md")).unwrap();
         std::os::unix::fs::symlink(&dir, format!("{root}/up")).unwrap();
+        std::os::unix::fs::symlink(format!("{root}/sub"), format!("{dir}/side")).unwrap();
         let safe = |p: &str| is_safe_absolute_path(&root, p);
         assert_eq!(safe(&format!("{root}/sub/in.md")), Some(true));
         assert_eq!(safe(&format!("{root}/new/deeper/x.md")), Some(true));
@@ -667,6 +668,8 @@ mod tests {
         assert_eq!(safe(&format!("{dir}/into.md")), Some(false));
         assert_eq!(safe(&format!("{root}/up/missing.md")), Some(false));
         assert_eq!(safe(&format!("{dir}/out.md")), Some(false));
+        // Outside by name, though its folder links back in.
+        assert_eq!(safe(&format!("{dir}/side/in.md")), Some(false));
         let _ = fs::remove_dir_all(&dir);
     }
 }
