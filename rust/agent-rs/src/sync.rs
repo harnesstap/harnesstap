@@ -137,4 +137,42 @@ mod tests {
         assert_eq!(parse("1").unwrap_err().status, 400);
         assert_eq!(parse("{").unwrap_err().status, 400);
     }
+
+    #[test]
+    fn syncs_past_the_refusals_and_relative_projects_are_held() {
+        let root = std::env::temp_dir().join(format!("agent-rs-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let home = root.join("home").to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 7474,
+            version: "0.0.0",
+            first_run: false,
+            env: &env,
+        };
+        crate::boot::boot(&env).unwrap();
+        let sync = |body: &str| {
+            handle_harness_sync(
+                &Request {
+                    method: "POST".into(),
+                    target: "/v1/harness/sync".into(),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: body.as_bytes().to_vec(),
+                },
+                &ctx,
+            )
+            .map(|r| r.status)
+        };
+        let set = |harnesses: &[&str]| {
+            let db = open_library(&env).unwrap();
+            models_rs::harness::set_harness_preference(&model(&db, &env), harnesses).unwrap();
+        };
+        set(&["claude-code"]);
+        assert_eq!(sync("{}"), Some(400));
+        assert_eq!(sync(r#"{"project":"relative/p1"}"#), None);
+        set(&["claude-code", "cursor"]);
+        assert_eq!(sync("{}"), None);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }
