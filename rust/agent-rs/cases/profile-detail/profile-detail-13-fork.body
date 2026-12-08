@@ -1,1 +1,1 @@
-{"profile":{"id":"[..]","name":"forked","version":"1.0.0","description":"","tags":["profile"],"dirty":false,"updated_at":"[..]"},"active":false,"dependencies":[],"resources":[],"upstream":{"kind":"fork","ref":"parent","version_at_link":"1.2.0"}}
+{"profile":{"id":"seed-p6","name":"forked","version":"1.0.0","description":"","tags":["profile"],"dirty":false,"updated_at":"[..]"},"active":false,"dependencies":[],"resources":[],"upstream":{"kind":"fork","ref":"parent","version_at_link":"1.2.0"}}

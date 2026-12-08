@@ -3,8 +3,8 @@
 //! dependencies, direct attachments and, for a kept-in-sync profile, its upstream link,
 //! hidden entries and inherited items.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a library that
-//! cannot be read, and an inherited-items failure other than a missing parent.
+//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, and a library that
+//! cannot be read.
 
 use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
 use plugin_model_rs::{AttachedResource, Plugin};
@@ -221,11 +221,11 @@ fn extends_detail(
         Ok(items) => {
             out.insert("inherited".into(), serde_json::to_value(items).ok()?);
         }
-        Err(message) if message == plugin_model_rs::extends::parent_missing_error(plugin) => {
+        // Any failure, a missing parent above all, reads as `parent_missing`, as in the original.
+        Err(message) => {
             out.insert("inherited".into(), json!([]));
             out.insert("parent_missing".into(), json!(message));
         }
-        Err(_) => return None,
     }
     Some(())
 }
