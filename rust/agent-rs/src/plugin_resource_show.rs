@@ -715,12 +715,8 @@ fn checkout_plugin_manifest_version(
     let Some(root) = resolve_marketplace_root(home, harnesstap_dir, marketplace) else {
         return Some(None);
     };
-    let relative = trim(path.as_deref().unwrap_or(""));
-    let plugin_dir = if relative == "." || relative == "./" {
-        root
-    } else {
-        join(&[&root, relative])
-    };
+    // `.` and `./` name the root, as `join` already makes them.
+    let plugin_dir = join(&[&root, trim(path.as_deref().unwrap_or(""))]);
     if !exists(&plugin_dir) {
         return Some(None);
     }
@@ -739,7 +735,7 @@ fn read_host_plugin_source_snapshot(
         _ => return None,
     };
     match row.get("git_refs")? {
-        Value::Object(refs) if row.is_object() => Some(refs.clone()),
+        Value::Object(refs) => Some(refs.clone()),
         _ => None,
     }
 }
@@ -930,6 +926,25 @@ mod tests {
         assert_eq!(contained_file(&root, "sub", "/"), None);
         assert_eq!(contained_file(&root, "  ", "/"), None);
         assert_eq!(contained_file(&format!("{dir}/file"), ".", "/"), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn source_snapshots() {
+        let dir = temp_dir("snapshot");
+        let write = |text: &str| std::fs::write(format!("{dir}/{SNAPSHOT_FILE}"), text).unwrap();
+        let refs = |r: &str| read_host_plugin_source_snapshot(r, &dir).map(|m| m.len());
+        write(r#"{"a@m":{"git_refs":{"1.0.0":"x"}},"b@m":{"git_refs":[]},"c@m":"s"}"#);
+        assert_eq!(refs("a@m"), Some(1));
+        assert_eq!(refs("b@m"), None);
+        assert_eq!(refs("c@m"), None);
+        assert_eq!(refs("__proto__"), None);
+        write(r#"[{"git_refs":{"1":"x","2":"y"}}]"#);
+        assert_eq!(refs("0"), Some(2));
+        assert_eq!(refs("00"), None);
+        assert_eq!(refs("a@m"), None);
+        write("not json");
+        assert_eq!(refs("a@m"), None);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
