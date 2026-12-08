@@ -54,6 +54,21 @@ fn openable(path: &str) -> Option<Option<String>> {
     Some(None)
 }
 
+/// `resolveExistingEditorPath(candidate)` with no lookup roots: the trimmed candidate expanded
+/// (`~/`, relative to `cwd`), then its file or its folder's `SKILL.md`. `None` hands back a real
+/// path that is not UTF-8.
+pub fn resolve_existing_editor_path(
+    candidate: &str,
+    home: &str,
+    cwd: &str,
+) -> Option<Option<String>> {
+    let trimmed = trim(candidate);
+    if trimmed.is_empty() {
+        return Some(None);
+    }
+    openable(&expand(trimmed, home, cwd))
+}
+
 /// `resolveExistingResourceFilesystemPath(resource, pathHint)`, relative paths resolved against `cwd`.
 /// `None` hands back (an install root the port holds, a real path that is not UTF-8).
 pub fn resolve_existing_resource_filesystem_path(

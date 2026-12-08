@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-snap-manual","type":"command","name":"snap","namespace":null,"description":null,"source":"manual","origin_kind":"local_snapshot","origin_ref":"/tmp/ht-nowhere","filesystem_path":null,"updated_at":"[..]","content":"kept","content_truncated":false,"attached_profiles":[],"attached_plugins":[],"active_profile":"global default","in_active_profile":false}}

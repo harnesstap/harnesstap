@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-notes","type":"rule","name":"notes","namespace":null,"description":null,"source":"manual","origin_kind":"manual","origin_ref":null,"filesystem_path":null,"updated_at":"[..]","content":"stored","content_truncated":false,"attached_profiles":[],"attached_plugins":["global default"],"active_profile":"global default","in_active_profile":false}}
