@@ -168,6 +168,12 @@ fn read_from_path_hint(hint: &str, home: &str, cwd: &str) -> Option<Result<Optio
     Some(read().map(Some))
 }
 
+/// A path the MCP overlay tries: trimmed, not blank, not `manual`.
+fn mcp_file_candidate(candidate: &str) -> Option<&str> {
+    let trimmed = trim(candidate);
+    (!trimmed.is_empty() && trimmed != "manual").then_some(trimmed)
+}
+
 /// `overlayMcpServerDetail`: the server's entry from the first of the path hint, `source` and
 /// `origin_ref` whose file holds it, else the entry the metadata describes, else the stored
 /// body. `None` hands back a path that is not UTF-8 or a number JSON cannot hold.
@@ -182,10 +188,7 @@ fn mcp_server_overlay(
         Some(resource.source.as_str()),
         Some(resource.origin_ref.as_str()),
     ] {
-        let Some(trimmed) = candidate
-            .map(trim)
-            .filter(|c| !c.is_empty() && *c != "manual")
-        else {
+        let Some(trimmed) = candidate.and_then(mcp_file_candidate) else {
             continue;
         };
         if let Ok(Some(on_disk)) = read_from_path_hint(trimmed, home, cwd)?
@@ -348,6 +351,14 @@ fn over_limit(content: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mcp_file_candidates() {
+        assert_eq!(mcp_file_candidate(" a.json "), Some("a.json"));
+        assert_eq!(mcp_file_candidate("  "), None);
+        assert_eq!(mcp_file_candidate(" manual "), None);
+        assert_eq!(mcp_file_candidate("manual.json"), Some("manual.json"));
+    }
 
     #[test]
     fn mcp_entries_from_files() {
