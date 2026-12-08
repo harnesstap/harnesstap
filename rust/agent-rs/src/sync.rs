@@ -241,20 +241,24 @@ mod tests {
         std::fs::create_dir_all(&project).unwrap();
         assert_eq!(sync(&format!(r#"{{"project":"{project}"}}"#)), None);
 
-        // A shared config the sync would back up and rewrite: held.
+        // A legacy Roo emit the repair would forget (its file is gone): held, as removals are.
         let write = |path: &str, content: &str| {
             let full = std::path::Path::new(&home).join(path);
             std::fs::create_dir_all(full.parent().unwrap()).unwrap();
             std::fs::write(full, content).unwrap();
         };
-        write(
-            ".claude.json",
-            r#"{"mcpServers":{"fs":{"command":"npx","args":["fs"]}}}"#,
-        );
-        write(".cursor/mcp.json", r#"{"mcpServers":{}}"#);
+        let legacy = |sql: &str| {
+            let db = open_library(&env).unwrap();
+            db.conn.execute_batch(sql).unwrap();
+        };
+        legacy(&format!(
+            "INSERT INTO resources (id, type, name, created_at, updated_at) VALUES ('r-roo', 'rule', 'roo', 'x', 'x'); \
+             INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) \
+             VALUES ('m-roo', 'r-roo', 'global', NULL, '{home}', 'roo', '.roomodes', 'edit-file', 'rule:roo', 'sha256:00', 0, 'x', 'x');"
+        ));
         assert_eq!(sync("{}"), None);
-        std::fs::remove_file(std::path::Path::new(&home).join(".claude.json")).unwrap();
-        std::fs::remove_file(std::path::Path::new(&home).join(".cursor/mcp.json")).unwrap();
+        legacy("DELETE FROM resource_materializations WHERE id = 'm-roo';");
+        assert_eq!(sync("{}"), Some(200));
 
         // A write that fails once the writes have started: the original's 500.
         write(
@@ -262,6 +266,7 @@ mod tests {
             "---\nname: helper\ndescription: A helper agent\n---\n\nHelp.\n",
         );
         let cursor = std::path::Path::new(&home).join(".cursor");
+        std::fs::create_dir_all(&cursor).unwrap();
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&cursor, std::fs::Permissions::from_mode(0o555)).unwrap();
         // Root writes through the mode: nothing fails there.
