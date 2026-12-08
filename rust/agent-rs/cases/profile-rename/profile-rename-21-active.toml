@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/global%20default/rename"
+body = '{"name":" main "}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
