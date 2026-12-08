@@ -1,0 +1,7 @@
+{"name": "harness-sync-plugins-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"claude-code\"]}}"}
+{"name": "harness-sync-plugins-02-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-plugins-03-sync", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-plugins-04-state-after-sync", "method": "GET", "path": "/__replay/state?at=after-sync", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-plugins-05-sync-again", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"copy\", \"again\": true}"}
+{"name": "harness-sync-plugins-06-state-after-again", "method": "GET", "path": "/__replay/state?at=after-again", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-plugins-07-dry-run", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"copy\", \"note\": \"after\"}"}

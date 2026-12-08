@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "plugins": {
+    "superpowers@obra": [
+      {
+        "scope": "user",
+        "installPath": "cache/obra/superpowers/1.0.0",
+        "version": "1.0.0"
+      }
+    ],
+    "reviewer@obra": [
+      {
+        "scope": "user",
+        "installPath": "cache/obra/reviewer/1.0.0",
+        "version": "1.0.0"
+      }
+    ],
+    "planner@obra": [
+      {
+        "scope": "user",
+        "installPath": "cache/obra/planner/2.0.0",
+        "version": "2.0.0"
+      }
+    ],
+    "agentsmith@obra": [
+      {
+        "scope": "user",
+        "installPath": "cache/obra/agentsmith/1.0.0",
+        "version": "1.0.0"
+      }
+    ]
+  }
+}
