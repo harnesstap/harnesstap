@@ -37,11 +37,27 @@ pub(crate) fn handle_profile_detail(
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    let error = |status: u16, error: &str, message: String| {
-        Response::json(status, &json!({"error": error, "message": message}))
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let profile = match resolve_profile(&mctx, &selector)? {
+        Ok(profile) => profile,
+        Err(response) => return Some(response),
     };
-    // `resolveProfilePlugin`.
-    if emit_rs::js::trim(&selector) == CLEARED_GLOBAL_PROFILE_NAME {
+    Some(Response::json(200, &profile_detail(&mctx, ctx, &profile)?))
+}
+
+/// `resolveProfilePlugin`: the profile, or the answer for a reserved, unknown or untagged name.
+pub(crate) fn resolve_profile(
+    mctx: &models_rs::Ctx,
+    selector: &str,
+) -> Option<Result<Plugin, Response>> {
+    let error = |status: u16, error: &str, message: String| {
+        Err(Response::json(
+            status,
+            &json!({"error": error, "message": message}),
+        ))
+    };
+    if emit_rs::js::trim(selector) == CLEARED_GLOBAL_PROFILE_NAME {
         return Some(error(
             400,
             "reserved_name",
@@ -50,9 +66,7 @@ pub(crate) fn handle_profile_detail(
             ),
         ));
     }
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let Some(profile) = plugin_model_rs::resolve_plugin_selector(&mctx, &selector).ok()? else {
+    let Some(profile) = plugin_model_rs::resolve_plugin_selector(mctx, selector).ok()? else {
         return Some(error(
             404,
             "not_found",
@@ -66,10 +80,15 @@ pub(crate) fn handle_profile_detail(
             format!("Plugin \"{}\" is not tagged as a profile", profile.name),
         ));
     }
+    Some(Ok(profile))
+}
+
+/// `getProfileDetail` for a resolved profile.
+pub(crate) fn profile_detail(mctx: &models_rs::Ctx, ctx: &Ctx, profile: &Plugin) -> Option<Value> {
     let active = crate::library_resource_detail::active_profile_name(ctx.env)
         .is_some_and(|name| name == profile.name);
-    let attached = plugin_model_rs::get_plugin_resources(&mctx, &profile.id).ok()?;
-    let dependencies: Vec<Value> = plugin_model_rs::list_plugin_dependencies(&mctx, &profile.id)
+    let attached = plugin_model_rs::get_plugin_resources(mctx, &profile.id).ok()?;
+    let dependencies: Vec<Value> = plugin_model_rs::list_plugin_dependencies(mctx, &profile.id)
         .ok()?
         .into_iter()
         .map(|dep| {
@@ -82,7 +101,7 @@ pub(crate) fn handle_profile_detail(
         })
         .collect();
     // `registeredHarnessIds`.
-    let registered = models_rs::harness::get_harness_preference(&mctx)
+    let registered = models_rs::harness::get_harness_preference(mctx)
         .ok()?
         .map(|pref| apm_rs::targets::unique_harness_targets(&pref.registered_harnesses))
         .unwrap_or_default();
@@ -95,13 +114,8 @@ pub(crate) fn handle_profile_detail(
     let home = resolve_home_root_in(ctx.env);
     let mut resources = Vec::new();
     for resource in attached.iter().filter(|r| is_editable_direct(r)) {
-        let path = resolve_existing_resource_filesystem_path(
-            &mctx,
-            &resource.resource,
-            None,
-            &home,
-            &cwd,
-        )?;
+        let path =
+            resolve_existing_resource_filesystem_path(mctx, &resource.resource, None, &home, &cwd)?;
         resources.push(contents_resource(resource, path, &registered));
     }
     let mut out = Map::new();
@@ -120,8 +134,8 @@ pub(crate) fn handle_profile_detail(
     out.insert("active".into(), json!(active));
     out.insert("dependencies".into(), json!(dependencies));
     out.insert("resources".into(), json!(resources));
-    extends_detail(&mctx, &profile, &mut out)?;
-    Some(Response::json(200, &Value::Object(out)))
+    extends_detail(mctx, profile, &mut out)?;
+    Some(Value::Object(out))
 }
 
 /// `metadata.source_kind`, when a string.
