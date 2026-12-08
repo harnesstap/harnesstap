@@ -9,6 +9,8 @@ description = "The Desktop sidecar's routes (src/agent/), ported route by route 
 [dependencies]
 db-rs = { path = "../db-rs" }
 js-json-rs = { path = "../js-json-rs" }
+settings-rs = { path = "../settings-rs" }
+telemetry-rs = { path = "../telemetry-rs" }
 serde_json = { version = "1", features = ["preserve_order"] }
 url = "2"
 
