@@ -1101,6 +1101,7 @@ name = "serializers-rs"
 version = "0.1.0"
 dependencies = [
  "apm-rs",
+ "collate-rs",
  "config-edit-rs",
  "db-rs",
  "emit-rs",

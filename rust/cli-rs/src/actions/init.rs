@@ -12,17 +12,15 @@ use std::path::Path;
 
 use db_rs::connection::Db;
 use emit_rs::js::{trim, truthy};
-use harness_rs::scanner::{configured_paths, detect_platforms};
 use harness_rs::{SelectionInput, parse_harness_list, resolve_harness_selection};
 use models_rs::harness::{get_harness_preference, set_harness_preference};
 use models_rs::resource::{ConflictPolicy, ListFilters, list_resources};
 use serde_json::{Value, json};
+use serializers_rs::resource_tracked_directories::{Tracked, list_resource_tracked_directories};
 use serializers_rs::scan_persist::{
     PersistScanOptions, persist_scan_results, reconcile_local_snapshot_scan,
 };
-use serializers_rs::scanner::{
-    ScanResult, detect_home_platforms, resolve_configured_path, scan_home_defaults,
-};
+use serializers_rs::scanner::{ScanResult, detect_home_platforms, scan_home_defaults};
 
 use super::config::{read_name_file, write_name_file};
 use super::harness::{ctx as model_ctx, render_table};
@@ -34,195 +32,6 @@ use crate::commander::ActionCall;
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
 const LEGACY_DEFAULT_PROFILE_NAME: &str = "default";
 const PROFILE_PLUGIN_TAG: &str = "profile";
-const TRACKED_DIRECTORIES_FILE: &str = "resource-tracked-directories.json";
-
-/// `ResourceTrackedFolderEntry`.
-struct Folder {
-    path: String,
-    label: String,
-    platform_ids: Vec<String>,
-}
-
-/// `foldersFromConfiguredPaths`: the top-level folder under `root` of each configured path
-/// that exists, with the harnesses that point into it, by label in `localeCompare` order.
-fn folders(root: &str, configured: &[(String, String)]) -> Vec<Folder> {
-    let mut out: Vec<Folder> = Vec::new();
-    for (path, platform_id) in configured {
-        let absolute = resolve_configured_path(root, path);
-        if !Path::new(&absolute).exists() {
-            continue;
-        }
-        let Ok(meta) = std::fs::symlink_metadata(&absolute) else {
-            continue;
-        };
-        let target = if meta.is_dir() {
-            absolute
-        } else {
-            dirname(&absolute)
-        };
-        let rel = apm_rs::path_containment::posix_relative(root, &target);
-        if rel.is_empty() || rel == "." || rel.starts_with("..") {
-            continue;
-        }
-        let Some(first) = rel.split(['/', '\\']).next().filter(|f| !f.is_empty()) else {
-            continue;
-        };
-        let top = db_rs::paths::posix_join(&[root, first]);
-        if let Some(existing) = out.iter_mut().find(|f| f.path == top) {
-            if !existing.platform_ids.contains(platform_id) {
-                existing.platform_ids.push(platform_id.clone());
-            }
-            continue;
-        }
-        let base = basename(&top);
-        out.push(Folder {
-            label: if base.is_empty() { top.clone() } else { base },
-            path: top,
-            platform_ids: vec![platform_id.clone()],
-        });
-    }
-    out.sort_by(|a, b| collate_rs::locale_compare(&a.label, &b.label));
-    out
-}
-
-/// `path.dirname` of a normalized absolute path.
-fn dirname(path: &str) -> String {
-    Path::new(path)
-        .parent()
-        .map_or_else(|| path.to_owned(), |p| p.to_string_lossy().into_owned())
-}
-
-/// `path.basename` of a normalized absolute path (`""` for `/`).
-fn basename(path: &str) -> String {
-    Path::new(path)
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-/// `projectResourceFolders`: every harness's project paths.
-fn project_folders(root: &str) -> Vec<Folder> {
-    let configured: Vec<(String, String)> = platforms_rs::get_all_platforms()
-        .iter()
-        .flat_map(|p| {
-            configured_paths(&p.project_paths)
-                .into_iter()
-                .map(|path| (path.to_owned(), p.id.to_owned()))
-        })
-        .collect();
-    folders(root, &configured)
-}
-
-/// A `ResourceTrackedDirectoryEntry`.
-struct Tracked {
-    path: String,
-    home: bool,
-    label: String,
-    platform_ids: Vec<String>,
-    resource_count: usize,
-    folders: Vec<Folder>,
-    display_path: String,
-}
-
-impl Tracked {
-    fn json(&self) -> Value {
-        let folders: Vec<Value> = self
-            .folders
-            .iter()
-            .map(|f| json!({ "path": f.path, "label": f.label, "platform_ids": f.platform_ids }))
-            .collect();
-        json!({
-            "path": self.path,
-            "kind": if self.home { "home_default" } else { "custom" },
-            "label": self.label,
-            "platform_ids": self.platform_ids,
-            "resource_count": self.resource_count,
-            "removable": !self.home,
-            "folders": folders,
-            "display_path": self.display_path,
-        })
-    }
-}
-
-/// `readCustomDirectories`: the non-blank strings of `directories`, or nothing.
-fn custom_directories(harnesstap_dir: &str) -> Vec<String> {
-    let path = db_rs::paths::posix_join(&[harnesstap_dir, TRACKED_DIRECTORIES_FILE]);
-    let Ok(text) = std::fs::read_to_string(path) else {
-        return Vec::new();
-    };
-    match serde_json::from_str::<Value>(&text)
-        .ok()
-        .as_ref()
-        .and_then(|v| v.get("directories"))
-    {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .filter(|s| !trim(s).is_empty())
-            .map(str::to_owned)
-            .collect(),
-        _ => Vec::new(),
-    }
-}
-
-/// `listResourceTrackedDirectories`.
-fn tracked_directories(
-    model: &models_rs::Ctx,
-    cwd: &str,
-    home_root: &str,
-    harnesstap_dir: &str,
-) -> Option<Vec<Tracked>> {
-    let home = db_rs::paths::posix_resolve(cwd, home_root);
-    let detected = detect_home_platforms(&home).ok()?;
-    let resources = list_resources(model, &ListFilters::default()).ok()?;
-    let count = |path: &str| {
-        resources
-            .iter()
-            .filter(|r| trim(&r.origin_ref) == path)
-            .count()
-    };
-    let configured: Vec<(String, String)> = detected
-        .iter()
-        .flat_map(|d| {
-            d.discovered_paths
-                .iter()
-                .map(|p| (p.clone(), d.platform_id.clone()))
-        })
-        .collect();
-    let mut entries = vec![Tracked {
-        label: "Home harness defaults".to_owned(),
-        platform_ids: detected.iter().map(|d| d.platform_id.clone()).collect(),
-        resource_count: count(&home),
-        folders: folders(&home, &configured),
-        display_path: "~".to_owned(),
-        home: true,
-        path: home.clone(),
-    }];
-    for directory in custom_directories(harnesstap_dir) {
-        let resolved = db_rs::paths::posix_resolve(cwd, &directory);
-        if resolved == home {
-            continue;
-        }
-        let base = basename(&resolved);
-        entries.push(Tracked {
-            label: if base.is_empty() {
-                resolved.clone()
-            } else {
-                base
-            },
-            platform_ids: detect_platforms(&resolved)
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
-            resource_count: count(&resolved),
-            folders: project_folders(&resolved),
-            display_path: resolved.clone(),
-            home: false,
-            path: resolved,
-        });
-    }
-    Some(entries)
-}
 
 /// `printResourceTrackedDirectoriesTable`; `None` for text whose width this port does not
 /// measure like cli-table3.
@@ -469,7 +278,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             } else {
                 None
             };
-            let tracked = tracked_directories(&model, &cwd, &home_root, &dir)?;
+            let tracked = list_resource_tracked_directories(&model, &cwd, &home_root, &dir)?;
             if json_out {
                 let home_defaults: Vec<Value> = results
                     .iter()
@@ -555,24 +364,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 #[cfg(test)]
 mod tests {
-    use super::{completion_hint, folders};
-
-    /// A configured path that leaves the root is skipped; two harnesses in one folder share it.
-    #[test]
-    fn folders_stay_under_the_root() {
-        let base = std::env::temp_dir().join(format!("ht-init-folders-{}", std::process::id()));
-        let root = base.join("root");
-        std::fs::create_dir_all(root.join("a")).unwrap();
-        std::fs::create_dir_all(base.join("out")).unwrap();
-        let root = root.to_string_lossy().into_owned();
-        let configured =
-            [("../out", "x"), ("a", "y"), ("a/", "z")].map(|(p, id)| (p.to_owned(), id.to_owned()));
-        let found = folders(&root, &configured);
-        std::fs::remove_dir_all(&base).unwrap();
-        assert_eq!(found.len(), 1);
-        assert_eq!(found[0].label, "a");
-        assert_eq!(found[0].platform_ids, ["y", "z"]);
-    }
+    use super::completion_hint;
 
     #[test]
     fn the_completion_hint_follows_the_shell_name() {

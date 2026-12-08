@@ -1,0 +1,3 @@
+{"name": "resource-directories-01-no-token", "method": "GET", "path": "/v1/library/resource-directories"}
+{"name": "resource-directories-02-list", "method": "GET", "path": "/v1/library/resource-directories?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resource-directories-03-origin", "method": "GET", "path": "/v1/library/resource-directories?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}
