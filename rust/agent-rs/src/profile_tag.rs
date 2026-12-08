@@ -25,10 +25,11 @@ pub(crate) fn tag_segment(pathname: &str) -> Option<&str> {
 }
 
 pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    // The route decodes the name before the handler checks the token.
+    let name = crate::library_resource_files::decode_uri_component(segment)?;
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
     let not_found =
         |message: String| Response::json(404, &json!({"error": "not_found", "message": message}));
     // `isEmptyBuiltinProfile`.
