@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/library/resources/untracked%3Askill?path=~/untracked/u.md"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,25 @@
+{"name": "library-resource-detail-01-no-token", "method": "GET", "path": "/v1/library/resources/pkg"}
+{"name": "library-resource-detail-02-package", "method": "GET", "path": "/v1/library/resources/pkg?step=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-03-no-contained", "method": "GET", "path": "/v1/library/resources/pkg?include_contained=false", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-04-contained-yes", "method": "GET", "path": "/v1/library/resources/pkg?include_contained=YES", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-05-attached", "method": "GET", "path": "/v1/library/resources/notes", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-06-live", "method": "GET", "path": "/v1/library/resources/live", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-07-live-binary", "method": "GET", "path": "/v1/library/resources/bin", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-08-live-missing", "method": "GET", "path": "/v1/library/resources/gone", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-09-live-hint", "method": "GET", "path": "/v1/library/resources/gone?path=%20~/live/l.md%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-10-snapshot-manual", "method": "GET", "path": "/v1/library/resources/snap", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-11-snapshot-composition", "method": "GET", "path": "/v1/library/resources/comp", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-12-long", "method": "GET", "path": "/v1/library/resources/long", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-13-missing", "method": "GET", "path": "/v1/library/resources/nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-14-ambiguous", "method": "GET", "path": "/v1/library/resources/twin", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-15-blank", "method": "GET", "path": "/v1/library/resources/%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-16-untracked-no-path", "method": "GET", "path": "/v1/library/resources/untracked%3Askill%3Au", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-17-untracked", "method": "GET", "path": "/v1/library/resources/untracked%3Askill%3Au?path=~/untracked/u.md", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-18-untracked-missing", "method": "GET", "path": "/v1/library/resources/untracked%3Askill%3Au?path=~/nope.md", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-19-untracked-folder", "method": "GET", "path": "/v1/library/resources/untracked%3Askill%3Adir?path=~/.agents/skills/pkg", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-20-untracked-bad", "method": "GET", "path": "/v1/library/resources/untracked%3Askill?path=~/untracked/u.md", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-21-typed", "method": "GET", "path": "/v1/library/resources/skill%3Apkg?include_contained=0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-22-by-id", "method": "GET", "path": "/v1/library/resources/seed-notes", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-23-origin", "method": "GET", "path": "/v1/library/resources/notes?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "library-resource-detail-24-snapshot-missing-file", "method": "GET", "path": "/v1/library/resources/snapfile", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-25-manual-missing-file", "method": "GET", "path": "/v1/library/resources/manualfile", "headers": {"Authorization": "Bearer ht-replay-token"}}

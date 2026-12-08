@@ -18,6 +18,8 @@ mod harness;
 mod health;
 mod inventory;
 mod library;
+mod library_resource_detail;
+mod library_resource_files;
 mod library_resources;
 mod marketplaces;
 mod profiles;
@@ -154,6 +156,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/library/resources") => {
             library_resources::handle_library_resources(request, ctx)?
+        }
+        ("GET", path) if path.starts_with("/v1/library/resources/") => {
+            library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
         }
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
