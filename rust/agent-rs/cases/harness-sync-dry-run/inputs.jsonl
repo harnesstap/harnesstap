@@ -8,3 +8,5 @@
 {"name": "harness-sync-dry-run-20-register-portable", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"opencode\", \"goose\", \"claude-code\"]}}"}
 {"name": "harness-sync-dry-run-21-portable", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"symlink\", \"project\": null}"}
 {"name": "harness-sync-dry-run-22-registered", "method": "GET", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-dry-run-30-register-cursor-first", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"claude-code\"]}}"}
+{"name": "harness-sync-dry-run-31-cursor-first", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"copy\", \"project\": \"\", \"note\": 1}"}

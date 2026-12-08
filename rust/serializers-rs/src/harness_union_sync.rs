@@ -275,3 +275,67 @@ pub fn global_dry_run(
     );
     Ok(Value::Object(payload))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn modes_map_and_others_are_held() {
+        assert_eq!(link_mode("copy"), Ok(LinkMode::Copy));
+        assert_eq!(link_mode("symlink"), Ok(LinkMode::Symlink));
+        assert_eq!(link_mode("clone"), Ok(LinkMode::Clone));
+        assert_eq!(
+            link_mode("hardlink"),
+            Err(format!(
+                "{HELD_PREFIX}harness sync dry run with plugin resource mode \"hardlink\""
+            ))
+        );
+    }
+
+    fn file_modified_at(dir: &Path, name: &str, at: SystemTime) -> String {
+        let path = dir.join(name);
+        std::fs::write(&path, "x").unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(at)
+            .unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn mtimes_are_stat_mtime_ms() {
+        let dir = std::env::temp_dir().join(format!("harness-union-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let after = file_modified_at(
+            &dir,
+            "after",
+            UNIX_EPOCH + Duration::new(1_700_000_000, 250_000_000),
+        );
+        assert_eq!(mtime_ms(&after), Some(1_700_000_000_250.0));
+        let before = file_modified_at(&dir, "before", UNIX_EPOCH - Duration::new(2, 500_000_000));
+        assert_eq!(mtime_ms(&before), Some(-2_500.0));
+        assert_eq!(mtime_ms(&dir.join("missing").to_string_lossy()), None);
+
+        let root = dir.to_string_lossy().into_owned();
+        let source = |v: Value| resource_mtime_ms(&root, &json!({ "source": v }));
+        assert_eq!(source(json!("after")), Ok(Some(1_700_000_000_250.0)));
+        assert_eq!(source(json!(after)), Ok(Some(1_700_000_000_250.0)));
+        assert_eq!(source(json!("missing")), Ok(None));
+        assert_eq!(source(json!("")), Ok(None));
+        assert_eq!(source(Value::Null), Ok(None));
+        assert_eq!(resource_mtime_ms(&root, &json!({})), Ok(None));
+        assert_eq!(
+            source(json!(5)),
+            Err(format!(
+                "{HELD_PREFIX}harness sync dry run with a resource source that is not a string"
+            ))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

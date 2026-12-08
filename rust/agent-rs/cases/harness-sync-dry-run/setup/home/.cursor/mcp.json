@@ -1,5 +1,6 @@
 {
   "mcpServers": {
-    "web": {"url": "https://example.com/mcp"}
+    "web": {"url": "https://example.com/mcp"},
+    "fs": {"command": "npx", "args": ["-y", "other-fs"]}
   }
 }
