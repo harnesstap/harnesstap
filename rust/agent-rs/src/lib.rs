@@ -25,6 +25,7 @@ mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplaces;
+mod plugin_resource_show;
 mod profile_detail;
 mod profile_file_diff;
 mod profile_patch;

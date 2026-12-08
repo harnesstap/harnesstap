@@ -94,13 +94,13 @@ fn handle_library_resource_files(
         Ok(resource) => resource,
         Err(response) => return Some(response),
     };
-    // A plugin lists its install tree (`pluginResourceShowExtras`), not ported yet.
-    if resource.resource_type == "plugin" {
-        return None;
-    }
     let cwd = process_cwd()?;
     let home = resolve_home_root_in(ctx.env);
-    let page = package_files(&mctx, &resource, path_hint, &home, &cwd, limit, offset)?;
+    let page = if resource.resource_type == "plugin" {
+        plugin_files(&mctx, &resource, &home, &cwd, ctx.env, limit, offset)?
+    } else {
+        package_files(&mctx, &resource, path_hint, &home, &cwd, limit, offset)?
+    };
     let (files, has_more) = page.unwrap_or_default();
     Some(Response::json(
         200,
@@ -115,6 +115,44 @@ pub(crate) fn process_cwd() -> Option<String> {
         .into_os_string()
         .into_string()
         .ok()
+}
+
+/// A plugin's files: its install tree once `pluginResourceShowExtras` finds the install folder.
+/// `None` hands back.
+fn plugin_files(
+    mctx: &models_rs::Ctx,
+    resource: &Resource,
+    home: &str,
+    cwd: &str,
+    env: &dyn db_rs::paths::Env,
+    limit: Option<usize>,
+    offset: usize,
+) -> Option<Option<(Vec<Value>, bool)>> {
+    use crate::plugin_resource_show::{
+        Roots, contained_plugin_files, plugin_origin_ref, plugin_resource_show_extras,
+    };
+    let harnesstap_dir = db_rs::paths::harnesstap_dir(env);
+    let home_harnesstap_dir = db_rs::paths::harnesstap_dir_for_home_root(env, home);
+    let roots = Roots {
+        home,
+        cwd,
+        harnesstap_dir: &harnesstap_dir,
+        home_harnesstap_dir: &home_harnesstap_dir,
+    };
+    let extras = plugin_resource_show_extras(mctx, resource, &roots)?;
+    let Some(install_path) = extras.install_path.filter(|p| !p.is_empty()) else {
+        return Some(None);
+    };
+    contained_plugin_files(
+        mctx,
+        &install_path,
+        plugin_origin_ref(resource),
+        &resource.id,
+        cwd,
+        limit,
+        offset,
+    )
+    .map(Some)
 }
 
 /// `listPackageContainedFiles`: the package folder's files, each `{type, name, path,

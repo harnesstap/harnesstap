@@ -1,0 +1,5 @@
+{
+  "mkt": { "source": { "source": "github", "repo": "o/mkt" } },
+  "dirmkt": { "source": { "source": "directory", "path": "/nowhere" } },
+  "blankmkt": { "source": { "source": "url", "url": "   " } }
+}

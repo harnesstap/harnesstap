@@ -190,6 +190,22 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
     Some(discovered)
 }
 
+/// `listVisibleMarketplaces(getHarnesstapDir(), homeRoot).find((e) => e.name === name)?.url ??
+/// null`. `None` holds.
+pub(crate) fn visible_marketplace_url(
+    harnesstap_dir: &str,
+    home_root: &str,
+    name: &str,
+) -> Option<Option<String>> {
+    let settings = settings_rs::load_settings(harnesstap_dir);
+    Some(
+        list_visible_marketplaces(&settings.marketplaces, home_root)?
+            .into_iter()
+            .find(|e| e.name == name)
+            .map(|e| e.url),
+    )
+}
+
 /// `listVisibleMarketplaces`. `None` holds.
 fn list_visible_marketplaces(
     registered: &[PluginMarketplaceEntry],

@@ -1,0 +1,5 @@
+{
+  "alpha@mkt": { "git_refs": { "1.5.0": " abc123 ", "1.2.0": "def456", "main": "  " } },
+  "beta@mkt": { "git_refs": [] },
+  "gamma@mkt": { "git_refs": { "0.6.0": "0a0a0a0" } }
+}
