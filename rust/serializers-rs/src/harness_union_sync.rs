@@ -132,6 +132,8 @@ pub fn global_dry_run(
 
     let previous = collect_managed_skill_placements(ctx, root_path);
     let skip_skill_names: HashSet<String> = previous.keys().cloned().collect();
+    // Passing `None` instead is equivalent here (both callees read the same placements again
+    // when given none, and nothing is written in between); kept for the original's shape.
     let pin_from_previous = (!previous.is_empty()).then_some(&previous);
     let options = GenerateFilesOptions {
         target: Some(target),
