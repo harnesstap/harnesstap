@@ -1529,6 +1529,9 @@ mod tests {
             "/h/.config/Cursor"
         };
         assert_eq!(cursor_user_data_dir("/h", &env), expected);
-        assert_eq!(cursor_user_data_dir("/other", &env), "/other/.config/Cursor");
+        assert_eq!(
+            cursor_user_data_dir("/other", &env),
+            "/other/.config/Cursor"
+        );
     }
 }
