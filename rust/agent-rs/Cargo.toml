@@ -9,9 +9,11 @@ description = "The Desktop sidecar's routes (src/agent/), ported route by route 
 [dependencies]
 apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
+config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
+fs-layer-rs = { path = "../fs-layer-rs" }
 harness-rs = { path = "../harness-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
@@ -19,6 +21,7 @@ js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+serializer-services-rs = { path = "../serializer-services-rs" }
 serializers-rs = { path = "../serializers-rs" }
 settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }

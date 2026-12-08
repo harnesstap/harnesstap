@@ -1,0 +1,4 @@
+model = "m"
+
+[mcp_servers.gh-mcp]
+command = "gh"
