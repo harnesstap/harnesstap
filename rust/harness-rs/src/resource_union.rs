@@ -174,6 +174,15 @@ fn or(value: Option<&Value>, fallback: Option<Value>) -> Option<Value> {
     }
 }
 
+/// `isClaudeLocalMcpResource`, held where `source?.startsWith` throws (a `source` that is
+/// neither a string nor nullish).
+pub(crate) fn is_claude_local_mcp(resource: &Value) -> Result<bool, Held> {
+    match resource.get("source") {
+        None | Some(Value::Null | Value::String(_)) => Ok(is_claude_local_mcp_resource(resource)),
+        Some(_) => Err(Held),
+    }
+}
+
 /// `toPortableEmitResources`: Claude local-scope MCP servers left out, the rest given a
 /// `sync:` id and the stored fields a resource row has; MCP servers lose their path binding
 /// (`source` becomes `manual`).
@@ -184,10 +193,7 @@ pub fn to_portable_emit_resources(resources: &[Value]) -> Result<Vec<Value>, Hel
             return Err(Held);
         };
         let source = fields.get("source");
-        if !matches!(source, None | Some(Value::Null | Value::String(_))) {
-            return Err(Held);
-        }
-        if is_claude_local_mcp_resource(resource) {
+        if is_claude_local_mcp(resource)? {
             continue;
         }
         let portable_source = if fields.get("type").and_then(Value::as_str) == Some("mcp_server") {
