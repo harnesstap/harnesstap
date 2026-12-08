@@ -13,6 +13,7 @@ pub mod auth;
 pub mod body;
 pub mod cors;
 mod health;
+mod telemetry;
 
 use db_rs::paths::Env;
 use serde_json::Value;
@@ -110,6 +111,8 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let target = Target::parse(&request.target)?;
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
+        ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
+        ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
         _ => return None,
     };
     Some(cors::with_cors(request, response))

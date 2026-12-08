@@ -320,6 +320,7 @@ normalizers and wildcards. Every case of a group must be answered by Rust, so `c
 | Route group | State | Notes |
 | --- | --- | --- |
 | `core`: `OPTIONS *`, `withCors`, `GET /v1/health`, `auth.ts` | done | 21 cases. `first_run` is the boot state the caller passes |
+| `telemetry`: `GET` and `PUT /v1/telemetry` (`telemetry-handlers.ts`, `consent.ts`) | done | 27 cases. Held: a `PUT` that leaves telemetry enabled (the original then sends `trackDesktopStartup`), and a `PUT` over a config file that is not a JSON object (the original replaces it) |
 
 ### Wave 4: cutover
 

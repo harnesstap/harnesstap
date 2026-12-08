@@ -10,6 +10,8 @@ dependencies = [
  "js-json-rs",
  "regex",
  "serde_json",
+ "settings-rs",
+ "telemetry-rs",
  "toml",
  "url",
 ]
@@ -660,6 +662,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "settings-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+]
+
+[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -703,6 +713,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+]
+
+[[package]]
+name = "telemetry-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "serde_json",
+ "settings-rs",
 ]
 
 [[package]]
