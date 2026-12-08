@@ -24,6 +24,7 @@ mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplaces;
+mod profile_tag;
 mod profiles;
 mod resource_directories;
 mod stash;
@@ -164,6 +165,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
+        ("POST", path) if profile_tag::tag_segment(path).is_some() => {
+            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
+        }
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
         _ => return None,

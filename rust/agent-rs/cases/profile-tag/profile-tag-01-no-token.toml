@@ -1,0 +1,9 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/tag"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

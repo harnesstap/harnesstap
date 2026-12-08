@@ -1,0 +1,16 @@
+{"name": "profile-tag-01-no-token", "method": "POST", "path": "/v1/profiles/work/tag"}
+{"name": "profile-tag-02", "method": "POST", "path": "/v1/profiles/work@1.0.0/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-03", "method": "POST", "path": "/v1/profiles/work/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-04", "method": "POST", "path": "/v1/profiles/work/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-05", "method": "POST", "path": "/v1/profiles/tagged/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-06", "method": "POST", "path": "/v1/profiles/dupes/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-07", "method": "POST", "path": "/v1/profiles/01JDT000000000000000000005/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-08", "method": "POST", "path": "/v1/profiles/default/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-09", "method": "POST", "path": "/v1/profiles/empty/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-10", "method": "POST", "path": "/v1/profiles/%20empty%20/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-11", "method": "POST", "path": "/v1/profiles/nope/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-12", "method": "POST", "path": "/v1/profiles/a%2Fb/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-13", "method": "POST", "path": "/v1/profiles/%20sp%20/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-14", "method": "POST", "path": "/v1/profiles/work@9.9.9/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-15", "method": "POST", "path": "/v1/profiles/01JDT00000000000000000000Z/tag", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-tag-16", "method": "GET", "path": "/v1/profiles", "headers": {"Authorization": "Bearer ht-replay-token"}}

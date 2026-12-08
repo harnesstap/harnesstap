@@ -1,0 +1,12 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work@9.9.9/tag"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

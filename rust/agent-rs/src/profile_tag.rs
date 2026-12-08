@@ -1,0 +1,76 @@
+//! `POST /v1/profiles/:name/tag` (`handleProfileTag` in `src/agent/profile-create-handlers.ts`,
+//! `tagProfileCommand` in `src/services/profile-commands.ts`): adds the `profile` tag to a
+//! plugin.
+//!
+//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, and a library that
+//! cannot be read or written.
+
+use serde_json::json;
+
+use crate::auth::require_agent_bearer_auth;
+use crate::boot::{model, open_library};
+use crate::{Ctx, Request, Response};
+
+/// `CLEARED_GLOBAL_PROFILE_NAME`.
+const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
+/// `PROFILE_PLUGIN_TAG`.
+const PROFILE_PLUGIN_TAG: &str = "profile";
+
+/// `^/v1/profiles/([^/]+)/tag$`: the still-encoded name.
+pub(crate) fn tag_segment(pathname: &str) -> Option<&str> {
+    pathname
+        .strip_prefix("/v1/profiles/")?
+        .strip_suffix("/tag")
+        .filter(|s| !s.is_empty() && !s.contains('/'))
+}
+
+pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let name = crate::library_resource_files::decode_uri_component(segment)?;
+    let not_found =
+        |message: String| Response::json(404, &json!({"error": "not_found", "message": message}));
+    // `isEmptyBuiltinProfile`.
+    if emit_rs::js::trim(&name) == CLEARED_GLOBAL_PROFILE_NAME {
+        return Some(not_found(format!(
+            "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
+        )));
+    }
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, &name).ok()? else {
+        return Some(not_found(format!("Plugin not found: {name}")));
+    };
+    let mut tags: Vec<String> = Vec::new();
+    for tag in plugin
+        .tags
+        .iter()
+        .map(String::as_str)
+        .chain([PROFILE_PLUGIN_TAG])
+    {
+        if !tags.iter().any(|t| t == tag) {
+            tags.push(tag.to_owned());
+        }
+    }
+    plugin_model_rs::set_plugin_tags(&mctx, &plugin.id, &tags).ok()?;
+    Some(Response::json(
+        200,
+        &json!({"plugin_id": plugin.id, "tags": tags}),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_segments() {
+        assert_eq!(tag_segment("/v1/profiles/work/tag"), Some("work"));
+        assert_eq!(tag_segment("/v1/profiles/a%2Fb/tag"), Some("a%2Fb"));
+        assert_eq!(tag_segment("/v1/profiles//tag"), None);
+        assert_eq!(tag_segment("/v1/profiles/a/b/tag"), None);
+        assert_eq!(tag_segment("/v1/profiles/work"), None);
+        assert_eq!(tag_segment("/v1/plugins/work/tag"), None);
+    }
+}
