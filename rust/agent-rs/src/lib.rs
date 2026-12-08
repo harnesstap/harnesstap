@@ -15,6 +15,7 @@ pub mod boot;
 pub mod cors;
 mod environments;
 mod health;
+mod profiles;
 
 use db_rs::paths::Env;
 use serde_json::Value;
@@ -91,6 +92,7 @@ pub struct Ctx<'a> {
 /// The parts of the request URL the routes read (`new URL(request.url)`).
 pub(crate) struct Target {
     pub pathname: String,
+    url: url::Url,
 }
 
 impl Target {
@@ -98,7 +100,16 @@ impl Target {
         let url = url::Url::parse(&format!("http://127.0.0.1{target}")).ok()?;
         Some(Target {
             pathname: url.path().to_owned(),
+            url,
         })
+    }
+
+    /// `url.searchParams.get(name)`: the first value, `+` and percent escapes decoded.
+    pub fn param(&self, name: &str) -> Option<String> {
+        self.url
+            .query_pairs()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.into_owned())
     }
 }
 
@@ -113,6 +124,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         _ => return None,
     };
     Some(cors::with_cors(request, response))

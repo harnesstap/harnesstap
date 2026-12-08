@@ -1,0 +1,6 @@
+name: my-proj
+version: 0.1.0
+profiles:
+  - name: spaced
+    source: local
+    selector: émile
