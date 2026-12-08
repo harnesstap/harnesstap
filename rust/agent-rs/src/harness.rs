@@ -56,7 +56,7 @@ const PLATFORM_FEATURES: [&str; 10] = [
 ];
 
 /// `catalog()`.
-fn catalog() -> Vec<Value> {
+pub(crate) fn catalog() -> Vec<Value> {
     platforms_rs::get_all_platforms()
         .iter()
         .map(|p| {
