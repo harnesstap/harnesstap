@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/harness/sync"
+body = '{"project": "  /tmp/ht-agent-projects/harness-sync/p1  ", "dry_run": true, "plugin_resource_mode": "copy"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -5,9 +5,11 @@
 //! `src/services/project-identity.ts` with `getGitOrigin` (`src/services/git.ts`), and the
 //! resource union `harness sync` starts from (`harness-resource-union.ts`).
 
+pub mod instruction_links;
 pub mod project_identity;
 pub mod resource_union;
 pub mod scanner;
+pub mod sync_preview;
 
 use models_rs::harness::normalize_registered_harnesses;
 use models_rs::js_trim;
