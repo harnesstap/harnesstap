@@ -1,13 +1,16 @@
 //! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with
 //! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks, the
-//! two refusals (`no_registered_harnesses`, `need_two_harnesses`) and the global dry run
-//! (`serializers_rs::harness_union_sync::global_dry_run`), which writes nothing.
+//! two refusals (`no_registered_harnesses`, `need_two_harnesses`), the global dry run
+//! (`serializers_rs::harness_union_sync::global_dry_run`), which writes nothing, and the global
+//! sync (`global_sync`), which writes through the apply's ownership checks. An error once its
+//! writes have started is the original's `500 harness_sync_failed`.
 //!
-//! Held (`None`, the original answers): every real sync (the writes, removals and config
-//! merges are not ported), every project-scope sync, a dry run any step of which holds or
-//! throws, a project path that is not absolute (the original resolves it against its own
-//! working folder), a project folder with a git `origin` (the original may move path-keyed
-//! rows), and a library that cannot be read.
+//! Held (`None`, the original answers): a global sync that would remove files, merge or back up
+//! a shared config, link instruction files or write host plugin material (see `global_sync`),
+//! every project-scope sync, a sync any step of which holds or throws before it writes, a
+//! project path that is not absolute (the original resolves it against its own working
+//! folder), a project folder with a git `origin` (the original may move path-keyed rows), and a
+//! library that cannot be read.
 
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
 use models_rs::harness::{get_harness_preference, get_project_harness_config};
@@ -126,7 +129,7 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
             "Add another harness to sync.",
         ));
     }
-    if !body.dry_run || body.project.is_some() {
+    if body.project.is_some() {
         return None;
     }
     let platforms: Vec<String> = platforms.into_iter().map(str::to_owned).collect();
@@ -135,11 +138,25 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
     });
     let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
     let cwd = std::env::current_dir().ok()?.to_string_lossy().into_owned();
-    let payload = serializers_rs::harness_union_sync::global_dry_run(
+    if body.dry_run {
+        let payload = serializers_rs::harness_union_sync::global_dry_run(
+            &model, &platforms, &home_root, &mode, &cwd,
+        )
+        .ok()?;
+        return Some(Response::json(200, &payload));
+    }
+    match serializers_rs::harness_union_sync::global_sync(
         &model, &platforms, &home_root, &mode, &cwd,
-    )
-    .ok()?;
-    Some(Response::json(200, &payload))
+    ) {
+        Ok(payload) => Some(Response::json(200, &payload)),
+        Err(e) if e.starts_with(serializers_rs::HELD_PREFIX) => None,
+        // `error.message`: the thrown error's text without its `Error: ` name.
+        Err(e) => Some(error(
+            500,
+            "harness_sync_failed",
+            e.strip_prefix("Error: ").unwrap_or(&e),
+        )),
+    }
 }
 
 #[cfg(test)]
@@ -185,7 +202,7 @@ mod tests {
     }
 
     #[test]
-    fn syncs_past_the_refusals_and_relative_projects_are_held() {
+    fn global_syncs_are_answered_and_project_syncs_held() {
         let root = std::env::temp_dir().join(format!("agent-rs-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let home = root.join("home").to_string_lossy().into_owned();
@@ -218,7 +235,11 @@ mod tests {
         assert_eq!(sync("{}"), Some(400));
         assert_eq!(sync(r#"{"project":"relative/p1"}"#), None);
         set(&["claude-code", "cursor"]);
-        assert_eq!(sync("{}"), None);
+        // An empty home: the sync writes nothing and answers.
+        assert_eq!(sync("{}"), Some(200));
+        let project = root.join("p2").to_string_lossy().into_owned();
+        std::fs::create_dir_all(&project).unwrap();
+        assert_eq!(sync(&format!(r#"{{"project":"{project}"}}"#)), None);
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

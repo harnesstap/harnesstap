@@ -28,6 +28,7 @@ url = "2"
 [dev-dependencies]
 rusqlite = { version = "0.37", features = ["bundled"] }
 regex = "1"
+sha2 = "0.10"
 toml = "0.8"
 
 [lints.clippy]

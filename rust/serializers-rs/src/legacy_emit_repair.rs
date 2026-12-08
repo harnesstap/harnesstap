@@ -233,6 +233,13 @@ pub struct LegacyEmitRepairPlan {
     result: LegacyEmitRepairResult,
 }
 
+impl LegacyEmitRepairPlan {
+    /// Whether the repair would rewrite, remove or forget nothing.
+    pub fn is_empty(&self) -> bool {
+        self.steps.is_empty() && self.removable.is_empty()
+    }
+}
+
 /// Plans `repairLegacyHarnessEmits`: reads rows and files, writes nothing. `guard` sees every
 /// path the repair would rewrite (`true`) or hand to the safe removal (`false`); its error ends
 /// the plan. An error here is the one the original throws, after the caller's earlier steps.
