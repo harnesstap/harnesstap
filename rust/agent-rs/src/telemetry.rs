@@ -197,9 +197,16 @@ mod tests {
     fn a_config_that_is_not_an_object_is_held() {
         let dir = temp_dir("held");
         let path = Path::new(&dir).join("config.jsonc");
+        std::fs::create_dir_all(&path).unwrap();
+        assert_eq!(config_record_for_write(&path.to_string_lossy()), None);
+        std::fs::remove_dir(&path).unwrap();
         for text in ["[1]", "{ broken", "7"] {
             std::fs::write(&path, text).unwrap();
-            assert_eq!(config_record_for_write(&path.to_string_lossy()), None, "{text}");
+            assert_eq!(
+                config_record_for_write(&path.to_string_lossy()),
+                None,
+                "{text}"
+            );
         }
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -225,5 +232,49 @@ mod tests {
         let on = |name: &str| (name == "HARNESSTAP_TELEMETRY").then(|| "1".to_owned());
         assert_eq!(consent_status(&on, &dir)["env_override"], json!(true));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn put(home: &str, telemetry_env: Option<&str>, body: &str) -> Option<Response> {
+        let env = |name: &str| match name {
+            "HOME" => Some(home.to_owned()),
+            "HARNESSTAP_TELEMETRY" => telemetry_env.map(str::to_owned),
+            _ => None,
+        };
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "",
+            first_run: false,
+            env: &env,
+        };
+        let request = Request {
+            method: "PUT".into(),
+            target: "/v1/telemetry".into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: body.as_bytes().to_vec(),
+        };
+        handle_telemetry_put(&request, &ctx)
+    }
+
+    #[test]
+    fn a_put_that_turns_telemetry_on_is_held_before_any_write() {
+        let home = temp_dir("put");
+        let config = Path::new(&home).join(".harnesstap/config.jsonc");
+        assert!(put(&home, None, r#"{"enabled":true}"#).is_none());
+        assert!(put(&home, Some("1"), r#"{"enabled":false}"#).is_none());
+        assert!(!config.exists());
+        assert_eq!(
+            put(&home, None, r#"{"enabled":false}"#).map(|r| r.status),
+            Some(200)
+        );
+        assert_eq!(
+            std::fs::read_to_string(&config).unwrap(),
+            "{\n  \"telemetry\": {\n    \"enabled\": false\n  }\n}\n"
+        );
+        assert_eq!(
+            put(&home, Some("0"), r#"{"enabled":true}"#).map(|r| r.status),
+            Some(200)
+        );
+        let _ = std::fs::remove_dir_all(&home);
     }
 }
