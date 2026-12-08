@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/profiles/nope"
+body = '{"description":"x"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

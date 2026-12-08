@@ -25,6 +25,7 @@ mod library_resource_files;
 mod library_resources;
 mod marketplaces;
 mod profile_detail;
+mod profile_patch;
 mod profile_rename;
 mod profiles;
 mod resource_directories;
@@ -166,6 +167,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
+        ("PATCH", path) if profile_detail::detail_segment(path).is_some() => {
+            profile_patch::handle_profile_patch(
+                request,
+                profile_detail::detail_segment(path)?,
+                ctx,
+            )?
+        }
         ("POST", path) if profile_rename::rename_segment(path).is_some() => {
             profile_rename::handle_profile_rename(
                 request,
