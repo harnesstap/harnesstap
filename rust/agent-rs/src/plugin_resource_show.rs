@@ -371,9 +371,9 @@ fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionI
             None => by_version.push((row.version, row.path, row.manifest_version)),
         }
     }
-    if let (Some(current), Some(path)) = (&current_version, &installed)
-        && !by_version.iter().any(|(v, _, _)| v == current)
-    {
+    // The installed copy when no cache row has its version. A row for a version already
+    // listed is never read: the list keeps the first row of each version.
+    if let (Some(current), Some(path)) = (&current_version, &installed) {
         let manifest = manifest_version(path)?;
         by_version.push((current.clone(), path.clone(), manifest));
     }

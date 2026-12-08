@@ -13,7 +13,7 @@
 {"name": "library-resource-detail-plugin-13", "method": "GET", "path": "/v1/library/resources/solo/files", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-14", "method": "GET", "path": "/v1/library/resources/eps", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-15", "method": "GET", "path": "/v1/library/resources/cp", "headers": {"Authorization": "Bearer ht-replay-token"}}
-{"name": "library-resource-detail-plugin-16", "method": "GET", "path": "/v1/library/resources/curs", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-16", "method": "GET", "path": "/v1/library/resources/cursp", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-17", "method": "GET", "path": "/v1/library/resources/numname", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-18", "method": "GET", "path": "/v1/library/resources/nsonly", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-19", "method": "GET", "path": "/v1/library/resources/dirp", "headers": {"Authorization": "Bearer ht-replay-token"}}

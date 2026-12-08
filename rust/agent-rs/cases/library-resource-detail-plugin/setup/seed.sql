@@ -5,7 +5,7 @@ INSERT INTO resources (id, type, name, description, content, metadata, source, n
   ('01JDR000000000000000000003', 'plugin', 'solo', '', 'stored solo', '{}', 'manual', '', 'manual', '', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000004', 'plugin', 'eps', '', 'stored eps', '{}', 'eps@ghost', 'ghost', 'marketplace_link', 'eps@ghost', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000005', 'plugin', 'cp', '', 'stored cp', '{"resolved_version":7}', 'cp@cursor-public', '', 'manual', 'cp@cursor-public', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
-  ('01JDR000000000000000000006', 'plugin', 'curs', '', 'stored curs', '{}', '~/.cursor/plugins/curs', '', 'manual', 'curs@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000006', 'plugin', 'cursp', '', 'stored cursp', '{}', '~/.cursor/plugins/curs', '', 'manual', 'curs@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000007', 'plugin', 'numname', '', 'stored numname', '{"marketplace_name":5}', 'numname@mkt', '', 'marketplace_link', 'numname@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000008', 'plugin', 'nsonly', '', 'stored nsonly', '{}', 'nsonly', 'mkt#x', 'marketplace_link', 'nsonly', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000009', 'plugin', 'dirp', '', 'stored dirp', '{}', 'dirp@dirmkt', '', 'manual', 'dirp@dirmkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
