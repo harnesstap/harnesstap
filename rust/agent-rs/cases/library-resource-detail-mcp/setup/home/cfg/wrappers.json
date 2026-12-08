@@ -1,0 +1,5 @@
+{
+  "mcpServers": [1, 2],
+  "mcp_servers": { "second": { "command": "two" } },
+  "mcp": { "second": { "command": "three" } }
+}

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "gh": { "command": "gh", "args": ["mcp"], "env": { "2": "b", "1": "a", "Z": "z" } }
+  }
+}

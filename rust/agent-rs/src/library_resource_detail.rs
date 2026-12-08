@@ -75,8 +75,8 @@ pub(crate) fn handle_library_resource_detail(
         Ok(resource) => resource,
         Err(response) => return Some(response),
     };
-    // pluginResourceShowExtras and overlayMcpServerDetail are not ported yet.
-    if is_held_type(&resource.resource_type) {
+    // pluginResourceShowExtras is not ported yet.
+    if resource.resource_type == "plugin" {
         return None;
     }
     // packageResourceShowExtras: only a non-empty list rides along.
@@ -91,8 +91,11 @@ pub(crate) fn handle_library_resource_detail(
     let filesystem_path =
         resolve_existing_resource_filesystem_path(&mctx, &resource, path_hint, &home, &cwd)?;
     let live = is_live_library_ref(&resource);
-    let (content, updated_at) =
-        live_content_overlay(&resource, live, filesystem_path.as_deref(), &home, &cwd)?;
+    let (content, updated_at) = if resource.resource_type == "mcp_server" {
+        mcp_server_overlay(&resource, path_hint, &home, &cwd)?
+    } else {
+        live_content_overlay(&resource, live, filesystem_path.as_deref(), &home, &cwd)?
+    };
     if (live || resource.origin_kind == "local_snapshot") && filesystem_path.is_none() {
         let live_hint = trim(hint.unwrap_or(&resource.source));
         if !live_hint.is_empty() && live_hint != "manual" && !live_hint.starts_with("composition:")
@@ -132,11 +135,6 @@ pub(crate) fn handle_library_resource_detail(
     Some(Response::json(200, &json!({ "resource": body })))
 }
 
-/// `plugin` (`pluginResourceShowExtras`) and `mcp_server` (`overlayMcpServerDetail`).
-fn is_held_type(resource_type: &str) -> bool {
-    resource_type == "plugin" || resource_type == "mcp_server"
-}
-
 /// A file as `readResourceContentFromPathHint` reads it.
 struct OnDisk {
     path: String,
@@ -168,6 +166,77 @@ fn read_from_path_hint(hint: &str, home: &str, cwd: &str) -> Option<Result<Optio
         })
     };
     Some(read().map(Some))
+}
+
+/// `overlayMcpServerDetail`: the server's entry from the first of the path hint, `source` and
+/// `origin_ref` whose file holds it, else the entry the metadata describes, else the stored
+/// body. `None` hands back a path that is not UTF-8 or a number JSON cannot hold.
+fn mcp_server_overlay(
+    resource: &Resource,
+    path_hint: Option<&str>,
+    home: &str,
+    cwd: &str,
+) -> Option<(String, String)> {
+    for candidate in [
+        path_hint,
+        Some(resource.source.as_str()),
+        Some(resource.origin_ref.as_str()),
+    ] {
+        let Some(trimmed) = candidate
+            .map(trim)
+            .filter(|c| !c.is_empty() && *c != "manual")
+        else {
+            continue;
+        };
+        if let Ok(Some(on_disk)) = read_from_path_hint(trimmed, home, cwd)?
+            && let Some(extracted) = extract_mcp_server_config(&on_disk.content, &resource.name)?
+        {
+            return Some((extracted, on_disk.updated_at));
+        }
+    }
+    let from_metadata =
+        serializer_services_rs::mcp_config_bridge::parse_mcp_server_entry(&resource.metadata)
+            .map(|parsed| {
+                serializer_services_rs::mcp_config_bridge::emit_cursor_mcp_server_entry(&parsed)
+            })
+            .transpose()
+            .ok()?
+            .filter(|entry| !entry.is_empty());
+    Some(match from_metadata {
+        Some(entry) => (
+            format_mcp_server_config(&resource.name, Value::Object(entry)),
+            resource.updated_at.clone(),
+        ),
+        None => (resource.content.clone(), resource.updated_at.clone()),
+    })
+}
+
+/// `formatMcpServerConfig`.
+fn format_mcp_server_config(name: &str, entry: Value) -> String {
+    let mut servers = Map::new();
+    servers.insert(name.to_owned(), entry);
+    emit_rs::json::to_file_string(&json!({ "mcpServers": servers }))
+}
+
+/// `extractMcpServerConfigFromFile`: `Some(None)` when the text is not JSON, has no servers
+/// record or no entry of that name.
+fn extract_mcp_server_config(content: &str, name: &str) -> Option<Option<String>> {
+    let Ok(document) = js_json_rs::parse(content) else {
+        return Some(None);
+    };
+    let Some(document) = document.to_value() else {
+        // Infinity from a huge literal: JSON.stringify writes null, not ported.
+        return None;
+    };
+    // mcpServersWrapperKey: the first wrapper whose value is an object.
+    let servers = ["mcpServers", "mcp_servers", "mcp"]
+        .iter()
+        .find_map(|key| document.get(key).and_then(Value::as_object));
+    Some(
+        servers
+            .and_then(|s| s.get(name))
+            .map(|entry| format_mcp_server_config(name, entry.clone())),
+    )
 }
 
 /// `isLiveLibraryRef`.
@@ -281,10 +350,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn held_types_and_profile_names() {
-        assert!(is_held_type("plugin"));
-        assert!(is_held_type("mcp_server"));
-        assert!(!is_held_type("skill"));
+    fn mcp_entries_from_files() {
+        assert_eq!(
+            extract_mcp_server_config(r#"{"mcp":{"a":{"x":1e999}}}"#, "a"),
+            None
+        );
+        assert_eq!(extract_mcp_server_config("not json", "a"), Some(None));
+        assert_eq!(
+            extract_mcp_server_config(r#"{"mcp":{"b":{}}}"#, "a"),
+            Some(None)
+        );
+        assert_eq!(
+            extract_mcp_server_config(r#"{"mcp":{"a":{}}}"#, "a"),
+            Some(Some(
+                "{\n  \"mcpServers\": {\n    \"a\": {}\n  }\n}\n".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn profile_names() {
         assert_eq!(
             profile_name_from(r#"{"name":"work"}"#).as_deref(),
             Some("work")

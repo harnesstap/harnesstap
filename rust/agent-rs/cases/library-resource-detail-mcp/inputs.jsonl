@@ -1,0 +1,17 @@
+{"name": "library-resource-detail-mcp-01", "method": "GET", "path": "/v1/library/resources/gh", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-02", "method": "GET", "path": "/v1/library/resources/fromfile", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-03", "method": "GET", "path": "/v1/library/resources/metaonly", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-04", "method": "GET", "path": "/v1/library/resources/remote", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-05", "method": "GET", "path": "/v1/library/resources/plain", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-06", "method": "GET", "path": "/v1/library/resources/absent", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-07", "method": "GET", "path": "/v1/library/resources/second", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-08", "method": "GET", "path": "/v1/library/resources/tomlish", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-09", "method": "GET", "path": "/v1/library/resources/dup", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-10", "method": "GET", "path": "/v1/library/resources/snap", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-11", "method": "GET", "path": "/v1/library/resources/hinted?path=~/cfg/alt.json", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-12", "method": "GET", "path": "/v1/library/resources/hinted", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-13", "method": "GET", "path": "/v1/library/resources/hinted?path=%20manual%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-14", "method": "GET", "path": "/v1/library/resources/fromfile?path=~/cfg/missing.json", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-15", "method": "GET", "path": "/v1/library/resources/emptymeta", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-16", "method": "GET", "path": "/v1/library/resources/metaonly?path=~/cfg/alt.json", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-mcp-17", "method": "GET", "path": "/v1/library/resources/arraymeta", "headers": {"Authorization": "Bearer ht-replay-token"}}
