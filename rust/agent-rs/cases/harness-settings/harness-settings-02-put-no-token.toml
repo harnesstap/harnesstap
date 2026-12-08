@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/harness"
+body = '{"global":{"registered_harnesses":["cursor"]}}'
+
+[request.headers]
+Authorization = "Bearer nope"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
