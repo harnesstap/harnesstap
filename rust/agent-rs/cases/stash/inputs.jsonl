@@ -1,0 +1,3 @@
+{"name": "stash-01-no-token", "method": "GET", "path": "/v1/profiles/stash"}
+{"name": "stash-10-list", "method": "GET", "path": "/v1/profiles/stash?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "stash-11-list-origin", "method": "GET", "path": "/v1/profiles/stash?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}

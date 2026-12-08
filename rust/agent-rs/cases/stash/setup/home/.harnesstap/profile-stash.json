@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "entries": [
+    {
+      "created_at": "2026-11-02T10:00:00.000Z",
+      "extra": "dropped",
+      "profile_name": "work",
+      "id": "first",
+      "id": "01JBX5Z6Q0AAAAAAAAAAAAAAAA",
+      "contents": {
+        "plugins": [{"name": "a", "version": "1.0.0"}],
+        "stack_resource_count": 2,
+        "stack_summary": null,
+        "type_counts": {"skill": 1, "rule": 1},
+        "resources": [{"id": "r1", "name": "skill one", "type": "skill"}],
+        "plugin_pins": [],
+        "mcp_servers": [],
+        "10": "integer key",
+        "2": "comes first",
+        "__proto__": {"kept": true},
+        "numbers": [1.0, 0.1, -0, 1e21, 1e-7, 123456789012345678901234567890, 5e-324]
+      },
+      "file_changes": [
+        {"path": "a.md", "type": "modified", "extra": 1},
+        {"path": "b.md"},
+        {"path": 3, "type": "added"},
+        null,
+        ["path", "type"],
+        "a.md",
+        {"type": "deleted", "path": "c.md"}
+      ],
+      "stashed_files": [
+        {"path": "s.md", "content": "line\nwith \"quotes\" and \u0001 control and \u2028 separator"},
+        {"path": "t.md", "content": 1},
+        {"path": "u.md"},
+        {"content": "no path"}
+      ]
+    },
+    {"profile_name": "no id", "created_at": "2026-11-02T10:00:00.000Z", "contents": {"resources": []}},
+    {"id": 7, "profile_name": "numeric id", "created_at": "2026-11-02T10:00:00.000Z", "contents": {"resources": []}},
+    {"id": "x", "profile_name": null, "created_at": "2026-11-02T10:00:00.000Z", "contents": {"resources": []}},
+    null,
+    ["id", "profile_name"],
+    "entry",
+    42,
+    {
+      "id": "second",
+      "profile_name": "émile 🙂",
+      "created_at": "not a date",
+      "contents": {"resources": [], "plugins": "not checked"},
+      "file_changes": {"path": "x", "type": "y"},
+      "stashed_files": "nope"
+    }
+  ]
+}
