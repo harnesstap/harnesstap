@@ -32,13 +32,21 @@ fn unique_harness_targets(harnesses: &[String]) -> Vec<&str> {
     out
 }
 
-/// The parsed body's `project`, or the `400` the handler answers.
-fn parse_body(request: &Request) -> Result<Option<String>, Response> {
+/// What the handler reads from the body.
+#[derive(Debug, Default, PartialEq)]
+struct Body {
+    project: Option<String>,
+    dry_run: bool,
+    plugin_resource_mode: Option<String>,
+}
+
+/// The parsed body, or the `400` the handler answers.
+fn parse_body(request: &Request) -> Result<Body, Response> {
     let text = String::from_utf8_lossy(&request.body);
     // `request.text()` drops one leading byte order mark.
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     if js_trim(text).is_empty() {
-        return Ok(None);
+        return Ok(Body::default());
     }
     let Ok(body) = js_json_rs::parse(text) else {
         return Err(error(400, "invalid_json", "Request body must be JSON"));
@@ -49,11 +57,24 @@ fn parse_body(request: &Request) -> Result<Option<String>, Response> {
         | js_json_rs::JsonValue::Array(_) => {}
         _ => return Err(error(400, "invalid_body", "Request body must be an object")),
     }
-    Ok(match body.get("project") {
+    let project = match body.get("project") {
         Some(js_json_rs::JsonValue::String(s)) if !js_trim(s).is_empty() => {
             Some(js_trim(s).to_owned())
         }
         _ => None,
+    };
+    let plugin_resource_mode = match body.get("plugin_resource_mode") {
+        Some(js_json_rs::JsonValue::String(s))
+            if settings_rs::is_plugin_resource_mode(&json!(s)) =>
+        {
+            Some(s.clone())
+        }
+        _ => None,
+    };
+    Ok(Body {
+        project,
+        dry_run: matches!(body.get("dry_run"), Some(js_json_rs::JsonValue::Bool(true))),
+        plugin_resource_mode,
     })
 }
 
@@ -61,11 +82,11 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    let project = match parse_body(request) {
-        Ok(project) => project,
+    let body = match parse_body(request) {
+        Ok(body) => body,
         Err(response) => return Some(response),
     };
-    let identity = match &project {
+    let identity = match &body.project {
         Some(path) if !path.starts_with('/') => return None,
         Some(path) => match resolve_project_identity("/", path) {
             identity @ Identity::Path { .. } => Some(identity),
@@ -104,7 +125,20 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
             "Add another harness to sync.",
         ));
     }
-    None
+    if !body.dry_run || body.project.is_some() {
+        return None;
+    }
+    let platforms: Vec<String> = platforms.into_iter().map(str::to_owned).collect();
+    let mode = body.plugin_resource_mode.unwrap_or_else(|| {
+        settings_rs::load_settings(&db_rs::paths::harnesstap_dir(ctx.env)).plugin_resources
+    });
+    let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
+    let cwd = std::env::current_dir().ok()?.to_string_lossy().into_owned();
+    let payload = serializers_rs::harness_union_sync::global_dry_run(
+        &model, &platforms, &home_root, &mode, &cwd,
+    )
+    .ok()?;
+    Some(Response::json(200, &payload))
 }
 
 #[cfg(test)]
@@ -125,15 +159,26 @@ mod tests {
                 ..Request::default()
             })
         };
-        assert_eq!(parse(" \n").unwrap(), None);
-        assert_eq!(parse("null").unwrap(), None);
-        assert_eq!(parse("[]").unwrap(), None);
+        let project = |body: &str| parse(body).unwrap().project;
+        assert_eq!(parse(" \n").unwrap(), Body::default());
+        assert_eq!(parse("null").unwrap(), Body::default());
+        assert_eq!(parse("[]").unwrap(), Body::default());
+        assert_eq!(project(r#"{"project":"  /p  "}"#).as_deref(), Some("/p"));
+        assert_eq!(project(r#"{"project":" "}"#), None);
+        assert_eq!(project(r#"{"project":1}"#), None);
         assert_eq!(
-            parse(r#"{"project":"  /p  "}"#).unwrap().as_deref(),
-            Some("/p")
+            parse(r#"{"dry_run":true,"plugin_resource_mode":"copy"}"#).unwrap(),
+            Body {
+                project: None,
+                dry_run: true,
+                plugin_resource_mode: Some("copy".into()),
+            }
         );
-        assert_eq!(parse(r#"{"project":" "}"#).unwrap(), None);
-        assert_eq!(parse(r#"{"project":1}"#).unwrap(), None);
+        assert_eq!(
+            parse(r#"{"dry_run":"true","plugin_resource_mode":"hardlink"}"#).unwrap(),
+            Body::default()
+        );
+        assert_eq!(parse(r#"{"dry_run":1}"#).unwrap(), Body::default());
         assert_eq!(parse("1").unwrap_err().status, 400);
         assert_eq!(parse("{").unwrap_err().status, 400);
     }
