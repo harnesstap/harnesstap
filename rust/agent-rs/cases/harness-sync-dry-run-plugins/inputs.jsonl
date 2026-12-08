@@ -1,0 +1,5 @@
+{"name": "harness-sync-dry-run-plugins-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"claude-code\", \"opencode\", \"codex\"]}}"}
+{"name": "harness-sync-dry-run-plugins-02-settings-mode", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true}"}
+{"name": "harness-sync-dry-run-plugins-03-symlink", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"symlink\"}"}
+{"name": "harness-sync-dry-run-plugins-10-register-cursor", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"claude-code\"]}}"}
+{"name": "harness-sync-dry-run-plugins-11-cursor", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"copy\", \"project\": null}"}
