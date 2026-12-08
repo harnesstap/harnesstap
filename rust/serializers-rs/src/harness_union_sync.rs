@@ -157,8 +157,6 @@ struct Planned {
     links: usize,
     skill_hub_plans: usize,
     extracted_resources: usize,
-    /// How many of `results` came from the extracted plugin material (after the others).
-    extra_results: usize,
 }
 
 /// `syncConfiguredHarnesses({ scope: "global", dryRun: true })` once the selection has at
@@ -295,7 +293,6 @@ fn plan(
         skill_hub_plans = plan_plugin_skill_hub(&skills, &portable_platforms, target);
     }
 
-    let extra_count = extra_results.len();
     let all_results: Vec<ApplyResult> = preferred.into_iter().chain(extra_results).collect();
     let paired = pair_instruction_files(&flatten_unique_files(&all_results), mode)
         .map_err(|_| held("where pairing instruction files would throw"))?;
@@ -388,7 +385,6 @@ fn plan(
         links: paired.links.len(),
         skill_hub_plans: skill_hub_plans.len(),
         extracted_resources: extracted.resources.len(),
-        extra_results: extra_count,
     })
 }
 
@@ -677,8 +673,10 @@ pub fn sync(
         let project = ensure_project_for_root(ctx, identity)
             .expect("a path identity")
             .map_err(failed)?;
-        let preferred_count = planned.results.len() - planned.extra_results;
-        let generated: Vec<GeneratedPlatform> = planned.results[..preferred_count]
+        // A project sync extracts no plugin material, so its results are the original's
+        // `preferred`.
+        let generated: Vec<GeneratedPlatform> = planned
+            .results
             .iter()
             .map(|r| GeneratedPlatform {
                 platform_id: r.platform_id.clone(),
@@ -822,7 +820,6 @@ mod tests {
             links: 0,
             skill_hub_plans: 0,
             extracted_resources: 0,
-            extra_results: 0,
         }
     }
 
