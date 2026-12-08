@@ -42,11 +42,18 @@ spyOn(routes, "createAgentFetchHandler").mockImplementation((...args) => {
   const handler = createHandler(...args);
   return (request: Request) =>
     new URL(request.url).pathname === STATE_PATH
-      ? new Response(replayState(process.env.HOME ?? ""), {
+      ? new Response(replayState(process.env.HOME ?? "", projectsFor(request)), {
           headers: { "content-type": "application/json" },
         })
       : handler(request);
 });
+
+function projectsFor(request: Request): string | undefined {
+  const group = process.env.AGENT_GROUP ?? "";
+  return new URL(request.url).searchParams.has("projects")
+    ? `/tmp/ht-agent-projects/${group}`
+    : undefined;
+}
 
 const port = Number.parseInt(process.env.PORT ?? "", 10);
 if (!Number.isInteger(port)) {
