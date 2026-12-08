@@ -1,0 +1,21 @@
+{"name": "harness-sync-01-no-token", "method": "POST", "path": "/v1/harness/sync", "body": "{}"}
+{"name": "harness-sync-02-not-json", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{nope"}
+{"name": "harness-sync-03-number", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "1"}
+{"name": "harness-sync-04-string", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "harness-sync-05-empty", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "harness-sync-06-null", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "harness-sync-07-array", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "harness-sync-08-blank", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": " \n\t "}
+{"name": "harness-sync-09-bom", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\ufeff{\"dry_run\":true}"}
+{"name": "harness-sync-10-register-one", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\"]}}"}
+{"name": "harness-sync-11-need-two", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}, "body": "{}"}
+{"name": "harness-sync-12-project-without-config", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"  /tmp/ht-agent-projects/harness-sync/p1  \", \"dry_run\": true, \"plugin_resource_mode\": \"copy\"}"}
+{"name": "harness-sync-13-project-not-string", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": 5}"}
+{"name": "harness-sync-14-project-blank", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \" \"}"}
+{"name": "harness-sync-15-missing-project", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync/missing\"}"}
+{"name": "harness-sync-20-project-override", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\"]}, \"project\": {\"path\": \"/tmp/ht-agent-projects/harness-sync/p1\", \"override\": true, \"registered_harnesses\": [\"codex\"]}}"}
+{"name": "harness-sync-21-project-set", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync/p1\"}"}
+{"name": "harness-sync-22-project-off", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"goose\"]}, \"project\": {\"path\": \"/tmp/ht-agent-projects/harness-sync/p1\", \"override\": false}}"}
+{"name": "harness-sync-23-project-falls-back", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync/p1/\"}"}
+{"name": "harness-sync-24-global-two-project-one", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"goose\"]}, \"project\": {\"path\": \"/tmp/ht-agent-projects/harness-sync/p1\", \"override\": true, \"registered_harnesses\": [\"codex\", \"\", \"codex\"]}}"}
+{"name": "harness-sync-25-project-set-wins", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"project\": \"/tmp/ht-agent-projects/harness-sync/p1\", \"dry_run\": true}"}
