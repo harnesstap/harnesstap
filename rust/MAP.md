@@ -322,6 +322,7 @@ normalizers and wildcards. Every case of a group must be answered by Rust, so `c
 | `core`: `OPTIONS *`, `withCors`, `GET /v1/health`, `auth.ts` | done | 21 cases. `first_run` is the boot state the caller passes |
 | boot: `bootAgentDatabase` (`assertHomeWritable`, `bootstrapLocalLibrary`) | done | `agent_rs::boot::boot`. `tests/make-boot-fixtures.ts` boots the original on 9 HOMEs (fresh, twice, harness files, set and blank pointers, another profile, a resource added after the seed, an active pointer cleared or pointing elsewhere between boots); `tests/boot_fixtures.rs` compares every table's rows and the files under `~/.harnesstap`. Attachment order is compared as a set: it follows `ORDER BY updated_at DESC` over rows written in one millisecond, so it changes between runs of the original. Held: the legacy `default` profile rename (nothing written) |
 | `environments`: `GET /v1/environments` | done | 5 cases, replayed after the Rust boot |
+| `telemetry`: `GET` and `PUT /v1/telemetry` (`telemetry-handlers.ts`, `consent.ts`) | done | 27 cases. Held: a `PUT` that leaves telemetry enabled (the original then sends `trackDesktopStartup`), and a `PUT` over a config file that is not a JSON object (the original replaces it) |
 
 ### Wave 4: cutover
 
