@@ -44,7 +44,7 @@ use crate::host_plugin_material::{
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    ConflictPolicy, MaterializationResult, MaterializeOptions, is_mcp_config_managed_path,
+    MaterializationResult, MaterializeOptions, is_mcp_config_managed_path,
     is_native_agent_plugin_cache_path, is_plugin_registry_managed_path, materialize_files,
     prune_managed_cursor_local_plugins, semantically_matches_existing, serialized_file_bytes,
 };
@@ -338,15 +338,13 @@ fn held_write(what: &str) -> String {
     format!("{HELD_PREFIX}harness sync {what}")
 }
 
-/// A path whose write the apply merges, backs up or records beyond the file itself: a shared
-/// host config, Claude's settings, a plugin registry, an MCP config, a host plugin folder.
+/// A path whose write the apply merges or backs up when it is already there: a shared host
+/// config, a plugin registry, an MCP config. (Claude's settings and host plugin folders are held
+/// outright in `check_writes`.)
 fn is_shared_config_path(path: &str) -> bool {
     is_mergeable_host_config_path(path)
-        || is_claude_settings_path(path)
         || is_plugin_registry_managed_path(path)
         || is_mcp_config_managed_path(path)
-        || is_native_agent_plugin_cache_path(path)
-        || path.contains("/plugins/cache/")
 }
 
 /// The holds a real sync checks before it writes anything: what the port does not write yet
@@ -602,10 +600,8 @@ pub fn global_sync(
     let row_files =
         with_resource_row_ids(ctx, &planned.results, &planned.emit_resources).map_err(as_held)?;
 
-    let mut options = MaterializeOptions {
-        conflict_policy: Some(ConflictPolicy::Replace),
-        ..MaterializeOptions::default()
-    };
+    // No policy is the original's `conflictPolicy: "replace"` (`plan_materialization`'s default).
+    let mut options = MaterializeOptions::default();
     let materialized = materialize_files(ctx, &planned.files, root_path, &mut options, None)?;
     let after = || -> Result<(), String> {
         let warnings = skipped_unowned_warnings(ctx, root_path, &materialized, &planned.results);
@@ -823,6 +819,210 @@ mod tests {
                 );
             }
             assert!(!is_shared_config_path(".claude/skills/a/SKILL.md"));
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn owned_files_read_encoding_and_actions() {
+        let file = json!({
+            "path": "a.md",
+            "content": "QQ==",
+            "encoding": "base64",
+            "managedKeys": { "k": true },
+            "managedEntries": { "e": [] },
+            "ownership": [
+                { "resource_id": "r1", "action": "edit-file", "ownership_key": "k1", "managed_container": false },
+                { "resource_id": "r2", "action": "delete-directory", "ownership_key": "k2", "managed_container": true },
+                { "resource_id": "r3", "action": "delete-file", "ownership_key": "k3" },
+            ],
+        });
+        let owned = owned_file(&file);
+        assert_eq!(owned.file.path, "a.md");
+        assert_eq!(owned.file.content, "QQ==");
+        assert_eq!(owned.file.encoding, Some(Encoding::Base64));
+        assert_eq!(owned.file.managed_keys, Some(json!({ "k": true })));
+        assert_eq!(
+            owned.file.managed_entries,
+            json!({ "e": [] }).as_object().cloned()
+        );
+        let ownership = owned.ownership.unwrap();
+        let actions: Vec<_> = ownership
+            .iter()
+            .map(|o| {
+                (
+                    o.resource_id.as_str(),
+                    o.action,
+                    o.ownership_key.as_str(),
+                    o.managed_container,
+                )
+            })
+            .collect();
+        assert_eq!(
+            actions,
+            [
+                ("r1", "edit-file", "k1", false),
+                ("r2", "delete-directory", "k2", true),
+                ("r3", "delete-file", "k3", false)
+            ]
+        );
+        assert_eq!(
+            owned_file(&json!({ "path": "b", "encoding": "utf8" }))
+                .file
+                .encoding,
+            Some(Encoding::Utf8)
+        );
+        let bare = owned_file(&json!({ "path": "c" }));
+        assert_eq!((bare.file.encoding, bare.ownership), (None, None));
+    }
+
+    #[test]
+    fn scan_results_keep_each_slice() {
+        let slices = vec![
+            ScanSlice {
+                platform_id: "a".into(),
+                resources: vec![json!({ "name": "x" })],
+                mtimes_ms: None,
+            },
+            ScanSlice {
+                platform_id: "b".into(),
+                resources: Vec::new(),
+                mtimes_ms: None,
+            },
+        ];
+        let results = scan_results(&slices);
+        let got: Vec<_> = results
+            .iter()
+            .map(|r| (r.platform_id.as_str(), r.resources.clone()))
+            .collect();
+        assert_eq!(
+            got,
+            [("a", vec![json!({ "name": "x" })]), ("b", Vec::new())]
+        );
+    }
+
+    fn insert_resource(ctx: &Ctx, id: &str, kind: &str, name: &str) {
+        ctx.db
+            .conn
+            .execute(
+                "INSERT INTO resources (id, type, name, created_at, updated_at) \
+                 VALUES (?1, ?2, ?3, '2026-01-01', '2026-01-01')",
+                [id, kind, name],
+            )
+            .unwrap();
+    }
+
+    #[test]
+    fn sync_ownerships_take_the_library_row_ids() {
+        with_ctx(|ctx| {
+            insert_resource(ctx, "row-a", "skill", "a");
+            insert_resource(ctx, "row-b", "skill", "b");
+            let emitted = vec![
+                json!({ "id": "sync:a", "type": "skill", "name": "a", "namespace": "" }),
+                json!({ "id": "sync:a", "type": "skill", "name": "b", "namespace": "" }),
+                json!({ "id": "sync:b", "type": "skill", "name": "b", "namespace": "" }),
+                json!({ "id": "sync:c", "type": "skill", "name": "c", "namespace": "" }),
+            ];
+            let own = |id: &str| json!({ "resource_id": id, "action": "delete-file", "ownership_key": id, "managed_container": false });
+            let results = vec![
+                ApplyResult {
+                    platform_id: "p1".into(),
+                    files: vec![
+                        json!({ "path": "a", "content": "", "ownership": [own("sync:a"), own("sync:b"), own("sync:c"), own("kept")] }),
+                        json!({ "path": "e", "content": "", "ownership": [] }),
+                        json!({ "path": "n", "content": "" }),
+                    ],
+                    surface_warnings: Vec::new(),
+                },
+                ApplyResult {
+                    platform_id: "p2".into(),
+                    files: Vec::new(),
+                    surface_warnings: Vec::new(),
+                },
+            ];
+            let got = with_resource_row_ids(ctx, &results, &emitted).unwrap();
+            assert_eq!(got.len(), 2);
+            assert_eq!((got[0].0.as_str(), got[1].0.as_str()), ("p1", "p2"));
+            let ids = |i: usize| {
+                got[0].1[i]
+                    .ownership
+                    .as_ref()
+                    .map(|o| o.iter().map(|e| e.resource_id.clone()).collect::<Vec<_>>())
+            };
+            assert_eq!(
+                ids(0),
+                Some(vec!["row-a".into(), "row-b".into(), "kept".into()])
+            );
+            assert_eq!(ids(1), Some(Vec::new()));
+            assert_eq!(ids(2), None);
+        });
+    }
+
+    #[test]
+    fn skipped_files_warn_once_each_with_the_first_harness() {
+        let dir = std::env::temp_dir().join(format!("harness-union-warn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, content) in [("mine", "mine"), ("same", "S"), ("kept", "k")] {
+            std::fs::write(dir.join(name), content).unwrap();
+        }
+        let root = dir.to_string_lossy().into_owned();
+        with_ctx(|ctx| {
+            let file = |path: &str, content: &str| json!({ "path": path, "content": content });
+            let results = vec![
+                ApplyResult {
+                    platform_id: "first".into(),
+                    files: vec![file("mine", "theirs"), file("same", "S")],
+                    surface_warnings: Vec::new(),
+                },
+                ApplyResult {
+                    platform_id: "second".into(),
+                    files: vec![file("mine", "other"), file("kept", "x"), file("only", "o")],
+                    surface_warnings: Vec::new(),
+                },
+            ];
+            let materialized = MaterializationResult {
+                cancelled: false,
+                written_files: Vec::new(),
+                skipped_files: vec!["mine".into(), "same".into(), "kept".into(), "only".into()],
+                adopted_files: None,
+                unchanged_files: Some(vec!["kept".into()]),
+                conflicts: Vec::new(),
+            };
+            let warnings = skipped_unowned_warnings(ctx, &root, &materialized, &results);
+            let got: Vec<_> = warnings
+                .iter()
+                .map(|w| (w["harness"].as_str().unwrap(), w["path"].as_str().unwrap()))
+                .collect();
+            assert_eq!(got, [("first", "mine"), ("second", "only")]);
+            assert_eq!(
+                warnings[0],
+                json!({
+                    "harness": "first",
+                    "path": "mine",
+                    "category": "unowned-file",
+                    "message": "mine is already there and HarnessTap did not write it. Left it as it is.",
+                    "alias_harnesses": [],
+                })
+            );
+            let none = MaterializationResult {
+                unchanged_files: None,
+                ..materialized
+            };
+            assert_eq!(
+                skipped_unowned_warnings(ctx, &root, &none, &results).len(),
+                3
+            );
+            let unknown = skipped_unowned_warnings(
+                ctx,
+                &root,
+                &MaterializationResult {
+                    skipped_files: vec!["ghost".into()],
+                    ..none
+                },
+                &[],
+            );
+            assert_eq!(unknown[0]["harness"], "");
         });
         let _ = std::fs::remove_dir_all(&dir);
     }
