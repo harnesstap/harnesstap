@@ -1,21 +1,24 @@
 //! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with
 //! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks, the
-//! two refusals (`no_registered_harnesses`, `need_two_harnesses`), the global dry run
-//! (`serializers_rs::harness_union_sync::global_dry_run`), which writes nothing, and the global
-//! sync (`global_sync`), which writes through the apply's ownership checks. An error once its
-//! writes have started is the original's `500 harness_sync_failed`.
+//! two refusals (`no_registered_harnesses`, `need_two_harnesses`), the dry run
+//! (`serializers_rs::harness_union_sync::dry_run`), which writes nothing, and the sync (`sync`),
+//! which writes through the apply's ownership checks, for the home or a project folder (the
+//! project's own harness set and Cursor skill mode when it has one; the project registered and
+//! a snapshot saved before the writes). An error once its writes have started is the original's
+//! `500 harness_sync_failed`.
 //!
-//! Held (`None`, the original answers): a global sync that would remove files, merge or back up
-//! a shared config, link instruction files or write host plugin material (see `global_sync`),
-//! every project-scope sync, a sync any step of which holds or throws before it writes, a
-//! project path that is not absolute (the original resolves it against its own working
-//! folder), a project folder with a git `origin` (the original may move path-keyed rows), and a
-//! library that cannot be read.
+//! Held (`None`, the original answers): a sync that would remove files, link instruction files
+//! or write host plugin material (see `sync`), a sync any step of which holds or throws before
+//! it writes, a project path that is not absolute (the original resolves it against its own
+//! working folder), a project folder with a git `origin` (the original may move path-keyed
+//! rows), and a library that cannot be read.
 
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
 use models_rs::harness::{get_harness_preference, get_project_harness_config};
 use models_rs::js_trim;
 use serde_json::json;
+use serializers_rs::base::SerializerTarget;
+use serializers_rs::harness_union_sync::SyncScope;
 
 use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
@@ -102,13 +105,16 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
     let model = model(&db, ctx.env);
     // `resolveConfiguredSelection`: the project's own set when it has one.
     let mut registered = Vec::new();
-    if let Some(identity) = identity
-        && let Some(project) = find_project_for_root(&model, &identity)?.ok()?
+    let mut skill_cursor_mode = None;
+    if let Some(identity) = &identity
+        && let Some(project) = find_project_for_root(&model, identity)?.ok()?
         && let Some(config) = get_project_harness_config(&model, &project.id).ok()?
+        && !unique_harness_targets(&config.registered_harnesses).is_empty()
     {
         registered = config.registered_harnesses;
+        skill_cursor_mode = config.cursor_skill_mode;
     }
-    if unique_harness_targets(&registered).is_empty() {
+    if registered.is_empty() {
         registered = get_harness_preference(&model)
             .ok()?
             .map(|p| p.registered_harnesses)
@@ -129,25 +135,32 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
             "Add another harness to sync.",
         ));
     }
-    if body.project.is_some() {
-        return None;
-    }
     let platforms: Vec<String> = platforms.into_iter().map(str::to_owned).collect();
     let mode = body.plugin_resource_mode.unwrap_or_else(|| {
         settings_rs::load_settings(&db_rs::paths::harnesstap_dir(ctx.env)).plugin_resources
     });
     let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
     let cwd = std::env::current_dir().ok()?.to_string_lossy().into_owned();
+    let project_root = match &identity {
+        Some(Identity::Path { root, .. }) => Some(root.clone()),
+        _ => None,
+    };
+    let scope = match &project_root {
+        Some(root) => SyncScope {
+            target: SerializerTarget::Project,
+            root_path: root,
+            home_root: &home_root,
+            skill_cursor_mode: skill_cursor_mode.as_deref(),
+        },
+        None => SyncScope::global(&home_root),
+    };
     if body.dry_run {
-        let payload = serializers_rs::harness_union_sync::global_dry_run(
-            &model, &platforms, &home_root, &mode, &cwd,
-        )
-        .ok()?;
+        let payload =
+            serializers_rs::harness_union_sync::dry_run(&model, &platforms, scope, &mode, &cwd)
+                .ok()?;
         return Some(Response::json(200, &payload));
     }
-    match serializers_rs::harness_union_sync::global_sync(
-        &model, &platforms, &home_root, &mode, &cwd,
-    ) {
+    match serializers_rs::harness_union_sync::sync(&model, &platforms, scope, &mode, &cwd) {
         Ok(payload) => Some(Response::json(200, &payload)),
         Err(e) if e.starts_with(serializers_rs::HELD_PREFIX) => None,
         // `error.message`: the thrown error's text without its `Error: ` name.
@@ -202,7 +215,7 @@ mod tests {
     }
 
     #[test]
-    fn global_syncs_are_answered_and_project_syncs_held() {
+    fn syncs_are_answered_and_removals_held() {
         let root = std::env::temp_dir().join(format!("agent-rs-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let home = root.join("home").to_string_lossy().into_owned();
@@ -239,7 +252,23 @@ mod tests {
         assert_eq!(sync("{}"), Some(200));
         let project = root.join("p2").to_string_lossy().into_owned();
         std::fs::create_dir_all(&project).unwrap();
-        assert_eq!(sync(&format!(r#"{{"project":"{project}"}}"#)), None);
+        // A project: registered, a snapshot saved, then the (empty) sync answered.
+        assert_eq!(sync(&format!(r#"{{"project":"{project}"}}"#)), Some(200));
+        let db = open_library(&env).unwrap();
+        let labels: Vec<String> = db
+            .conn
+            .prepare("SELECT label FROM snapshots")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        assert_eq!(labels, ["Before harness sync (claude-code, cursor)"]);
+        drop(db);
+        assert_eq!(
+            sync(&format!(r#"{{"project":"{project}","dry_run":true}}"#)),
+            Some(200)
+        );
 
         // A legacy Roo emit the repair would forget (its file is gone): held, as removals are.
         let write = |path: &str, content: &str| {
