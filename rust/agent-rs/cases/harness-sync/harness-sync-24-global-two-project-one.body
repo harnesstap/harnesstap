@@ -1,0 +1,1 @@
+{"global":{"registered_harnesses":["cursor","goose"]},"project":{"available":true,"override":true,"registered_harnesses":["codex"],"materialization_strategy":"symlink-preferred"}}
