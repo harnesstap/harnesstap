@@ -23,3 +23,15 @@
 {"name": "library-resource-detail-plugin-23", "method": "GET", "path": "/v1/library/resources/delta", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-24", "method": "GET", "path": "/v1/library/resources/rootp", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "library-resource-detail-plugin-25", "method": "GET", "path": "/v1/library/resources/scp", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-26", "method": "GET", "path": "/v1/library/resources/g1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-27", "method": "GET", "path": "/v1/library/resources/u1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-28", "method": "GET", "path": "/v1/library/resources/gb", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-29", "method": "GET", "path": "/v1/library/resources/ns1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-30", "method": "GET", "path": "/v1/library/resources/a1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-31", "method": "GET", "path": "/v1/library/resources/r1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-32", "method": "GET", "path": "/v1/library/resources/mn1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-33", "method": "GET", "path": "/v1/library/resources/mn2", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-34", "method": "GET", "path": "/v1/library/resources/zeta", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-35", "method": "GET", "path": "/v1/library/resources/eta", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-36", "method": "GET", "path": "/v1/library/resources/cuxp", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-plugin-37", "method": "GET", "path": "/v1/library/resources/kappa/files?limit=2", "headers": {"Authorization": "Bearer ht-replay-token"}}

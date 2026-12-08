@@ -1,0 +1,13 @@
+{
+  "plugins": {
+    "marketplaces": [
+      {
+        "name": "regm",
+        "url": "https://r.example/x.git",
+        "platforms": [
+          "claude-code"
+        ]
+      }
+    ]
+  }
+}

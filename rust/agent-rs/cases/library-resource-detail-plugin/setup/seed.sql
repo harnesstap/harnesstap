@@ -23,4 +23,15 @@ INSERT INTO resources (id, type, name, description, content, metadata, source, n
   ('01JDR000000000000000000021', 'skill', 'kdir', '', 'stored kdir', '{}', 'node_modules/sub', '', 'manual', 'kappa@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000022', 'plugin', 'delta', '', 'stored delta', '{}', 'delta@mkt', '', 'manual', 'delta@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
   ('01JDR000000000000000000023', 'plugin', 'rootp', '', 'stored rootp', '{}', 'rootp@mkt', '', 'manual', 'rootp@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
-  ('01JDR000000000000000000024', 'plugin', 'scp', '', 'stored scp', '{}', 'scp@mkt', '', 'manual', 'scp@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z');
+  ('01JDR000000000000000000024', 'plugin', 'scp', '', 'stored scp', '{}', 'scp@mkt', '', 'manual', 'scp@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000025', 'plugin', 'g1', '', 'stored g1', '{}', 'g1@ghm', '', 'manual', 'g1@ghm', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000026', 'plugin', 'u1', '', 'stored u1', '{}', 'u1@urlm', '', 'manual', 'u1@urlm', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000027', 'plugin', 'gb', '', 'stored gb', '{}', 'gb@ghblank', '', 'manual', 'gb@ghblank', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000028', 'plugin', 'ns1', '', 'stored ns1', '{}', 'ns1@nosrc', '', 'manual', 'ns1@nosrc', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000029', 'plugin', 'a1', '', 'stored a1', '{}', 'a1@arr', '', 'manual', 'a1@arr', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000030', 'plugin', 'r1', '', 'stored r1', '{}', 'r1@regm', '', 'manual', 'r1@regm', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000031', 'plugin', 'mn1', '', 'stored mn1', '{"marketplace_name":""}', 'mn1@mkt', '', 'marketplace_link', 'mn1@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000032', 'plugin', 'mn2', '', 'stored mn2', '{"marketplace_name":null}', 'mn2@mkt', '', 'marketplace_link', 'mn2@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000033', 'plugin', 'zeta', '', 'stored zeta', '{}', 'zeta@mkt', '', 'manual', 'zeta@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000034', 'plugin', 'eta', '', 'stored eta', '{}', 'eta@mkt', '', 'manual', 'eta@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'),
+  ('01JDR000000000000000000035', 'plugin', 'cuxp', '', 'stored cuxp', '{}', '~/.cursor/plugins/cache/mkt/cux', '', 'manual', 'cux@mkt', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z');

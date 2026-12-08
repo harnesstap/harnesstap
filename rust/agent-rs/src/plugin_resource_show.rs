@@ -530,6 +530,7 @@ fn host_plugin_pull_unavailable_reason(origin_ref: &str, roots: &Roots) -> Optio
 
 /// What `readKnownMarketplace` finds: whether it has a URL (every URL it builds is non-empty),
 /// and the trimmed `installLocation`.
+#[derive(Debug, PartialEq)]
 struct KnownMarketplace {
     has_url: bool,
     install_location: Option<String>,
@@ -558,8 +559,8 @@ fn read_known_marketplace(
     settings_rs::load_settings(harnesstap_dir)
         .marketplaces
         .iter()
+        // `parseMarketplaces` drops entries with a blank `url`.
         .find(|entry| entry.name == marketplace)
-        .filter(|entry| !entry.url.is_empty())
         .map(|_| KnownMarketplace {
             has_url: true,
             install_location: None,
@@ -630,6 +631,7 @@ fn resolve_marketplace_root(home: &str, harnesstap_dir: &str, marketplace: &str)
 }
 
 /// The fields of `MarketplacePluginSource` the reads use.
+#[derive(Debug, PartialEq)]
 struct MarketplacePluginSource {
     version: Option<String>,
     path: Option<String>,
@@ -807,6 +809,128 @@ mod tests {
         assert_eq!(git_ref_for_version(Some(&refs), "e"), Some(Value::Null));
         assert_eq!(git_ref_for_version(Some(&refs), "valueOf"), None);
         assert_eq!(git_ref_for_version(None, "valueOf"), Some(Value::Null));
+    }
+
+    #[test]
+    fn scp_user_parts() {
+        assert!(is_git_url("u:p@a.b:x"));
+        assert!(!is_git_url("u:p@.b:x"));
+        assert!(!is_git_url("u p:q@a.b:x"));
+        assert!(!is_git_url("u:p/q@a.b:x"));
+    }
+
+    fn temp_dir(name: &str) -> String {
+        let dir = std::env::temp_dir().join(format!("w3-plugshow-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn claude_known_marketplaces() {
+        let home = temp_dir("known");
+        let plugins = format!("{home}/.claude/plugins");
+        std::fs::create_dir_all(&plugins).unwrap();
+        std::fs::write(
+            format!("{plugins}/known_marketplaces.json"),
+            r#"{"gh":{"source":{"source":"github","repo":"o/r"},"installLocation":"  /x  "},
+               "ghb":{"source":{"source":"github","repo":" "}},
+               "gu":{"source":{"source":"github","url":"https://u"}},
+               "url":{"source":{"source":"url","url":"https://u"}},
+               "urlb":{"source":{"source":"url","url":"  "}},
+               "ur":{"source":{"source":"url","repo":"o/r"}},
+               "dir":{"source":{"source":"directory","url":"https://u"},"installLocation":"  "},
+               "flat":{"source":"github","repo":"o/r"},
+               "arr":[1]}"#,
+        )
+        .unwrap();
+        let known = |has_url, install_location: Option<&str>| {
+            Some(KnownMarketplace {
+                has_url,
+                install_location: install_location.map(str::to_owned),
+            })
+        };
+        let read = |name| read_claude_known_marketplace(&home, name);
+        assert_eq!(read("gh"), known(true, Some("/x")));
+        assert_eq!(read("ghb"), known(false, None));
+        assert_eq!(read("gu"), known(false, None));
+        assert_eq!(read("url"), known(true, None));
+        assert_eq!(read("urlb"), known(false, None));
+        assert_eq!(read("ur"), known(false, None));
+        assert_eq!(read("dir"), known(false, None));
+        assert_eq!(read("flat"), known(false, None));
+        assert_eq!(read("arr"), None);
+        assert_eq!(read("missing"), None);
+        assert_eq!(read("constructor"), None);
+        assert_eq!(read("__proto__"), known(false, None));
+        assert_eq!(
+            read_claude_known_marketplace(&format!("{home}/none"), "gh"),
+            None
+        );
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn marketplace_plugin_sources() {
+        let parse = |text: &str| {
+            let Value::Object(entry) = serde_json::from_str::<Value>(text).unwrap() else {
+                unreachable!()
+            };
+            let parsed = parse_marketplace_plugin_source(&entry);
+            (parsed.version, parsed.path)
+        };
+        let some = |s: &str| Some(s.to_owned());
+        assert_eq!(
+            parse(r#"{"version":" 1 ","source":" ./a "}"#),
+            (some("1"), some("./a"))
+        );
+        assert_eq!(parse(r#"{"version":"  ","source":"  "}"#), (None, None));
+        assert_eq!(parse(r#"{"version":2,"source":"git@h:o/r"}"#), (None, None));
+        assert_eq!(parse(r#"{"source":"u@a.b:o/r"}"#), (None, None));
+        assert_eq!(
+            parse(r#"{"source":{"source":"url","path":"p"}}"#),
+            (None, None)
+        );
+        assert_eq!(
+            parse(r#"{"source":{"source":"github","path":"p"}}"#),
+            (None, None)
+        );
+        assert_eq!(
+            parse(r#"{"source":{"source":"directory","path":" p "}}"#),
+            (None, some("p"))
+        );
+        assert_eq!(
+            parse(r#"{"source":{"source":"git","path":"q"}}"#),
+            (None, some("q"))
+        );
+        assert_eq!(parse(r#"{"source":{"path":"  "}}"#), (None, None));
+        assert_eq!(parse(r#"{"source":["p"]}"#), (None, None));
+    }
+
+    #[test]
+    fn contained_files_stay_under_the_install_folder() {
+        let dir = temp_dir("contained");
+        std::fs::create_dir_all(format!("{dir}/root/sub")).unwrap();
+        std::fs::write(format!("{dir}/root/sub/a.md"), "a").unwrap();
+        std::fs::write(format!("{dir}/root/..b"), "b").unwrap();
+        std::fs::write(format!("{dir}/out.md"), "o").unwrap();
+        std::fs::write(format!("{dir}/file"), "f").unwrap();
+        let root = format!("{dir}/root");
+        assert_eq!(
+            contained_file(&root, " sub/a.md", "/"),
+            None,
+            "the source is not trimmed"
+        );
+        assert_eq!(
+            contained_file(&root, "sub/a.md", "/"),
+            Some((format!("{root}/sub/a.md"), "sub/a.md".to_owned()))
+        );
+        assert_eq!(contained_file(&root, "..b", "/"), None);
+        assert_eq!(contained_file(&root, "../out.md", "/"), None);
+        assert_eq!(contained_file(&root, "sub", "/"), None);
+        assert_eq!(contained_file(&root, "  ", "/"), None);
+        assert_eq!(contained_file(&format!("{dir}/file"), ".", "/"), None);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

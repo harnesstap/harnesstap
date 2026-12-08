@@ -1,5 +1,46 @@
 {
-  "mkt": { "source": { "source": "github", "repo": "o/mkt" } },
-  "dirmkt": { "source": { "source": "directory", "path": "/nowhere" } },
-  "blankmkt": { "source": { "source": "url", "url": "   " } }
+  "mkt": {
+    "source": {
+      "source": "github",
+      "repo": "o/mkt"
+    }
+  },
+  "dirmkt": {
+    "source": {
+      "source": "directory",
+      "path": "/nowhere"
+    }
+  },
+  "blankmkt": {
+    "source": {
+      "source": "url",
+      "url": "   "
+    }
+  },
+  "ghm": {
+    "source": {
+      "source": "github",
+      "repo": "o/g"
+    }
+  },
+  "urlm": {
+    "source": {
+      "source": "url",
+      "url": "https://x.example/y.git"
+    }
+  },
+  "ghblank": {
+    "source": {
+      "source": "github",
+      "repo": "  "
+    }
+  },
+  "cursor-public": {
+    "source": {
+      "source": "directory",
+      "path": "/x"
+    }
+  },
+  "nosrc": {},
+  "arr": []
 }
