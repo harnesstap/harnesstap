@@ -72,6 +72,79 @@ for (const fmt of [[], ["--format", "json"], ["--format", "human"], ["--format",
   }
 }
 
+// Colored runs (`--colored-only`, tests/fixtures/colored-runs.json): root help, a group's own
+// help, `--help` on a command, the help commander prints on stderr, and commander errors, under
+// the settings chalk and commander read for color. `env` changes the sandbox's (null unsets);
+// `tty` names the one stream that is a terminal, through util-linux `script`. Only known first
+// words: an unknown one opens the database. Record on Linux, as a user who is not root:
+//   docker run --rm --user node -v "$PWD":/w -w /w/<worktree> node:24 sh -c 'unset SHELL; \
+//     node rust/cli-rs/tests/make-fixtures.mjs --colored-only'
+if (process.argv.includes("--colored-only")) {
+  const argvs = [[], ["--help"], ["-h"], ["--no-color", "--help"], ["--help", "--no-color"], ["--color"],
+    ["--color=256", "--help"], ["--color=16m"], ["--colors", "-h"], ["--color", "--no-color"], ["-v", "--help", "--color"],
+    ["plugin"], ["plugin", "--help"], ["resource"], ["resource", "--no-color"], ["harness", "-h", "extra"],
+    ["config", "show", "--help"], ["lock", "--help", "--color=256"], ["policy", "help", "nope"],
+    ["--color", "plugin", "--help"], ["plugin", "--bogus"], ["plugin", "lsit"], ["config", "show", "a1", "a2"]];
+  const off = { NO_COLOR: null, FORCE_COLOR: null };
+  const term = { ...off, CI: null, TERM: "xterm-256color" };
+  const envs = [
+    [{ FORCE_COLOR: "1", NO_COLOR: null }], [{ FORCE_COLOR: "2", NO_COLOR: null }], [{ FORCE_COLOR: "3", NO_COLOR: null }],
+    [{ FORCE_COLOR: "3" }], [{ FORCE_COLOR: "3", NO_COLOR: "" }], [{ FORCE_COLOR: "", NO_COLOR: null }],
+    [{ FORCE_COLOR: "true", NO_COLOR: null }], [{ FORCE_COLOR: "false", NO_COLOR: null }], [{ FORCE_COLOR: "9", NO_COLOR: null }],
+    [off], [{ ...off, CLICOLOR_FORCE: "1" }],
+    [term, "stdout"], [{ ...term, TERM: "xterm" }, "stdout"], [{ ...term, COLORTERM: "truecolor" }, "stdout"],
+    [{ ...term, TERM: "dumb" }, "stdout"], [{ ...off, TERM: "xterm-256color", GITHUB_ACTIONS: "true" }, "stdout"],
+    [{ ...term, NO_COLOR: "1" }, "stdout"], [{ ...term, FORCE_COLOR: "2" }, "stdout"], [term, "stderr"], [{ FORCE_COLOR: "2", NO_COLOR: null }, "stderr"],
+  ];
+  const q = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+  const colored = [];
+  for (const [env, tty] of envs) for (const args of argvs) colored.push({ args, env, ...(tty ? { tty } : {}) });
+  let at = 0;
+  async function coloredWorker() {
+    while (at < colored.length) {
+      const c = colored[at++];
+      const entries = Object.entries(c.env);
+      // env takes its -u options before any assignment.
+      const assign = [...entries.filter(([, v]) => v === null).flatMap(([k]) => ["-u", k]),
+        ...entries.filter(([, v]) => v !== null).map(([k, v]) => `${k}=${v}`)];
+      const command = ["env", ...assign, "node", bin, ...c.args];
+      const cwd = mkdtempSync(join(tmpdir(), "cli-rs-case-"));
+      const other = join(cwd, "..", `${cwd.split("/").pop()}.other`);
+      let stdout = "", stderr = "", code = 0;
+      try {
+        let argv = [sandbox, ...command];
+        if (c.tty) {
+          // The terminal stream comes through script's own stdout (no CR added); the other goes to a file.
+          const redirect = c.tty === "stdout" ? "2>" : ">";
+          argv = [sandbox, "script", "-qec", `stty -onlcr; exec ${command.map(q).join(" ")} ${redirect}${q(other)}`, "/dev/null"];
+        }
+        ({ stdout, stderr } = await run("bash", argv, { timeout: 60000, cwd, env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1" } }));
+      } catch (error) {
+        ({ stdout = "", stderr = "" } = error);
+        code = error.code ?? 1;
+      }
+      if (c.tty) {
+        // script exits with the command's code; its own output is the terminal stream.
+        const file = readFileSync(other, "utf8");
+        if (c.tty === "stdout") stderr = file;
+        else [stdout, stderr] = [file, stdout];
+        rmSync(other, { force: true });
+      }
+      rmSync(cwd, { recursive: true, force: true });
+      c.stdout = stdout;
+      c.stderr = stderr;
+      c.code = code;
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, coloredWorker));
+  if (!colored.some((c) => c.stdout.includes("\x1b[")) || !colored.some((c) => c.tty === "stdout" && c.stdout.includes("\x1b["))) {
+    throw new Error("no colored output recorded");
+  }
+  writeFileSync(join(here, "fixtures", "colored-runs.json"), `${JSON.stringify(colored, null, 1)}\n`);
+  console.log(`${colored.length} colored runs`);
+  process.exit(0);
+}
+
 const only = process.argv.includes("--projects-only");
 const results = new Array(only ? 0 : cases.length);
 let next = 0;

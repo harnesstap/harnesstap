@@ -5,7 +5,9 @@
 //! run must also leave the same files and rows, and one left to the original nothing at all.
 //! `tests/fixtures/harness-runs.json` adds the harness actions across states: each run
 //! rebuilds the state (files and database rows), and an answered run must also leave the
-//! same rows and files.
+//! same rows and files. `tests/fixtures/colored-runs.json` adds help and errors under the color
+//! settings chalk and commander read: every one must be answered and match, but for the runs
+//! where Node warns that `NO_COLOR` is ignored.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -107,15 +109,99 @@ fn answers_match_the_original() {
     );
 }
 
+/// A run of `tests/fixtures/colored-runs.json`: the sandbox with `env` changed (null unsets)
+/// and `tty` the stream that is a terminal (stdin too, under `script`).
+#[derive(Deserialize)]
+struct ColoredRun {
+    args: Vec<String>,
+    env: Map<String, Value>,
+    #[serde(default)]
+    tty: Option<String>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+}
+
+impl Host for &ColoredRun {
+    fn var(&self, name: &str) -> Option<String> {
+        match self.env.get(name) {
+            Some(v) => v.as_str().map(str::to_string),
+            None => Sandbox.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        self.tty.as_deref() == Some("stdout")
+    }
+    fn stderr_is_tty(&self) -> bool {
+        self.tty.as_deref() == Some("stderr")
+    }
+    fn stdin_is_tty(&self) -> bool {
+        self.tty.is_some()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
 #[test]
-fn colored_runs_go_to_the_original_and_answers_run_the_prologue() {
+fn colored_help_matches_the_original() {
+    let runs: Vec<ColoredRun> = serde_json::from_str(include_str!("fixtures/colored-runs.json"))
+        .expect("fixtures/colored-runs.json");
+    let version = package_version();
+    let mut answered = 0;
+    let mut failures = Vec::new();
+    for run in &runs {
+        let mut host = run;
+        match cli_rs::run(&mut host, "dist/bin.js", &run.args, &version) {
+            // Only Node's warning that NO_COLOR is ignored (it prints its pid) is handed back,
+            // with an empty NO_COLOR too: Node 22 warns for it, Node 24 does not.
+            Outcome::Original => {
+                let empty = run.env.get("NO_COLOR").and_then(Value::as_str) == Some("");
+                if !empty && !run.stderr.contains("'NO_COLOR' env is ignored") {
+                    failures.push(format!("{:?} {:?} handed back", run.args, run.env));
+                }
+            }
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                if (stdout.as_str(), stderr.as_str(), code)
+                    != (run.stdout.as_str(), run.stderr.as_str(), run.code)
+                {
+                    failures.push(format!(
+                        "{:?} {:?} {:?}\n  want ({}) {:?} {:?}\n  got  ({code}) {stdout:?} {stderr:?}",
+                        run.args, run.env, run.tty, run.code, run.stdout, run.stderr
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert_eq!(answered, 414, "of {}", runs.len());
+}
+
+#[test]
+fn answers_run_the_prologue_after_root_help() {
     #[derive(Default)]
     struct Tty {
         prologues: usize,
     }
     impl Host for Tty {
-        fn var(&self, _: &str) -> Option<String> {
-            None
+        fn var(&self, name: &str) -> Option<String> {
+            (name == "FORCE_COLOR").then(|| "3".to_string())
         }
         fn stdout_is_tty(&self) -> bool {
             true
@@ -132,25 +218,34 @@ fn colored_runs_go_to_the_original_and_answers_run_the_prologue() {
     }
     let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let mut host = Tty::default();
-    for argv in [&["--help"][..], &["plugin", "--help"], &["frobnicate"]] {
-        assert_eq!(
-            cli_rs::run(&mut host, "ht", &args(argv), "1"),
-            Outcome::Original
-        );
-    }
-    // Root help comes before the prologue in the original; a fallback never runs it.
+    // Root help comes before the prologue in the original.
+    assert!(matches!(
+        cli_rs::run(&mut host, "ht", &args(&["--help"]), "1"),
+        Outcome::Answer { code: 0, ref stdout, .. } if stdout.contains("\x1b[1mht\x1b[22m")
+    ));
     assert_eq!(host.prologues, 0);
-    // Errors carry no color, so a TTY does not matter; they come after the prologue.
+    // An unknown first word needs the profile names, which this host cannot give: the
+    // original runs, and a fallback never runs the prologue.
+    assert_eq!(
+        cli_rs::run(&mut host, "ht", &args(&["frobnicate"]), "1"),
+        Outcome::Original
+    );
+    assert_eq!(host.prologues, 0);
+    // Help and errors on a command come after it.
+    assert!(matches!(
+        cli_rs::run(&mut host, "ht", &args(&["plugin", "--help"]), "1"),
+        Outcome::Answer { code: 0, .. }
+    ));
     assert!(matches!(
         cli_rs::run(&mut host, "ht", &args(&["plugin", "--bogus"]), "1"),
         Outcome::Answer { code: 1, .. }
     ));
-    assert_eq!(host.prologues, 1);
+    assert_eq!(host.prologues, 2);
     assert!(matches!(
         cli_rs::run(&mut host, "ht", &args(&["uninstall"]), "1"),
         Outcome::Answer { code: 1, .. }
     ));
-    assert_eq!(host.prologues, 1);
+    assert_eq!(host.prologues, 2);
 }
 
 /// A run of `tests/fixtures/projects.json`: the state it starts from and what it left.

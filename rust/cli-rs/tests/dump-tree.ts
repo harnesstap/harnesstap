@@ -1,7 +1,8 @@
 // Dumps the commander tree of the original CLI for `cli-rs` (`data/tree.json`):
 // every command each lazy loader registers, with what `parseOptions` and
 // `_parseCommand` read, the suggestion candidates commander would build, and the
-// help text (no colors). Run: NO_COLOR=1 bun rust/cli-rs/tests/dump-tree.ts
+// help text, styled at chalk's level 3 (truecolor): `cli-rs` brings it to the run's level or
+// strips it. Run: env -u NO_COLOR FORCE_COLOR=3 bun rust/cli-rs/tests/dump-tree.ts
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,9 +11,10 @@ import { COMMAND_LOADER_IDS, COMMAND_CATALOG, topLevelCommandTokens } from "../.
 import { loadCommandModule } from "../../../src/cli/command-loaders.ts";
 import { configureProgramHelp, renderRootHelpText } from "../../../src/cli/help.ts";
 import { resolveInvocationName } from "../../../src/cli/shared.ts";
+import { ui } from "../../../src/ui/index.ts";
 import { PACKAGE_VERSION } from "../../../src/version.ts";
 
-if (!process.env.NO_COLOR) throw new Error("run with NO_COLOR=1");
+if (process.env.NO_COLOR || process.env.FORCE_COLOR !== "3") throw new Error("run with FORCE_COLOR=3 and NO_COLOR unset");
 
 // biome-ignore lint/suspicious/noExplicitAny: commander private fields
 type Any = any;
@@ -112,10 +114,13 @@ for (const id of COMMAND_LOADER_IDS) {
 
 const name = resolveInvocationName();
 const rootHelp = renderRootHelpText().split("\n");
-if (rootHelp[1] !== `${name} v${PACKAGE_VERSION}` || rootHelp[5] !== `  ${name} [options] [command]`) {
+if (
+  rootHelp[1] !== `${ui.theme.primary(name)} ${ui.theme.muted(`v${PACKAGE_VERSION}`)}`
+  || rootHelp[5] !== `  ${name} [options] [command]`
+) {
   throw new Error("root help layout changed");
 }
-rootHelp[1] = "{name} v{version}";
+rootHelp[1] = `${ui.theme.primary("{name}")} ${ui.theme.muted("v{version}")}`;
 rootHelp[5] = "  {name} [options] [command]";
 
 const tree = {

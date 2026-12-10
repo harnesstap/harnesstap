@@ -2,8 +2,9 @@
 //! do before an action runs, with commander 13's parse over the original's command tree
 //! (`data/tree.json`, dumped by `tests/dump-tree.ts`). It answers root help, the
 //! `uninstall` and `version` guards, `--help` on any command, a command group's own help
-//! and every commander error, plus the actions ported in `actions/`; for anything else
-//! (colored help, errors under `--verbose`) it says so and the original runs.
+//! and every commander error, colored or not, plus the actions ported in `actions/`; for
+//! anything else (themed action output in color, errors under `--verbose`) it says so and the
+//! original runs.
 
 pub mod actions;
 pub mod apply_resolve;
@@ -15,6 +16,9 @@ pub mod tree;
 
 use commander::Stop;
 use tree::{Node, tree};
+use ui_rs::Theme;
+use ui_rs::color::node_color_depth;
+use ui_rs::theme::strip_color;
 
 /// `GLOBAL_DEFAULT_PROFILE_NAME` and `LEGACY_DEFAULT_PROFILE_NAME` (`src/constants/profile.ts`).
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
@@ -198,9 +202,9 @@ fn env_truthy(host: &dyn Host, name: &str) -> bool {
     host.var(name).is_some_and(|v| !v.is_empty())
 }
 
-/// Root help is plain text: `theme` styles only when `NO_COLOR` is unset and chalk's
-/// `supports-color` level is above 0. `None` when it could be colored.
-fn root_help_is_plain(host: &dyn Host, args: &[String]) -> bool {
+/// Themed action output is surely plain: `theme` styles only when `NO_COLOR` is unset and
+/// chalk's `supports-color` level is above 0. `false` when it could be colored.
+fn themed_output_is_plain(host: &dyn Host, args: &[String]) -> bool {
     if env_truthy(host, "NO_COLOR") || args.iter().any(|a| a == "--no-color") {
         return true;
     }
@@ -216,17 +220,69 @@ fn root_help_is_plain(host: &dyn Host, args: &[String]) -> bool {
         && (!host.stdout_is_tty() || host.var("TERM").as_deref() == Some("dumb"))
 }
 
-/// commander's help is plain when `useColor()` is false, or undefined on a non-TTY stream.
-fn commander_help_is_plain(host: &dyn Host, tty: bool) -> bool {
+/// The theme `printRootHelp` and commander's `formatHelp` style with: chalk's stdout level,
+/// `NO_COLOR`, and `disableColor()` when `--no-color` is anywhere in argv. `None` on Windows
+/// when it would color: chalk reads `os.release()` there, which the host does not give.
+fn help_theme(host: &dyn Host, args: &[String]) -> Option<Theme> {
+    // Any release stands in on Windows: past the TTY check it reads as colored, handed back.
+    let release = cfg!(windows).then_some("0");
+    let mut theme = Theme::detect(&|n| host.var(n), args, host.stdout_is_tty(), release);
+    if args.iter().any(|a| a == "--no-color") {
+        theme.disable_color();
+    }
+    (!cfg!(windows) || !theme.color_enabled()).then_some(theme)
+}
+
+/// commander's `getOutHasColors`/`getErrHasColors`: `useColor()`, else the stream is a TTY
+/// and `hasColors()` (Node's color depth of 4 bits or more).
+fn commander_has_colors(host: &dyn Host, tty: bool) -> bool {
     if env_truthy(host, "NO_COLOR")
         || matches!(host.var("FORCE_COLOR").as_deref(), Some("0" | "false"))
     {
-        return true;
-    }
-    if env_truthy(host, "FORCE_COLOR") || host.var("CLICOLOR_FORCE").is_some() {
         return false;
     }
-    !tty
+    if env_truthy(host, "FORCE_COLOR") || host.var("CLICOLOR_FORCE").is_some() {
+        return true;
+    }
+    tty && node_color_depth(&|n| host.var(n), None) >= 4
+}
+
+/// The help of the command at `path` as `helpInformation` writes it: the dumped level 3 text
+/// at the theme's level, stripped when commander finds no colors on the stream. The root's is
+/// `renderRootHelpText` for this run.
+fn commander_help(
+    theme: &Theme,
+    root: &Node,
+    path: &[String],
+    has_colors: bool,
+    name: &str,
+    version: &str,
+) -> Option<String> {
+    let help = if path.is_empty() {
+        &tree().root_help
+    } else {
+        &node_at(root, path)?.help
+    };
+    let text = if has_colors {
+        theme.recolor(help)
+    } else {
+        strip_color(help)
+    };
+    Some(if path.is_empty() {
+        fill_root_help(&text, name, version)
+    } else {
+        text
+    })
+}
+
+/// Node warns on stderr, with its pid, that `NO_COLOR` is ignored once the original reads a
+/// color depth (`getColorDepth`) with `FORCE_COLOR` forcing colors: such runs go to the original.
+fn node_warns_about_color(host: &dyn Host) -> bool {
+    (host.var("NO_COLOR").is_some() || host.var("NODE_DISABLE_COLORS").is_some())
+        && matches!(
+            host.var("FORCE_COLOR").as_deref(),
+            Some("" | "1" | "2" | "3" | "true")
+        )
 }
 
 /// `resolveInvocationName`: `ht` when launched as `ht`, else `harnesstap`.
@@ -235,15 +291,10 @@ pub fn invocation_name(program: &str) -> &'static str {
     if base == "ht" { "ht" } else { "harnesstap" }
 }
 
-fn render_root_help(name: &str, version: &str) -> String {
-    tree()
-        .root_help
-        .replacen("{name} v{version}", &format!("{name} v{version}"), 1)
-        .replacen(
-            "  {name} [options] [command]",
-            &format!("  {name} [options] [command]"),
-            1,
-        )
+/// `{name}` is on the title and usage lines of the root help, `{version}` on the title.
+fn fill_root_help(text: &str, name: &str, version: &str) -> String {
+    text.replacen("{name}", name, 2)
+        .replacen("{version}", version, 1)
 }
 
 fn node_at<'a>(root: &'a Node, path: &[String]) -> Option<&'a Node> {
@@ -323,14 +374,15 @@ pub(crate) fn package_version() -> String {
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
     PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
     // src/bin.ts
-    if is_root_version_request(args) {
+    if is_root_version_request(args) || node_warns_about_color(host) {
         return Outcome::Original;
     }
     if is_root_help_request(args) {
-        if !root_help_is_plain(host, args) {
+        let Some(theme) = help_theme(host, args) else {
             return Outcome::Original;
-        }
-        return answer_out(render_root_help(invocation_name(program), version));
+        };
+        let text = theme.recolor(&tree().root_help);
+        return answer_out(fill_root_help(&text, invocation_name(program), version));
     }
 
     // runHarnesstapCli
@@ -352,7 +404,7 @@ pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -
     }
     // Everything below comes after `maybeWarnCliTelemetry` and `trackCliStartup` in the
     // original: decide first, then run that prologue only when Rust answers.
-    let outcome = after_prologue(host, args);
+    let outcome = after_prologue(host, args, invocation_name(program), version);
     if outcome != Outcome::Original {
         host.telemetry_prologue(args);
     }
@@ -360,7 +412,7 @@ pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -
 }
 
 /// `runHarnesstapCli` from the profile shorthand on: the parse and the action.
-fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
+fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &str) -> Outcome {
     let data = tree();
     // rewriteProfileShorthandArgv
     if let Some(index) = first_positional_index(args) {
@@ -404,7 +456,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
             // Whether output is printed by the Rust answer: themed output only when it
             // would be plain. The update notice now runs after a Rust action
             // (`Outcome::Acted`), so the exit code no longer decides it.
-            let plain = root_help_is_plain(host, args);
+            let plain = themed_output_is_plain(host, args);
             let shown = move |_code: u8, themed: bool| !themed || plain;
             let Some(printed) = actions::run(&call, host, args, &shown) else {
                 return Outcome::Original;
@@ -422,14 +474,17 @@ fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
             call,
             group_help: true,
         } => {
-            if !commander_help_is_plain(host, host.stdout_is_tty()) {
+            let has_colors = commander_has_colors(host, host.stdout_is_tty());
+            let Some(stdout) = help_theme(host, args).and_then(|theme| {
+                commander_help(&theme, &root, &call.path, has_colors, name, version)
+            }) else {
                 return Outcome::Original;
-            }
-            node_at(&root, &call.path).map_or(Outcome::Original, |n| Outcome::Acted {
-                stdout: n.help.clone(),
+            };
+            Outcome::Acted {
+                stdout,
                 stderr: String::new(),
                 code: 0,
-            })
+            }
         }
         Stop::Help { path, to_stderr } => {
             let tty = if to_stderr {
@@ -437,20 +492,20 @@ fn after_prologue(host: &mut dyn Host, args: &[String]) -> Outcome {
             } else {
                 host.stdout_is_tty()
             };
-            if !commander_help_is_plain(host, tty) {
-                return Outcome::Original;
-            }
-            let Some(node) = node_at(&root, &path) else {
+            let has_colors = commander_has_colors(host, tty);
+            let Some(help) = help_theme(host, args)
+                .and_then(|theme| commander_help(&theme, &root, &path, has_colors, name, version))
+            else {
                 return Outcome::Original;
             };
             if to_stderr {
                 Outcome::Answer {
                     stdout: String::new(),
-                    stderr: node.help.clone(),
+                    stderr: help,
                     code: 0,
                 }
             } else {
-                answer_out(node.help.clone())
+                answer_out(help)
             }
         }
         Stop::Error { message, code } => {
