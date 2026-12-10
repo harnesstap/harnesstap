@@ -16,6 +16,9 @@ use crate::health::resolve_home_root_in;
 use crate::library_resource_files::{
     invalid_selector, lookup, not_found, package_files, parse_untracked_selector, process_cwd,
 };
+use crate::plugin_resource_show::{
+    PluginExtras, Roots, contained_plugin_files, plugin_origin_ref, plugin_resource_show_extras,
+};
 use crate::{Ctx, Response};
 
 /// `DEFAULT_CONTENT_LINE_LIMIT` as the route passes it.
@@ -75,12 +78,22 @@ pub(crate) fn handle_library_resource_detail(
         Ok(resource) => resource,
         Err(response) => return Some(response),
     };
-    // pluginResourceShowExtras is not ported yet.
-    if resource.resource_type == "plugin" {
-        return None;
-    }
+    let plugin = if resource.resource_type == "plugin" {
+        Some(plugin_extras(
+            &mctx,
+            &resource,
+            &home,
+            &cwd,
+            ctx.env,
+            include_contained,
+        )?)
+    } else {
+        None
+    };
     // packageResourceShowExtras: only a non-empty list rides along.
-    let contained = if include_contained {
+    let contained = if plugin.is_some() {
+        None
+    } else if include_contained {
         package_files(&mctx, &resource, path_hint, &home, &cwd, None, 0)?
             .map(|(files, _)| files)
             .filter(|files| !files.is_empty())
@@ -88,10 +101,21 @@ pub(crate) fn handle_library_resource_detail(
         None
     };
     let attachers = attacher_payload(&mctx, &resource.id, ctx.env)?;
-    let filesystem_path =
-        resolve_existing_resource_filesystem_path(&mctx, &resource, path_hint, &home, &cwd)?;
+    let install_path = plugin
+        .as_ref()
+        .and_then(|(extras, _)| extras.install_path.clone())
+        .filter(|p| !p.is_empty());
+    let filesystem_path = match install_path {
+        Some(path) => Some(path),
+        None => {
+            resolve_existing_resource_filesystem_path(&mctx, &resource, path_hint, &home, &cwd)?
+        }
+    };
     let live = is_live_library_ref(&resource);
-    let (content, updated_at) = if resource.resource_type == "mcp_server" {
+    // A plugin keeps its stored body.
+    let (content, updated_at) = if plugin.is_some() {
+        (resource.content.clone(), resource.updated_at.clone())
+    } else if resource.resource_type == "mcp_server" {
         mcp_server_overlay(&resource, path_hint, &home, &cwd)?
     } else {
         live_content_overlay(&resource, live, filesystem_path.as_deref(), &home, &cwd)?
@@ -131,8 +155,47 @@ pub(crate) fn handle_library_resource_detail(
         if let Some(files) = contained {
             map.insert("contained_resources".into(), Value::Array(files));
         }
+        if let Some((extras, files)) = plugin {
+            map.extend(extras.into_map(files));
+        }
     }
     Some(Response::json(200, &json!({ "resource": body })))
+}
+
+/// `pluginResourceShowExtras(resource, {includeContained})` and its contained files.
+fn plugin_extras(
+    mctx: &models_rs::Ctx,
+    resource: &Resource,
+    home: &str,
+    cwd: &str,
+    env: &dyn db_rs::paths::Env,
+    include_contained: bool,
+) -> Option<(PluginExtras, Vec<Value>)> {
+    let harnesstap_dir = db_rs::paths::harnesstap_dir(env);
+    let home_harnesstap_dir = db_rs::paths::harnesstap_dir_for_home_root(env, home);
+    let roots = Roots {
+        home,
+        cwd,
+        harnesstap_dir: &harnesstap_dir,
+        home_harnesstap_dir: &home_harnesstap_dir,
+    };
+    let extras = plugin_resource_show_extras(mctx, resource, &roots)?;
+    let files = match extras.install_path.as_deref().filter(|p| !p.is_empty()) {
+        Some(install_path) if include_contained => {
+            contained_plugin_files(
+                mctx,
+                install_path,
+                plugin_origin_ref(resource),
+                &resource.id,
+                cwd,
+                None,
+                0,
+            )?
+            .0
+        }
+        _ => Vec::new(),
+    };
+    Some((extras, files))
 }
 
 /// A file as `readResourceContentFromPathHint` reads it.
