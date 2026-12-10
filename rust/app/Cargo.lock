@@ -1421,6 +1421,7 @@ dependencies = [
  "picomatch-rs",
  "platforms-rs",
  "plugin-model-rs",
+ "regex",
  "serde",
  "serde_json",
  "serializer-services-rs",

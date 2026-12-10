@@ -19,6 +19,7 @@ mod health;
 mod host_config_strip;
 mod inventory;
 mod library;
+mod library_inventory;
 mod library_resource_delete_plan;
 mod library_resource_detail;
 mod library_resource_files;
@@ -159,6 +160,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/harness") => harness::handle_harness_get(request, &target, ctx)?,
         ("PUT", "/v1/harness") => harness::handle_harness_put(request, ctx)?,
+        ("GET", "/v1/library/inventory") => {
+            library_inventory::handle_library_inventory(request, &target, ctx)?
+        }
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/library/resources") => {
             library_resources::handle_library_resources(request, ctx)?

@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/library/inventory?step=21&q=dup%40pkg"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

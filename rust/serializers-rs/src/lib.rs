@@ -29,6 +29,7 @@ pub mod muse_code;
 pub mod opencode;
 pub mod platform_serializers;
 pub mod plugin_source;
+pub mod resource_display;
 pub mod resource_tracked_directories;
 pub mod scan_persist;
 pub mod scanner;
