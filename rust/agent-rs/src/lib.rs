@@ -31,6 +31,7 @@ mod profile_file_diff;
 mod profile_patch;
 mod profile_remove_resource;
 mod profile_rename;
+mod profile_restore_file;
 mod profile_tag;
 mod profiles;
 mod resource_directories;
@@ -195,6 +196,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_file_diff::handle_profile_file_diff(
                 request,
                 profile_file_diff::file_diff_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_restore_file::restore_file_segment(path).is_some() => {
+            profile_restore_file::handle_profile_restore_file(
+                request,
+                profile_restore_file::restore_file_segment(path)?,
                 ctx,
             )?
         }

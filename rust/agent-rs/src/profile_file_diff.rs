@@ -42,17 +42,18 @@ fn bad_request(error: &str, message: Option<&str>) -> Response {
     }
 }
 
-/// The body `parseFileDiffBody` returns.
-struct Parsed {
-    project: bool,
-    project_path: Option<String>,
-    harness: Option<String>,
-    path: String,
+/// The body `parseFileDiffBody` (or `parseRestoreFileBody`) returns, with the trimmed name.
+pub(crate) struct Parsed {
+    pub(crate) profile: String,
+    pub(crate) project: bool,
+    pub(crate) project_path: Option<String>,
+    pub(crate) harness: Option<String>,
+    pub(crate) path: String,
     resource: Option<(String, String)>,
 }
 
-/// `parseFileDiffBody`.
-fn parse_body(body: &JsonValue) -> Result<Parsed, Response> {
+/// `parseFileDiffBody`; without `with_resource`, `parseRestoreFileBody`.
+fn parse_body(body: &JsonValue, with_resource: bool) -> Result<Parsed, Response> {
     if !matches!(body, JsonValue::Object(_)) {
         return Err(bad_request("invalid_body", None));
     }
@@ -90,7 +91,7 @@ fn parse_body(body: &JsonValue) -> Result<Parsed, Response> {
     if path.is_empty() {
         return Err(bad_request("invalid_path", Some("path is required")));
     }
-    let resource = match body.get("resource") {
+    let resource = match body.get("resource").filter(|_| with_resource) {
         None => None,
         Some(value @ JsonValue::Object(_)) => {
             let field = |key: &str| match value.get(key) {
@@ -115,6 +116,7 @@ fn parse_body(body: &JsonValue) -> Result<Parsed, Response> {
     };
     let non_blank = |s: Option<String>| s.map(|s| trim(&s).to_owned()).filter(|s| !s.is_empty());
     Ok(Parsed {
+        profile: String::new(),
         project,
         project_path: non_blank(project_path),
         harness: non_blank(harness),
@@ -128,25 +130,79 @@ pub(crate) fn handle_profile_file_diff(
     segment: &str,
     ctx: &Ctx,
 ) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
-    let Some(body) = request_json(request) else {
-        return Some(bad_request("invalid_json", None));
-    };
-    let parsed = match parse_body(&body) {
+    let parsed = match parse_request(request, segment, ctx, true)? {
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
+    let root = match project_root_without_expected_files(&parsed, ctx)? {
+        Ok(root) => root,
+        Err(message) => return failed("file_diff_failed", message),
+    };
+    // No expected files, so nothing matches.
+    let live_absolute = resolve_live_absolute(&parsed.path, &root);
+    if let Some((kind, _)) = &parsed.resource
+        && kind == "agent"
+        && let Some(live) = read_live_file(&live_absolute)
+    {
+        return Some(Response::json(
+            200,
+            &json!({
+                "path": normalize_managed_path(&live_absolute, &root),
+                "absolute_path": live_absolute,
+                "expected": live,
+                "current": live,
+            }),
+        ));
+    }
+    failed("file_diff_failed", not_managed(&parsed.path))
+}
+
+/// `Path is not a managed file for this profile: ...`.
+pub(crate) fn not_managed(path: &str) -> String {
+    format!("Path is not a managed file for this profile: {path}")
+}
+
+pub(crate) fn failed(error: &str, message: String) -> Option<Response> {
+    Some(bad_request(error, Some(&message)))
+}
+
+/// The route's decode, the token, the JSON body and `parse*Body` (`with_resource` for
+/// file-diff). `None` holds; `Some(Err)` is the answer.
+pub(crate) fn parse_request(
+    request: &Request,
+    segment: &str,
+    ctx: &Ctx,
+    with_resource: bool,
+) -> Option<Result<Parsed, Response>> {
+    // The route decodes the name before the handler checks the token.
+    let name = crate::library_resource_files::decode_uri_component(segment)?;
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(Err(denied));
+    }
+    let Some(body) = request_json(request) else {
+        return Some(Err(bad_request("invalid_json", None)));
+    };
+    let mut parsed = parse_body(&body, with_resource);
+    if let Ok(parsed) = &mut parsed {
+        parsed.profile = trim(&name).to_owned();
+    }
+    Some(parsed)
+}
+
+/// `collectExpectedManagedFiles` where it has no expected files: `Ok(root)` for a project
+/// where no harness is detected (or `harness` filters them all out), `Err(warning)` for a
+/// profile that is missing or not tagged `profile`. `None` holds every other branch; nothing
+/// here writes.
+pub(crate) fn project_root_without_expected_files(
+    parsed: &Parsed,
+    ctx: &Ctx,
+) -> Option<Result<String, String>> {
     // A lone surrogate the original would echo back.
     let echoed = [Some(parsed.path.as_str()), parsed.project_path.as_deref()];
     if echoed.into_iter().flatten().any(|s| s.contains('\u{FFFD}')) {
         return None;
     }
-    let failed = |message: String| Some(bad_request("file_diff_failed", Some(&message)));
-    let profile = trim(&name);
+    let profile = parsed.profile.as_str();
     let is_empty_builtin = profile == CLEARED_GLOBAL_PROFILE_NAME;
     // The home scope ignores `projectPath`; the project scope always has one.
     let root = match (parsed.project, &parsed.project_path) {
@@ -159,14 +215,14 @@ pub(crate) fn handle_profile_file_diff(
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
     let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, profile).ok()? else {
-        return failed(format!("missing plugin \"{profile}\""));
+        return Some(Err(format!("missing plugin \"{profile}\"")));
     };
     let is_profile = plugin.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
     if !is_profile && (root.is_none() || !is_empty_builtin) {
-        return failed(format!(
+        return Some(Err(format!(
             "plugin \"{}\" is not tagged as a profile",
             plugin.name
-        ));
+        )));
     }
     // The home scope's `applyProfilePlugin` dry run is held.
     let root = root?;
@@ -195,26 +251,7 @@ pub(crate) fn handle_profile_file_diff(
     {
         return None;
     }
-    // No expected files, so nothing matches.
-    let live_absolute = resolve_live_absolute(&parsed.path, &root);
-    if let Some((kind, _)) = &parsed.resource
-        && kind == "agent"
-        && let Some(live) = read_live_file(&live_absolute)
-    {
-        return Some(Response::json(
-            200,
-            &json!({
-                "path": normalize_managed_path(&live_absolute, &root),
-                "absolute_path": live_absolute,
-                "expected": live,
-                "current": live,
-            }),
-        ));
-    }
-    failed(format!(
-        "Path is not a managed file for this profile: {}",
-        parsed.path
-    ))
+    Some(Ok(root))
 }
 
 /// `normalizeManagedPath` with a root.

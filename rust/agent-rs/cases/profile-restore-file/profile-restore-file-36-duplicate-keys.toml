@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/restore-file"
+body = '{"scope":"nope","scope":"project","projectPath":"/tmp/ht-agent-projects/profile-restore-file/bare","path":"x"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
