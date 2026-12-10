@@ -1,0 +1,13 @@
+[request]
+method = "DELETE"
+path = "/v1/profiles/nope/attachments"
+body = '{"resourceId":"x"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

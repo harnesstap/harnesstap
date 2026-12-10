@@ -1,0 +1,13 @@
+[request]
+method = "DELETE"
+path = "/v1/profiles/frozen/attachments"
+body = '{"resourceId":"01JDT000000000000000000014"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

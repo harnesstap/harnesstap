@@ -26,6 +26,7 @@ mod library_resource_files;
 mod library_resources;
 mod marketplaces;
 mod plugin_resource_show;
+mod profile_attachments;
 mod profile_detail;
 mod profile_file_diff;
 mod profile_patch;
@@ -221,6 +222,27 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
             profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
+        }
+        ("POST", path) if profile_attachments::attachments_segment(path).is_some() => {
+            profile_attachments::handle_profile_attach(
+                request,
+                profile_attachments::attachments_segment(path)?,
+                ctx,
+            )?
+        }
+        ("DELETE", path) if profile_attachments::attachments_segment(path).is_some() => {
+            profile_attachments::handle_profile_detach(
+                request,
+                profile_attachments::attachments_segment(path)?,
+                ctx,
+            )?
+        }
+        ("PATCH", path) if profile_attachments::attachments_segment(path).is_some() => {
+            profile_attachments::handle_profile_attachment_patch(
+                request,
+                profile_attachments::attachments_segment(path)?,
+                ctx,
+            )?
         }
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,

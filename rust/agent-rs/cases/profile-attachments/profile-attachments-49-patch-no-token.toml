@@ -1,0 +1,10 @@
+[request]
+method = "PATCH"
+path = "/v1/profiles/team/attachments"
+body = '{"resourceId":"x","harnessScope":"all"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

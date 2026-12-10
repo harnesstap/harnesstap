@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/profiles/team/attachments"
+body = '{"resourceId":" 01JDT000000000000000000013 ","harnessScope":["opencode"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

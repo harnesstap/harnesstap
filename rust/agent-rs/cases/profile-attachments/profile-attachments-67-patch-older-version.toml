@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/profiles/work@1.0.0/attachments"
+body = '{"resourceId":"01JDT000000000000000000012","harnessScope":["cursor"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
