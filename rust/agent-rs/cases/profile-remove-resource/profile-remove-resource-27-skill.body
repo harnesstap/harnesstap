@@ -1,0 +1,1 @@
+{"resource":{"id":"[..]","type":"skill","name":"s1","source":"~/notes/s1.md","origin_kind":"local_snapshot","filesystem_path":"/tmp/ht-home.[..]/notes/s1.md","apply_harnesses":["claude-code","cursor"],"apply_not_set_up":false}}

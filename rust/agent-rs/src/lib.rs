@@ -28,6 +28,7 @@ mod marketplaces;
 mod profile_detail;
 mod profile_file_diff;
 mod profile_patch;
+mod profile_remove_resource;
 mod profile_rename;
 mod profile_tag;
 mod profiles;
@@ -191,6 +192,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_rename::handle_profile_rename(
                 request,
                 profile_rename::rename_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_remove_resource::remove_resource_segment(path).is_some() => {
+            profile_remove_resource::handle_profile_remove_resource(
+                request,
+                profile_remove_resource::remove_resource_segment(path)?,
                 ctx,
             )?
         }

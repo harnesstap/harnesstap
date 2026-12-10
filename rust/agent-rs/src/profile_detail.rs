@@ -100,11 +100,7 @@ pub(crate) fn profile_detail(mctx: &models_rs::Ctx, ctx: &Ctx, profile: &Plugin)
             })
         })
         .collect();
-    // `registeredHarnessIds`.
-    let registered = models_rs::harness::get_harness_preference(mctx)
-        .ok()?
-        .map(|pref| apm_rs::targets::unique_harness_targets(&pref.registered_harnesses))
-        .unwrap_or_default();
+    let registered = registered_harness_ids(mctx)?;
     // The original resolves relative sources against its own working folder.
     let cwd = std::env::current_dir()
         .ok()?
@@ -158,6 +154,34 @@ fn plugin_ref_resource_id(attached: &[AttachedResource], dependency_name: &str) 
                 && source_kind(r) == Some("local")
         })
         .map(|r| r.resource.id.clone())
+}
+
+/// `toContentsResource(resource)` with no harness set given: it reads `registeredHarnessIds`.
+pub(crate) fn to_contents_resource(
+    mctx: &models_rs::Ctx,
+    ctx: &Ctx,
+    resource: &AttachedResource,
+) -> Option<Value> {
+    let registered = registered_harness_ids(mctx)?;
+    let cwd = std::env::current_dir()
+        .ok()?
+        .into_os_string()
+        .into_string()
+        .ok()?;
+    let home = resolve_home_root_in(ctx.env);
+    let path =
+        resolve_existing_resource_filesystem_path(mctx, &resource.resource, None, &home, &cwd)?;
+    Some(contents_resource(resource, path, &registered))
+}
+
+/// `registeredHarnessIds`.
+fn registered_harness_ids(mctx: &models_rs::Ctx) -> Option<Vec<String>> {
+    Some(
+        models_rs::harness::get_harness_preference(mctx)
+            .ok()?
+            .map(|pref| apm_rs::targets::unique_harness_targets(&pref.registered_harnesses))
+            .unwrap_or_default(),
+    )
 }
 
 /// `toContentsResource(resource)` with the registered harness set.

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/child/remove-resource"
+body = '{"resourceType":"rule","resourceName":"cr1"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
