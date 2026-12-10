@@ -27,6 +27,7 @@ mod marketplaces;
 mod profile_detail;
 mod profile_patch;
 mod profile_rename;
+mod profile_tag;
 mod profiles;
 mod resource_directories;
 mod stash;
@@ -187,6 +188,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 profile_detail::detail_segment(path)?,
                 ctx,
             )?
+        }
+        ("POST", path) if profile_tag::tag_segment(path).is_some() => {
+            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
         }
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
