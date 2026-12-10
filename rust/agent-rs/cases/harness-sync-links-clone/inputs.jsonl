@@ -1,0 +1,4 @@
+{"name": "harness-sync-links-clone-01-register", "method": "PUT", "path": "/v1/harness", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"global\": {\"registered_harnesses\": [\"cursor\", \"claude-code\", \"codex\"]}}"}
+{"name": "harness-sync-links-clone-02-dry", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"dry_run\": true, \"plugin_resource_mode\": \"clone\"}"}
+{"name": "harness-sync-links-clone-03-sync", "method": "POST", "path": "/v1/harness/sync", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"plugin_resource_mode\": \"clone\"}"}
+{"name": "harness-sync-links-clone-04-state", "method": "GET", "path": "/__replay/state?at=after-sync", "headers": {"Authorization": "Bearer ht-replay-token"}}

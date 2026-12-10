@@ -1,0 +1,24 @@
+{
+  "schema": "urn:harnesstap:plugin-translation:v1",
+  "entries": [
+    {
+      "plugin": "stale",
+      "marketplace": "obra",
+      "origin_ref": "stale@obra",
+      "type": "command",
+      "name": "ship"
+    },
+    {
+      "type": "command",
+      "name": "old",
+      "plugin": "other",
+      "marketplace": "x",
+      "origin_ref": "other@x",
+      "note": "kept"
+    },
+    {
+      "type": "command",
+      "name": "broken"
+    }
+  ]
+}

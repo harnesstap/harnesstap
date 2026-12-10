@@ -20,7 +20,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use harness_rs::instruction_links::{LinkMode, pair_instruction_files};
+use harness_rs::instruction_links::{InstructionLink, LinkMode, pair_instruction_files};
 use harness_rs::resource_union::{
     ScanSlice, resource_identity, to_portable_emit_resources, union_harness_resources,
 };
@@ -43,9 +43,10 @@ use models_rs::snapshot::create_snapshot;
 use crate::HELD_PREFIX;
 use crate::applier::{ApplyResult, GenerateFilesOptions, generate_files};
 use crate::base::SerializerTarget;
-use crate::host_plugin_extract::extract_host_plugin_material;
+use crate::harness_sync_material::{MaterialInput, MaterialPlan, plan_material, write_material};
+use crate::host_plugin_extract::{Extracted, extract_host_plugin_material};
 use crate::host_plugin_material::{
-    ExtractedSkill, plan_plugin_skill_hub, portable_harnesses_for_plugin_fanout,
+    ExtractedSkill, SkillHubPlan, plan_plugin_skill_hub, portable_harnesses_for_plugin_fanout,
 };
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
@@ -154,9 +155,13 @@ struct Planned {
     results: Vec<ApplyResult>,
     /// `paired.files`, what `materializeFiles` writes.
     files: Vec<Value>,
-    links: usize,
-    skill_hub_plans: usize,
-    extracted_resources: usize,
+    links: Vec<InstructionLink>,
+    skill_hub_plans: Vec<SkillHubPlan>,
+    extracted: Extracted,
+    extra_results: Vec<ApplyResult>,
+    portable_platforms: Vec<String>,
+    target: SerializerTarget,
+    skill_cursor_mode: Option<String>,
 }
 
 /// `syncConfiguredHarnesses({ scope: "global", dryRun: true })` once the selection has at
@@ -251,7 +256,7 @@ fn plan(
     );
 
     let mut extra_results: Vec<ApplyResult> = Vec::new();
-    let mut extracted = crate::host_plugin_extract::Extracted::default();
+    let mut extracted = Extracted::default();
     let mut skill_hub_plans = Vec::new();
     if target == SerializerTarget::Global && !portable_platforms.is_empty() {
         let occupied: Vec<String> = unioned.resources.iter().map(resource_identity).collect();
@@ -293,7 +298,10 @@ fn plan(
         skill_hub_plans = plan_plugin_skill_hub(&skills, &portable_platforms, target);
     }
 
-    let all_results: Vec<ApplyResult> = preferred.into_iter().chain(extra_results).collect();
+    let all_results: Vec<ApplyResult> = preferred
+        .into_iter()
+        .chain(extra_results.iter().cloned())
+        .collect();
     let paired = pair_instruction_files(&flatten_unique_files(&all_results), mode)
         .map_err(|_| held("where pairing instruction files would throw"))?;
     let mut file_paths: Vec<String> = Vec::new();
@@ -382,9 +390,13 @@ fn plan(
         emit_resources,
         results: all_results,
         files: paired.files,
-        links: paired.links.len(),
-        skill_hub_plans: skill_hub_plans.len(),
-        extracted_resources: extracted.resources.len(),
+        links: paired.links,
+        skill_hub_plans,
+        extracted,
+        extra_results,
+        portable_platforms,
+        target,
+        skill_cursor_mode: scope.skill_cursor_mode.map(str::to_owned),
     })
 }
 
@@ -392,16 +404,32 @@ fn held_write(what: &str) -> String {
     format!("{HELD_PREFIX}harness sync {what}")
 }
 
-/// The holds a real sync checks before it writes anything: what the port does not write yet
-/// (instruction links, the plugin skill hub and translation markers) and every removal the apply would make (the Cursor local plugin prune, the legacy
-/// emit repair).
-fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), String> {
-    if planned.links > 0 && planned.mode != LinkMode::Copy {
-        return Err(held_write("that would link instruction files"));
-    }
-    if planned.skill_hub_plans > 0 || planned.extracted_resources > 0 {
-        return Err(held_write("that would write host plugin material"));
-    }
+/// The holds a real sync checks before it writes anything: the links and plugin material
+/// [`plan_material`] does not port, and every removal the apply would make (the Cursor local
+/// plugin prune, the legacy emit repair). `Ok` is what to write beside the files.
+fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<MaterialPlan, String> {
+    let planned_paths: Vec<String> = planned
+        .files
+        .iter()
+        .map(|f| {
+            f.get("path")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .replace('\\', "/")
+        })
+        .collect();
+    let material = plan_material(&MaterialInput {
+        root_path,
+        mode: planned.mode,
+        links: &planned.links,
+        skill_hub_plans: &planned.skill_hub_plans,
+        extracted: &planned.extracted,
+        extra_results: &planned.extra_results,
+        portable_platforms: &planned.portable_platforms,
+        target: planned.target,
+        skill_cursor_mode: planned.skill_cursor_mode.as_deref(),
+        planned_paths: &planned_paths,
+    })?;
     if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
         return Err(held_write(
             "where the Cursor local plugin prune would remove files",
@@ -419,7 +447,7 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<(), Str
             "where the legacy emit repair would remove or rewrite files",
         ));
     }
-    Ok(())
+    Ok(material)
 }
 
 /// `skippedUnownedWarnings`: one warning per file the apply left alone because HarnessTap does
@@ -650,7 +678,7 @@ pub fn sync(
         }
     };
     let mut planned = plan(ctx, platforms, scope, plugin_resource_mode, cwd).map_err(as_held)?;
-    check_writes(ctx, root_path, &planned).map_err(as_held)?;
+    let material = check_writes(ctx, root_path, &planned).map_err(as_held)?;
     check_scan_results(&scan_results(&planned.slices), persist).map_err(as_held)?;
     // Checked here so that it holds before the writes; read again after the rescan below, which
     // creates the rows a first project sync records under (the original reads them there).
@@ -701,6 +729,11 @@ pub fn sync(
         if let Some(Value::Array(list)) = planned.payload.get_mut("surface_warnings") {
             list.extend(warnings);
         }
+        let scope_name = match target {
+            SerializerTarget::Global => "global",
+            SerializerTarget::Project => "project",
+        };
+        write_material(ctx, scope_name, root_path, &material)?;
         let after_slices = scan_slices(ctx, platforms, target, root_path)?;
         persist_scan_results(ctx, &scan_results(&after_slices), persist)?;
         let row_files = with_resource_row_ids(ctx, &planned.results, &planned.emit_resources)?;
@@ -722,10 +755,6 @@ pub fn sync(
                 unchanged_paths: Vec::new(),
             })
             .collect();
-        let scope_name = match target {
-            SerializerTarget::Global => "global",
-            SerializerTarget::Project => "project",
-        };
         persist_written_materializations(ctx, scope_name, None, root_path, &platform_results)
     };
     // A hold past this point would hand the original a half-written home: answer as a failure.
@@ -817,9 +846,13 @@ mod tests {
             emit_resources: Vec::new(),
             results: Vec::new(),
             files,
-            links: 0,
-            skill_hub_plans: 0,
-            extracted_resources: 0,
+            links: Vec::new(),
+            skill_hub_plans: Vec::new(),
+            extracted: Extracted::default(),
+            extra_results: Vec::new(),
+            portable_platforms: Vec::new(),
+            target: SerializerTarget::Global,
+            skill_cursor_mode: None,
         }
     }
 
@@ -846,27 +879,22 @@ mod tests {
             );
             assert_eq!(held_for(ctx, &root, &plain), None);
 
+            // A link over a file that is already there is held; over nothing, it is written.
+            let link = |path: &str| InstructionLink {
+                path: path.to_owned(),
+                target: ".codex/AGENTS.md".to_owned(),
+            };
             let mut linked = planned(Vec::new(), LinkMode::Symlink);
-            linked.links = 1;
+            linked.links = vec![link(".claude/CLAUDE.md")];
             assert_eq!(
                 held_for(ctx, &root, &linked).as_deref(),
-                Some("that would link instruction files")
+                Some("that would replace an instruction file with a link")
             );
             linked.mode = LinkMode::Copy;
             assert_eq!(held_for(ctx, &root, &linked), None);
-
-            let mut hub = planned(Vec::new(), LinkMode::Copy);
-            hub.skill_hub_plans = 1;
-            assert_eq!(
-                held_for(ctx, &root, &hub).as_deref(),
-                Some("that would write host plugin material")
-            );
-            let mut extracted = planned(Vec::new(), LinkMode::Copy);
-            extracted.extracted_resources = 1;
-            assert_eq!(
-                held_for(ctx, &root, &extracted).as_deref(),
-                Some("that would write host plugin material")
-            );
+            linked.mode = LinkMode::Symlink;
+            linked.links = vec![link("CLAUDE.md")];
+            assert_eq!(held_for(ctx, &root, &linked), None);
 
             // Plugin registries and host plugin folders are written through the apply.
             for path in [

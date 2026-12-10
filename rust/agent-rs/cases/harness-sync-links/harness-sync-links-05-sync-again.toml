@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/harness/sync"
+body = '{"plugin_resource_mode": "symlink", "again": true}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

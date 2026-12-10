@@ -1,0 +1,71 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"cursor\\\",\\\"claude-code\\\",\\\"codex\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [
+      "[\"[ULID]\",\"[HOME]\",\".claude/skills/alpha/SKILL.md\",\"sha256:376feb5df1da10129cb192cf43079db45c1054c5321e17abeee6f93c1230da02\",\"[TS]\"]",
+      "[\"[ULID]\",\"[HOME]\",\".cursor/rules/style.mdc\",\"sha256:04e738519545ec0bcb19a96120ce3bd0ded30406b1172d0e4b51a52c60ecfd64\",\"[TS]\"]"
+    ],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [
+      "[\"[ULID]\",\"[ULID]\",\"global\",null,\"[HOME]\",\"codex\",\".codex/AGENTS.md\",\"edit-file\",\"instruction:style\",\"sha256:3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1\",0,\"[TS]\",\"[TS]\",null]"
+    ],
+    "resources": [
+      "[\"[ULID]\",\"instruction\",\"claude-instructions\",\"\",\"Use tabs.\",\"{}\",\"~/.claude/CLAUDE.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"codex-instructions\",\"\",\"Use tabs.\",\"{}\",\"~/.codex/AGENTS.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"instruction\",\"style\",\"Style\",\"Use tabs.\",\"{}\",\"~/.cursor/rules/style.mdc\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"alpha\",\"Alpha\",\"---\\nname: alpha\\ndescription: Alpha\\n---\\nDo alpha.\\n\",\"{}\",\"~/.claude/skills/alpha/SKILL.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:6bcc89ce8817d22f90af59a598dc31ed5fad51fb9f253f62f2dd01421d167271\",\"blobs/sha256/6b/6bcc89ce8817d22f90af59a598dc31ed5fad51fb9f253f62f2dd01421d167271\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .claude",
+    "d .claude/skills",
+    "d .claude/skills/alpha",
+    "d .codex",
+    "d .cursor",
+    "d .cursor/rules",
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/6b",
+    "d .harnesstap/blobs/sha256/f1",
+    "f .claude/CLAUDE.md 644 3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1",
+    "f .claude/skills/alpha/SKILL.md 644 f8c71aed099a0d343b64c1e4657afece1f08d6914ef165cebfc44f9d63237c1e",
+    "f .codex/AGENTS.md 644 3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1",
+    "f .cursor/rules/style.mdc 644 57bbc6794395f7cca2a4ae8c6439591cf163a136da3f9363ee6e891499a2276d",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/6b/6bcc89ce8817d22f90af59a598dc31ed5fad51fb9f253f62f2dd01421d167271 644 f8c71aed099a0d343b64c1e4657afece1f08d6914ef165cebfc44f9d63237c1e",
+    "f .harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013 644 3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1"
+  ]
+}

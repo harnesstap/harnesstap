@@ -29,7 +29,7 @@ pub const SHARED_SCAN_PLATFORM_ID: &str = "shared";
 const SHARED_PROJECT_INSTRUCTION: (&str, &str) = ("AGENTS.md", "agents-instructions");
 const SHARED_HOME_AGENTS_MD: &str = "~/.agents/AGENTS.md";
 const SHARED_PROJECT_SKILL_ROOT: &str = ".agents/skills/";
-const PLUGIN_TRANSLATION_SCHEMA: &str = "urn:harnesstap:plugin-translation:v1";
+pub(crate) const PLUGIN_TRANSLATION_SCHEMA: &str = "urn:harnesstap:plugin-translation:v1";
 
 /// `ScanResult`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
