@@ -10,6 +10,7 @@ use crate::Host;
 use crate::commander::ActionCall;
 
 mod apply;
+mod apply_local;
 mod audit;
 mod config;
 mod harness;

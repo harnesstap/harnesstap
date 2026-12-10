@@ -309,9 +309,19 @@ fn grouped_fallback(message: &str, args: &[String]) -> Option<String> {
     })
 }
 
+thread_local! {
+    static PACKAGE_VERSION: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// The baked `PACKAGE_VERSION` of the current [`run`] (`writeLockfile` stamps it).
+pub(crate) fn package_version() -> String {
+    PACKAGE_VERSION.with(|v| v.borrow().clone())
+}
+
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
+    PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
     // src/bin.ts
     if is_root_version_request(args) {
         return Outcome::Original;
