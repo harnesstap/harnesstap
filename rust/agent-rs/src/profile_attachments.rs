@@ -161,6 +161,24 @@ fn attach_ref(
         return None;
     }
     probe_detail(mctx, ctx, profile)?;
+    // The row `ensureDependencyResource` attaches (the one it finds, else the one it creates):
+    // the detail looks its path up after the writes, so a lookup that holds holds first.
+    let identity = plugin_model_rs::composition::parse_plugin_ref(reference);
+    let namespace = plugin_model_rs::composition::plugin_resource_namespace(&identity, version);
+    let row =
+        match models_rs::resource::find_resource_by_key(mctx, "plugin", &identity.name, &namespace)
+            .ok()?
+        {
+            Some(row) => row,
+            None => serde_json::from_value(json!({
+                "id": "", "type": "plugin", "name": identity.name, "description": "",
+                "content": "{}", "metadata": {}, "source": "composition:plugin",
+                "namespace": namespace, "origin_kind": "", "origin_ref": identity.origin_ref,
+                "content_hash": "", "content_blob_ref": "", "created_at": "", "updated_at": "",
+            }))
+            .ok()?,
+        };
+    probe_resource_path(ctx, mctx, &row)?;
     let input = AddAttachment {
         selector,
         resource_type: Some("plugin"),
