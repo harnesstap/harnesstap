@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use super::{Format, Printed, output_format, print_json};
 use crate::commander::ActionCall;
+use ui_rs::{Theme, Token, render_subheader};
 
 const GUIDE_SCENARIOS_URL: &str =
     "https://github.com/harnesstap/harnesstap/blob/main/docs/scenarios/scenarios.md";
@@ -111,7 +112,8 @@ fn concepts_payload() -> Value {
     })
 }
 
-pub(super) fn help(call: &ActionCall) -> Printed {
+/// `printHelpCommand` with `theme` (`ui.subheader`, `theme.command`, `theme.muted`, `ui.dim`).
+pub(super) fn help(call: &ActionCall, theme: &Theme) -> Printed {
     let format = match output_format(call) {
         Ok(format) => format,
         Err(printed) => return printed,
@@ -130,12 +132,13 @@ pub(super) fn help(call: &ActionCall) -> Printed {
         out.push('\n');
     };
     let pad13 = |s: &str| format!("{s:<13}");
+    let sub = |title: &str| render_subheader(theme, title);
     for (title, key) in [
         ("CORE CONCEPTS", "concepts"),
         ("HARNESS ROLES", "harness_roles"),
     ] {
         line("");
-        line(title);
+        line(&sub(title));
         line("");
         for entry in concepts[key].as_array().into_iter().flatten() {
             line(&format!(
@@ -146,24 +149,27 @@ pub(super) fn help(call: &ActionCall) -> Printed {
         }
     }
     line("");
-    line("COMMON COMMANDS");
+    line(&sub("COMMON COMMANDS"));
     line("");
     for entry in concepts["commands"].as_array().into_iter().flatten() {
         line(&format!(
             "  {}  {}",
-            format_command(entry["command"].as_str().unwrap_or_default()),
+            theme.style(
+                Token::Command,
+                &format_command(entry["command"].as_str().unwrap_or_default())
+            ),
             entry["purpose"].as_str().unwrap_or_default()
         ));
     }
     line("");
-    line("ENVIRONMENT CASCADE");
+    line(&sub("ENVIRONMENT CASCADE"));
     line("");
     line(&format!(
         "  {}",
         concepts["environment_cascade"].as_str().unwrap_or_default()
     ));
     line("");
-    line("SCENARIOS");
+    line(&sub("SCENARIOS"));
     line("");
     let width = scenarios()
         .iter()
@@ -175,7 +181,7 @@ pub(super) fn help(call: &ActionCall) -> Printed {
         let suffix = if meta.is_empty() {
             String::new()
         } else {
-            format!("  {meta}")
+            format!("  {}", theme.style(Token::Muted, &meta))
         };
         line(&format!(
             "  {:>width$}  {}{suffix}",
@@ -183,12 +189,15 @@ pub(super) fn help(call: &ActionCall) -> Printed {
         ));
     }
     line("");
-    line("Run ht help scenario <id> for a scenario playbook.");
+    line(&theme.style(
+        Token::Info,
+        "Run ht help scenario <id> for a scenario playbook.",
+    ));
     Printed {
         stdout: out,
         stderr: String::new(),
         code: 0,
-        themed: true,
+        themed: false,
     }
 }
 
