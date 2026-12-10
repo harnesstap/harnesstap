@@ -1,0 +1,16 @@
+[package]
+name = "ui-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "The shared core of src/ui: chalk 5's theme and color level, renderTable on a port of the cli-table3 0.6.5 subset it uses, and the status, section, kv, panel and diff renderers"
+
+[dependencies]
+regex = "1"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
