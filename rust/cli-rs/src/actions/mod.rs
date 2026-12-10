@@ -13,6 +13,7 @@ mod apply;
 mod apply_local;
 mod audit;
 mod config;
+mod environment;
 mod harness;
 mod help;
 mod init;
@@ -111,6 +112,9 @@ pub fn run(
         ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
+        ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
+        ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
+        ["environment", "status"] => environment::status(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),

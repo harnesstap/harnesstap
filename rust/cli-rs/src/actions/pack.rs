@@ -16,7 +16,7 @@ use crate::commander::ActionCall;
 const PACK_HINTS: [&str; 2] = ["ht config init", "ht apply"];
 
 /// `shellQuote` (`src/cli/shared.ts`).
-fn shell_quote(value: &str) -> String {
+pub(super) fn shell_quote(value: &str) -> String {
     if value.is_empty() {
         return "\"\"".into();
     }

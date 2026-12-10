@@ -127,6 +127,7 @@ dependencies = [
  "harness-rs",
  "harness-scope-rs",
  "host-plugins-rs",
+ "js-json-rs",
  "lockfile-rs",
  "models-rs",
  "node-semver-rs",

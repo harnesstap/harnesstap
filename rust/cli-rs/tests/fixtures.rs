@@ -2218,3 +2218,239 @@ fn apply_off_the_sandbox_hands_back_before_writing() {
     }
     let _ = std::fs::remove_dir_all(base);
 }
+
+#[derive(Deserialize)]
+struct EnvironmentRun {
+    state: String,
+    args: Vec<String>,
+    /// Variables the run adds to the sandbox's environment.
+    env: Option<BTreeMap<String, String>>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    /// Absent when the original left every file and row as it found them.
+    after: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct EnvironmentRuns {
+    /// Each state's files and rows before a run.
+    states: Map<String, Value>,
+    runs: Vec<EnvironmentRun>,
+}
+
+/// `tests/fixtures/environment-runs.json` (`make-environment-fixtures.mjs`): `environment
+/// list`, `show` and `status` with no database, an empty one, a library of environments (env
+/// vars, model configs, permissions, secret refs, plugin references), the same with non-ASCII
+/// names, and active environments set globally, by `HARNESSTAP_LOCAL_ENVIRONMENT` and by
+/// session files, with and without the variables they expect. An answered run must print and
+/// leave what the original did; a run handed back must leave every file and row as it found
+/// them.
+#[test]
+fn environment_runs_match_the_original() {
+    struct WithEnv<'a>(InHome, &'a BTreeMap<String, String>);
+    impl Host for WithEnv<'_> {
+        fn var(&self, name: &str) -> Option<String> {
+            self.1.get(name).cloned().or_else(|| self.0.var(name))
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: EnvironmentRuns =
+        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+            .expect("fixtures/environment-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-env-rs-runs";
+    let _ = std::fs::remove_dir_all(base);
+    let no_vars = BTreeMap::new();
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = WithEnv(
+            InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            run.env.as_ref().unwrap_or(&no_vars),
+        );
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let label = format!("[{}] {}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // What the original throws past the action (no database to find a name in, an unknown or
+    // ambiguous name, an unknown plugin, an invalid `--format`), `show --plugin`, tables with
+    // text whose width is not measured, a session file named by `process.ppid`, and keychain
+    // secret refs.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] environment show x",
+            "[nodb] environment show x --format json",
+            "[nodb] environment status --plugins x",
+            "[empty] environment show x",
+            "[empty] environment show x --format json",
+            "[ascii] environment show 01J0",
+            "[ascii] environment show nope",
+            "[ascii] environment show nope --format json",
+            "[ascii] environment show staging --format xml",
+            "[ascii] environment show staging --plugin alpha-plug",
+            "[uni] environment list",
+            "[uni] environment list -s caf\u{e9}",
+            "[uni] environment show caf\u{e9}",
+            "[uni] environment status",
+            "[active] environment status --plugins nope",
+            "[active] environment status --format xml",
+            "[sessions] environment status",
+            "[keyed] environment status",
+            "[keyed] environment status --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 94, "answered");
+}
+
+/// With colors on, human output hands back; on a TTY, human output hands back (tables are
+/// sized to the terminal). Each hand-back leaves files and rows as they were (no database is
+/// made); JSON and plain errors are still answered.
+#[test]
+fn environment_runs_off_the_sandbox_hand_back_before_writing() {
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: EnvironmentRuns =
+        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+            .expect("fixtures/environment-runs.json");
+    let base = "/tmp/ht-cli-env-hosts-rs";
+    let _ = std::fs::remove_dir_all(base);
+    // (state, argv, TTY rather than colors, answered)
+    let cases: [(&str, &[&str], bool, bool); 9] = [
+        ("nodb", &["environment", "list"], false, false),
+        ("nodb", &["environment", "status"], false, false),
+        ("nodb", &["environment", "show"], false, true),
+        ("ascii", &["environment", "show", "staging"], false, false),
+        (
+            "ascii",
+            &["environment", "list", "--format", "json"],
+            false,
+            true,
+        ),
+        ("ascii", &["environment", "list"], true, false),
+        ("active", &["environment", "status"], true, false),
+        (
+            "active",
+            &["environment", "status", "--format", "json"],
+            true,
+            true,
+        ),
+        (
+            "ascii",
+            &["environment", "show", "staging", "--format", "json"],
+            true,
+            true,
+        ),
+    ];
+    for (i, (state, args, tty, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[state]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = if tty {
+            cli_rs::run(&mut Tty(in_home), "dist/bin.js", &args, &package_version())
+        } else {
+            cli_rs::run(
+                &mut Colored(in_home),
+                "dist/bin.js",
+                &args,
+                &package_version(),
+            )
+        };
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "tty={tty} {args:?}"
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
