@@ -19,7 +19,7 @@ use apm_rs::apply_gate::{
 use apm_rs::deploy_gate::{
     DeployGateError, DeployGateOptions, gate_deploy_files, unicode_gate_warnings,
 };
-use apm_rs::executable_trust::{format_approve_remedy, quote_cli_arg};
+use apm_rs::executable_trust::quote_cli_arg;
 use apm_rs::plugin_lookup::ModelLookup;
 use apm_rs::policy::{Enforcement, assert_policy_allows_apply};
 use apm_rs::project_config::find_project_config;
@@ -343,8 +343,8 @@ fn run(
                 }
                 platforms
             }
-            Err(ApplyError::Thrown { name, message, .. }) => {
-                let code = if name == "TargetFlagError" { 2 } else { 1 };
+            // `fail` exits 1, a `TargetFlagError` included.
+            Err(ApplyError::Thrown { message, .. }) => {
                 return Some(failed(
                     out,
                     &message,
@@ -352,7 +352,7 @@ fn run(
                         "ht targets",
                         "Declare targets: in apm.yml or pass --target / --harness",
                     ],
-                    code,
+                    1,
                 ));
             }
             Err(ApplyError::Held(_)) => return None,
@@ -446,15 +446,9 @@ fn run(
         .iter()
         .map(|&i| Value::Object(resources[i].clone()))
         .collect();
-    if !json && !trust.parked.is_empty() {
-        let refs: Vec<String> = trust.parked.iter().map(|(r, _)| r.clone()).collect();
-        for (reference, types) in &trust.parked {
-            out.warn(&format!(
-                "Parked unapproved executables from {reference} ({})",
-                types.join(", ")
-            ));
-        }
-        out.hint(&format_approve_remedy(&refs));
+    // Only dependencies park executables, and those were handed back above.
+    if !trust.parked.is_empty() {
+        return None;
     }
 
     let project = find_project_for_root(mctx, identity)?.ok()?;

@@ -59,6 +59,11 @@ const trees = {
   emptyEnv: { ...source, "proj/apm.yml": 'name: proj\nversion: "1.0.0"\ndefault_environment: ""\n' },
   // The user's link, out of the project, where the skill would go.
   link: { ...source, "proj/.claude/skills/review/SKILL.md": { $link: "/etc/hostname" } },
+  // A lock that placed the skill in the Claude Code folder, with no ownership rows.
+  placed: {
+    ...source,
+    "proj/apm.lock.yaml": 'lockfile_version: "1"\ndependencies: []\nlocal_deployed_file_hashes:\n  .claude/skills/review/SKILL.md: sha256:00\n',
+  },
   // The skill's source in the project, with a companion that is not text.
   binary: {
     ...source,
@@ -99,6 +104,11 @@ const states = {
   // Applied once, then a resource joined the plugin (the lock no longer covers every file).
   grown: {
     setup: [...scan, ...create("demo", "skill:review"), ["apply", "demo", "--target", "claude-code"], ["plugin", "edit", "demo", "--add", "command:fix"]],
+  },
+  // Applied once, then the project's Cursor skills set to always-on rules.
+  cursorMode: {
+    setup: [...scan, ...create("demo", "skill:review"), ["apply", "demo", "--target", "cursor"]],
+    sql: `INSERT INTO project_harnesses (project_id, registered_harnesses, updated_at, cursor_skill_mode) SELECT id, '["cursor"]', '2026-01-01T00:00:00.000Z', 'always-on' FROM projects`,
   },
   // A stale file the user edited.
   staleEdited: {
@@ -178,12 +188,17 @@ const extra = [
   ["optIn", "stale", cc],
   ["optIn", "edited", cc],
   ["optIn", "edited", [...cc, "--update"]],
+  ["optIn", "edited", ["apply", "demo", "--target", "cursor"]],
+  ["bare", "edited", ["apply", "demo", "--target", "cursor"]],
+  ["bare", "cursorMode", ["apply", "demo", "--target", "cursor"]],
+  ["placed", "one", ["apply", "demo", "--target", "cursor"]],
+  ["bare", "one", ["apply", "demo", "--target", "cursor"]],
   ["emptyEnv", "one", cc],
   ["link", "one", cc],
   ["link", "one", [...cc, "--dry-run"]],
-  ["binary", "one", ["apply", "demo", "--target", "cursor"]],
-  ["binary", "one", ["apply", "demo", "--target", "cursor", "--format", "json"]],
-  ["binary", "one", ["apply", "demo", "--target", "cursor", "--dry-run"]],
+  ["binary", "one", ["apply", "demo", "--target", "opencode"]],
+  ["binary", "one", ["apply", "demo", "--target", "opencode", "--format", "json"]],
+  ["binary", "one", ["apply", "demo", "--target", "opencode", "--dry-run"]],
 ];
 const cases = [];
 for (const tree of matrixTrees) {

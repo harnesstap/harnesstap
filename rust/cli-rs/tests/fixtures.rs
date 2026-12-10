@@ -1928,9 +1928,10 @@ fn apply_local_runs_match_the_original() {
         failures.join("\n")
     );
     // Handed back: a plugin with a dependency (catalog installs, pin syncs), an MCP server whose
-    // library row has an origin (held by `generateFiles`), `--explain`, and a selector not in the
-    // library (the catalog). Any other hand-back is a regression.
-    assert_eq!(answered, 147);
+    // library row has an origin and a Claude Code plugin config on claude-code (both held by
+    // `generateFiles`), `--explain`, `--on-conflict prompt`, and a selector not in the library
+    // (the catalog). Any other hand-back is a regression.
+    assert_eq!(answered, 186);
 }
 
 /// Off the sandbox, an apply of a local plugin goes to the original before writing when the
