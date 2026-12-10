@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/frozen-pinned/plugins"
+body = '{"ref":"held@mk"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -31,6 +31,7 @@ mod profile_detail;
 mod profile_file_diff;
 mod profile_patch;
 mod profile_remove_resource;
+mod profile_plugin_add;
 mod profile_rename;
 mod profile_restore_file;
 mod profile_tag;
@@ -204,6 +205,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_restore_file::handle_profile_restore_file(
                 request,
                 profile_restore_file::restore_file_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_plugin_add::plugins_segment(path).is_some() => {
+            profile_plugin_add::handle_profile_plugin_add(
+                request,
+                profile_plugin_add::plugins_segment(path)?,
                 ctx,
             )?
         }

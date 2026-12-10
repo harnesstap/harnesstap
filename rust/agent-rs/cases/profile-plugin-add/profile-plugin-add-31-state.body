@@ -1,0 +1,78 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[],\\\"description\\\":\\\"Work\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[],\\\"description\\\":\\\"\\\",\\\"tags\\\":[],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"2.0.0\",\"{\\\"resource_ids\\\":[],\\\"description\\\":\\\"Work two\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"2.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"frozen\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"frozen-pinned\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"held@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true}],\\\"marketplaces\\\":{\\\"mk\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"acme/market\\\"}}}}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"tool\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"dep@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true}],\\\"marketplaces\\\":{\\\"mk\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"acme/market\\\"}}}}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work\",\"[\\\"profile\\\"]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"dep@mk\\\",\\\"version\\\":\\\"^1.0.0\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"other@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"c@cur\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"u@urlmk\\\",\\\"version\\\":\\\"\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"w@ghmixed\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"p@cursor-public\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"work@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true}],\\\"marketplaces\\\":{\\\"mk\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"acme/market\\\"}},\\\"urlmk\\\":{\\\"source\\\":{\\\"source\\\":\\\"url\\\",\\\"url\\\":\\\"https://gitlab.com/acme/x\\\"}},\\\"ghmixed\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"Org/Repo\\\"}},\\\"cursor-public\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"cursor/plugins\\\"}}}}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"2.0.0\",\"\",\"\",\"Work two\",\"[\\\"profile\\\"]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"dep@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"latest@mk\\\",\\\"version\\\":\\\"latest\\\",\\\"enabled\\\":true}],\\\"marketplaces\\\":{\\\"mk\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"acme/market\\\"}}}}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"plugin\",\"c\",\"Dependency: c@cur\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"cur\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"cur\",\"marketplace_link\",\"c@cur\",\"sha256:9d190e69b5c894ca122e27cb83fd7937091f50ebd183b13f7cbb3ba1834fe707\",\"blobs/sha256/9d/9d190e69b5c894ca122e27cb83fd7937091f50ebd183b13f7cbb3ba1834fe707\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dep\",\"Dependency: dep@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk\",\"marketplace_link\",\"dep@mk\",\"sha256:3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"blobs/sha256/3f/3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dep\",\"Dependency: dep@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"version_constraint\\\":\\\"^1.0.0\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk#^1.0.0\",\"marketplace_link\",\"dep@mk\",\"sha256:7838f121f0b4bb08dc03c1492d6d06a7626db04100725d454ae9c69bae6e4b8e\",\"blobs/sha256/78/7838f121f0b4bb08dc03c1492d6d06a7626db04100725d454ae9c69bae6e4b8e\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"latest\",\"Dependency: latest@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk\",\"marketplace_link\",\"latest@mk\",\"sha256:3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"blobs/sha256/3f/3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"other\",\"Dependency: other@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk\",\"marketplace_link\",\"other@mk\",\"sha256:3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"blobs/sha256/3f/3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"p\",\"Dependency: p@cursor-public\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"cursor-public\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"cursor-public\",\"marketplace_link\",\"p@cursor-public\",\"sha256:29769ec844c366d75defcd9fbf64cbed84951ef2a7d7d48cf9605d89bf14cc40\",\"blobs/sha256/29/29769ec844c366d75defcd9fbf64cbed84951ef2a7d7d48cf9605d89bf14cc40\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"u\",\"Dependency: u@urlmk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"urlmk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"urlmk\",\"marketplace_link\",\"u@urlmk\",\"sha256:6fcfe8448f9bbfc6d403d9e53c660541149ca5565d9e850fef853cb6d2c4fc13\",\"blobs/sha256/6f/6fcfe8448f9bbfc6d403d9e53c660541149ca5565d9e850fef853cb6d2c4fc13\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"w\",\"Dependency: w@ghmixed\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"ghmixed\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"ghmixed\",\"marketplace_link\",\"w@ghmixed\",\"sha256:8d1705562372ecc71935b87be3fe1d3b35a806f3d6d9587c2504c300b095a89b\",\"blobs/sha256/8d/8d1705562372ecc71935b87be3fe1d3b35a806f3d6d9587c2504c300b095a89b\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"work\",\"Dependency: work@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk\",\"marketplace_link\",\"work@mk\",\"sha256:3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"blobs/sha256/3f/3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-pin\",\"plugin\",\"held\",\"Dependency: held@mk\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mk\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"mk\",\"marketplace_link\",\"held@mk\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/29",
+    "d .harnesstap/blobs/sha256/3f",
+    "d .harnesstap/blobs/sha256/6f",
+    "d .harnesstap/blobs/sha256/78",
+    "d .harnesstap/blobs/sha256/8d",
+    "d .harnesstap/blobs/sha256/9d",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/29/29769ec844c366d75defcd9fbf64cbed84951ef2a7d7d48cf9605d89bf14cc40 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/3f/3f5952dae6c01eb40885a007c76cc616b5b8e5983f53736d5519dd91bc081d19 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/6f/6fcfe8448f9bbfc6d403d9e53c660541149ca5565d9e850fef853cb6d2c4fc13 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/78/7838f121f0b4bb08dc03c1492d6d06a7626db04100725d454ae9c69bae6e4b8e 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/8d/8d1705562372ecc71935b87be3fe1d3b35a806f3d6d9587c2504c300b095a89b 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/9d/9d190e69b5c894ca122e27cb83fd7937091f50ebd183b13f7cbb3ba1834fe707 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/config.jsonc 644 2d5a128ed1634bbef00b366e30ee5e86362a5b67bf43ed6a8aa35f50d9c44bac"
+  ]
+}

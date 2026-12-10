@@ -1,0 +1,11 @@
+{
+  // Marketplaces for POST /v1/profiles/:name/plugins
+  "plugins": {
+    "marketplaces": [
+      {"name": "mk", "url": "https://github.com/acme/market.git", "platforms": ["claude-code"]},
+      {"name": "cur", "url": "https://example.com/cur.git", "platforms": ["cursor"]},
+      {"name": "urlmk", "url": "https://gitlab.com/acme/x", "platforms": ["cursor", "claude-code"]},
+      {"name": "ghmixed", "url": "HTTP://www.GitHub.com/Org/Repo.GIT/tree/main", "platforms": ["claude-code"]}
+    ]
+  }
+}

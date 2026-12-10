@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work@1.0.0/plugins"
+body = '{"ref":"c@cur"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
