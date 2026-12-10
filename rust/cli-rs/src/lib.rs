@@ -220,10 +220,10 @@ fn themed_output_is_plain(host: &dyn Host, args: &[String]) -> bool {
         && (!host.stdout_is_tty() || host.var("TERM").as_deref() == Some("dumb"))
 }
 
-/// The theme `printRootHelp` and commander's `formatHelp` style with: chalk's stdout level,
-/// `NO_COLOR`, and `disableColor()` when `--no-color` is anywhere in argv. `None` on Windows
+/// The theme `printRootHelp`, commander's `formatHelp` and `printHelpCommand` style with:
+/// chalk's stdout level, `NO_COLOR`, and `disableColor()` when `--no-color` is anywhere in argv. `None` on Windows
 /// when it would color: chalk reads `os.release()` there, which the host does not give.
-fn help_theme(host: &dyn Host, args: &[String]) -> Option<Theme> {
+pub(crate) fn help_theme(host: &dyn Host, args: &[String]) -> Option<Theme> {
     // Any release stands in on Windows: past the TTY check it reads as colored, handed back.
     let release = cfg!(windows).then_some("0");
     let mut theme = Theme::detect(&|n| host.var(n), args, host.stdout_is_tty(), release);

@@ -73,7 +73,8 @@ for (const fmt of [[], ["--format", "json"], ["--format", "human"], ["--format",
 }
 
 // Colored runs (`--colored-only`, tests/fixtures/colored-runs.json): root help, a group's own
-// help, `--help` on a command, the help commander prints on stderr, and commander errors, under
+// help, `--help` and `help <command>` on a command, the help commander prints on stderr, the
+// `help` concepts guide, and commander errors, under
 // the settings chalk and commander read for color. `env` changes the sandbox's (null unsets);
 // `tty` names the one stream that is a terminal, through util-linux `script`. Only known first
 // words: an unknown one opens the database. Record on Linux, as a user who is not root:
@@ -83,7 +84,8 @@ if (process.argv.includes("--colored-only")) {
   const argvs = [[], ["--help"], ["-h"], ["--no-color", "--help"], ["--help", "--no-color"], ["--color"],
     ["--color=256", "--help"], ["--color=16m"], ["--colors", "-h"], ["--color", "--no-color"], ["-v", "--help", "--color"],
     ["plugin"], ["plugin", "--help"], ["resource"], ["resource", "--no-color"], ["harness", "-h", "extra"],
-    ["config", "show", "--help"], ["lock", "--help", "--color=256"], ["policy", "help", "nope"],
+    ["config", "show", "--help"], ["lock", "--help", "--color=256"], ["policy", "help", "explain"], ["policy", "help", "nope"],
+    ["help"], ["help", "--no-color"],
     ["--color", "plugin", "--help"], ["plugin", "--bogus"], ["plugin", "lsit"], ["config", "show", "a1", "a2"]];
   const off = { NO_COLOR: null, FORCE_COLOR: null };
   const term = { ...off, CI: null, TERM: "xterm-256color" };

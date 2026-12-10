@@ -16,8 +16,9 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   Front-door replay: 564/564, fallback 47.0% (265/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
-  and runs the ported update notice (ADR-019). Root and commander help are
-  answered in color on `ui-rs`; colored action output still goes to the original.
+  and runs the ported update notice (ADR-019). Root help, commander help and
+  `help` are answered in color on `ui-rs`; other colored action output still goes to the
+  original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename), stash, telemetry, marketplaces (`GET`), library plugins,
@@ -49,8 +50,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 
 ## Next
 
-1. Colored action output on `ui-rs` (help is done), one slice per pull request:
-   `help` and `help scenario` (`ui.subheader`, `ui.dim`); then the actions that print `ui`
+1. Colored action output on `ui-rs` (root, commander and `help` output are done), one slice
+   per pull request: `help scenario` (`ui.subheader`, `ui.dim`); then the actions that print `ui`
    status and kv lines through `Printed::ui()` (`config`, `targets`, `approve`, `deny`,
    `audit`, `pack`, `apply`), with a `Theme` in `actions::Ctx` replacing
    `themed_output_is_plain` in `cli-rs/src/lib.rs`; then the table actions (`resource`,

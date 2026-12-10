@@ -190,7 +190,7 @@ fn colored_help_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(answered, 414, "of {}", runs.len());
+    assert_eq!(answered, 468, "of {}", runs.len());
 }
 
 #[test]

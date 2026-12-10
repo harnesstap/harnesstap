@@ -79,7 +79,7 @@ pub fn run(
 ) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
     match path.as_slice() {
-        ["help"] => Some(help::help(call)),
+        ["help"] => crate::help_theme(host, args).map(|theme| help::help(call, &theme)),
         ["help", "scenario"] => Some(help::scenario(call)),
         ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
         ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
