@@ -5,7 +5,7 @@
 //! Answered: every body check, a profile that is missing or not tagged `profile`, and a project
 //! where no harness is detected (or `harness` filters them all out), which has no expected files,
 //! so the answer is always `Path is not a managed file` and nothing is written. Every branch that
-//! could reach the write is held before anything is read or written.
+//! could reach the write is held before any write.
 //!
 //! Held (`None`, the original answers): the same branches as `profile_file_diff`: the home scope
 //! for a profile and for `empty`, a project where a harness is detected, a relative project path,
@@ -129,6 +129,10 @@ mod tests {
             post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
             post("work", &in_project(&bare, "\u{FFFD}")),
+            post(
+                "work",
+                &in_project(&format!("{bare}/\u{FFFD}"), "CLAUDE.md"),
+            ),
             post("%E0", &in_project(&bare, "CLAUDE.md")),
         ];
         for (i, request) in held.iter().enumerate() {

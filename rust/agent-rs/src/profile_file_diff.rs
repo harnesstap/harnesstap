@@ -191,8 +191,8 @@ pub(crate) fn parse_request(
 
 /// `collectExpectedManagedFiles` where it has no expected files: `Ok(root)` for a project
 /// where no harness is detected (or `harness` filters them all out), `Err(warning)` for a
-/// profile that is missing or not tagged `profile`. `None` holds every other branch,
-/// before anything is read or written.
+/// profile that is missing or not tagged `profile`. `None` holds every other branch; nothing
+/// here writes.
 pub(crate) fn project_root_without_expected_files(
     parsed: &Parsed,
     ctx: &Ctx,
