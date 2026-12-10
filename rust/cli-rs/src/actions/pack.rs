@@ -10,7 +10,7 @@ use apm_bundle_rs::pack::{PackError, PackOptions, PackResult, pack_project};
 use models_rs::{Clock, SystemClock};
 use serde_json::{Map, Value, json};
 
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
 const PACK_HINTS: [&str; 2] = ["ht config init", "ht apply"];
@@ -73,7 +73,7 @@ fn json_result(r: &PackResult) -> Printed {
 }
 
 fn human_result(r: &PackResult) -> Printed {
-    let mut p = Printed::ui();
+    let mut p = Printed::styled();
     for warning in &r.warnings {
         p.warn(warning);
     }
@@ -84,8 +84,8 @@ fn human_result(r: &PackResult) -> Printed {
     };
     let noun = if r.file_count == 1 { "file" } else { "files" };
     p.success(&format!("Packed {} {noun} -> {dest}", r.file_count));
-    p.log("Plugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.");
-    p.log(&format!(
+    p.muted("Plugin bundle ready: contains plugin.json plus plugin-native directories (agents/, skills/, commands/, hooks/) and an embedded apm.lock.yaml for install-time integrity verification.");
+    p.info(&format!(
         "Share with: ht apply {}",
         shell_quote(&r.output_path)
     ));
@@ -120,7 +120,7 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     if flag("dryRun") {
         return Some(printed(format, &dry));
     }
-    let themed = matches!(format, Format::Human);
+    let themed = matches!(format, Format::Human) && uncolored();
     if options.archive || !ctx.answers(themed) {
         return None;
     }

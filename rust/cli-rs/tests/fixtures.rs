@@ -7,7 +7,8 @@
 //! rebuilds the state (files and database rows), and an answered run must also leave the
 //! same rows and files. `tests/fixtures/colored-runs.json` adds help and errors under the color
 //! settings chalk and commander read: every one must be answered and match, but for the runs
-//! where Node warns that `NO_COLOR` is ignored.
+//! where Node warns that `NO_COLOR` is ignored. `tests/fixtures/colored-project-runs.json` does
+//! the same for project runs of the actions that print `ui` lines.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -538,10 +539,96 @@ fn project_runs_match_the_original() {
     );
 }
 
-#[derive(Deserialize)]
+/// `tests/fixtures/colored-project-runs.json`: project runs of the actions that print `ui` lines
+/// under the color settings. An answered run must match; a run is handed back only when Node
+/// warns that `NO_COLOR` is ignored, its output is a table (not styled yet; `targets` in human
+/// format), or the same run with colors off is handed back too.
+#[test]
+fn colored_project_runs_match_the_original() {
+    let runs: Vec<ProjectRun> =
+        serde_json::from_str(include_str!("fixtures/colored-project-runs.json"))
+            .expect("fixtures/colored-project-runs.json");
+    let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
+    for run in &runs {
+        let (outcome, changes, rows_before, rows_after) = run_project(run, true);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                colored += usize::from(stdout.contains('\x1b') || stderr.contains('\x1b'));
+                let want_rows = run.rows.clone().unwrap_or(Value::Null);
+                if (stdout.as_str(), stderr.as_str(), code)
+                    != (run.stdout.as_str(), run.stderr.as_str(), run.code)
+                    || changes != run.changes
+                    || rows_after != want_rows
+                {
+                    failures.push(format!(
+                        "{:?} {:?}\n  want ({}) {:?} {:?}\n  got  ({code}) {stdout:?} {stderr:?}",
+                        run.env, run.args, run.code, run.stdout, run.stderr
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if !changes.is_empty() || rows_before != rows_after {
+                    failures.push(format!("{:?} handed back after writing", run.args));
+                }
+                let env = run.env.as_ref();
+                let warns = env.is_some_and(|e| e.get("NO_COLOR") == Some(&json!("1")));
+                // `targets` in human format decides before it knows its outcome: always a table.
+                let json = run.args.iter().any(|a| a == "--json" || a == "json");
+                let table = run.stdout.contains("+--") || (run.args[0] == "targets" && !json);
+                let plain = ProjectRun {
+                    args: run
+                        .args
+                        .iter()
+                        .filter(|a| *a != "--no-color")
+                        .cloned()
+                        .collect(),
+                    env: None,
+                    files: run.files.clone(),
+                    home: run.home.clone(),
+                    db: run.db.clone(),
+                    cwd: run.cwd.clone(),
+                    stdout: String::new(),
+                    stderr: String::new(),
+                    code: 0,
+                    changes: Map::new(),
+                    rows: None,
+                };
+                if !warns && !table && run_project(&plain, true).0 != Outcome::Original {
+                    failures.push(format!("{:?} {:?} handed back", run.env, run.args));
+                }
+            }
+        }
+    }
+    eprintln!(
+        "{answered} of {} colored project runs answered, {colored} in color",
+        runs.len()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert_eq!((answered, colored), (1098, 185), "of {}", runs.len());
+}
+
+#[derive(Clone, Deserialize)]
 struct HarnessRun {
     state: String,
     args: Vec<String>,
+    /// Changes to the sandbox's environment (null unsets).
+    #[serde(default)]
+    env: Map<String, Value>,
     before: Value,
     stdout: String,
     stderr: String,
@@ -1875,21 +1962,119 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
 fn apply_runs_match_the_original() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/apply-runs.json"))
         .expect("fixtures/apply-runs.json");
+    let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-apply-rs");
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!("{answered} of {} apply runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: `--global`, a manifest with selectors, an environment to import or bad
+    // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression.
+    assert_eq!(answered, 311);
+}
+
+/// `tests/fixtures/apply-colored-runs.json` (`make-apply-fixtures.mjs --colored-only`): the
+/// refusals of `apply` and `install` under the color settings. An answered run must match; a run
+/// is handed back only when Node warns that `NO_COLOR` is ignored or the same run with colors off
+/// is handed back too.
+#[test]
+fn colored_apply_runs_match_the_original() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/apply-colored-runs.json"))
+            .expect("fixtures/apply-colored-runs.json");
+    let (answered, mut failures) = replay_apply_runs(&runs, "/tmp/ht-cli-apply-colored-rs");
+    let plain: Vec<HarnessRun> = runs
+        .iter()
+        .map(|run| HarnessRun {
+            args: run
+                .args
+                .iter()
+                .filter(|a| *a != "--no-color")
+                .cloned()
+                .collect(),
+            env: Map::new(),
+            ..run.clone()
+        })
+        .collect();
+    let (plain_answered, _) = replay_apply_runs(&plain, "/tmp/ht-cli-apply-colored-rs");
+    for (i, run) in runs.iter().enumerate() {
+        let warns = run.env.get("NO_COLOR") == Some(&json!("1"));
+        if !answered[i] && !warns && plain_answered[i] {
+            failures.push(format!("{:?} {:?} handed back", run.env, run.args));
+        }
+    }
+    let colored = (0..runs.len())
+        .filter(|&i| answered[i] && runs[i].stdout.contains('\x1b'))
+        .count();
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!(
+        "{answered} of {} colored apply runs answered, {colored} in color",
+        runs.len()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert_eq!((answered, colored), (352, 96));
+}
+
+/// The sandbox in a HOME of its own with `env` on top.
+struct InHomeWith<'a> {
+    in_home: InHome,
+    env: &'a Map<String, Value>,
+}
+
+impl Host for InHomeWith<'_> {
+    fn var(&self, name: &str) -> Option<String> {
+        match self.env.get(name) {
+            Some(v) => v.as_str().map(str::to_string),
+            None => self.in_home.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        false
+    }
+    fn stderr_is_tty(&self) -> bool {
+        false
+    }
+    fn stdin_is_tty(&self) -> bool {
+        false
+    }
+    fn cwd(&self) -> Option<String> {
+        self.in_home.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+/// Replays apply runs, each in a HOME of its own under `base`: whether each was answered, and
+/// what differs from the recording.
+fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>) {
     let version = package_version();
-    let base = "/tmp/ht-cli-apply-rs";
     let _ = std::fs::remove_dir_all(base);
-    let (mut answered, mut failures) = (0, Vec::new());
+    let (mut answered, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in runs.iter().enumerate() {
         let home = format!("{base}/{i}");
         std::fs::create_dir_all(format!("{home}/proj")).unwrap();
         rebuild(&home, &run.before);
         let before = harness_snapshot(&home);
-        let mut host = InHome {
-            cwd: real(&format!("{home}/proj")),
-            home: home.clone(),
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
+        answered.push(outcome != Outcome::Original);
         match outcome {
             Outcome::Answer {
                 stdout,
@@ -1901,7 +2086,6 @@ fn apply_runs_match_the_original() {
                 stderr,
                 code,
             } => {
-                answered += 1;
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 let want = (run.stdout.clone(), run.stderr.clone(), run.code);
                 if got != want {
@@ -1934,16 +2118,7 @@ fn apply_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    eprintln!("{answered} of {} apply runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // Handed back: `--global`, a manifest with selectors, an environment to import or bad
-    // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression.
-    assert_eq!(answered, 311);
+    (answered, failures)
 }
 
 /// `tests/fixtures/apply-local-runs.json` (`make-apply-local-fixtures.mjs`): `apply <plugin>` of
@@ -2151,8 +2326,8 @@ impl Host for Wizard {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// Off the sandbox: with colors on, a human `apply` (its destination line is themed) goes to
-/// the original before the database is created, and JSON is still answered; with the wizard
+/// Off the sandbox: with colors on, a human `apply` with nothing to apply (its destination line
+/// is styled) and JSON are answered; with the wizard
 /// forced on, an `apply` with nothing to apply would prompt, so it goes to the original unless
 /// it is JSON.
 #[test]
@@ -2170,7 +2345,7 @@ fn apply_off_the_sandbox_hands_back_before_writing() {
     let json = find("empty/fresh", &["apply", "--format", "json"]);
     let missing = find("empty/fresh", &["apply", "--project", "missing"]);
     let cases = [
-        ("colored", human, false),
+        ("colored", human, true),
         ("colored", json, true),
         ("colored", missing, true),
         ("wizard", human, false),

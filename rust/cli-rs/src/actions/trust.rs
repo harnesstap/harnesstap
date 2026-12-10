@@ -14,7 +14,7 @@ use lockfile_rs::LockError;
 use models_rs::{Ctx as ModelCtx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown, uncolored};
 use crate::commander::ActionCall;
 
 /// What the original prints for an error the service returns, or `None` to hand back.
@@ -128,7 +128,7 @@ fn write_grant(
         GrantSide::Allow => "Approved",
         GrantSide::Deny => "Denied",
     };
-    let mut p = Printed::ui();
+    let mut p = Printed::styled();
     p.success(&format!(
         "{verb} {} in {}",
         refs.join(", "),
@@ -158,7 +158,7 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return Some(fail(&format!("Use only one of {}", flags.join(", ")), &[]));
     }
     let human = matches!(format, Format::Human);
-    if !ctx.answers(human) {
+    if !ctx.answers(human && uncolored()) {
         return None;
     }
     let (context, reports) = match load(ctx, &root) {
@@ -170,9 +170,9 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         if !human {
             return Some(print_json(&json!({ "packages": reports_json(&reports) })));
         }
-        let mut p = Printed::ui();
+        let mut p = Printed::styled();
         if reports.is_empty() {
-            p.log("No installed dependency packages");
+            p.info("No installed dependency packages");
         }
         for r in &reports {
             let types = if r.gated_types.is_empty() {
@@ -180,7 +180,7 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             } else {
                 r.gated_types.join(", ")
             };
-            p.log(&format!(
+            p.info(&format!(
                 "{}  {}  {types}  layer {}",
                 r.package_ref,
                 r.exec_status.as_str(),
@@ -199,13 +199,13 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         if !human {
             return Some(print_json(&json!({ "pending": refs })));
         }
-        let mut p = Printed::ui();
+        let mut p = Printed::styled();
         if pending.is_empty() {
             p.success("No packages awaiting approval");
             return Some(p);
         }
         for r in &pending {
-            p.log(&format!("{}  {}", r.package_ref, r.gated_types.join(", ")));
+            p.info(&format!("{}  {}", r.package_ref, r.gated_types.join(", ")));
         }
         p.hint(&trust::format_approve_remedy(&refs));
         return Some(p);
@@ -215,15 +215,15 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     if flag(call, "all") {
         targets = trust::pending_refs(&reports);
         if targets.is_empty() {
-            let mut p = Printed::ui();
+            let mut p = Printed::styled();
             p.success("No packages awaiting approval");
             return Some(p);
         }
     } else if flag(call, "recommended") {
         targets = trust::recommend_refs(context.org.as_ref());
         if targets.is_empty() {
-            let mut p = Printed::ui();
-            p.log("No org-recommended packages");
+            let mut p = Printed::styled();
+            p.info("No org-recommended packages");
             return Some(p);
         }
     }
@@ -258,7 +258,7 @@ pub(super) fn deny(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             &["ht deny owner/repo", "ht deny --user owner/repo"],
         ));
     }
-    if !ctx.answers(matches!(format, Format::Human)) {
+    if !ctx.answers(matches!(format, Format::Human) && uncolored()) {
         return None;
     }
     write_grant(
@@ -312,7 +312,7 @@ pub(super) fn explain(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let package_ref = call.args.first().and_then(Value::as_str)?;
     let root = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
     let human = matches!(format, Format::Human);
-    if !ctx.answers(human) {
+    if !ctx.answers(human && uncolored()) {
         return None;
     }
     let (context, installed) = match load(ctx, &root) {
@@ -341,15 +341,15 @@ pub(super) fn explain(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         out.insert("warnings".into(), json!(context.warnings));
         return Some(print_json(&Value::Object(out)));
     }
-    let mut p = Printed::ui();
+    let mut p = Printed::styled();
     for warning in &context.warnings {
         p.warn(warning);
     }
     if !context.opted_in {
-        p.log(&format!("{}  gate off", report.package_ref));
+        p.info(&format!("{}  gate off", report.package_ref));
         return Some(p);
     }
-    p.log(&format!(
+    p.info(&format!(
         "{}  {}",
         report.package_ref,
         report.exec_status.as_str()
@@ -372,7 +372,7 @@ pub(super) fn explain(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
                 .collect::<Vec<_>>()
                 .join(", ")
         };
-        p.log(&format!(
+        p.info(&format!(
             "  {t}  {}  layer {}  shadowed {shadowed}",
             d.outcome.as_str(),
             d.layer.as_str()

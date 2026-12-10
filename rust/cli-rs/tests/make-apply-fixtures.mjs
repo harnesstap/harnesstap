@@ -73,6 +73,33 @@ for (const tree of Object.keys(trees)) {
   }
 }
 
+// `--colored-only` (tests/fixtures/apply-colored-runs.json): the refusals and a few other runs
+// under the color settings chalk and the `preAction` hook read (stdout is no terminal).
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-apply-fixtures.mjs --colored-only'
+const coloredOnly = process.argv.includes("--colored-only");
+if (coloredOnly) {
+  const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+  const settings = [
+    [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
+    [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
+  ];
+  const picked = [["apply"], ["apply", "--dry-run"], ["install"], ["apply", "demo", ...strict],
+    ["apply", "--format", "json"], ["apply", "--project", "missing"], ["apply", "--global"]];
+  cases.length = 0;
+  for (const tree of ["empty", "manifest", "twoProfiles", "parent"]) {
+    for (const state of ["fresh", "db"]) {
+      for (const args of picked) {
+        for (const [env, before = [], after = []] of settings) {
+          cases.push({ tree, state, args: [...before, ...args, ...after], env });
+        }
+      }
+    }
+  }
+}
+
 const BASE = "/tmp/ht-cli-apply";
 function normHome(text, home) {
   for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");
@@ -120,9 +147,13 @@ function writeFiles(home, files = {}) {
     }
   }
 }
-async function sandboxed(home, args) {
+async function sandboxed(home, args, env = {}) {
+  // env takes its -u options before any assignment.
+  const entries = Object.entries(env);
+  const assign = [...entries.filter(([, v]) => v === null).flatMap(([k]) => ["-u", k]),
+    ...entries.filter(([, v]) => v !== null).map(([k, v]) => `${k}=${v}`)];
   try {
-    const { stdout, stderr } = await run("bash", [sandbox, "node", bin, ...args], {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...assign, "node", bin, ...args], {
       timeout: 60000,
       cwd: join(home, "proj"),
       env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
@@ -139,7 +170,7 @@ let next = 0;
 async function worker() {
   while (next < cases.length) {
     const i = next++;
-    const { tree, state, args } = cases[i];
+    const { tree, state, args, env } = cases[i];
     const def = states[state];
     const home = join(BASE, String(i));
     mkdirSync(join(home, "proj"), { recursive: true });
@@ -156,10 +187,10 @@ async function worker() {
     for (const path of def.rm ?? []) rmSync(join(home, path), { recursive: true, force: true });
     const before = snapshot(home, normHome);
     const unchanged = JSON.stringify(snapshot(home, normAll));
-    const out = await sandboxed(home, args);
+    const out = await sandboxed(home, args, env);
     const after = snapshot(home, normAll);
     results[i] = {
-      state: `${tree}/${state}`, args, before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code,
+      state: `${tree}/${state}`, args, ...(env ? { env } : {}), before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code,
       after: JSON.stringify(after) === unchanged ? null : after,
     };
     rmSync(home, { recursive: true, force: true });
@@ -167,5 +198,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 rmSync(BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "apply-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
-console.log(`${results.length} apply runs`);
+const file = coloredOnly ? "apply-colored-runs.json" : "apply-runs.json";
+if (coloredOnly && !results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
+writeFileSync(join(here, "fixtures", file), `${JSON.stringify(results, null, 1)}\n`);
+console.log(`${results.length} runs in ${file}`);
