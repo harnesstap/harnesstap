@@ -187,25 +187,62 @@ pub fn list_resource_tracked_directories(
         if resolved == home {
             continue;
         }
-        let base = basename(&resolved);
-        entries.push(Tracked {
-            label: if base.is_empty() {
-                resolved.clone()
-            } else {
-                base
-            },
-            platform_ids: detect_platforms(&resolved)
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
-            resource_count: count(&resolved),
-            folders: project_folders(&resolved),
-            display_path: resolved.clone(),
-            home: false,
-            path: resolved,
-        });
+        let resource_count = count(&resolved);
+        entries.push(custom_entry(resolved, resource_count));
     }
     Some(entries)
+}
+
+/// `entryForCustomDirectory` for a resolved path.
+fn custom_entry(resolved: String, resource_count: usize) -> Tracked {
+    let base = basename(&resolved);
+    Tracked {
+        label: if base.is_empty() {
+            resolved.clone()
+        } else {
+            base
+        },
+        platform_ids: detect_platforms(&resolved)
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+        resource_count,
+        folders: project_folders(&resolved),
+        display_path: resolved.clone(),
+        home: false,
+        path: resolved,
+    }
+}
+
+/// `entryForCustomDirectory(resolved, countResourcesByOriginRef())`. `None`: the resource list
+/// failed.
+pub fn custom_directory_entry(model: &models_rs::Ctx, resolved: &str) -> Option<Tracked> {
+    let resources = list_resources(model, &ListFilters::default()).ok()?;
+    let count = resources
+        .iter()
+        .filter(|r| trim(&r.origin_ref) == resolved)
+        .count();
+    Some(custom_entry(resolved.to_owned(), count))
+}
+
+/// `writeCustomDirectories`: every entry resolved against `cwd`, deduplicated and sorted by
+/// UTF-16 code units, written as `JSON.stringify(.., null, 2)` and a newline.
+pub fn write_custom_directories(
+    harnesstap_dir: &str,
+    cwd: &str,
+    directories: &[String],
+) -> std::io::Result<()> {
+    std::fs::create_dir_all(harnesstap_dir)?;
+    let mut normalized: Vec<String> = directories
+        .iter()
+        .map(|d| db_rs::paths::posix_resolve(cwd, d))
+        .collect();
+    normalized.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+    normalized.dedup();
+    std::fs::write(
+        db_rs::paths::posix_join(&[harnesstap_dir, TRACKED_DIRECTORIES_FILE]),
+        emit_rs::json::to_file_string(&json!({ "directories": normalized })),
+    )
 }
 
 #[cfg(test)]
