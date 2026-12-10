@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/remove-resource"
+body = "[]"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

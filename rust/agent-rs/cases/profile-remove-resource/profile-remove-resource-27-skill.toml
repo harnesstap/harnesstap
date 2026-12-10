@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/remove-resource"
+body = '{"resourceType":" skill ","resourceName":" s1 ","pluginId":"  "}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
