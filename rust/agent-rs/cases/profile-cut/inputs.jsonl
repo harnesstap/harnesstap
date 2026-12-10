@@ -1,0 +1,31 @@
+{"name": "profile-cut-01-no-token", "method": "POST", "path": "/v1/profiles/work/cut", "body": "{\"version\":\"3.0.0\"}"}
+{"name": "profile-cut-02-not-json", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "profile-cut-03-empty-body", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "profile-cut-04-array", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-cut-05-null", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "profile-cut-06-no-version", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-cut-07-number-version", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":3}"}
+{"name": "profile-cut-08-blank-version", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"  \"}"}
+{"name": "profile-cut-09-empty-bad-body", "method": "POST", "path": "/v1/profiles/empty/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-cut-10-empty", "method": "POST", "path": "/v1/profiles/%20empty/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"3.0.0\"}"}
+{"name": "profile-cut-11-missing", "method": "POST", "path": "/v1/profiles/nope/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"3.0.0\"}"}
+{"name": "profile-cut-12-not-a-profile", "method": "POST", "path": "/v1/profiles/notprof/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"3.0.0\"}"}
+{"name": "profile-cut-13-frozen-invalid", "method": "POST", "path": "/v1/profiles/frozen/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"abc\"}"}
+{"name": "profile-cut-14-invalid", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"abc\"}"}
+{"name": "profile-cut-15-invalid-short", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"1.0\"}"}
+{"name": "profile-cut-16-same", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\" 2.0.0 \"}"}
+{"name": "profile-cut-17-exists", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"1.0.0\"}"}
+{"name": "profile-cut-18-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cut-19-work", "method": "POST", "path": "/v1/profiles/work/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\" 3.0.0 \",\"extra\":1}"}
+{"name": "profile-cut-20-older-version", "method": "POST", "path": "/v1/profiles/work@1.0.0/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"1.5.0\"}"}
+{"name": "profile-cut-21-id-same", "method": "POST", "path": "/v1/profiles/01JDT000000000000000000001/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"1.5.0\"}"}
+{"name": "profile-cut-22-dirty", "method": "POST", "path": "/v1/profiles/team/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"1.1.0\"}"}
+{"name": "profile-cut-23-rich", "method": "POST", "path": "/v1/profiles/rich/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"2.0.0\"}"}
+{"name": "profile-cut-24-rich-patch", "method": "PATCH", "path": "/v1/profiles/rich", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\":\"Changed\",\"tags\":[\"x\"]}"}
+{"name": "profile-cut-25-rich-again", "method": "POST", "path": "/v1/profiles/rich/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"3.0.0-beta.1\"}"}
+{"name": "profile-cut-26-prune", "method": "POST", "path": "/v1/profiles/hist/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"6.0.0\"}"}
+{"name": "profile-cut-27-blank-frozen-at", "method": "POST", "path": "/v1/profiles/thawed/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"v2.0.0\"}"}
+{"name": "profile-cut-28-default", "method": "POST", "path": "/v1/profiles/default/cut", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"version\":\"9.0.0\"}"}
+{"name": "profile-cut-29-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cut-30-profiles", "method": "GET", "path": "/v1/profiles?step=after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cut-31-library-plugins", "method": "GET", "path": "/v1/library/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}

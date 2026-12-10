@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/01JDT000000000000000000001/cut"
+body = '{"version":"1.5.0"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

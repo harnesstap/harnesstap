@@ -1,0 +1,4 @@
+{
+  // Keep three versions per plugin, so a cut prunes.
+  "pluginVersionHistoryLimit": 3
+}

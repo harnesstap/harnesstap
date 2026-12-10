@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/cut"
+body = '{"version":"3.0.0"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
