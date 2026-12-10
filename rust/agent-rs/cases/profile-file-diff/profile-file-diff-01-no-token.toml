@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/file-diff"
+body = '{"scope": "home", "path": "x"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,1 @@
+{"path":"/tmp/ht-agent-projects/profile-file-diff/claude/.claude/agents/helper.md","absolute_path":"/tmp/ht-agent-projects/profile-file-diff/claude/.claude/agents/helper.md","expected":"---\nname: helper\n---\nHelps with \"quotes\" and \\ backslashes.\n","current":"---\nname: helper\n---\nHelps with \"quotes\" and \\ backslashes.\n"}
