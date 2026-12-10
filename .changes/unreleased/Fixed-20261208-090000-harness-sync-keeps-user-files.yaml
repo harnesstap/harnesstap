@@ -1,0 +1,3 @@
+kind: Fixed
+body: Harness sync no longer deletes your own files when it makes links and skill folders. It used to remove whatever sat at the path of a CLAUDE.md or AGENTS.md link, or at the path of a plugin skill folder in .agents/skills (and in the harness skill folders), with no backup. Now it replaces only what HarnessTap itself wrote and you have not changed, and backs it up first, in the HarnessTap trash folder. A file or folder of yours at the same path, or a copy you edited, is left as it is and shown as a warning. A link that already points the right way stays as it is. Sync also no longer writes its .harnesstap marker inside a plugin's own folder, and it leaves a .harnesstap file you made alone.
+time: 2026-12-08T09:00:00.000000Z

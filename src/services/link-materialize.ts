@@ -2,28 +2,26 @@ import {
   constants,
   copyFileSync,
   cpSync,
-  existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
-  rmSync,
   symlinkSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { PluginResourceMode } from "./plugin-resource-mode.js";
 
-function isSymlink(path: string): boolean {
+/**
+ * These functions never remove anything. A caller that replaces something
+ * clears the path first, through the backup in `sync-replace-guard`.
+ */
+function assertNothingAt(dest: string): void {
   try {
-    return lstatSync(path).isSymbolicLink();
-  } catch {
-    return false;
+    lstatSync(dest);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
   }
-}
-
-function replaceExisting(dest: string): void {
-  if (existsSync(dest) || isSymlink(dest)) {
-    rmSync(dest, { recursive: true, force: true });
-  }
+  throw new Error(`Refusing to write over ${dest}: clear it with a backup first`);
 }
 
 function cloneTree(source: string, dest: string): void {
@@ -47,6 +45,7 @@ function cloneTree(source: string, dest: string): void {
 /**
  * Materialize `source` at `dest` as a symlink, independent copy, or
  * copy-on-write clone (`fs.copyFile` `COPYFILE_FICLONE`, falling back to copy).
+ * `dest` must not exist.
  */
 export function materializeFromSource(
   dest: string,
@@ -54,7 +53,7 @@ export function materializeFromSource(
   mode: PluginResourceMode,
 ): void {
   mkdirSync(dirname(dest), { recursive: true });
-  replaceExisting(dest);
+  assertNothingAt(dest);
   switch (mode) {
     case "copy":
       cpSync(source, dest, { recursive: true });
@@ -74,6 +73,6 @@ export function materializeFromSource(
 
 export function replaceWithRelativeSymlink(dest: string, target: string): void {
   mkdirSync(dirname(dest), { recursive: true });
-  replaceExisting(dest);
+  assertNothingAt(dest);
   symlinkSync(target, dest);
 }

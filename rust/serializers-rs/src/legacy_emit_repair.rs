@@ -170,26 +170,29 @@ fn section_index(content: &[u16], block: &[u16]) -> Option<usize> {
     None
 }
 
-/// `.replace(/\n{3,}/g, "\n\n")`.
-fn collapse_blank_runs(text: &[u16]) -> Vec<u16> {
-    let mut out = Vec::with_capacity(text.len());
-    let mut run = 0;
-    for &u in text {
-        run = if u == NL { run + 1 } else { 0 };
-        if run <= 2 {
-            out.push(u);
+/// The content with CRLF read as LF, for finding sections, and where each of its units sits in
+/// `content`, so a range found in one can be cut from the other.
+fn lf_view(content: &[u16]) -> (Vec<u16>, Vec<usize>) {
+    let mut text = Vec::with_capacity(content.len());
+    let mut origin = Vec::with_capacity(content.len());
+    for (i, &u) in content.iter().enumerate() {
+        if u == 0x0D && content.get(i + 1) == Some(&NL) {
+            continue;
         }
+        text.push(u);
+        origin.push(i);
     }
-    out
+    (text, origin)
 }
 
-/// `stripConcatenatedRuleBlocks`: (kept, stripped, skipped).
+/// `stripConcatenatedRuleBlocks`: (kept, stripped, skipped). Everything outside the removed
+/// sections stays as it was, line endings and blank lines included.
 fn strip_concatenated_rule_blocks(
     ctx: &Ctx,
     content: &str,
     resource_ids: &[String],
 ) -> Result<(String, Vec<String>, Vec<String>)> {
-    let mut remaining: Vec<u16> = content.replace("\r\n", "\n").encode_utf16().collect();
+    let mut remaining: Vec<u16> = content.encode_utf16().collect();
     let resources = get_resources_by_ids(ctx, resource_ids)?;
     let mut stripped = Vec::new();
     let mut skipped = Vec::new();
@@ -197,23 +200,27 @@ fn strip_concatenated_rule_blocks(
         let block: Vec<u16> = format!("## {}\n\n{}", resource.name, resource.content)
             .encode_utf16()
             .collect();
-        let Some(at) = section_index(&remaining, &block) else {
+        let (text, origin) = lf_view(&remaining);
+        let Some(at) = section_index(&text, &block) else {
             skipped.push(resource.name.clone());
             continue;
         };
-        let end = at + trim_end(&block).len();
-        remaining.drain(at..end);
+        let last = at + trim_end(&block).len() - 1;
+        let cut_from = origin[at];
+        let cut_to = origin.get(last).copied().unwrap_or(0) + 1;
+        remaining.drain(cut_from..cut_to);
         stripped.push(resource.name.clone());
     }
     if resources.len() < resource_ids.len() {
         skipped.push("(unknown rule)".to_owned());
     }
-    let collapsed = collapse_blank_runs(&remaining);
-    Ok((
-        String::from_utf16_lossy(trim(&collapsed)),
-        stripped,
-        skipped,
-    ))
+    Ok((String::from_utf16_lossy(&remaining), stripped, skipped))
+}
+
+/// `kept.trim() !== ""`.
+fn has_content(text: &str) -> bool {
+    let units: Vec<u16> = text.encode_utf16().collect();
+    !trim(&units).is_empty()
 }
 
 /// What the repair does to one tracked path, in the original's order.
@@ -294,16 +301,17 @@ pub fn plan_legacy_emit_repair(
                     emit.hint()
                 ));
             }
-            if !stripped.is_empty() && !kept.is_empty() {
+            let kept_something = has_content(&kept);
+            if !stripped.is_empty() && kept_something {
                 guard(path, true)?;
-                steps.push(Step::Rewrite(path.clone(), format!("{kept}\n")));
+                steps.push(Step::Rewrite(path.clone(), kept));
                 result.rewritten.push(path.clone());
                 result.warnings.push(format!(
                     "removed HarnessTap rules from {path} and kept your content ({})",
                     emit.hint()
                 ));
             }
-            if !stripped.is_empty() && kept.is_empty() {
+            if !stripped.is_empty() && !kept_something {
                 result.warnings.push(format!(
                     "kept {path}: only whitespace changed since HarnessTap wrote it ({})",
                     emit.hint()
@@ -457,9 +465,18 @@ mod tests {
     }
 
     #[test]
-    fn runs_of_three_newlines_or_more_become_two() {
-        let got = collapse_blank_runs(&u("a\n\n\n\nb\nc\n\n\nd\n\ne"));
-        assert_eq!(String::from_utf16(&got).unwrap(), "a\n\nb\nc\n\nd\n\ne");
+    fn the_lf_view_drops_only_the_cr_of_a_crlf() {
+        let (text, origin) = lf_view(&u("a\r\nb\r\r\nc\rd"));
+        assert_eq!(String::from_utf16(&text).unwrap(), "a\nb\r\nc\rd");
+        assert_eq!(origin, [0, 2, 3, 4, 6, 7, 8, 9]);
+        assert!(lf_view(&[]).0.is_empty());
+    }
+
+    #[test]
+    fn content_means_something_besides_js_whitespace() {
+        assert!(has_content("a"));
+        assert!(!has_content(" \n\r\t\u{a0}\u{feff}"));
+        assert!(!has_content(""));
     }
 
     #[test]

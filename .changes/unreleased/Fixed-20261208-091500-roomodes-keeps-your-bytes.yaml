@@ -1,0 +1,3 @@
+kind: Fixed
+body: When apply takes its old rules out of a .roomodes file you also edited, everything you wrote there now stays exactly as it was, with your line endings and blank lines. It used to turn Windows line endings into Unix ones, merge runs of blank lines and trim the ends. The file is still backed up first.
+time: 2026-12-08T09:15:00.000000Z

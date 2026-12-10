@@ -1,5 +1,7 @@
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readlinkSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { ulid } from "ulid";
+import { matchesPluginPinMaterialization } from "../models/plugin-pin-materialization.js";
 import { getPlatform } from "../platforms/registry.js";
 import type { Resource, ResourceCreateInput, SerializerTarget } from "../types.js";
 import { claudeInstallIsHarnessTapOnly, hostPluginPinIsInstalled } from "./host-native-mcp.js";
@@ -8,6 +10,14 @@ import {
   isHostPluginPinResource,
 } from "./host-plugin-serialize.js";
 import { materializeFromSource } from "./link-materialize.js";
+import { readPluginTranslationMarker } from "./plugin-translation-marker-file.js";
+import {
+  hashFolder,
+  type LeftAlone,
+  type LeftAloneReason,
+  clearForReplace,
+  lstatOrNull,
+} from "./sync-replace-guard.js";
 import type { PluginResourceMode } from "./plugin-resource-mode.js";
 import { scanPluginSourceForMerge } from "./plugin-source-import.js";
 import { resourceIdentity } from "./reference-resources.js";
@@ -276,12 +286,92 @@ export function planPluginSkillHub(
   return plans;
 }
 
+export interface MaterializedSkillHub {
+  /** The plans whose folder or link is now HarnessTap's: made, replaced, or already as planned. */
+  materialized: SkillHubPlan[];
+  /** The plans left alone because the path holds something HarnessTap does not own. */
+  left: LeftAlone[];
+}
+
+type HubPlace =
+  | "free"
+  | "replace"
+  | "identical"
+  | "identical-untracked"
+  | LeftAloneReason;
+
+function skillNameOf(plan: SkillHubPlan): string {
+  return plan.destDir.replace(/\\/g, "/").split("/").pop() ?? "";
+}
+
+function pointsIntoHostPlugins(target: string): boolean {
+  return `${target.replace(/\\/g, "/")}/`.includes("/plugins/");
+}
+
+function whatIsAtHubDest(
+  rootPath: string,
+  plan: SkillHubPlan,
+  mode: PluginResourceMode,
+): HubPlace {
+  const dest = join(rootPath, plan.destDir);
+  const stat = lstatOrNull(dest);
+  if (!stat) return "free";
+  const name = skillNameOf(plan);
+  const recorded = matchesPluginPinMaterialization(rootPath, {
+    type: "skill",
+    name,
+    source: plan.destDir,
+  });
+  if (stat.isSymbolicLink()) {
+    const target = resolve(dirname(dest), readlinkSync(dest));
+    if (mode === "symlink" && target === resolve(plan.sourceDir)) return "identical";
+    // A link HarnessTap made: recorded in the manifest, and still into a host plugin folder.
+    return recorded && pointsIntoHostPlugins(target) ? "replace" : "unowned";
+  }
+  if (!stat.isDirectory()) return "unowned";
+
+  const entry = readPluginTranslationMarker(join(dest, ".harnesstap"))?.entries.find(
+    (candidate) => candidate.type === "skill" && candidate.name === name,
+  );
+  if (mode !== "symlink" && hashFolder(dest) === hashFolder(plan.sourceDir)) {
+    return entry ? "identical" : "identical-untracked";
+  }
+  if (!entry) return "unowned";
+  if (!entry.content_hash) return "unverified";
+  return hashFolder(dest) === entry.content_hash ? "replace" : "modified";
+}
+
+/**
+ * Put each planned skill into the hub folders. A folder or link goes only when
+ * the manifest has it and it is unchanged since HarnessTap made it; that is
+ * backed up first. The user's own folder of the same name, or a modified copy,
+ * is left as it is and reported.
+ */
 export function materializeSkillHubPlan(
   rootPath: string,
   plans: readonly SkillHubPlan[],
   mode: PluginResourceMode,
-): void {
+  options: { applyId?: string } = {},
+): MaterializedSkillHub {
+  const result: MaterializedSkillHub = { materialized: [], left: [] };
+  const applyId = options.applyId ?? ulid();
   for (const plan of plans) {
+    const place = whatIsAtHubDest(rootPath, plan, mode);
+    if (place === "identical") {
+      result.materialized.push(plan);
+      continue;
+    }
+    if (place === "identical-untracked") continue;
+    if (place === "unowned" || place === "modified" || place === "unverified") {
+      result.left.push({ path: plan.destDir, reason: place });
+      continue;
+    }
+    if (place === "replace" && !clearForReplace(rootPath, plan.destDir, applyId)) {
+      result.left.push({ path: plan.destDir, reason: "modified" });
+      continue;
+    }
     materializeFromSource(join(rootPath, plan.destDir), plan.sourceDir, mode);
+    result.materialized.push(plan);
   }
+  return result;
 }

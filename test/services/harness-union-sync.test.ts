@@ -466,14 +466,13 @@ describe("syncConfiguredHarnesses", () => {
       expect(existsSync(commandPath)).toBe(true);
       expect(readFileSync(commandPath, "utf8")).toContain("Ping the plugin.");
 
-      const skillMarker = join(hubSkill, ".harnesstap");
-      expect(existsSync(skillMarker)).toBe(true);
-      const marker = JSON.parse(readFileSync(skillMarker, "utf8")) as {
-        entries: Array<{ origin_ref: string; type: string; name: string }>;
-      };
-      expect(marker.entries[0]?.origin_ref).toBe("demo@demo-market");
-      expect(marker.entries[0]?.type).toBe("skill");
-      expect(marker.entries[0]?.name).toBe("hello");
+      // The hub entry leads into the plugin's cache: nothing is written there.
+      expect(existsSync(join(hubSkill, ".harnesstap"))).toBe(false);
+      expect(
+        existsSync(
+          join(context.homeDir, ".claude/plugins/cache/demo-market/demo/1.0.0/skills/hello/.harnesstap"),
+        ),
+      ).toBe(false);
 
       const { scanHomeDefaults } = await import("../../src/services/scanner.ts");
       const scanned = await scanHomeDefaults(undefined, context.homeDir);
@@ -575,6 +574,12 @@ describe("syncConfiguredHarnesses", () => {
       expect(readFileSync(join(hubSkill, "SKILL.md"), "utf8")).toContain(
         "Copied plugin skill.",
       );
+      // A copied folder is HarnessTap's own: it holds a marker with the folder's hash.
+      const marker = JSON.parse(readFileSync(join(hubSkill, ".harnesstap"), "utf8")) as {
+        entries: Array<{ origin_ref: string; name: string; content_hash?: string }>;
+      };
+      expect(marker.entries[0]?.origin_ref).toBe("demo@demo-market");
+      expect(marker.entries[0]?.content_hash).toMatch(/^[0-9a-f]{64}$/);
     } finally {
       await context.cleanup();
     }
@@ -588,7 +593,7 @@ describe("syncConfiguredHarnesses", () => {
       });
 
       writeTextFile(
-        join(context.projectDir, "CLAUDE.md"),
+        join(context.projectDir, "AGENTS.md"),
         "Use the shared instruction file.\n",
       );
 
