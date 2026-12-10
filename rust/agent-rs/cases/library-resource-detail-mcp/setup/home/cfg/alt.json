@@ -1,0 +1,6 @@
+{
+  "mcp_servers": {
+    "hinted": { "url": "https://hint.example/mcp" },
+    "fromfile": { "command": "file-cmd", "n": 1.50, "big": 1e3 }
+  }
+}
