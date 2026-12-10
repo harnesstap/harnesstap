@@ -4,19 +4,29 @@ Start with `MAP.md` (goal, ADR index, units and their states, open questions), t
 this file. Load the `rust-anything` skill and its `whole-app.md`
 (https://github.com/erkamyaman/rust-anything, 5.0.1).
 
-## Where the port stands (2026-11-27)
+## Where the port stands (2026-12-10)
 
-- Wave 1 (core engine) is merged except the harness writers (`src/platforms/*.ts`
-  serializers), snapshots and revert, and the apm graph, import, pack and bundle services.
-  `MAP.md` lists what each still waits on.
-- Wave 2 has started. `rust/cli-rs` is the CLI front end: the commander 13 parse over the
-  original's dumped command tree, root help, `--help` anywhere, a group's own help and every
-  commander error, plus the first ported action (`help`). Replay is 564/564 with a
-  fallback rate of 77.5% (437/564), down from 99.8%.
+- Wave 0 and wave 1 (core engine) are merged, the harness serializers included. Tracking
+  issue: #697.
+- Wave 2 (CLI): `rust/cli-rs` answers the front end (parse, help, errors), the telemetry
+  prologue and update notice, and these actions: `help`, `config`, `lock export`,
+  `harness` (not `sync`), `targets`, `pack`, `approve`, `deny`, `policy explain`, `audit`,
+  `resource list`/`show`/`delete`/`scope`, `scan`, `status` (untracked folders), `init`,
+  the read-only `plugin` subcommands, and `apply`/`install` up to plugin resolution.
+  Front-door replay: 564/564, fallback 47.0% (265/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Colored output still goes to the original
   until `src/ui/theme.ts` is ported.
+- Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
+  `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
+  detail, `PATCH`, rename), stash, telemetry, marketplaces (`GET`), library plugins,
+  resources, resource directories, and resource detail, files and delete plan. The rest
+  of `src/agent/routes.ts` and every parity route still go to the original. No Rust
+  server binds yet.
+- Wave 4 (cutover): not started; v2.0 only on Christophe's go.
+- `PORT_MAP.md` lists only the units gated with `rust-anything` in wave 0. The plain
+  crates (most of the port) are tracked in `MAP.md`, which is the source of truth.
 
 ## Before you run anything
 
@@ -28,19 +38,23 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 - Re-run `NO_COLOR=1 bun rust/cli-rs/tests/dump-tree.ts` and
   `node rust/cli-rs/tests/make-fixtures.mjs` whenever a command, option, help entry or
   scenario changes.
-- Crate tests that rebuild file trees fail on macOS when two names differ only by case
-  (`apm-rs manifest_fixtures`, `lockfile-rs deployed_hash_diffs`); Linux CI passes.
+- Some crate tests fail on macOS and pass on Linux CI: names that differ only by case
+  (`apm-rs`, `lockfile-rs`, `harness-rs`), `/var` and `/tmp` resolving to `/private/...`
+  (`agent-rs`, `fs-layer-rs`, `serializers-rs`), a non-UTF-8 file name (`host-plugins-rs`)
+  and the `init` table width with a longer HOME (`cli-rs`). Use Linux CI as the gate.
 - Rust CI (`.github/workflows/rust-ci.yml`) runs fmt, clippy on 1.90, the tests and the
-  replay on every pull request that touches `rust/`.
+  replay on every pull request that touches `rust/`. It is not in `main-ci-required`:
+  check that `rust-check` and `rust-replay` are green before merging.
 
 ## Next
 
-1. `src/ui/theme.ts` (chalk levels and colors) and the table renderer, so colored help and
-   human output stay in Rust; then drop the color hand-back in `cli-rs/src/lib.rs`.
-2. Command groups whose services are ported: `config`, `lock`, `harness`, `targets`,
-   `policy`, `environment`, then `resource` and `plugin`.
-3. Harness writers once `merge-skill-markdown` and `agent-bridge` are ported (the
-   frontmatter writer and the config editors are done).
+1. `src/ui/theme.ts` (chalk levels and colors) and the table renderer as `ui-rs`, so colored
+   help and human output stay in Rust; then drop the color hand-back in `cli-rs/src/lib.rs`.
+2. `apply` and `install` past plugin resolution (local-library plugins first).
+3. The remaining command groups (`environment`, `profile`, `plugin` writes, `marketplace`,
+   `harness sync`, `migrate`, ...), one group per pull request.
+4. The remaining sidecar routes (profile writes, library writes, marketplaces, migrate,
+   switch, status and bootstrap), then the parity routes.
 
 ## Decisions that matter now
 
