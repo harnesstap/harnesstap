@@ -1,0 +1,5 @@
+{"name": "resource-directories-rescan-01-no-token", "method": "POST", "path": "/v1/library/resource-directories/rescan"}
+{"name": "resource-directories-rescan-02-rescan", "method": "POST", "path": "/v1/library/resource-directories/rescan", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resource-directories-rescan-03-state-after-rescan", "method": "GET", "path": "/__replay/state?at=after-rescan", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resource-directories-rescan-04-rescan-again", "method": "POST", "path": "/v1/library/resource-directories/rescan", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "resource-directories-rescan-05-state-after-again", "method": "GET", "path": "/__replay/state?at=after-again", "headers": {"Authorization": "Bearer ht-replay-token"}}

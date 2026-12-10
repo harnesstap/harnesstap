@@ -161,6 +161,15 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/library/resource-directories") => {
             resource_directories::handle_resource_directories_list(request, ctx)?
         }
+        ("POST", "/v1/library/resource-directories") => {
+            resource_directories::handle_resource_directory_add(request, ctx)?
+        }
+        ("DELETE", "/v1/library/resource-directories") => {
+            resource_directories::handle_resource_directory_remove(request, ctx)?
+        }
+        ("POST", "/v1/library/resource-directories/rescan") => {
+            resource_directories::handle_resource_directories_rescan(request, ctx)?
+        }
         ("GET", "/v1/harness") => harness::handle_harness_get(request, &target, ctx)?,
         ("PUT", "/v1/harness") => harness::handle_harness_put(request, ctx)?,
         ("GET", "/v1/library/inventory") => {
