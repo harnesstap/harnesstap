@@ -1,12 +1,13 @@
 name: Rust
 
-# Path filtering is done in rust-detect with job-level `if:`, not with
-# on.<event>.paths. A workflow skipped by a top-level paths filter does
-# not report its jobs, so if rust-check or rust-replay is later added to
-# main-ci-required, unrelated PRs and merge-queue entries would be
-# blocked by a missing check. Jobs skipped by `if:` still count as
-# passing. This workflow is not in main-ci-required; that ruleset is
-# unchanged.
+# Path filtering is done in rust-detect, not with on.<event>.paths: a
+# workflow skipped by a top-level paths filter does not report its jobs,
+# and rust-check and rust-replay are required by main-ci-required. The
+# work runs in rust-check-run and rust-replay-run, skipped when nothing
+# under rust/ changed. rust-check and rust-replay always run: they pass
+# when their run job passed or was not needed, and fail when rust-detect
+# or the run job did not succeed (a job skipped because a needed job
+# failed would otherwise count as passing).
 
 on:
   pull_request:
@@ -25,6 +26,17 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  GATE: |
+    set -euo pipefail
+    echo "rust-detect=$DETECT needed=$NEEDED run=$RUN"
+    if [ "$DETECT" != "success" ]; then
+      echo "::error::rust-detect is $DETECT"
+      exit 1
+    fi
+    if [ "$NEEDED" = "true" ] && [ "$RUN" != "success" ]; then
+      echo "::error::the run job is $RUN"
+      exit 1
+    fi
   CARGO_TARGET_DIR: ${{ github.workspace }}/rust/target
 
 jobs:
@@ -91,8 +103,8 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "changed=$changed has_crates=$has_crates has_front_door=$has_front_door run_checks=$run_checks run_replay=$run_replay"
 
-  rust-check:
-    name: rust-check
+  rust-check-run:
+    name: rust-check-run
     needs: rust-detect
     if: needs.rust-detect.outputs.run_checks == 'true'
     runs-on: ubuntu-26.04
@@ -126,8 +138,8 @@ jobs:
       - name: cargo test
         run: bash .github/scripts/rust-ci.sh test
 
-  rust-replay:
-    name: rust-replay
+  rust-replay-run:
+    name: rust-replay-run
     needs: rust-detect
     if: needs.rust-detect.outputs.run_replay == 'true'
     runs-on: ubuntu-26.04
@@ -193,3 +205,32 @@ jobs:
           name: rust-replay-report
           path: rust/app-cases/replay-report.md
           if-no-files-found: ignore
+
+  # The required checks. See the comment at the top.
+  rust-check:
+    name: rust-check
+    needs: [rust-detect, rust-check-run]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check rust-detect and rust-check-run
+        env:
+          DETECT: ${{ needs.rust-detect.result }}
+          NEEDED: ${{ needs.rust-detect.outputs.run_checks }}
+          RUN: ${{ needs.rust-check-run.result }}
+        run: bash -c "$GATE"
+
+  rust-replay:
+    name: rust-replay
+    needs: [rust-detect, rust-replay-run]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check rust-detect and rust-replay-run
+        env:
+          DETECT: ${{ needs.rust-detect.result }}
+          NEEDED: ${{ needs.rust-detect.outputs.run_replay }}
+          RUN: ${{ needs.rust-replay-run.result }}
+        run: bash -c "$GATE"
