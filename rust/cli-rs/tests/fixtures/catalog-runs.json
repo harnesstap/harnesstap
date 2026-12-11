@@ -1,0 +1,3401 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "empty": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "accounts": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "registered": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "connected": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "null-catalog": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "bad-config": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{ not json",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "other-config": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+    "proj/": true
+   },
+   "tables": {}
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    ""
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    ""
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "  "
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "  "
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    " héllo wörld "
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    " héllo wörld "
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "a&b=c+d/e?f"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc%2Bd%2Fe%3Ff&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "a&b=c+d/e?f"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc%2Bd%2Fe%3Ff&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--tag",
+    "skills"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=skills&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--tag",
+    "  ",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--tag",
+    "a b",
+    "-s",
+    "x",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    ""
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    ""
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:9/"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:9/"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:6000//",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:6000/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:6000//",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:6000/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "https://localhost:6697/sub/"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): https://localhost:6697/sub/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "  "
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    ""
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    " http://127.0.0.1:9"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts):  http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:8"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://127.0.0.1:8"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "https://harnesstap.com"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): https://harnesstap.com/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "http://u:p@127.0.0.1:9"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Request cannot be constructed from a URL that includes credentials: http://u:p@127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud (3 attempts): http://u:p@127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "not a url"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Failed to parse URL from not a url/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud (3 attempts): not a url/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--base-url",
+    "ftp://127.0.0.1:9"
+   ],
+   "stdout": "⚠ harnesstap-cloud: fetch failed (3 attempts): ftp://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--account",
+    "work"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--account",
+    "work"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "ls",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "p",
+    "ls",
+    "--remote-only",
+    "-s",
+    "foundation"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=foundation&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--remote",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--remote",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--local-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--show-id"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--interactive",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--interactive",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--no-interactive",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--no-interactive",
+    "-s",
+    "x"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): https://harnesstap.com/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): https://harnesstap.com/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:7//"
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:7/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:7//"
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:7/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "  "
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): https://harnesstap.com/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:8"
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1"
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1"
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1",
+    "CI": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1",
+    "CI": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1",
+    "CI": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "env": {
+    "HARNESSTAP_FORCE_WIZARD": "1",
+    "CI": null
+   },
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[93m⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n\u001b[34mNo remote results.\u001b[39m\n\n\u001b[34m0 remote plugins across 1 source\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[93m⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=x&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n\u001b[34mNo remote results.\u001b[39m\n\n\u001b[34m0 remote plugins across 1 source\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n⚠ acme/internal: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?catalog=internal&limit=50&org=acme\n\n0 remote plugins across 2 sources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n⚠ acme/internal: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&catalog=internal&limit=50&org=acme\n\n0 remote plugins across 2 sources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\n⚠ acme/internal: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&catalog=internal&limit=25&org=acme\nNo remote results.\n\n0 remote plugins across 2 sources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\n⚠ acme/internal: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&catalog=internal&limit=25&org=acme\nNo remote results.\n\n0 remote plugins across 2 sources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud&org=acme\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud&org=acme\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud&org=acme\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud&org=acme\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "connected",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"connectedOrgs\":[\"acme\"]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "null-catalog",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":null}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "bad-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ not json",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?tag=profile&limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react"
+   ],
+   "stdout": "⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=react&tag=profile&limit=25&org=harnesstap-cloud&org=harnessdeck-cloud\nNo remote results.\n\n0 remote plugins across 1 source\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "plugin",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "list",
+    "--remote-only",
+    "-s",
+    "react",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

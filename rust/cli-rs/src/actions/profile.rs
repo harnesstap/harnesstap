@@ -5,7 +5,8 @@
 //! reach the global apply dry run (`detectGlobalProfileStatus` in
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
 //! as a profile), and the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`).
-//! Hands back: the remote catalog, wizards and prompts, a TTY or colors for tables, table text
+//! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY or colors for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
 //! `status --format json` (the whole status payload), `status` for a profile it would dry-run,
@@ -36,7 +37,10 @@ use crate::commander::ActionCall;
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let opts = call.opts();
     let flag = |key: &str| opts.get(key).is_some_and(truthy);
-    if flag("remote") || flag("remoteOnly") {
+    if flag("remoteOnly") {
+        return super::plugin::remote_only(call, ctx, Some("profile"));
+    }
+    if flag("remote") {
         return None;
     }
     let host = ctx.host;
