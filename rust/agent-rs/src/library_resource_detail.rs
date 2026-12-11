@@ -339,7 +339,7 @@ fn live_content_overlay(
 }
 
 /// `resourceAttacherPayload(resourceId)`. `None` hands back an active profile that stacks other
-/// plugins (`collectProfilePluginIds` is not ported) or a library error.
+/// plugins (`collectProfilePluginIds` is not wired in here yet) or a library error.
 fn attacher_payload(
     mctx: &models_rs::Ctx,
     resource_id: &str,

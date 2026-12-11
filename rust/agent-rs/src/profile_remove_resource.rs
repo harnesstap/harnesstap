@@ -4,7 +4,7 @@
 //! profile dirty and answers the resource as `toContentsResource`. Only library rows change.
 //!
 //! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a profile whose
-//! composed dependencies stack other library plugins (`collectProfilePluginIds` is not ported),
+//! composed dependencies stack other library plugins (`collectProfilePluginIds` is not wired in here yet),
 //! a composition that fails (an extends parent that is gone), a resource whose path lookup holds
 //! (an install root the port does not resolve, a real path that is not UTF-8), a library that
 //! cannot be read or written. Every hold comes before the first write.

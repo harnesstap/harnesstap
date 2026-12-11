@@ -289,11 +289,11 @@ pub(crate) fn project_expected_files(
     if is_empty_builtin || platforms.is_empty() {
         return Some(Ok((root, Vec::new())));
     }
-    let held = |e: &String| e.starts_with(serializers_rs::HELD_PREFIX);
     let plugin_ids = match plugin_model_rs::profile::collect_profile_plugin_ids(&mctx, &plugin) {
         Ok(ids) => ids,
-        Err(e) if held(&e) => return None,
-        Err(e) => return Some(Err(e)),
+        // Only the missing dependency is the original's own message.
+        Err(e) if e.starts_with("Missing local plugin dependency ") => return Some(Err(e)),
+        Err(_) => return None,
     };
     let merged = plugin_model_rs::apply_merge::merge_plugins_for_apply(&mctx, &plugin_ids).ok()?;
     let material = merged

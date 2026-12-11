@@ -105,7 +105,13 @@ mod tests {
         db.execute_batch(&format!(
             "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
              tags, dirty, created_at, updated_at) VALUES ('01JDT000000000000000000001', 'work', \
-             '1.0.0', '', '', 'authored', '', '[\"profile\"]', 0, '', ''); \
+             '1.0.0', '', '', 'authored', '', '[\"profile\"]', 0, '', ''), \
+             ('01JDT000000000000000000002', 'mcp', '1.0.0', '', '', 'authored', '', \
+             '[\"profile\"]', 0, '', ''); \
+             INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
+             VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''); \
+             INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
+             VALUES ('01JDT000000000000000000002', 'm', 0); \
              INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, \
              created_at) VALUES ('p', '', 'path:{snap}', 'snap', '{snap}', '', ''); \
              INSERT INTO snapshots (id, project_id, created_at) VALUES ('s', 'p', '');"
@@ -142,6 +148,8 @@ mod tests {
         let held = [
             post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
+            // `generate_files` holds an MCP server attached to a plugin.
+            post("mcp", &in_project(&claude, ".mcp.json")),
             post("work", &in_project(&snap, "CLAUDE.md")),
             post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
