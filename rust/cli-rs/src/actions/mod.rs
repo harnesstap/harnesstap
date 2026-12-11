@@ -69,8 +69,8 @@ pub struct Printed {
     pub stdout: String,
     pub stderr: String,
     pub code: u8,
-    /// The output goes through `ui.theme` in a way Rust does not color yet (a table, or a run
-    /// Rust does not color): printed only when the run is plain.
+    /// The output goes through `ui.theme` in a way Rust does not color yet (an action whose
+    /// styles are not checked, or a run Rust does not color): printed only when the run is plain.
     pub themed: bool,
 }
 
@@ -166,7 +166,7 @@ pub(crate) fn set_theme(theme: Option<Theme>) {
     THEME.set(theme);
 }
 
-fn theme() -> Theme {
+pub(super) fn theme() -> Theme {
     THEME.get().unwrap_or_default()
 }
 
@@ -177,7 +177,7 @@ pub(crate) fn uncolored() -> bool {
 
 /// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`), styled with the run's theme.
 impl Printed {
-    /// Themed: a colored run goes to the original (tables and other output not styled yet).
+    /// Themed: a colored run goes to the original (output whose styles are not checked yet).
     fn ui() -> Self {
         Printed {
             stdout: String::new(),

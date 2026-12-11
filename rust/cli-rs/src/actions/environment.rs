@@ -28,11 +28,12 @@ use serializers_rs::environment_cascade::{
     fragment_from_environment_id, load_plugin_default_fragments, resolve_environment_cascade,
     resolve_secret_ref,
 };
+use ui_rs::{Column, TableOptions};
 
-use super::harness::{ctx as model_ctx, open, render_table};
+use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
-use super::table::{Column, printable, render_wrapped};
+use super::table::{print, printable, render_table};
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 
@@ -147,20 +148,21 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let column = |header, width| Column {
         header,
         width,
-        min_width: None,
-        width_share: None,
-        fit_content: false,
-        word_boundary: true,
+        ..Default::default()
     };
-    let columns = [
+    let columns = vec![
         column("NAME", 24),
         column("VALUES", 8),
         column("SECRETS", 8),
         column("REFS", 8),
     ];
-    let text = render_wrapped(&columns, &cells, None)?;
     let mut out = Printed::ui();
-    out.log(&text);
+    out.stdout = print(&TableOptions {
+        columns,
+        rows: cells,
+        word_wrap: Some(true),
+        ..Default::default()
+    });
     Some(out)
 }
 

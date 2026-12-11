@@ -17,9 +17,9 @@ use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
 use models_rs::resource::{ListFilters, ResolveMode, Resource, ResourceLookup, list_resources};
 use serde_json::{Value, json};
 
-use super::harness::{ctx as model_ctx, open, render_table};
+use super::harness::{ctx as model_ctx, open};
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
-use super::table::printable;
+use super::table::{printable, render_table};
 use super::{Ctx, Format, Printed, fail, output_format, print_json};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, human_name};

@@ -18,9 +18,9 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the
   actions whose output is only `ui` status, kv and info lines (`config`, `pack`, `approve`,
-  `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) are answered in color on
-  `ui-rs`, off a terminal; tables and the other colored action output still go to the
-  original.
+  `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) or tables (`targets`,
+  the `config show` profile table, `resource list`, `harness list`) are answered in color on
+  `ui-rs`, off a terminal; the other colored action output still goes to the original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename), stash, telemetry, marketplaces (`GET`), library plugins,
@@ -56,12 +56,17 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 
 1. Colored action output on `ui-rs` (root, commander and `help` output and the `ui` line
    actions are done), one slice per pull request: `help scenario` (`ui.subheader`,
-   `ui.dim`); then the table actions (`targets`, the `config show` profile table,
-   `resource`, `harness`, `init`, `plugin`, `status`, `scan`) on `ui_rs::render_table` in
-   place of `actions/table.rs` (box borders and terminal width on a TTY): they print through
-   `Printed::ui()`, whose `ui` lines already take the run's theme, and turn to
-   `Printed::styled()` once their tables do; `themed_output_is_plain` in `cli-rs/src/lib.rs`
-   can go with the last of them. Then colored runs on a terminal (recorded through
+   `ui.dim`); then the remaining table actions (`init`, `plugin` list, show, versions and
+   doctor, `resource show`, `environment` list, show and status): their tables already render on `ui_rs::render_table`
+   (`actions/table.rs`), so each needs its column styles and other
+   themed lines checked against the original, then `Printed::styled()` and colored
+   recordings of its own fixture set (`make-init-fixtures.mjs`, `make-plugin-fixtures.mjs`
+   and the others have no colored mode yet). Text other than printable ASCII in a table
+   could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the `unicode`
+   runs of `resource list` and `config show` are recorded plain and colored).
+   Then the other themed action output: `harness set`, `status` and `project` (their `✓` and
+   panel lines are built by hand in `harness.rs`), `status` and `scan`.
+   `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored runs on a terminal (recorded through
    util-linux `script`, as `make-fixtures.mjs --colored-only` does). Record each like
    `make-fixtures.mjs --colored-projects-only`.
 2. `apply` and `install` past plugin resolution (local-library plugins first).

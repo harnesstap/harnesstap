@@ -540,9 +540,9 @@ fn project_runs_match_the_original() {
 }
 
 /// `tests/fixtures/colored-project-runs.json`: project runs of the actions that print `ui` lines
-/// under the color settings. An answered run must match; a run is handed back only when Node
-/// warns that `NO_COLOR` is ignored, its output is a table (not styled yet; `targets` in human
-/// format), or the same run with colors off is handed back too.
+/// or tables (`targets`, `config show`, `resource list`, `harness list`) under the color
+/// settings. An answered run must match; a run is handed back only when Node warns that
+/// `NO_COLOR` is ignored or the same run with colors off is handed back too.
 #[test]
 fn colored_project_runs_match_the_original() {
     let runs: Vec<ProjectRun> =
@@ -582,9 +582,6 @@ fn colored_project_runs_match_the_original() {
                 }
                 let env = run.env.as_ref();
                 let warns = env.is_some_and(|e| e.get("NO_COLOR") == Some(&json!("1")));
-                // `targets` in human format decides before it knows its outcome: always a table.
-                let json = run.args.iter().any(|a| a == "--json" || a == "json");
-                let table = run.stdout.contains("+--") || (run.args[0] == "targets" && !json);
                 let plain = ProjectRun {
                     args: run
                         .args
@@ -603,7 +600,7 @@ fn colored_project_runs_match_the_original() {
                     changes: Map::new(),
                     rows: None,
                 };
-                if !warns && !table && run_project(&plain, true).0 != Outcome::Original {
+                if !warns && run_project(&plain, true).0 != Outcome::Original {
                     failures.push(format!("{:?} {:?} handed back", run.env, run.args));
                 }
             }
@@ -619,7 +616,7 @@ fn colored_project_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!((answered, colored), (1098, 185), "of {}", runs.len());
+    assert_eq!((answered, colored), (1538, 275), "of {}", runs.len());
 }
 
 #[derive(Clone, Deserialize)]

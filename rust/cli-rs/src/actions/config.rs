@@ -12,6 +12,7 @@ use apm_rs::project_config::{
 };
 use serde_json::{Map, Value, json};
 
+use super::table::{printable, render_table};
 use super::{Ctx, Format, Printed, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
@@ -271,83 +272,23 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     if ctx.host.stdout_is_tty() {
         return None;
     }
-    // The table is not styled yet: a colored run goes to the original.
-    out.themed = true;
-    out.log(&render_table(&rows)?);
-    out.log("");
-    let n = rows.len();
-    out.log(&format!("{n} profile{}", if n == 1 { "" } else { "s" }));
-    Some(out)
-}
-
-/// `renderTable` (`src/ui/table.ts`) and cli-table3 for the profile table off a TTY: ASCII
-/// borders, 100 columns, no word wrap. `None` for text other than printable ASCII, whose
-/// width cli-table3 measures its own way.
-fn render_table(rows: &[[String; 5]]) -> Option<String> {
-    const HEADERS: [&str; 5] = ["PROFILE", "SOURCE", "SELECTOR/PLUGIN", "ENVIRONMENT", ""];
-    const WIDTHS: [usize; 5] = [16, 10, 24, 16, 2];
-    const AVAILABLE: usize = 100 - 6;
-    if rows
-        .iter()
-        .flatten()
-        .any(|c| !c.bytes().all(|b| (0x20..0x7f).contains(&b)))
-    {
+    if !rows.iter().flatten().all(|c| printable(c)) {
         return None;
     }
-    // computeColumnWidths: no column fits its content or has a share, so the flexible split.
-    let content: Vec<usize> = (0..5)
-        .map(|i| {
-            rows.iter()
-                .map(|r| r[i].len())
-                .chain([WIDTHS[i], HEADERS[i].len()])
-                .max()
-                .unwrap_or(0)
-                + 2
-        })
-        .collect();
-    let mut widths = content.clone();
-    if content.iter().sum::<usize>() > AVAILABLE {
-        let min: Vec<usize> = (0..5).map(|i| (WIDTHS[i] + 2).min(content[i])).collect();
-        let extra: Vec<usize> = (0..5).map(|i| content[i] - min[i]).collect();
-        let extra_total: usize = extra.iter().sum();
-        let budget = AVAILABLE - min.iter().sum::<usize>();
-        for i in 0..5 {
-            widths[i] = min[i] + budget * extra[i] / extra_total;
-        }
-        widths[0] += AVAILABLE - widths.iter().sum::<usize>();
-    }
-    let rule = format!(
-        "+{}+",
-        widths
-            .iter()
-            .map(|w| "-".repeat(*w))
-            .collect::<Vec<_>>()
-            .join("+")
-    );
-    let line = |cells: &[&str]| {
-        let mut out = String::new();
-        for (cell, w) in cells.iter().zip(&widths) {
-            let inner = w - 2;
-            // truncateTableCell, then cli-table3's own truncate and pad (a no-op after it).
-            let clipped = if cell.len() <= inner {
-                (*cell).to_owned()
-            } else if inner <= 3 {
-                cell[..inner].to_owned()
-            } else {
-                format!("{}...", &cell[..inner - 3])
-            };
-            out.push_str(&format!("| {clipped:<inner$} "));
-        }
-        out.push('|');
-        out
-    };
-    let mut lines = vec![rule.clone(), line(&HEADERS), rule.clone()];
-    for row in rows {
-        let cells: Vec<&str> = row.iter().map(String::as_str).collect();
-        lines.push(line(&cells));
-        lines.push(rule.clone());
-    }
-    Some(lines.join("\n"))
+    let n = rows.len();
+    out.stdout.push_str(&render_table(
+        [
+            ("PROFILE", 16),
+            ("SOURCE", 10),
+            ("SELECTOR/PLUGIN", 24),
+            ("ENVIRONMENT", 16),
+            ("", 2),
+        ],
+        &rows,
+        Some(&format!("{n} profile{}", if n == 1 { "" } else { "s" })),
+        "",
+    ));
+    Some(out)
 }
 
 /// `config validate` (`handleConfigValidateCommand`).
