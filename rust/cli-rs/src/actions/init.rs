@@ -361,6 +361,61 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     })
 }
 
+/// `add <source>` (`handleAddCommand`) up to `resolveRemoteSource`: its option checks and the
+/// "Unrecognized source" refusal, through `failCaught`. A source that resolves (a path that
+/// exists, a GitHub shorthand, a Git URL) is cloned or read, and hands back.
+pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let out = add_refusal(call, ctx)?;
+    (!super::reworded(&out.stderr)).then_some(out)
+}
+
+fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    if let Err(printed) = output_format(call) {
+        return Some(printed);
+    }
+    let set = |key| call.opts().get(key).is_some_and(truthy);
+    if set("plugin") && set("createPlugin") {
+        return Some(thrown("Pass only one of --plugin or --create-plugin."));
+    }
+    match call.opts().get("method") {
+        Some(Value::String(m)) if m == "copy" || m == "symlink" || m.is_empty() => {}
+        None | Some(Value::Null) => {}
+        Some(Value::String(m)) => {
+            return Some(thrown(&format!(
+                "Invalid --method value: {m}. Use symlink or copy."
+            )));
+        }
+        Some(_) => return None,
+    }
+    let source = call.args.first().and_then(Value::as_str)?;
+    let trimmed = trim(source);
+    // `existsSync` walks `..` through links; a lexical resolve would not.
+    if trimmed.split('/').any(|part| part == "..") {
+        return None;
+    }
+    if !trimmed.is_empty() && Path::new(&ctx.resolve(trimmed)?).exists() {
+        return None;
+    }
+    let shorthand = trimmed.split_once('/').is_some_and(|(owner, repo)| {
+        let part = |s: &str| {
+            !s.is_empty()
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+        };
+        part(owner) && part(repo)
+    });
+    if shorthand
+        || ["git@", "http://", "https://"]
+            .iter()
+            .any(|p| trimmed.starts_with(p))
+    {
+        return None;
+    }
+    Some(thrown(&format!(
+        "Unrecognized source \"{source}\". Use owner/repo, a Git URL, or a local path."
+    )))
+}
+
 #[cfg(test)]
 mod tests {
     use super::completion_hint;

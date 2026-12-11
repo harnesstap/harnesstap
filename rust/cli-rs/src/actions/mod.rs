@@ -24,6 +24,8 @@ mod help;
 mod init;
 mod lock;
 mod marketplace;
+mod migrate;
+mod mirror;
 mod pack;
 mod plugin;
 mod profile;
@@ -98,6 +100,14 @@ pub fn run(
         ["pack"] => pack::pack(call, &Ctx { host, args, shown }),
         ["apply"] => apply::apply(call, &Ctx { host, args, shown }),
         ["install"] => apply::install(call, &Ctx { host, args, shown }),
+        ["compile"] => apply::compile(call, &Ctx { host, args, shown }),
+        ["add"] => init::add(call, &Ctx { host, args, shown }),
+        ["mirror"] => mirror::mirror(call, &Ctx { host, args, shown }),
+        ["migrate", "export"] => migrate::export(call, &Ctx { host, args, shown }),
+        ["migrate", "import"] => migrate::import(call, &Ctx { host, args, shown }),
+        ["resource", "sync"] => {
+            with_selector_notices(false, || resource::sync(call, &Ctx { host, args, shown }))
+        }
         ["audit"] => audit::audit(call, &Ctx { host, args, shown }),
         ["approve"] => trust::approve(call, &Ctx { host, args, shown }),
         ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
