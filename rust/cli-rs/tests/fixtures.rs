@@ -3075,6 +3075,196 @@ fn profile_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 105, "answered");
 }
 
+/// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not
+/// found" refusal of `plugin edit`, `publish`, `cut`, `fork`, `rollback`, `diff`, `doctor <name>`
+/// and `profile publish`, with no database, an empty one, a library (a profile, frozen and head
+/// versions, a catalog plugin found by its slug, a non-ASCII name, package paths in the project)
+/// and one with an installed package, for missing names, names it holds, `edit`'s checks before
+/// its lookup, invalid formats and colors. An answered run must print and leave what the
+/// original did; a run handed back must leave every file and row untouched.
+#[test]
+fn plugin_write_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-write-runs.json"))
+            .expect("fixtures/plugin-write-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-plugin-write-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A plugin the library holds (the original goes on to edit, publish, cut, fork, roll back,
+    // diff or check it), a missing or empty name (the original may prompt), edit's
+    // `--hide`/`--unhide`, conflicting options, a `--type` outside a scripting edit or not an
+    // attachment type, `publish plan`, an invalid `--format` the original throws past the
+    // action, a `diff` side that is a package path or exists, a `doctor` name the original
+    // would match against an installed package, colored `ui.danger` lines and the runs where
+    // Node warns that `NO_COLOR` is ignored.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] plugin edit  --add x --type skill",
+            "[nodb] plugin edit ",
+            "[nodb] plugin diff  other",
+            "[nodb] plugin doctor ",
+            "[nodb] plugin doctor nope --format xml",
+            "[lib] plugin edit  --add x --type skill",
+            "[lib] plugin edit ",
+            "[lib] plugin diff  other",
+            "[lib] plugin doctor ",
+            "[lib] plugin edit mine --add x --type skill",
+            "[lib] plugin edit mine",
+            "[lib] plugin publish mine",
+            "[lib] plugin cut mine --version 9.0.0",
+            "[lib] plugin fork mine",
+            "[lib] plugin rollback mine --to 1.0.0",
+            "[lib] plugin diff mine other",
+            "[lib] plugin doctor mine",
+            "[lib] profile publish mine",
+            "[lib] plugin edit stack --add x --type skill",
+            "[lib] plugin edit stack",
+            "[lib] plugin publish stack",
+            "[lib] plugin cut stack --version 9.0.0",
+            "[lib] plugin fork stack",
+            "[lib] plugin rollback stack --to 1.0.0",
+            "[lib] plugin diff stack other",
+            "[lib] plugin doctor stack",
+            "[lib] profile publish stack",
+            "[lib] plugin edit stack@1.0.0 --add x --type skill",
+            "[lib] plugin edit stack@1.0.0",
+            "[lib] plugin publish stack@1.0.0",
+            "[lib] plugin cut stack@1.0.0 --version 9.0.0",
+            "[lib] plugin fork stack@1.0.0",
+            "[lib] plugin rollback stack@1.0.0 --to 1.0.0",
+            "[lib] plugin diff stack@1.0.0 other",
+            "[lib] plugin doctor stack@1.0.0",
+            "[lib] profile publish stack@1.0.0",
+            "[lib] plugin edit stack@^1.0.0 --add x --type skill",
+            "[lib] plugin edit stack@^1.0.0",
+            "[lib] plugin publish stack@^1.0.0",
+            "[lib] plugin cut stack@^1.0.0 --version 9.0.0",
+            "[lib] plugin diff stack@^1.0.0 other",
+            "[lib] plugin doctor stack@^1.0.0",
+            "[lib] profile publish stack@^1.0.0",
+            "[lib] plugin edit 01J0000000000000000PLUGMIN --add x --type skill",
+            "[lib] plugin edit 01J0000000000000000PLUGMIN",
+            "[lib] plugin publish 01J0000000000000000PLUGMIN",
+            "[lib] plugin cut 01J0000000000000000PLUGMIN --version 9.0.0",
+            "[lib] plugin fork 01J0000000000000000PLUGMIN",
+            "[lib] plugin rollback 01J0000000000000000PLUGMIN --to 1.0.0",
+            "[lib] plugin diff 01J0000000000000000PLUGMIN other",
+            "[lib] plugin doctor 01J0000000000000000PLUGMIN",
+            "[lib] profile publish 01J0000000000000000PLUGMIN",
+            "[lib] plugin doctor slug",
+            "[lib] plugin doctor acme/internal/slug",
+            "[lib] plugin edit café --add x --type skill",
+            "[lib] plugin edit café",
+            "[lib] plugin publish café",
+            "[lib] plugin cut café --version 9.0.0",
+            "[lib] plugin fork café",
+            "[lib] plugin rollback café --to 1.0.0",
+            "[lib] plugin diff café other",
+            "[lib] plugin doctor café",
+            "[lib] profile publish café",
+            "[lib] plugin edit nope --add x --type bogus",
+            "[lib] plugin edit nope --type skill",
+            "[lib] plugin edit nope --type plugin",
+            "[lib] plugin edit nope --environment e --clear-environment",
+            "[lib] plugin edit nope --hide skill:x",
+            "[lib] plugin edit nope --unhide skill:x",
+            "[lib] plugin edit",
+            "[lib] plugin edit --add x",
+            "[lib] plugin publish plan nope",
+            "[lib] plugin cut nope --version 1.0.0 --format xml",
+            "[lib] plugin fork nope --as x --format xml",
+            "[lib] plugin rollback nope --to 1.0.0 --format xml",
+            "[lib] plugin diff nope mine --format xml",
+            "[lib] plugin diff x.AP.json mine",
+            "[lib] plugin diff bundle mine",
+            "[lib] plugin diff file.txt mine",
+            "[lib] plugin diff mine nope",
+            "[lib] plugin doctor nope --format xml",
+            "[lib] plugin doctor",
+            "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[pkg] plugin doctor nope",
+            "[pkg] plugin edit pkg --add x --type skill",
+            "[pkg] plugin edit pkg",
+            "[pkg] plugin publish pkg",
+            "[pkg] plugin cut pkg --version 9.0.0",
+            "[pkg] plugin fork pkg",
+            "[pkg] plugin rollback pkg --to 1.0.0",
+            "[pkg] plugin diff pkg other",
+            "[pkg] plugin doctor pkg",
+            "[pkg] profile publish pkg",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 136, "answered");
+}
+
 /// On a TTY, tables and the `show` panel hand back (sized to the terminal), and so does a
 /// colored `status`; with telemetry on, a `show` that finds its profile hands back (the original
 /// sends `plugin_used`). Each hand-back leaves files and rows as they were; JSON is still

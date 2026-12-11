@@ -3,12 +3,16 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why` without a lockfile or a
-//! root (`handlers/plugin-why.ts`).
+//! root (`handlers/plugin-why.ts`). For the writing subcommands (`edit`, `publish`, `cut`,
+//! `fork`, `rollback`, `diff`, `doctor <name>`) only the "Plugin not found" refusal, once the
+//! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! Hands back: the remote catalog, wizards and prompts, a TTY, colors, an invalid `--format`
 //! where the original throws it past the action, a time zone other than UTC, timestamps not in
 //! `toISOString`'s form, table text other than printable ASCII, a `show` the original would
 //! report to telemetry, and a selector the original would match against an installed Agent
 //! Plugins package's display name.
+
+use std::path::Path;
 
 use emit_rs::js::{trim, truthy};
 use harness_scope_rs::js::sort as js_sort;
@@ -712,11 +716,24 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `plugin doctor --list-checks`; the checks themselves stay in the original.
+/// `plugin doctor --list-checks`, and `plugin doctor <name>` for a plugin not in the library;
+/// the checks themselves stay in the original.
 pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     if !call.opts().get("listChecks").is_some_and(truthy) {
-        return None;
+        strict_format(call)?;
+        // Without a name (or an empty one) the original may prompt for one.
+        let name = first_arg(call).filter(|n| !n.is_empty())?;
+        let db = open(host)?;
+        let env = |n: &str| host.var(n);
+        let mctx = model_ctx(&db, &env);
+        // `getPlugin(name) ?? findLocalPluginBySelector(name)`, then `runPluginDoctor` throws.
+        if get_plugin(&mctx, name).ok()?.is_some()
+            || !matches!(find_local(&mctx, name, false)?, Local::Missing)
+        {
+            return None;
+        }
+        return Some(fail(&format!("Plugin not found: {name}"), &[]));
     }
     let json = matches!(strict_format(call)?, Format::Json);
     if !json && (host.stdout_is_tty() || !ctx.answers(true)) {
@@ -761,4 +778,121 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     out.stderr = "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n".into();
     out.code = 1;
     Some(out)
+}
+
+/// The first positional argument, when it is a string.
+fn first_arg(call: &ActionCall) -> Option<&str> {
+    call.args.first().and_then(Value::as_str)
+}
+
+/// Opens the database (`getDb`, `initializeSchema`) and whether `getPlugin(selector)`, or
+/// `resolvePluginSelector(selector)` when `resolve`, finds nothing.
+fn missing(ctx: &Ctx, selector: &str, resolve: bool) -> Option<bool> {
+    let host = ctx.host;
+    let db = open(host)?;
+    let env = |n: &str| host.var(n);
+    let mctx = model_ctx(&db, &env);
+    let found = if resolve {
+        resolve_plugin_selector(&mctx, selector).ok()?
+    } else {
+        get_plugin(&mctx, selector).ok()?
+    };
+    Some(found.is_none())
+}
+
+/// `ui.danger("Plugin not found: <selector>")`, exit code 1.
+fn danger_not_found(selector: &str) -> Printed {
+    let mut out = Printed::ui();
+    out.danger(&format!("Plugin not found: {selector}"));
+    out.code = 1;
+    out
+}
+
+/// `plugin publish <plugin>` (`handlePluginPublishCommand`) for a plugin not in the library.
+pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let name = first_arg(call)?;
+    if !ctx.answers(true) || !missing(ctx, name, false)? {
+        return None;
+    }
+    Some(danger_not_found(name))
+}
+
+/// `plugin cut <plugin>` (`handlePluginCutCommand`) for a plugin not in the library.
+pub(super) fn cut(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let name = first_arg(call)?;
+    strict_format(call)?;
+    if !missing(ctx, name, false)? {
+        return None;
+    }
+    Some(fail(&format!("Plugin not found: {name}"), &[]))
+}
+
+/// `plugin fork` (`handlePluginForkCommand`, `forkPlugin`) and `plugin rollback`
+/// (`handlePluginRollbackCommand`) for a selector `resolvePluginSelector` does not find.
+pub(super) fn fork_or_rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let selector = first_arg(call)?;
+    strict_format(call)?;
+    if !ctx.answers(true) || !missing(ctx, selector, true)? {
+        return None;
+    }
+    Some(danger_not_found(selector))
+}
+
+/// `plugin diff <left> <right>` (`handlePluginDiffCommand`, `diffPlugins`) when `left` is
+/// neither a package path nor a plugin in the library. A path that exists is handed back.
+pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let left = first_arg(call)?;
+    strict_format(call)?;
+    // isPackagePath: an `.ap.json` envelope or a folder with a plugin.json.
+    if left.to_lowercase().ends_with(".ap.json")
+        || Path::new(&ctx.resolve(left)?).symlink_metadata().is_ok()
+        || !missing(ctx, left, false)?
+    {
+        return None;
+    }
+    Some(fail(&format!("Plugin not found: {left}"), &[]))
+}
+
+/// `plugin edit <name>` (`handlePluginEditCommand`) for a plugin not in the library, once the
+/// checks before the lookup pass.
+pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let opts = call.opts();
+    let list = |key: &str| opts.get(key).and_then(Value::as_array).map_or(0, Vec::len);
+    let text = |key: &str| opt_str(call, key).filter(|s| !s.is_empty());
+    // handlePluginHideOptions runs instead of the edit.
+    if list("hide") > 0 || list("unhide") > 0 {
+        return None;
+    }
+    let clear = opts.get("clearEnvironment").is_some_and(truthy);
+    // Conflicting options are rendered with renderCliError.
+    if text("environment").is_some() && clear {
+        return None;
+    }
+    let scripting = list("add") > 0
+        || list("remove") > 0
+        || text("apply").is_some()
+        || text("environment").is_some()
+        || clear
+        || opts.get("profile").is_some_and(Value::is_boolean);
+    match opts.get("type") {
+        None | Some(Value::Null) => {}
+        // validatePluginAttachmentType
+        Some(Value::String(t))
+            if scripting
+                && (t.is_empty()
+                    || t == "plugin_pin"
+                    || LISTABLE_RESOURCE_TYPES.contains(&t.as_str())) => {}
+        Some(_) => return None,
+    }
+    // Without a name the original prompts, or says it is missing; an empty one is missing.
+    let name = first_arg(call).filter(|n| !n.is_empty())?;
+    // The action opens the database, then parses --format inside its `try`.
+    if let Err(printed) = output_format(call) {
+        open(ctx.host)?;
+        return Some(printed);
+    }
+    if !missing(ctx, name, false)? {
+        return None;
+    }
+    Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
