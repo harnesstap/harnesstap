@@ -15,6 +15,7 @@ use models_rs::harness::{
 use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
+use super::table::render_table;
 use super::{Format, Printed, Shown, output_format, print_json, thrown};
 use crate::Host;
 use crate::commander::ActionCall;
@@ -112,124 +113,14 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
         .iter()
         .map(|p| [p.id.to_owned(), p.name.to_owned(), p.supports.join(", ")])
         .collect();
-    Some(themed(render_table(
+    let mut out = Printed::styled();
+    out.stdout = render_table(
         [("ID", 20), ("NAME", 20), ("SUPPORTS", 40)],
         &rows,
         Some(&format!("{} harnesses", platforms.len())),
         "No harnesses found.",
-    )))
-}
-
-/// `renderTable` off a TTY (100 columns, ASCII borders, no wrap) for plain columns, then
-/// `console.log`. ponytail: widths count chars, which is JS `length` only for BMP text;
-/// the registry is ASCII. Port cli-table3 whole when a caller passes other text or options.
-pub(super) fn render_table<const N: usize>(
-    columns: [(&str, usize); N],
-    rows: &[[String; N]],
-    summary: Option<&str>,
-    empty: &str,
-) -> String {
-    if rows.is_empty() {
-        return format!("{empty}\n");
-    }
-    let len = |s: &str| s.chars().count();
-    let content: Vec<usize> = columns
-        .iter()
-        .enumerate()
-        .map(|(i, (header, width))| {
-            rows.iter()
-                .map(|r| len(&r[i]))
-                .fold((*width).max(len(header)), usize::max)
-                + 2
-        })
-        .collect();
-    let n = columns.len();
-    let available = n.max(100 - (n + 1));
-    // allocateFlexibleColumnWidths without widthShare, then shrinkToAvailable.
-    let mut widths = if content.iter().sum::<usize>() <= available {
-        content.clone()
-    } else {
-        let mins: Vec<usize> = columns
-            .iter()
-            .zip(&content)
-            .map(|((_, w), c)| (w + 2).min(*c))
-            .collect();
-        let min_total: usize = mins.iter().sum();
-        if min_total >= available {
-            let mut remaining = available;
-            let last = mins.len() - 1;
-            mins.iter()
-                .enumerate()
-                .map(|(i, w)| {
-                    let take = if i == last {
-                        remaining
-                    } else {
-                        (*w).min(remaining)
-                    };
-                    remaining -= take;
-                    take
-                })
-                .collect()
-        } else {
-            let extra: Vec<usize> = content.iter().zip(&mins).map(|(c, m)| c - m).collect();
-            let extra_total: usize = extra.iter().sum();
-            let budget = available - min_total;
-            let mut w: Vec<usize> = mins
-                .iter()
-                .zip(&extra)
-                .map(|(m, e)| m + (budget * e).checked_div(extra_total).unwrap_or(0))
-                .collect();
-            w[0] += available - w.iter().sum::<usize>();
-            w
-        }
-    };
-    let mut overflow = widths.iter().sum::<usize>().saturating_sub(available);
-    for w in widths.iter_mut().rev() {
-        let take = w.saturating_sub(1).min(overflow);
-        *w -= take;
-        overflow -= take;
-    }
-    let border = || {
-        let parts: Vec<String> = widths.iter().map(|w| "-".repeat(*w)).collect();
-        format!("+{}+\n", parts.join("+"))
-    };
-    let line = |cells: Vec<String>| {
-        let parts: Vec<String> = cells
-            .iter()
-            .zip(&widths)
-            .map(|(c, w)| format!(" {c:<inner$} ", inner = w.saturating_sub(2)))
-            .collect();
-        format!("|{}|\n", parts.join("|"))
-    };
-    let mut out = border();
-    out.push_str(&line(
-        columns.iter().map(|(h, _)| (*h).to_owned()).collect(),
-    ));
-    for row in rows {
-        out.push_str(&border());
-        let cells = row
-            .iter()
-            .zip(&widths)
-            .map(|(c, w)| truncate_cell(c, w.saturating_sub(2)))
-            .collect();
-        out.push_str(&line(cells));
-    }
-    out.push_str(&border());
-    match summary {
-        Some(summary) => format!("{out}\n{summary}\n"),
-        None => out,
-    }
-}
-
-/// `truncateTableCell` for text without ANSI codes.
-fn truncate_cell(value: &str, width: usize) -> String {
-    if value.chars().count() <= width {
-        return value.to_owned();
-    }
-    if width <= 3 {
-        return value.chars().take(width).collect();
-    }
-    format!("{}...", value.chars().take(width - 3).collect::<String>())
+    );
+    Some(out)
 }
 
 /// `harness set`. Hands back when stdin is a TTY (the wizard may prompt) or when its

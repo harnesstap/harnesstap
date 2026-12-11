@@ -18,8 +18,8 @@ use models_rs::project::get_project_by_local_path;
 use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Value, json};
 
-use super::harness::render_table;
-use super::{Format, Printed, Shown, fail, opt_str, output_format, print_json, thrown};
+use super::table::render_table;
+use super::{Format, Printed, Shown, fail, opt_str, output_format, print_json, thrown, uncolored};
 use crate::Host;
 use crate::commander::ActionCall;
 
@@ -81,7 +81,7 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
         }
     };
     let human = matches!(format, Format::Human);
-    if (human && host.stdout_is_tty()) || !shown(0, human) {
+    if (human && host.stdout_is_tty()) || !shown(0, human && uncolored()) {
         return None;
     }
 
@@ -135,7 +135,7 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
             "targets": serde_json::to_value(&rows).unwrap_or(Value::Null),
         })));
     }
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     for warning in &resolved.warnings {
         out.warn(warning);
     }
@@ -155,7 +155,7 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
         "",
     ));
     if matches!(resolved.source, apm_rs::targets::Source::Empty) {
-        out.log(
+        out.info(
             "No target is active. Declare targets: in apm.yml or add a harness config directory.",
         );
     }

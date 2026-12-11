@@ -23,8 +23,9 @@ use plugin_model_rs::{
 };
 use serde_json::{Value, json};
 
-use super::harness::{ctx as model_ctx, open, render_table};
+use super::harness::{ctx as model_ctx, open};
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
+use super::table::render_table;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 

@@ -759,8 +759,9 @@ function dumpDb(home) {
 }
 
 // Colored project runs (`--colored-projects-only`, tests/fixtures/colored-project-runs.json):
-// about 24 project runs of each action that prints `ui` lines, each under the color settings
-// chalk and the `preAction` hook read (stdout is no terminal), plus `--no-color` after `--`.
+// about 24 project runs of each action that prints `ui` lines, and the table runs below, each
+// under the color settings chalk and the `preAction` hook read (stdout is no terminal), plus
+// `--no-color` after `--`.
 // Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
 // and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
 //   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
@@ -791,6 +792,16 @@ if (coloredProjects) {
   const lock = projects.find((c) => c.args[0] === "approve" && c.label === "lock");
   for (const args of [["policy", "explain", "--", "--no-color"], ["approve", "--list", "--", "--no-color"]]) {
     colored.push({ ...lock, args, env: on("3") });
+  }
+  // Tables, after the runs above so their order stays: every `resource list` run, the
+  // `config show` profile tables and `harness list`.
+  const tables = projects.filter((c) => ["resource", "r"].includes(c.args[0])
+    || (c.args.join(" ") === "config show" && ["full", "wide", "one", "unicode", "invalidRefs"].includes(c.label)));
+  for (const args of [["harness", "list"], ["harness", "ls", "--supported"]]) tables.push({ ...lock, args });
+  for (const c of tables) {
+    for (const [env, before = [], after = []] of settings) {
+      colored.push({ ...c, args: [...before, ...c.args, ...after], env: { ...c.env, ...env } });
+    }
   }
   projects.splice(0, projects.length, ...colored);
 }

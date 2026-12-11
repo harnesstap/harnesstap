@@ -23,9 +23,9 @@ use serializers_rs::scan_persist::{
 use serializers_rs::scanner::{ScanResult, detect_home_platforms, scan_home_defaults};
 
 use super::config::{read_name_file, write_name_file};
-use super::harness::{ctx as model_ctx, render_table};
+use super::harness::ctx as model_ctx;
 use super::scan::library;
-use super::table::printable;
+use super::table::{printable, render_table};
 use super::{Ctx, Format, Printed, opt_str, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 

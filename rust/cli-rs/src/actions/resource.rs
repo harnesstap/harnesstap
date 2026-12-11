@@ -1,7 +1,7 @@
 //! `resource list` (`handleResourceListCommand` in `src/cli/commands/resource.ts`), with
 //! `handlers/resource-list.ts`, the non-interactive tables of `ui/resource-list-render.ts`,
 //! the names of `ui/resource-display.ts` and `ui/hook-display.ts`, and `formatRelativeTime`.
-//! The wizard, a TTY, colors, text other than printable ASCII in the table, and timestamps
+//! The wizard, a TTY, text other than printable ASCII in the table, and timestamps
 //! this port does not read hand back. `resource delete` and `resource scope` live here too;
 //! `show` is in `resource_show.rs`; `sync` stays in the original.
 
@@ -13,10 +13,11 @@ use models_rs::resource::{
     list_resources, resolve_resource,
 };
 use serde_json::Value;
+use ui_rs::{Column, TableOptions, Token};
 
 use super::harness::{ctx as model_ctx, open};
-use super::table::{Column, printable, render_wrapped};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use super::table::printable;
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, duplicate_plugin_names, human_name};
 
@@ -103,7 +104,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
             && !ctx.args.iter().any(|a| a == "--no-interactive");
         // A TTY sizes the table to the terminal (and may prompt); colors style it.
-        if wizard || host.stdout_is_tty() || !ctx.answers(true) {
+        if wizard || host.stdout_is_tty() || !ctx.answers(uncolored()) {
             return None;
         }
     }
@@ -166,20 +167,22 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if !lines.is_empty() {
                 lines.push(String::new());
             }
-            lines.push(format!("{t} ({})", section.len()));
+            // renderResourceTypeSubheader.
+            lines.push(format!(
+                "{} {}",
+                theme().style_resource_type(t),
+                theme().style(Token::Muted, &format!("({})", section.len()))
+            ));
             let section: Vec<Row> = section.into_iter().cloned().collect();
             lines.push(render_section(&section, show_id, limit, &clock, None)?);
         }
         lines.push(String::new());
-        lines.push(count(total));
+        lines.push(theme().style(Token::Info, &count(total)));
         lines.join("\n")
     };
-    Some(Printed {
-        stdout: format!("{text}\n"),
-        stderr: String::new(),
-        code: 0,
-        themed: true,
-    })
+    let mut out = Printed::styled();
+    out.log(&text);
+    Some(out)
 }
 
 /// `shouldUseWizard({ format, missingRequiredArgs: true })`. ponytail: either TTY counts
@@ -442,6 +445,15 @@ fn render_section(
 ) -> Option<String> {
     let visible = &rows[..limit.map_or(rows.len(), |l| l.min(rows.len()))];
     let hidden = rows.len() - visible.len();
+    let theme = theme();
+    let path = |v: &str| {
+        if v.is_empty() {
+            theme.style(Token::Muted, ": ")
+        } else {
+            theme.style(Token::Path, v)
+        }
+    };
+    let muted = |v: &str| theme.style(Token::Muted, v);
     let mut columns = Vec::new();
     if show_id {
         columns.push(Column {
@@ -449,38 +461,36 @@ fn render_section(
             width: 13,
             min_width: Some(13),
             width_share: Some(0.18),
-            fit_content: false,
-            word_boundary: false,
+            wrap_on_word_boundary: Some(false),
+            ..Default::default()
         });
     }
-    // hasListNamespace is always true: an empty namespace shows as "global".
+    // hasListNamespace is always true: an empty namespace shows as "global". No row is
+    // selected, so the NAME column is not styled.
     columns.extend([
         Column {
             header: "NAME",
             width: 28,
-            min_width: None,
             width_share: Some(0.45),
-            fit_content: false,
-            word_boundary: false,
+            wrap_on_word_boundary: Some(false),
+            ..Default::default()
         },
         Column {
             header: "NAMESPACE",
             width: 20,
-            min_width: None,
             width_share: Some(0.3),
-            fit_content: false,
-            word_boundary: true,
+            style: Some(&path),
+            ..Default::default()
         },
         Column {
             header: "UPDATED",
             width: 16,
-            min_width: None,
-            width_share: None,
             fit_content: true,
-            word_boundary: true,
+            style: Some(&muted),
+            ..Default::default()
         },
     ]);
-    let cells = visible
+    let rows = visible
         .iter()
         .map(|row| {
             let mut cells = Vec::new();
@@ -493,11 +503,22 @@ fn render_section(
             cells.iter().all(|c| printable(c)).then_some(cells)
         })
         .collect::<Option<Vec<_>>>()?;
-    let mut text = render_wrapped(&columns, &cells, summary)?;
+    let mut text = ui_rs::render_table(
+        &theme,
+        &TableOptions {
+            columns,
+            rows,
+            summary,
+            word_wrap: Some(true),
+            ..Default::default()
+        },
+    );
     if hidden > 0 {
         let noun = if hidden == 1 { "resource" } else { "resources" };
-        text.push_str(&format!(
-            "\n  ... and {hidden} more {noun} (use --all to show all)"
+        text.push('\n');
+        text.push_str(&theme.style(
+            Token::Muted,
+            &format!("  ... and {hidden} more {noun} (use --all to show all)"),
         ));
     }
     Some(text)
