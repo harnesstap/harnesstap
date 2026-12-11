@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/apply-preview"
+body = '{"profile": "nope", "scope": "home", "harness": false}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

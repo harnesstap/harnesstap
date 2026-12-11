@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/apply-preview"
+body = '{"profile": "empty", "scope": "project", "projectPath": "/tmp/ht-agent-projects/profile-apply-preview/claude/../bare"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
