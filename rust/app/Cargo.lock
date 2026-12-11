@@ -215,6 +215,7 @@ version = "0.1.0"
 dependencies = [
  "apm-bundle-rs",
  "apm-rs",
+ "cloud-rs",
  "collate-rs",
  "db-rs",
  "emit-rs",
@@ -237,6 +238,14 @@ dependencies = [
  "settings-rs",
  "telemetry-rs",
  "ui-rs",
+]
+
+[[package]]
+name = "cloud-rs"
+version = "0.1.0"
+dependencies = [
+ "emit-rs",
+ "url",
 ]
 
 [[package]]

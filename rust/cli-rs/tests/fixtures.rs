@@ -38,6 +38,7 @@ impl Host for Sandbox {
             "NO_COLOR" | "CI" | "HARNESSTAP_NO_INTERACTIVE" | "HARNESSTAP_SKIP_UPDATE_CHECK" => "1",
             "TERM" => "dumb",
             "TZ" => "UTC",
+            "HARNESSTAP_CLOUD_URL" => "http://127.0.0.1:9",
             // Never the real home: the runs that reach a database (`resource list` with a
             // bad type opens it before the error, as the original does) make it here.
             "HOME" => "/tmp/ht-cli-rs-sandbox",
@@ -1872,7 +1873,7 @@ fn plugin_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Tables with text whose width is not measured, the remote catalog, a time stamp not in
+    // Tables with text whose width is not measured, `--remote`, a time stamp not in
     // `toISOString`'s form, a missing or empty name (the original may prompt), an invalid
     // `--format` thrown past the action, the doctor checks, a root to resolve, and a name the
     // original would match against an installed package's `plugin.json`.
@@ -1880,12 +1881,10 @@ fn plugin_runs_match_the_original() {
         handed_back,
         [
             "[ascii] plugin list --remote",
-            "[ascii] plugin list --remote-only --format json",
             "[lib] plugin list",
             "[lib] plugin list --show-id",
             "[lib] plugin list --local-only --no-interactive",
             "[lib] plugin list --remote",
-            "[lib] plugin list --remote-only",
             "[lib] plugin show caf\u{e9}",
             "[lib] plugin show baddate",
             "[lib] plugin show ",
@@ -2193,7 +2192,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (593, 153));
+    assert_eq!(counts, (603, 156));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -3279,7 +3278,7 @@ fn profile_runs_match_the_original() {
         failures.join("\n")
     );
     // What `show` throws past the action (no database, a reserved, unknown, ambiguous or
-    // untagged name, an invalid `--format`), the remote catalog, a date not in `toISOString`'s
+    // untagged name, an invalid `--format`), `--remote`, a date not in `toISOString`'s
     // form, table text whose width is not measured, `status --format json`, `--project` and an
     // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
     // Code or Cursor files in HOME, colored tables, and the runs where Node warns that
@@ -3295,7 +3294,6 @@ fn profile_runs_match_the_original() {
             "[nodb] profile status --format xml",
             "[empty] profile show x",
             "[lib] profile list --remote",
-            "[lib] profile list --remote-only --format json",
             "[lib] profile show dup",
             "[lib] profile show plain",
             "[lib] profile show lapsed",
@@ -3339,7 +3337,116 @@ fn profile_runs_match_the_original() {
             "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 105, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 106, "answered");
+}
+
+/// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`
+/// and `profile list --remote-only` with the catalog on ports Node's fetch refuses before any
+/// connection, on other base URLs (another port, the default host, credentials, not a URL),
+/// with a `cloud-accounts.json`, catalog settings in the config, wizards and colors. An answered
+/// run must print and leave what the original did; a run handed back must leave every file and
+/// row untouched.
+#[test]
+fn catalog_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/catalog-runs.json"))
+        .expect("fixtures/catalog-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-catalog-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A request that would go out (a port Node does not refuse, the default host, credentials,
+    // not a URL, not http), a `cloud-accounts.json`, catalog settings, the search wizard,
+    // and `--remote` without `--remote-only`.
+    let mut expected = vec![
+        "[nodb] plugin list --remote-only --base-url http://127.0.0.1:8".to_owned(),
+        "[nodb] profile list --remote-only --base-url http://127.0.0.1:8".to_owned(),
+        "[nodb] plugin list --remote-only --base-url https://harnesstap.com".to_owned(),
+        "[nodb] plugin list --remote-only --base-url http://u:p@127.0.0.1:9".to_owned(),
+        "[nodb] plugin list --remote-only --base-url not a url".to_owned(),
+        "[nodb] plugin list --remote-only --base-url ftp://127.0.0.1:9".to_owned(),
+        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
+        "[nodb] profile list --remote-only {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
+        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"  \"}".to_owned(),
+        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}"
+            .to_owned(),
+    ];
+    // The same eight argvs with a `cloud-accounts.json` and with catalog settings.
+    for state in ["accounts", "registered", "connected"] {
+        for (cmd, rest) in [
+            ("plugin", ""),
+            ("profile", ""),
+            ("plugin", " -s react"),
+            ("profile", " -s react"),
+            ("plugin", " --format json"),
+            ("profile", " --format json"),
+            ("plugin", " -s react --format json"),
+            ("profile", " -s react --format json"),
+        ] {
+            expected.push(format!("[{state}] {cmd} list --remote-only{rest}"));
+        }
+    }
+    assert_eq!(handed_back, expected);
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 89, "answered");
 }
 
 /// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not

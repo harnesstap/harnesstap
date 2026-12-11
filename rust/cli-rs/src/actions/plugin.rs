@@ -6,7 +6,8 @@
 //! root (`handlers/plugin-why.ts`). For the writing subcommands (`edit`, `publish`, `cut`,
 //! `fork`, `rollback`, `diff`, `doctor <name>`) only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
-//! Hands back: the remote catalog, wizards and prompts, a TTY, an invalid `--format`
+//! `list --remote-only` answers a catalog lookup refused before any connection.
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, an invalid `--format`
 //! where the original throws it past the action, a time zone other than UTC, timestamps not in
 //! `toISOString`'s form, table text other than printable ASCII, a `show` the original would
 //! report to telemetry, and a selector the original would match against an installed Agent
@@ -114,11 +115,83 @@ pub(super) fn strict_format(call: &ActionCall) -> Option<Format> {
     output_format(call).ok()
 }
 
+/// `handlePluginListCommand` with `--remote-only` (`plugin list`, and `profile list` with the
+/// `profile` tag), when the catalog lookup is refused before any connection (`cloud_rs`): the
+/// one scope source's `ui.warn`, then the empty listing. Hands back the remote search wizard, a
+/// `cloud-accounts.json` (`ensureCloudAccountAccess` may refresh a token), a config with
+/// `catalog` settings (registered catalogs, connected orgs and plugins, a base URL), and every
+/// request that would go out.
+pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Option<Printed> {
+    let host = ctx.host;
+    // The action opens the database, then parses --format inside its `try`.
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    let json = matches!(format, Format::Json);
+    let search = opt_str(call, "search");
+    let searched = search.is_some_and(|q| !trim(q).is_empty());
+    // shouldUseInteractiveRemoteSearch.
+    if searched && wizard(ctx, json) {
+        return None;
+    }
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    if std::path::Path::new(&dir)
+        .join("cloud-accounts.json")
+        .exists()
+    {
+        return None;
+    }
+    // loadCatalogSettings falls back to its defaults when the file is missing or unreadable.
+    let config = std::fs::read_to_string(settings_rs::settings_path(&dir))
+        .ok()
+        .and_then(|text| settings_rs::parse_jsonc(&text).ok());
+    if config.is_some_and(|c| c.get("catalog").is_some_and(|v| !v.is_null())) {
+        return None;
+    }
+    if !ctx.answers(!json && uncolored()) {
+        return None;
+    }
+    let base = cloud_rs::resolve_cloud_base_url(
+        opt_str(call, "baseUrl"),
+        host.var("HARNESSTAP_CLOUD_URL").as_deref(),
+    );
+    let url = cloud_rs::public_plugins_url(
+        &base,
+        &cloud_rs::ListOptions {
+            q: search,
+            tag,
+            limit: Some(if searched { 25 } else { 50 }),
+            orgs: &cloud_rs::OPEN_CATALOG_ORG_ALIASES,
+            ..Default::default()
+        },
+    );
+    let error = cloud_rs::fetch_refused(&url)?;
+    open(host)?;
+    if json {
+        return Some(print_json(&json!([])));
+    }
+    let mut out = Printed::styled();
+    out.warn(&format!("{}: {error}", cloud_rs::DEFAULT_CATALOG_ORG_SLUG));
+    if searched {
+        out.info("No remote results.");
+    }
+    out.log("");
+    out.info("0 remote plugins across 1 source");
+    Some(out)
+}
+
 /// `plugin list` (alias `ls`) of local plugins.
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let opts = call.opts();
     let flag = |key: &str| opts.get(key).is_some_and(truthy);
-    if flag("remote") || flag("remoteOnly") {
+    if flag("remoteOnly") {
+        return remote_only(call, ctx, opt_str(call, "tag"));
+    }
+    if flag("remote") {
         return None;
     }
     let host = ctx.host;
