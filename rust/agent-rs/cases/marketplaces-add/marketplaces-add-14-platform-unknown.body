@@ -1,0 +1,1 @@
+{"error":"invalid_platform","message":"Each platform must be claude-code, cursor, goose, or copilot-cli"}

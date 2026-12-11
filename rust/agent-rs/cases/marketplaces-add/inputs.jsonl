@@ -1,0 +1,29 @@
+{"name": "marketplaces-add-01-no-token", "method": "POST", "path": "/v1/marketplaces", "body": "{}"}
+{"name": "marketplaces-add-02-not-json", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "marketplaces-add-03-empty-body", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Length": "0"}, "body": ""}
+{"name": "marketplaces-add-04-array", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "marketplaces-add-05-null", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "marketplaces-add-06-string", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "marketplaces-add-07-no-url", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplaces-add-08-url-number", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": 1, \"name\": \"n\"}"}
+{"name": "marketplaces-add-09-url-blank", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \" \\t\", \"name\": \"n\"}"}
+{"name": "marketplaces-add-10-url-blank-no-name", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"\"}"}
+{"name": "marketplaces-add-11-no-name", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\"}"}
+{"name": "marketplaces-add-12-name-blank", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"  \"}"}
+{"name": "marketplaces-add-13-name-null", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": null}"}
+{"name": "marketplaces-add-14-platform-unknown", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"platforms\": [\"codex\"]}"}
+{"name": "marketplaces-add-15-platform-number", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"platforms\": [\"cursor\", 1]}"}
+{"name": "marketplaces-add-16-platform-and-branches-bad", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"platforms\": [null], \"trackedBranches\": 3}"}
+{"name": "marketplaces-add-17-branches-null", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"trackedBranches\": null}"}
+{"name": "marketplaces-add-18-branches-string", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"trackedBranches\": \"main\"}"}
+{"name": "marketplaces-add-19-branches-number-item", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"trackedBranches\": [\"main\", 2]}"}
+{"name": "marketplaces-add-20-missing", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\"}"}
+{"name": "marketplaces-add-21-missing-padded-git", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"  ~/nope.git \", \"name\": \" n \", \"platforms\": [], \"trackedBranches\": []}"}
+{"name": "marketplaces-add-22-missing-platforms-not-array", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\", \"platforms\": \"bogus\"}"}
+{"name": "marketplaces-add-23-missing-absolute", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"/tmp/ht-agent-projects/marketplaces-add/nope\", \"name\": \"n\", \"platforms\": [\"goose\", \"copilot-cli\"], \"trackedBranches\": [\"main\", \" dev \"]}"}
+{"name": "marketplaces-add-24-not-a-marketplace", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"~/none\", \"name\": \"n\"}"}
+{"name": "marketplaces-add-25-not-a-marketplace-absolute", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"/tmp/ht-agent-projects/marketplaces-add/none/\", \"name\": \"n\", \"platforms\": [\"cursor\"]}"}
+{"name": "marketplaces-add-26-duplicate-keys", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\":1,\"url\":\"~/none\",\"name\":\"n\"}"}
+{"name": "marketplaces-add-27-bom", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\ufeff{\"url\": \"~/nope\", \"name\": \"n\"}"}
+{"name": "marketplaces-add-28-origin", "method": "POST", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}, "body": "{\"url\": \"~/nope\", \"name\": \"n\"}"}
+{"name": "marketplaces-add-29-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

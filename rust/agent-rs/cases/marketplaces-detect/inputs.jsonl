@@ -1,0 +1,19 @@
+{"name": "marketplaces-detect-01-no-token", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fclaude"}
+{"name": "marketplaces-detect-02-no-url", "method": "GET", "path": "/v1/marketplaces/detect", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-03-blank-url", "method": "GET", "path": "/v1/marketplaces/detect?url=%20%09", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-04-empty-url", "method": "GET", "path": "/v1/marketplaces/detect?url=", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-05-claude", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fclaude", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-06-three", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fthree", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-07-two", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Ftwo%2F", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-08-root-only", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Froot", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-09-others", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fothers", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-10-no-manifest", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fnone", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-11-a-file", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Ffile.txt", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-12-git-suffix-padded", "method": "GET", "path": "/v1/marketplaces/detect?url=%20%20~%2Fclaude.GIT%20%0A", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-13-dot-dot", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fnone%2F..%2Ftwo", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-14-absolute", "method": "GET", "path": "/v1/marketplaces/detect?url=%2Ftmp%2Fht-agent-projects%2Fmarketplaces-detect%2Fcursor", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-15-missing", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fnope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-16-missing-absolute", "method": "GET", "path": "/v1/marketplaces/detect?url=%2Ftmp%2Fht-agent-projects%2Fmarketplaces-detect%2Fnope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-17-only-git", "method": "GET", "path": "/v1/marketplaces/detect?url=.git", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-18-plus-space", "method": "GET", "path": "/v1/marketplaces/detect?url=+~/claude+", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-detect-19-origin", "method": "GET", "path": "/v1/marketplaces/detect?url=~%2Fclaude", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}

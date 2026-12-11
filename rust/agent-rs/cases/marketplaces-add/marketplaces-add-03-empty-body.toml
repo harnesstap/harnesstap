@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/v1/marketplaces"
+body = ""
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+Content-Length = "0"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

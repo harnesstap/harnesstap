@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/marketplaces/detect?url=%2Ftmp%2Fht-agent-projects%2Fmarketplaces-detect%2Fcursor"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

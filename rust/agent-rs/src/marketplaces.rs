@@ -1,7 +1,9 @@
 //! `GET /v1/marketplaces` (`handleMarketplacesList` in `src/agent/marketplace-handlers.ts`, with
 //! `listVisibleMarketplaces` and `toMarketplaceListEntry` from
 //! `src/services/host-marketplaces.ts` and `normalizeMarketplaceUrl` from
-//! `src/services/marketplace-registry.ts`). Reads only.
+//! `src/services/marketplace-registry.ts`). Reads only. Also `POST /v1/marketplaces`,
+//! `GET /v1/marketplaces/detect` and `GET /v1/marketplaces/branches` up to their hand-backs (see
+//! each handler).
 //!
 //! `contentRoot` is not part of the answer, so only the reads that shape it are ported: a
 //! Claude `directory` marketplace's `repository` URL from its manifest.
@@ -16,9 +18,12 @@ use emit_rs::js::{number_value, ordered_entries, trim};
 use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
 
+use js_json_rs::JsonValue;
+
 use crate::auth::require_agent_bearer_auth;
+use crate::body::request_json;
 use crate::health::resolve_home_root_in;
-use crate::{Ctx, Request, Response};
+use crate::{Ctx, Request, Response, Target};
 
 const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
 const CURSOR_PUBLIC_GIT_URL: &str = "https://github.com/cursor/plugins.git";
@@ -299,6 +304,254 @@ pub(crate) fn handle_marketplaces_list(request: &Request, ctx: &Ctx) -> Option<R
     Some(response)
 }
 
+/// `MARKETPLACE_TYPE_CANDIDATES` (`src/services/marketplace-type-detect.ts`): the manifest path
+/// and the platform it tells.
+const TYPE_CANDIDATES: [(&str, Option<&str>); 6] = [
+    (".claude-plugin/marketplace.json", Some("claude-code")),
+    (".cursor-plugin/marketplace.json", Some("cursor")),
+    (".github/plugin/marketplace.json", Some("copilot-cli")),
+    (".agents/plugins/marketplace.json", None),
+    (".codex-plugin/marketplace.json", None),
+    ("marketplace.json", None),
+];
+
+/// The add route's `VALID_PLATFORMS`.
+const VALID_PLATFORMS: [&str; 4] = ["claude-code", "cursor", "goose", "copilot-cli"];
+
+fn bad_request(error: &str, message: &str) -> Response {
+    Response::json(400, &json!({ "error": error, "message": message }))
+}
+
+/// The manifests present under `root`, in candidate order.
+fn manifests_in(root: &str) -> Vec<&'static str> {
+    TYPE_CANDIDATES
+        .iter()
+        .map(|(path, _)| *path)
+        .filter(|path| Path::new(&db_rs::paths::posix_join(&[root, path])).exists())
+        .collect()
+}
+
+/// `platformLabel`.
+fn platform_label(platform: &str) -> &str {
+    match platform {
+        "claude-code" => "Claude Code",
+        "cursor" => "Cursor",
+        "copilot-cli" => "Copilot CLI",
+        other => other,
+    }
+}
+
+/// `joinMarketplacePlatformLabels`.
+fn join_platform_labels(platforms: &[&str]) -> String {
+    let labels: Vec<&str> = platforms.iter().map(|p| platform_label(p)).collect();
+    match labels.as_slice() {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [a, b] => format!("{a} and {b}"),
+        [init @ .., last] => format!("{}, and {last}", init.join(", ")),
+    }
+}
+
+/// `resultFromManifests`.
+fn result_from_manifests(manifests: &[&str]) -> Value {
+    let mut platforms: Vec<&str> = Vec::new();
+    for relative in manifests {
+        let platform = TYPE_CANDIDATES
+            .iter()
+            .find(|(path, _)| path == relative)
+            .and_then(|(_, p)| *p);
+        if let Some(p) = platform.filter(|p| !platforms.contains(p)) {
+            platforms.push(p);
+        }
+    }
+    let (status, message) = if !platforms.is_empty() {
+        (
+            "inferred",
+            format!("Inferred: {}", join_platform_labels(&platforms)),
+        )
+    } else if manifests == ["marketplace.json"] {
+        (
+            "ambiguous",
+            "Could not tell marketplace type. Found marketplace.json at the repo root.".to_owned(),
+        )
+    } else if !manifests.is_empty() {
+        (
+            "ambiguous",
+            format!(
+                "Could not tell marketplace type. Found {}.",
+                manifests.join(", ")
+            ),
+        )
+    } else {
+        ("error", "No marketplace manifest found.".to_owned())
+    };
+    detect_result(status, &platforms, manifests, &message)
+}
+
+fn detect_result(status: &str, platforms: &[&str], manifests: &[&str], message: &str) -> Value {
+    json!({ "status": status, "platforms": platforms, "manifests": manifests, "message": message })
+}
+
+/// The `url` query parameter, trimmed; `Err` answers `invalid_url`.
+fn url_param(target: &Target) -> Result<String, Response> {
+    let source = target.param("url").unwrap_or_default();
+    match trim(&source) {
+        "" => Err(bad_request("invalid_url", "url is required")),
+        trimmed => Ok(trimmed.to_owned()),
+    }
+}
+
+/// `normalizeMarketplaceUrl` with the home root the original resolves `~/` against. `None`
+/// holds, also for a home root that is not absolute.
+fn normalize_source(source: &str, ctx: &Ctx) -> Option<String> {
+    let home_root = resolve_home_root_in(ctx.env);
+    if !home_root.starts_with('/') {
+        return None;
+    }
+    normalize_marketplace_url(source, &home_root)
+}
+
+/// `GET /v1/marketplaces/detect` (`handleMarketplacesDetect`, `detectMarketplaceType`).
+/// Answers a source that normalizes to an absolute path (read from disk) or to nothing. Held: a
+/// GitHub source (`gh` and api.github.com) and any other source whose normalized form is
+/// relative, which the original checks against its own working folder.
+pub(crate) fn handle_marketplaces_detect(
+    request: &Request,
+    target: &Target,
+    ctx: &Ctx,
+) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let trimmed = match url_param(target) {
+        Ok(t) => t,
+        Err(response) => return Some(response),
+    };
+    let normalized = normalize_source(&trimmed, ctx)?;
+    let body = if normalized.is_empty() {
+        // Only `.git` (any case) normalizes to "": not local, not GitHub.
+        detect_result(
+            "error",
+            &[],
+            &[],
+            "Detection supports a local folder or a GitHub URL.",
+        )
+    } else if !normalized.starts_with('/') {
+        return None;
+    } else if Path::new(&normalized).exists() {
+        result_from_manifests(&manifests_in(&normalized))
+    } else {
+        detect_result("error", &[], &[], "Local path not found.")
+    };
+    Some(Response::json(200, &body))
+}
+
+/// `GET /v1/marketplaces/branches` (`handleMarketplacesBranches`,
+/// `listMarketplaceSourceBranches`). Answers the refusals only. Held: every source that
+/// reaches git (`for-each-ref` on a local checkout, `ls-remote` otherwise, with the GitHub
+/// token the original resolves).
+pub(crate) fn handle_marketplaces_branches(
+    request: &Request,
+    target: &Target,
+    ctx: &Ctx,
+) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let trimmed = match url_param(target) {
+        Ok(t) => t,
+        Err(response) => return Some(response),
+    };
+    if !normalize_source(&trimmed, ctx)?.is_empty() {
+        return None;
+    }
+    Some(bad_request(
+        "marketplace_branches_failed",
+        "Marketplace URL or path is required",
+    ))
+}
+
+/// `isLocalFilesystemSource` (`src/services/marketplace-validate.ts`).
+fn is_local_filesystem_source(value: &str) -> bool {
+    let b = value.as_bytes();
+    ["file:", "/", "./", "../", "~/"]
+        .iter()
+        .any(|p| value.starts_with(p))
+        || (b.len() >= 3
+            && b[0].is_ascii_alphabetic()
+            && b[1] == b':'
+            && matches!(b[2], b'\\' | b'/'))
+}
+
+/// `POST /v1/marketplaces` (`handleMarketplacesAdd`). Answers every body check and the local
+/// source refusals of `assertMarketplaceSourceReachable` (missing path, no manifest). Held,
+/// before anything is written: a remote source (the reachability check is network), a local
+/// source that passes (`addMarketplace` and `refreshMarketplaceCatalog` are not ported), a
+/// path the original resolves against its working folder, and a path holding U+FFFD.
+pub(crate) fn handle_marketplaces_add(request: &Request, ctx: &Ctx) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let Some(body) = request_json(request) else {
+        return Some(bad_request("invalid_json", "Request body must be JSON"));
+    };
+    if !matches!(body, JsonValue::Object(_)) {
+        return Some(bad_request(
+            "invalid_body",
+            "Request body must be an object",
+        ));
+    }
+    let url = match body.get("url") {
+        Some(JsonValue::String(u)) if !trim(u).is_empty() => trim(u),
+        _ => return Some(bad_request("invalid_url", "url is required")),
+    };
+    if !matches!(body.get("name"), Some(JsonValue::String(n)) if !trim(n).is_empty()) {
+        return Some(bad_request("invalid_name", "name is required"));
+    }
+    if let Some(JsonValue::Array(items)) = body.get("platforms") {
+        let valid = |item: &JsonValue| matches!(item, JsonValue::String(s) if VALID_PLATFORMS.contains(&s.as_str()));
+        if !items.iter().all(valid) {
+            return Some(bad_request(
+                "invalid_platform",
+                "Each platform must be claude-code, cursor, goose, or copilot-cli",
+            ));
+        }
+    }
+    match body.get("trackedBranches") {
+        None => {}
+        Some(JsonValue::Array(items))
+            if items.iter().all(|i| matches!(i, JsonValue::String(_))) => {}
+        Some(_) => {
+            return Some(bad_request(
+                "invalid_tracked_branches",
+                "trackedBranches must be an array of branch names",
+            ));
+        }
+    }
+    if !is_local_filesystem_source(url) {
+        return None;
+    }
+    let path = normalize_source(url, ctx)?;
+    if !path.starts_with('/') || path.contains('\u{fffd}') {
+        return None;
+    }
+    let refused = |message: String| {
+        Some(Response::json(
+            400,
+            &json!({ "error": "marketplace_unreachable", "message": message, "hint": "Nothing was saved." }),
+        ))
+    };
+    if !Path::new(&path).exists() {
+        return refused(format!("Error: Couldn't find a marketplace at \"{path}\"."));
+    }
+    if manifests_in(&path).is_empty() {
+        return refused(format!(
+            "Error: \"{path}\" is not a marketplace. It needs a marketplace.json file."
+        ));
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -328,6 +581,102 @@ mod tests {
         assert_eq!(
             url_key("https://h/r.git///", "/h").as_deref(),
             Some("https://h/r.git")
+        );
+    }
+
+    /// Sources that need the network, git or the original's working folder, and an add that
+    /// passes every check, hold; nothing is written under HOME.
+    #[test]
+    fn sources_past_the_ported_checks_hold() {
+        let home = std::env::temp_dir().join(format!("agent-rs-mkt-add-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(home.join("m/.codex-plugin")).unwrap();
+        std::fs::write(home.join("m/.codex-plugin/marketplace.json"), "{}").unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let call = |method: &str, target: &str, body: &str| {
+            crate::handle(
+                &Request {
+                    method: method.into(),
+                    target: target.into(),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: body.as_bytes().to_vec(),
+                },
+                &ctx,
+            )
+        };
+        for url in [
+            "https://github.com/o/r",
+            "github.com:o/r",
+            "x",
+            "./m",
+            "file:///m",
+            "~/m",
+        ] {
+            let q = url.replace(':', "%3A").replace('/', "%2F");
+            assert_eq!(
+                call("GET", &format!("/v1/marketplaces/branches?url={q}"), ""),
+                None,
+                "{url}"
+            );
+            if url != "~/m" {
+                assert_eq!(
+                    call("GET", &format!("/v1/marketplaces/detect?url={q}"), ""),
+                    None,
+                    "{url}"
+                );
+            }
+            let body = format!(r#"{{"url":"{url}","name":"n"}}"#);
+            assert_eq!(call("POST", "/v1/marketplaces", &body), None, "{url}");
+        }
+        for url in ["c:/m", "/m\u{fffd}"] {
+            let body = format!(r#"{{"url":"{url}","name":"n"}}"#);
+            assert_eq!(call("POST", "/v1/marketplaces", &body), None, "{url}");
+        }
+        let relative = |name: &str| (name == "HOME").then(|| "rel".to_owned());
+        let relative_ctx = Ctx {
+            env: &relative,
+            ..ctx
+        };
+        let add = Request {
+            method: "POST".into(),
+            target: "/v1/marketplaces".into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: br#"{"url":"~/m","name":"n"}"#.to_vec(),
+        };
+        assert_eq!(crate::handle(&add, &relative_ctx), None);
+        let detect = call("GET", "/v1/marketplaces/detect?url=~%2Fm", "").unwrap();
+        assert_eq!(
+            String::from_utf8(detect.body).unwrap(),
+            r#"{"status":"ambiguous","platforms":[],"manifests":[".codex-plugin/marketplace.json"],"message":"Could not tell marketplace type. Found .codex-plugin/marketplace.json."}"#
+        );
+        let mut left: Vec<_> = std::fs::read_dir(&home)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        left.sort();
+        assert_eq!(left, ["m"]);
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn platform_labels_join_like_the_original() {
+        assert_eq!(join_platform_labels(&["cursor"]), "Cursor");
+        assert_eq!(
+            join_platform_labels(&["claude-code", "cursor"]),
+            "Claude Code and Cursor"
+        );
+        assert_eq!(
+            join_platform_labels(&["claude-code", "cursor", "copilot-cli"]),
+            "Claude Code, Cursor, and Copilot CLI"
         );
     }
 

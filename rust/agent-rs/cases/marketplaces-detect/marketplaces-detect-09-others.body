@@ -1,0 +1,1 @@
+{"status":"ambiguous","platforms":[],"manifests":[".agents/plugins/marketplace.json",".codex-plugin/marketplace.json","marketplace.json"],"message":"Could not tell marketplace type. Found .agents/plugins/marketplace.json, .codex-plugin/marketplace.json, marketplace.json."}
