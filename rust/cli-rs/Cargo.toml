@@ -16,6 +16,7 @@ fs-layer-rs = { path = "../fs-layer-rs" }
 harness-rs = { path = "../harness-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
+js-json-rs = { path = "../js-json-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
