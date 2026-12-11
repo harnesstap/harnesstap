@@ -12,7 +12,7 @@ use apm_rs::project_config::{
 };
 use serde_json::{Map, Value, json};
 
-use super::{Ctx, Format, Printed, opt_str, output_format, print_json};
+use super::{Ctx, Format, Printed, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
 const MISSING_PROJECT_CONFIG_MESSAGE: &str =
@@ -196,7 +196,7 @@ fn json_error(value: Value) -> Printed {
 }
 
 fn danger(message: &str) -> Printed {
-    let mut printed = Printed::ui();
+    let mut printed = Printed::styled();
     printed.danger(message);
     printed.code = 1;
     printed
@@ -224,7 +224,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     }
 
     let config = &resolved.config;
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     for warning in &resolved.warnings {
         out.warn(warning);
     }
@@ -244,7 +244,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     out.kv("Inline plugins", &config.plugins.len().to_string());
 
     if config.profiles.is_empty() {
-        out.log("No profiles configured.");
+        out.info("No profiles configured.");
         return Some(out);
     }
     let rows: Vec<[String; 5]> = config
@@ -271,6 +271,8 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     if ctx.host.stdout_is_tty() {
         return None;
     }
+    // The table is not styled yet: a colored run goes to the original.
+    out.themed = true;
     out.log(&render_table(&rows)?);
     out.log("");
     let n = rows.len();
@@ -371,7 +373,7 @@ pub(super) fn validate(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return Some(printed);
     }
     let path = path_str(&resolved.config_path);
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     if result.valid {
         out.success(&format!("Project config is valid ({path})."));
         return Some(out);
@@ -472,7 +474,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return None;
     }
 
-    let themed = matches!(format, Format::Human);
+    let themed = matches!(format, Format::Human) && uncolored();
     let report = |result: Result<(String, String, Vec<String>), String>| match (result, &format) {
         (Ok((path, default, names)), Format::Json) => print_json(&json!({
             "config_path": path,
@@ -480,7 +482,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             "profiles": names,
         })),
         (Ok((path, default, names)), Format::Human) => {
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.success(&format!("Created project config at {path}."));
             out.kv("Default profile", &default);
             out.kv("Profiles", &names.join(", "));
@@ -489,7 +491,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         }
         (Err(m), Format::Json) => json_error(json!({ "error": m })),
         (Err(m), Format::Human) if m == PROJECT_CONFIG_EXISTS_MESSAGE => {
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.warn(&m);
             out.code = 1;
             out

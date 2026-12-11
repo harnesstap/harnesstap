@@ -147,7 +147,8 @@ if (process.argv.includes("--colored-only")) {
   process.exit(0);
 }
 
-const only = process.argv.includes("--projects-only");
+const coloredProjects = process.argv.includes("--colored-projects-only");
+const only = process.argv.includes("--projects-only") || coloredProjects;
 const results = new Array(only ? 0 : cases.length);
 let next = 0;
 async function worker() {
@@ -693,7 +694,7 @@ for (const db of [true, undefined]) {
 const sandboxEnv = (home, extra = {}) => {
   const env = { ...process.env };
   for (const k of ["HARNESSTAP_HOME", "HARNESSTAP_DEBUG", "GITHUB_TOKEN", "GH_TOKEN", "HARNESSTAP_TOKEN", "HARNESSTAP_CLOUD_TOKEN", "SOURCE_DATE_EPOCH"]) delete env[k];
-  return Object.assign(env, {
+  Object.assign(env, {
     HOME: home, XDG_CONFIG_HOME: `${home}/.config`, XDG_DATA_HOME: `${home}/.local/share`,
     XDG_CACHE_HOME: `${home}/.cache`, XDG_STATE_HOME: `${home}/.local/state`,
     HARNESSTAP_TELEMETRY: "0", NO_COLOR: "1", FORCE_COLOR: "0", TERM: "dumb", CI: "1", TZ: "UTC",
@@ -703,6 +704,9 @@ const sandboxEnv = (home, extra = {}) => {
     HARNESSTAP_CLOUD_URL: "http://127.0.0.1:9", HARNESSTAP_MCP_REGISTRY_URL: "http://127.0.0.1:9",
     HARNESSTAP_NO_INTERACTIVE: "1", HARNESSTAP_SKIP_UPDATE_CHECK: "1",
   }, extra);
+  // null in `extra` unsets the variable.
+  for (const [k, v] of Object.entries(extra)) if (v === null) delete env[k];
+  return env;
 };
 
 function writeTree(base, files = {}) {
@@ -754,6 +758,43 @@ function dumpDb(home) {
   return out;
 }
 
+// Colored project runs (`--colored-projects-only`, tests/fixtures/colored-project-runs.json):
+// about 24 project runs of each action that prints `ui` lines, each under the color settings
+// chalk and the `preAction` hook read (stdout is no terminal), plus `--no-color` after `--`.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-fixtures.mjs --colored-projects-only'
+if (coloredProjects) {
+  const picked = new Map();
+  for (const c of projects) {
+    const key = c.args[0];
+    if (["config", "targets", "pack", "approve", "deny", "policy", "audit"].includes(key)) {
+      picked.set(key, [...(picked.get(key) ?? []), c]);
+    }
+  }
+  const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+  const settings = [
+    [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
+    [on(null)], [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
+  ];
+  const colored = [];
+  for (const runs of picked.values()) {
+    // An odd stride, so it does not keep landing on the same flag of each tree.
+    const stride = Math.round(runs.length / 24) | 1;
+    for (const c of runs.filter((_, i) => i % stride === 0)) {
+      for (const [env, before = [], after = []] of settings) {
+        colored.push({ ...c, args: [...before, ...c.args, ...after], env: { ...c.env, ...env } });
+      }
+    }
+  }
+  const lock = projects.find((c) => c.args[0] === "approve" && c.label === "lock");
+  for (const args of [["policy", "explain", "--", "--no-color"], ["approve", "--list", "--", "--no-color"]]) {
+    colored.push({ ...lock, args, env: on("3") });
+  }
+  projects.splice(0, projects.length, ...colored);
+}
+
 const projectResults = new Array(projects.length);
 let nextProject = 0;
 async function projectWorker() {
@@ -803,6 +844,12 @@ async function projectWorker() {
   }
 }
 await Promise.all(Array.from({ length: 8 }, projectWorker));
+if (coloredProjects) {
+  if (!projectResults.some((c) => c.stdout.includes("\x1b[") || c.stderr.includes("\x1b["))) throw new Error("no colored output recorded");
+  writeFileSync(join(here, "fixtures", "colored-project-runs.json"), `${JSON.stringify(projectResults, null, 1)}\n`);
+  console.log(`${projectResults.length} colored project runs`);
+  process.exit(0);
+}
 writeFileSync(join(here, "fixtures", "projects.json"), `${JSON.stringify(projectResults, null, 1)}\n`);
 console.log(`${projectResults.length} project runs`);
 

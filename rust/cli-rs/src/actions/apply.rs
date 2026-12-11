@@ -16,7 +16,7 @@ use super::apply_local::{Opts, apply_local};
 use super::harness::open;
 use super::resource::wizard;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, uncolored};
 use crate::commander::ActionCall;
 
 const NOTHING_TO_APPLY: &str = "Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.";
@@ -97,7 +97,7 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
     let mut out = Printed::ui();
     out.themed = !json;
     if !json {
-        out.log(&format!("→ project {root}"));
+        out.muted(&format!("→ project {root}"));
     }
     let refusal = if plugins.is_empty() {
         manifest_has_no_selectors(&root, flag(call, "dryRun"))?;
@@ -120,6 +120,8 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
     };
     out.stderr = refusal.stderr;
     out.code = refusal.code;
+    // The muted destination line and a plain `fail`: styled.
+    out.themed = !json && uncolored();
     if !ctx.answers(out.themed) {
         return None;
     }

@@ -1,10 +1,15 @@
 //! Actions answered without the original, one module per command group. Each builds its
-//! whole output in memory; `lib.rs` prints it unless it is themed and colors are on. An
+//! whole output in memory; `lib.rs` prints it unless it is themed and colors are on. `ui`
+//! lines are styled with the run's theme ([`set_theme`]); an output made only of them is
+//! [`Printed::styled`], printed in color too. An
 //! action that writes files or the database decides its outcome first and writes only when
 //! [`Ctx::answers`] says that outcome is printed, so the original never runs after a partial
 //! write.
 
+use std::cell::Cell;
+
 use serde_json::Value;
+use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success, render_warn};
 
 use crate::Host;
 use crate::commander::ActionCall;
@@ -63,7 +68,8 @@ pub struct Printed {
     pub stdout: String,
     pub stderr: String,
     pub code: u8,
-    /// The output goes through `ui.theme` (colored when chalk has colors).
+    /// The output goes through `ui.theme` in a way Rust does not color yet (a table, or a run
+    /// Rust does not color): printed only when the run is plain.
     pub themed: bool,
 }
 
@@ -147,14 +153,42 @@ pub(crate) fn opt_str<'a>(call: &'a ActionCall, key: &str) -> Option<&'a str> {
     call.opts().get(key).and_then(Value::as_str)
 }
 
-/// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`): themed.
+thread_local! {
+    static THEME: Cell<Option<Theme>> = const { Cell::new(None) };
+}
+
+/// The theme `ui` lines of this run are styled with; `None` when colors are on but Rust does
+/// not color this run (see `lib.rs`), which hands back every themed output.
+pub(crate) fn set_theme(theme: Option<Theme>) {
+    THEME.set(theme);
+}
+
+fn theme() -> Theme {
+    THEME.get().unwrap_or_default()
+}
+
+/// Whether a [`Printed::styled`] output is themed: Rust cannot color this run.
+pub(crate) fn uncolored() -> bool {
+    THEME.get().is_none()
+}
+
+/// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`), styled with the run's theme.
 impl Printed {
+    /// Themed: a colored run goes to the original (tables and other output not styled yet).
     fn ui() -> Self {
         Printed {
             stdout: String::new(),
             stderr: String::new(),
             code: 0,
             themed: true,
+        }
+    }
+
+    /// Only the `ui` lines below and plain text: printed in color as well.
+    fn styled() -> Self {
+        Printed {
+            themed: uncolored(),
+            ..Self::ui()
         }
     }
 
@@ -166,28 +200,40 @@ impl Printed {
 
     /// `ui.success`.
     fn success(&mut self, message: &str) {
-        self.log(&format!("✓ {message}"));
+        self.log(&render_success(&theme(), message, None));
     }
 
     /// `ui.warn`.
     fn warn(&mut self, message: &str) {
-        self.log(&format!("⚠ {message}"));
+        self.log(&render_warn(&theme(), message, None));
     }
 
     /// `ui.danger` (stderr).
     fn danger(&mut self, message: &str) {
-        self.stderr.push_str(&format!("✗ {message}\n"));
+        self.stderr.push_str(&format!(
+            "{}\n",
+            render_danger(&theme(), message, None, None)
+        ));
     }
 
     /// `ui.hint`.
     fn hint(&mut self, message: &str) {
-        self.log(&format!("  → {message}"));
+        self.log(&render_hint(&theme(), message));
+    }
+
+    /// `ui.info` and `ui.dim`.
+    fn info(&mut self, message: &str) {
+        self.log(&theme().style(Token::Info, message));
+    }
+
+    /// `console.log(ui.theme.muted(line))`.
+    fn muted(&mut self, line: &str) {
+        self.log(&theme().style(Token::Muted, line));
     }
 
     /// `ui.kvBlock` rows with the default key width and indent.
     fn kv(&mut self, key: &str, value: &str) {
-        let pad = 20usize.saturating_sub(emit_rs::js::utf16_len(key));
-        self.log(&format!("  {key}{}  {value}", " ".repeat(pad)));
+        self.log(&render_kv(&theme(), key, value, 20, 2));
     }
 }
 

@@ -220,6 +220,25 @@ fn themed_output_is_plain(host: &dyn Host, args: &[String]) -> bool {
         && (!host.stdout_is_tty() || host.var("TERM").as_deref() == Some("dumb"))
 }
 
+/// The theme an action's `ui` lines are styled with: chalk's stdout level and `NO_COLOR`, and
+/// `disableColor()` from the `preAction` hook when commander parsed `--no-color`. `None` when
+/// that colors on a terminal (not recorded yet) or on Windows (chalk reads `os.release()`), or
+/// when it is plain but `themed_output_is_plain` cannot tell (not recorded either).
+fn action_theme(host: &dyn Host, args: &[String], call: &commander::ActionCall) -> Option<Theme> {
+    let release = cfg!(windows).then_some("0");
+    let tty = host.stdout_is_tty();
+    let mut theme = Theme::detect(&|n| host.var(n), args, tty, release);
+    if call.opts_with_globals().get("color") == Some(&serde_json::Value::Bool(false)) {
+        theme.disable_color();
+    }
+    let answered = if theme.color_enabled() {
+        !(tty || cfg!(windows))
+    } else {
+        themed_output_is_plain(host, args)
+    };
+    answered.then_some(theme)
+}
+
 /// The theme `printRootHelp`, commander's `formatHelp` and `printHelpCommand` style with:
 /// chalk's stdout level, `NO_COLOR`, and `disableColor()` when `--no-color` is anywhere in argv. `None` on Windows
 /// when it would color: chalk reads `os.release()` there, which the host does not give.
@@ -456,7 +475,9 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             // Whether output is printed by the Rust answer: themed output only when it
             // would be plain. The update notice now runs after a Rust action
             // (`Outcome::Acted`), so the exit code no longer decides it.
-            let plain = themed_output_is_plain(host, args);
+            let theme = action_theme(host, args, &call);
+            actions::set_theme(theme);
+            let plain = theme.is_some_and(|t| !t.color_enabled());
             let shown = move |_code: u8, themed: bool| !themed || plain;
             let Some(printed) = actions::run(&call, host, args, &shown) else {
                 return Outcome::Original;

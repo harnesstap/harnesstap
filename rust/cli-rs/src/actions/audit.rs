@@ -100,7 +100,7 @@ impl Out {
         self.failed = true;
     }
     fn info(&mut self, message: &str) {
-        self.p.log(message);
+        self.p.info(message);
     }
     fn warn(&mut self, message: &str) {
         self.p.warn(message);
@@ -155,7 +155,7 @@ fn print_policy(out: &mut Out, policy: &Evaluation) {
 /// `printHuman`.
 fn human_result(r: &AuditResult, o: &AuditOptions<'_>) -> Printed {
     let mut out = Out {
-        p: Printed::ui(),
+        p: Printed::styled(),
         failed: false,
     };
     for f in &r.findings {
@@ -220,7 +220,7 @@ fn human_result(r: &AuditResult, o: &AuditOptions<'_>) -> Printed {
         _ => out.fail(&summary),
     }
     let mut p = out.p;
-    p.themed = !p.stdout.is_empty();
+    p.themed &= !p.stdout.is_empty();
     p.code = if out.failed { 1 } else { r.exit_code };
     p
 }
