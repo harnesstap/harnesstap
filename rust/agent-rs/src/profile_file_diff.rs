@@ -2,20 +2,24 @@
 //! `src/agent/profile-file-diff-handlers.ts`, `getManagedFileDiff` in
 //! `src/services/profile-file-diff.ts`): the expected and current text of one managed file.
 //!
-//! Answered: every body check, a profile that is missing or not tagged `profile`, and a project
-//! where no harness is detected (or `harness` filters them all out), which has no expected files:
-//! the `agent` live-file echo or `Path is not a managed file`.
+//! Answered: every body check, a profile that is missing or not tagged `profile`, a project where
+//! no harness is detected (or `harness` filters them all out), which has no expected files (the
+//! `agent` live-file echo or `Path is not a managed file`), and a project where a harness is
+//! detected, without a `resource`: the files `generateFiles` would write for the profile stack
+//! (`mergePluginsForApply`), matched by path, or a stacked dependency that is missing.
 //!
 //! Held (`None`, the original answers): the home scope for a profile and for `empty`
-//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a project where a harness is
-//! detected (`generateFiles` over `mergePluginsForApply`), a relative project path, a project
-//! folder with a git `origin` or a stored snapshot, a name `decodeURIComponent` rejects, a path or
-//! project path holding U+FFFD, and a library that cannot be read.
+//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a `resource` when a harness is
+//! detected (`resourceKeyFromManagedPath` and the MCP and host config scoping are not ported),
+//! what `generateFiles` holds or throws, a relative project path, a project folder with a git
+//! `origin` or a stored snapshot, a name `decodeURIComponent` rejects, a path or project path
+//! holding U+FFFD, and a library that cannot be read.
 
 use emit_rs::js::trim;
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
 use js_json_rs::JsonValue;
 use serde_json::json;
+use serializers_rs::profile_owned_paths::normalize_managed_path;
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
@@ -134,12 +138,37 @@ pub(crate) fn handle_profile_file_diff(
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    let root = match project_root_without_expected_files(&parsed, ctx)? {
-        Ok(root) => root,
+    let (root, expected) = match project_expected_files(&parsed, ctx)? {
+        Ok(found) => found,
         Err(message) => return failed("file_diff_failed", message),
     };
-    // No expected files, so nothing matches.
+    // `findExpectedManagedFile` by identity is not ported.
+    if parsed.resource.is_some() && !expected.is_empty() {
+        return None;
+    }
     let live_absolute = resolve_live_absolute(&parsed.path, &root);
+    if let Some((path, content)) = expected
+        .iter()
+        .find(|(path, _)| paths_refer_to_same_managed_file(path, &parsed.path, &root))
+    {
+        // `resolveCurrentAbsolute` without a resource.
+        let relative = normalize_managed_path(path, Some(&root));
+        let absolute = if std::path::Path::new(&live_absolute).exists() {
+            live_absolute
+        } else {
+            serializers_rs::js::join(&[&root, &relative])
+        };
+        let current = read_live_file(&absolute);
+        return Some(Response::json(
+            200,
+            &json!({
+                "path": relative,
+                "absolute_path": absolute,
+                "expected": content,
+                "current": current,
+            }),
+        ));
+    }
     if let Some((kind, _)) = &parsed.resource
         && kind == "agent"
         && let Some(live) = read_live_file(&live_absolute)
@@ -147,7 +176,7 @@ pub(crate) fn handle_profile_file_diff(
         return Some(Response::json(
             200,
             &json!({
-                "path": normalize_managed_path(&live_absolute, &root),
+                "path": normalize_managed_path(&live_absolute, Some(&root)),
                 "absolute_path": live_absolute,
                 "expected": live,
                 "current": live,
@@ -155,6 +184,13 @@ pub(crate) fn handle_profile_file_diff(
         ));
     }
     failed("file_diff_failed", not_managed(&parsed.path))
+}
+
+/// `pathsReferToSameManagedFile`.
+fn paths_refer_to_same_managed_file(left: &str, right: &str, root: &str) -> bool {
+    let a = normalize_managed_path(left, Some(root));
+    let b = normalize_managed_path(right, Some(root));
+    a == b || a.ends_with(&format!("/{b}")) || b.ends_with(&format!("/{a}"))
 }
 
 /// `Path is not a managed file for this profile: ...`.
@@ -189,14 +225,17 @@ pub(crate) fn parse_request(
     Some(parsed)
 }
 
-/// `collectExpectedManagedFiles` where it has no expected files: `Ok(root)` for a project
-/// where no harness is detected (or `harness` filters them all out), `Err(warning)` for a
-/// profile that is missing or not tagged `profile`. `None` holds every other branch; nothing
-/// here writes.
-pub(crate) fn project_root_without_expected_files(
+/// An expected file: its path as `generateFiles` gives it, and its content.
+pub(crate) type ExpectedFile = (String, String);
+
+/// The expected files of a project (`collectExpectedManagedFiles`, project scope): `Ok((root,
+/// files))`, none where no harness is detected (or `harness` filters them all out) or for
+/// `empty`; `Err(message)` for a profile that is missing or not tagged `profile`, or a stacked
+/// dependency that is missing. `None` holds every other branch; nothing here writes.
+pub(crate) fn project_expected_files(
     parsed: &Parsed,
     ctx: &Ctx,
-) -> Option<Result<String, String>> {
+) -> Option<Result<(String, Vec<ExpectedFile>), String>> {
     // A lone surrogate the original would echo back.
     let echoed = [Some(parsed.path.as_str()), parsed.project_path.as_deref()];
     if echoed.into_iter().flatten().any(|s| s.contains('\u{FFFD}')) {
@@ -226,16 +265,7 @@ pub(crate) fn project_root_without_expected_files(
     }
     // The home scope's `applyProfilePlugin` dry run is held.
     let root = root?;
-    let detected = harness_rs::scanner::detect_platforms(&root);
-    let platforms = detected
-        .iter()
-        .filter(|id| parsed.harness.as_deref().is_none_or(|h| h == **id));
-    // ponytail: generateFiles over mergePluginsForApply is not ported, so any detected harness
-    // holds; port it to answer projects with expected files.
-    if !is_empty_builtin && platforms.count() > 0 {
-        return None;
-    }
-    // `snapshotPreviousPaths` runs here and can throw; a stored snapshot holds.
+    // `snapshotPreviousPaths` runs on every project branch and can throw; a stored snapshot holds.
     let identity = resolve_project_identity("/", &root);
     if identity == Identity::Origin {
         return None;
@@ -251,30 +281,53 @@ pub(crate) fn project_root_without_expected_files(
     {
         return None;
     }
-    Some(Ok(root))
-}
-
-/// `normalizeManagedPath` with a root.
-pub(crate) fn normalize_managed_path(path: &str, root_path: &str) -> String {
-    let mut normalized = path.replace('\\', "/");
-    if let Some(rest) = normalized.strip_prefix("~/") {
-        normalized = rest.to_owned();
+    let platforms: Vec<String> = harness_rs::scanner::detect_platforms(&root)
+        .into_iter()
+        .filter(|id| parsed.harness.as_deref().is_none_or(|h| h == *id))
+        .map(str::to_owned)
+        .collect();
+    if is_empty_builtin || platforms.is_empty() {
+        return Some(Ok((root, Vec::new())));
     }
-    let root = root_path.replace('\\', "/");
-    let root = root.strip_suffix('/').unwrap_or(&root);
-    if normalized == root || normalized.starts_with(&format!("{root}/")) {
-        let rest = &normalized[root.len()..];
-        normalized = rest.strip_prefix('/').unwrap_or(rest).to_owned();
+    let held = |e: &String| e.starts_with(serializers_rs::HELD_PREFIX);
+    let plugin_ids = match plugin_model_rs::profile::collect_profile_plugin_ids(&mctx, &plugin) {
+        Ok(ids) => ids,
+        Err(e) if held(&e) => return None,
+        Err(e) => return Some(Err(e)),
+    };
+    let merged = plugin_model_rs::apply_merge::merge_plugins_for_apply(&mctx, &plugin_ids).ok()?;
+    let material = merged
+        .resources
+        .iter()
+        .filter(|r| r.resource.resource_type != "plugin")
+        .map(serde_json::to_value)
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
+    let options = serializers_rs::applier::GenerateFilesOptions {
+        target: Some(serializers_rs::base::SerializerTarget::Project),
+        claude_config: merged.claude.as_ref(),
+        ..Default::default()
+    };
+    // A failure is a warning the original echoes; only holds and its own messages are known, so
+    // every failure holds.
+    let generated =
+        serializers_rs::applier::generate_files(&mctx, &material, &platforms, &root, &options)
+            .ok()?;
+    // `uniqueExpectedFiles`: the first file for each path.
+    let mut files: Vec<ExpectedFile> = Vec::new();
+    for file in generated.iter().flat_map(|result| &result.files) {
+        let text = |key: &str| file.get(key).and_then(serde_json::Value::as_str);
+        let (path, content) = (text("path")?, text("content")?);
+        if !files.iter().any(|(p, _)| p == path) {
+            files.push((path.to_owned(), content.to_owned()));
+        }
     }
-    normalized
-        .strip_prefix("./")
-        .unwrap_or(&normalized)
-        .to_owned()
+    Some(Ok((root, files)))
 }
 
 /// `resolveLiveAbsolute`.
 fn resolve_live_absolute(path: &str, root_path: &str) -> String {
-    let normalized = normalize_managed_path(path, root_path);
+    let normalized = normalize_managed_path(path, Some(root_path));
     if normalized.starts_with('/') {
         return normalized;
     }
@@ -303,11 +356,22 @@ mod tests {
     }
 
     #[test]
-    fn managed_paths_normalize_against_the_root() {
-        assert_eq!(normalize_managed_path("/r/p/a.md", "/r/p/"), "a.md");
-        assert_eq!(normalize_managed_path("/r/p", "/r/p"), "");
-        assert_eq!(normalize_managed_path("~/./x", "/r"), "x");
-        assert_eq!(normalize_managed_path("/r/pq/a", "/r/p"), "/r/pq/a");
+    fn live_paths_resolve_against_the_root() {
+        assert!(paths_refer_to_same_managed_file(
+            "/r/.claude/a.md",
+            "./.claude/a.md",
+            "/r"
+        ));
+        assert!(paths_refer_to_same_managed_file(
+            ".claude/a.md",
+            "a.md",
+            "/r"
+        ));
+        assert!(!paths_refer_to_same_managed_file(
+            ".claude/a.md",
+            "b/a.md",
+            "/r"
+        ));
         assert_eq!(resolve_live_absolute("a/../b.md", "/r"), "/r/b.md");
         assert_eq!(resolve_live_absolute("/abs/x", "/r"), "/abs/x");
     }

@@ -28,8 +28,8 @@ use serializers_rs::scanner::ScanResult;
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::profile_file_diff::normalize_managed_path;
 use crate::{Ctx, Request, Response};
+use serializers_rs::profile_owned_paths::normalize_managed_path;
 
 /// `PROFILE_PLUGIN_TAG`.
 const PROFILE_PLUGIN_TAG: &str = "profile";
@@ -488,7 +488,7 @@ fn discard_source_paths(results: &[ScanResult], origin: &str, ht_dir: &str) -> V
         if source.is_empty() || source == "manual" {
             continue;
         }
-        let normalized = normalize_managed_path(source, origin);
+        let normalized = normalize_managed_path(source, Some(origin));
         if normalized.is_empty()
             || paths.contains(&normalized)
             || is_merged_container(text(resource, "type"), raw_source, origin)
@@ -514,7 +514,7 @@ fn is_file_in(path: &str, file: &str) -> bool {
 
 /// `isMergedContainerResource`: a resource that lives inside a shared config file.
 fn is_merged_container(kind: &str, source: &str, origin: &str) -> bool {
-    let path = normalize_managed_path(source, origin);
+    let path = normalize_managed_path(source, Some(origin));
     if path.is_empty() {
         return false;
     }

@@ -1,0 +1,1 @@
+{"path":".claude/skills/review/SKILL.md","absolute_path":"/tmp/ht-agent-projects/profile-file-diff/claude/.claude/skills/review/SKILL.md","expected":"---\nname: review\ndescription: Review code\n---\nReview it.\n","current":null}

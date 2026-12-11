@@ -2,19 +2,22 @@
 //! `src/agent/profile-restore-file-handlers.ts`, `restoreManagedFile` in
 //! `src/services/profile-restore-file.ts`): writes the expected content of one managed file.
 //!
-//! Answered: every body check, a profile that is missing or not tagged `profile`, and a project
-//! where no harness is detected (or `harness` filters them all out), which has no expected files,
-//! so the answer is always `Path is not a managed file` and nothing is written. Every branch that
-//! could reach the write is held before any write.
+//! Answered: the scopes `profile_file_diff` answers (a `resource` field is ignored): every body
+//! check, a profile that is missing or not tagged `profile`, a stacked dependency that is
+//! missing, a project with no expected files (`Path is not a managed file`, nothing written) and
+//! a project where a harness is detected: the matching expected file is written (its folders
+//! created) and its paths answered.
 //!
-//! Held (`None`, the original answers): the same branches as `profile_file_diff`: the home scope
-//! for a profile and for `empty`, a project where a harness is detected, a relative project path,
-//! a project folder with a git `origin` or a stored snapshot, a name `decodeURIComponent` rejects,
-//! a path or project path holding U+FFFD, and a library that cannot be read.
+//! Held (`None`, the original answers): the same branches as `profile_file_diff`, and a write
+//! that fails (the original's message is Node's); every hold comes before any write but the
+//! folders a failed write created, which the original creates too.
 
-use crate::profile_file_diff::{
-    failed, not_managed, parse_request, project_root_without_expected_files,
-};
+use std::path::Path;
+
+use serde_json::json;
+use serializers_rs::profile_owned_paths::normalize_managed_path;
+
+use crate::profile_file_diff::{failed, not_managed, parse_request, project_expected_files};
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/restore-file$`: the still-encoded name.
@@ -34,12 +37,27 @@ pub(crate) fn handle_profile_restore_file(
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    // No expected files, so nothing matches and nothing is written.
-    let message = match project_root_without_expected_files(&parsed, ctx)? {
-        Ok(_) => not_managed(&parsed.path),
-        Err(message) => message,
+    let (root, expected) = match project_expected_files(&parsed, ctx)? {
+        Ok(found) => found,
+        Err(message) => return failed("restore_file_failed", message),
     };
-    failed("restore_file_failed", message)
+    let requested = normalize_managed_path(&parsed.path, None);
+    let Some((path, content)) = expected.iter().find(|(path, _)| {
+        normalize_managed_path(path, Some(&root)) == requested
+            || normalize_managed_path(path, None) == requested
+    }) else {
+        return failed("restore_file_failed", not_managed(&parsed.path));
+    };
+    let relative = normalize_managed_path(path, Some(&root));
+    let absolute = serializers_rs::js::join(&[&root, &relative]);
+    if let Some(parent) = Path::new(&absolute).parent() {
+        std::fs::create_dir_all(parent).ok()?;
+    }
+    std::fs::write(&absolute, content).ok()?;
+    Some(Response::json(
+        200,
+        &json!({"path": relative, "absolute_path": absolute}),
+    ))
 }
 
 #[cfg(test)]
@@ -66,9 +84,9 @@ mod tests {
         }
     }
 
-    /// Every branch that could reach the write holds, and nothing on disk changes.
+    /// The held branches hold before touching anything, and nothing on disk changes.
     #[test]
-    fn branches_that_could_write_hold_before_touching_anything() {
+    fn held_branches_hold_before_touching_anything() {
         let root = std::env::temp_dir().join(format!("agent-rs-restore-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let home = root.join("home");
@@ -124,7 +142,6 @@ mod tests {
         let held = [
             post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            post("work", &in_project(&claude, "CLAUDE.md")),
             post("work", &in_project(&snap, "CLAUDE.md")),
             post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
@@ -138,8 +155,12 @@ mod tests {
         for (i, request) in held.iter().enumerate() {
             assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
         }
-        let answered = crate::handle(&post("work", &in_project(&bare, "CLAUDE.md")), &ctx).unwrap();
-        assert_eq!(answered.status, 400);
+        // A detected harness with nothing in the profile has no expected files either.
+        for dir in [&bare, &claude] {
+            let answered =
+                crate::handle(&post("work", &in_project(dir, "CLAUDE.md")), &ctx).unwrap();
+            assert_eq!(answered.status, 400);
+        }
         assert_eq!(
             std::fs::read_to_string(root.join("claude/CLAUDE.md")).unwrap(),
             "mine\n"
