@@ -175,7 +175,7 @@ pub(crate) fn to_contents_resource(
 }
 
 /// `registeredHarnessIds`.
-fn registered_harness_ids(mctx: &models_rs::Ctx) -> Option<Vec<String>> {
+pub(crate) fn registered_harness_ids(mctx: &models_rs::Ctx) -> Option<Vec<String>> {
     Some(
         models_rs::harness::get_harness_preference(mctx)
             .ok()?

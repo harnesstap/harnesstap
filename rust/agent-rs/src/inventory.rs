@@ -991,14 +991,44 @@ fn location_resource(
     Ok(Value::Object(row))
 }
 
-/// `scanCursorHostManagedSkills(homeRoot)`. `Err(())` holds.
+/// `scanCursorHostManagedSkills(homeRoot)` as inventory rows. `Err(())` holds.
 fn cursor_host_managed_skills(home_root: &str, configured: &str) -> Result<Vec<Value>, ()> {
+    Ok(scan_cursor_host_managed_skills(home_root, configured)?
+        .into_iter()
+        .map(|skill| {
+            json!({
+                "id": "",
+                "type": "skill",
+                "name": skill.name,
+                "description": skill.description,
+                "source": skill.source,
+                "origin_kind": "manual",
+                "namespace": "",
+                "origin_ref": null,
+            })
+        })
+        .collect())
+}
+
+/// One `CursorHostManagedSkill`.
+pub(crate) struct HostSkill {
+    pub(crate) name: String,
+    pub(crate) source: String,
+    pub(crate) description: String,
+}
+
+/// `scanCursorHostManagedSkills(homeRoot)`, sorted by name. `Err(())` holds: a folder or
+/// `SKILL.md` that is not UTF-8.
+pub(crate) fn scan_cursor_host_managed_skills(
+    home_root: &str,
+    configured: &str,
+) -> Result<Vec<HostSkill>, ()> {
     let full = resolve_configured_path(home_root, configured);
     let Ok(entries) = fs::read_dir(&full) else {
         return Ok(Vec::new());
     };
     let display_root = configured.strip_suffix('/').unwrap_or(configured);
-    let mut skills: Vec<(String, Value)> = Vec::new();
+    let mut skills = Vec::new();
     for entry in entries {
         let Ok(entry) = entry else { continue };
         let entry = entry.file_name().into_string().map_err(|_| ())?;
@@ -1029,23 +1059,14 @@ fn cursor_host_managed_skills(home_root: &str, configured: &str) -> Result<Vec<V
             .map(|n| models_rs::js_trim(&n).to_owned())
             .filter(|n| !n.is_empty())
             .unwrap_or_else(|| entry.clone());
-        let description = field("description").unwrap_or_default();
-        skills.push((
-            name.clone(),
-            json!({
-                "id": "",
-                "type": "skill",
-                "name": name,
-                "description": description,
-                "source": format!("{display_root}/{entry}/SKILL.md"),
-                "origin_kind": "manual",
-                "namespace": "",
-                "origin_ref": null,
-            }),
-        ));
+        skills.push(HostSkill {
+            name,
+            source: format!("{display_root}/{entry}/SKILL.md"),
+            description: field("description").unwrap_or_default(),
+        });
     }
-    skills.sort_by(|a, b| collate_rs::locale_compare(&a.0, &b.0));
-    Ok(skills.into_iter().map(|(_, v)| v).collect())
+    skills.sort_by(|a, b| collate_rs::locale_compare(&a.name, &b.name));
+    Ok(skills)
 }
 
 /// `THIRD_PARTY_SETTING_KEYS`.

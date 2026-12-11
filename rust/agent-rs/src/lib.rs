@@ -26,6 +26,7 @@ mod library_resource_files;
 mod library_resources;
 mod marketplaces;
 mod plugin_resource_show;
+mod profile_apply_preview;
 mod profile_attachments;
 mod profile_cut;
 mod profile_detail;
@@ -191,6 +192,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
         ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
+        ("POST", "/v1/profiles/apply-preview") => {
+            profile_apply_preview::handle_profile_apply_preview(request, ctx)?
+        }
         ("PATCH", path) if profile_detail::detail_segment(path).is_some() => {
             profile_patch::handle_profile_patch(
                 request,

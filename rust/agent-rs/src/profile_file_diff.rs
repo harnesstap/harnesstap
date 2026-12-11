@@ -49,7 +49,7 @@ pub(crate) struct Parsed {
     pub(crate) project_path: Option<String>,
     pub(crate) harness: Option<String>,
     pub(crate) path: String,
-    resource: Option<(String, String)>,
+    pub(crate) resource: Option<(String, String)>,
 }
 
 /// `parseFileDiffBody`; without `with_resource`, `parseRestoreFileBody`.

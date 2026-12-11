@@ -1,0 +1,3 @@
+{"name": "profile-apply-preview-registered-01-home-notprof", "method": "POST", "path": "/v1/profiles/apply-preview", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"profile\": \"notprof\", \"scope\": \"home\"}"}
+{"name": "profile-apply-preview-registered-02-home-missing", "method": "POST", "path": "/v1/profiles/apply-preview", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"profile\": \"nope\", \"scope\": \"home\"}"}
+{"name": "profile-apply-preview-registered-03-project-missing", "method": "POST", "path": "/v1/profiles/apply-preview", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"profile\": \"nope\", \"scope\": \"project\", \"projectPath\": \"/tmp/ht-agent-projects/x\"}"}
