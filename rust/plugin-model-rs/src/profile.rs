@@ -1,10 +1,20 @@
 //! Profile plugins: `isProfilePlugin` (`src/constants/profile.ts`), `listProfilePluginsCommand`
-//! (`src/services/profile-commands.ts`) and `getActiveProfileName`
-//! (`src/services/active-profile.ts`).
+//! (`src/services/profile-commands.ts`), `getActiveProfileName`
+//! (`src/services/active-profile.ts`) and `collectProfilePluginIds`
+//! (`src/services/profile-apply.ts`).
 
-use models_rs::{Ctx, Result};
+use std::collections::{HashSet, VecDeque};
 
-use crate::{Plugin, get_plugin_by_name, list_plugins};
+use models_rs::{Ctx, Result, js_trim};
+use serde_json::Value;
+
+use crate::dependency::parse_dependency_ref;
+use crate::extends::list_composed_dependencies;
+use crate::resolve::{ParsedPluginSelector, parse_plugin_selector};
+use crate::{
+    Plugin, get_plugin_by_name, get_plugin_by_published_identity, list_plugins,
+    resolve_plugin_selector,
+};
 
 /// `PROFILE_PLUGIN_TAG`.
 pub const PROFILE_PLUGIN_TAG: &str = "profile";
@@ -34,6 +44,86 @@ pub fn list_profile_plugins(ctx: &Ctx) -> Result<Vec<Plugin>> {
     Ok(profiles)
 }
 
+/// `isProfileStackDependency`: catalog refs and local refs that are not paths.
+pub fn is_profile_stack_dependency(reference: &str) -> bool {
+    let parsed = parse_dependency_ref(reference);
+    match parsed.source_kind {
+        "catalog" => true,
+        "local" => !(parsed.origin_ref.starts_with("./") || parsed.origin_ref.starts_with("../")),
+        _ => false,
+    }
+}
+
+/// `normalizeVersionConstraint`.
+fn normalize_version_constraint(constraint: &str) -> Option<&str> {
+    let trimmed = js_trim(constraint);
+    (!trimmed.is_empty() && trimmed != "*" && trimmed != "latest").then_some(trimmed)
+}
+
+/// `resolveDependencyPlugin`: the published identity first (any failure falls through), then
+/// `name@constraint`, then the bare name.
+fn resolve_dependency_plugin(
+    ctx: &Ctx,
+    dependency_name: &str,
+    version_constraint: &Value,
+) -> Result<Option<Plugin>> {
+    // ponytail: `.trim()` on a non-string throws a JS engine message; held until a case needs it.
+    let Value::String(version_constraint) = version_constraint else {
+        return Err("Held: collectProfilePluginIds with a non-string version_constraint".into());
+    };
+    let constraint = normalize_version_constraint(version_constraint);
+    if let Ok(ParsedPluginSelector::Published {
+        org,
+        catalog,
+        name,
+        version,
+    }) = parse_plugin_selector(dependency_name)
+        && let Some(version) = constraint.map(str::to_owned).or(version)
+        && let Ok(Some(plugin)) =
+            get_plugin_by_published_identity(ctx, &name, &version, Some(&org), Some(&catalog))
+    {
+        return Ok(Some(plugin));
+    }
+    if let Some(constraint) = constraint
+        && let Some(plugin) =
+            resolve_plugin_selector(ctx, &format!("{dependency_name}@{constraint}"))?
+    {
+        return Ok(Some(plugin));
+    }
+    resolve_plugin_selector(ctx, dependency_name)
+}
+
+/// `collectProfilePluginIds`: the profile and the plugins it stacks, breadth first.
+pub fn collect_profile_plugin_ids(ctx: &Ctx, profile: &Plugin) -> Result<Vec<String>> {
+    let mut ordered = Vec::new();
+    let mut queue = VecDeque::from([profile.clone()]);
+    let mut visited = HashSet::new();
+    while let Some(plugin) = queue.pop_front() {
+        if !visited.insert(plugin.id.clone()) {
+            continue;
+        }
+        ordered.push(plugin.id.clone());
+        for dependency in list_composed_dependencies(ctx, &plugin.id)? {
+            if !is_profile_stack_dependency(&dependency.reference) {
+                continue;
+            }
+            let Some(resolved) = resolve_dependency_plugin(
+                ctx,
+                &dependency.reference,
+                &dependency.version_constraint,
+            )?
+            else {
+                return Err(format!(
+                    "Missing local plugin dependency \"{}\" referenced by profile \"{}\"",
+                    dependency.reference, plugin.name
+                ));
+            };
+            queue.push_back(resolved);
+        }
+    }
+    Ok(ordered)
+}
+
 /// `getActiveProfileName`: a non-empty string `name` in `active-profile.json`, except `empty`.
 pub fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
     let path =
@@ -54,6 +144,14 @@ fn profile_name_from(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stack_dependencies() {
+        assert!(is_profile_stack_dependency("dep"));
+        assert!(is_profile_stack_dependency("org/cat/name"));
+        assert!(!is_profile_stack_dependency("./dep"));
+        assert!(!is_profile_stack_dependency("mp@mkt"));
+    }
 
     #[test]
     fn profile_names() {

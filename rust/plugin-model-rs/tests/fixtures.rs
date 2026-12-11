@@ -253,6 +253,11 @@ fn call(ctx: &Ctx, home: &str, f: &str, a: &[Value]) -> Result<Value> {
         "isLocalFilesystemSource" => json!(resolve::is_local_filesystem_source(s(0))),
         "isFrozenPlugin" => json!(is_frozen_plugin(&from::<Plugin>(&a[0])?)),
         "mergePluginsById" => to_value(merge_plugins_by_id(ctx, &strs(0))?),
+        "mergePluginsForApply" => to_value(apply_merge::merge_plugins_for_apply(ctx, &strs(0))?),
+        "collectProfilePluginIds" => to_value(profile::collect_profile_plugin_ids(
+            ctx,
+            &plugin_arg(ctx, &a[0])?,
+        )?),
         "createPlugin" => to_value(create_plugin(ctx, &from(&a[0])?)?),
         "stampPluginOrigin" => {
             stamp_plugin_origin(ctx, s(0), &from(&a[1])?)?;

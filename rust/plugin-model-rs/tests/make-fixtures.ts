@@ -40,6 +40,8 @@ import * as dependencyGraph from "../../../src/services/resolve/dependency-graph
 import * as pluginOverrides from "../../../src/services/plugin-overrides.ts";
 import * as pluginSelector from "../../../src/services/plugin-selector.ts";
 import * as marketplaceRegistry from "../../../src/services/marketplace-registry.ts";
+import * as applyMerge from "../../../src/services/plugin-apply-merge.ts";
+import * as profileApply from "../../../src/services/profile-apply.ts";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -113,6 +115,8 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   isLocalFilesystemSource: marketplaceRegistry.isLocalFilesystemSource,
   isFrozenPlugin: model.isFrozenPlugin,
   mergePluginsById: model.mergePluginsById,
+  mergePluginsForApply: applyMerge.mergePluginsForApply,
+  collectProfilePluginIds: ((p: PluginArg) => profileApply.collectProfilePluginIds(P(p))) as never,
   createPlugin: model.createPlugin,
   stampPluginOrigin: model.stampPluginOrigin,
   assertNoFrozenWorkingVersion: model.assertNoFrozenWorkingVersion,
@@ -1741,6 +1745,61 @@ scenarios.push({
     rc(["sroot"]),
   ],
 });
+
+// mergePluginsForApply and collectProfilePluginIds: a profile stacking a nested plugin through a
+// subset-scoped ref, which stacks a published plugin and has a default environment that replaces
+// a resource; Claude config and pins from each; a missing id; a stacked dependency that is gone.
+{
+  const res = (id: string, type: string, name: string, ns: string, meta = "{}", originRef = "") =>
+    ({ fn: "__exec", args: [`INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('${id}', '${type}', '${name}', '${ns}', '${meta}', 'body of ${id}', '${originRef}', '${T}', '${T}')`] });
+  const att = (plugin: string, resource: string, scope?: unknown) =>
+    ({ fn: "addResourceToPlugin", args: scope === undefined ? [plugin, resource] : [plugin, resource, scope] });
+  scenarios.push({
+    name: "apply merge",
+    ops: [
+      insertPlugin("PROF", "prof", "1.0.0", { tags: '["profile"]', claude_config: '{"marketplaces":{"m":{"s":1}},"plugins":[{"id":"x","version":"1","enabled":true}]}' }),
+      insertPlugin("KID", "kid", "1.0.0", { claude_config: '{"plugins":[{"id":"x","version":"2","enabled":false}]}', default_environment_id: "env1" }),
+      insertPlugin("PUB", "thing", "1.0.0", { org_slug: "acme", catalog_slug: "cat" }),
+      insertPlugin("PUB2", "thing", "2.0.0", { org_slug: "acme", catalog_slug: "cat" }),
+      res("S1", "skill", "s", ""),
+      res("R1", "rule", "r", ""),
+      res("K1", "skill", "s", "k"),
+      res("M1", "mcp_server", "m", ""),
+      res("E1", "rule", "r", "env"),
+      res("E2", "env_var", "TOKEN", ""),
+      res("G1", "agent", "g", ""),
+      res("PK", "plugin", "kid", "", '{"source_kind":"local","version_constraint":"latest"}'),
+      res("PT", "plugin", "thing", "", '{"source_kind":"catalog","version_constraint":"1.0.0"}', "acme/cat/thing"),
+      res("MP", "plugin", "tool", "", '{"source_kind":"marketplace","version_constraint":"^2"}', "tool@mk"),
+      res("RP", "plugin", "rel", "", '{"source_kind":"local"}', "./rel"),
+      att("PROF", "S1"),
+      att("PROF", "R1"),
+      att("PROF", "PK", { kind: "subset", harnesses: ["claude-code", "cursor"] }),
+      att("PROF", "MP"),
+      att("PROF", "RP"),
+      att("KID", "K1"),
+      att("KID", "M1", { kind: "subset", harnesses: ["cursor", "codex"] }),
+      att("KID", "PT"),
+      att("PUB", "G1"),
+      { fn: "__exec", args: [`INSERT INTO environment_resources (environment_id, resource_id, "order") VALUES ('env1', 'E2', 0), ('env1', 'E1', 1)`] },
+      { fn: "collectProfilePluginIds", args: ["PROF"] },
+      { fn: "collectProfilePluginIds", args: ["KID"] },
+      { fn: "mergePluginsForApply", args: [{ $ref: [-2, ""] }] },
+      { fn: "mergePluginsForApply", args: [["PROF", "KID", "PUB"]] },
+      { fn: "mergePluginsForApply", args: [["KID"]] },
+      { fn: "mergePluginsForApply", args: [["PUB", "KID", "PROF"]] },
+      { fn: "mergePluginsForApply", args: [[]] },
+      { fn: "mergePluginsForApply", args: [["PROF", "nope"]] },
+      { fn: "__exec", args: [`UPDATE resources SET metadata = '{"source_kind":"catalog","version_constraint":"*"}' WHERE id = 'PT'`] },
+      { fn: "collectProfilePluginIds", args: ["PROF"] },
+      res("PX", "plugin", "ghost", "", '{"source_kind":"local","version_constraint":"^3"}'),
+      att("PUB2", "PX"),
+      { fn: "__exec", args: [`UPDATE resources SET metadata = '{"source_kind":"catalog","version_constraint":" 2.0.0 "}' WHERE id = 'PT'`] },
+      { fn: "collectProfilePluginIds", args: ["PROF"] },
+      { fn: "mergePluginsForApply", args: [["PROF", "KID", "PUB2"]] },
+    ],
+  });
+}
 
 process.env.HARNESSTAP_HOME = HOME;
 process.env.HOME = HOME;

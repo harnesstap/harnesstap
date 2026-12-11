@@ -51,16 +51,6 @@ fn required(body: &JsonValue, key: &str) -> Option<String> {
     }
 }
 
-/// `isProfileStackDependency`: catalog refs and local refs that are not paths.
-pub(crate) fn is_profile_stack_dependency(reference: &str) -> bool {
-    let parsed = plugin_model_rs::dependency::parse_dependency_ref(reference);
-    match parsed.source_kind {
-        "catalog" => true,
-        "local" => !(parsed.origin_ref.starts_with("./") || parsed.origin_ref.starts_with("../")),
-        _ => false,
-    }
-}
-
 pub(crate) fn handle_profile_remove_resource(
     request: &Request,
     segment: &str,
@@ -122,7 +112,7 @@ pub(crate) fn handle_profile_remove_resource(
     if plugin_model_rs::extends::list_composed_dependencies(&mctx, &profile.id)
         .ok()?
         .iter()
-        .any(|d| is_profile_stack_dependency(&d.reference))
+        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
     {
         return None;
     }
@@ -198,13 +188,5 @@ mod tests {
             None
         );
         assert_eq!(remove_resource_segment("/v1/profiles/work"), None);
-    }
-
-    #[test]
-    fn stack_dependencies() {
-        assert!(is_profile_stack_dependency("dep"));
-        assert!(is_profile_stack_dependency("org/cat/name"));
-        assert!(!is_profile_stack_dependency("./dep"));
-        assert!(!is_profile_stack_dependency("mp@mkt"));
     }
 }

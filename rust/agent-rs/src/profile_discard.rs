@@ -421,7 +421,7 @@ fn tracked_keys(mctx: &models_rs::Ctx, plugin: &plugin_model_rs::Plugin) -> Opti
     if plugin_model_rs::extends::list_composed_dependencies(mctx, &plugin.id)
         .ok()?
         .iter()
-        .any(|d| crate::profile_remove_resource::is_profile_stack_dependency(&d.reference))
+        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
     {
         return None;
     }
