@@ -155,11 +155,11 @@ fn with_selector_notices(action: impl FnOnce() -> Option<Printed>) -> Option<Pri
 }
 
 /// `ui.warn` for each deprecated selector resolved since the last call. An action that writes
-/// calls it before it checks [`Ctx::answers`], since the notices theme its output.
+/// calls it before it checks [`Ctx::answers`], since the notices style its output.
 fn selector_notices(out: &mut Printed) {
     for notice in models_rs::services::resource_selector::take_selector_deprecations() {
         out.warn(&notice);
-        out.themed = true;
+        out.themed |= uncolored();
     }
 }
 

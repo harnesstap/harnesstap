@@ -3,13 +3,13 @@
 //! `readResourceContentFromPathHint` (`services/resource-editor-path.ts`), and the package half
 //! of `services/plugin-resource-show.ts` (`listPackageTreeFiles` on `listContainedFilesPage`).
 //! Hands back: plugins (their install folders and marketplaces are not ported), the wizard, a
-//! TTY, colors, a time zone other than UTC, timestamps not in `toISOString`'s form, `null`
+//! TTY, a time zone other than UTC, timestamps not in `toISOString`'s form, `null`
 //! metadata (the original throws), file names or contents that are not UTF-8, and an
 //! ambiguous selector's table with text other than printable ASCII.
 
 use std::fs;
 
-use emit_rs::js::{trim, truthy, utf16_len};
+use emit_rs::js::{trim, truthy};
 use host_plugins_rs::contained_files::{
     is_package_entry, list_contained_files_page, package_directory_display_path,
 };
@@ -19,8 +19,10 @@ use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
-use super::table::{printable, render_table};
-use super::{Ctx, Format, Printed, fail, output_format, print_json};
+use ui_rs::{render_panel, render_subheader};
+
+use super::table::{printable, render_styled};
+use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, human_name};
 
@@ -94,7 +96,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 opts.get("allFields").is_some_and(truthy),
                 opts.get("full").is_some_and(truthy),
             )?;
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.log(&text);
             Some(out)
         }
@@ -114,9 +116,20 @@ fn ambiguous(selector: &str, matches: &[Resource], show_id: bool) -> Option<Prin
     {
         return None;
     }
+    let theme = theme();
+    let kind = |v: &str| theme.style_resource_type(v);
     out.stdout = if show_id {
         let rows: Vec<[String; 3]> = matches.iter().map(cells).collect();
-        render_table([("ID", 12), ("TYPE", 14), ("NAME", 26)], &rows, None, "")
+        render_styled(
+            [
+                ("ID", 12, None),
+                ("TYPE", 14, Some(&kind)),
+                ("NAME", 26, None),
+            ],
+            &rows,
+            None,
+            "",
+        )
     } else {
         let rows: Vec<[String; 2]> = matches
             .iter()
@@ -125,9 +138,14 @@ fn ambiguous(selector: &str, matches: &[Resource], show_id: bool) -> Option<Prin
                 [t, n]
             })
             .collect();
-        render_table([("TYPE", 14), ("NAME", 26)], &rows, None, "")
+        render_styled(
+            [("TYPE", 14, Some(&kind)), ("NAME", 26, None)],
+            &rows,
+            None,
+            "",
+        )
     };
-    out.themed = true;
+    out.themed = uncolored();
     Some(out)
 }
 
@@ -241,16 +259,14 @@ fn render(
             ("Metadata", emit_rs::json::stringify(&resource.metadata, "")),
         ]);
     }
-    let mut lines = vec![format!(
-        "RESOURCE  {}",
-        display_name(resource, &human, false)
-    )];
-    for (key, value) in rows {
-        let pad = 20usize.saturating_sub(utf16_len(key));
-        lines.push(format!("  {key}{}  {value}", " ".repeat(pad)));
-    }
-    lines.push("CONTENT".into());
-    lines.push(content);
+    let theme = theme();
+    let title = display_name(resource, &human, false);
+    let rows: Vec<(&str, &str)> = rows.iter().map(|(k, v)| (*k, v.as_str())).collect();
+    let lines = [
+        render_panel(&theme, &["RESOURCE", &title], &rows),
+        render_subheader(&theme, "CONTENT"),
+        content,
+    ];
     Some(lines.join("\n"))
 }
 

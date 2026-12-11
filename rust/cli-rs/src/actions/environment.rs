@@ -3,7 +3,7 @@
 //! `show` (`showEnvironmentCommand`, `renderEnvironmentShow`) and `status`
 //! (`detectEnvironmentStatus` in `services/environment-status.ts`, with the active names of
 //! `services/environment-session.ts` and `resolveSecretRefsBestEffort`).
-//! Hands back: wizards and prompts, a TTY or colors for human output, table text other than
+//! Hands back: wizards and prompts, a TTY for human output, table text other than
 //! printable ASCII, `show --plugin` (the plugin graph is not ported), what the original throws
 //! past the action (an invalid `--format` for `show` and `status`, an unknown or ambiguous
 //! `show` name, an unknown `status --plugins` selector), a session file the original finds
@@ -28,13 +28,13 @@ use serializers_rs::environment_cascade::{
     fragment_from_environment_id, load_plugin_default_fragments, resolve_environment_cascade,
     resolve_secret_ref,
 };
-use ui_rs::{Column, TableOptions};
+use ui_rs::{Column, TableOptions, Token, render_panel, render_subheader};
 
 use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
 use super::table::{print, printable, render_table};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
 
 fn db_exists(ctx: &Ctx) -> bool {
@@ -88,7 +88,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let search = opt_str(call, "search").filter(|s| !s.is_empty());
     // shouldUseInteractiveEnvironmentList; a TTY also sizes the table to the terminal.
     if (search.is_none() && wizard(ctx, json))
-        || (!json && (host.stdout_is_tty() || !ctx.answers(true)))
+        || (!json && (host.stdout_is_tty() || !ctx.answers(uncolored())))
     {
         return None;
     }
@@ -156,7 +156,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         column("SECRETS", 8),
         column("REFS", 8),
     ];
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.stdout = print(&TableOptions {
         columns,
         rows: cells,
@@ -245,7 +245,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         ));
     };
     // Without a database nothing is found, which the original throws.
-    if !db_exists(ctx) || (!json && (host.stdout_is_tty() || !ctx.answers(true))) {
+    if !db_exists(ctx) || (!json && (host.stdout_is_tty() || !ctx.answers(uncolored()))) {
         return None;
     }
     let db = open(host)?;
@@ -293,22 +293,33 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         })));
     }
 
-    let mut out = Printed::ui();
-    out.log(&format!("ENVIRONMENT  {}", environment.name));
+    let mut out = Printed::styled();
     let description = if environment.description.is_empty() {
         "none"
     } else {
         environment.description.as_str()
     };
-    out.kv("Description", description);
-    out.kv("Env vars", &env_vars.len().to_string());
-    out.kv("Model configs", &values.model_configs.len().to_string());
-    out.kv("Permissions", &values.permissions.len().to_string());
-    out.kv("Secret refs", &secret_refs.len().to_string());
+    let counts = [
+        env_vars.len().to_string(),
+        values.model_configs.len().to_string(),
+        values.permissions.len().to_string(),
+        secret_refs.len().to_string(),
+    ];
+    out.log(&render_panel(
+        &theme(),
+        &["ENVIRONMENT", &environment.name],
+        &[
+            ("Description", description),
+            ("Env vars", &counts[0]),
+            ("Model configs", &counts[1]),
+            ("Permissions", &counts[2]),
+            ("Secret refs", &counts[3]),
+        ],
+    ));
     let mut cells: Vec<String> = Vec::new();
     // renderSubheader, then the table.
     let section = |out: &mut Printed, title: &str, table: String| {
-        out.log(title);
+        out.log(&render_subheader(&theme(), title));
         out.stdout.push_str(&table);
     };
     if !env_vars.is_empty() {
@@ -422,7 +433,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let json = matches!(output_format(call).ok()?, Format::Json);
     // A TTY sizes the drift table to the terminal.
-    if !json && (host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let selectors: Vec<&str> = match call.opts().get("plugins") {
@@ -543,26 +554,32 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(out);
     }
 
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.code = code;
     for (key, message) in &warnings {
         out.warn(&format!("{key}: {message}"));
     }
     let Some(name) = effective else {
-        out.log("No active environment set.");
+        out.info("No active environment set.");
         out.hint("Run ht environment use <name> to select one globally.");
         return Some(out);
     };
     if drift.is_empty() {
-        out.success(&format!("Terminal environment is in sync with {name}."));
+        out.success(&format!(
+            "Terminal environment is in sync with {}.",
+            theme().style(Token::Accent, &name)
+        ));
         if let Some(local) = &local {
-            out.log(&format!("Local session override: {local}"));
+            out.info(&format!("Local session override: {local}"));
         }
         return Some(out);
     }
-    out.warn(&format!("Terminal environment is out of sync with {name}."));
+    out.warn(&format!(
+        "Terminal environment is out of sync with {}.",
+        theme().style(Token::Accent, &name)
+    ));
     if let Some(local) = &local {
-        out.log(&format!("Local session override: {local}"));
+        out.info(&format!("Local session override: {local}"));
     }
     let rows: Vec<[String; 4]> = drift
         .into_iter()

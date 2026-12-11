@@ -5,7 +5,7 @@
 //!
 //! Every database write runs in one transaction, committed once the output is built; the two
 //! pointer files are written just before. Handed back: a TTY (the wizard and the completion and
-//! catalog prompts), colored output, the legacy `default` profile rename, a held home scan, and
+//! catalog prompts), the legacy `default` profile rename, a held home scan, and
 //! a table with text other than printable ASCII.
 
 use std::path::Path;
@@ -26,7 +26,9 @@ use super::config::{read_name_file, write_name_file};
 use super::harness::ctx as model_ctx;
 use super::scan::library;
 use super::table::{printable, render_table};
-use super::{Ctx, Format, Printed, opt_str, output_format, print_json, thrown};
+use ui_rs::{render_kv, render_subheader};
+
+use super::{Ctx, Format, Printed, opt_str, output_format, print_json, theme, thrown, uncolored};
 use crate::commander::ActionCall;
 
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
@@ -170,7 +172,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let format = output_format(call);
     let human = !matches!(format, Ok(Format::Json));
-    if !ctx.answers(human) {
+    if !ctx.answers(human && uncolored()) {
         return None;
     }
     let seed = opts.get("defaultProfile") != Some(&Value::Bool(false));
@@ -227,7 +229,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 pointers.profile = seed_default_profile(&model, active)?;
             }
 
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.stderr = warnings.iter().map(|w| format!("{w}\n")).collect();
             let format = match &format {
                 Ok(f) => *f,
@@ -244,7 +246,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if !json_out && had_store {
                 out.warn("~/.harnesstap already exists. Harness preferences stay unchanged unless you pass --harnesses, --main, or --aliases.");
                 if let Some(names) = current_names {
-                    out.log(&format!(
+                    out.info(&format!(
                         "Current defaults: {}",
                         if names.is_empty() {
                             "(none)".to_owned()
@@ -323,31 +325,28 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             out.log("");
             out.kv("Database", &db_path);
             out.log("");
-            out.log("TRACKED DIRECTORIES");
+            out.log(&render_subheader(&theme(), "TRACKED DIRECTORIES"));
             out.log("");
             out.stdout.push_str(&tracked_table(&tracked)?);
             if let Some(saved) = &saved {
                 let names = &saved.registered_harnesses;
                 out.log("");
-                out.log(&format!(
-                    "  {:<14}  {}",
-                    "HARNESSES",
-                    if names.is_empty() {
-                        "(none)".to_owned()
-                    } else {
-                        names.join(", ")
-                    }
-                ));
+                let value = if names.is_empty() {
+                    "(none)".to_owned()
+                } else {
+                    names.join(", ")
+                };
+                out.log(&render_kv(&theme(), "HARNESSES", &value, 14, 2));
             }
             out.log("");
-            out.log("NEXT STEPS");
+            out.log(&render_subheader(&theme(), "NEXT STEPS"));
             out.log("");
             out.log("  Pick your harnesses: ht harness set");
             out.log("  ht profile use \"global default\"");
             out.log("  ht plugin list --search foundation --remote-only");
             out.log("  ht apply engineering-foundation");
             out.log("  ht help");
-            out.log(completion_hint(host.var("SHELL").as_deref()));
+            out.info(completion_hint(host.var("SHELL").as_deref()));
             Some((out, pointers))
         })()?;
         // The outcome is printed: the pointer files, then the rows.

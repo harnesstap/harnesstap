@@ -8,7 +8,8 @@
 //! same rows and files. `tests/fixtures/colored-runs.json` adds help and errors under the color
 //! settings chalk and commander read: every one must be answered and match, but for the runs
 //! where Node warns that `NO_COLOR` is ignored. `tests/fixtures/colored-project-runs.json` does
-//! the same for project runs of the actions that print `ui` lines.
+//! the same for project runs of the actions that print `ui` lines, and the `*-colored-runs.json`
+//! files for the runs of `apply`, `init`, `plugin`, `environment` and `resource show`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -1353,7 +1354,7 @@ fn resource_runs_match_the_original() {
 }
 
 /// A human answer that writes is themed: with colors on it hands back before writing; a JSON
-/// one still answers.
+/// one still answers, and so does `show` (styled, it writes nothing).
 #[test]
 fn colored_resource_writes_hand_back_before_writing() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
@@ -1371,7 +1372,7 @@ fn colored_resource_writes_hand_back_before_writing() {
             find(&["resource", "scope", "deploy", "--add", "cursor"]),
             false,
         ),
-        (find(&["resource", "show", "lint"]), false),
+        (find(&["resource", "show", "lint"]), true),
         (
             find(&[
                 "resource",
@@ -1499,22 +1500,95 @@ fn attachments_unordered(mut snapshot: Value) -> Value {
 fn init_runs_match_the_original() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
         .expect("fixtures/init-runs.json");
+    let (answered, failures) = replay_init_runs(&runs);
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!("{answered} of {} init runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: the legacy `default` profile (24) and a human table with a non-ASCII
+    // tracked path (21). Any other hand-back is a regression in what the port covers.
+    assert_eq!(answered, 267);
+}
+
+/// `tests/fixtures/init-colored-runs.json` (`make-init-fixtures.mjs --colored-only`): a few
+/// `init` argvs on a few trees and states under the color settings. An answered run must match;
+/// a run is handed back only when Node warns that `NO_COLOR` is ignored or the same run with
+/// colors off is handed back too.
+#[test]
+fn colored_init_runs_match_the_original() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/init-colored-runs.json"))
+            .expect("fixtures/init-colored-runs.json");
+    let (answered, mut failures) = replay_init_runs(&runs);
+    let plain: Vec<HarnessRun> = runs
+        .iter()
+        .map(|run| HarnessRun {
+            args: run
+                .args
+                .iter()
+                .filter(|a| *a != "--no-color")
+                .cloned()
+                .collect(),
+            env: Map::new(),
+            ..run.clone()
+        })
+        .collect();
+    let (plain_answered, _) = replay_init_runs(&plain);
+    for (i, run) in runs.iter().enumerate() {
+        let warns = run.env.get("NO_COLOR") == Some(&json!("1"));
+        if !answered[i] && !warns && plain_answered[i] {
+            failures.push(format!("{:?} {:?} handed back", run.env, run.args));
+        }
+    }
+    let colored = (0..runs.len())
+        .filter(|&i| answered[i] && runs[i].stdout.contains('\x1b'))
+        .count();
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!(
+        "{answered} of {} colored init runs answered, {colored} in color",
+        runs.len()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert_eq!((answered, colored), (420, 132));
+}
+
+/// Replays init runs, each in a HOME of its own under the recorder's base (path cells are
+/// measured before `$HOME` replaces them): whether each was answered, and what differs from the
+/// recording.
+fn replay_init_runs(runs: &[HarnessRun]) -> (Vec<bool>, Vec<String>) {
+    // One test at a time in the shared base.
+    static BASE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _base = BASE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let version = package_version();
-    // The recorder's own base: path cells are measured before `$HOME` replaces them.
     let base = "/tmp/ht-cli-init";
     let _ = std::fs::remove_dir_all(base);
-    let (mut answered, mut failures) = (0, Vec::new());
+    let (mut answered, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in runs.iter().enumerate() {
         let home = format!("{base}/{i}");
         std::fs::create_dir_all(format!("{home}/proj")).unwrap();
         rebuild(&home, &run.before);
         let before = harness_snapshot(&home);
-        let mut host = InHome {
-            cwd: real(&format!("{home}/proj")),
-            home: home.clone(),
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
+        answered.push(outcome != Outcome::Original);
         match outcome {
             Outcome::Answer {
                 stdout,
@@ -1526,12 +1600,19 @@ fn init_runs_match_the_original() {
                 stderr,
                 code,
             } => {
-                answered += 1;
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
                     failures.push(format!(
-                        "[{}] {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.state, run.args, run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                        "[{}] {:?} {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state,
+                        run.env,
+                        run.args,
+                        run.code,
+                        run.stdout,
+                        run.stderr,
+                        got.2,
+                        got.0,
+                        got.1
                     ));
                 }
                 let left = if run.after.is_null() {
@@ -1559,16 +1640,7 @@ fn init_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    eprintln!("{answered} of {} init runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // Handed back: the legacy `default` profile (24) and a human table with a non-ASCII
-    // tracked path (21). Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 267);
+    (answered, failures)
 }
 
 /// The sandbox with some variables changed and stdout maybe a TTY.
@@ -1602,9 +1674,8 @@ impl Host for Tweaked {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// `init` hands back before writing on a TTY (wizard, completion and catalog prompts), with
-/// colors on for human output, and with `HARNESSTAP_FORCE_WIZARD` outside CI; JSON with colors
-/// on still answers.
+/// `init` hands back before writing on a TTY (wizard, completion and catalog prompts) and with
+/// `HARNESSTAP_FORCE_WIZARD` outside CI; with colors on (off a terminal) it answers, styled.
 #[test]
 fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
@@ -1656,7 +1727,7 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
     let cases: [Case; 11] = [
         (&["init"], &[], true, false),
         (&["init", "--format", "json"], &[], true, false),
-        (&["init"], COLORS, false, false),
+        (&["init"], COLORS, false, true),
         (&["init", "--format", "json"], COLORS, false, true),
         (&["init"], WIZARD, false, false),
         (
@@ -1820,8 +1891,8 @@ fn plugin_runs_match_the_original() {
 }
 
 /// Paths the sandbox cannot record: with telemetry on, a `show` that finds its plugin (the
-/// original sends `plugin_used`) hands back; with colors on, human answers hand back; on a
-/// TTY only JSON answers. Each hand-back leaves files and rows as they were.
+/// original sends `plugin_used`) hands back; with colors on (off a terminal), answers are
+/// styled; on a TTY only JSON answers. Each hand-back leaves files and rows as they were.
 #[test]
 fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
     struct Telemetry(InHome);
@@ -1893,11 +1964,11 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
         ),
         ("lib", &["plugin", "show", "nope"], 0, true),
         ("lib", &["plugin", "list", "-s", "TEAM"], 0, true),
-        ("ascii", &["plugin", "list"], 1, false),
-        ("lib", &["plugin", "show", "team"], 1, false),
-        ("lib", &["plugin", "versions", "multi"], 1, false),
-        ("nodb", &["plugin", "doctor", "--list-checks"], 1, false),
-        ("lib", &["plugin", "why", "base"], 1, false),
+        ("ascii", &["plugin", "list"], 1, true),
+        ("lib", &["plugin", "show", "team"], 1, true),
+        ("lib", &["plugin", "versions", "multi"], 1, true),
+        ("nodb", &["plugin", "doctor", "--list-checks"], 1, true),
+        ("lib", &["plugin", "why", "base"], 1, true),
         (
             "lib",
             &["plugin", "show", "team", "--format", "json"],
@@ -1949,6 +2020,189 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
         }
     }
     let _ = std::fs::remove_dir_all(base);
+}
+
+#[derive(Clone, Deserialize)]
+struct ColoredStateRun {
+    state: String,
+    args: Vec<String>,
+    /// Changes to the sandbox's environment (null unsets).
+    #[serde(default)]
+    env: Map<String, Value>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    /// Absent when the original left every file and row as it found them.
+    after: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct ColoredStateRuns {
+    /// Each state's files and rows before a run.
+    states: Map<String, Value>,
+    runs: Vec<ColoredStateRun>,
+}
+
+/// Replays runs in the format of plugin-runs.json, each in a HOME of its own under `base` with
+/// its `env` on top: whether each was answered, and what differs from the recording.
+fn replay_state_runs(
+    states: &Map<String, Value>,
+    runs: &[ColoredStateRun],
+    base: &str,
+) -> (Vec<bool>, Vec<String>) {
+    let version = package_version();
+    let _ = std::fs::remove_dir_all(base);
+    let (mut answered, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        answered.push(outcome != Outcome::Original);
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "[{}] {:?} {:?}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.state,
+                        run.env,
+                        run.args,
+                        run.code,
+                        run.stdout,
+                        run.stderr,
+                        got.2,
+                        got.0,
+                        got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!(
+                        "[{}] {:?} state\n  want {want}\n  got  {after}",
+                        run.state, run.args
+                    ));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!(
+                        "[{}] {:?} handed back after writing",
+                        run.state, run.args
+                    ));
+                }
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    (answered, failures)
+}
+
+/// Replays a colored fixture file in the format of plugin-runs.json: an answered run must
+/// match, and a run is handed back only when Node warns that `NO_COLOR` is ignored or the same
+/// run with colors off (no `--no-color`, the sandbox's color variables) is handed back too.
+/// Returns how many runs were answered, and how many of those in color.
+fn replay_colored_state_runs(json: &str, base: &str) -> (usize, usize) {
+    let fixtures: ColoredStateRuns = serde_json::from_str(json).expect("colored fixtures");
+    let runs = &fixtures.runs;
+    let (answered, mut failures) = replay_state_runs(&fixtures.states, runs, base);
+    let plain: Vec<ColoredStateRun> = runs
+        .iter()
+        .map(|run| ColoredStateRun {
+            args: run
+                .args
+                .iter()
+                .filter(|a| *a != "--no-color")
+                .cloned()
+                .collect(),
+            env: run
+                .env
+                .iter()
+                .filter(|(k, _)| *k != "NO_COLOR" && *k != "FORCE_COLOR")
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
+            ..run.clone()
+        })
+        .collect();
+    let (plain_answered, _) = replay_state_runs(&fixtures.states, &plain, base);
+    for (i, run) in runs.iter().enumerate() {
+        let warns = run.env.get("NO_COLOR") == Some(&json!("1"));
+        if !answered[i] && !warns && plain_answered[i] {
+            failures.push(format!(
+                "[{}] {:?} {:?} handed back",
+                run.state, run.env, run.args
+            ));
+        }
+    }
+    let colored = (0..runs.len())
+        .filter(|&i| {
+            answered[i] && (runs[i].stdout.contains('\x1b') || runs[i].stderr.contains('\x1b'))
+        })
+        .count();
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!(
+        "{answered} of {} colored runs answered, {colored} in color",
+        runs.len()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    (answered, colored)
+}
+
+/// `tests/fixtures/plugin-colored-runs.json` (`make-plugin-fixtures.mjs --colored-only`): every
+/// plugin run under the color settings.
+#[test]
+fn colored_plugin_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/plugin-colored-runs.json"),
+        "/tmp/ht-cli-plugin-colored-rs",
+    );
+    assert_eq!(counts, (593, 153));
+}
+
+/// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
+/// --colored-only`): every environment run under the color settings.
+#[test]
+fn colored_environment_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/environment-colored-runs.json"),
+        "/tmp/ht-cli-env-colored-rs",
+    );
+    assert_eq!(counts, (696, 138));
+}
+
+/// `tests/fixtures/resource-show-colored-runs.json` (`make-resource-fixtures.mjs
+/// --colored-only`): every `resource show` run under the color settings.
+#[test]
+fn colored_resource_show_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/resource-show-colored-runs.json"),
+        "/tmp/ht-cli-resource-show-colored-rs",
+    );
+    assert_eq!(counts, (363, 102));
 }
 
 /// `tests/fixtures/apply-runs.json` (`make-apply-fixtures.mjs`): `apply` and `install` with no
@@ -2536,9 +2790,9 @@ fn environment_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 94, "answered");
 }
 
-/// With colors on, human output hands back; on a TTY, human output hands back (tables are
-/// sized to the terminal). Each hand-back leaves files and rows as they were (no database is
-/// made); JSON and plain errors are still answered.
+/// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
+/// (tables are sized to the terminal). Each hand-back leaves files and rows as they were (no
+/// database is made); JSON and plain errors are still answered.
 #[test]
 fn environment_runs_off_the_sandbox_hand_back_before_writing() {
     struct Tty(InHome);
@@ -2570,10 +2824,10 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
     let _ = std::fs::remove_dir_all(base);
     // (state, argv, TTY rather than colors, answered)
     let cases: [(&str, &[&str], bool, bool); 9] = [
-        ("nodb", &["environment", "list"], false, false),
-        ("nodb", &["environment", "status"], false, false),
+        ("nodb", &["environment", "list"], false, true),
+        ("nodb", &["environment", "status"], false, true),
         ("nodb", &["environment", "show"], false, true),
-        ("ascii", &["environment", "show", "staging"], false, false),
+        ("ascii", &["environment", "show", "staging"], false, true),
         (
             "ascii",
             &["environment", "list", "--format", "json"],

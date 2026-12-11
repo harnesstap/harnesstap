@@ -17,11 +17,25 @@ pub(super) fn render_table<const N: usize>(
     summary: Option<&str>,
     empty: &str,
 ) -> String {
+    render_styled(columns.map(|(h, w)| (h, w, None)), rows, summary, empty)
+}
+
+/// A column's `style` (`(value) => string`).
+pub(super) type Style<'a> = Option<&'a dyn Fn(&str) -> String>;
+
+/// [`render_table`] with a `style` per column.
+pub(super) fn render_styled<const N: usize>(
+    columns: [(&str, usize, Style); N],
+    rows: &[[String; N]],
+    summary: Option<&str>,
+    empty: &str,
+) -> String {
     let columns = columns
-        .iter()
-        .map(|(header, width)| Column {
+        .into_iter()
+        .map(|(header, width, style)| Column {
             header,
-            width: *width as i64,
+            width: width as i64,
+            style,
             ..Default::default()
         })
         .collect();
