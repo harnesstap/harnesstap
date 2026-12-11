@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/discard-resource"
+body = '{"scope": "project", "projectPath": " /tmp/ht-agent-projects/profile-discard-write/proj/ ", "resourceType": "agent", "resourceName": "p"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

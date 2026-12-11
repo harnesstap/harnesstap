@@ -29,6 +29,7 @@ mod plugin_resource_show;
 mod profile_attachments;
 mod profile_cut;
 mod profile_detail;
+mod profile_discard;
 mod profile_file_diff;
 mod profile_patch;
 mod profile_plugin_add;
@@ -225,6 +226,20 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_rename::handle_profile_rename(
                 request,
                 profile_rename::rename_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_discard::discard_all_segment(path).is_some() => {
+            profile_discard::handle_profile_discard_all_resources(
+                request,
+                profile_discard::discard_all_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_discard::discard_segment(path).is_some() => {
+            profile_discard::handle_profile_discard_resource(
+                request,
+                profile_discard::discard_segment(path)?,
                 ctx,
             )?
         }

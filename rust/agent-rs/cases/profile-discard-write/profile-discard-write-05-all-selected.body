@@ -1,0 +1,1 @@
+{"removed_paths":[".claude/agents/helper.md"],"discarded_count":2,"resources":[{"id":"","type":"mcp_server","name":"git","source":"~/.claude.json"},{"id":"","type":"agent","name":"helper","source":"~/.claude/agents/helper.md"}]}

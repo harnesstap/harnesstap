@@ -52,7 +52,7 @@ fn required(body: &JsonValue, key: &str) -> Option<String> {
 }
 
 /// `isProfileStackDependency`: catalog refs and local refs that are not paths.
-fn is_profile_stack_dependency(reference: &str) -> bool {
+pub(crate) fn is_profile_stack_dependency(reference: &str) -> bool {
     let parsed = plugin_model_rs::dependency::parse_dependency_ref(reference);
     match parsed.source_kind {
         "catalog" => true,

@@ -1,0 +1,6 @@
+{
+  "theme": "dark",
+  "permissions": {"allow": ["Bash(ls:*)"]},
+  "env": {"FOO": "bar"},
+  "hooks": {"PostToolUse": [{"matcher": "Edit", "hooks": [{"type": "command", "command": "echo hi"}]}]}
+}
