@@ -1,0 +1,31 @@
+{"name": "profile-plugin-add-01-no-token", "method": "POST", "path": "/v1/profiles/work/plugins", "body": "{\"ref\":\"a@mk\"}"}
+{"name": "profile-plugin-add-02-not-json", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "profile-plugin-add-03-empty-body", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "profile-plugin-add-04-array", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-plugin-add-05-null", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "profile-plugin-add-06-no-ref", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-plugin-add-07-blank-ref", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"  \"}"}
+{"name": "profile-plugin-add-08-number-ref", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":1}"}
+{"name": "profile-plugin-add-09-unknown-plugin", "method": "POST", "path": "/v1/profiles/nope/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"a@mk\"}"}
+{"name": "profile-plugin-add-10-encoded-slash", "method": "POST", "path": "/v1/profiles/a%2Fb/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"a@mk\"}"}
+{"name": "profile-plugin-add-11-no-namespace", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"plain\"}"}
+{"name": "profile-plugin-add-12-trailing-at", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@\"}"}
+{"name": "profile-plugin-add-13-unknown-marketplace", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@nope\"}"}
+{"name": "profile-plugin-add-14-well-known-unregistered", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@claude-plugins-official\"}"}
+{"name": "profile-plugin-add-15-catalog-ref", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"org/cat/name\"}"}
+{"name": "profile-plugin-add-16-frozen", "method": "POST", "path": "/v1/profiles/frozen/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@mk\"}"}
+{"name": "profile-plugin-add-17-frozen-already-pinned", "method": "POST", "path": "/v1/profiles/frozen-pinned/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"held@mk\"}"}
+{"name": "profile-plugin-add-18-attach", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@mk\",\"versionConstraint\":\"^1.0.0\"}"}
+{"name": "profile-plugin-add-19-attach-again", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@mk\",\"versionConstraint\":\"^1.0.0\",\"again\":true}"}
+{"name": "profile-plugin-add-20-padded-ref", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\" other@mk \"}"}
+{"name": "profile-plugin-add-21-cursor-only", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"c@cur\"}"}
+{"name": "profile-plugin-add-22-url-source-blank-constraint", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"u@urlmk\",\"versionConstraint\":\"\"}"}
+{"name": "profile-plugin-add-23-github-mixed-case", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"w@ghmixed\"}"}
+{"name": "profile-plugin-add-24-cursor-public-number-constraint", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"p@cursor-public\",\"versionConstraint\":5}"}
+{"name": "profile-plugin-add-25-self-named", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"work@mk\"}"}
+{"name": "profile-plugin-add-26-self-named-again", "method": "POST", "path": "/v1/profiles/work@1.0.0/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"work@mk\",\"again\":true}"}
+{"name": "profile-plugin-add-27-not-a-profile-project-path", "method": "POST", "path": "/v1/profiles/tool/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@mk\",\"projectPath\":\"/nonexistent\"}"}
+{"name": "profile-plugin-add-28-by-id", "method": "POST", "path": "/v1/profiles/01JDT000000000000000000002/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"dep@mk\"}"}
+{"name": "profile-plugin-add-29-bare-name", "method": "POST", "path": "/v1/profiles/work/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"ref\":\"latest@mk\",\"versionConstraint\":\"latest\"}"}
+{"name": "profile-plugin-add-30-detail", "method": "GET", "path": "/v1/profiles/work@1.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-plugin-add-31-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
