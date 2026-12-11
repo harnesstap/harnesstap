@@ -22,11 +22,12 @@ use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_prof
 use plugin_model_rs::resolve_plugin_selector;
 use serde_json::{Value, json};
 
-use super::harness::{ctx as model_ctx, open, render_table};
+use super::harness::{ctx as model_ctx, open};
 use super::plugin::{
     Local, filter_local, find_local, narrow, show_named, strict_format, version_label,
 };
 use super::resource::wizard;
+use super::table::render_table;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 

@@ -2912,6 +2912,9 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
         assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
         assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
+    }
+}
+
 #[derive(Deserialize)]
 struct ProfileRun {
     state: String,
