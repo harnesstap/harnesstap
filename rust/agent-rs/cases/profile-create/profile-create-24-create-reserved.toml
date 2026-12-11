@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles"
+body = '{"source":"compose","name":"empty","resourceIds":["seed-r1"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

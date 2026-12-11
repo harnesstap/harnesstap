@@ -28,6 +28,7 @@ mod marketplaces;
 mod plugin_resource_show;
 mod profile_apply_preview;
 mod profile_attachments;
+mod profile_create;
 mod profile_cut;
 mod profile_detail;
 mod profile_discard;
@@ -199,6 +200,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
         ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
+        ("POST", "/v1/profiles/preview") => {
+            profile_create::handle_profile_create_preview(request, ctx)?
+        }
+        ("POST", "/v1/profiles") => profile_create::handle_profile_create(request, ctx)?,
         ("POST", "/v1/profiles/apply-preview") => {
             profile_apply_preview::handle_profile_apply_preview(request, ctx)?
         }
