@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/v1/marketplaces/branches?url=.git"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

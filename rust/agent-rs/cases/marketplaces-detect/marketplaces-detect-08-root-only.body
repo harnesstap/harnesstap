@@ -1,0 +1,1 @@
+{"status":"ambiguous","platforms":[],"manifests":["marketplace.json"],"message":"Could not tell marketplace type. Found marketplace.json at the repo root."}

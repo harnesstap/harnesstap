@@ -1,0 +1,1 @@
+{"status":"inferred","platforms":["cursor","copilot-cli"],"manifests":[".cursor-plugin/marketplace.json",".github/plugin/marketplace.json"],"message":"Inferred: Cursor and Copilot CLI"}
