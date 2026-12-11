@@ -57,13 +57,15 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 1. Colored action output on `ui-rs` (root, commander and `help` output and the `ui` line
    actions are done), one slice per pull request: `help scenario` (`ui.subheader`,
    `ui.dim`); then the remaining table actions (`init`, `plugin` list, show, versions and
-   doctor, `resource show`, `status`, `scan`): their tables already render on
-   `ui_rs::render_table` (`actions/table.rs`), so each needs its column styles and other
+   doctor, `resource show`, `environment` list, show and status): their tables already render on `ui_rs::render_table`
+   (`actions/table.rs`), so each needs its column styles and other
    themed lines checked against the original, then `Printed::styled()` and colored
    recordings of its own fixture set (`make-init-fixtures.mjs`, `make-plugin-fixtures.mjs`
    and the others have no colored mode yet). Text other than printable ASCII in a table
    could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the `unicode`
    runs of `resource list` and `config show` are recorded plain and colored).
+   Then the other themed action output: `harness set`, `status` and `project` (their `✓` and
+   panel lines are built by hand in `harness.rs`), `status` and `scan`.
    `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored runs on a terminal (recorded through
    util-linux `script`, as `make-fixtures.mjs --colored-only` does). Record each like
    `make-fixtures.mjs --colored-projects-only`.
