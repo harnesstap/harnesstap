@@ -119,6 +119,14 @@ pub fn run(
         ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
         ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
+        ["plugin", "edit"] => plugin::edit(call, &Ctx { host, args, shown }),
+        ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "cut"] => plugin::cut(call, &Ctx { host, args, shown }),
+        ["plugin", "fork" | "rollback"] => {
+            plugin::fork_or_rollback(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "diff"] => plugin::diff(call, &Ctx { host, args, shown }),
+        ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),

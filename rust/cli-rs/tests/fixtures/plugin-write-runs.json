@@ -1,0 +1,6449 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "empty": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/bundle/": true,
+    "proj/bundle/plugin.json": "{}\n",
+    "proj/file.txt": "x\n"
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "cat-plugin",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/slug",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "pkg": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugin_install_files": [
+     {
+      "plugin_name": "pkg",
+      "plugin_version": "1.0.0",
+      "relative_path": "plugin.json",
+      "content_hash": "sha256:0"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "cat-plugin",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/slug",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGPKG",
+      "name": "pkg",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "edit",
+    "",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "edit",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "publish",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "cut",
+    "",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "fork",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "rollback",
+    "",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "diff",
+    "",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "doctor",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "publish",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "a b",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a b\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "a b",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a b\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "a b",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a b\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "a b",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a b.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "é",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "é"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "é"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: é\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "é",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "é"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: é\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "é",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: é\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "é",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "é"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "é"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: \n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope@1.0.0",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "nope@1.0.0",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope@1.0.0",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "nope@1.0.0",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope@1.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "01J0000000000000000PLUGZZZ",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "01J0000000000000000PLUGZZZ",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "01J0000000000000000PLUGZZZ",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "01J0000000000000000PLUGZZZ",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "acme/internal/nope",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "acme/internal/nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "acme/internal/nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "acme/internal/nope",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "acme/internal/nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "acme/internal/nope",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "acme/internal/nope",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "acme/internal/nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "acme/internal/nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "mine",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGMIN",
+       "source_version": "1.0.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "mine",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin mine@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "✗ mine is already authored; there is nothing to fork.\n  → ht plugin edit mine\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "mine",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "mine",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "mine"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nmine: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "mine"
+   ],
+   "stdout": "⚠ Plugin \"mine\" is not tagged as a profile.\n⚠ Profile mine has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGST2",
+       "source_version": "1.1.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.1.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "stack"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "stack",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin stack@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "stack"
+   ],
+   "stdout": "",
+   "stderr": "✗ stack is already authored; there is nothing to fork.\n  → ht plugin edit stack\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "stack",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "stack",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "stack"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nstack: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "stack"
+   ],
+   "stdout": "⚠ Plugin \"stack\" is not tagged as a profile.\n⚠ Profile stack has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack@1.0.0",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin stack@1.0.0 is frozen and cannot be marked dirty.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "stack@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "stack@1.0.0",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin stack@1.0.0 is frozen and cannot be cut.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "stack@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ stack is already authored; there is nothing to fork.\n  → ht plugin edit stack\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "stack@1.0.0",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "stack@1.0.0",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "stack@1.0.0"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nstack: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "stack@1.0.0"
+   ],
+   "stdout": "⚠ Plugin \"stack\" is not tagged as a profile.\n⚠ Profile stack has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack@^1.0.0",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGST2",
+       "source_version": "1.1.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.1.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "stack@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "stack@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "stack@^1.0.0",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin stack@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "stack@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: stack@^1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "stack@^1.0.0",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: stack@^1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "stack@^1.0.0",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "stack@^1.0.0"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nstack: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "stack@^1.0.0"
+   ],
+   "stdout": "⚠ Plugin \"stack\" is not tagged as a profile.\n⚠ Profile stack has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "01J0000000000000000PLUGMIN",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGMIN",
+       "source_version": "1.0.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "01J0000000000000000PLUGMIN",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin mine@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "stdout": "",
+   "stderr": "✗ mine is already authored; there is nothing to fork.\n  → ht plugin edit mine\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "01J0000000000000000PLUGMIN",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "01J0000000000000000PLUGMIN",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nmine: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "stdout": "⚠ Plugin \"mine\" is not tagged as a profile.\n⚠ Profile mine has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "slug",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "slug"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "slug",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "slug"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "slug",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "slug",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "slug"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\ncat-plugin: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "acme/internal/slug",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "acme/internal/slug",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "acme/internal/slug",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/slug\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "acme/internal/slug",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "acme/internal/slug"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\ncat-plugin: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "café",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGUNI",
+       "source_version": "1.0.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "café",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin café@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/bundle/": true,
+     "proj/bundle/plugin.json": "{}\n",
+     "proj/file.txt": "x\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "✗ café is already authored; there is nothing to fork.\n  → ht plugin edit \"café\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "café",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "café",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "café"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\ncafé: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "café"
+   ],
+   "stdout": "⚠ Plugin \"café\" is not tagged as a profile.\n⚠ Profile café has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--remove",
+    "x",
+    "--type",
+    "plugin_pin"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --type. Valid: instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config, plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--type",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--apply",
+    "m.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--apply",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--environment",
+    "e"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--clear-environment"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--environment",
+    "e",
+    "--clear-environment"
+   ],
+   "stdout": "",
+   "stderr": "Error: cannot use --environment together with --clear-environment.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--profile"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--no-profile"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--hide",
+    "skill:x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--unhide",
+    "skill:x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--dry-run",
+    "--add",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "--add",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope",
+    "acme/default",
+    "--version",
+    "1.0.0",
+    "--account",
+    "a"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "plan",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "1.0.0",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "1.0.0",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope",
+    "--as",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0",
+    "-y"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "mine",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "mine",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "x.AP.json",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/x.AP.json'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "bundle",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: name is required and must be a string.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "file.txt",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: file.txt.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "diff",
+    "mine",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope",
+    "--check",
+    "empty-plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "doctor"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope",
+    "--org",
+    "acme",
+    "--catalog",
+    "default"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3669) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3678) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "edit",
+    "nope",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "cut",
+    "nope",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "fork",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "rollback",
+    "nope",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "diff",
+    "nope",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "doctor",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "profile",
+    "publish",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "edit",
+    "pkg",
+    "--add",
+    "x",
+    "--type",
+    "skill"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "plugin_install_files": [
+      {
+       "plugin_name": "pkg",
+       "plugin_version": "1.0.0",
+       "relative_path": "plugin.json",
+       "content_hash": "sha256:0"
+      }
+     ],
+     "plugin_working_snapshots": [
+      {
+       "plugin_id": "01J0000000000000000PLUGPKG",
+       "source_version": "1.0.0",
+       "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGPKG",
+       "name": "pkg",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "edit",
+    "pkg"
+   ],
+   "stdout": "",
+   "stderr": "Error: plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "publish",
+    "pkg"
+   ],
+   "stdout": "",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "cut",
+    "pkg",
+    "--version",
+    "9.0.0"
+   ],
+   "stdout": "✓ Cut plugin pkg@9.0.0\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "plugin_install_files": [
+      {
+       "plugin_name": "pkg",
+       "plugin_version": "1.0.0",
+       "relative_path": "plugin.json",
+       "content_hash": "sha256:0"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGPKG",
+       "name": "pkg",
+       "version": "9.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "pkg",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "fork",
+    "pkg"
+   ],
+   "stdout": "",
+   "stderr": "✗ pkg is already authored; there is nothing to fork.\n  → ht plugin edit pkg\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "rollback",
+    "pkg",
+    "--to",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Pass --yes to restore without a prompt.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "diff",
+    "pkg",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: other.\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "plugin",
+    "doctor",
+    "pkg"
+   ],
+   "stdout": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\npkg: valid\nResources, imported of discovered: none\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "profile",
+    "publish",
+    "pkg"
+   ],
+   "stdout": "⚠ Plugin \"pkg\" is not tagged as a profile.\n⚠ Profile pkg has no plugin references and no material resources.\n",
+   "stderr": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+   "code": 1
+  }
+ ]
+}

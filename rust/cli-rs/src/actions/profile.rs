@@ -4,7 +4,7 @@
 //! then `handlePluginShowCommand` with the profile's extras) and `status` where it does not
 //! reach the global apply dry run (`detectGlobalProfileStatus` in
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
-//! as a profile).
+//! as a profile), and the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`).
 //! Hands back: the remote catalog, wizards and prompts, a TTY or colors for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
@@ -202,4 +202,19 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.code = 1;
     }
     Some(out)
+}
+
+/// `profile publish <name>` (`handleProfilePublishCommand`) for a plugin not in the library.
+pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let name = call.args.first().and_then(Value::as_str)?;
+    let host = ctx.host;
+    let db = open(host)?;
+    let env = |n: &str| host.var(n);
+    if plugin_model_rs::get_plugin(&model_ctx(&db, &env), name)
+        .ok()?
+        .is_some()
+    {
+        return None;
+    }
+    Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
