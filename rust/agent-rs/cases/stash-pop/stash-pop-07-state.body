@@ -1,0 +1,55 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"instruction\",\"claude-instructions\",\"\",\"mine\\n\",\"{}\",\"~/.claude/CLAUDE.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:246c1c1f29c7d4c8fe26e68b0c55db6fc88f73a3c6ecc826245a9921fca01415\",\"blobs/sha256/24/246c1c1f29c7d4c8fe26e68b0c55db6fc88f73a3c6ecc826245a9921fca01415\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .claude",
+    "d .claude/agents",
+    "d .claude/agents/new",
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/24",
+    "f .claude/CLAUDE.md 644 09204dbfbdb8fc121fb2a47988fe1a42a1981ac4e16ea4afc915e2d87b40d324",
+    "f .claude/agents/new/x.md 644 253b610bd786f2543252c8d4b45bb40eb375882587f825cb9ce1fd1241f66f1e",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/24/246c1c1f29c7d4c8fe26e68b0c55db6fc88f73a3c6ecc826245a9921fca01415 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda",
+    "f .harnesstap/profile-stash.json 644 364b37738032a28a72829f4d2192b70bd9353c9ee8dddfc5b70c2785f995d6ac"
+  ]
+}

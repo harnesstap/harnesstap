@@ -186,6 +186,8 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
         }
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
+        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("PATCH", path) if profile_detail::detail_segment(path).is_some() => {
             profile_patch::handle_profile_patch(

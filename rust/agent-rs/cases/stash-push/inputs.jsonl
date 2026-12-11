@@ -1,0 +1,5 @@
+{"name": "stash-push-01-no-token", "method": "POST", "path": "/v1/profiles/stash", "body": "{}"}
+{"name": "stash-push-02-not-json", "method": "POST", "path": "/v1/profiles/stash", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "stash-push-03-not-a-profile", "method": "POST", "path": "/v1/profiles/stash", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "stash-push-04-harness", "method": "POST", "path": "/v1/profiles/stash", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"harness\":\"nope\"}"}
+{"name": "stash-push-05-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

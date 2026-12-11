@@ -1,0 +1,7 @@
+{"name": "stash-pop-01-no-token", "method": "POST", "path": "/v1/profiles/stash/pop", "body": "{}"}
+{"name": "stash-pop-02-not-json", "method": "POST", "path": "/v1/profiles/stash/pop", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "stash-pop-03-empty-body", "method": "POST", "path": "/v1/profiles/stash/pop", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Length": "0"}, "body": ""}
+{"name": "stash-pop-04-list", "method": "GET", "path": "/v1/profiles/stash?step=4", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "stash-pop-05-array", "method": "POST", "path": "/v1/profiles/stash/pop", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "stash-pop-06-none-left", "method": "POST", "path": "/v1/profiles/stash/pop", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"harness\":\"claude\"}"}
+{"name": "stash-pop-07-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
