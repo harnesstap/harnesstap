@@ -1,0 +1,2 @@
+{"name": "library-resource-detail-stack-broken-01-own", "method": "GET", "path": "/v1/library/resources/own", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-resource-detail-stack-broken-02-stacked", "method": "GET", "path": "/v1/library/resources/kidrule", "headers": {"Authorization": "Bearer ht-replay-token"}}

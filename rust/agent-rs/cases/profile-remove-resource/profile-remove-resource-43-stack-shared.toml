@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/stacked/remove-resource"
+body = '{"resourceType":"rule","resourceName":"both"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

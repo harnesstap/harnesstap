@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-kid","type":"rule","name":"kidrule","namespace":null,"description":null,"source":"manual","origin_kind":"manual","origin_ref":null,"filesystem_path":null,"updated_at":"[..]","content":"kid","content_truncated":false,"attached_profiles":[],"attached_plugins":["kid"],"active_profile":"global default","in_active_profile":true}}

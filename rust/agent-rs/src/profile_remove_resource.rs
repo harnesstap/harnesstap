@@ -3,9 +3,12 @@
 //! `src/services/profile-remove-resource.ts`): detaches a resource from the profile, marks the
 //! profile dirty and answers the resource as `toContentsResource`. Only library rows change.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a profile whose
-//! composed dependencies stack other library plugins (`collectProfilePluginIds` is not wired in here yet),
-//! a composition that fails (an extends parent that is gone), a resource whose path lookup holds
+//! The resource is detached from the first plugin of the profile's stack
+//! (`collectProfilePluginIds`) that attaches it, or from `pluginId` when given.
+//!
+//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a stack that fails
+//! other than on a missing dependency (a `version_constraint` that is not a string), a
+//! composition that fails (an extends parent that is gone), a resource whose path lookup holds
 //! (an install root the port does not resolve, a real path that is not UTF-8), a library that
 //! cannot be read or written. Every hold comes before the first write.
 
@@ -108,15 +111,16 @@ pub(crate) fn handle_profile_remove_resource(
             "Cannot remove composition resource type: {resource_type}"
         )));
     }
-    // `collectProfilePluginIds`: held when the profile stacks other plugins.
-    if plugin_model_rs::extends::list_composed_dependencies(&mctx, &profile.id)
-        .ok()?
-        .iter()
-        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
+    let stack = match plugin_model_rs::profile::collect_profile_plugin_ids(&mctx, &profile) {
+        Ok(ids) => ids,
+        // Only the missing dependency is the original's own message.
+        Err(e) if e.starts_with("Missing local plugin dependency ") => return Some(failed(e)),
+        Err(_) => return None,
+    };
+    if let Some(id) = plugin_id
+        .as_deref()
+        .filter(|id| !stack.iter().any(|s| s == id))
     {
-        return None;
-    }
-    if let Some(id) = plugin_id.as_deref().filter(|id| *id != profile.id) {
         return Some(failed(format!("Plugin is not part of profile stack: {id}")));
     }
 
@@ -141,17 +145,28 @@ pub(crate) fn handle_profile_remove_resource(
         }
     };
 
-    let attached = plugin_model_rs::get_plugin_resources(&mctx, &profile.id).ok()?;
-    if !attached.iter().any(|r| r.resource.id == resource.id) {
+    let search = match &plugin_id {
+        Some(id) => std::slice::from_ref(id),
+        None => stack.as_slice(),
+    };
+    let mut owner = None;
+    for id in search {
+        let attached = plugin_model_rs::get_plugin_resources(&mctx, id).ok()?;
+        if attached.iter().any(|r| r.resource.id == resource.id) {
+            owner = Some(plugin_model_rs::get_plugin_by_id(&mctx, id).ok()??);
+            break;
+        }
+    }
+    let Some(owner) = owner else {
         return Some(failed(format!(
             "Resource is not attached to profile: {resource_selector}"
         )));
-    }
+    };
     // `markPluginDirty` refuses a frozen plugin before anything is written.
-    if profile.frozen_at.as_deref().is_some_and(|f| !f.is_empty()) {
+    if owner.frozen_at.as_deref().is_some_and(|f| !f.is_empty()) {
         return Some(failed(format!(
             "Plugin {}@{} is frozen and cannot be marked dirty",
-            profile.name, profile.version
+            owner.name, owner.version
         )));
     }
     let resource_id = resource.id.clone();
@@ -159,9 +174,9 @@ pub(crate) fn handle_profile_remove_resource(
     // resource row, origins and disk, which the writes do not change.
     let contents =
         crate::profile_detail::to_contents_resource(&mctx, ctx, &AttachedResource::from(resource))?;
-    plugin_model_rs::versioning::mark_plugin_dirty(&mctx, &profile.id).ok()?;
-    plugin_model_rs::remove_resource_from_plugin(&mctx, &profile.id, &resource_id).ok()?;
-    plugin_model_rs::touch_plugin_updated_at(&mctx, &profile.id).ok()?;
+    plugin_model_rs::versioning::mark_plugin_dirty(&mctx, &owner.id).ok()?;
+    plugin_model_rs::remove_resource_from_plugin(&mctx, &owner.id, &resource_id).ok()?;
+    plugin_model_rs::touch_plugin_updated_at(&mctx, &owner.id).ok()?;
     Some(Response::json(200, &json!({ "resource": contents })))
 }
 

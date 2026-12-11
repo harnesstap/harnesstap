@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/broken/remove-resource"
+body = '{"resourceType":"rule","resourceName":"sr1","pluginId":"01JDT00000000000000000000C"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

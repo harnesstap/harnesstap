@@ -77,7 +77,11 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    `harness sync`, `migrate`, ...), one group per pull request.
 4. The remaining sidecar routes (profile writes, library writes, marketplace adds, detect of GitHub sources and
    branches past their hand-backs, reachability and plugins, migrate,
-   switch, status and bootstrap), then the parity routes.
+   switch, status and bootstrap), then the parity routes. Profiles that stack other plugins
+   are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
+   profile status (`detectGlobalProfileStatus`) still needs the global apply dry run
+   (`applyProfilePlugin` with `dryRun`), then the live harness rows, the panel, host managed
+   skills and updates.
 
 ## Decisions that matter now
 
