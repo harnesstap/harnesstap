@@ -6,7 +6,7 @@
 //! root (`handlers/plugin-why.ts`). For the writing subcommands (`edit`, `publish`, `cut`,
 //! `fork`, `rollback`, `diff`, `doctor <name>`) only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
-//! Hands back: the remote catalog, wizards and prompts, a TTY, colors, an invalid `--format`
+//! Hands back: the remote catalog, wizards and prompts, a TTY, an invalid `--format`
 //! where the original throws it past the action, a time zone other than UTC, timestamps not in
 //! `toISOString`'s form, table text other than printable ASCII, a `show` the original would
 //! report to telemetry, and a selector the original would match against an installed Agent
@@ -30,8 +30,10 @@ use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
-use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
+
+use super::table::{render_styled, render_table};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
@@ -130,7 +132,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let json = matches!(format, Format::Json);
     // shouldUseInteractivePluginListBrowse; a TTY also sizes the table to the terminal.
-    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -140,7 +142,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(print_json(&serde_json::to_value(&plugins).ok()?));
     }
     let show_id = flag("showId");
-    let rows: Vec<[String; 5]> = plugins
+    let mut rows: Vec<[String; 5]> = plugins
         .iter()
         .map(|p| {
             let name = if is_profile(p) {
@@ -164,19 +166,32 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if rows.iter().flatten().any(|c| !narrow(c)) {
         return None;
     }
+    // formatLocalPluginListName: the profile mark is accented in the cell (its codes count in
+    // the column's width, as `.length` does).
+    let theme = theme();
+    for (row, p) in rows.iter_mut().zip(&plugins) {
+        if is_profile(p) {
+            row[1] = format!("{} {}", theme.style(Token::Accent, "◎"), p.name);
+        }
+    }
+    // formatOriginCell.
+    let origin = |v: &str| match v {
+        "upstream" | "catalog" => theme.style(Token::Muted, v),
+        _ => v.to_owned(),
+    };
     let summary = format!(
         "{} · run `ht plugin show <name>` for details",
         count(rows.len(), "plugin")
     );
     let empty = "No plugins found.";
     let table = if show_id {
-        render_table(
+        render_styled(
             [
-                ("ID", 12),
-                ("NAME", 26),
-                ("ORIGIN", 12),
-                ("VERSION", 12),
-                ("DESCRIPTION", 44),
+                ("ID", 12, None),
+                ("NAME", 26, None),
+                ("ORIGIN", 12, Some(&origin)),
+                ("VERSION", 12, None),
+                ("DESCRIPTION", 44, None),
             ],
             &rows,
             Some(&summary),
@@ -187,20 +202,23 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .into_iter()
             .map(|[_, n, o, v, d]| [n, o, v, d])
             .collect();
-        render_table(
+        render_styled(
             [
-                ("NAME", 26),
-                ("ORIGIN", 12),
-                ("VERSION", 12),
-                ("DESCRIPTION", 44),
+                ("NAME", 26, None),
+                ("ORIGIN", 12, Some(&origin)),
+                ("VERSION", 12, None),
+                ("DESCRIPTION", 44, None),
             ],
             &rows,
             Some(&summary),
             empty,
         )
     };
-    let mut out = Printed::ui();
-    out.log(&format!("Local plugins ({})", plugins.len()));
+    let mut out = Printed::styled();
+    out.log(&render_header(
+        &theme,
+        &format!("Local plugins ({})", plugins.len()),
+    ));
     out.stdout.push_str(&table);
     Some(out)
 }
@@ -384,7 +402,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .and_then(Value::as_str)
         .filter(|n| !n.is_empty())?;
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && (host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -428,7 +446,7 @@ pub(super) fn show_named(
         return show_json(mctx, &plugin, name, exact, active);
     }
     let selector = if exact { name } else { plugin.id.as_str() };
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     let show_id = call.opts().get("showId").is_some_and(truthy);
     out.log(&render_show(
         host, mctx, &plugin, selector, show_id, active,
@@ -611,12 +629,13 @@ fn render_show(
         ),
     ));
 
-    let mut lines = vec![format!("PLUGIN  {}@{}", plugin.name, version_label(plugin))];
-    for (key, value) in rows {
-        let pad = 20usize.saturating_sub(emit_rs::js::utf16_len(key));
-        lines.push(format!("  {key}{}  {value}", " ".repeat(pad)));
-    }
-    lines.push("RESOURCES".into());
+    let theme = theme();
+    let label = format!("{}@{}", plugin.name, version_label(plugin));
+    let rows: Vec<(&str, &str)> = rows.iter().map(|(k, v)| (*k, v.as_str())).collect();
+    let mut lines = vec![
+        render_panel(&theme, &["PLUGIN", &label], &rows),
+        render_subheader(&theme, "RESOURCES"),
+    ];
     let cells: Vec<[String; 3]> = resources
         .iter()
         .map(|r| [shorten_id(&r.id), r.resource_type.clone(), r.name.clone()])
@@ -625,16 +644,26 @@ fn render_show(
         return None;
     }
     let empty = "No resources in this plugin.";
+    let kind = |v: &str| theme.style_resource_type(v);
     let table = if show_id {
-        render_table(
-            [("ID", 12), ("TYPE", 14), ("NAME", 26)],
+        render_styled(
+            [
+                ("ID", 12, None),
+                ("TYPE", 14, Some(&kind)),
+                ("NAME", 26, None),
+            ],
             &cells,
             None,
             empty,
         )
     } else {
         let rows: Vec<[String; 2]> = cells.into_iter().map(|[_, t, n]| [t, n]).collect();
-        render_table([("TYPE", 14), ("NAME", 26)], &rows, None, empty)
+        render_styled(
+            [("TYPE", 14, Some(&kind)), ("NAME", 26, None)],
+            &rows,
+            None,
+            empty,
+        )
     };
     lines.push(table.trim_end_matches('\n').to_owned());
     if !dependencies.is_empty() {
@@ -654,7 +683,7 @@ fn render_show(
         if rows.iter().flatten().any(|c| !narrow(c)) {
             return None;
         }
-        lines.push("DEPENDENCIES".into());
+        lines.push(render_subheader(&theme, "DEPENDENCIES"));
         let table = render_table(
             [("NAME", 22), ("CONSTRAINT", 12), ("SOURCE", 14)],
             &rows,
@@ -672,7 +701,7 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let name = call.args.first().and_then(Value::as_str)?;
     let json = matches!(strict_format(call)?, Format::Json);
     // Not found is themed in both formats.
-    if !ctx.answers(true) {
+    if !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -681,7 +710,7 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         plugin_model_rs::versioning::list_plugin_version_history(&model_ctx(&db, &env), name)
             .ok()?;
     if versions.is_empty() {
-        let mut out = Printed::ui();
+        let mut out = Printed::styled();
         out.danger(&format!("Plugin not found: {name}"));
         out.code = 1;
         return Some(out);
@@ -706,7 +735,7 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if host.stdout_is_tty() || rows.iter().flatten().any(|c| !narrow(c)) {
         return None;
     }
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.stdout = render_table(
         [("VERSION", 12), ("STATE", 16), ("FROZEN", 24)],
         &rows,
@@ -736,7 +765,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&format!("Plugin not found: {name}"), &[]));
     }
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && (host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     open(host)?;
@@ -751,7 +780,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .iter()
         .map(|(id, d)| [(*id).to_owned(), (*d).to_owned()])
         .collect();
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.stdout = render_table(
         [("CHECK", 24), ("DESCRIPTION", 56)],
         &rows,
@@ -766,7 +795,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     strict_format(call)?;
-    if opt_str(call, "root").is_some_and(|r| !r.is_empty()) || !ctx.answers(true) {
+    if opt_str(call, "root").is_some_and(|r| !r.is_empty()) || !ctx.answers(uncolored()) {
         return None;
     }
     let project = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
@@ -774,8 +803,19 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     open(host)?;
-    let mut out = Printed::ui();
-    out.stderr = "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n".into();
+    let mut out = Printed::styled();
+    out.stderr = format!(
+        "{}\n",
+        render_danger(
+            &theme(),
+            "No lockfile found and no --root given.",
+            None,
+            Some(&[
+                "ht apply <plugin>",
+                "ht plugin why <target> --root <plugin>"
+            ]),
+        )
+    );
     out.code = 1;
     Some(out)
 }

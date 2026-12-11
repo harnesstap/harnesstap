@@ -19,8 +19,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the
   actions whose output is only `ui` status, kv and info lines (`config`, `pack`, `approve`,
   `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) or tables (`targets`,
-  the `config show` profile table, `resource list`, `harness list`) are answered in color on
-  `ui-rs`, off a terminal; the other colored action output still goes to the original.
+  the `config show` profile table, `resource list`, `harness list`, `init`, the read-only
+  `plugin` subcommands, `resource show`, `environment` list, show and status) are answered
+  in color on `ui-rs`, off a terminal; the other colored action output still goes to the
+  original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename), stash, telemetry, marketplaces (`GET`), library plugins,
@@ -54,21 +56,21 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 
 ## Next
 
-1. Colored action output on `ui-rs` (root, commander and `help` output and the `ui` line
-   actions are done), one slice per pull request: `help scenario` (`ui.subheader`,
-   `ui.dim`); then the remaining table actions (`init`, `plugin` list, show, versions and
-   doctor, `resource show`, `environment` list, show and status): their tables already render on `ui_rs::render_table`
-   (`actions/table.rs`), so each needs its column styles and other
-   themed lines checked against the original, then `Printed::styled()` and colored
-   recordings of its own fixture set (`make-init-fixtures.mjs`, `make-plugin-fixtures.mjs`
-   and the others have no colored mode yet). Text other than printable ASCII in a table
-   could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the `unicode`
-   runs of `resource list` and `config show` are recorded plain and colored).
-   Then the other themed action output: `harness set`, `status` and `project` (their `✓` and
-   panel lines are built by hand in `harness.rs`), `status` and `scan`.
-   `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored runs on a terminal (recorded through
-   util-linux `script`, as `make-fixtures.mjs --colored-only` does). Record each like
-   `make-fixtures.mjs --colored-projects-only`.
+1. Colored action output on `ui-rs` (root, commander and `help` output, the `ui` line
+   actions and the table actions are done), one slice per pull request: `help scenario`
+   (`ui.subheader`, `ui.dim`); `profile list` and `show` (the profile table and
+   `show_named`, already styled for `plugin show`, behind `ctx.answers(true)` gates in
+   `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); `marketplace`
+   list and show; human `resource delete` and `scope` (and their deprecated selector notices,
+   styled only for `show`); then the other themed action output: `harness set`, `status` and
+   `project` (their `✓` and panel lines are built by hand in `harness.rs`), `status` and
+   `scan`. Text other than printable ASCII
+   in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
+   `unicode` runs of `resource list` and `config show` are recorded plain and colored).
+   `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored
+   runs on a terminal (recorded through util-linux `script`, as `make-fixtures.mjs
+   --colored-only` does). Record each like `make-plugin-fixtures.mjs --colored-only` (or
+   `make-fixtures.mjs --colored-projects-only` for project runs).
 2. `apply` and `install` past plugin resolution (local-library plugins first).
 3. The remaining command groups (`environment`, `profile`, `plugin` writes, `marketplace`,
    `harness sync`, `migrate`, ...), one group per pull request.
