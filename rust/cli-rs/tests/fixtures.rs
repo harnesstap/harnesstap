@@ -2192,7 +2192,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (593, 153));
+    assert_eq!(counts, (603, 156));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -3416,7 +3416,7 @@ fn catalog_runs_match_the_original() {
     );
     // A request that would go out (a port Node does not refuse, the default host, credentials,
     // not a URL, not http), a `cloud-accounts.json`, catalog settings, the search wizard,
-    // `--remote` without `--remote-only`, and colored human output.
+    // and `--remote` without `--remote-only`.
     let mut expected = vec![
         "[nodb] plugin list --remote-only --base-url http://127.0.0.1:8".to_owned(),
         "[nodb] profile list --remote-only --base-url http://127.0.0.1:8".to_owned(),
@@ -3428,10 +3428,6 @@ fn catalog_runs_match_the_original() {
         "[nodb] profile list --remote-only {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
         "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"  \"}".to_owned(),
         "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}"
-            .to_owned(),
-        "[nodb] plugin list --remote-only -s x {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}"
-            .to_owned(),
-        "[nodb] profile list --remote-only -s x {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}"
             .to_owned(),
     ];
     // The same eight argvs with a `cloud-accounts.json` and with catalog settings.
@@ -3450,7 +3446,7 @@ fn catalog_runs_match_the_original() {
         }
     }
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 87, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 89, "answered");
 }
 
 /// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not

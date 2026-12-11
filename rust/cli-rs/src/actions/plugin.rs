@@ -152,7 +152,7 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
     if config.is_some_and(|c| c.get("catalog").is_some_and(|v| !v.is_null())) {
         return None;
     }
-    if !ctx.answers(!json) {
+    if !ctx.answers(!json && uncolored()) {
         return None;
     }
     let base = cloud_rs::resolve_cloud_base_url(
@@ -174,7 +174,7 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
     if json {
         return Some(print_json(&json!([])));
     }
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.warn(&format!("{}: {error}", cloud_rs::DEFAULT_CATALOG_ORG_SLUG));
     if searched {
         out.info("No remote results.");
