@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "a",
+      "profile_name": "global default",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "contents": {"resources": [], "type_counts": {"b": 1, "2": 2}, "extra": 1.50},
+      "file_changes": [{"path": ".claude/agents/new/x.md", "type": "added", "platform": "claude"}, {"path": 5}],
+      "stashed_files": [{"path": ".claude/agents/new/x.md", "content": "# x\n", "platform": "claude"}, {"path": 1}],
+      "ignored": true
+    },
+    {"profile_name": "dropped", "created_at": "c"},
+    {
+      "id": "b",
+      "profile_name": "work",
+      "created_at": "2026-01-02T00:00:00.000Z",
+      "contents": {"resources": [{"name": "r"}]},
+      "stashed_files": [{"path": ".claude/CLAUDE.md", "content": "restored\n"}]
+    }
+  ]
+}
