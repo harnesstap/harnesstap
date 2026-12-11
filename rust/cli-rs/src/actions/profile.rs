@@ -15,6 +15,7 @@
 
 use std::path::Path;
 
+use apm_rs::project_config::find_project_config;
 use db_rs::paths::{db_path, posix_join};
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::claude_pins::resolve_home_root;
@@ -28,7 +29,7 @@ use super::plugin::{
 };
 use super::resource::wizard;
 use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded};
 use crate::commander::ActionCall;
 
 /// `profile list` (alias `ls`) of local profiles.
@@ -144,6 +145,70 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let active = active_profile_name(ctx).is_some_and(|n| n == profile.name);
     let label = format!("{}@{}", profile.name, profile.version);
     show_named(call, ctx, &mctx, &label, json, Some(active))
+}
+
+/// `profile use` (the action in `src/cli/commands/profile.ts`) up to the catalog: without a
+/// name, "Pass a profile name." (or the `--profile` refusal) when the original would not
+/// prompt or delegate to a project; with `--dry-run` or `--no-pull`, a profile
+/// `findLocalProfileForUse` does not find (`resolveProfileUseTarget`). Hands back an invalid
+/// `--format` or `--on-conflict` (thrown past the action), a `--project` the original expands
+/// (`~`, spaces), an `apm.yml` the port cannot read, the empty built-in profile, a profile it
+/// finds, and every run that would reach the catalog.
+pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let opts = call.opts();
+    let host = ctx.host;
+    let json = matches!(output_format(call).ok()?, Format::Json);
+    let name = call
+        .args
+        .first()
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if name.is_empty() {
+        // resolveProfileUseSelection
+        let project = opt_str(call, "project").unwrap_or(".");
+        if project.starts_with('~') || trim(project) != project {
+            return None;
+        }
+        let config = find_project_config(Path::new(&ctx.resolve(project)?)).ok()?;
+        let profile = opt_str(call, "profile").is_some_and(|p| !p.is_empty());
+        let (message, hint) = match (profile, config) {
+            (true, Some(_)) => return None,
+            (true, None) => (
+                "No project config found. Omit --profile to switch a local profile plugin by name.",
+                None,
+            ),
+            (false, _) if wizard(ctx, json) => return None,
+            (false, _) => (
+                "Pass a profile name.",
+                Some("For example: ht profile use \"global default\""),
+            ),
+        };
+        open(host)?;
+        return Some(fail(message, hint.as_slice()));
+    }
+    // resolveApplyConflictPolicy throws past the action for an invalid policy.
+    if opts.get("onConflict").is_some_and(|v| !v.is_null()) || trim(name) == "empty" {
+        return None;
+    }
+    let pull = opts.get("pull") != Some(&Value::Bool(false));
+    let message = format!("Profile {name} is not installed locally.");
+    if (pull && !opts.get("dryRun").is_some_and(truthy)) || reworded(&message) {
+        return None;
+    }
+    let db = open(host)?;
+    let env = |n: &str| host.var(n);
+    if !matches!(
+        find_local(&model_ctx(&db, &env), name, true)?,
+        Local::Missing
+    ) {
+        return None;
+    }
+    let command = if name.chars().any(emit_rs::js::is_space) {
+        format!("ht profile pull \"{name}\"")
+    } else {
+        format!("ht profile pull {name}")
+    };
+    Some(fail(&message, &[&format!("Pull it first: {command}")]))
 }
 
 /// `profile status`, human output, where the original does not dry-run the active profile.

@@ -1,0 +1,8048 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "empty": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J00000000000000000ENVAAA",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000ENVBBB",
+      "name": "café",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "cat-plugin",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/slug",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "apm": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+   },
+   "tables": {}
+  },
+  "pkg": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J00000000000000000ENVAAA",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000ENVBBB",
+      "name": "café",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_install_files": [
+     {
+      "plugin_name": "pkg",
+      "plugin_version": "1.0.0",
+      "relative_path": "plugin.json",
+      "content_hash": "sha256:0"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "cat-plugin",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/slug",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGPKG",
+      "name": "pkg",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "apmbad": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: [unclosed\n"
+   },
+   "tables": {}
+  },
+  "apmup": {
+   "files": {
+    "apm.yml": "name: proj\nversion: 1.0.0\n",
+    "proj/": true
+   },
+   "tables": {}
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit"
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "staging",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "staging"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "01J0",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: 01J0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:bogus:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    ":env:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K::r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:keychain:a:b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--unset-model"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--model",
+    "m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "fatal: x",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "café",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: café.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "é",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: é.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--bind"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine,nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine",
+    "--from-plugin",
+    " nope "
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    " , "
+   ],
+   "stdout": "",
+   "stderr": "Error: --from-plugin requires at least one configured plugin selector.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-project",
+    ".",
+    "--from-plugin",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-project",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--interactive"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "UNIQUE constraint failed"
+   ],
+   "stdout": "",
+   "stderr": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: acme/internal/slug.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "staging"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "01J0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: 01J0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found:.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--local"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:462) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a/b/c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "x@acme/default"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--account",
+    "a/b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--account",
+    "a"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a/ "
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    " @acme/default"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "@acme/default"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme//default"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default"
+   ],
+   "env": {
+    "HARNESSTAP_TELEMETRY": "1"
+   },
+   "stdout": "✓ Registered publish catalog acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"4bd20e60-6f65-4e52-935f-9a2bcbd00f37\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/library"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "org/plugin-name"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "org/plugin-name"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "a/b/c/d"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "a/b/c/d"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "a/b/@1"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "a/b/@1"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "a/b/c@"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "a/b/c@"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "@x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "@x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "x@"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "x@"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/default/ok"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/ok is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/ok\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/default/ok"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/ok is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/ok\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library",
+    "--org",
+    "acme"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "a/b",
+    "--as",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/library"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    " ."
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "a b",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "café",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "empty",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--on-conflict",
+    "skip"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "fatal: x",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "mine",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--list"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--profile",
+    "empty"
+   ],
+   "stdout": "",
+   "stderr": "✗ Not set up for any harness yet.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--list",
+    "--profile",
+    "empty"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--project",
+    "sub"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use",
+    "--dry-run",
+    "--profile",
+    "prod"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit"
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "staging",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "staging"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "01J0",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: 01J0.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:bogus:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    ":env:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K::r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:keychain:a:b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--unset-model"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--model",
+    "m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "fatal: x",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "café",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: café.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "é",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--bind"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine,nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine",
+    "--from-plugin",
+    " nope "
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    " , "
+   ],
+   "stdout": "",
+   "stderr": "Error: --from-plugin requires at least one configured plugin selector.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-project",
+    ".",
+    "--from-plugin",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-project",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: mine.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--interactive"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "UNIQUE constraint failed"
+   ],
+   "stdout": "",
+   "stderr": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "staging"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: staging.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "01J0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: 01J0.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found:.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--local"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default"
+   ],
+   "stdout": "✓ Registered publish catalog acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a/b/c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "x@acme/default"
+   ],
+   "stdout": "✓ Registered publish catalog x@acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\",\n        \"account\": \"x\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--account",
+    "a/b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--account",
+    "a"
+   ],
+   "stdout": "✓ Registered publish catalog a@acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\",\n        \"account\": \"a\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a/ "
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    " @acme/default"
+   ],
+   "stdout": "✓ Registered publish catalog @acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"@acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "@acme/default"
+   ],
+   "stdout": "✓ Registered publish catalog @acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"@acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"catalog\": {\n    \"org\": \"acme\",\n    \"catalog\": \"default\"\n  },\n  \"created\": true\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme//default"
+   ],
+   "stdout": "✓ Registered publish catalog acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "acme/default"
+   ],
+   "env": {
+    "HARNESSTAP_TELEMETRY": "1"
+   },
+   "stdout": "✓ Registered publish catalog acme/default\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"3d1228fa-1b7a-4691-be87-b5b9982b691f\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "register",
+    "a b"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/library"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "pull",
+    "acme/library"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "pull",
+    "org/plugin-name"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "pull",
+    "org/plugin-name"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    " ."
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "a b",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "café",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "empty",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--on-conflict",
+    "skip"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "fatal: x",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "mine",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--list"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--profile",
+    "empty"
+   ],
+   "stdout": "",
+   "stderr": "✗ Not set up for any harness yet.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--list",
+    "--profile",
+    "empty"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--project",
+    "sub"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use",
+    "--dry-run",
+    "--profile",
+    "prod"
+   ],
+   "stdout": "",
+   "stderr": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "use"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "staging",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "ENVIRONMENT  staging\n  Description           none\n  Env vars              1\n  Model configs         0\n  Permissions           0\n  Secret refs           0\nENV VARS\n+------------------------------+--------------------------------------------------------------+\n| KEY                          | VALUE                                                        |\n+------------------------------+--------------------------------------------------------------+\n| A                            | 1                                                            |\n+------------------------------+--------------------------------------------------------------+\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/44/": true,
+     ".harnesstap/blobs/sha256/44/4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477": "",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environment_resources": [
+      {
+       "environment_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0
+      }
+     ],
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "env_var",
+       "name": "A",
+       "description": "",
+       "content": "",
+       "metadata": "{\"key\":\"A\",\"value\":\"1\"}",
+       "source": "environment:staging",
+       "namespace": "staging",
+       "origin_kind": "manual",
+       "origin_ref": "environment:<id>",
+       "content_hash": "sha256:4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477",
+       "content_blob_ref": "blobs/sha256/44/4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "staging"
+   ],
+   "stdout": "",
+   "stderr": "Error: environment edit requires an interactive terminal. Use scripting flags such as `ht environment edit <name> --var KEY=VALUE` or `ht environment edit <name> --format json` for a snapshot.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "01J0",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:bogus:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    ":env:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K::r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:keychain:a:b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--secret",
+    "K:env:V",
+    "--secret",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--unset-model"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--model",
+    "m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "fatal: x",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "café",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "ENVIRONMENT  café\n  Description           none\n  Env vars              1\n  Model configs         0\n  Permissions           0\n  Secret refs           0\nENV VARS\n+------------------------------+--------------------------------------------------------------+\n| KEY                          | VALUE                                                        |\n+------------------------------+--------------------------------------------------------------+\n| A                            | 1                                                            |\n+------------------------------+--------------------------------------------------------------+\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/44/": true,
+     ".harnesstap/blobs/sha256/44/4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477": "",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environment_resources": [
+      {
+       "environment_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0
+      }
+     ],
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "env_var",
+       "name": "A",
+       "description": "",
+       "content": "",
+       "metadata": "{\"key\":\"A\",\"value\":\"1\"}",
+       "source": "environment:café",
+       "namespace": "café",
+       "origin_kind": "manual",
+       "origin_ref": "environment:<id>",
+       "content_hash": "sha256:4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477",
+       "content_blob_ref": "blobs/sha256/44/4476293c7278f5913429b04af97259883ec0bc3fd00b5f4cf59415ce30c16477",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "é",
+    "--var",
+    "A=1"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: é.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--bind"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine,nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine",
+    "--from-plugin",
+    " nope "
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    " , "
+   ],
+   "stdout": "",
+   "stderr": "Error: --from-plugin requires at least one configured plugin selector.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-project",
+    ".",
+    "--from-plugin",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank",
+    "--from-project",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "mine"
+   ],
+   "stdout": "ENVIRONMENT  create work from plugin\n  Configured plugins    1\n  Persisted             yes\n  Missing keys          0\n  Bound plugins         0\n✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: An environment named \"staging\" already exists.\nUse --on-conflict replace to replace it.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "staging",
+    "--from-plugin",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--blank"
+   ],
+   "stdout": "✓ Created environment work\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "work",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--interactive"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "UNIQUE constraint failed"
+   ],
+   "stdout": "",
+   "stderr": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "create",
+    "work",
+    "--from-plugin",
+    "acme/internal/slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Configured plugin not found: acme/internal/slug.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "staging"
+   ],
+   "stdout": "✓ Set global environment staging\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-environment.json": "{\n  \"name\": \"staging\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "name": "café",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "01J0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous:  (<id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--local"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "use",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:4326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "environment",
+    "edit",
+    "nope",
+    "--var",
+    "A=1"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:4371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--project",
+    " ."
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "a b",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "café",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "empty",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--on-conflict",
+    "skip"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "fatal: x",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "mine",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/slug",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "acme/internal/nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:4786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:4866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "profile",
+    "use",
+    "nope",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "code": 1
+  },
+  {
+   "state": "pkg",
+   "args": [
+    "profile",
+    "use",
+    "pkg",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin \"pkg\" is not tagged as a profile.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unknown profile: dev.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "✗ Project config has no profiles\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "use",
+    "--list"
+   ],
+   "stdout": "No profiles configured in project config.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmbad",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: [unclosed\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmbad",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: [unclosed\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmbad",
+   "args": [
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^\n\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: [unclosed\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmbad",
+   "args": [
+    "use",
+    "--list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: [unclosed\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmup",
+   "args": [
+    "profile",
+    "use",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmup",
+   "args": [
+    "profile",
+    "use",
+    "",
+    "--profile",
+    "dev"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unknown profile: dev.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmup",
+   "args": [
+    "use"
+   ],
+   "stdout": "",
+   "stderr": "✗ Project config has no profiles\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmup",
+   "args": [
+    "use",
+    "--list"
+   ],
+   "stdout": "No profiles configured in project config.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

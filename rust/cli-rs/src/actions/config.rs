@@ -203,6 +203,28 @@ fn danger(message: &str) -> Printed {
     printed
 }
 
+/// `use` (`handleUseCommand`, `executeProjectUse`) when no `apm.yml` is found: the
+/// `ui.danger` refusal. A project config, one the port cannot read, the empty built-in
+/// profile (stashed first) and an invalid `--format` (thrown past the action) go to the
+/// original.
+pub(super) fn use_project(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
+    output_format(call).ok()?;
+    let list = call.opts().get("list").is_some_and(emit_rs::js::truthy);
+    if !list && opt_str(call, "profile").is_some_and(|p| emit_rs::js::trim(p) == "empty") {
+        return None;
+    }
+    let Found::Missing = find(call, ctx)? else {
+        return None;
+    };
+    let out = danger(MISSING_PROJECT_CONFIG_MESSAGE);
+    // The action opens the database first.
+    if !ctx.answers(out.themed) {
+        return None;
+    }
+    super::harness::open(ctx.host)?;
+    Some(out)
+}
+
 /// `config show` (`handleConfigShowCommand`).
 pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let format = match output_format(call) {
