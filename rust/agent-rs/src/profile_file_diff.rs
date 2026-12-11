@@ -325,6 +325,28 @@ pub(crate) fn project_expected_files(
     Some(Ok((root, files)))
 }
 
+/// `collectExpectedManagedFiles` where it has no expected files, for `apply-preview`: `Ok(root)`
+/// for a project where no harness is detected (or `harness` filters them all out), or for
+/// `empty`; `Err(warning)` as [`project_expected_files`] gives it. A detected harness holds.
+pub(crate) fn project_root_without_expected_files(
+    parsed: &Parsed,
+    ctx: &Ctx,
+) -> Option<Result<String, String>> {
+    let (root, _) = match project_expected_files(parsed, ctx)? {
+        Ok(found) => found,
+        // Only a detected harness reaches the dependency check, and that holds here.
+        Err(warning) if warning.starts_with("Missing local plugin dependency ") => return None,
+        Err(warning) => return Some(Err(warning)),
+    };
+    let detected = harness_rs::scanner::detect_platforms(&root)
+        .into_iter()
+        .any(|id| parsed.harness.as_deref().is_none_or(|h| h == id));
+    if parsed.profile != CLEARED_GLOBAL_PROFILE_NAME && detected {
+        return None;
+    }
+    Some(Ok(root))
+}
+
 /// `resolveLiveAbsolute`.
 fn resolve_live_absolute(path: &str, root_path: &str) -> String {
     let normalized = normalize_managed_path(path, Some(root_path));
