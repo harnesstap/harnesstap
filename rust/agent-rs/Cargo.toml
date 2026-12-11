@@ -21,6 +21,7 @@ js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+resolve-rs = { path = "../resolve-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
 serializers-rs = { path = "../serializers-rs" }
 settings-rs = { path = "../settings-rs" }

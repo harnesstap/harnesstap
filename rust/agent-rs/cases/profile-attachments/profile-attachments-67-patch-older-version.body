@@ -1,0 +1,1 @@
+{"profile":{"id":"[..]","name":"work","version":"2.0.0","description":"Work two","tags":["profile"],"dirty":true,"updated_at":"[..]"},"active":false,"dependencies":[],"resources":[{"id":"[..]","type":"agent","name":"a1","source":"manual","origin_kind":"manual","apply_harnesses":["claude-code","cursor"],"apply_not_set_up":false}]}

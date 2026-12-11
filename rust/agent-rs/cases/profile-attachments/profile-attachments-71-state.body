@@ -1,0 +1,74 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\",\\\"claude-code\\\",\\\"\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"description\\\":\\\"Team\\\",\\\"tags\\\":[\\\"team\\\",\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\"],\\\"description\\\":\\\"Work one\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"2.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\"],\\\"description\\\":\\\"Work two\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"2.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"frozen\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"lib-a\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"lib-b\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"notprof\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"team\",\"1.0.0\",\"\",\"\",\"Team\",\"[\\\"team\\\",\\\"profile\\\"]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"dep\\\",\\\"version\\\":\\\"^1.0.0\\\",\\\"enabled\\\":true}]}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work one\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"2.0.0\",\"\",\"\",\"Work two\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"agent\",\"a1\",\"\",\"Agent\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"command\",\"c1\",\"\",\"Command\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"bad\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"not a range\\\"}\",\"composition:plugin\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dep\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"^1.0.0\\\"}\",\"composition:plugin\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dep\",\"Dependency: dep\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"^1.0.0\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"^1.0.0\",\"manual\",\"dep\",\"sha256:51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99\",\"blobs/sha256/51/51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"lib-a\",\"Dependency: lib-a\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"\",\"manual\",\"lib-a\",\"sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"mp\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mkt\\\"}\",\"composition:plugin\",\"mkt\",\"marketplace_link\",\"mp@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"r\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"git\\\"}\",\"composition:plugin\",\"\",\"marketplace_link\",\"https://github.com/o/r\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"star\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"*\\\"}\",\"composition:plugin\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"r1\",\"\",\"Rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"s1\",\"\",\"Skill one\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/51",
+    "d .harnesstap/blobs/sha256/f7",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/51/51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  ]
+}
