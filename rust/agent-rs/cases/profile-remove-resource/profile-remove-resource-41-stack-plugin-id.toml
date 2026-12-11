@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/stacked/remove-resource"
+body = '{"resourceType":"agent","resourceName":"kr2","pluginId":"01JDT000000000000000000009"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,87 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\",\\\"claude-code\\\",\\\"\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"harness_scopes\\\":{\\\"[ULID]\\\":\\\"[\\\\\\\"opencode\\\\\\\"]\\\",\\\"[ULID]\\\":\\\"[\\\\\\\"claude-code\\\\\\\",\\\\\\\"cursor\\\\\\\"]\\\"},\\\"description\\\":\\\"Work\\\",\\\"tags\\\":[\\\"team\\\",\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[{\\\"name\\\":\\\"kid\\\",\\\"version\\\":\\\"1.0.0\\\"},{\\\"name\\\":\\\"icy\\\",\\\"version\\\":\\\"1.0.0\\\"},{\\\"name\\\":\\\"grand\\\",\\\"version\\\":\\\"1.0.0\\\"}],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"harness_scopes\\\":{\\\"[ULID]\\\":\\\"[\\\\\\\"cursor\\\\\\\"]\\\"},\\\"description\\\":\\\"\\\",\\\"tags\\\":[],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[{\\\"name\\\":\\\"grand\\\",\\\"version\\\":\\\"1.0.0\\\"}],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"[ULID]\",\"2.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"2.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"broken\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"child\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"extends\",\"parent\",\"1.2.0\",\"\"]",
+      "[\"[ULID]\",\"frozen\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"grand\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"icy\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"kid\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"notprof\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"parent\",\"1.2.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"pinned\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"pinned\",\"2.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"stacked\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work\",\"[\\\"team\\\",\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"agent\",\"a1\",\"\",\"Agent\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"agent\",\"kr2\",\"\",\"Kid agent\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"command\",\"gr1\",\"\",\"Grand command\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"command\",\"loose\",\"\",\"Not attached\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"hook\",\"h1\",\"\",\"  echo hi  \",\"{\\\"event\\\":\\\"PostToolUse\\\",\\\"matcher\\\":\\\"Edit\\\"}\",\"~/.claude/settings.json\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"ghost\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"grand\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"icy\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"1.0.0\\\"}\",\"\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"kid\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"latest\\\"}\",\"\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"mp\",\"\",\"\",\"{\\\"source_kind\\\":\\\"marketplace\\\"}\",\"\",\"\",\"marketplace_link\",\"mp@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"both\",\"\",\"Shared rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"cr1\",\"\",\"Child rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"ir1\",\"\",\"Icy rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"r1\",\"\",\"Rule\",\"{}\",\"manual\",\"\",\"manual\",\"r1-origin\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"sr1\",\"\",\"Stacked rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"twin\",\"\",\"Twin a\",\"{}\",\"manual\",\"nsa\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"rule\",\"twin\",\"\",\"Twin b\",\"{}\",\"manual\",\"nsb\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"kr1\",\"\",\"Kid skill\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"ps1\",\"\",\"Parent skill\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"s1\",\"\",\"Skill one\",\"{}\",\"~/notes/s1.md\",\"\",\"local_snapshot\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d notes",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f notes/s1.md 644 c8cb0ee3b105efbdcfe783dd0f6220694101e25a17cce25390519680347a4e4a"
+  ]
+}

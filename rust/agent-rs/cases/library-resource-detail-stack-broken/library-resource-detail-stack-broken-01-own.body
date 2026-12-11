@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-own","type":"rule","name":"own","namespace":null,"description":null,"source":"manual","origin_kind":"manual","origin_ref":null,"filesystem_path":null,"updated_at":"[..]","content":"own","content_truncated":false,"attached_profiles":["global default"],"attached_plugins":[],"active_profile":"global default","in_active_profile":true}}

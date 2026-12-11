@@ -27,7 +27,7 @@ pub(crate) use plugin_model_rs::profile::active_profile_name;
 const CONTENT_LINES: usize = 80;
 
 /// `None`: the original answers (a plugin or MCP server resource, a library that cannot be
-/// read, an active profile that stacks others, a path that is not UTF-8).
+/// read, a path that is not UTF-8).
 pub(crate) fn handle_library_resource_detail(
     selector: &str,
     path_hint: Option<&str>,
@@ -338,8 +338,8 @@ fn live_content_overlay(
     })
 }
 
-/// `resourceAttacherPayload(resourceId)`. `None` hands back an active profile that stacks other
-/// plugins (`collectProfilePluginIds` is not wired in here yet) or a library error.
+/// `resourceAttacherPayload(resourceId)`, the active profile's stack from
+/// `collectProfilePluginIds`. `None` hands back a library error.
 fn attacher_payload(
     mctx: &models_rs::Ctx,
     resource_id: &str,
@@ -360,17 +360,19 @@ fn attacher_payload(
         None => false,
         Some(name) => match plugin_model_rs::get_plugin(mctx, name).ok()? {
             Some(profile) if is_profile(&profile) => {
-                let own = plugin_model_rs::get_plugin_resources(mctx, &profile.id).ok()?;
-                if own.iter().any(|r| r.resource.id == resource_id) {
-                    true
-                } else if plugin_model_rs::list_plugin_dependencies(mctx, &profile.id)
-                    .ok()?
-                    .is_empty()
-                {
-                    false
-                } else {
-                    return None;
+                // The original falls back to the profile alone on any throw; every `Err` of
+                // `collect_profile_plugin_ids` is a throw there too.
+                let stack = plugin_model_rs::profile::collect_profile_plugin_ids(mctx, &profile)
+                    .unwrap_or_else(|_| vec![profile.id.clone()]);
+                let mut found = false;
+                for id in &stack {
+                    let attached = plugin_model_rs::get_plugin_resources(mctx, id).ok()?;
+                    if attached.iter().any(|r| r.resource.id == resource_id) {
+                        found = true;
+                        break;
+                    }
                 }
+                found
             }
             _ => false,
         },

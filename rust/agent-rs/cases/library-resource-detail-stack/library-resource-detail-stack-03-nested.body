@@ -1,0 +1,1 @@
+{"resource":{"id":"seed-grand","type":"rule","name":"grandrule","namespace":null,"description":null,"source":"manual","origin_kind":"manual","origin_ref":null,"filesystem_path":null,"updated_at":"[..]","content":"grand","content_truncated":false,"attached_profiles":[],"attached_plugins":["grand"],"active_profile":"global default","in_active_profile":true}}
