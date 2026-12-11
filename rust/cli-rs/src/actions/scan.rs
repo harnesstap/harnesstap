@@ -4,7 +4,7 @@
 //!
 //! Every database write runs in one transaction, committed only once the output is built: a
 //! hold or any error the port does not word rolls it back and hands the run back. Handed back
-//! as well: a TTY (spinner, conflict prompt), colored output, `--global` installs of a plugin
+//! as well: a TTY (spinner, conflict prompt), `--global` installs of a plugin
 //! source, and a project keyed by its git origin (`resolveProjectIdentity` is ported for path
 //! keys only).
 
@@ -34,27 +34,44 @@ use serializers_rs::scanner::{
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown};
+use super::{
+    Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
+};
 use crate::commander::ActionCall;
+use ui_rs::Token;
 
 /// `  · <type> <name>` for each resource (muted).
 fn resource_lines(out: &mut Printed, resources: &[Value]) -> Option<()> {
     for r in resources {
         let field = |k: &str| r.get(k).and_then(Value::as_str);
-        out.log(&format!("  · {} {}", field("type")?, field("name")?));
+        out.muted(&format!("  · {} {}", field("type")?, field("name")?));
     }
     Some(())
 }
 
+/// `theme.muted("[dry run] ")` (when dry) and `theme.success("✓ <name> · <n> resources")`.
+fn verdict(out: &mut Printed, dry_run: bool, name: &str, n: usize) {
+    let theme = theme();
+    let prefix = if dry_run {
+        theme.style(Token::Muted, "[dry run] ")
+    } else {
+        String::new()
+    };
+    out.log(&format!(
+        "{prefix}{}",
+        theme.style(
+            Token::Success,
+            &format!("✓ {name} · {}", count(n, "resource"))
+        )
+    ));
+}
+
 /// `printPluginScanDryRun` and the plugin lines after a persist (`ui.success`).
-fn plugin_lines(out: &mut Printed, imports: &[Value], prefix: &str) -> Option<()> {
+fn plugin_lines(out: &mut Printed, imports: &[Value], dry_run: bool) -> Option<()> {
     for import in imports {
         let resources = import.get("resources")?.as_array()?;
         let name = import.get("plugin_name")?.as_str()?;
-        out.log(&format!(
-            "{prefix}✓ {name} · {}",
-            count(resources.len(), "resource")
-        ));
+        verdict(out, dry_run, name, resources.len());
         resource_lines(out, resources)?;
     }
     Some(())
@@ -63,21 +80,14 @@ fn plugin_lines(out: &mut Printed, imports: &[Value], prefix: &str) -> Option<()
 /// `printProjectScanResults`.
 fn project_lines(out: &mut Printed, results: &[ScanResult], counts: Option<&[(String, usize)]>) {
     for result in results.iter().filter(|r| !r.resources.is_empty()) {
-        let (prefix, n) = match counts {
-            None => ("[dry run] ", result.resources.len()),
-            Some(counts) => (
-                "",
-                counts
-                    .iter()
-                    .find(|(id, _)| *id == result.platform_id)
-                    .map_or(result.resources.len(), |(_, n)| *n),
-            ),
+        let n = match counts {
+            None => result.resources.len(),
+            Some(counts) => counts
+                .iter()
+                .find(|(id, _)| *id == result.platform_id)
+                .map_or(result.resources.len(), |(_, n)| *n),
         };
-        out.log(&format!(
-            "{prefix}✓ {} · {}",
-            result.platform_id,
-            count(n, "resource")
-        ));
+        verdict(out, counts.is_none(), &result.platform_id, n);
         // Every resource the scan returned has a string type and name.
         let _ = resource_lines(out, &result.resources);
     }
@@ -130,9 +140,9 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         open(host)?;
         return Some(thrown(message));
     }
-    // `ui` lines are themed: colored output stays with the original.
+    // `ui` lines are themed: a colored run Rust cannot style stays with the original.
     let warns_global = plugin_source && dry_run && global;
-    if (!json || warns_global) && !ctx.answers(true) {
+    if (!json || warns_global) && !ctx.answers(uncolored()) {
         return None;
     }
     if plugin_source {
@@ -147,7 +157,7 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if !has_harness_signals {
         open(host)?;
-        let mut out = Printed::ui();
+        let mut out = Printed::styled();
         out.warn(&format!(
             "No harness resources found in this directory ({root})."
         ));
@@ -170,9 +180,9 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     &json!({ "dry_run": true, "harness": values(&harness)?, "plugin": plugin }),
                 ));
             }
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             project_lines(&mut out, &harness, None);
-            plugin_lines(&mut out, &plugin, "[dry run] ")?;
+            plugin_lines(&mut out, &plugin, true)?;
             return Some(out);
         }
         // `resolveScanConflictPolicy` off a TTY.
@@ -218,13 +228,13 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 "plugin": merged.scan_plugin,
             }))
         } else {
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             project_lines(
                 &mut out,
                 &merged.scan_harness,
                 Some(&persisted.imported_counts),
             );
-            plugin_lines(&mut out, &merged.scan_plugin, "")?;
+            plugin_lines(&mut out, &merged.scan_plugin, false)?;
             let identity = identity.as_ref()?;
             let existing = find_project_for_root(&model, identity)?.ok()?;
             let name = ensure_project_for_root(&model, identity)?.ok()?.name;
@@ -298,16 +308,16 @@ pub(super) fn library(ctx: &Ctx, work: impl FnOnce(&Db) -> Option<Printed>) -> O
 fn plugin_dry_run(ctx: &Ctx, root: &str, json: bool, global: bool) -> Option<Printed> {
     let imports = scan_plugin_source(root, &SystemClock).ok()?;
     open(ctx.host)?;
-    let mut out = if json {
-        print_json(&json!({ "dry_run": true, "imports": imports }))
-    } else {
-        let mut out = Printed::ui();
-        plugin_lines(&mut out, &imports, "[dry run] ")?;
-        out
-    };
+    let mut out = Printed::styled();
     if global {
-        out.stdout = format!("⚠ --global is ignored with --dry-run\n{}", out.stdout);
-        out.themed = true;
+        out.warn("--global is ignored with --dry-run");
+    }
+    if json {
+        out.stdout
+            .push_str(&print_json(&json!({ "dry_run": true, "imports": imports })).stdout);
+        out.themed = global && uncolored();
+    } else {
+        plugin_lines(&mut out, &imports, true)?;
     }
     Some(out)
 }
@@ -326,8 +336,8 @@ fn persist_plugin_source(ctx: &Ctx, root: &str, json: bool) -> Option<Printed> {
                 "snapshots": values(&persisted.snapshots)?,
             }))
         } else {
-            let mut out = Printed::ui();
-            plugin_lines(&mut out, &imports, "")?;
+            let mut out = Printed::styled();
+            plugin_lines(&mut out, &imports, false)?;
             out
         };
         tx.commit().ok()?;

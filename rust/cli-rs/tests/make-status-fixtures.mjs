@@ -158,9 +158,12 @@ function writeFiles(home, files = {}) {
     }
   }
 }
-async function sandboxed(home, args) {
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so the colored runs' values go through `env`
+// (null unsets).
+async function sandboxed(home, args, color = {}) {
+  const envArgs = Object.entries(color).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
   try {
-    const { stdout, stderr } = await run("bash", [sandbox, "node", bin, ...args], {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
       timeout: 60000,
       cwd: join(home, "proj"),
       env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
@@ -171,13 +174,33 @@ async function sandboxed(home, args) {
   }
 }
 
+// `--colored-only` (tests/fixtures/status-colored-runs.json): the human `status` and
+// `status --check` runs above, under the color settings chalk and the `preAction` hook read
+// (stdout is no terminal), with each state's files and rows once, like plugin-colored-runs.json.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-status-fixtures.mjs --colored-only'
+const coloredOnly = process.argv.includes("--colored-only");
+if (coloredOnly) {
+  const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+  const settings = [
+    [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
+    [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
+  ];
+  const human = cases.splice(0, cases.length).filter((c) => !c.args.includes("--format") && c.args.length <= 2 && [undefined, "--check"].includes(c.args[1]));
+  for (const { tree, state, args } of human) {
+    for (const [color, before = [], after = []] of settings) cases.push({ tree, state, args: [...before, ...args, ...after], color });
+  }
+}
+const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
 let next = 0;
 async function worker() {
   while (next < cases.length) {
     const i = next++;
-    const { tree, state, args } = cases[i];
+    const { tree, state, args, color } = cases[i];
     const def = states[state];
     const home = join(BASE, String(i));
     mkdirSync(join(home, "proj"), { recursive: true });
@@ -194,16 +217,26 @@ async function worker() {
     for (const path of def.rm ?? []) rmSync(join(home, path), { recursive: true, force: true });
     const before = snapshot(home, normHome);
     const unchanged = JSON.stringify(snapshot(home, normAll));
-    const out = await sandboxed(home, args);
+    const out = await sandboxed(home, args, color);
     const after = snapshot(home, normAll);
-    results[i] = {
-      state: `${tree}/${state}`, args, before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code,
-      after: JSON.stringify(after) === unchanged ? null : after,
-    };
+    const changed = JSON.stringify(after) === unchanged ? null : after;
+    const output = { stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    if (coloredOnly) {
+      befores[`${tree}/${state}`] ??= before;
+      results[i] = { state: `${tree}/${state}`, args, env: color, ...output, ...(changed ? { after: changed } : {}) };
+    } else {
+      results[i] = { state: `${tree}/${state}`, args, before, ...output, after: changed };
+    }
     rmSync(home, { recursive: true, force: true });
   }
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 rmSync(BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "status-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
-console.log(`${results.length} status runs`);
+if (coloredOnly) {
+  if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
+  writeFileSync(join(here, "fixtures", "status-colored-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+  console.log(`${results.length} runs in status-colored-runs.json`);
+} else {
+  writeFileSync(join(here, "fixtures", "status-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
+  console.log(`${results.length} status runs`);
+}
