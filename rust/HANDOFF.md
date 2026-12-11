@@ -22,10 +22,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   actions whose output is only `ui` status, kv and info lines (`config`, `pack`, `approve`,
   `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) or tables (`targets`,
   the `config show` profile table, `resource list`, `harness list`, `init`, the read-only
-  `plugin` subcommands, `resource show`, `environment` list, show and status) are answered
-  in color on `ui-rs`, off a terminal, and so are `help scenario`, `harness set`, `status`
-  and `project`, `status` and `scan`; the other colored action output still goes to the
-  original.
+  `plugin` subcommands, `resource show`, `delete` and `scope`, `environment` list, show and
+  status, `profile list` and `show`, `marketplace list` and `show`) are answered in color on
+  `ui-rs`, off a terminal, and so are `help scenario`, `harness set`, `status` and `project`,
+  `status` and `scan`; the other colored action output still goes to the original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect and branches up to their
@@ -61,13 +61,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 ## Next
 
 1. Colored action output on `ui-rs` (root, commander and `help` output, the `ui` line
-   actions, the table actions, `help scenario`, `harness`, `status` and `scan` are done), one
-   slice per pull request: `profile list` and `show` (the profile table and
-   `show_named`, already styled for `plugin show`, behind `ctx.answers(true)` gates in
-   `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); `marketplace`
-   list and show; human `resource delete` and `scope` (and their deprecated selector notices,
-   styled only for `show`); the `ui.danger` "Plugin not found" of `plugin publish`, `fork` and
-   `rollback` (`Printed::ui` in `plugin.rs`) and the `→ project` line of `apply` (`apply.rs`).
+   actions, the table actions, `help scenario`, `harness`, `status`, `scan`, `profile`,
+   `marketplace` and human `resource delete` and `scope` are done), one slice per pull request:
+   the `ui.danger` "Plugin not found" of `plugin publish`, `fork` and `rollback`
+   (`Printed::ui` in `plugin.rs`) and the `→ project` line of `apply` (`apply.rs`).
    Text other than printable ASCII in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
    `unicode` runs of `resource list` and `config show` are recorded plain and colored).
    `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored

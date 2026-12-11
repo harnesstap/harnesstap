@@ -219,7 +219,10 @@ for (const [state, list] of Object.entries(argvs)) for (const args of list) case
 // and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
 //   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-resource-fixtures.mjs --colored-only'
-const coloredOnly = process.argv.includes("--colored-only");
+// `--colored-writes-only` (tests/fixtures/resource-write-colored-runs.json): the same for the
+// `delete` and `scope` runs.
+const coloredWrites = process.argv.includes("--colored-writes-only");
+const coloredOnly = coloredWrites || process.argv.includes("--colored-only");
 const befores = {};
 if (coloredOnly) {
   const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
@@ -227,7 +230,8 @@ if (coloredOnly) {
     [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
     [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
   ];
-  const plain = cases.splice(0, cases.length).filter((c) => c.args[1] === "show");
+  const kept = coloredWrites ? ["delete", "scope"] : ["show"];
+  const plain = cases.splice(0, cases.length).filter((c) => kept.includes(c.args[1]));
   for (const { state, args } of plain) {
     for (const [env, before = [], after = []] of settings) cases.push({ state, args: [...before, ...args, ...after], env });
   }
@@ -273,8 +277,9 @@ await Promise.all(Array.from({ length: 8 }, worker));
 rmSync(BASE, { recursive: true, force: true });
 if (coloredOnly) {
   if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
-  writeFileSync(join(here, "fixtures", "resource-show-colored-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
-  console.log(`${results.length} runs in resource-show-colored-runs.json`);
+  const file = coloredWrites ? "resource-write-colored-runs.json" : "resource-show-colored-runs.json";
+  writeFileSync(join(here, "fixtures", file), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+  console.log(`${results.length} runs in ${file}`);
 } else {
   writeFileSync(join(here, "fixtures", "resource-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
   console.log(`${results.length} resource runs`);

@@ -9,8 +9,9 @@
 //! settings chalk and commander read: every one must be answered and match, but for the runs
 //! where Node warns that `NO_COLOR` is ignored. `tests/fixtures/colored-project-runs.json` does
 //! the same for project runs of the actions that print `ui` lines, and the `*-colored-runs.json`
-//! files for the runs of `apply`, `init`, `plugin`, `environment`, `resource show`, `harness`,
-//! `status` and `scan`, and `scenario-colored-runs.json` for `help scenario`.
+//! files for the runs of `apply`, `init`, `plugin`, `environment`, `resource show`, `delete`
+//! and `scope`, `profile`, `marketplace`, `harness`, `status` and `scan`, and
+//! `scenario-colored-runs.json` for `help scenario`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -1412,75 +1413,6 @@ fn resource_runs_match_the_original() {
     );
 }
 
-/// A human answer that writes is themed: with colors on it hands back before writing; a JSON
-/// one still answers, and so does `show` (styled, it writes nothing).
-#[test]
-fn colored_resource_writes_hand_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
-        .expect("fixtures/resource-runs.json");
-    let find = |args: &[&str]| {
-        runs.iter()
-            .find(|r| r.state == "lib" && r.args == args)
-            .unwrap()
-    };
-    let base = "/tmp/ht-cli-resource-color-rs";
-    let _ = std::fs::remove_dir_all(base);
-    let cases = [
-        (find(&["resource", "delete", "lint"]), false),
-        (
-            find(&["resource", "scope", "deploy", "--add", "cursor"]),
-            false,
-        ),
-        (find(&["resource", "show", "lint"]), true),
-        // The deprecation notice is themed for a write, even after JSON.
-        (
-            find(&[
-                "resource",
-                "scope",
-                "plugin_pin:toolkit@market-a",
-                "--add",
-                "codex",
-                "--format",
-                "json",
-            ]),
-            false,
-        ),
-        (
-            find(&[
-                "resource",
-                "scope",
-                "deploy",
-                "--add",
-                "gemini-cli",
-                "--format",
-                "json",
-            ]),
-            true,
-        ),
-    ];
-    for (i, (run, answered)) in cases.into_iter().enumerate() {
-        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
-        let home = real(&format!("{base}/{i}"));
-        rebuild(&home, &run.before);
-        let before = harness_snapshot(&home);
-        let mut host = Colored(InHome {
-            cwd: real(&format!("{home}/proj")),
-            home: home.clone(),
-        });
-        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "{:?}",
-            run.args
-        );
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
-        }
-    }
-    let _ = std::fs::remove_dir_all(base);
-}
-
 /// On a TTY a human `show` hands back (the original may style or size it to the terminal);
 /// JSON still answers.
 #[test]
@@ -2361,6 +2293,40 @@ fn colored_scenario_runs_match_the_original() {
     assert_eq!((answered, colored), (280, 114), "of {}", runs.len());
 }
 
+/// `tests/fixtures/resource-write-colored-runs.json` (`make-resource-fixtures.mjs
+/// --colored-writes-only`): every `resource delete` and `scope` run under the color settings.
+#[test]
+fn colored_resource_write_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/resource-write-colored-runs.json"),
+        "/tmp/ht-cli-resource-write-colored-rs",
+    );
+    assert_eq!(counts, (224, 36));
+}
+
+/// `tests/fixtures/profile-colored-runs.json` (`make-profile-fixtures.mjs --colored-only`):
+/// every `profile list`, `ls` and `show` run without environment changes under the color
+/// settings.
+#[test]
+fn colored_profile_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/profile-colored-runs.json"),
+        "/tmp/ht-cli-profile-colored-rs",
+    );
+    assert_eq!(counts, (456, 87));
+}
+
+/// `tests/fixtures/marketplace-colored-runs.json` (`make-marketplace-fixtures.mjs
+/// --colored-only`): every marketplace run without extra variables under the color settings.
+#[test]
+fn colored_marketplace_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/marketplace-colored-runs.json"),
+        "/tmp/ht-cli-marketplace-colored-rs",
+    );
+    assert_eq!(counts, (541, 84));
+}
+
 /// `tests/fixtures/apply-runs.json` (`make-apply-fixtures.mjs`): `apply` and `install` with no
 /// database or an empty one, across project manifests (none, empty, with an environment, `.apm/`
 /// dependencies, profiles, bad YAML, one in a parent folder). An answered run must print and
@@ -3196,7 +3162,7 @@ fn marketplace_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 69, "answered");
 }
 
-/// With colors on, a table hands back and the `ui` lines are answered in color; on a TTY, a
+/// With colors on (off a terminal), tables and `ui` lines are answered in color; on a TTY, a
 /// table hands back (it is sized to the terminal); with the wizard forced and neither `CI` nor
 /// `HARNESSTAP_NO_INTERACTIVE` set (the sandbox sets both), human `show` hands back (the browse
 /// picker). Nothing is written either way.
@@ -3257,8 +3223,8 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
     let _ = std::fs::remove_dir_all(base);
     // (state, argv, TTY rather than colors, answered)
     let cases: [(&str, &[&str], bool, bool); 8] = [
-        ("reg", &["marketplace", "list"], false, false),
-        ("reg", &["marketplace", "show", "alpha"], false, false),
+        ("reg", &["marketplace", "list"], false, true),
+        ("reg", &["marketplace", "show", "alpha"], false, true),
         ("reg", &["marketplace", "show", "no-plugins"], false, true),
         ("none", &["marketplace", "list"], false, true),
         ("reg", &["marketplace", "list"], true, false),
@@ -3427,7 +3393,7 @@ fn profile_runs_match_the_original() {
     // untagged name, an invalid `--format`), `--remote`, a date not in `toISOString`'s
     // form, table text whose width is not measured, `status --format json`, `--project` and an
     // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
-    // Code or Cursor files in HOME, colored tables, and the runs where Node warns that
+    // Code or Cursor files in HOME, and the runs where Node warns that
     // `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
@@ -3466,11 +3432,7 @@ fn profile_runs_match_the_original() {
             "[ghost] profile status --format xml",
             "[ghost] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[ghost] profile list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile show work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[ghost] profile show work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile show work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[plain] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[plain] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -3483,7 +3445,7 @@ fn profile_runs_match_the_original() {
             "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 106, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 110, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
