@@ -21,7 +21,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) or tables (`targets`,
   the `config show` profile table, `resource list`, `harness list`, `init`, the read-only
   `plugin` subcommands, `resource show`, `environment` list, show and status) are answered
-  in color on `ui-rs`, off a terminal; the other colored action output still goes to the
+  in color on `ui-rs`, off a terminal, and so are `help scenario`, `harness set`, `status`
+  and `project`, `status` and `scan`; the other colored action output still goes to the
   original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
@@ -45,8 +46,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `node rust/cli-rs/tests/make-fixtures.mjs` (and its `--colored-only` run, on Linux in
   Docker) whenever a command, option, help entry or
   scenario changes. Colored action output is recorded by `make-fixtures.mjs
-  --colored-projects-only` and `make-apply-fixtures.mjs --colored-only` (recipe in their
-  headers).
+  --colored-projects-only`, `--colored-scenarios-only` and `--colored-harness-only`, and
+  by each other recorder's `--colored-only` mode (recipe in their headers).
 - Some crate tests fail on macOS and pass on Linux CI: names that differ only by case
   (`apm-rs`, `lockfile-rs`, `harness-rs`), `/var` and `/tmp` resolving to `/private/...`
   (`agent-rs`, `fs-layer-rs`, `serializers-rs`), a non-UTF-8 file name (`host-plugins-rs`)
@@ -58,15 +59,14 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 ## Next
 
 1. Colored action output on `ui-rs` (root, commander and `help` output, the `ui` line
-   actions and the table actions are done), one slice per pull request: `help scenario`
-   (`ui.subheader`, `ui.dim`); `profile list` and `show` (the profile table and
+   actions, the table actions, `help scenario`, `harness`, `status` and `scan` are done), one
+   slice per pull request: `profile list` and `show` (the profile table and
    `show_named`, already styled for `plugin show`, behind `ctx.answers(true)` gates in
    `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); `marketplace`
    list and show; human `resource delete` and `scope` (and their deprecated selector notices,
-   styled only for `show`); then the other themed action output: `harness set`, `status` and
-   `project` (their `✓` and panel lines are built by hand in `harness.rs`), `status` and
-   `scan`. Text other than printable ASCII
-   in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
+   styled only for `show`); the `ui.danger` "Plugin not found" of `plugin publish`, `fork` and
+   `rollback` (`Printed::ui` in `plugin.rs`) and the `→ project` line of `apply` (`apply.rs`).
+   Text other than printable ASCII in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
    `unicode` runs of `resource list` and `config show` are recorded plain and colored).
    `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored
    runs on a terminal (recorded through util-linux `script`, as `make-fixtures.mjs

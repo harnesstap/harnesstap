@@ -7,7 +7,7 @@ use regex::Regex;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{Format, Printed, output_format, print_json};
+use super::{Format, Printed, output_format, print_json, theme};
 use crate::commander::ActionCall;
 use ui_rs::{Theme, Token, render_subheader};
 
@@ -268,47 +268,42 @@ pub(super) fn scenario(call: &ActionCall) -> Printed {
             "commands": scenario.commands,
         }));
     }
-    let mut out = String::new();
-    let mut line = |s: &str| {
-        out.push_str(s);
-        out.push('\n');
-    };
-    line("");
-    line(&format!(
-        "SCENARIO {}: {}",
-        scenario.id,
-        scenario.title.to_uppercase()
+    let theme = theme();
+    let mut out = Printed::styled();
+    out.log("");
+    out.log(&render_subheader(
+        &theme,
+        &format!(
+            "SCENARIO {}: {}",
+            scenario.id,
+            scenario.title.to_uppercase()
+        ),
     ));
     if scenario.frequency.is_some() || scenario.status.is_some() {
-        line("");
-        line(&meta(scenario));
+        out.log("");
+        out.info(&meta(scenario));
     }
     if !scenario.summary_lines.is_empty() {
-        line("");
+        out.log("");
         for summary in &scenario.summary_lines {
-            line(&format!("  {}", plain_terminal_text(summary)));
+            out.log(&format!("  {}", plain_terminal_text(summary)));
         }
     }
     if !scenario.commands.is_empty() {
-        line("");
-        line("TYPICAL COMMANDS");
-        line("");
+        out.log("");
+        out.log(&render_subheader(&theme, "TYPICAL COMMANDS"));
+        out.log("");
         for command in &scenario.commands {
-            line(&format!("  {}", format_command(command)));
+            out.log(&format!("  {}", format_command(command)));
         }
     }
-    line("");
-    line(&format!(
+    out.log("");
+    out.info(&format!(
         "Full doc: https://github.com/harnesstap/harnesstap/blob/main/docs/scenarios/details/{}",
         scenario.filename
     ));
-    line(&format!("All scenarios: {GUIDE_SCENARIOS_URL}"));
-    Printed {
-        stdout: out,
-        stderr: String::new(),
-        code: 0,
-        themed: true,
-    }
+    out.info(&format!("All scenarios: {GUIDE_SCENARIOS_URL}"));
+    out
 }
 
 #[cfg(test)]

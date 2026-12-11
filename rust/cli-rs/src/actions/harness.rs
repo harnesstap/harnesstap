@@ -16,9 +16,10 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::table::render_table;
-use super::{Format, Printed, Shown, output_format, print_json, thrown};
+use super::{Format, Printed, Shown, output_format, print_json, theme, thrown, uncolored};
 use crate::Host;
 use crate::commander::ActionCall;
+use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
 const NATIVE_HARNESS_IDS: [&str; 12] = [
@@ -36,27 +37,29 @@ const NATIVE_HARNESS_IDS: [&str; 12] = [
     "minimax-code",
 ];
 
-fn themed(stdout: String) -> Printed {
-    Printed {
-        stdout,
-        stderr: String::new(),
-        code: 0,
-        themed: true,
-    }
+/// `ui.success("<what> → <accented harnesses>")`.
+fn success(what: &str, registered: &[String]) -> Printed {
+    let mut out = Printed::styled();
+    out.success(&format!(
+        "{what} {} {}",
+        icons::HINT,
+        theme().style(Token::Accent, &registered.join(", "))
+    ));
+    out
 }
 
-/// `ui.success`.
-fn success(message: &str) -> Printed {
-    themed(format!("✓ {message}\n"))
+/// `ui.dim`.
+fn dim(message: &str) -> Printed {
+    let mut out = Printed::styled();
+    out.info(message);
+    out
 }
 
-/// `ui.panel` with `renderKv` rows (key padded to 20).
-fn panel(title: &str, rows: &[(&str, &str)]) -> Printed {
-    let mut out = format!("{title}\n");
-    for (key, value) in rows {
-        out.push_str(&format!("  {key:<20}  {value}\n"));
-    }
-    themed(out)
+/// `ui.panel`.
+fn panel(title: &[&str], rows: &[(&str, &str)]) -> Printed {
+    let mut out = Printed::styled();
+    out.log(&render_panel(&theme(), title, rows));
+    out
 }
 
 fn opt<'a>(opts: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
@@ -126,7 +129,7 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
 /// `harness set`. Hands back when stdin is a TTY (the wizard may prompt) or when its
 /// success would not be printed.
 pub(super) fn set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, true) {
+    if host.stdin_is_tty() || !shown(0, uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -148,10 +151,10 @@ pub(super) fn set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Pr
         Err(message) => return Some(thrown(&message)),
     };
     let saved = set_harness_preference(&ctx, &registered).ok()?;
-    Some(success(&format!(
-        "Set harness preference → {}",
-        saved.registered_harnesses.join(", ")
-    )))
+    Some(success(
+        "Set harness preference",
+        &saved.registered_harnesses,
+    ))
 }
 
 /// The format, or the error to print once the database is open (the original opens it
@@ -159,7 +162,7 @@ pub(super) fn set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Pr
 fn checked_format(call: &ActionCall, shown: Shown) -> Option<Result<Format, Printed>> {
     let format = output_format(call);
     match &format {
-        Ok(f) if !shown(0, matches!(f, Format::Human)) => None,
+        Ok(f) if !shown(0, matches!(f, Format::Human) && uncolored()) => None,
         _ => Some(format),
     }
 }
@@ -182,12 +185,12 @@ pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option
         return Some(print_json(&value));
     }
     let Some(preference) = preference else {
-        return Some(themed("No harness preference configured.\n".into()));
+        return Some(dim("No harness preference configured."));
     };
     let registered = preference.registered_harnesses.join(", ");
     let resources = settings_rs::load_settings(&harnesstap_dir(&env)).plugin_resources;
     Some(panel(
-        "HARNESS",
+        &["HARNESS"],
         &[
             ("Registered", or_none(&registered)),
             ("Plugin resources", &resources),
@@ -211,7 +214,7 @@ fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Ident
 
 /// `harness project set`.
 pub(super) fn project_set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, true) {
+    if host.stdin_is_tty() || !shown(0, uncolored()) {
         return None;
     }
     let (root, identity) = project_identity(call, host)?;
@@ -257,10 +260,10 @@ pub(super) fn project_set(call: &ActionCall, host: &dyn Host, shown: Shown) -> O
         },
     )
     .ok()?;
-    Some(success(&format!(
-        "Set project harness preference → {}",
-        saved.registered_harnesses.join(", ")
-    )))
+    Some(success(
+        "Set project harness preference",
+        &saved.registered_harnesses,
+    ))
 }
 
 /// `harness project status`.
@@ -292,11 +295,11 @@ pub(super) fn project_status(call: &ActionCall, host: &dyn Host, shown: Shown) -
         return Some(print_json(&value));
     }
     let Some(config) = config else {
-        return Some(themed("No project harness preference configured.\n".into()));
+        return Some(dim("No project harness preference configured."));
     };
     let registered = config.registered_harnesses.join(", ");
     Some(panel(
-        "HARNESS  project",
+        &["HARNESS", "project"],
         &[
             ("Registered", or_none(&registered)),
             ("Materialization", &config.materialization_strategy),
