@@ -245,28 +245,29 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             );
             for m in matches {
                 let pad = 14usize.saturating_sub(utf16_len(&m.resource_type));
-                out.stdout.push_str(&format!(
-                    "  {} {}{} {}\n",
+                out.info(&format!(
+                    "  {} {}{} {}",
                     m.id,
                     m.resource_type,
                     " ".repeat(pad),
                     m.name
                 ));
             }
-            out.themed = true;
+            out.themed = uncolored();
             Some(out)
         }
         ResourceLookup::Found { resource } => {
-            if !ctx.answers(true) {
+            if !ctx.answers(uncolored()) {
                 return None;
             }
             if !delete_resource(&mctx, &resource.id).ok()? {
                 return Some(not_found());
             }
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.success(&format!(
-                "Deleted {} \"{}\"",
-                resource.resource_type, resource.name
+                "Deleted {} {}",
+                resource.resource_type,
+                theme().style(Token::Accent, &format!("\"{}\"", resource.name))
             ));
             Some(out)
         }
@@ -344,7 +345,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             "plugins_updated": plugins.len(),
         }))
     } else {
-        let mut out = Printed::ui();
+        let mut out = Printed::styled();
         out.success(&format!(
             "Updated \"{}\" scope. {}.",
             resource.name,
@@ -353,7 +354,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out
     };
     let mut out = out;
-    super::selector_notices(&mut out, false);
+    super::selector_notices(&mut out);
     if !ctx.answers(out.themed) {
         return None;
     }
