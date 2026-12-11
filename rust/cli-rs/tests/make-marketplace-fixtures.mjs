@@ -9,11 +9,11 @@
 // tests/fixtures/marketplace-runs.json.
 // Record on Linux, as a user who is not root, with umask 022, through rust/run-sandboxed.sh,
 // with Linux node_modules where dist/bin.js finds them, for example a volume filled once and
-// mounted at /node_modules:
+// mounted over the checkout's own node_modules (which would shadow one at /node_modules):
 //   docker run --rm -v "$PWD/package.json":/src/package.json:ro -v "$PWD/bun.lock":/src/bun.lock:ro \
 //     -v ht-mkt-nm:/inst/node_modules node:24 sh -c 'cp /src/package.json /src/bun.lock /inst/ && cd /inst \
 //     && npm i -g bun@1.3.9 && bun install --frozen-lockfile --production && chown -R 1000:1000 node_modules'
-//   docker run --rm --user node -e TZ=UTC -v "$PWD":/w -v ht-mkt-nm:/node_modules:ro \
+//   docker run --rm --user node -e TZ=UTC -v "$PWD":/w -v ht-mkt-nm:/w/node_modules:ro \
 //     -w /w node:24 sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-marketplace-fixtures.mjs'
 import { execFile } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";

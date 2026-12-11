@@ -2788,9 +2788,37 @@ fn marketplace_runs_match_the_original() {
 }
 
 /// With colors on, a table hands back and the `ui` lines are answered in color; on a TTY, a
-/// table hands back (it is sized to the terminal). Nothing is written either way.
+/// table hands back (it is sized to the terminal); with the wizard forced and neither `CI` nor
+/// `HARNESSTAP_NO_INTERACTIVE` set (the sandbox sets both), human `show` hands back (the browse
+/// picker). Nothing is written either way.
 #[test]
 fn marketplace_runs_off_the_sandbox_hand_back_tables() {
+    struct Wizard(InHome);
+    impl Host for Wizard {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "HARNESSTAP_FORCE_WIZARD" => Some("1".into()),
+                "CI" | "HARNESSTAP_NO_INTERACTIVE" => None,
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -2865,6 +2893,28 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
             "tty={tty} {args:?}"
         );
         assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
+    }
+    // (argv, answered) with the browse picker's gate open.
+    let picker: [(&[&str], bool); 5] = [
+        (&["marketplace", "show", "alpha"], false),
+        (&["marketplace", "show", "no-plugins"], false),
+        (&["marketplace", "show", "alpha", "--format", "json"], true),
+        (&["marketplace", "show", "alpha", "--no-interactive"], true),
+        (&["marketplace", "list"], true),
+    ];
+    for (i, (args, answered)) in picker.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/p{i}/proj")).unwrap();
+        let home = real(&format!("{base}/p{i}"));
+        rebuild(&home, &fixtures.states["reg"]);
+        let before = harness_snapshot(&home);
+        let mut host = Wizard(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
+        assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
     }
     let _ = std::fs::remove_dir_all(base);
 }
