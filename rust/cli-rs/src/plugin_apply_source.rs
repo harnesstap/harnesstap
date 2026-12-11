@@ -1,12 +1,15 @@
 //! The port of `src/services/plugin-apply-source.ts`, local half: which plugin an apply
-//! selector names, from the local library or a plugin export path. What reaches the network (a
-//! plugin URL, a catalog lookup or install) or would prompt is held.
+//! selector names, from the local library or a plugin export path, and a bare name's catalog
+//! lookup (`resolveBareNameFromCatalog`) when it is refused before any connection. What reaches
+//! the network (a plugin URL, a catalog lookup or install) or would prompt is held.
 
 use apm_bundle_rs::{
     is_ap_envelope_path, is_plugin_package_directory, is_zip_bundle_path,
     looks_like_filesystem_path,
 };
 use models_rs::Ctx;
+
+use crate::catalog::Catalog;
 use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
 use plugin_model_rs::{
     Plugin, format_published_plugin_selector, get_plugin_by_catalog_version, get_plugin_by_name,
@@ -29,6 +32,8 @@ pub enum SourceError {
     Resolve { message: String, hints: Vec<String> },
     /// Any other error, by message.
     Thrown(String),
+    /// A catalog lookup refused before any connection, by the message it throws.
+    Refused(String),
     /// `Held: …`: the original goes on to the network or a prompt.
     Held(String),
 }
@@ -134,6 +139,7 @@ fn resolve_bare(
     ctx: &Ctx,
     selector: &str,
     can_prompt: bool,
+    catalog: Option<&Catalog>,
 ) -> Result<ResolvedApplyPluginSource, SourceError> {
     let ParsedPluginSelector::Local { name, version } =
         parse_plugin_selector(selector).map_err(SourceError::Thrown)?
@@ -166,16 +172,34 @@ fn resolve_bare(
             plugin_id: plugin.id,
         });
     }
-    Err(held(selector, "looks the name up in the plugin catalog"))
+    // resolveBareNameFromCatalog, up to its lookup.
+    let lookup = || held(selector, "looks the name up in the plugin catalog");
+    let Some(catalog) = catalog else {
+        return Err(lookup());
+    };
+    if !catalog.public {
+        return Err(not_found(
+            selector,
+            &[
+                "Enable catalog.publicCatalog in ~/.harnesstap/config.jsonc",
+                "Or use a published selector: org/catalog/slug",
+            ],
+        ));
+    }
+    Err(catalog
+        .bare_name_lookup(&name)
+        .map_or_else(lookup, SourceError::Refused))
 }
 
 /// `resolveApplyPluginSource`. `can_prompt` is `shouldUseWizard({ interactive: options.interactive
 /// ?? true, noInteractive, format, missingRequiredArgs: false })`, asked only when two installed
-/// published plugins match a bare name.
+/// published plugins match a bare name. `catalog` answers a bare name's refused catalog lookup;
+/// without it the lookup is held.
 pub fn resolve_apply_plugin_source(
     ctx: &Ctx,
     selector: &str,
     can_prompt: bool,
+    catalog: Option<&Catalog>,
 ) -> Result<ResolvedApplyPluginSource, SourceError> {
     if is_plugin_url(selector) {
         return Err(held(selector, "downloads the plugin export"));
@@ -195,7 +219,7 @@ pub fn resolve_apply_plugin_source(
         });
     }
     if bare {
-        return resolve_bare(ctx, selector, can_prompt);
+        return resolve_bare(ctx, selector, can_prompt, catalog);
     }
     if !is_published_selector(selector) {
         return Err(not_found(

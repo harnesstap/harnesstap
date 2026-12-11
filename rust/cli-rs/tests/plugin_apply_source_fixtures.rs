@@ -42,7 +42,7 @@ fn outcome(result: &Result<ResolvedApplyPluginSource, SourceError>) -> Value {
         Err(SourceError::Resolve { message, hints }) => {
             json!({ "error": { "name": "PluginResolveError", "message": message, "hints": hints } })
         }
-        Err(SourceError::Thrown(message)) => {
+        Err(SourceError::Thrown(message) | SourceError::Refused(message)) => {
             json!({ "error": { "name": "Error", "message": message, "hints": [] } })
         }
         Err(SourceError::Held(message)) => json!({ "held": message }),
@@ -88,7 +88,7 @@ fn resolve_apply_plugin_source_matches_the_original() {
                     want[key] = v.clone();
                 }
             }
-            let got = outcome(&resolve_apply_plugin_source(&ctx, selector, false));
+            let got = outcome(&resolve_apply_plugin_source(&ctx, selector, false, None));
             if got.get("held").is_some() {
                 // Held only where the original went to the catalog or a URL, which fails here.
                 assert!(
@@ -101,7 +101,7 @@ fn resolve_apply_plugin_source_matches_the_original() {
                 matched += 1;
             }
             // Prompting matters only where two installed plugins match: there it is held.
-            let prompted = outcome(&resolve_apply_plugin_source(&ctx, selector, true));
+            let prompted = outcome(&resolve_apply_plugin_source(&ctx, selector, true, None));
             let ambiguous = call["error"]["message"]
                 .as_str()
                 .is_some_and(|m| m.starts_with("Ambiguous plugin name: "));

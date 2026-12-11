@@ -176,7 +176,7 @@ fn apply_resolution_matches_the_original() {
             let names: Vec<String> = serde_json::from_value(call["names"].clone()).unwrap();
             let db = db(sql);
             with_ctx(&db, home, |ctx| {
-                match resolve_apply_root_selectors(ctx, &names, false) {
+                match resolve_apply_root_selectors(ctx, &names, false, None) {
                     Ok(roots) => {
                         assert_eq!(
                             serde_json::to_value(&roots).unwrap(),
