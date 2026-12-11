@@ -3620,3 +3620,197 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
     }
     let _ = std::fs::remove_dir_all(base);
 }
+
+/// `tests/fixtures/refusal-runs.json` (`make-refusal-fixtures.mjs`): the refusals of
+/// `environment edit`, `create` and `use`, `plugin catalog register`, `plugin pull`,
+/// `profile pull`, `profile use` and `use` before any write, network call or prompt, with no
+/// database, an empty one, a library (plugins, a profile, environments whose ids share a
+/// prefix), one with an installed package, and an `apm.yml` in the project, broken, or in a
+/// parent folder, under colors and with telemetry on. An answered run must print and leave
+/// what the original did; a run handed back must leave every file and row untouched.
+#[test]
+fn refusal_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/refusal-runs.json"))
+        .expect("fixtures/refusal-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-refusals-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A missing name where the original may prompt, an environment or profile the library
+    // holds, a run that would write (a blank or project environment, a registration, a
+    // pull), the catalog, `--interactive`, a message `failCaught` rewords, an invalid
+    // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
+    // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
+    // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
+    // where Node warns that `NO_COLOR` is ignored.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] environment edit",
+            "[nodb] environment edit fatal: x --var A=1",
+            "[nodb] environment create work",
+            "[nodb] environment create work --blank",
+            "[nodb] environment create work --from-plugin nope --interactive",
+            "[nodb] environment create work --from-plugin UNIQUE constraint failed",
+            "[nodb] environment use nope --format xml",
+            "[nodb] environment use fatal: x",
+            "[nodb] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
+            "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] plugin pull acme/default/ok",
+            "[nodb] profile pull acme/default/ok",
+            "[nodb] plugin pull nope",
+            "[nodb] profile pull nope",
+            "[nodb] plugin pull acme/library --format xml",
+            "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile use  --project ~",
+            "[nodb] profile use  --project  .",
+            "[nodb] profile use nope",
+            "[nodb] profile use empty --dry-run",
+            "[nodb] profile use nope --dry-run --on-conflict skip",
+            "[nodb] profile use nope --dry-run --format xml",
+            "[nodb] profile use fatal: x --dry-run",
+            "[nodb] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] use --profile empty",
+            "[nodb] use --format xml",
+            "[nodb] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] environment edit",
+            "[empty] environment edit fatal: x --var A=1",
+            "[empty] environment create work",
+            "[empty] environment create work --blank",
+            "[empty] environment create work --from-plugin nope --interactive",
+            "[empty] environment create work --from-plugin UNIQUE constraint failed",
+            "[empty] environment use nope --format xml",
+            "[empty] environment use fatal: x",
+            "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] plugin catalog register acme/default",
+            "[empty] plugin catalog register x@acme/default",
+            "[empty] plugin catalog register acme/default --account a",
+            "[empty] plugin catalog register  @acme/default",
+            "[empty] plugin catalog register @acme/default",
+            "[empty] plugin catalog register acme/default --format json",
+            "[empty] plugin catalog register acme//default",
+            "[empty] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
+            "[empty] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] profile use  --project ~",
+            "[empty] profile use  --project  .",
+            "[empty] profile use nope",
+            "[empty] profile use empty --dry-run",
+            "[empty] profile use nope --dry-run --on-conflict skip",
+            "[empty] profile use nope --dry-run --format xml",
+            "[empty] profile use fatal: x --dry-run",
+            "[empty] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] use --profile empty",
+            "[empty] use --format xml",
+            "[empty] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] environment edit",
+            "[lib] environment edit staging --var A=1",
+            "[lib] environment edit staging",
+            "[lib] environment edit fatal: x --var A=1",
+            "[lib] environment edit café --var A=1",
+            "[lib] environment create work --from-plugin mine",
+            "[lib] environment create staging --from-plugin nope",
+            "[lib] environment create work",
+            "[lib] environment create work --blank",
+            "[lib] environment create work --from-plugin nope --interactive",
+            "[lib] environment create work --from-plugin UNIQUE constraint failed",
+            "[lib] environment use staging",
+            "[lib] environment use nope --format xml",
+            "[lib] environment use fatal: x",
+            "[lib] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile use  --project ~",
+            "[lib] profile use  --project  .",
+            "[lib] profile use work --dry-run",
+            "[lib] profile use café --no-pull",
+            "[lib] profile use nope",
+            "[lib] profile use empty --dry-run",
+            "[lib] profile use nope --dry-run --on-conflict skip",
+            "[lib] profile use nope --dry-run --format xml",
+            "[lib] profile use fatal: x --dry-run",
+            "[lib] profile use mine --dry-run",
+            "[lib] profile use slug --dry-run",
+            "[lib] profile use acme/internal/slug --dry-run",
+            "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[pkg] profile use nope --dry-run",
+            "[pkg] profile use pkg --dry-run",
+            "[apm] profile use  --profile dev",
+            "[apm] use",
+            "[apm] use --list",
+            "[apmbad] profile use ",
+            "[apmbad] profile use  --profile dev",
+            "[apmbad] use",
+            "[apmbad] use --list",
+            "[apmup] profile use  --profile dev",
+            "[apmup] use",
+            "[apmup] use --list",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 249, "answered");
+}

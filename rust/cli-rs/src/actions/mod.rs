@@ -136,6 +136,15 @@ pub fn run(
         ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),
         ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
         ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
+        ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
+        ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),
+        ["plugin", "catalog", "register"] => {
+            plugin::catalog_register(call, &Ctx { host, args, shown })
+        }
+        ["environment", "edit"] => environment::edit(call, &Ctx { host, args, shown }),
+        ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),
+        ["environment", "use"] => environment::use_environment(call, &Ctx { host, args, shown }),
+        ["use"] => config::use_project(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
@@ -279,6 +288,22 @@ pub(crate) fn fail(message: &str, hints: &[&str]) -> Printed {
         code: 1,
         themed: false,
     }
+}
+
+/// Whether `failCaught` (`mapUserFacingError`) rewords this message: a SQLite UNIQUE failure
+/// or a git failure. An action checks it before its first write and hands back when it does.
+pub(crate) fn reworded(message: &str) -> bool {
+    let lower = message.to_lowercase();
+    message.contains("UNIQUE constraint failed")
+        || message.starts_with("Couldn't reach")
+        || [
+            "could not read username",
+            "terminal prompts disabled",
+            "authentication failed",
+            "fatal:",
+        ]
+        .iter()
+        .any(|s| lower.contains(s))
 }
 
 /// `failCaught` of a plain `Error` thrown by an action (no hint).

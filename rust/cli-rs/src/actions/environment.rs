@@ -11,11 +11,14 @@
 //! cascade port holds, and value metadata or expected values that are not strings (an
 //! `env_var` key or value, a `model_config` model or provider, a `permission` action or
 //! pattern).
+//! For `edit`, `create` and `use`, only the refusals before the first write: an invalid
+//! `--secret` entry, a missing or empty `edit` name, conflicting `create` modes, an empty
+//! `--from-plugin` list, and a name no environment or a selector no plugin matches.
 
 use std::path::Path;
 
 use db_rs::paths::{db_path, harnesstap_dir, posix_join};
-use emit_rs::js::{ordered_entries, trim};
+use emit_rs::js::{ordered_entries, trim, truthy};
 use models_rs::environment::{
     Environment, EnvironmentLookup, get_environment, get_environment_by_name,
     get_environment_resources, get_environment_secret_refs, list_environment_references,
@@ -34,7 +37,9 @@ use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
 use super::table::{print, printable, render_table};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{
+    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, uncolored,
+};
 use crate::commander::ActionCall;
 
 fn db_exists(ctx: &Ctx) -> bool {
@@ -606,4 +611,179 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         shell_quote(&name)
     ));
     Some(out)
+}
+
+/// The strings of an array option (`collectRepeatedOption`).
+fn strings<'a>(call: &'a ActionCall, key: &str) -> Vec<&'a str> {
+    call.opts()
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|items| items.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default()
+}
+
+/// `resolveEnvironmentOrThrow(selector)` when it throws, through `failCaught`; `None` when
+/// it finds the environment, or when `failCaught` would reword the message (checked before
+/// the database is opened).
+fn not_found(ctx: &Ctx, selector: &str) -> Option<Printed> {
+    let message = format!("Environment not found: {selector}");
+    if reworded(&message) {
+        return None;
+    }
+    let host = ctx.host;
+    let db = open(host)?;
+    let env = |name: &str| host.var(name);
+    match resolve_environment_selector(&model_ctx(&db, &env), selector).ok()? {
+        EnvironmentLookup::Found { .. } => None,
+        EnvironmentLookup::NotFound => Some(fail(&message, &[])),
+        EnvironmentLookup::Ambiguous { matches } => {
+            let ids: Vec<&str> = matches.iter().map(|e| e.id.as_str()).collect();
+            Some(fail(
+                &format!(
+                    "Environment selector is ambiguous: {selector} ({})",
+                    ids.join(", ")
+                ),
+                &[],
+            ))
+        }
+    }
+}
+
+/// `parseOutputFormat` and the `--secret` entries of `environment edit`: the first error.
+fn edit_options(call: &ActionCall, secrets: &[&str]) -> Option<Printed> {
+    if let Err(printed) = output_format(call) {
+        return Some(printed);
+    }
+    for entry in secrets {
+        let parts: Vec<&str> = entry.split(':').collect();
+        let message = if parts.len() < 3 || parts[0].is_empty() || parts[1].is_empty() {
+            format!("Invalid --secret entry \"{entry}\". Expected KEY:provider:ref.")
+        } else if !["keychain", "env", "file"].contains(&parts[1]) {
+            format!(
+                "Invalid secret provider \"{}\". Use keychain, env, or file.",
+                parts[1]
+            )
+        } else {
+            continue;
+        };
+        return Some(fail(&message, &[]));
+    }
+    None
+}
+
+/// `environment edit` (`handleEnvironmentEditCommand`) up to `resolveEnvironmentOrThrow`:
+/// an invalid `--format` or `--secret` entry, a missing name with scripting flags or an empty
+/// one, and a name no environment matches. A missing name without scripting flags (the
+/// original may prompt) and an environment it finds go to the original.
+pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let opts = call.opts();
+    let set = |key: &str| opts.get(key).is_some_and(|v| !v.is_null());
+    let secrets = strings(call, "secret");
+    let scripting = [
+        "var",
+        "unsetVar",
+        "permission",
+        "unsetPermission",
+        "unsetSecret",
+    ]
+    .iter()
+    .any(|key| !strings(call, key).is_empty())
+        || set("model")
+        || set("unsetModel")
+        || !secrets.is_empty();
+    let name = call.args.first().and_then(Value::as_str);
+    if name.is_none() && !scripting {
+        return None;
+    }
+    // The action opens the database, then parses --format and each --secret entry; the
+    // errors go through renderCliError.
+    if let Some(printed) = edit_options(call, &secrets) {
+        if reworded(&printed.stderr) {
+            return None;
+        }
+        open(ctx.host)?;
+        return Some(printed);
+    }
+    match name.filter(|n| !n.is_empty()) {
+        Some(name) => not_found(ctx, name),
+        None => {
+            let db = open(ctx.host)?;
+            let env = |name: &str| ctx.host.var(name);
+            let any = !list_environments(&model_ctx(&db, &env)).ok()?.is_empty();
+            Some(fail(
+                if scripting || any {
+                    "error: missing required argument 'name'"
+                } else {
+                    "No environments found. Create one with `ht environment create <name>` first."
+                },
+                &[],
+            ))
+        }
+    }
+}
+
+/// `environment create` (`handleEnvironmentCreateCommand`, `runEnvironmentCreate`) for
+/// `--from-plugin`, up to `collectPluginRequirements`: conflicting modes, an empty selector
+/// list and a selector no plugin matches. Hands back `--interactive`, a single other mode or
+/// none (the wizard, or a write), an existing name and a run that resolves every selector.
+pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let opts = call.opts();
+    let flag = |key: &str| opts.get(key).is_some_and(truthy);
+    let name = call.args.first().and_then(Value::as_str)?;
+    let given = strings(call, "fromPlugin");
+    let from_project = opt_str(call, "fromProject").is_some_and(|p| !p.is_empty());
+    // resolveCreateMode
+    let modes =
+        usize::from(flag("blank")) + usize::from(from_project) + usize::from(!given.is_empty());
+    if flag("interactive") || modes == 0 || (modes == 1 && given.is_empty()) {
+        return None;
+    }
+    let selectors: Vec<&str> = given
+        .iter()
+        .flat_map(|entry| entry.split(','))
+        .map(trim)
+        .filter(|s| !s.is_empty())
+        .collect();
+    let missing = |selector: &str| format!("Configured plugin not found: {selector}");
+    if selectors.iter().any(|s| reworded(&missing(s))) {
+        return None;
+    }
+    let host = ctx.host;
+    let db = open(host)?;
+    if let Err(printed) = output_format(call) {
+        return Some(printed);
+    }
+    let env = |name: &str| host.var(name);
+    let mctx = model_ctx(&db, &env);
+    if !flag("refresh") && !flag("dryRun") && get_environment_by_name(&mctx, name).ok()?.is_some() {
+        return None;
+    }
+    if modes > 1 {
+        return Some(fail(
+            "Specify exactly one of --blank, --from-project, or --from-plugin.",
+            &[],
+        ));
+    }
+    if selectors.is_empty() {
+        return Some(fail(
+            "--from-plugin requires at least one configured plugin selector.",
+            &[],
+        ));
+    }
+    for selector in selectors {
+        if resolve_plugin_selector(&mctx, selector).ok()?.is_none() {
+            return Some(fail(&missing(selector), &[]));
+        }
+    }
+    None
+}
+
+/// `environment use` (`handleEnvironmentUseCommand`) for a name no environment matches. The
+/// original throws it past the action, so it skips the update notice; the front door's notice
+/// returns early on the exit code 1 as well.
+pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let name = call.args.first().and_then(Value::as_str)?;
+    // An invalid --format is thrown before the lookup.
+    output_format(call).ok()?;
+    not_found(ctx, name)
 }

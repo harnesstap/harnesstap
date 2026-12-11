@@ -695,6 +695,93 @@ fn render_show(
     Some(lines.join("\n"))
 }
 
+/// `plugin pull` and `profile pull` (`handlePluginInstallCommand`) for a selector
+/// `parsePluginSelector` rejects: every path through `resolveInstallSelector` parses it before
+/// any catalog call, and the action prints it with `ui.danger`.
+pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let selector = call.args.first().and_then(Value::as_str)?;
+    // An invalid --format is printed with ui.danger in its own words; left to the original.
+    output_format(call).ok()?;
+    let Err(message) = parse_plugin_selector(selector) else {
+        return None;
+    };
+    let mut out = Printed::styled();
+    out.danger(&message);
+    out.code = 1;
+    if !ctx.answers(out.themed) {
+        return None;
+    }
+    open(ctx.host)?;
+    Some(out)
+}
+
+/// `parsePublishCatalogSelector`: org, catalog and account, or `None` where it throws.
+fn parse_publish_catalog(selector: &str) -> Option<(String, String, Option<String>)> {
+    let trimmed = trim(selector);
+    let mut account = None;
+    let mut path = trimmed;
+    if let Some(at) = trimmed.find('@').filter(|&at| at > 0) {
+        let (before, after) = (&trimmed[..at], &trimmed[at + 1..]);
+        if !before.contains('/') && after.contains('/') {
+            account = Some(trim(before).to_string()).filter(|a| !a.is_empty());
+            path = after;
+        }
+    }
+    let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
+    let [org, catalog] = parts[..] else {
+        return None;
+    };
+    Some((
+        trim(org).to_lowercase(),
+        trim(catalog).to_lowercase(),
+        account,
+    ))
+}
+
+/// `plugin catalog register <selector>` (`handlePluginCatalogRegisterCommand`,
+/// `registerPublishCatalog`): a selector either parse rejects, and the `ENOENT` of
+/// `saveCatalogSettings` when the HarnessTap folder does not exist. The original reaches that
+/// write after its telemetry prologue, so a run where the prologue could make the folder (a
+/// TTY, telemetry on) goes to the original, as does every run that registers.
+pub(super) fn catalog_register(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    const INVALID: &str =
+        "Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.";
+    let selector = call.args.first().and_then(Value::as_str)?;
+    // The action parses --format inside its `try` and prints any error with `fail`.
+    if let Err(printed) = output_format(call) {
+        return Some(printed);
+    }
+    let Some((org, catalog, account)) = parse_publish_catalog(selector) else {
+        return Some(fail(INVALID, &[]));
+    };
+    let account = opt_str(call, "account")
+        .map(trim)
+        .filter(|a| !a.is_empty())
+        .map(str::to_string)
+        .or(account);
+    let formatted = match account {
+        Some(account) => format!("{account}@{org}/{catalog}"),
+        None => format!("{org}/{catalog}"),
+    };
+    // registerPublishCatalog parses the formatted selector again.
+    if parse_publish_catalog(&formatted).is_none() {
+        return Some(fail(INVALID, &[]));
+    }
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let env = |name: &str| ctx.host.var(name);
+    if std::path::Path::new(&dir).symlink_metadata().is_ok()
+        || ctx.host.stdout_is_tty()
+        || telemetry_rs::is_telemetry_enabled(&env, &dir)
+    {
+        return None;
+    }
+    let path = db_rs::paths::posix_join(&[&dir, "config.jsonc"]);
+    Some(fail(
+        &format!("ENOENT: no such file or directory, open '{path}'"),
+        &[],
+    ))
+}
+
 /// `plugin versions <plugin>`.
 pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
