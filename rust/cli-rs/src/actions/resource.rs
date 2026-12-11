@@ -353,7 +353,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out
     };
     let mut out = out;
-    super::selector_notices(&mut out);
+    super::selector_notices(&mut out, false);
     if !ctx.answers(out.themed) {
         return None;
     }

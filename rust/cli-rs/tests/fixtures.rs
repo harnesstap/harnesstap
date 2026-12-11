@@ -1373,6 +1373,19 @@ fn colored_resource_writes_hand_back_before_writing() {
             false,
         ),
         (find(&["resource", "show", "lint"]), true),
+        // The deprecation notice is themed for a write, even after JSON.
+        (
+            find(&[
+                "resource",
+                "scope",
+                "plugin_pin:toolkit@market-a",
+                "--add",
+                "codex",
+                "--format",
+                "json",
+            ]),
+            false,
+        ),
         (
             find(&[
                 "resource",

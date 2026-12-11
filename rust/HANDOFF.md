@@ -60,9 +60,11 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    actions and the table actions are done), one slice per pull request: `help scenario`
    (`ui.subheader`, `ui.dim`); `profile list` and `show` (the profile table and
    `show_named`, already styled for `plugin show`, behind `ctx.answers(true)` gates in
-   `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); then the other
-   themed action output: `harness set`, `status` and `project` (their `✓` and panel lines
-   are built by hand in `harness.rs`), `status` and `scan`. Text other than printable ASCII
+   `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); `marketplace`
+   list and show; human `resource delete` and `scope` (and their deprecated selector notices,
+   styled only for `show`); then the other themed action output: `harness set`, `status` and
+   `project` (their `✓` and panel lines are built by hand in `harness.rs`), `status` and
+   `scan`. Text other than printable ASCII
    in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
    `unicode` runs of `resource list` and `config show` are recorded plain and colored).
    `themed_output_is_plain` in `cli-rs/src/lib.rs` can go with the last of them. Then colored
