@@ -11,8 +11,9 @@
 //!
 //! Held (`None`, the original answers), all before the first write: a profile whose composed
 //! dependencies stack other plugins (`collectProfilePluginIds`), a composition that fails, a
-//! profile with material resources where the scan found a harness (`profileOwnedPaths` needs
-//! `generateFiles` over `mergePluginsForApply`), a relative project path or HOME, a name
+//! profile with material resources where the scan found a harness (`profileOwnedPaths` is ported
+//! in `serializers_rs::profile_owned_paths`, but `filterScanResultsToNotStaged` and
+//! `liveDiffersFromTracked` are not), a relative project path or HOME, a name
 //! `decodeURIComponent` rejects, U+FFFD in a string the request sends or the scan finds, a scan
 //! that fails, a library that cannot be read. A rescan or reconcile that fails after the removal
 //! answers 400 with the Rust error text.
@@ -28,8 +29,8 @@ use serializers_rs::scanner::ScanResult;
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::profile_file_diff::normalize_managed_path;
 use crate::{Ctx, Request, Response};
+use serializers_rs::profile_owned_paths::normalize_managed_path;
 
 /// `PROFILE_PLUGIN_TAG`.
 const PROFILE_PLUGIN_TAG: &str = "profile";
@@ -337,7 +338,7 @@ fn discard(
         }
     };
     let scanned = scan(&mctx).ok()?;
-    // ponytail: `profileOwnedPaths` (generateFiles over mergePluginsForApply) is not ported, so a
+    // ponytail: `filterScanResultsToNotStaged` (with `liveDiffersFromTracked`) is not ported, so a
     // profile with material resources holds once a harness is found; port it to answer those.
     if !tracked.is_empty() && !scanned.is_empty() {
         return None;
@@ -421,7 +422,7 @@ fn tracked_keys(mctx: &models_rs::Ctx, plugin: &plugin_model_rs::Plugin) -> Opti
     if plugin_model_rs::extends::list_composed_dependencies(mctx, &plugin.id)
         .ok()?
         .iter()
-        .any(|d| crate::profile_remove_resource::is_profile_stack_dependency(&d.reference))
+        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
     {
         return None;
     }
@@ -488,7 +489,7 @@ fn discard_source_paths(results: &[ScanResult], origin: &str, ht_dir: &str) -> V
         if source.is_empty() || source == "manual" {
             continue;
         }
-        let normalized = normalize_managed_path(source, origin);
+        let normalized = normalize_managed_path(source, Some(origin));
         if normalized.is_empty()
             || paths.contains(&normalized)
             || is_merged_container(text(resource, "type"), raw_source, origin)
@@ -514,7 +515,7 @@ fn is_file_in(path: &str, file: &str) -> bool {
 
 /// `isMergedContainerResource`: a resource that lives inside a shared config file.
 fn is_merged_container(kind: &str, source: &str, origin: &str) -> bool {
-    let path = normalize_managed_path(source, origin);
+    let path = normalize_managed_path(source, Some(origin));
     if path.is_empty() {
         return false;
     }

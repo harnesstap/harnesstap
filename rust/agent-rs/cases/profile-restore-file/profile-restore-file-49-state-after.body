@@ -1,0 +1,88 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [
+      "[\"env-kid\",\"seed-env-rule\",0]"
+    ],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]",
+      "[\"env-kid\",\"kid-env\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"broken\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"empty\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"kid\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",\"env-kid\",\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"notprof\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"rich\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"stack\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [
+      "[\"seed-bare\",\"\",\"path:/tmp/ht-agent-projects/profile-restore-file/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-restore-file/bare\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [],
+    "resources": [
+      "[\"seed-env-rule\",\"rule\",\"kidrule\",\"\",\"Environment rule.\\n\",\"{\\\"globs\\\":[],\\\"always_apply\\\":true}\",\"manual\",\"env\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-kid-agent\",\"agent\",\"kidagent\",\"\",\"---\\nname: kidagent\\ndescription: Kid\\n---\\nKid agent.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-kid-rule\",\"rule\",\"kidrule\",\"\",\"Kid rule.\\n\",\"{\\\"globs\\\":[\\\"*.ts\\\"],\\\"always_apply\\\":false}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-ghost\",\"plugin\",\"ghost\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-kid\",\"plugin\",\"kid\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"latest\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-agent\",\"agent\",\"helper\",\"\",\"---\\nname: helper\\ndescription: Helps\\n---\\nExpected help.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-command\",\"command\",\"deploy\",\"\",\"Deploy it.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-instruction\",\"instruction\",\"agents\",\"\",\"# Shared\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-rule\",\"rule\",\"style\",\"\",\"Use tabs.\\n\",\"{\\\"globs\\\":[],\\\"always_apply\\\":true}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-skill\",\"skill\",\"review\",\"\",\"---\\nname: review\\ndescription: Review code\\n---\\nReview it.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d bare",
+    "d claude",
+    "d claude/.claude",
+    "d claude/.claude/agents",
+    "d claude/.claude/commands",
+    "d claude/.claude/rules",
+    "d claude/.claude/skills",
+    "d claude/.claude/skills/review",
+    "d cursor",
+    "d cursor/.cursor",
+    "d cursor/.cursor/agents",
+    "d cursor/.cursor/rules",
+    "f bare/README.txt 644 2384cca02a4073a00849719ca66b92d6a03cdc5af51cf53737c7beda924559c1",
+    "f claude/.claude/agents/helper.md 644 ca1387e6b00401bb2eb1498fa092c79dbe8a136721aceab42b9cce502b51a622",
+    "f claude/.claude/commands/deploy.md 644 170530f055f9554d4dad86211d3eab16d91af50759eaad6b25e9f6e457023dc2",
+    "f claude/.claude/rules/style.md 644 2d812d6fdf8ecb4d6d131cf2d3f289294aa941e08ff5776bfab097cae4a099ac",
+    "f claude/.claude/skills/review/SKILL.md 644 320ff8266939e8f4586165f801ba8b7e38e084cb70c5d2a9421828f3e605351c",
+    "f claude/CLAUDE.md 644 78b2119065eebb2a0306bce4244e4990707e525589f7a3337bd19555fc350944",
+    "f cursor/.cursor/agents/kidagent.md 644 978e5e0517ae1dea3895cc5d97dd5ac861afab021e3fbf22fdf1178b9f5ce67f",
+    "f cursor/.cursor/rules/kidrule.mdc 644 c4f5ec6b4020cf241cffd0a8503cd8fb979b9e5ff7f326c882549b7d86aa302e"
+  ]
+}

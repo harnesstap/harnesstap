@@ -1,0 +1,2701 @@
+{
+ "home": "/tmp/ht-profile-owned-paths-fixture",
+ "seed": "INSERT INTO environments (id, name, created_at, updated_at) VALUES ('env1', 'one', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P01', 'work', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P02', 'work', '2.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, default_environment_id) VALUES ('P03', 'kid', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'env1');\nINSERT INTO plugins (id, name, version, created_at, updated_at, org_slug, catalog_slug) VALUES ('P04', 'thing', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'acme', 'cat');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P05', 'solo', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\",\"team\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P06', 'notprof', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"team\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P07', 'broken', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags, claude_config) VALUES ('P08', 'cfg', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]', '{\"plugins\":[{\"id\":\"x@m\",\"version\":\"1\",\"enabled\":true}]}');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P09', 'stackonly', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P10', 'mcp', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO plugins (id, name, version, created_at, updated_at, tags) VALUES ('P11', 'pinned', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R01', 'skill', 'review', '', '{}', '---\nname: review\ndescription: Review code\n---\nReview it.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R02', 'rule', 'style', '', '{\"globs\":[],\"always_apply\":true}', 'Use tabs.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R03', 'agent', 'helper', '', '{}', '---\nname: helper\ndescription: Helps\n---\nHelp.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R04', 'command', 'deploy', '', '{}', 'Deploy it.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R05', 'mcp_server', 'db', '', '{\"command\":\"npx\",\"args\":[\"-y\",\"db\"]}', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R06', 'rule', 'style', 'env', '{\"globs\":[\"*.ts\"],\"always_apply\":false}', 'Env style.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R07', 'skill', 'kidskill', '', '{}', '---\nname: kidskill\ndescription: Kid\n---\nKid.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R08', 'agent', 'pub', '', '{}', '---\nname: pub\ndescription: Published\n---\nPub.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R09', 'instruction', 'agents', '', '{}', '# Shared\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R10', 'plugin', 'kid', '', '{\"source_kind\":\"local\",\"version_constraint\":\"latest\"}', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R11', 'plugin', 'thing', '', '{\"source_kind\":\"catalog\",\"version_constraint\":\"1.0.0\"}', '', 'acme/cat/thing', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R12', 'plugin', 'ghost', '', '{\"source_kind\":\"local\"}', '', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R13', 'plugin', 'tool', '', '{\"source_kind\":\"marketplace\",\"version_constraint\":\"^2\"}', '', 'tool@mk', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R14', 'skill', 'solo', '', '{}', '---\nname: solo\ndescription: Solo\n---\nSolo.\n', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P02', 'R01', 0);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P02', 'R02', 1);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\", harness_scope) VALUES ('P02', 'R03', 2, '{\"kind\":\"subset\",\"harnesses\":[\"claude-code\",\"codex\"]}');\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P02', 'R04', 3);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P02', 'R09', 4);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\", harness_scope) VALUES ('P02', 'R10', 5, '{\"kind\":\"subset\",\"harnesses\":[\"cursor\",\"claude-code\"]}');\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P01', 'R14', 6);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P03', 'R07', 7);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P03', 'R11', 8);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P04', 'R08', 9);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P05', 'R14', 10);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P06', 'R01', 11);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P07', 'R01', 12);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P07', 'R12', 13);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P08', 'R01', 14);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P09', 'R10', 15);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P10', 'R05', 16);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P10', 'R02', 17);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P11', 'R13', 18);\nINSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES ('P11', 'R14', 19);\nINSERT INTO environment_resources (environment_id, resource_id, \"order\") VALUES ('env1', 'R06', 0);",
+ "calls": [
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".codex/AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md",
+     ".agents/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md",
+     "AGENTS.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md",
+     ".cursor/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md",
+     ".codex/AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "AGENTS.md",
+     ".opencode/skills/review/SKILL.md",
+     ".opencode/skills/kidskill/SKILL.md",
+     ".opencode/agents/helper.md",
+     ".opencode/agents/pub.md",
+     ".opencode/commands/deploy.md",
+     "gemini-extension.json",
+     "commands/deploy.md",
+     ".github/copilot-instructions.md",
+     ".github/agents/helper.md",
+     ".github/agents/pub.md",
+     ".github/instructions/style.instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/review/SKILL.md",
+     ".config/opencode/skills/kidskill/SKILL.md",
+     ".config/opencode/agents/helper.md",
+     ".config/opencode/agents/pub.md",
+     ".config/opencode/commands/deploy.md",
+     ".gemini/skills/review/SKILL.md",
+     ".gemini/skills/kidskill/SKILL.md",
+     ".copilot/skills/review/SKILL.md",
+     ".copilot/skills/kidskill/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".windsurfrules",
+     ".devin/rules/style.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".cursor/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".opencode/skills/solo/SKILL.md",
+     "AGENTS.md",
+     "gemini-extension.json",
+     ".github/copilot-instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/solo/SKILL.md",
+     ".gemini/skills/solo/SKILL.md",
+     ".copilot/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "work@1.0.0",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".codex/AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md",
+     ".agents/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md",
+     "AGENTS.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md",
+     ".cursor/skills/review/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/helper.md",
+     ".cursor/rules/agents.mdc",
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/agents/pub.md",
+     ".codex/AGENTS.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/helper.toml",
+     ".codex/agents/pub.toml",
+     ".codex/prompts/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "AGENTS.md",
+     ".opencode/skills/review/SKILL.md",
+     ".opencode/skills/kidskill/SKILL.md",
+     ".opencode/agents/helper.md",
+     ".opencode/agents/pub.md",
+     ".opencode/commands/deploy.md",
+     "gemini-extension.json",
+     "commands/deploy.md",
+     ".github/copilot-instructions.md",
+     ".github/agents/helper.md",
+     ".github/agents/pub.md",
+     ".github/instructions/style.instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/review/SKILL.md",
+     ".config/opencode/skills/kidskill/SKILL.md",
+     ".config/opencode/agents/helper.md",
+     ".config/opencode/agents/pub.md",
+     ".config/opencode/commands/deploy.md",
+     ".gemini/skills/review/SKILL.md",
+     ".gemini/skills/kidskill/SKILL.md",
+     ".copilot/skills/review/SKILL.md",
+     ".copilot/skills/kidskill/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".windsurfrules",
+     ".devin/rules/style.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     "CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".agents/skills/review/SKILL.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".claude/CLAUDE.md",
+     ".claude/rules/style.md",
+     ".claude/skills/review/SKILL.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/helper.md",
+     ".claude/agents/pub.md",
+     ".claude/commands/deploy.md"
+    ]
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "P02",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".cursor/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".opencode/skills/solo/SKILL.md",
+     "AGENTS.md",
+     "gemini-extension.json",
+     ".github/copilot-instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/solo/SKILL.md",
+     ".gemini/skills/solo/SKILL.md",
+     ".copilot/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "solo",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "notprof",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "nope",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "broken",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "err": "Missing local plugin dependency \"ghost\" referenced by profile \"broken\""
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/review/SKILL.md",
+     ".agents/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/review/SKILL.md",
+     ".cursor/skills/review/SKILL.md",
+     ".agents/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".opencode/skills/review/SKILL.md",
+     "AGENTS.md",
+     "gemini-extension.json",
+     ".github/copilot-instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/review/SKILL.md",
+     ".gemini/skills/review/SKILL.md",
+     ".copilot/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md",
+     ".claude/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/review/SKILL.md",
+     ".claude/skills/review/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "cfg",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/pub.toml",
+     "AGENTS.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/pub.toml",
+     ".codex/AGENTS.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/pub.md",
+     ".codex/agents/pub.toml",
+     "AGENTS.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md",
+     ".cursor/skills/kidskill/SKILL.md",
+     ".cursor/rules/style.mdc",
+     ".cursor/agents/pub.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".codex/agents/pub.toml",
+     ".codex/AGENTS.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".opencode/skills/kidskill/SKILL.md",
+     ".opencode/agents/pub.md",
+     "AGENTS.md",
+     "gemini-extension.json",
+     ".github/copilot-instructions.md",
+     ".github/agents/pub.md",
+     ".github/instructions/style.instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/kidskill/SKILL.md",
+     ".config/opencode/agents/pub.md",
+     ".gemini/skills/kidskill/SKILL.md",
+     ".copilot/skills/kidskill/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".agents/skills/kidskill/SKILL.md",
+     ".claude/rules/style.md",
+     ".claude/skills/kidskill/SKILL.md",
+     ".claude/agents/pub.md"
+    ]
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "stackonly",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "kid",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".mcp.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".cursor/rules/style.mdc",
+     ".cursor/mcp.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/rules/style.mdc",
+     ".cursor/mcp.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "AGENTS.md",
+     ".codex/config.toml"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".codex/AGENTS.md",
+     ".codex/config.toml"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".mcp.json",
+     ".cursor/rules/style.mdc",
+     ".cursor/mcp.json",
+     "AGENTS.md",
+     ".codex/config.toml"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/rules/style.md",
+     ".claude.json",
+     ".cursor/rules/style.mdc",
+     ".cursor/mcp.json",
+     ".codex/AGENTS.md",
+     ".codex/config.toml"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     "opencode.json",
+     ".gemini/settings.json",
+     ".mcp.json",
+     ".github/instructions/style.instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/opencode.json",
+     ".gemini/settings.json",
+     ".copilot/mcp-config.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".devin/mcp_config.json",
+     ".claude/rules/style.md",
+     ".mcp.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".devin/rules/style.md",
+     ".config/devin/mcp_config.json",
+     ".claude/rules/style.md",
+     ".claude.json"
+    ]
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "mcp",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "cursor"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".cursor/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "claude-code",
+    "cursor",
+    "codex"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".claude/skills/solo/SKILL.md",
+     ".cursor/skills/solo/SKILL.md",
+     ".agents/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".opencode/skills/solo/SKILL.md",
+     "AGENTS.md",
+     "gemini-extension.json",
+     ".github/copilot-instructions.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "opencode",
+    "gemini-cli",
+    "github-copilot"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".config/opencode/skills/solo/SKILL.md",
+     ".gemini/skills/solo/SKILL.md",
+     ".copilot/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "project",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "windsurf",
+    "claude-code"
+   ],
+   "target": "global",
+   "out": {
+    "ok": [
+     ".agents/skills/solo/SKILL.md",
+     ".claude/skills/solo/SKILL.md"
+    ]
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture/proj",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "project",
+   "out": {
+    "ok": []
+   }
+  },
+  {
+   "selector": "pinned",
+   "root": "/tmp/ht-profile-owned-paths-fixture",
+   "platforms": [
+    "no-such-harness"
+   ],
+   "target": "global",
+   "out": {
+    "ok": []
+   }
+  }
+ ]
+}

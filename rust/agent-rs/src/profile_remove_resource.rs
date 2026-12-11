@@ -4,7 +4,7 @@
 //! profile dirty and answers the resource as `toContentsResource`. Only library rows change.
 //!
 //! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a profile whose
-//! composed dependencies stack other library plugins (`collectProfilePluginIds` is not ported),
+//! composed dependencies stack other library plugins (`collectProfilePluginIds` is not wired in here yet),
 //! a composition that fails (an extends parent that is gone), a resource whose path lookup holds
 //! (an install root the port does not resolve, a real path that is not UTF-8), a library that
 //! cannot be read or written. Every hold comes before the first write.
@@ -48,16 +48,6 @@ fn required(body: &JsonValue, key: &str) -> Option<String> {
             Some(emit_rs::js::trim(s).to_owned())
         }
         _ => None,
-    }
-}
-
-/// `isProfileStackDependency`: catalog refs and local refs that are not paths.
-pub(crate) fn is_profile_stack_dependency(reference: &str) -> bool {
-    let parsed = plugin_model_rs::dependency::parse_dependency_ref(reference);
-    match parsed.source_kind {
-        "catalog" => true,
-        "local" => !(parsed.origin_ref.starts_with("./") || parsed.origin_ref.starts_with("../")),
-        _ => false,
     }
 }
 
@@ -122,7 +112,7 @@ pub(crate) fn handle_profile_remove_resource(
     if plugin_model_rs::extends::list_composed_dependencies(&mctx, &profile.id)
         .ok()?
         .iter()
-        .any(|d| is_profile_stack_dependency(&d.reference))
+        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
     {
         return None;
     }
@@ -198,13 +188,5 @@ mod tests {
             None
         );
         assert_eq!(remove_resource_segment("/v1/profiles/work"), None);
-    }
-
-    #[test]
-    fn stack_dependencies() {
-        assert!(is_profile_stack_dependency("dep"));
-        assert!(is_profile_stack_dependency("org/cat/name"));
-        assert!(!is_profile_stack_dependency("./dep"));
-        assert!(!is_profile_stack_dependency("mp@mkt"));
     }
 }

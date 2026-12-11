@@ -17,6 +17,7 @@
 //! JSON columns written by the app are read with `serde_json`. A column the
 //! original's `JSON.parse` rejects is an `Err` here too, with another message.
 
+pub mod apply_merge;
 pub mod claude_pins;
 pub mod cloud_error;
 pub mod composition;
@@ -446,7 +447,7 @@ fn write_plugin_claude_config(ctx: &Ctx, plugin_id: &str, config: &Value) -> Res
 }
 
 /// `mergeClaudeConfig`.
-fn merge_claude_config(base: Option<&Value>, next: Option<&Value>) -> Option<Value> {
+pub(crate) fn merge_claude_config(base: Option<&Value>, next: Option<&Value>) -> Option<Value> {
     if base.is_none() && next.is_none() {
         return None;
     }

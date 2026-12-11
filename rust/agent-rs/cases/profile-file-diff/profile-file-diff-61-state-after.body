@@ -1,0 +1,86 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [
+      "[\"env-kid\",\"seed-env-rule\",0]"
+    ],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]",
+      "[\"env-kid\",\"kid-env\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"broken\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"empty\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"kid\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",\"env-kid\",\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"notprof\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"rich\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"stack\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [
+      "[\"seed-bare\",\"\",\"path:/tmp/ht-agent-projects/profile-file-diff/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-file-diff/bare\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [],
+    "resources": [
+      "[\"seed-env-rule\",\"rule\",\"kidrule\",\"\",\"Environment rule.\\n\",\"{\\\"globs\\\":[],\\\"always_apply\\\":true}\",\"manual\",\"env\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-kid-agent\",\"agent\",\"kidagent\",\"\",\"---\\nname: kidagent\\ndescription: Kid\\n---\\nKid agent.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-kid-rule\",\"rule\",\"kidrule\",\"\",\"Kid rule.\\n\",\"{\\\"globs\\\":[\\\"*.ts\\\"],\\\"always_apply\\\":false}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-ghost\",\"plugin\",\"ghost\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-kid\",\"plugin\",\"kid\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"latest\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-agent\",\"agent\",\"helper\",\"\",\"---\\nname: helper\\ndescription: Helps\\n---\\nExpected help.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-command\",\"command\",\"deploy\",\"\",\"Deploy it.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-instruction\",\"instruction\",\"agents\",\"\",\"# Shared\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-rule\",\"rule\",\"style\",\"\",\"Use tabs.\\n\",\"{\\\"globs\\\":[],\\\"always_apply\\\":true}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-rich-skill\",\"skill\",\"review\",\"\",\"---\\nname: review\\ndescription: Review code\\n---\\nReview it.\\n\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d bare",
+    "d claude",
+    "d claude/.claude",
+    "d claude/.claude/agents",
+    "d claude/.claude/agents/dir",
+    "d cursor",
+    "d cursor/.cursor",
+    "d cursor/.cursor/rules",
+    "d other",
+    "d other/.claude",
+    "d other/.claude/agents",
+    "f bare/README.txt 644 0667f13888dea685c35716f4d81578240c5f3dc565a66240f791b20013f15b39",
+    "f claude/.claude/agents/bom.md 644 65655ddc14ffd06e7f273fd1484347a2b3ca90ee91ddeb1279251626667a953a",
+    "f claude/.claude/agents/dir/inner.md 644 7b2441693c861bf6969869d8b6f45f098bc8ef07b78ca043a1cb663159aabb10",
+    "f claude/.claude/agents/helper.md 644 933310cdf2e792cd0f58988abf2a88fd00224f08ae3ce48769e8d417ce0f5c97",
+    "f claude/.claude/agents/latin1.md 644 08bb89f878e9dc23302568ccf5b9da81ab2ee88fa06740b32623a05e3ce79bea",
+    "f cursor/.cursor/rules/kidrule.mdc 644 c2324d94c4044100f2c5f66d45ffe8b68fcfa18ccced50b551464d871db41acb",
+    "f other/.claude/agents/helper.md 644 04aec7e3241af943595e5591b7e0093dea53023f1bd245dd06a4eb715ae3a635"
+  ]
+}

@@ -58953,6 +58953,1822 @@
      }
     ]
    }
+  },
+  {
+   "name": "apply merge",
+   "calls": [
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, tags, claude_config) VALUES ('PROF', 'prof', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '[\"profile\"]', '{\"marketplaces\":{\"m\":{\"s\":1}},\"plugins\":[{\"id\":\"x\",\"version\":\"1\",\"enabled\":true}]}')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, claude_config, default_environment_id) VALUES ('KID', 'kid', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '{\"plugins\":[{\"id\":\"x\",\"version\":\"2\",\"enabled\":false}]}', 'env1')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, org_slug, catalog_slug) VALUES ('PUB', 'thing', '1.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'acme', 'cat')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO plugins (id, name, version, created_at, updated_at, org_slug, catalog_slug) VALUES ('PUB2', 'thing', '2.0.0', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'acme', 'cat')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('S1', 'skill', 's', '', '{}', 'body of S1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('R1', 'rule', 'r', '', '{}', 'body of R1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('K1', 'skill', 's', 'k', '{}', 'body of K1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('M1', 'mcp_server', 'm', '', '{}', 'body of M1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('E1', 'rule', 'r', 'env', '{}', 'body of E1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('E2', 'env_var', 'TOKEN', '', '{}', 'body of E2', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('G1', 'agent', 'g', '', '{}', 'body of G1', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('PK', 'plugin', 'kid', '', '{\"source_kind\":\"local\",\"version_constraint\":\"latest\"}', 'body of PK', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('PT', 'plugin', 'thing', '', '{\"source_kind\":\"catalog\",\"version_constraint\":\"1.0.0\"}', 'body of PT', 'acme/cat/thing', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('MP', 'plugin', 'tool', '', '{\"source_kind\":\"marketplace\",\"version_constraint\":\"^2\"}', 'body of MP', 'tool@mk', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('RP', 'plugin', 'rel', '', '{\"source_kind\":\"local\"}', 'body of RP', './rel', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PROF",
+      "S1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PROF",
+      "R1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PROF",
+      "PK",
+      {
+       "kind": "subset",
+       "harnesses": [
+        "claude-code",
+        "cursor"
+       ]
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PROF",
+      "MP"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PROF",
+      "RP"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "KID",
+      "K1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "KID",
+      "M1",
+      {
+       "kind": "subset",
+       "harnesses": [
+        "cursor",
+        "codex"
+       ]
+      }
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "KID",
+      "PT"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PUB",
+      "G1"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO environment_resources (environment_id, resource_id, \"order\") VALUES ('env1', 'E2', 0), ('env1', 'E1', 1)"
+     ],
+     "result": null
+    },
+    {
+     "fn": "collectProfilePluginIds",
+     "args": [
+      "PROF"
+     ],
+     "result": [
+      "PROF",
+      "KID",
+      "PUB"
+     ]
+    },
+    {
+     "fn": "collectProfilePluginIds",
+     "args": [
+      "KID"
+     ],
+     "result": [
+      "KID",
+      "PUB"
+     ]
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      {
+       "$ref": [
+        -2,
+        ""
+       ]
+      }
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "PROF",
+        "name": "prof",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [
+         "profile"
+        ],
+        "dirty": false,
+        "claude": {
+         "marketplaces": {
+          "m": {
+           "s": 1
+          }
+         },
+         "plugins": [
+          {
+           "id": "x",
+           "version": "1",
+           "enabled": true
+          }
+         ]
+        },
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "KID",
+        "name": "kid",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "claude": {
+         "plugins": [
+          {
+           "id": "x",
+           "version": "2",
+           "enabled": false
+          }
+         ]
+        },
+        "default_environment_id": "env1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "PUB",
+        "name": "thing",
+        "version": "1.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "cat",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       }
+      ],
+      "resources": [
+       {
+        "id": "K1",
+        "type": "skill",
+        "name": "s",
+        "description": "",
+        "content": "body of K1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "k",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E1",
+        "type": "rule",
+        "name": "r",
+        "description": "",
+        "content": "body of E1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "env",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "M1",
+        "type": "mcp_server",
+        "name": "m",
+        "description": "",
+        "content": "body of M1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E2",
+        "type": "env_var",
+        "name": "TOKEN",
+        "description": "",
+        "content": "body of E2",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "G1",
+        "type": "agent",
+        "name": "g",
+        "description": "",
+        "content": "body of G1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "all"
+        }
+       }
+      ],
+      "claude": {
+       "marketplaces": {
+        "m": {
+         "s": 1
+        }
+       },
+       "plugins": [
+        {
+         "id": "x",
+         "version": "2",
+         "enabled": false
+        },
+        {
+         "id": "kid",
+         "version": "latest",
+         "enabled": true
+        },
+        {
+         "id": "tool@mk",
+         "version": "^2",
+         "enabled": true
+        },
+        {
+         "id": "./rel",
+         "version": "",
+         "enabled": true
+        },
+        {
+         "id": "acme/cat/thing",
+         "version": "1.0.0",
+         "enabled": true
+        }
+       ]
+      },
+      "pluginPins": [
+       {
+        "ref": "kid",
+        "version_constraint": "latest"
+       },
+       {
+        "ref": "tool@mk",
+        "version_constraint": "^2"
+       },
+       {
+        "ref": "./rel",
+        "version_constraint": ""
+       },
+       {
+        "ref": "acme/cat/thing",
+        "version_constraint": "1.0.0"
+       }
+      ]
+     }
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      [
+       "PROF",
+       "KID",
+       "PUB"
+      ]
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "PROF",
+        "name": "prof",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [
+         "profile"
+        ],
+        "dirty": false,
+        "claude": {
+         "marketplaces": {
+          "m": {
+           "s": 1
+          }
+         },
+         "plugins": [
+          {
+           "id": "x",
+           "version": "1",
+           "enabled": true
+          }
+         ]
+        },
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "KID",
+        "name": "kid",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "claude": {
+         "plugins": [
+          {
+           "id": "x",
+           "version": "2",
+           "enabled": false
+          }
+         ]
+        },
+        "default_environment_id": "env1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "PUB",
+        "name": "thing",
+        "version": "1.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "cat",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       }
+      ],
+      "resources": [
+       {
+        "id": "K1",
+        "type": "skill",
+        "name": "s",
+        "description": "",
+        "content": "body of K1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "k",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E1",
+        "type": "rule",
+        "name": "r",
+        "description": "",
+        "content": "body of E1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "env",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "M1",
+        "type": "mcp_server",
+        "name": "m",
+        "description": "",
+        "content": "body of M1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E2",
+        "type": "env_var",
+        "name": "TOKEN",
+        "description": "",
+        "content": "body of E2",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "G1",
+        "type": "agent",
+        "name": "g",
+        "description": "",
+        "content": "body of G1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "all"
+        }
+       }
+      ],
+      "claude": {
+       "marketplaces": {
+        "m": {
+         "s": 1
+        }
+       },
+       "plugins": [
+        {
+         "id": "x",
+         "version": "2",
+         "enabled": false
+        },
+        {
+         "id": "kid",
+         "version": "latest",
+         "enabled": true
+        },
+        {
+         "id": "tool@mk",
+         "version": "^2",
+         "enabled": true
+        },
+        {
+         "id": "./rel",
+         "version": "",
+         "enabled": true
+        },
+        {
+         "id": "acme/cat/thing",
+         "version": "1.0.0",
+         "enabled": true
+        }
+       ]
+      },
+      "pluginPins": [
+       {
+        "ref": "kid",
+        "version_constraint": "latest"
+       },
+       {
+        "ref": "tool@mk",
+        "version_constraint": "^2"
+       },
+       {
+        "ref": "./rel",
+        "version_constraint": ""
+       },
+       {
+        "ref": "acme/cat/thing",
+        "version_constraint": "1.0.0"
+       }
+      ]
+     }
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      [
+       "KID"
+      ]
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "KID",
+        "name": "kid",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "claude": {
+         "plugins": [
+          {
+           "id": "x",
+           "version": "2",
+           "enabled": false
+          }
+         ]
+        },
+        "default_environment_id": "env1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       }
+      ],
+      "resources": [
+       {
+        "id": "K1",
+        "type": "skill",
+        "name": "s",
+        "description": "",
+        "content": "body of K1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "k",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "all"
+        }
+       },
+       {
+        "id": "M1",
+        "type": "mcp_server",
+        "name": "m",
+        "description": "",
+        "content": "body of M1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "codex",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E2",
+        "type": "env_var",
+        "name": "TOKEN",
+        "description": "",
+        "content": "body of E2",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0
+       },
+       {
+        "id": "E1",
+        "type": "rule",
+        "name": "r",
+        "description": "",
+        "content": "body of E1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "env",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1
+       }
+      ],
+      "claude": {
+       "plugins": [
+        {
+         "id": "x",
+         "version": "2",
+         "enabled": false
+        },
+        {
+         "id": "acme/cat/thing",
+         "version": "1.0.0",
+         "enabled": true
+        }
+       ]
+      },
+      "pluginPins": [
+       {
+        "ref": "acme/cat/thing",
+        "version_constraint": "1.0.0"
+       }
+      ]
+     }
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      [
+       "PUB",
+       "KID",
+       "PROF"
+      ]
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "PUB",
+        "name": "thing",
+        "version": "1.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "cat",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "KID",
+        "name": "kid",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "claude": {
+         "plugins": [
+          {
+           "id": "x",
+           "version": "2",
+           "enabled": false
+          }
+         ]
+        },
+        "default_environment_id": "env1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "PROF",
+        "name": "prof",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [
+         "profile"
+        ],
+        "dirty": false,
+        "claude": {
+         "marketplaces": {
+          "m": {
+           "s": 1
+          }
+         },
+         "plugins": [
+          {
+           "id": "x",
+           "version": "1",
+           "enabled": true
+          }
+         ]
+        },
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       }
+      ],
+      "resources": [
+       {
+        "id": "G1",
+        "type": "agent",
+        "name": "g",
+        "description": "",
+        "content": "body of G1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "all"
+        }
+       },
+       {
+        "id": "S1",
+        "type": "skill",
+        "name": "s",
+        "description": "",
+        "content": "body of S1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "all"
+        }
+       },
+       {
+        "id": "M1",
+        "type": "mcp_server",
+        "name": "m",
+        "description": "",
+        "content": "body of M1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E2",
+        "type": "env_var",
+        "name": "TOKEN",
+        "description": "",
+        "content": "body of E2",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "R1",
+        "type": "rule",
+        "name": "r",
+        "description": "",
+        "content": "body of R1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "all"
+        }
+       }
+      ],
+      "claude": {
+       "marketplaces": {
+        "m": {
+         "s": 1
+        }
+       },
+       "plugins": [
+        {
+         "id": "x",
+         "version": "1",
+         "enabled": true
+        },
+        {
+         "id": "acme/cat/thing",
+         "version": "1.0.0",
+         "enabled": true
+        },
+        {
+         "id": "kid",
+         "version": "latest",
+         "enabled": true
+        },
+        {
+         "id": "tool@mk",
+         "version": "^2",
+         "enabled": true
+        },
+        {
+         "id": "./rel",
+         "version": "",
+         "enabled": true
+        }
+       ]
+      },
+      "pluginPins": [
+       {
+        "ref": "acme/cat/thing",
+        "version_constraint": "1.0.0"
+       },
+       {
+        "ref": "kid",
+        "version_constraint": "latest"
+       },
+       {
+        "ref": "tool@mk",
+        "version_constraint": "^2"
+       },
+       {
+        "ref": "./rel",
+        "version_constraint": ""
+       }
+      ]
+     }
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      []
+     ],
+     "result": {
+      "plugins": [],
+      "resources": [],
+      "pluginPins": []
+     }
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      [
+       "PROF",
+       "nope"
+      ]
+     ],
+     "error": "Plugin not found: nope"
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE resources SET metadata = '{\"source_kind\":\"catalog\",\"version_constraint\":\"*\"}' WHERE id = 'PT'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "collectProfilePluginIds",
+     "args": [
+      "PROF"
+     ],
+     "error": "Missing local plugin dependency \"acme/cat/thing\" referenced by profile \"kid\""
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "INSERT INTO resources (id, type, name, namespace, metadata, content, origin_ref, created_at, updated_at) VALUES ('PX', 'plugin', 'ghost', '', '{\"source_kind\":\"local\",\"version_constraint\":\"^3\"}', 'body of PX', '', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')"
+     ],
+     "result": null
+    },
+    {
+     "fn": "addResourceToPlugin",
+     "args": [
+      "PUB2",
+      "PX"
+     ],
+     "result": null
+    },
+    {
+     "fn": "__exec",
+     "args": [
+      "UPDATE resources SET metadata = '{\"source_kind\":\"catalog\",\"version_constraint\":\" 2.0.0 \"}' WHERE id = 'PT'"
+     ],
+     "result": null
+    },
+    {
+     "fn": "collectProfilePluginIds",
+     "args": [
+      "PROF"
+     ],
+     "error": "Missing local plugin dependency \"ghost\" referenced by profile \"thing\""
+    },
+    {
+     "fn": "mergePluginsForApply",
+     "args": [
+      [
+       "PROF",
+       "KID",
+       "PUB2"
+      ]
+     ],
+     "result": {
+      "plugins": [
+       {
+        "id": "PROF",
+        "name": "prof",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [
+         "profile"
+        ],
+        "dirty": false,
+        "claude": {
+         "marketplaces": {
+          "m": {
+           "s": 1
+          }
+         },
+         "plugins": [
+          {
+           "id": "x",
+           "version": "1",
+           "enabled": true
+          }
+         ]
+        },
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "KID",
+        "name": "kid",
+        "version": "1.0.0",
+        "org_slug": "",
+        "catalog_slug": "",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "claude": {
+         "plugins": [
+          {
+           "id": "x",
+           "version": "2",
+           "enabled": false
+          }
+         ]
+        },
+        "default_environment_id": "env1",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       },
+       {
+        "id": "PUB2",
+        "name": "thing",
+        "version": "2.0.0",
+        "org_slug": "acme",
+        "catalog_slug": "cat",
+        "origin": "authored",
+        "description": "",
+        "tags": [],
+        "dirty": false,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z"
+       }
+      ],
+      "resources": [
+       {
+        "id": "K1",
+        "type": "skill",
+        "name": "s",
+        "description": "",
+        "content": "body of K1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "k",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E1",
+        "type": "rule",
+        "name": "r",
+        "description": "",
+        "content": "body of E1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "env",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "M1",
+        "type": "mcp_server",
+        "name": "m",
+        "description": "",
+        "content": "body of M1",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 1,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "cursor"
+         ]
+        }
+       },
+       {
+        "id": "E2",
+        "type": "env_var",
+        "name": "TOKEN",
+        "description": "",
+        "content": "body of E2",
+        "metadata": {},
+        "source": "manual",
+        "namespace": "",
+        "origin_kind": "manual",
+        "origin_ref": "",
+        "content_hash": "",
+        "content_blob_ref": "",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+        "order": 0,
+        "harness_scope": {
+         "kind": "subset",
+         "harnesses": [
+          "claude-code",
+          "cursor"
+         ]
+        }
+       }
+      ],
+      "claude": {
+       "marketplaces": {
+        "m": {
+         "s": 1
+        }
+       },
+       "plugins": [
+        {
+         "id": "x",
+         "version": "2",
+         "enabled": false
+        },
+        {
+         "id": "kid",
+         "version": "latest",
+         "enabled": true
+        },
+        {
+         "id": "tool@mk",
+         "version": "^2",
+         "enabled": true
+        },
+        {
+         "id": "./rel",
+         "version": "",
+         "enabled": true
+        },
+        {
+         "id": "acme/cat/thing",
+         "version": " 2.0.0 ",
+         "enabled": true
+        },
+        {
+         "id": "ghost",
+         "version": "^3",
+         "enabled": true
+        }
+       ]
+      },
+      "pluginPins": [
+       {
+        "ref": "kid",
+        "version_constraint": "latest"
+       },
+       {
+        "ref": "tool@mk",
+        "version_constraint": "^2"
+       },
+       {
+        "ref": "./rel",
+        "version_constraint": ""
+       },
+       {
+        "ref": "acme/cat/thing",
+        "version_constraint": " 2.0.0 "
+       },
+       {
+        "ref": "ghost",
+        "version_constraint": "^3"
+       }
+      ]
+     }
+    }
+   ],
+   "dump": {
+    "environment_resources": [
+     {
+      "environment_id": "env1",
+      "resource_id": "E2",
+      "order": 0
+     },
+     {
+      "environment_id": "env1",
+      "resource_id": "E1",
+      "order": 1
+     }
+    ],
+    "environments": [
+     {
+      "id": "env1",
+      "name": "one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e1",
+      "name": "e-one",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "e2",
+      "name": "e-two",
+      "description": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "PROF",
+      "resource_id": "S1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "PROF",
+      "resource_id": "R1",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "PROF",
+      "resource_id": "PK",
+      "order": 2,
+      "harness_scope": "[\"claude-code\",\"cursor\"]"
+     },
+     {
+      "plugin_id": "PROF",
+      "resource_id": "MP",
+      "order": 3,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "PROF",
+      "resource_id": "RP",
+      "order": 4,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "KID",
+      "resource_id": "K1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "KID",
+      "resource_id": "M1",
+      "order": 1,
+      "harness_scope": "[\"codex\",\"cursor\"]"
+     },
+     {
+      "plugin_id": "KID",
+      "resource_id": "PT",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "PUB",
+      "resource_id": "G1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "PUB2",
+      "resource_id": "PX",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "PROF",
+      "name": "prof",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{\"marketplaces\":{\"m\":{\"s\":1}},\"plugins\":[{\"id\":\"x\",\"version\":\"1\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "KID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"x\",\"version\":\"2\",\"enabled\":false}]}",
+      "needs_config": "[]",
+      "default_environment_id": "env1",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "PUB",
+      "name": "thing",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "cat",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "PUB2",
+      "name": "thing",
+      "version": "2.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "cat",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "S1",
+      "type": "skill",
+      "name": "s",
+      "description": "",
+      "content": "body of S1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "R1",
+      "type": "rule",
+      "name": "r",
+      "description": "",
+      "content": "body of R1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "K1",
+      "type": "skill",
+      "name": "s",
+      "description": "",
+      "content": "body of K1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "k",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "M1",
+      "type": "mcp_server",
+      "name": "m",
+      "description": "",
+      "content": "body of M1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "E1",
+      "type": "rule",
+      "name": "r",
+      "description": "",
+      "content": "body of E1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "env",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "E2",
+      "type": "env_var",
+      "name": "TOKEN",
+      "description": "",
+      "content": "body of E2",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "G1",
+      "type": "agent",
+      "name": "g",
+      "description": "",
+      "content": "body of G1",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "PK",
+      "type": "plugin",
+      "name": "kid",
+      "description": "",
+      "content": "body of PK",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"latest\"}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "PT",
+      "type": "plugin",
+      "name": "thing",
+      "description": "",
+      "content": "body of PT",
+      "metadata": "{\"source_kind\":\"catalog\",\"version_constraint\":\" 2.0.0 \"}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "acme/cat/thing",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "MP",
+      "type": "plugin",
+      "name": "tool",
+      "description": "",
+      "content": "body of MP",
+      "metadata": "{\"source_kind\":\"marketplace\",\"version_constraint\":\"^2\"}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "tool@mk",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "RP",
+      "type": "plugin",
+      "name": "rel",
+      "description": "",
+      "content": "body of RP",
+      "metadata": "{\"source_kind\":\"local\"}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "./rel",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "PX",
+      "type": "plugin",
+      "name": "ghost",
+      "description": "",
+      "content": "body of PX",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^3\"}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+     }
+    ]
+   }
   }
  ]
 }

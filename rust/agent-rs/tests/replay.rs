@@ -442,7 +442,8 @@ fn sha256_hex(bytes: &[u8]) -> String {
 /// UTF-8 bytes blanked as text; anything else as is.
 fn blank_bytes(bytes: &[u8], home: &str) -> Vec<u8> {
     match std::str::from_utf8(bytes) {
-        Ok(text) => blank(text, home).into_bytes(),
+        // `TextDecoder` drops a leading BOM.
+        Ok(text) => blank(text.strip_prefix('\u{FEFF}').unwrap_or(text), home).into_bytes(),
         Err(_) => bytes.to_vec(),
     }
 }
