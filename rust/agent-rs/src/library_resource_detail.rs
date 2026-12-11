@@ -21,6 +21,8 @@ use crate::plugin_resource_show::{
 };
 use crate::{Ctx, Response};
 
+pub(crate) use plugin_model_rs::profile::active_profile_name;
+
 /// `DEFAULT_CONTENT_LINE_LIMIT` as the route passes it.
 const CONTENT_LINES: usize = 80;
 
@@ -381,21 +383,6 @@ fn attacher_payload(
     Some(map)
 }
 
-/// `getActiveProfileName`: a non-empty string `name` in `active-profile.json`, except `empty`.
-pub(crate) fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
-    let path =
-        db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(env), "active-profile.json"]);
-    let bytes = std::fs::read(path).ok()?;
-    profile_name_from(&String::from_utf8_lossy(&bytes))
-}
-
-fn profile_name_from(text: &str) -> Option<String> {
-    match js_json_rs::parse(text).ok()?.get("name")? {
-        js_json_rs::JsonValue::String(s) if !s.is_empty() && trim(s) != "empty" => Some(s.clone()),
-        _ => None,
-    }
-}
-
 /// `truncateResourceContent(content, 80)`.
 fn truncate_content(content: &str) -> String {
     let lines: Vec<&str> = content.split('\n').collect();
@@ -439,23 +426,6 @@ mod tests {
             Some(Some(
                 "{\n  \"mcpServers\": {\n    \"a\": {}\n  }\n}\n".into()
             ))
-        );
-    }
-
-    #[test]
-    fn profile_names() {
-        assert_eq!(
-            profile_name_from(r#"{"name":"work"}"#).as_deref(),
-            Some("work")
-        );
-        assert_eq!(profile_name_from(r#"{"name":" empty "}"#), None);
-        assert_eq!(profile_name_from(r#"{"name":""}"#), None);
-        assert_eq!(profile_name_from(r#"{"name":3}"#), None);
-        assert_eq!(profile_name_from("null"), None);
-        assert_eq!(profile_name_from("{"), None);
-        assert_eq!(
-            profile_name_from(r#"{"name":"a","name":"b"}"#).as_deref(),
-            Some("b")
         );
     }
 

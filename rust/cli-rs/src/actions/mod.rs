@@ -26,6 +26,7 @@ mod lock;
 mod marketplace;
 mod pack;
 mod plugin;
+mod profile;
 mod resource;
 mod resource_show;
 mod scan;
@@ -124,6 +125,9 @@ pub fn run(
         ["environment", "status"] => environment::status(call, &Ctx { host, args, shown }),
         ["marketplace", "list"] => marketplace::list(call, &Ctx { host, args, shown }),
         ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args, shown }),
+        ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),
+        ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
+        ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),

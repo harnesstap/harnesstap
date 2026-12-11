@@ -16,6 +16,7 @@ use models_rs::resource::LISTABLE_RESOURCE_TYPES;
 use node_semver_rs::{Options, rcompare, valid};
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::origin_locator::{OriginLocator, parse_origin_locator};
+use plugin_model_rs::profile::is_profile_plugin as is_profile;
 use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
 use plugin_model_rs::{
     Plugin, get_plugin, get_plugin_by_id, get_plugin_resources, list_plugin_dependencies,
@@ -58,7 +59,7 @@ const DOCTOR_CHECKS: [(&str, &str); 5] = [
 
 /// Text whose width this port measures like `renderTable`: printable ASCII and the profile
 /// mark `◎` (one column for cli-table3, one UTF-16 unit for the widths).
-fn narrow(s: &str) -> bool {
+pub(super) fn narrow(s: &str) -> bool {
     s.chars().all(|c| matches!(c, ' '..='~' | '◎'))
 }
 
@@ -67,13 +68,8 @@ fn count(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
-/// `isProfilePlugin`.
-fn is_profile(plugin: &Plugin) -> bool {
-    plugin.tags.iter().any(|t| t == "profile")
-}
-
 /// `formatPluginVersionLabel`.
-fn version_label(plugin: &Plugin) -> String {
+pub(super) fn version_label(plugin: &Plugin) -> String {
     plugin_model_rs::versioning::format_plugin_version_label(&plugin.version, plugin.dirty)
 }
 
@@ -108,7 +104,7 @@ fn origin_display(plugin: &Plugin) -> String {
 
 /// A `--format` the original parses outside the action's `try`: an invalid one is thrown past
 /// it, which this port leaves to the original.
-fn strict_format(call: &ActionCall) -> Option<Format> {
+pub(super) fn strict_format(call: &ActionCall) -> Option<Format> {
     output_format(call).ok()
 }
 
@@ -133,21 +129,9 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(true)) {
         return None;
     }
-    let search = opt_str(call, "search").map(|s| trim(s).to_lowercase());
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    let plugins: Vec<Plugin> = list_plugins(&model_ctx(&db, &env))
-        .ok()?
-        .into_iter()
-        .filter(|p| match search.as_deref().filter(|s| !s.is_empty()) {
-            None => true,
-            Some(s) => {
-                let mut words = vec![p.name.clone(), p.description.clone()];
-                words.extend(p.tags.iter().cloned());
-                words.join(" ").to_lowercase().contains(s)
-            }
-        })
-        .collect();
+    let plugins = filter_local(list_plugins(&model_ctx(&db, &env)).ok()?, call);
     if json {
         return Some(print_json(&serde_json::to_value(&plugins).ok()?));
     }
@@ -217,8 +201,24 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
+/// `filterLocalPlugins(plugins, opts.search)`.
+pub(super) fn filter_local(plugins: Vec<Plugin>, call: &ActionCall) -> Vec<Plugin> {
+    let search = opt_str(call, "search").map(|s| trim(s).to_lowercase());
+    plugins
+        .into_iter()
+        .filter(|p| match search.as_deref().filter(|s| !s.is_empty()) {
+            None => true,
+            Some(s) => {
+                let mut words = vec![p.name.clone(), p.description.clone()];
+                words.extend(p.tags.iter().cloned());
+                words.join(" ").to_lowercase().contains(s)
+            }
+        })
+        .collect()
+}
+
 /// What `findLocalPluginBySelector` found.
-enum Local {
+pub(super) enum Local {
     Found(Box<Plugin>),
     Missing,
     /// `LocalPluginSelectorError`: message and hints.
@@ -237,9 +237,15 @@ fn semver_valid(version: &str) -> Option<String> {
     valid(version, Options::STRICT)
 }
 
-/// `findLocalPluginBySelector(selector, { command: "ht plugin show" })`. `None` where it would
-/// read an installed Agent Plugins package's `plugin.json` (`installedSourceName`), not ported.
-fn find_local(mctx: &models_rs::Ctx, selector: &str) -> Option<Local> {
+/// `findLocalPluginBySelector(selector, { command: "ht plugin show" })`, or with
+/// `preferProfiles` (`profile show`: the ambiguity message is then the original's to throw).
+/// `None` where it would read an installed Agent Plugins package's `plugin.json`
+/// (`installedSourceName`), not ported.
+pub(super) fn find_local(
+    mctx: &models_rs::Ctx,
+    selector: &str,
+    prefer_profiles: bool,
+) -> Option<Local> {
     if let Some(exact) = resolve_plugin_selector(mctx, selector).ok()? {
         return Some(Local::Found(Box::new(exact)));
     }
@@ -283,13 +289,23 @@ fn find_local(mctx: &models_rs::Ctx, selector: &str) -> Option<Local> {
             (matches, version)
         }
     };
-    let mut pool: Vec<Plugin> = match version {
+    let versioned: Vec<Plugin> = match version {
         Some(v) => candidates.into_iter().filter(|p| p.version == v).collect(),
         None => candidates,
     };
-    if pool.is_empty() {
+    if versioned.is_empty() {
         return Some(Local::Missing);
     }
+    let profiles: Vec<Plugin> = versioned
+        .iter()
+        .filter(|p| prefer_profiles && is_profile(p))
+        .cloned()
+        .collect();
+    let mut pool = if profiles.is_empty() {
+        versioned
+    } else {
+        profiles
+    };
     // compareNewestFirst
     js_sort(&mut pool, |l, r| {
         match (semver_valid(&l.version), semver_valid(&r.version)) {
@@ -369,10 +385,24 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
-    let mctx = model_ctx(&db, &env);
-    let plugin = match get_plugin(&mctx, name).ok()? {
+    show_named(call, ctx, &model_ctx(&db, &env), name, json, None)
+}
+
+/// `handlePluginShowCommand(name, opts, profileExtras)` once the database is open and the
+/// format parsed: `active` is `profileExtras.active`.
+pub(super) fn show_named(
+    call: &ActionCall,
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    name: &str,
+    json: bool,
+    active: Option<bool>,
+) -> Option<Printed> {
+    let host = ctx.host;
+    let env = |n: &str| host.var(n);
+    let plugin = match get_plugin(mctx, name).ok()? {
         Some(p) => p,
-        None => match find_local(&mctx, name)? {
+        None => match find_local(mctx, name, false)? {
             Local::Found(p) => *p,
             Local::Missing => {
                 return Some(fail(
@@ -391,17 +421,25 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let exact =
         plugin.name == name || plugin.id == name || name.starts_with(&format!("{}@", plugin.name));
     if json {
-        return show_json(&mctx, &plugin, name, exact);
+        return show_json(mctx, &plugin, name, exact, active);
     }
     let selector = if exact { name } else { plugin.id.as_str() };
     let mut out = Printed::ui();
     let show_id = call.opts().get("showId").is_some_and(truthy);
-    out.log(&render_show(host, &mctx, &plugin, selector, show_id)?);
+    out.log(&render_show(
+        host, mctx, &plugin, selector, show_id, active,
+    )?);
     Some(out)
 }
 
 /// `plugin show --format json`.
-fn show_json(mctx: &models_rs::Ctx, plugin: &Plugin, name: &str, exact: bool) -> Option<Printed> {
+fn show_json(
+    mctx: &models_rs::Ctx,
+    plugin: &Plugin,
+    name: &str,
+    exact: bool,
+    active: Option<bool>,
+) -> Option<Printed> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
         .ok()?
         .into_iter()
@@ -464,16 +502,20 @@ fn show_json(mctx: &models_rs::Ctx, plugin: &Plugin, name: &str, exact: bool) ->
             }),
         );
     }
+    if let Some(active) = active {
+        out.insert("active".into(), json!(active));
+    }
     Some(print_json(&Value::Object(out)))
 }
 
-/// `renderPluginShow(plugin, selector, { showId })`.
+/// `renderPluginShow(plugin, selector, { showId, profileExtras })`.
 fn render_show(
     host: &dyn crate::Host,
     mctx: &models_rs::Ctx,
     plugin: &Plugin,
     selector: &str,
     show_id: bool,
+    active: Option<bool>,
 ) -> Option<String> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
         .ok()?
@@ -537,6 +579,9 @@ fn render_show(
                 rows.push(("Hidden", hidden.join(", ")));
             }
         }
+    }
+    if let Some(active) = active {
+        rows.push(("Active", if active { "yes" } else { "no" }.to_owned()));
     }
     rows.push(("Resources", format!("{} ({summary})", resources.len())));
     rows.push((
