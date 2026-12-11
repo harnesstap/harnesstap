@@ -1,0 +1,6 @@
+{
+  "numStartups": 3,
+  "mcpServers": {
+    "git": {"command": "uvx", "args": ["mcp-server-git"]}
+  }
+}

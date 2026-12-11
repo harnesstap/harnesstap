@@ -255,7 +255,7 @@ pub(crate) fn project_root_without_expected_files(
 }
 
 /// `normalizeManagedPath` with a root.
-fn normalize_managed_path(path: &str, root_path: &str) -> String {
+pub(crate) fn normalize_managed_path(path: &str, root_path: &str) -> String {
     let mut normalized = path.replace('\\', "/");
     if let Some(rest) = normalized.strip_prefix("~/") {
         normalized = rest.to_owned();

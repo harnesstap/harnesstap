@@ -1,0 +1,3 @@
+{"name": "profile-discard-disk-order-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-discard-disk-order-02-all", "method": "POST", "path": "/v1/profiles/work/discard-all-resources", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\"}"}
+{"name": "profile-discard-disk-order-03-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}

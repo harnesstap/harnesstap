@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/__replay/state?at=state-one-skill&projects"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"
