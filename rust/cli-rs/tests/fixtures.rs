@@ -1355,6 +1355,101 @@ fn resource_runs_match_the_original() {
     );
 }
 
+/// On a colored terminal, where Rust does not color, a human answer that writes (and a JSON one
+/// with a deprecated selector notice) hands back before writing; a plain JSON one answers.
+#[test]
+fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
+    // A colored terminal: no NO_COLOR, no FORCE_COLOR, a real TERM.
+    struct ColoredTty(InHome);
+    impl Host for ColoredTty {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "NO_COLOR" | "FORCE_COLOR" => None,
+                "TERM" => Some("xterm-256color".into()),
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            true
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+        .expect("fixtures/resource-runs.json");
+    let find = |args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == "lib" && r.args == args)
+            .unwrap()
+    };
+    let base = "/tmp/ht-cli-resource-color-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases = [
+        (find(&["resource", "delete", "lint"]), false),
+        (
+            find(&["resource", "scope", "deploy", "--add", "cursor"]),
+            false,
+        ),
+        // The deprecation notice is themed for a write, even after JSON.
+        (
+            find(&[
+                "resource",
+                "scope",
+                "plugin_pin:toolkit@market-a",
+                "--add",
+                "codex",
+                "--format",
+                "json",
+            ]),
+            false,
+        ),
+        (
+            find(&[
+                "resource",
+                "scope",
+                "deploy",
+                "--add",
+                "gemini-cli",
+                "--format",
+                "json",
+            ]),
+            true,
+        ),
+    ];
+    for (i, (run, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &run.before);
+        let before = harness_snapshot(&home);
+        let mut host = ColoredTty(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{:?}",
+            run.args
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// On a TTY a human `show` hands back (the original may style or size it to the terminal);
 /// JSON still answers.
 #[test]
