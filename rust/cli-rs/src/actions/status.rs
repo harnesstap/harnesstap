@@ -28,8 +28,9 @@ use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
 use super::scan::library;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, output_format, print_json};
+use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
+use ui_rs::{render_kv, render_panel, render_subheader};
 
 /// `assessProjectScanStatus`.
 struct ScanStatus {
@@ -200,61 +201,64 @@ fn count_line(resources: &[Resource]) -> String {
     }
 }
 
-/// `renderKv(key, value, keyWidth)` lines (keys are ASCII here).
-fn kv(out: &mut Printed, rows: &[(&str, &str)], width: usize) {
+/// `ui.subheader(title)`, then `kvBlock(rows, { keyWidth: 14 })`.
+fn kv_block(out: &mut Printed, title: &str, rows: &[(&str, &str)]) {
+    let theme = theme();
+    out.log(&render_subheader(&theme, title));
     for (key, value) in rows {
-        out.log(&format!("  {key:<width$}  {value}"));
+        out.log(&render_kv(&theme, key, value, 14, 2));
     }
 }
 
+/// `ui.panel({ title: [title], rows })`.
+fn panel(out: &mut Printed, title: &str, rows: &[(&str, &str)]) {
+    out.log(&render_panel(&theme(), &[title], rows));
+}
+
+/// `renderProjectStatusHuman`.
 fn human(root: &str, scan: &ScanStatus) -> Printed {
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     let platforms = scan.platforms.join(", ");
     let platforms = if platforms.is_empty() {
         "(none detected)"
     } else {
         &platforms
     };
-    out.log("PROJECT");
-    kv(
+    panel(
         &mut out,
+        "PROJECT",
         &[
             ("Root", root),
             ("Git origin", "(none)"),
             ("Platforms", platforms),
             ("Drift", "(not tracked)"),
         ],
-        20,
     );
-    out.log("PROFILE");
-    kv(&mut out, &[("Active", "(none)")], 20);
-    out.log("APPLIED PLUGINS");
+    panel(&mut out, "PROFILE", &[("Active", "(none)")]);
+    out.log(&render_subheader(&theme(), "APPLIED PLUGINS"));
     out.log("  (none applied)");
-    out.log("  Run `ht apply <plugin>`");
-    out.log("RESOLVED");
-    kv(
+    out.info("  Run `ht apply <plugin>`");
+    panel(
         &mut out,
+        "RESOLVED",
         &[
             ("Total", "0 resources"),
             ("Environment", "0 vars · 0 secrets"),
         ],
-        20,
     );
-    out.log("PROJECT RESOURCES");
     let in_library = if scan.in_library.is_empty() {
         "0 resources (not scanned)".to_owned()
     } else {
         count_line(&scan.in_library)
     };
-    kv(
+    kv_block(
         &mut out,
+        "PROJECT RESOURCES",
         &[
             ("On disk", &count_line(&scan.on_disk)),
             ("In library", &in_library),
         ],
-        14,
     );
-    out.log("SCAN");
     let status = match scan.status {
         "no_harness_files" => "no harness files".to_owned(),
         "not_scanned" => "not scanned".to_owned(),
@@ -282,7 +286,7 @@ fn human(root: &str, scan: &ScanStatus) -> Printed {
     };
     let mut rows = vec![("Status", status.as_str())];
     rows.extend(hint.map(|h| ("Hint", h)));
-    kv(&mut out, &rows, 14);
+    kv_block(&mut out, "SCAN", &rows);
     out
 }
 
@@ -367,7 +371,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return None;
         }
     }
-    if !ctx.answers(!json_out) {
+    if !ctx.answers(!json_out && uncolored()) {
         return None;
     }
     library(ctx, |db| {
@@ -386,7 +390,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     "message": "No project record. Run ht apply first.",
                 })));
             }
-            let mut out = Printed::ui();
+            let mut out = Printed::styled();
             out.warn("No project record found. Run `ht apply` first.");
             return Some(out);
         }
