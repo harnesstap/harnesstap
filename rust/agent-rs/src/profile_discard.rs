@@ -11,8 +11,9 @@
 //!
 //! Held (`None`, the original answers), all before the first write: a profile whose composed
 //! dependencies stack other plugins (`collectProfilePluginIds`), a composition that fails, a
-//! profile with material resources where the scan found a harness (`profileOwnedPaths` needs
-//! `generateFiles` over `mergePluginsForApply`), a relative project path or HOME, a name
+//! profile with material resources where the scan found a harness (`profileOwnedPaths` is ported
+//! in `serializers_rs::profile_owned_paths`, but `filterScanResultsToNotStaged` and
+//! `liveDiffersFromTracked` are not), a relative project path or HOME, a name
 //! `decodeURIComponent` rejects, U+FFFD in a string the request sends or the scan finds, a scan
 //! that fails, a library that cannot be read. A rescan or reconcile that fails after the removal
 //! answers 400 with the Rust error text.
@@ -337,7 +338,7 @@ fn discard(
         }
     };
     let scanned = scan(&mctx).ok()?;
-    // ponytail: `profileOwnedPaths` (generateFiles over mergePluginsForApply) is not ported, so a
+    // ponytail: `filterScanResultsToNotStaged` (with `liveDiffersFromTracked`) is not ported, so a
     // profile with material resources holds once a harness is found; port it to answer those.
     if !tracked.is_empty() && !scanned.is_empty() {
         return None;
