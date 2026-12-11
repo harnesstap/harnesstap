@@ -2629,3 +2629,292 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
     }
     let _ = std::fs::remove_dir_all(base);
 }
+
+/// `tests/fixtures/marketplace-runs.json` (`make-marketplace-fixtures.mjs`): `marketplace list`
+/// and `show` with no config, an empty one, registered marketplaces (repeated names, entries
+/// `parseMarketplaces` drops, tracked branches) with stored catalogs (mixed and repeated
+/// flavors, commit-sha versions, warnings, unreadable, `null`, no `plugins` array), Claude's
+/// `known_marketplaces.json` with every source kind (which neither command reads), catalogs
+/// from before `indexVersion` 2, non-ASCII names, catalog fields that are not strings, a legacy
+/// `config.json`, a broken and a `null` config, and bad options. An answered run must print and
+/// leave what the original did; a run handed back must leave every file as it found it.
+#[test]
+fn marketplace_runs_match_the_original() {
+    struct WithEnv<'a>(InHome, &'a BTreeMap<String, String>);
+    impl Host for WithEnv<'_> {
+        fn var(&self, name: &str) -> Option<String> {
+            self.1.get(name).cloned().or_else(|| self.0.var(name))
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: EnvironmentRuns =
+        serde_json::from_str(include_str!("fixtures/marketplace-runs.json"))
+            .expect("fixtures/marketplace-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-mkt-rs-runs";
+    let _ = std::fs::remove_dir_all(base);
+    let no_vars = BTreeMap::new();
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = WithEnv(
+            InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            run.env.as_ref().unwrap_or(&no_vars),
+        );
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let mut label = format!("[{}] {}", run.state, run.args.join(" "));
+        if let Some(env) = &run.env {
+            label.push_str(&format!(" {env:?}"));
+        }
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // What the original throws past the action (an invalid `--format`, an unknown `show` name,
+    // with `--refresh` too, and catalog fields it cannot read), `--refresh`, catalogs from
+    // before `indexVersion` 2 (rewritten), and catalogs or fields the port does not read
+    // (not strings, `warnings` not an array of strings, an infinite number, a `\ud800`).
+    assert_eq!(
+        handed_back,
+        [
+            "[none] marketplace list --format xml",
+            "[none] marketplace show alpha",
+            "[none] marketplace show alpha --format json",
+            "[none] marketplace show alpha --refresh",
+            "[none] marketplace show alpha --format xml",
+            "[empty] marketplace show x",
+            "[empty] marketplace show x --format json",
+            "[reg] marketplace list --format xml",
+            "[reg] marketplace show unknown-platform",
+            "[reg] marketplace show unknown-platform --format json",
+            "[reg] marketplace show nope",
+            "[reg] marketplace show nope --format json",
+            "[reg] marketplace show ",
+            "[reg] marketplace show alpha --format xml",
+            "[reg] marketplace show nope --format xml",
+            "[reg] marketplace show alpha --refresh",
+            "[reg] marketplace show alpha --refresh --format json",
+            "[reg] marketplace show nope --refresh",
+            "[claude] marketplace show claude-gh",
+            "[claude] marketplace show claude-gh --format json",
+            "[claude] marketplace show cursor-public",
+            "[claudeonly] marketplace show claude-gh",
+            "[claudeonly] marketplace show claude-gh --format json",
+            "[claudeonly] marketplace show cursor-public",
+            "[claudeonly] marketplace show cursor-public --format json",
+            "[stale] marketplace list",
+            "[stale] marketplace list --format json",
+            "[stale] marketplace show old",
+            "[stale] marketplace show old --format json",
+            "[stale] marketplace show v1",
+            "[stale] marketplace show v1 --format json",
+            "[odd] marketplace list",
+            "[odd] marketplace list --format json",
+            "[odd] marketplace show num-version",
+            "[odd] marketplace show warn-string",
+            "[odd] marketplace show warn-string --format json",
+            "[odd] marketplace show warn-mixed",
+            "[odd] marketplace show warn-mixed --format json",
+            "[odd] marketplace show item-null",
+            "[odd] marketplace show num-flavor",
+            "[odd] marketplace show infinite",
+            "[odd] marketplace show infinite --format json",
+            "[odd] marketplace show surrogate",
+            "[odd] marketplace show surrogate --format json",
+            "[odd] marketplace show num-desc",
+            "[odd] marketplace show plugins-ok",
+            "[broken] marketplace show x",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 69, "answered");
+}
+
+/// With colors on, a table hands back and the `ui` lines are answered in color; on a TTY, a
+/// table hands back (it is sized to the terminal); with the wizard forced and neither `CI` nor
+/// `HARNESSTAP_NO_INTERACTIVE` set (the sandbox sets both), human `show` hands back (the browse
+/// picker). Nothing is written either way.
+#[test]
+fn marketplace_runs_off_the_sandbox_hand_back_tables() {
+    struct Wizard(InHome);
+    impl Host for Wizard {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "HARNESSTAP_FORCE_WIZARD" => Some("1".into()),
+                "CI" | "HARNESSTAP_NO_INTERACTIVE" => None,
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            false
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: EnvironmentRuns =
+        serde_json::from_str(include_str!("fixtures/marketplace-runs.json"))
+            .expect("fixtures/marketplace-runs.json");
+    let base = "/tmp/ht-cli-mkt-hosts-rs";
+    let _ = std::fs::remove_dir_all(base);
+    // (state, argv, TTY rather than colors, answered)
+    let cases: [(&str, &[&str], bool, bool); 8] = [
+        ("reg", &["marketplace", "list"], false, false),
+        ("reg", &["marketplace", "show", "alpha"], false, false),
+        ("reg", &["marketplace", "show", "no-plugins"], false, true),
+        ("none", &["marketplace", "list"], false, true),
+        ("reg", &["marketplace", "list"], true, false),
+        (
+            "reg",
+            &["marketplace", "list", "--format", "json"],
+            true,
+            true,
+        ),
+        ("reg", &["marketplace", "show", "no-plugins"], true, true),
+        (
+            "reg",
+            &["marketplace", "show", "alpha", "--format", "json"],
+            true,
+            true,
+        ),
+    ];
+    for (i, (state, args, tty, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[state]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = if tty {
+            cli_rs::run(&mut Tty(in_home), "dist/bin.js", &args, &package_version())
+        } else {
+            cli_rs::run(
+                &mut Colored(in_home),
+                "dist/bin.js",
+                &args,
+                &package_version(),
+            )
+        };
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "tty={tty} {args:?}"
+        );
+        assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
+    }
+    // (argv, answered) with the browse picker's gate open.
+    let picker: [(&[&str], bool); 5] = [
+        (&["marketplace", "show", "alpha"], false),
+        (&["marketplace", "show", "no-plugins"], false),
+        (&["marketplace", "show", "alpha", "--format", "json"], true),
+        (&["marketplace", "show", "alpha", "--no-interactive"], true),
+        (&["marketplace", "list"], true),
+    ];
+    for (i, (args, answered)) in picker.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/p{i}/proj")).unwrap();
+        let home = real(&format!("{base}/p{i}"));
+        rebuild(&home, &fixtures.states["reg"]);
+        let before = harness_snapshot(&home);
+        let mut host = Wizard(InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        });
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
+        assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
