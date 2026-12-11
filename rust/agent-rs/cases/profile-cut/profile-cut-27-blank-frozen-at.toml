@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/thawed/cut"
+body = '{"version":"v2.0.0"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

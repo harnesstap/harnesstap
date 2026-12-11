@@ -27,6 +27,7 @@ mod library_resources;
 mod marketplaces;
 mod plugin_resource_show;
 mod profile_attachments;
+mod profile_cut;
 mod profile_detail;
 mod profile_file_diff;
 mod profile_patch;
@@ -216,6 +217,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 profile_plugin_add::plugins_segment(path)?,
                 ctx,
             )?
+        }
+        ("POST", path) if profile_cut::cut_segment(path).is_some() => {
+            profile_cut::handle_profile_cut(request, profile_cut::cut_segment(path)?, ctx)?
         }
         ("POST", path) if profile_rename::rename_segment(path).is_some() => {
             profile_rename::handle_profile_rename(
