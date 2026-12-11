@@ -1,0 +1,240 @@
+// Records the read-only `profile` subcommands (`list`, `show`, `status`) of dist/bin.js, built
+// with HT_RELEASE=1, for tests/fixtures.rs (`profile_runs_match_the_original`), in the format of
+// environment-runs.json: each case gets its own HOME under a fixed folder, writes the state's
+// files, makes the database with an argv the original rejects and runs the state's `sql` on it,
+// then runs the argv from HOME/proj with the case's environment changes (`env`, null unsets;
+// the colored runs). It records the files under HOME and every database row before the argv
+// (paths as $HOME, once per state) and, when the argv changed them, after it, with stdout and
+// stderr (ULIDs as <id>, times as <ts>). Writes tests/fixtures/profile-runs.json.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore
+// src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-profile-fixtures.mjs'
+import { execFile } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const here = new URL(".", import.meta.url).pathname;
+const repo = resolve(here, "..", "..", "..");
+const sandbox = join(repo, "rust", "run-sandboxed.sh");
+const bin = join(repo, "dist", "bin.js");
+const BASE = "/tmp/ht-cli-profile";
+
+const sql = (s) => (s === null ? "NULL" : `'${String(s).replaceAll("'", "''")}'`);
+const AT = "2024-01-01T00:00:00.000Z";
+const plugin = (id, name, o = {}) => {
+  const cols = {
+    id, name, version: o.version ?? "1.0.0", org_slug: o.org ?? "", catalog_slug: o.catalog ?? "",
+    description: o.description ?? "", tags: JSON.stringify(o.tags ?? ["profile"]), dirty: o.dirty ? 1 : 0,
+    frozen_at: o.frozen ?? null, origin: o.origin ?? "authored", origin_locator: o.locator ?? "",
+    default_environment_id: o.env ?? null, upstream_kind: o.upKind ?? "", upstream_ref: o.upRef ?? "",
+    upstream_version_at_link: o.upAt ?? "", created_at: AT, updated_at: o.at ?? "2024-05-01T10:00:00.000Z",
+  };
+  return `INSERT INTO plugins (${Object.keys(cols).join(", ")}) VALUES (${Object.values(cols).map((v) => (typeof v === "number" ? v : sql(v))).join(", ")});`;
+};
+const res = (id, type, name, o = {}) => `INSERT INTO resources (id, type, name, description, content, metadata, source, namespace, origin_kind, origin_ref, content_hash, created_at, updated_at) VALUES ('${id}', '${type}', ${sql(name)}, '', 'x', ${sql(JSON.stringify(o.metadata ?? {}))}, ${sql(o.source ?? "manual")}, '', 'manual', '', '', '${AT}', '${AT}');`;
+const attach = (pid, rid, order) => `INSERT INTO plugin_resources (plugin_id, resource_id, "order", harness_scope) VALUES ('${pid}', '${rid}', ${order}, 'all');`;
+
+const P = (tag) => `01J0000000000000000PROF${tag}`;
+const R = (tag) => `01J00000000000000000RES${tag}`;
+const LONG = "A profile whose description is far longer than the fifty columns the profile table gives it";
+const library = [
+  "INSERT INTO environments (id, name, created_at, updated_at) VALUES ('01J0000000000000000000ENV1', 'staging', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');",
+  plugin(P("WRK"), "work", { description: LONG }),
+  plugin(P("TEM"), "team", { tags: ["profile", "project"], description: "Project profile", env: "01J0000000000000000000ENV1" }),
+  plugin(P("GDF"), "global default", { description: "Home defaults" }),
+  plugin(P("DRF"), "drafty", { version: "0.2.0", dirty: true }),
+  plugin(P("ST1"), "stack", { version: "1.0.0", frozen: "2024-02-01T00:00:00.000Z", description: "Frozen" }),
+  plugin(P("ST2"), "stack", { version: "1.1.0", description: "Head" }),
+  plugin(P("PLN"), "plain", { tags: [], description: "Not a profile" }),
+  // The latest version lost the tag: listed by neither, shown as not a profile.
+  plugin(P("LP1"), "lapsed", { version: "1.0.0", frozen: "2024-02-01T00:00:00.000Z" }),
+  plugin(P("LP2"), "lapsed", { version: "2.0.0", tags: ["core"] }),
+  // A catalog slug a profile and a plain plugin share (profiles win), and one two profiles share.
+  plugin(P("SHP"), "shared-profile", { org: "acme", catalog: "internal", origin: "catalog", locator: "acme/internal/shared" }),
+  plugin(P("SHL"), "shared-plugin", { tags: [], org: "beta", catalog: "public", origin: "catalog", locator: "beta/public/shared" }),
+  plugin(P("DU1"), "dup-a", { org: "acme", catalog: "internal", origin: "catalog", locator: "acme/internal/dup" }),
+  plugin(P("DU2"), "dup-b", { org: "beta", catalog: "public", origin: "catalog", locator: "beta/public/dup" }),
+  plugin(P("KID"), "kid", { upKind: "extends", upRef: "work", upAt: "1.0.0" }),
+  plugin(P("BAD"), "baddate", { at: "2024-01-01 00:00:00" }),
+  `INSERT INTO plugin_excludes (plugin_id, entry, created_at) VALUES ('${P("KID")}', 'skill:lint', '${AT}');`,
+  res(R("LNT"), "skill", "lint"),
+  res(R("STY"), "rule", "style"),
+  res(R("DTE"), "plugin", "team", { metadata: { source_kind: "local", version_constraint: "^1.0.0" }, source: "composition:plugin" }),
+  attach(P("WRK"), R("LNT"), 0), attach(P("WRK"), R("STY"), 1), attach(P("WRK"), R("DTE"), 2),
+  attach(P("TEM"), R("STY"), 0),
+].join("\n");
+// Names and descriptions whose width the port does not measure.
+const unicode = [
+  library,
+  plugin(P("UNI"), "caf\u00e9", { description: "\u00e9t\u00e9 \u{1f680}" }),
+].join("\n");
+
+const pointer = (name) => ({ ".harnesstap/active-profile.json": `${JSON.stringify({ name }, null, 2)}\n` });
+const states = {
+  nodb: {},
+  "nodb-ghost": { files: pointer("ghost") },
+  empty: { sql: "" },
+  lib: { sql: library },
+  uni: { sql: unicode, files: pointer("caf\u00e9") },
+  work: { sql: library, files: pointer("work") },
+  blank: { sql: library, files: pointer("") },
+  cleared: { sql: library, files: pointer(" empty ") },
+  number: { sql: library, files: { ".harnesstap/active-profile.json": "{\"name\": 5}\n" } },
+  broken: { sql: library, files: { ".harnesstap/active-profile.json": "{ not json" } },
+  ghost: { sql: library, files: pointer("ghost") },
+  "ghost-uni": { sql: library, files: pointer("gh\u00f6st") },
+  plain: { sql: library, files: pointer("plain") },
+  lapsed: { sql: library, files: pointer("lapsed") },
+  cursor: { sql: library, files: { ...pointer("ghost"), ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n" } },
+  claude: { sql: library, files: { ".claude.json": "{}\n" } },
+};
+
+const c = (args, env) => (env ? { args, env } : { args });
+const list = ["profile", "list"];
+const show = ["profile", "show"];
+const status = ["profile", "status"];
+const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+const colored = (args) => [c(args, on("1")), c(args, on("3")), c([...args, "--no-color"], on("3")), c(args, { NO_COLOR: "1", FORCE_COLOR: "3" })];
+const statusAll = [
+  c(status), c([...status, "--format", "json"]), c([...status, "--check"]), c([...status, "--depth", "fast"]),
+  c([...status, "--depth", "bogus", "--check"]), c([...status, "--harness", "bogus"]), c([...status, "--project", "."]),
+  c([...status, "--format", "xml"]),
+];
+const argvs = {
+  nodb: [
+    c(list), c([...list, "--format", "json"]), c([...list, "--format", "xml"]), c([...show, "x"]), c([...show, "x", "--format", "json"]),
+    c(show), c([...show, ""]), c([...show, "empty"]), ...statusAll,
+  ],
+  "nodb-ghost": [c(status), c([...status, "--check"])],
+  empty: [c(list), c(["p", "ls", "--format", "json"]), c([...list, "-s", "x"]), c([...show, "x"]), c(show), c(status), c([...status, "--check"])],
+  lib: [
+    c(list), c(["profile", "ls"]), c(["p", "list"]), c([...list, "--format", "json"]), c([...list, "-s", "WORK"]), c([...list, "--search", "  profile "]),
+    c([...list, "-s", "project", "--format", "json"]), c([...list, "-s", "zzz"]), c([...list, "-s", "zzz", "--format", "json"]), c([...list, "-s", ""]),
+    c([...list, "--format", "xml"]), c([...list, "--local-only", "--no-interactive"]), c([...list, "--interactive"]), c([...list, "--remote"]),
+    c([...list, "--remote-only", "--format", "json"]), c([...list, "extra"]),
+    c([...show, "work"]), c([...show, "work", "--format", "json"]), c([...show, "work", "--show-id"]), c([...show, "team"]),
+    c([...show, "team", "--format", "json"]), c([...show, "global default"]), c([...show, "drafty"]), c([...show, "stack"]),
+    c([...show, "stack", "--format", "json"]), c([...show, "stack@1.0.0"]), c([...show, "stack@1.0.0", "--format", "json"]), c([...show, P("ST1")]),
+    c([...show, P("WRK"), "--format", "json"]), c([...show, "kid"]), c([...show, "kid", "--format", "json"]), c([...show, "shared"]),
+    c([...show, "shared", "--format", "json"]), c([...show, "acme/internal/shared"]), c([...show, "dup"]), c([...show, "plain"]),
+    c([...show, "lapsed"]), c([...show, "lapsed@1.0.0"]), c([...show, "baddate"]), c([...show, "nope"]), c([...show, "nope", "--format", "json"]),
+    c([...show, ""]), c([...show, "", "--format", "xml"]), c(show), c([...show, "--format", "json"]), c([...show, "--format", "xml"]),
+    c([...show, "empty"]), c([...show, " empty "]), c([...show, "work", "--format", "xml"]), c([...show, "work", "--interactive"]),
+    c([...show, "a", "b"]),
+    ...statusAll,
+  ],
+  uni: [c(list), c([...list, "--format", "json"]), c([...list, "-s", "caf\u00e9"]), c([...show, "caf\u00e9"]), c([...show, "caf\u00e9", "--format", "json"]), c(status)],
+  work: [
+    c(list), c([...list, "--format", "json"]), c([...show, "work"]), c([...show, "work", "--format", "json"]), c([...show, "team", "--format", "json"]),
+    c(status), c([...status, "--format", "json"]), c([...status, "--check"]),
+  ],
+  blank: [c(list), c(status), c([...status, "--check"]), ...colored(status)],
+  cleared: [c([...list, "--format", "json"]), c(status), c([...status, "--check"])],
+  number: [c(status), c([...show, "work", "--format", "json"])],
+  broken: [c(status), c([...status, "--check"]), c([...list, "--format", "json"])],
+  ghost: [...statusAll, c([...status, "--check", "--depth", "fast"]), ...colored(status), ...colored(list), ...colored([...show, "work"])],
+  "ghost-uni": [c(status), c([...status, "--check"])],
+  plain: [c(status), c([...status, "--check"]), c([...status, "--depth", "fast"]), ...colored(status)],
+  lapsed: [c(status), c([...status, "--check"])],
+  cursor: [c(status), c([...status, "--depth", "fast"]), c([...status, "--check", "--depth", "fast"])],
+  claude: [c(status), c([...status, "--check"]), c([...status, "--depth", "fast"]), ...colored(status)],
+};
+
+function normHome(text, home) {
+  for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");
+  return text;
+}
+const normAll = (text, home) => normHome(text, home)
+  .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
+  .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
+function snapshot(home, norm) {
+  const out = {};
+  const walk = (dir, rel) => {
+    for (const name of readdirSync(dir).sort()) {
+      const full = join(dir, name);
+      const r = `${rel}${name}`;
+      if (lstatSync(full).isSymbolicLink()) {
+        out[r] = { $link: readlinkSync(full) };
+      } else if (statSync(full).isDirectory()) {
+        out[`${r}/`] = true;
+        walk(full, `${r}/`);
+      } else {
+        out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
+      }
+    }
+  };
+  walk(home, "");
+  const tables = {};
+  const dbPath = join(home, ".harnesstap", "harnesstap.db");
+  if (existsSync(dbPath)) {
+    const db = new DatabaseSync(dbPath);
+    const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+    for (const { name } of names) {
+      const rows = db.prepare(`SELECT * FROM "${name}"`).all().map((row) =>
+        Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Uint8Array ? { $blob: Buffer.from(v).toString("hex") } : v])));
+      if (rows.length) tables[name] = rows;
+    }
+    db.close();
+  }
+  return JSON.parse(norm(JSON.stringify({ files: out, tables }), home));
+}
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.
+async function sandboxed(home, args, extra = {}) {
+  const envArgs = Object.entries(extra).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
+  try {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
+      timeout: 60000,
+      cwd: join(home, "proj"),
+      env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
+    });
+    return { stdout, stderr, code: 0 };
+  } catch (error) {
+    return { stdout: error.stdout ?? "", stderr: error.stderr ?? "", code: error.code ?? 1 };
+  }
+}
+
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("HARNESSTAP_")) throw new Error(`unset ${key}`);
+}
+const cases = [];
+for (const [state, list] of Object.entries(argvs)) for (const one of list) cases.push({ state, ...one });
+const results = new Array(cases.length);
+const befores = {};
+rmSync(BASE, { recursive: true, force: true });
+let next = 0;
+async function worker() {
+  while (next < cases.length) {
+    const i = next++;
+    const { state, args, env: extra } = cases[i];
+    const def = states[state];
+    const home = join(BASE, String(i));
+    mkdirSync(join(home, "proj"), { recursive: true });
+    for (const [path, content] of Object.entries(def.files ?? {})) {
+      const full = join(home, path);
+      mkdirSync(resolve(full, ".."), { recursive: true });
+      writeFileSync(full, content);
+    }
+    if (def.sql !== undefined) {
+      await sandboxed(home, ["zzz-setup"]);
+      const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+      db.exec(def.sql);
+      db.close();
+    }
+    befores[state] ??= snapshot(home, normHome);
+    const unchanged = JSON.stringify(snapshot(home, normAll));
+    const out = await sandboxed(home, args, extra);
+    const after = snapshot(home, normAll);
+    results[i] = { state, args, ...(extra ? { env: extra } : {}), stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    if (JSON.stringify(after) !== unchanged) results[i].after = after;
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+await Promise.all(Array.from({ length: 8 }, worker));
+rmSync(BASE, { recursive: true, force: true });
+writeFileSync(join(here, "fixtures", "profile-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+console.log(`${results.length} profile runs`);

@@ -12,6 +12,7 @@ db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 indexmap = "2"
+js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
 platforms-rs = { path = "../platforms-rs" }

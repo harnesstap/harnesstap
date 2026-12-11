@@ -2913,5 +2913,253 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
         assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
         assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
     }
+}
+
+#[derive(Deserialize)]
+struct ProfileRun {
+    state: String,
+    args: Vec<String>,
+    /// Changes to the sandbox's environment (null unsets).
+    #[serde(default)]
+    env: Map<String, Value>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+    /// Absent when the original left every file and row as it found them.
+    after: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct ProfileRuns {
+    /// Each state's files and rows before a run.
+    states: Map<String, Value>,
+    runs: Vec<ProfileRun>,
+}
+
+/// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show` and
+/// `status` with no database, an empty one, a library of profiles (a project profile, a dirty
+/// one, frozen versions, one whose latest version lost the tag, shared catalog slugs, extends,
+/// a default environment, a bad date), the same with a non-ASCII name, and active profile
+/// pointers that are set, blank, `empty`, not a string, not JSON, dangling and not a profile,
+/// with Claude Code or Cursor files in HOME and under colors. An answered run must print and
+/// leave what the original did; a run handed back must leave every file and row untouched.
+#[test]
+fn profile_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+        .expect("fixtures/profile-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-profile-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // What `show` throws past the action (no database, a reserved, unknown, ambiguous or
+    // untagged name, an invalid `--format`), the remote catalog, a date not in `toISOString`'s
+    // form, table text whose width is not measured, `status --format json`, `--project` and an
+    // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
+    // Code or Cursor files in HOME, colored tables, and the runs where Node warns that
+    // `NO_COLOR` is ignored.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] profile show x",
+            "[nodb] profile show x --format json",
+            "[nodb] profile show empty",
+            "[nodb] profile status --format json",
+            "[nodb] profile status --project .",
+            "[nodb] profile status --format xml",
+            "[empty] profile show x",
+            "[lib] profile list --remote",
+            "[lib] profile list --remote-only --format json",
+            "[lib] profile show dup",
+            "[lib] profile show plain",
+            "[lib] profile show lapsed",
+            "[lib] profile show baddate",
+            "[lib] profile show nope",
+            "[lib] profile show nope --format json",
+            "[lib] profile show --format xml",
+            "[lib] profile show empty",
+            "[lib] profile show  empty ",
+            "[lib] profile show work --format xml",
+            "[lib] profile status --format json",
+            "[lib] profile status --project .",
+            "[lib] profile status --format xml",
+            "[uni] profile list",
+            "[uni] profile list -s caf\u{e9}",
+            "[uni] profile status",
+            "[work] profile status",
+            "[work] profile status --format json",
+            "[work] profile status --check",
+            "[blank] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[blank] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile status --format json",
+            "[ghost] profile status --project .",
+            "[ghost] profile status --format xml",
+            "[ghost] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[ghost] profile list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile show work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[ghost] profile show work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile show work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[plain] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[plain] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[cursor] profile status",
+            "[claude] profile status",
+            "[claude] profile status --check",
+            "[claude] profile status {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[claude] profile status {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[claude] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 105, "answered");
+}
+
+/// On a TTY, tables and the `show` panel hand back (sized to the terminal), and so does a
+/// colored `status`; with telemetry on, a `show` that finds its profile hands back (the original
+/// sends `plugin_used`). Each hand-back leaves files and rows as they were; JSON is still
+/// answered.
+#[test]
+fn profile_runs_off_the_sandbox_hand_back_before_writing() {
+    // A TTY is a colored terminal: no NO_COLOR, no FORCE_COLOR, a real TERM.
+    struct Off(InHome, bool, bool);
+    impl Host for Off {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "HARNESSTAP_TELEMETRY" if self.2 => Some("1".into()),
+                "NO_COLOR" | "FORCE_COLOR" if self.1 => None,
+                "TERM" if self.1 => Some("xterm-256color".into()),
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            self.1
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            self.1
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+        .expect("fixtures/profile-runs.json");
+    let base = "/tmp/ht-cli-profile-hosts-rs";
+    let _ = std::fs::remove_dir_all(base);
+    // (state, argv, TTY rather than telemetry, answered)
+    let cases: [(&str, &[&str], bool, bool); 9] = [
+        ("nodb", &["profile", "list"], true, false),
+        ("nodb", &["profile", "status"], true, false),
+        // CI and HARNESSTAP_NO_INTERACTIVE keep the prompt off.
+        ("nodb", &["profile", "show"], true, true),
+        ("lib", &["profile", "list"], true, false),
+        ("lib", &["profile", "list", "--format", "json"], true, true),
+        ("lib", &["profile", "show", "work"], true, false),
+        (
+            "lib",
+            &["profile", "show", "work", "--format", "json"],
+            true,
+            true,
+        ),
+        ("lib", &["profile", "show", "work"], false, false),
+        (
+            "lib",
+            &["profile", "show", "nope", "--format", "json"],
+            false,
+            false,
+        ),
+    ];
+    for (i, (state, args, tty, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[state]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = cli_rs::run(
+            &mut Off(in_home, tty, !tty),
+            "dist/bin.js",
+            &args,
+            &package_version(),
+        );
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "tty={tty} {args:?}"
+        );
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
+        }
+    }
     let _ = std::fs::remove_dir_all(base);
 }

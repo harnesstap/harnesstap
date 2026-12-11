@@ -835,6 +835,7 @@ dependencies = [
  "emit-rs",
  "harness-scope-rs",
  "indexmap",
+ "js-json-rs",
  "models-rs",
  "node-semver-rs",
  "platforms-rs",

@@ -31,26 +31,6 @@ fn has_tag(plugin: &plugin_model_rs::Plugin, tag: &str) -> bool {
     plugin.tags.iter().any(|t| t == tag)
 }
 
-/// `listProfilePluginsCommand`: each profile name once, read back as its latest version, kept
-/// when that version is still a profile.
-fn list_profile_plugins(model: &models_rs::Ctx) -> Option<Vec<plugin_model_rs::Plugin>> {
-    let mut names: Vec<String> = Vec::new();
-    for plugin in plugin_model_rs::list_plugins(model).ok()? {
-        if has_tag(&plugin, PROFILE_PLUGIN_TAG) && !names.contains(&plugin.name) {
-            names.push(plugin.name);
-        }
-    }
-    let mut profiles = Vec::new();
-    for name in names {
-        if let Some(plugin) = plugin_model_rs::get_plugin_by_name(model, &name, None).ok()?
-            && has_tag(&plugin, PROFILE_PLUGIN_TAG)
-        {
-            profiles.push(plugin);
-        }
-    }
-    Some(profiles)
-}
-
 /// `listProfilesWithScopes(projectPath)`.
 fn list_profiles_with_scopes(ctx: &Ctx, project_path: Option<&str>) -> Option<Vec<Summary>> {
     let config = match project_path {
@@ -59,7 +39,7 @@ fn list_profiles_with_scopes(ctx: &Ctx, project_path: Option<&str>) -> Option<Ve
         Some(path) => apm_rs::project_config::find_project_config(Path::new(path)).ok()?,
     };
     let db = open_library(ctx.env).ok()?;
-    let plugins = list_profile_plugins(&model(&db, ctx.env))?;
+    let plugins = plugin_model_rs::profile::list_profile_plugins(&model(&db, ctx.env)).ok()?;
     let mut by_name: Vec<Summary> = plugins
         .iter()
         .filter(|p| !has_tag(p, PROJECT_PROFILE_TAG))
