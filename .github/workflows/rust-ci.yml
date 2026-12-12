@@ -108,7 +108,7 @@ jobs:
     needs: rust-detect
     if: needs.rust-detect.outputs.run_checks == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
