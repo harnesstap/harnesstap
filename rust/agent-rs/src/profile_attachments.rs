@@ -110,10 +110,29 @@ fn probe_resource_path(
 }
 
 /// What `addPluginAttachment` hands past the library. It is only reached for a marketplace ref,
-/// which [`attach_ref`] holds first, so every method holds.
-struct HeldHost;
+/// which [`held_plugin_ref`] holds first, so every method holds.
+pub(crate) struct HeldHost;
 
-const HELD: &str = "held: not ported";
+pub(crate) const HELD: &str = "held: not ported";
+
+/// A plugin attachment selector the port holds: one typed as a material resource (a name with a
+/// colon, through `normalizeAttachmentSelector`, `resolveAttachmentType` and `stripTypePrefix`)
+/// or a marketplace ref (the catalog check is not ported).
+pub(crate) fn held_plugin_ref(selector: &str) -> bool {
+    let normalized = if selector.contains(':') {
+        selector.to_owned()
+    } else {
+        format!("plugin:{selector}")
+    };
+    if resolve_attachment_type(&normalized, Some("plugin")).is_ok_and(|t| t != "plugin") {
+        return true;
+    }
+    let reference = match normalized.split_once(':') {
+        Some(("plugin" | "plugin_pin", rest)) => rest,
+        _ => &normalized,
+    };
+    parse_dependency_ref(reference).source_kind == "marketplace"
+}
 
 impl CompositionHost for HeldHost {
     fn marketplace_catalog_warnings(&self, _: &str, _: &str) -> Result<Vec<String>, String> {
@@ -143,23 +162,18 @@ fn attach_ref(
     selector: &str,
     version: Option<&str>,
 ) -> Option<Response> {
-    // `normalizeAttachmentSelector`, `resolveAttachmentType` and `stripTypePrefix`: a selector
-    // typed as a material resource (a name with a colon) is held, a marketplace ref too.
+    if held_plugin_ref(selector) {
+        return None;
+    }
     let normalized = if selector.contains(':') {
         selector.to_owned()
     } else {
         format!("plugin:{selector}")
     };
-    if resolve_attachment_type(&normalized, Some("plugin")).is_ok_and(|t| t != "plugin") {
-        return None;
-    }
     let reference = match normalized.split_once(':') {
         Some(("plugin" | "plugin_pin", rest)) => rest,
         _ => &normalized,
     };
-    if parse_dependency_ref(reference).source_kind == "marketplace" {
-        return None;
-    }
     probe_detail(mctx, ctx, profile)?;
     // The row `ensureDependencyResource` attaches (the one it finds, else the one it creates):
     // the detail looks its path up after the writes, so a lookup that holds holds first.
