@@ -3,15 +3,17 @@
 //! the names of `ui/resource-display.ts` and `ui/hook-display.ts`, and `formatRelativeTime`.
 //! The wizard, a TTY, text other than printable ASCII in the table, and timestamps
 //! this port does not read hand back. `resource delete` and `resource scope` live here too;
-//! `show` is in `resource_show.rs`; `sync` stays in the original.
+//! `show` is in `resource_show.rs`. `sync` is answered on a library with no resources only.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use emit_rs::js::{trim, truthy, utf16_len};
 use models_rs::resource::{
     LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup, delete_resource,
-    list_resources, resolve_resource,
+    list_linked_resources, list_resources, resolve_resource,
 };
+use plugin_model_rs::dependency::parse_dependency_ref;
+use plugin_model_rs::resolve::known_marketplace_url_in;
 use serde_json::Value;
 use ui_rs::{Column, TableOptions, Token};
 
@@ -671,6 +673,92 @@ impl Clock {
             return None;
         })
     }
+}
+
+/// `resource sync` (`syncResourcesInstallingDependencies`) on a library with no resources: with
+/// no selector nothing is checked; with a `plugin:<name>@<marketplace>` selector and no plugins,
+/// the refusal for a marketplace nothing resolves. A library with resources, another selector,
+/// a marketplace that resolves (registered, built in, well known, or any Claude marketplace
+/// folder) and an invalid `--format` (thrown past the action) hand back.
+pub(super) fn sync(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let selector = match call.args.first() {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if !trim(s).is_empty() => Some(s.as_str()),
+        _ => return None,
+    };
+    let json = matches!(output_format(call).ok()?, Format::Json);
+    if let Some(message) = super::apply::on_conflict_error(opt_str(call, "onConflict")) {
+        if !ctx.answers(false) {
+            return None;
+        }
+        open(ctx.host)?;
+        return Some(fail(&message, &[]));
+    }
+    // A selector's deprecation notices are themed.
+    if !ctx.answers(selector.is_some() || (!json && uncolored())) {
+        return None;
+    }
+    // A run handed back leaves no database it made.
+    super::scan::library(ctx, |db| {
+        let count = |table: &str| -> Option<i64> {
+            db.conn
+                .query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
+                .ok()
+        };
+        if count("resources")? > 0 {
+            return None;
+        }
+        let Some(selector) = selector else {
+            if json {
+                return Some(print_json(&serde_json::json!({
+                    "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
+                })));
+            }
+            let mut out = Printed::styled();
+            out.success("Checked 0 resources \u{b7} 0 updated, 0 unchanged, 0 skipped, 0 stale");
+            return Some(out);
+        };
+        // `marketplaceDependencySelectorRef`.
+        let trimmed = trim(selector);
+        let reference = ["plugin:", "plugin_pin:"]
+            .iter()
+            .find_map(|p| trimmed.strip_prefix(p))
+            .unwrap_or(trimmed);
+        let parsed = parse_dependency_ref(reference);
+        if parsed.source_kind != "marketplace" || count("plugins")? > 0 {
+            return None;
+        }
+        let env = |name: &str| ctx.host.var(name);
+        let model = model_ctx(db, &env);
+        // `syncLinkedResources` resolves the selector twice, warning of a deprecated one each time.
+        resolve_resource(&model, selector, ResolveMode::Compose).ok()?;
+        list_linked_resources(&model, Some(selector)).ok()?;
+        let marketplace = &parsed.namespace;
+        let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
+        let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
+        if known_marketplace_url_in(&harnesstap_dir, marketplace).is_some()
+            || plugin_model_rs::claude_pins::claude_plugins_dir(&home)
+                .join("marketplaces")
+                .exists()
+        {
+            return None;
+        }
+        let reason = format!(
+            "marketplace {marketplace} is not configured. Add it with ht marketplace add <git-url> --name {marketplace}, then run this command again"
+        );
+        if json {
+            let mut out = print_json(&serde_json::json!({
+                "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
+                "failed": [{ "ref": reference, "reason": reason }],
+            }));
+            out.code = 1;
+            return Some(out);
+        }
+        Some(fail(
+            &format!("Could not install {reference}: {reason}."),
+            &[],
+        ))
+    })
 }
 
 #[cfg(test)]

@@ -22,7 +22,7 @@ use crate::commander::ActionCall;
 const NOTHING_TO_APPLY: &str = "Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.";
 
 /// `validateApplyOnConflict` (`parseOnConflict` without `merge`).
-fn on_conflict_error(value: Option<&str>) -> Option<String> {
+pub(super) fn on_conflict_error(value: Option<&str>) -> Option<String> {
     match value.filter(|v| !v.is_empty())? {
         "replace" | "skip" | "prompt" | "cancel" | "overwrite" | "ignore" | "fail" => None,
         other => Some(format!(
@@ -162,6 +162,17 @@ pub(super) fn install(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(
             &format!("No apm.yml found under {root}. Run ht config init first."),
             &[],
+        ));
+    }
+    run_apply(call, ctx, &[])
+}
+
+/// `compile` (`handleCompileCommand`): `apply` with no selector.
+pub(super) fn compile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    if !call.operands.is_empty() {
+        return Some(fail(
+            "ht compile does not take a plugin selector. It reads repo-root apm.yml.",
+            &["ht compile", "ht apply <plugin>"],
         ));
     }
     run_apply(call, ctx, &[])

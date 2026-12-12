@@ -1,0 +1,224 @@
+// Records `compile`, `add`, `migrate export`, `migrate import`, `mirror` and `resource sync` runs
+// of dist/bin.js built with HT_RELEASE=1, for tests/fixtures.rs (`cluster_runs_match_the_original`),
+// in the format of refusal-runs.json: each case gets its own HOME under a fixed folder, writes the
+// state's files, runs the state's `setup` argvs with the original, runs its `sql` on the
+// database, then runs the argv from HOME/proj with the case's environment changes (`env`, null
+// unsets; the colored runs). It records the files under HOME and every database row before the
+// argv (paths as $HOME, once per state) and, when the argv changed them, after it, with stdout
+// and stderr (ULIDs as <id>, times as <ts>). Writes tests/fixtures/cluster-runs.json.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore
+// src/generated/scenarios.ts), with no network:
+//   docker run --rm --network none --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-cluster-fixtures.mjs'
+import { execFile } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const here = new URL(".", import.meta.url).pathname;
+const repo = resolve(here, "..", "..", "..");
+const sandbox = join(repo, "rust", "run-sandboxed.sh");
+const bin = join(repo, "dist", "bin.js");
+const BASE = "/tmp/ht-cli-clusters";
+
+
+const manifest = "name: proj\nversion: 1.0.0\n";
+const states = {
+  nodb: {},
+  empty: { sql: "" },
+  // A plugin in the library and a resource scanned from a project.
+  lib: { files: { "proj/CLAUDE.md": "# Rules\n" }, setup: [["plugin", "create", "mine"], ["scan", "."]] },
+  apm: { files: { "proj/apm.yml": manifest, "proj/notes.txt": "x\n" } },
+  apmdeps: { files: { "proj/apm.yml": `${manifest}dependencies:\n  apm:\n    - acme/tools\n` } },
+  // Harnesses for the project, an empty list for it, a global preference.
+  projset: { setup: [["harness", "project", "set", "--harnesses", "codex,cursor"]] },
+  projnone: { setup: [["harness", "project", "set", "--harnesses", "codex"]], sql: "UPDATE project_harnesses SET registered_harnesses = '[]';" },
+  global: { setup: [["harness", "set", "--harnesses", "cursor"]] },
+  // A detected harness with resources, one detected from a settings file, a plugin source.
+  rules: { files: { "proj/.cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n" } },
+  claude: { files: { "proj/.claude/settings.json": "{}\n" } },
+  agents: { files: { "proj/AGENTS.md": "# Agents\n" } },
+  pluginsrc: { files: { "proj/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n" } },
+  // A registered marketplace, a Claude marketplace folder, a plugin with no resources.
+  mkt: { files: { ".harnesstap/config.jsonc": `${JSON.stringify({ plugins: { marketplaces: [{ name: "team-marketplace", url: "https://example.com/team.git", platforms: ["claude-code"] }] } }, null, 2)}\n` } },
+  claudemkt: { files: { ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n" } },
+  plugin: { setup: [["plugin", "create", "solo"]] },
+};
+
+const c = (args, env) => (env ? { args, env } : { args });
+const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+const colored = (args) => [c(args, on("1")), c(args, on("3")), c(args, { NO_COLOR: "1", FORCE_COLOR: "3" })];
+const cmd = (head) => (...rest) => c([...head, ...rest]);
+const compile = cmd(["compile"]);
+const compiles = [
+  compile(), compile("--target", "cursor"), compile("-t", "claude,cursor", "--dry-run"), compile("--all"),
+  compile("--format", "json"), compile("--format", "xml"), compile("extra"), compile("--all", "--target", "x"),
+  compile("--target", "nope"), compile("--project", "missing"), compile("--on-conflict", "nope"),
+  compile("--strict-plugin-versions", "--ignore-plugin-versions"), compile("--global"), ...colored(["compile"]),
+];
+const add = cmd(["add"]);
+const adds = [
+  add("./local/skills-repo", "--project", "."), add("./vendor/skills", "--project", ".", "--skill", "triage", "--yes"),
+  add("x"), add("  x  "), add(""), add("."), add("notes.txt"), add("../proj"), add("a/b/c"), add("a b/c"),
+  add("café"), add("owner/repo"), add("./x"), add("git@host:a/b"), add("fatal: x"),
+  add("x", "--plugin", "a", "--create-plugin", "b"), add("x", "--method", "bad"), add("x", "--method", ""),
+  add("x", "--method", "copy"), add("x", "--format", "xml"), add("x", "--format", "json"), add("x", "--list"),
+  ...colored(["add", "x"]),
+];
+const exp = cmd(["migrate", "export"]);
+const imp = cmd(["migrate", "import"]);
+const migrates = [
+  exp("./my-setup", "--plugin", "my-setup"), exp("./my-setup.ap.json", "--plugin", "my-setup", "--single-file"),
+  exp("./team", "--plugin", "my-setup", "--embed-plugins"), exp("--plugin", "nope"), exp("-o", "out", "--plugin", "nope"),
+  exp("x", "-o", "y.zip", "--plugin", "nope"), exp("--plugin", " a , b"), exp("--plugin", ","), exp("x", "--plugin", "mine"),
+  exp("x", "--environment", "e"), exp("x", "--plugin", "a", "--resource", "skill:r"), exp("x.ZIP", "--plugin", "a", "--single-file"),
+  exp("x", "--archive", "--single-file", "--plugin", "a"), exp("x", "--archive", "--plugin", "nope"), exp("x", "--resource", "skill:a"),
+  exp("./s.tar.gz"), exp(), exp("x", "--plugin", "nope", "--format", "json"), exp("x", "--plugin", "nope", "--format", "xml"),
+  exp("x", "--plugin", "café"), c(["m", "export", "x", "--plugin", "nope"]), ...colored(["migrate", "export", "x", "--plugin", "nope"]),
+  imp("./my-setup"), imp("./my-setup.ap.json"), imp("$d"), imp(), imp(""), imp("x", "--environment"),
+  imp("x", "--plugin", "--resource"), imp("x", "--plugin"), imp("x", "--workspace"), imp("notes.txt"), imp("notes.txt/sub"),
+  imp("."), imp("x", "--format", "json"), imp("x", "--format", "xml"), imp("fatal: x"), imp("../nope/x"),
+  imp("x", "--no-strict"), ...colored(["migrate", "import", "x"]),
+];
+const mirror = cmd(["mirror"]);
+const mirrors = [
+  mirror(), mirror("."), mirror(".", "--dry-run"), mirror(".", "--format", "json"), mirror(".", "--dry-run", "--format", "json"),
+  mirror(".", "--reference", "plugin"), mirror(".", "--reference", "agents", "--dry-run"), mirror(".", "--reference", "auto"),
+  mirror(".", "--reference", "main"), mirror(".", "--reference", "bogus"), mirror(".", "--reference", ""), mirror("missing"),
+  mirror(".", "--from", "codex"), mirror(".", "--force-shift-reference", "codex"), mirror(".", "--from", "codex", "--reference", "auto"),
+  mirror(".", "--from", ""), mirror(".", "--from", "nope"), mirror(".", "--from", "cursor", "--reference", "plugin"),
+  mirror(".", "--from", "codex", "--reference", "agents"), mirror(".", "--format", "xml"), mirror("~"),
+  ...colored(["mirror", "."]),
+];
+const sync = cmd(["resource", "sync"]);
+const syncs = [
+  sync(), sync("--dry-run"), sync("--overwrite"), sync("--format", "json", "--dry-run"), sync("--check"), sync("--force"),
+  sync("--on-conflict", "replace"), sync("--on-conflict", "overwrite"), sync("--on-conflict", "merge"), sync("--on-conflict", "bogus"),
+  sync("--on-conflict", ""), sync("--format", "xml"), sync("--format", "json"), sync(""), ...colored(["resource", "sync"]),
+];
+const selectors = [
+  sync("plugin:formatter@my-marketplace"), sync("plugin_pin:formatter@my-marketplace"), sync("formatter@team-marketplace", "--overwrite"),
+  sync("formatter@team-marketplace", "--overwrite", "--force"), sync(" formatter@team-marketplace "), sync("formatter@m", "--dry-run"),
+  sync("formatter@m", "--format", "json"), sync("plugin_pin:formatter@m", "--format", "json"), sync("formatter@m", "--check"),
+  sync("formatter@m", "--on-conflict", "bogus"), sync("formatter@cursor-public"), sync("formatter@claude-plugins-official"),
+  sync("formatter@other"), sync("skill:formatter"), sync("formatter"), sync("plugin:"), sync("formatter@caf\u00e9"),
+  sync("acme/tools"), sync("formatter@fatal: x"), ...colored(["resource", "sync", "formatter@m"]),
+];
+const argvs = {
+  nodb: [...compiles, ...adds, ...migrates, ...mirrors, ...syncs, ...selectors],
+  empty: [...compiles.slice(0, 4), ...migrates, ...mirrors, ...syncs, ...selectors],
+  lib: [exp("x", "--plugin", "mine"), exp("x", "--plugin", "nope"), sync(), sync("--format", "json"), sync("formatter@m"), mirror(".")],
+  mkt: [sync("formatter@team-marketplace"), sync("formatter@m"), sync("formatter@m", "--format", "json")],
+  claudemkt: [sync("formatter@other"), sync("formatter@m")],
+  plugin: [sync("formatter@m"), sync()],
+  apm: [...compiles, add("notes.txt"), imp("notes.txt"), imp("apm.yml")],
+  apmdeps: [compile(), compile("--dry-run")],
+  projset: mirrors,
+  projnone: [mirror("."), mirror(".", "--from", "codex"), mirror(".", "--dry-run", "--format", "json")],
+  global: [mirror("."), mirror(".", "--reference", "auto"), mirror(".", "--from", "codex")],
+  rules: [mirror("."), mirror(".", "--reference", "agents"), mirror(".", "--from", "codex", "--reference", "auto")],
+  claude: [mirror("."), mirror(".", "--reference", "auto"), mirror(".", "--from", "codex")],
+  agents: [mirror("."), mirror(".", "--reference", "agents"), mirror(".", "--from", "cursor", "--reference", "auto")],
+  pluginsrc: [mirror(".", "--from", "codex", "--reference", "plugin"), mirror(".", "--from", "codex", "--reference", "auto")],
+};
+
+function normHome(text, home) {
+  for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");
+  return text;
+}
+const normAll = (text, home) => normHome(text, home)
+  .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
+  .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
+function snapshot(home, norm) {
+  const out = {};
+  const walk = (dir, rel) => {
+    for (const name of readdirSync(dir).sort()) {
+      const full = join(dir, name);
+      const r = `${rel}${name}`;
+      if (lstatSync(full).isSymbolicLink()) {
+        out[r] = { $link: readlinkSync(full) };
+      } else if (statSync(full).isDirectory()) {
+        out[`${r}/`] = true;
+        walk(full, `${r}/`);
+      } else {
+        out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
+      }
+    }
+  };
+  walk(home, "");
+  const tables = {};
+  const dbPath = join(home, ".harnesstap", "harnesstap.db");
+  if (existsSync(dbPath)) {
+    const db = new DatabaseSync(dbPath);
+    const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+    for (const { name } of names) {
+      const rows = db.prepare(`SELECT * FROM "${name}"`).all().map((row) =>
+        Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Uint8Array ? { $blob: Buffer.from(v).toString("hex") } : v])));
+      if (rows.length) tables[name] = rows;
+    }
+    db.close();
+  }
+  return JSON.parse(norm(JSON.stringify({ files: out, tables }), home));
+}
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.
+async function sandboxed(home, args, extra = {}) {
+  const envArgs = Object.entries(extra).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
+  try {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
+      timeout: 60000,
+      cwd: join(home, "proj"),
+      env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
+    });
+    return { stdout, stderr, code: 0 };
+  } catch (error) {
+    return { stdout: error.stdout ?? "", stderr: error.stderr ?? "", code: error.code ?? 1 };
+  }
+}
+
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("HARNESSTAP_")) throw new Error(`unset ${key}`);
+}
+const cases = [];
+for (const [state, list] of Object.entries(argvs)) for (const one of list) cases.push({ state, ...one });
+const results = new Array(cases.length);
+const befores = {};
+rmSync(BASE, { recursive: true, force: true });
+let next = 0;
+async function worker() {
+  while (next < cases.length) {
+    const i = next++;
+    const { state, args, env: extra } = cases[i];
+    const def = states[state];
+    const home = join(BASE, String(i));
+    mkdirSync(join(home, "proj"), { recursive: true });
+    for (const [path, content] of Object.entries(def.files ?? {})) {
+      const full = join(home, path);
+      mkdirSync(resolve(full, ".."), { recursive: true });
+      writeFileSync(full, content);
+    }
+    for (const argv of def.setup ?? []) {
+      const r = await sandboxed(home, argv);
+      if (r.code !== 0) throw new Error(`setup ${argv.join(" ")}: ${r.stderr}`);
+    }
+    if (def.sql !== undefined) {
+      if (!def.setup) await sandboxed(home, ["zzz-setup"]);
+      const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+      db.exec(def.sql);
+      db.close();
+    }
+    befores[state] ??= snapshot(home, normHome);
+    const unchanged = JSON.stringify(snapshot(home, normAll));
+    const out = await sandboxed(home, args, extra);
+    const after = snapshot(home, normAll);
+    results[i] = { state, args, ...(extra ? { env: extra } : {}), stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    if (JSON.stringify(after) !== unchanged) results[i].after = after;
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+await Promise.all(Array.from({ length: 8 }, worker));
+rmSync(BASE, { recursive: true, force: true });
+writeFileSync(join(here, "fixtures", "cluster-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+console.log(`${results.length} cluster runs`);

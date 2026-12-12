@@ -4039,3 +4039,173 @@ fn refusal_runs_match_the_original() {
     );
     assert_eq!(fixtures.runs.len() - handed_back.len(), 254, "answered");
 }
+
+/// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
+/// `migrate export`, `migrate import`, `mirror` and `resource sync`, with no database, an empty
+/// one, a library (a plugin and a scanned resource), an `apm.yml` with and without
+/// dependencies, project harnesses (an empty list too), a global preference, detected harnesses
+/// with and without resources and a plugin source, under colors. An answered run must print and
+/// leave what the original did (the project row and harnesses `mirror` records included); a run
+/// handed back must leave every file and row untouched.
+#[test]
+fn cluster_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/cluster-runs.json"))
+        .expect("fixtures/cluster-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-clusters-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
+    // or workspace export, no scope), an existing source or import file, a clone, a message
+    // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
+    // a reference with resources, a plugin source, a library with resources or plugins, a
+    // selector other than a marketplace dependency, a marketplace that resolves, and a colored
+    // run with a selector (its deprecation notices are themed).
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] add .",
+            "[nodb] add ../proj",
+            "[nodb] add owner/repo",
+            "[nodb] add ./x",
+            "[nodb] add git@host:a/b",
+            "[nodb] add fatal: x",
+            "[nodb] add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] migrate export --plugin ,",
+            "[nodb] migrate export x --resource skill:a",
+            "[nodb] migrate export ./s.tar.gz",
+            "[nodb] migrate export",
+            "[nodb] migrate export x --plugin nope --format xml",
+            "[nodb] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] migrate import .",
+            "[nodb] migrate import x --format xml",
+            "[nodb] migrate import fatal: x",
+            "[nodb] migrate import x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] mirror . --from nope",
+            "[nodb] mirror . --format xml",
+            "[nodb] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] resource sync --format xml",
+            "[nodb] resource sync ",
+            "[nodb] resource sync {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] resource sync formatter@cursor-public",
+            "[nodb] resource sync formatter@claude-plugins-official",
+            "[nodb] resource sync skill:formatter",
+            "[nodb] resource sync formatter",
+            "[nodb] resource sync plugin:",
+            "[nodb] resource sync acme/tools",
+            "[nodb] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[nodb] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[nodb] resource sync formatter@m {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] migrate export --plugin ,",
+            "[empty] migrate export x --resource skill:a",
+            "[empty] migrate export ./s.tar.gz",
+            "[empty] migrate export",
+            "[empty] migrate export x --plugin nope --format xml",
+            "[empty] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] migrate import .",
+            "[empty] migrate import x --format xml",
+            "[empty] migrate import fatal: x",
+            "[empty] migrate import x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] mirror . --from nope",
+            "[empty] mirror . --format xml",
+            "[empty] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] resource sync --format xml",
+            "[empty] resource sync ",
+            "[empty] resource sync {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[empty] resource sync formatter@cursor-public",
+            "[empty] resource sync formatter@claude-plugins-official",
+            "[empty] resource sync skill:formatter",
+            "[empty] resource sync formatter",
+            "[empty] resource sync plugin:",
+            "[empty] resource sync acme/tools",
+            "[empty] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[empty] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[empty] resource sync formatter@m {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] migrate export x --plugin mine",
+            "[lib] resource sync",
+            "[lib] resource sync --format json",
+            "[lib] resource sync formatter@m",
+            "[lib] mirror .",
+            "[mkt] resource sync formatter@team-marketplace",
+            "[claudemkt] resource sync formatter@other",
+            "[claudemkt] resource sync formatter@m",
+            "[plugin] resource sync formatter@m",
+            "[apm] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[apm] add notes.txt",
+            "[apm] migrate import notes.txt",
+            "[apm] migrate import apm.yml",
+            "[apmdeps] compile",
+            "[apmdeps] compile --dry-run",
+            "[projset] mirror . --from nope",
+            "[projset] mirror . --format xml",
+            "[projset] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[rules] mirror .",
+            "[rules] mirror . --reference agents",
+            "[rules] mirror . --from codex --reference auto",
+            "[agents] mirror . --from cursor --reference auto",
+            "[pluginsrc] mirror . --from codex --reference plugin",
+            "[pluginsrc] mirror . --from codex --reference auto",
+        ]
+    );
+}
