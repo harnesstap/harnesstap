@@ -12,8 +12,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   prologue and update notice, and these actions: `help`, `config`, `lock export`,
   `harness` (not `sync`), `targets`, `pack`, `approve`, `deny`, `policy explain`, `audit`,
   `resource list`/`show`/`delete`/`scope`, `scan`, `status` (untracked folders), `init`,
-  the read-only `plugin` subcommands, and `apply`/`install` up to plugin resolution.
-  Front-door replay: 564/564, fallback 47.0% (265/564).
+  the read-only `plugin` subcommands, `apply`/`install` up to plugin resolution, the local
+  refusals of the writing subcommands, `compile`, the refusals of `add`, `migrate export`/`import`
+  and `mirror`, and `resource sync` on a library with no resources.
+  Front-door replay: 564/564, fallback 24.8% (140/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the

@@ -1,0 +1,8022 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "empty": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "mkt": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"team-marketplace\",\n        \"url\": \"https://example.com/team.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/06/": true,
+    ".harnesstap/blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4": "# Rules\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/CLAUDE.md": "# Rules\n"
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01M9J1AM8MEE3HVMQVR3KH4HA9",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-12-11T07:50:48.340Z",
+      "updated_at": "2026-12-11T07:50:48.340Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "projects": [
+     {
+      "id": "01M9J1AMEF6N7871BQ6ZBQH34T",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-11T07:50:48.527Z"
+     }
+    ],
+    "resources": [
+     {
+      "id": "01M9J1AME8ME4YYGAR3B643TVK",
+      "type": "instruction",
+      "name": "claude-instructions",
+      "description": "",
+      "content": "# Rules\n",
+      "metadata": "{}",
+      "source": "CLAUDE.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+      "content_blob_ref": "blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+      "created_at": "2026-12-11T07:50:48.520Z",
+      "updated_at": "2026-12-11T07:50:48.520Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "claudemkt": {
+   "files": {
+    ".claude/": true,
+    ".claude/plugins/": true,
+    ".claude/plugins/marketplaces/": true,
+    ".claude/plugins/marketplaces/other/": true,
+    ".claude/plugins/marketplaces/other/.claude-plugin/": true,
+    ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "apm": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+    "proj/notes.txt": "x\n"
+   },
+   "tables": {}
+  },
+  "plugin": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01M9J1AMT58G2M58KKFZEBZTBJ",
+      "name": "solo",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-12-11T07:50:48.901Z",
+      "updated_at": "2026-12-11T07:50:48.901Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "apmdeps": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: proj\nversion: 1.0.0\ndependencies:\n  apm:\n    - acme/tools\n"
+   },
+   "tables": {}
+  },
+  "projset": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "project_harnesses": [
+     {
+      "project_id": "01M9J1ANERXN71N37PHN32MDCZ",
+      "registered_harnesses": "[\"codex\",\"cursor\"]",
+      "materialization_strategy": "symlink-preferred",
+      "updated_at": "2026-12-11T07:50:49.566Z",
+      "cursor_skill_mode": null
+     }
+    ],
+    "projects": [
+     {
+      "id": "01M9J1ANERXN71N37PHN32MDCZ",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-11T07:50:49.559Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "projnone": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "project_harnesses": [
+     {
+      "project_id": "01M9J1APM9B597YKWFE81414M1",
+      "registered_harnesses": "[]",
+      "materialization_strategy": "symlink-preferred",
+      "updated_at": "2026-12-11T07:50:50.767Z",
+      "cursor_skill_mode": null
+     }
+    ],
+    "projects": [
+     {
+      "id": "01M9J1APM9B597YKWFE81414M1",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-11T07:50:50.761Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "rules": {
+   "files": {
+    "proj/": true,
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n"
+   },
+   "tables": {}
+  },
+  "global": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "harness_preferences": [
+     {
+      "scope": "default",
+      "registered_harnesses": "[\"cursor\"]",
+      "updated_at": "2026-12-11T07:50:50.830Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "claude": {
+   "files": {
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/settings.json": "{}\n"
+   },
+   "tables": {}
+  },
+  "agents": {
+   "files": {
+    "proj/": true,
+    "proj/AGENTS.md": "# Agents\n"
+   },
+   "tables": {}
+  },
+  "pluginsrc": {
+   "files": {
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n"
+   },
+   "tables": {}
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "compile"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--target",
+    "cursor"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "-t",
+    "claude,cursor",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--all"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: ht compile does not take a plugin selector. It reads repo-root apm.yml.\nht compile\nht apply <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--all",
+    "--target",
+    "x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--target",
+    "nope"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--project",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: missing.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--on-conflict",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--strict-plugin-versions",
+    "--ignore-plugin-versions"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile",
+    "--global"
+   ],
+   "stdout": "",
+   "stderr": "Error: unknown option '--global'.\nRun ht compile --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "(node:146) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "./local/skills-repo",
+    "--project",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"./local/skills-repo\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "./vendor/skills",
+    "--project",
+    ".",
+    "--skill",
+    "triage",
+    "--yes"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"./vendor/skills\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "  x  "
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"  x  \". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: unknown). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "notes.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"notes.txt\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "../proj"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: unknown). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "a/b/c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"a/b/c\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "a b/c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"a b/c\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"café\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "owner/repo"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "./x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/./x.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "git@host:a/b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach git@host:a/b.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/a/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--plugin",
+    "a",
+    "--create-plugin",
+    "b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Pass only one of --plugin or --create-plugin.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--method",
+    "bad"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --method value: bad. Use symlink or copy.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--method",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--method",
+    "copy"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x",
+    "--list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "add",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:383) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "./my-setup",
+    "--plugin",
+    "my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "./my-setup.ap.json",
+    "--plugin",
+    "my-setup",
+    "--single-file"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "./team",
+    "--plugin",
+    "my-setup",
+    "--embed-plugins"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "-o",
+    "out",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "-o",
+    "y.zip",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    " a , b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    ","
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: mine.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--environment",
+    "e"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "a",
+    "--resource",
+    "skill:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose only one of --workspace, --plugin, or --resource.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x.ZIP",
+    "--plugin",
+    "a",
+    "--single-file"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose a package directory, a .zip, or a .ap.json envelope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--archive",
+    "--single-file",
+    "--plugin",
+    "a"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose a package directory, a .zip, or a .ap.json envelope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--archive",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--resource",
+    "skill:a"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: skill:a.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003�Mo�0\u0010�9�W �\tk>\f��zˡ����Q�,\u00186n���Y\u0005U��a�_U�6\u0012\u001bE��b13�\u0007�~�p��\u000e�䄸5�����\u0017фdyLi��y�ƞO�\u001f��zm��}O�\n�T�\\��\u0012.��_q�g<\u0007������Q�$\u0014�?\u0005�\u0002Ě+)Z\u0010f�C����)IP�S\u0010.J)j�\n�i)f��\t���o��\u0011=֟ؐOf���\\�\u001fg�\u001fl>\u0001��w�6��V�����\u0015\\�^�\\��Oٖ�{0]�J��/��7�J3�k��������n�/�4��k#�����زh�=�cJ�֟\u0006Q�F��\u0006m���\u0006zh\u001b.�͞�\u0019�\u0006;�0\u001f�\u000fV�F�v��4�kk�u��4�\u001e�:�g�ރ(\u0007��\u0018o��Nɶ3P�w>{|m1_@�h��5h3�\u001b�9��y~��$K���`��zr���h\u000fx褲��`΍AL��\"�/��3ɗ�,S\u0012�w��`��E){�'���T\u001cev�1�E��\u0015\u0014ݡW�s�`��tamW�\u0006��{��C\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A���\tf\u0004\u0003�\u0000(\u0000\u0000"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify export scope: --workspace, --plugin <name>, or --resource <selector>.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: café.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "m",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "./my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/my-setup.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "./my-setup.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/my-setup.ap.json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "$d"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/$d.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import"
+   ],
+   "stdout": "",
+   "stderr": "Error: Import file path is required.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Import file path is required.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--environment"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--plugin",
+    "--resource"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose only one of --workspace, --plugin, or --resource.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--workspace"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "notes.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/notes.txt.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "notes.txt/sub"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/notes.txt/sub.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/fatal: x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "../nope/x"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/nope/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--no-strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "agents",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "main"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: bogus. Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: . Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: missing.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--force-shift-reference",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: nope platform not found in registry.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"nope\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "cursor",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "agents"
+   ],
+   "stdout": "",
+   "stderr": "Error: No AGENTS.md instruction resources found in $HOME/proj.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME",
+       "name": "105",
+       "local_path": "$HOME",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1031) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--dry-run"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--overwrite"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "json",
+    "--dry-run"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": []\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--check"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--force"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "replace"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "overwrite"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "merge"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    ""
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": []\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    ""
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "(node:1193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "plugin:formatter@my-marketplace"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@my-marketplace: marketplace my-marketplace is not configured. Add it with ht marketplace add <git-url> --name my-marketplace, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "plugin_pin:formatter@my-marketplace"
+   ],
+   "stdout": "⚠ plugin_pin: is now plugin:. Use plugin:formatter@my-marketplace\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@my-marketplace\n",
+   "stderr": "Error: Could not install formatter@my-marketplace: marketplace my-marketplace is not configured. Add it with ht marketplace add <git-url> --name my-marketplace, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@team-marketplace",
+    "--overwrite"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@team-marketplace",
+    "--overwrite",
+    "--force"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    " formatter@team-marketplace "
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "plugin_pin:formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@m\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@m\n",
+   "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--check"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@cursor-public"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@cursor-public: no plugin depends on formatter@cursor-public, so there is nothing to install. Add it with ht plugin add formatter@cursor-public --to <plugin>, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/marketplaces/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@claude-plugins-official"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@claude-plugins-official: no plugin depends on formatter@claude-plugins-official, so there is nothing to install. Add it with ht plugin add formatter@claude-plugins-official --to <plugin>, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@other: marketplace other is not configured. Add it with ht marketplace add <git-url> --name other, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "skill:formatter"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "plugin:"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@café: marketplace café is not configured. Add it with ht marketplace add <git-url> --name café, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "acme/tools"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@fatal: x: marketplace fatal: x is not configured. Add it with ht marketplace add <git-url> --name fatal: x, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "compile"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "compile",
+    "--target",
+    "cursor"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "compile",
+    "-t",
+    "claude,cursor",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "compile",
+    "--all"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "./my-setup",
+    "--plugin",
+    "my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "./my-setup.ap.json",
+    "--plugin",
+    "my-setup",
+    "--single-file"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "./team",
+    "--plugin",
+    "my-setup",
+    "--embed-plugins"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: my-setup.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "-o",
+    "out",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "-o",
+    "y.zip",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    " a , b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: a.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "--plugin",
+    ","
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found:.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: mine.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--environment",
+    "e"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "a",
+    "--resource",
+    "skill:r"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose only one of --workspace, --plugin, or --resource.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x.ZIP",
+    "--plugin",
+    "a",
+    "--single-file"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose a package directory, a .zip, or a .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--archive",
+    "--single-file",
+    "--plugin",
+    "a"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose a package directory, a .zip, or a .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--archive",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--resource",
+    "skill:a"
+   ],
+   "stdout": "",
+   "stderr": "Error: Resource not found: skill:a.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004\f�A�[o94R�V=4��\u0005��\r��6����{m��[�i#�Q��.��a<��o\b#ov�%'�]�\u001e\\��b� Y�P�,l<�R��t��<�׆)�����Ou���(a�5��\u000b=�>\u0018�������EJP�S\u0010F �\\Iт03m��?II����0*���*����i\r'p���՟��X�X����9�?��Ǚ�\u0007�O@��ݭ\r(�\u0015�+��~\u0005��W.���c�e�\u001eLװ\u0012���W\\�\u0006\\iF~-u�[\u001b~<߯�\u0005��R\\rm��|�-7�,\u001e\u001e\u000f�\u0012����(����]��S�M\u0003�i\u001b.�횂\u0019�\u0006;�0\u001fw/V�F�n��8�kk�u��4��<u����\u0007Qn\\�b��e:%��@5�|���b��0j��5h3�\t���<?��\"����`��zt���`\u000fx褲��`΍�=���8����$_R�L\u0017�;�~\r&F.J�\u000bW=Zw�Sq�ٟ57�C����+(�C�Ns�`��tamW�\u0006v�{��C\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A���\tj��\u0001\u0000(\u0000\u0000"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify export scope: --workspace, --plugin <name>, or --resource <selector>.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: café.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "m",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:1939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "./my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/my-setup.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "./my-setup.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/my-setup.ap.json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "$d"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/$d.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import"
+   ],
+   "stdout": "",
+   "stderr": "Error: Import file path is required.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Import file path is required.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--environment"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--plugin",
+    "--resource"
+   ],
+   "stdout": "",
+   "stderr": "Error: Choose only one of --workspace, --plugin, or --resource.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--workspace"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "notes.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/notes.txt.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "notes.txt/sub"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/notes.txt/sub.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/fatal: x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "../nope/x"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/nope/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x",
+    "--no-strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "migrate",
+    "import",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "agents",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "main"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: bogus. Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: . Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: missing.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--force-shift-reference",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: nope platform not found in registry.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"nope\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "cursor",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "agents"
+   ],
+   "stdout": "",
+   "stderr": "Error: No AGENTS.md instruction resources found in $HOME/proj.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME",
+       "name": "216",
+       "local_path": "$HOME",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2722) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--dry-run"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--overwrite"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "json",
+    "--dry-run"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--check"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--force"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "replace"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "overwrite"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "merge"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--on-conflict",
+    ""
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    ""
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "(node:3104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "plugin:formatter@my-marketplace"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@my-marketplace: marketplace my-marketplace is not configured. Add it with ht marketplace add <git-url> --name my-marketplace, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "plugin_pin:formatter@my-marketplace"
+   ],
+   "stdout": "⚠ plugin_pin: is now plugin:. Use plugin:formatter@my-marketplace\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@my-marketplace\n",
+   "stderr": "Error: Could not install formatter@my-marketplace: marketplace my-marketplace is not configured. Add it with ht marketplace add <git-url> --name my-marketplace, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@team-marketplace",
+    "--overwrite"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@team-marketplace",
+    "--overwrite",
+    "--force"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    " formatter@team-marketplace "
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: marketplace team-marketplace is not configured. Add it with ht marketplace add <git-url> --name team-marketplace, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "plugin_pin:formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@m\n⚠ plugin_pin: is now plugin:. Use plugin:formatter@m\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--check"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@cursor-public"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@cursor-public: no plugin depends on formatter@cursor-public, so there is nothing to install. Add it with ht plugin add formatter@cursor-public --to <plugin>, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/marketplaces/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@claude-plugins-official"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@claude-plugins-official: no plugin depends on formatter@claude-plugins-official, so there is nothing to install. Add it with ht plugin add formatter@claude-plugins-official --to <plugin>, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@other: marketplace other is not configured. Add it with ht marketplace add <git-url> --name other, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "skill:formatter"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "plugin:"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@café"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@café: marketplace café is not configured. Add it with ht marketplace add <git-url> --name café, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "acme/tools"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@fatal: x: marketplace fatal: x is not configured. Add it with ht marketplace add <git-url> --name fatal: x, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "mine"
+   ],
+   "stdout": "✓ Exported plugin mine → ~/proj/x\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/06/": true,
+     ".harnesstap/blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4": "# Rules\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/CLAUDE.md": "# Rules\n",
+     "proj/x/": true,
+     "proj/x/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"schema\": \"urn:harnesstap:ap-extension:v1\",\n      \"sourceName\": \"mine\",\n      \"profile\": false,\n      \"dependencies\": [],\n      \"overrides\": {\n        \"versions\": {},\n        \"resources\": {}\n      },\n      \"needs\": [],\n      \"components\": {}\n    }\n  }\n}"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "claude-instructions",
+       "description": "",
+       "content": "# Rules\n",
+       "metadata": "{}",
+       "source": "CLAUDE.md",
+       "namespace": "project",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+       "content_blob_ref": "blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--plugin",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "resource",
+    "sync",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "✓ Synced (none) from claude-code · 0 files\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/06/": true,
+     ".harnesstap/blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4": "# Rules\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/CLAUDE.md": "# Rules\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "claude-instructions",
+       "description": "",
+       "content": "# Rules\n",
+       "metadata": "{}",
+       "source": "CLAUDE.md",
+       "namespace": "project",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+       "content_blob_ref": "blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "<id>",
+       "label": "Before mirror (claude-code)",
+       "state": "{\"plugins\":[],\"resources\":[{\"type\":\"instruction\",\"name\":\"claude-instructions\",\"description\":\"\",\"content\":\"# Rules\\n\",\"metadata\":{},\"source\":\"CLAUDE.md\",\"id\":\"sync:instruction:claude-instructions\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"claude-code\":{\"CLAUDE.md\":\"# Rules\\n\"}},\"disk_files\":{\"CLAUDE.md\":\"# Rules\\n\"},\"disk_modes\":{\"CLAUDE.md\":420}}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "mkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@team-marketplace"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@team-marketplace: no plugin depends on formatter@team-marketplace, so there is nothing to install. Add it with ht plugin add formatter@team-marketplace --to <plugin>, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/marketplaces/": true,
+     ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"team-marketplace\",\n        \"url\": \"https://example.com/team.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "mkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"team-marketplace\",\n        \"url\": \"https://example.com/team.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "mkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"team-marketplace\",\n        \"url\": \"https://example.com/team.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "claudemkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@other"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@other: Plugin formatter not found in marketplace other.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".claude/": true,
+     ".claude/plugins/": true,
+     ".claude/plugins/marketplaces/": true,
+     ".claude/plugins/marketplaces/other/": true,
+     ".claude/plugins/marketplaces/other/.claude-plugin/": true,
+     ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n",
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "claudemkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".claude/": true,
+     ".claude/plugins/": true,
+     ".claude/plugins/marketplaces/": true,
+     ".claude/plugins/marketplaces/other/": true,
+     ".claude/plugins/marketplaces/other/.claude-plugin/": true,
+     ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n",
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "plugin",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1
+  },
+  {
+   "state": "plugin",
+   "args": [
+    "resource",
+    "sync"
+   ],
+   "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--target",
+    "cursor"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "-t",
+    "claude,cursor",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--all"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: ht compile does not take a plugin selector. It reads repo-root apm.yml.\nht compile\nht apply <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--all",
+    "--target",
+    "x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--target",
+    "nope"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--project",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: missing.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--on-conflict",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--strict-plugin-versions",
+    "--ignore-plugin-versions"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile",
+    "--global"
+   ],
+   "stdout": "",
+   "stderr": "Error: unknown option '--global'.\nRun ht compile --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "compile"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "(node:3848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "add",
+    "notes.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: unknown). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "migrate",
+    "import",
+    "notes.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/notes.txt is. Pass an Agent Plugins package directory, an .ap.json envelope, or a .tar.gz workspace archive.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apm",
+   "args": [
+    "migrate",
+    "import",
+    "apm.yml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/apm.yml is. Pass an Agent Plugins package directory, an .ap.json envelope, or a .tar.gz workspace archive.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+     "proj/notes.txt": "x\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmdeps",
+   "args": [
+    "compile"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Failed to resolve HEAD for https://github.com/acme/tools.git: fatal: unable to access 'https://github.com/acme/tools.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\ndependencies:\n  apm:\n    - acme/tools\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "apmdeps",
+   "args": [
+    "compile",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Failed to resolve HEAD for https://github.com/acme/tools.git: fatal: unable to access 'https://github.com/acme/tools.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\ndependencies:\n  apm:\n    - acme/tools\n"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "agents",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No AGENTS.md instruction resources found in $HOME/proj.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "main"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: bogus. Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --reference value: . Expected disk, plugin, agents, auto, or main (deprecated).\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: missing.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--force-shift-reference",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: nope platform not found in registry.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"nope\",\"codex\",\"cursor\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "cursor",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\",\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "agents"
+   ],
+   "stdout": "",
+   "stderr": "Error: No AGENTS.md instruction resources found in $HOME/proj.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    ".",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "~"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\",\"cursor\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME",
+       "name": "313",
+       "local_path": "$HOME",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projset",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:4432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1
+  },
+  {
+   "state": "projnone",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1
+  },
+  {
+   "state": "projnone",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "projnone",
+   "args": [
+    "mirror",
+    ".",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1
+  },
+  {
+   "state": "global",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"cursor\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "global",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"cursor\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "global",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "rules",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "✓ Synced (none) from cursor · 0 files\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "<id>",
+       "label": "Before mirror (cursor)",
+       "state": "{\"plugins\":[],\"resources\":[{\"type\":\"rule\",\"name\":\"a\",\"description\":\"a\",\"content\":\"Be brief.\",\"metadata\":{\"globs\":[],\"always_apply\":false},\"source\":\".cursor/rules/a.mdc\",\"id\":\"sync:rule:a\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"cursor\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\nalwaysApply: false\\n---\\nBe brief.\\n\"}},\"disk_files\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\n---\\nBe brief.\\n\"},\"disk_modes\":{\".cursor/rules/a.mdc\":420}}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "rules",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "agents"
+   ],
+   "stdout": "✓ Synced (none) from cursor · 0 files\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "<id>",
+       "label": "Before mirror (cursor)",
+       "state": "{\"plugins\":[],\"resources\":[{\"type\":\"rule\",\"name\":\"a\",\"description\":\"a\",\"content\":\"Be brief.\",\"metadata\":{\"globs\":[],\"always_apply\":false},\"source\":\".cursor/rules/a.mdc\",\"id\":\"sync:rule:a\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"cursor\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\nalwaysApply: false\\n---\\nBe brief.\\n\"}},\"disk_files\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\n---\\nBe brief.\\n\"},\"disk_modes\":{\".cursor/rules/a.mdc\":420}}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "rules",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "✓ Synced cursor from codex · 1 file\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/a.mdc": "---\ndescription: a\nalwaysApply: false\n---\nBe brief.\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "<id>",
+       "label": "Before mirror (codex)",
+       "state": "{\"plugins\":[],\"resources\":[{\"type\":\"rule\",\"name\":\"a\",\"description\":\"a\",\"content\":\"Be brief.\",\"metadata\":{\"globs\":[],\"always_apply\":false},\"source\":\".cursor/rules/a.mdc\",\"id\":\"sync:rule:a\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"codex\":{\"AGENTS.md\":\"## a\\n\\nBe brief.\"},\"cursor\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\nalwaysApply: false\\n---\\nBe brief.\\n\"}},\"disk_files\":{\".cursor/rules/a.mdc\":\"---\\ndescription: a\\n---\\nBe brief.\\n\"},\"disk_modes\":{\".cursor/rules/a.mdc\":420},\"absent_paths\":[\"AGENTS.md\"]}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "claude",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"claude-code\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/settings.json": "{}\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "claude",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"claude-code\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/settings.json": "{}\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "claude",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/settings.json": "{}\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "agents",
+   "args": [
+    "mirror",
+    "."
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/AGENTS.md": "# Agents\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "agents",
+   "args": [
+    "mirror",
+    ".",
+    "--reference",
+    "agents"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/AGENTS.md": "# Agents\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "agents",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "cursor",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "✓ Synced (none) from cursor · 0 files\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/AGENTS.md": "# Agents\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "<id>",
+       "label": "Before mirror (cursor)",
+       "state": "{\"plugins\":[],\"resources\":[{\"type\":\"instruction\",\"name\":\"agents-instructions\",\"description\":\"\",\"content\":\"# Agents\\n\",\"metadata\":{},\"source\":\"AGENTS.md\",\"id\":\"sync:instruction:agents-instructions\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"cursor\":{\".cursor/rules/agents-instructions.mdc\":\"---\\ndescription: agents-instructions\\nalwaysApply: true\\n---\\n# Agents\\n\"}},\"absent_paths\":[\".cursor/rules/agents-instructions.mdc\"]}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pluginsrc",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "plugin"
+   ],
+   "stdout": "",
+   "stderr": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude-plugin/": true,
+     "proj/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pluginsrc",
+   "args": [
+    "mirror",
+    ".",
+    "--from",
+    "codex",
+    "--reference",
+    "auto"
+   ],
+   "stdout": "",
+   "stderr": "Error: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude-plugin/": true,
+     "proj/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"codex\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
