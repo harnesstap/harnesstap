@@ -117,10 +117,10 @@ pub fn run(
             resource_show::show(call, &Ctx { host, args, shown })
         }),
         ["resource", "delete"] => {
-            with_selector_notices(false, || resource::delete(call, &Ctx { host, args, shown }))
+            with_selector_notices(true, || resource::delete(call, &Ctx { host, args, shown }))
         }
         ["resource", "scope"] => {
-            with_selector_notices(false, || resource::scope(call, &Ctx { host, args, shown }))
+            with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
         ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
@@ -167,7 +167,7 @@ pub fn run(
 
 /// Runs an action that resolves resource selectors, then warns of the deprecated ones it read
 /// (`plugin_pin:`), as `runHarnesstapCli` does once the action returns. `styled`: the notices
-/// are printed in color too (recorded for `resource show` only).
+/// are printed in color too (recorded for `resource show`, `delete` and `scope`).
 fn with_selector_notices(
     styled: bool,
     action: impl FnOnce() -> Option<Printed>,

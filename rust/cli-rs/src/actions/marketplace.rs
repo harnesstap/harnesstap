@@ -150,7 +150,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ..TableOptions::default()
         },
     );
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.log(&table);
     Some(out)
 }
@@ -258,7 +258,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ..TableOptions::default()
         },
     );
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     for warning in &warnings {
         out.warn(warning);
     }
