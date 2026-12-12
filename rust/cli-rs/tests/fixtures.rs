@@ -74,6 +74,8 @@ fn answers_match_the_original() {
     let mut answered = 0;
     let mut failures = Vec::new();
     for run in &runs {
+        // Each recorded run had a fresh HOME; `plugin create` and `profile create` write.
+        let _ = std::fs::remove_dir_all("/tmp/ht-cli-rs-sandbox");
         match cli_rs::run(&mut Sandbox, "dist/bin.js", &run.args, &version) {
             Outcome::Original => {}
             // The recorder skips the update check, so an action adds nothing after it.
@@ -3961,6 +3963,210 @@ fn plugin_write_runs_match_the_original() {
         ]
     );
     assert_eq!(fixtures.runs.len() - handed_back.len(), 136, "answered");
+}
+
+/// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
+/// `--from`, `profile create` without a source and `profile delete`'s refusals, with no
+/// database, an empty one, a library (a plain plugin, a profile, two versions, a catalog copy,
+/// a non-ASCII name), active profile pointers (a profile, a dangling name, a plain plugin,
+/// `empty`, blank) and Claude Code files in HOME, for names to check, existing plugins,
+/// `--on-conflict` values, the source flag checks, formats and colors. An answered run must
+/// print and leave what the original did; a run handed back must leave every file and row
+/// untouched.
+#[test]
+fn create_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/create-runs.json"))
+        .expect("fixtures/create-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-create-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // `--from` (a network checkout), `--on-conflict replace` of an existing plugin, the
+    // library sources (`--compose`, `--from-home`, `--from-project`), `--use`, `--harness`, a
+    // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
+    // action), Claude Code files in HOME and an active profile that is the one created or a
+    // profile (the status reads live harness files or dry-runs it), and the runs where Node
+    // warns that `NO_COLOR` is ignored.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] plugin create x --from ./nowhere",
+            "[nodb] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --harness claude-code",
+            "[nodb] profile create fresh --compose",
+            "[nodb] profile create fresh --compose --plugins mine",
+            "[nodb] profile create fresh --from-home --on-conflict replace",
+            "[nodb] profile create fresh --from-project .",
+            "[nodb] profile create fresh --use",
+            "[nodb] profile create fresh --use --format json",
+            "[nodb] profile create fresh --from ./nowhere",
+            "[nodb] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile delete nope --format xml",
+            "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin create x --from ./nowhere",
+            "[lib] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] plugin create mine --on-conflict replace",
+            "[lib] plugin create mine --on-conflict overwrite",
+            "[lib] plugin create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --harness claude-code",
+            "[lib] profile create fresh --compose",
+            "[lib] profile create fresh --compose --plugins mine",
+            "[lib] profile create fresh --from-home --on-conflict replace",
+            "[lib] profile create fresh --from-project .",
+            "[lib] profile create fresh --use",
+            "[lib] profile create fresh --use --format json",
+            "[lib] profile create fresh --from ./nowhere",
+            "[lib] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create stack --version 9.0.0 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile delete mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile delete nope --format xml",
+            "[lib] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile delete work",
+            "[active] profile create fresh",
+            "[active] profile create work",
+            "[active] profile create mine",
+            "[active] profile create fresh -y",
+            "[dangling] profile create fresh",
+            "[dangling] profile create fresh -y",
+            "[untagged] profile create mine",
+            "[claude] profile create fresh",
+            "[claude] profile create work",
+            "[claude] profile create mine",
+            "[claude] profile create fresh -y",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 230, "answered");
+}
+
+/// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
+/// ask to enable the profile: it hands back with nothing written, unless `-y`,
+/// `--no-interactive` or JSON keep the prompt off.
+#[test]
+fn profile_create_hands_back_where_it_may_prompt() {
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "CI" | "HARNESSTAP_NO_INTERACTIVE" | "FORCE_COLOR" => None,
+                // Colors off: a colored terminal hands back every `ui` line anyway.
+                "NO_COLOR" => Some("1".into()),
+                "TERM" => Some("xterm-256color".into()),
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            true
+        }
+        fn stdin_is_tty(&self) -> bool {
+            true
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/create-runs.json"))
+        .expect("fixtures/create-runs.json");
+    let base = "/tmp/ht-cli-create-tty-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases: [(&[&str], bool); 4] = [
+        (&["profile", "create", "fresh"], false),
+        (&["profile", "create", "fresh", "-y"], true),
+        (&["profile", "create", "fresh", "--no-interactive"], true),
+        (&["profile", "create", "fresh", "--format", "json"], true),
+    ];
+    for (i, (args, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states["lib"]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = cli_rs::run(&mut Tty(in_home), "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
 }
 
 /// On a TTY, tables and the `show` panel hand back (sized to the terminal), and so does a
