@@ -18,6 +18,7 @@ mod apply;
 mod apply_local;
 mod audit;
 mod config;
+mod create;
 mod environment;
 mod harness;
 mod help;
@@ -137,6 +138,9 @@ pub fn run(
         }
         ["plugin", "diff"] => plugin::diff(call, &Ctx { host, args, shown }),
         ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
+        ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
+        ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),

@@ -198,32 +198,9 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // --format is parsed before the `try`; JSON prints the whole status payload, not ported.
     if matches!(output_format(call).ok()?, Format::Json)
         || opt_str(call, "project").is_some()
-        || host.var("HARNESSTAP_STATUS_CACHE_DEBUG").as_deref() == Some("1")
+        || status_not_ported(call, ctx, opt_str(call, "depth") != Some("fast"))
     {
         return None;
-    }
-    // `--no-color` sets NO_COLOR, and the status worker thread then warns about FORCE_COLOR.
-    if call.opts_with_globals().get("color") == Some(&Value::Bool(false))
-        && matches!(
-            host.var("FORCE_COLOR").as_deref(),
-            Some("" | "1" | "2" | "3" | "true")
-        )
-    {
-        return None;
-    }
-    // A full status reads the live Claude Code and Cursor files (installed plugins, MCP
-    // servers, Cursor's user data, Cursor's own skills, which may print a collision warning):
-    // not ported.
-    if opt_str(call, "depth") != Some("fast") {
-        let home = resolve_home_root(ctx);
-        let cursor_data = [".config/Cursor", "Library/Application Support/Cursor"];
-        if [".claude", ".claude.json", ".cursor"]
-            .iter()
-            .chain(&cursor_data)
-            .any(|p| Path::new(&posix_join(&[&home, p])).exists())
-        {
-            return None;
-        }
     }
     let mut out = Printed::styled();
     if !ctx.answers(out.themed) {
@@ -248,6 +225,35 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.code = 1;
     }
     Some(out)
+}
+
+/// Whether `detectGlobalProfileStatus` may print or read what is not ported, whatever the
+/// active profile: `HARNESSTAP_STATUS_CACHE_DEBUG`, `--no-color` with `FORCE_COLOR` (it sets
+/// NO_COLOR, and the status worker thread then warns about FORCE_COLOR), and at `full` depth
+/// the live Claude Code and Cursor files (installed plugins, MCP servers, Cursor's user data,
+/// Cursor's own skills, which may print a collision warning).
+pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> bool {
+    let host = ctx.host;
+    if host.var("HARNESSTAP_STATUS_CACHE_DEBUG").as_deref() == Some("1") {
+        return true;
+    }
+    if call.opts_with_globals().get("color") == Some(&Value::Bool(false))
+        && matches!(
+            host.var("FORCE_COLOR").as_deref(),
+            Some("" | "1" | "2" | "3" | "true")
+        )
+    {
+        return true;
+    }
+    if !full {
+        return false;
+    }
+    let home = resolve_home_root(ctx);
+    let cursor_data = [".config/Cursor", "Library/Application Support/Cursor"];
+    [".claude", ".claude.json", ".cursor"]
+        .iter()
+        .chain(&cursor_data)
+        .any(|p| Path::new(&posix_join(&[&home, p])).exists())
 }
 
 /// `profile publish <name>` (`handleProfilePublishCommand`) for a plugin not in the library.
