@@ -4190,6 +4190,7 @@ fn cluster_runs_match_the_original() {
             "[mkt] resource sync formatter@team-marketplace",
             "[claudemkt] resource sync formatter@other",
             "[claudemkt] resource sync formatter@m",
+            "[legacymkt] resource sync formatter@m",
             "[plugin] resource sync formatter@m",
             "[apm] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[apm] add notes.txt",
@@ -4208,4 +4209,46 @@ fn cluster_runs_match_the_original() {
             "[pluginsrc] mirror . --from codex --reference auto",
         ]
     );
+}
+
+/// A human `mirror` that is no dry run starts a spinner on a terminal: it hands back, and
+/// leaves no database behind.
+#[test]
+fn mirror_on_a_tty_hands_back() {
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            false
+        }
+        fn stdin_is_tty(&self) -> bool {
+            false
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let base = "/tmp/ht-cli-mirror-tty-rs";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    let home = real(base);
+    let before = harness_snapshot(&home);
+    let mut host = Tty(InHome {
+        cwd: real(&format!("{home}/proj")),
+        home: home.clone(),
+    });
+    let args = vec!["mirror".to_string(), ".".to_string()];
+    let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+    assert!(matches!(outcome, Outcome::Original));
+    assert_eq!(harness_snapshot(&home), before);
+    let _ = std::fs::remove_dir_all(base);
 }
