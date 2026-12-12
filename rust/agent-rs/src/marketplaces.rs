@@ -3,7 +3,7 @@
 //! `src/services/host-marketplaces.ts` and `normalizeMarketplaceUrl` from
 //! `src/services/marketplace-registry.ts`). Reads only. Also `POST /v1/marketplaces`,
 //! `GET /v1/marketplaces/detect` and `GET /v1/marketplaces/branches` up to their hand-backs (see
-//! each handler).
+//! each handler), and `GET /v1/marketplaces/:name/plugins` up to its hand-backs.
 //!
 //! `contentRoot` is not part of the answer, so only the reads that shape it are ported: a
 //! Claude `directory` marketplace's `repository` URL from its manifest.
@@ -552,6 +552,135 @@ pub(crate) fn handle_marketplaces_add(request: &Request, ctx: &Ctx) -> Option<Re
     None
 }
 
+/// The `:name` segment of `GET /v1/marketplaces/:name/plugins`, still encoded.
+pub(crate) fn plugins_segment(pathname: &str) -> Option<&str> {
+    pathname
+        .strip_prefix("/v1/marketplaces/")?
+        .strip_suffix("/plugins")
+        .filter(|s| !s.is_empty() && !s.contains('/'))
+}
+
+/// Whether `listVisibleMarketplaces` may give the unmanaged entry `name` a `contentRoot`: an
+/// `installLocation` in Claude's `known_marketplaces.json` that exists, or `cursor-public`'s
+/// default root. Every `installLocation` whose key trims to `name` counts. `None` holds: one
+/// the original resolves against its own working folder.
+fn may_have_content_root(home_root: &str, name: &str) -> Option<bool> {
+    let plugins = db_rs::paths::posix_join(&[home_root, ".claude/plugins"]);
+    let default_root = db_rs::paths::posix_join(&[&plugins, "marketplaces", name]);
+    if name == CURSOR_PUBLIC_MARKETPLACE && Path::new(&default_root).exists() {
+        return Some(true);
+    }
+    let known = std::fs::read(db_rs::paths::posix_join(&[
+        &plugins,
+        "known_marketplaces.json",
+    ]))
+    .ok()
+    .and_then(|bytes| js_json_rs::parse(&String::from_utf8_lossy(&bytes)).ok());
+    let Some(JsonValue::Object(known)) = known else {
+        return Some(false);
+    };
+    for (key, value) in &known {
+        let location = match value.get("installLocation") {
+            Some(JsonValue::String(l)) if trim(key) == name && !trim(l).is_empty() => trim(l),
+            _ => continue,
+        };
+        if !location.starts_with('/') {
+            return None;
+        }
+        if Path::new(location).exists() {
+            return Some(true);
+        }
+    }
+    Some(false)
+}
+
+/// `ensureMarketplaceCatalog` when the stored catalog is fresh and indexed (`listCatalogPlugins`
+/// then reads it as is): its `plugins`. `None` holds: a missing, unreadable or stale catalog
+/// (the original refreshes it, git over the network, ADR-016), one without `indexVersion` 2
+/// (`persistIndexedCatalog` rewrites it), and one that is not UTF-8, holds a `\ud8xx` escape or
+/// an infinite number (as `cli-rs`'s `stored_catalog`).
+fn fresh_catalog_plugins(harnesstap_dir: &str, name: &str, max_age_minutes: f64) -> Option<Value> {
+    let path = db_rs::paths::posix_join(&[
+        harnesstap_dir,
+        "cache",
+        "marketplaces",
+        name,
+        "catalog.json",
+    ]);
+    let modified = std::fs::metadata(&path).ok()?.modified().ok()?;
+    let age_ms = std::time::SystemTime::now()
+        .duration_since(modified)
+        .map_or(0.0, |age| age.as_secs_f64() * 1000.0);
+    if age_ms >= max_age_minutes * 60.0 * 1000.0 {
+        return None;
+    }
+    let text = String::from_utf8(std::fs::read(&path).ok()?).ok()?;
+    let lower = text.to_ascii_lowercase();
+    if [
+        "\\ud8", "\\ud9", "\\uda", "\\udb", "\\udc", "\\udd", "\\ude", "\\udf",
+    ]
+    .iter()
+    .any(|s| lower.contains(s))
+    {
+        return None;
+    }
+    let Value::Object(raw) = js_json_rs::parse(&text).ok()?.to_value()? else {
+        return None;
+    };
+    if raw.get("indexVersion").and_then(Value::as_f64) != Some(2.0) {
+        return None;
+    }
+    raw.get("plugins").filter(|p| p.is_array()).cloned()
+}
+
+/// `GET /v1/marketplaces/:name/plugins` (`handleMarketplacePluginsList`,
+/// `listMarketplacePlugins`). Answers an unknown name (404), an unmanaged marketplace with no
+/// content root that is not built in (`[]`), and a registered or built-in marketplace whose
+/// stored catalog is fresh. Held: a name `decodeURIComponent` rejects, an unmanaged marketplace
+/// with a content root (`listPluginsFromMarketplaceRoot` is not ported), a catalog
+/// [`fresh_catalog_plugins`] does not answer, and a HOME that is not absolute.
+pub(crate) fn handle_marketplace_plugins_list(
+    request: &Request,
+    segment: &str,
+    ctx: &Ctx,
+) -> Option<Response> {
+    // The route decodes the name before the handler checks the token.
+    let name = crate::library_resource_files::decode_uri_component(segment)?;
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let home_root = resolve_home_root_in(ctx.env);
+    if !home_root.starts_with('/') {
+        return None;
+    }
+    let settings = settings_rs::load_settings(&harnesstap_dir);
+    let Some(entry) = list_visible_marketplaces(&settings.marketplaces, &home_root)?
+        .into_iter()
+        .find(|e| e.name == name)
+    else {
+        return Some(Response::json(
+            404,
+            &json!({ "error": "not_found", "message": format!("Marketplace not found: {name}") }),
+        ));
+    };
+    let plugins = if !entry.managed && may_have_content_root(&home_root, &entry.name)? {
+        return None;
+    } else if entry.managed || entry.name == CURSOR_PUBLIC_MARKETPLACE {
+        fresh_catalog_plugins(
+            &harnesstap_dir,
+            &entry.name,
+            settings.marketplace_refresh_max_age_minutes,
+        )?
+    } else {
+        Value::Array(Vec::new())
+    };
+    let body = json!({ "marketplace": entry.name, "plugins": plugins });
+    let mut response = Response::json(200, &Value::Null);
+    response.body = emit_rs::json::stringify(&body, "").into_bytes();
+    Some(response)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -664,6 +793,98 @@ mod tests {
             .collect();
         left.sort();
         assert_eq!(left, ["m"]);
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    /// A content root, a catalog the original would refresh or rewrite, and a name
+    /// `decodeURIComponent` rejects hold; no catalog is written.
+    #[test]
+    fn plugin_lists_the_original_refreshes_or_reads_from_a_root_hold() {
+        let home =
+            std::env::temp_dir().join(format!("agent-rs-mkt-plugins-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let cache = home.join(".harnesstap/cache/marketplaces");
+        for (name, catalog) in [
+            ("stale", r#"{"indexVersion":2,"plugins":[]}"#),
+            ("v1", r#"{"plugins":[]}"#),
+            ("broken", "{"),
+            ("lone", r#"{"indexVersion":2,"plugins":["\ud800"]}"#),
+        ] {
+            std::fs::create_dir_all(cache.join(name)).unwrap();
+            std::fs::write(cache.join(name).join("catalog.json"), catalog).unwrap();
+        }
+        std::fs::create_dir_all(home.join("root/.claude-plugin")).unwrap();
+        std::fs::create_dir_all(home.join(".claude/plugins")).unwrap();
+        let root = home.join("root").to_string_lossy().into_owned();
+        std::fs::write(
+            home.join(".claude/plugins/known_marketplaces.json"),
+            format!(
+                r#"{{"local":{{"source":{{"source":"directory","path":"{root}"}},"installLocation":"{root}"}},"rel":{{"source":{{"source":"github","repo":"o/rel"}},"installLocation":"x"}}}}"#
+            ),
+        )
+        .unwrap();
+        let registered = ["stale", "v1", "broken", "lone", "missing"]
+            .map(|n| {
+                format!(
+                    r#"{{"name":"{n}","url":"https://github.com/o/{n}","platforms":["cursor"]}}"#
+                )
+            })
+            .join(",");
+        std::fs::write(
+            home.join(".harnesstap/config.jsonc"),
+            format!(r#"{{"plugins":{{"marketplaceRefreshMaxAgeMinutes":1e21,"marketplaces":[{registered}]}}}}"#),
+        )
+        .unwrap();
+        let before = |name: &str| std::fs::read(cache.join(name).join("catalog.json")).ok();
+        let saved: Vec<_> = ["stale", "v1", "broken", "lone"].map(before).into();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let call = |name: &str| {
+            crate::handle(
+                &Request {
+                    method: "GET".into(),
+                    target: format!("/v1/marketplaces/{name}/plugins"),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: Vec::new(),
+                },
+                &ctx,
+            )
+        };
+        // Fresh under the huge refresh age, so only the catalog itself holds these.
+        for name in [
+            "v1",
+            "broken",
+            "lone",
+            "missing",
+            "local",
+            "rel",
+            "%E0%A4%A",
+            "cursor-public",
+        ] {
+            assert_eq!(call(name), None, "{name}");
+        }
+        assert_eq!(
+            fresh_catalog_plugins(&home.join(".harnesstap").to_string_lossy(), "stale", 1e-9),
+            None
+        );
+        assert!(call("stale").is_some());
+        std::fs::create_dir_all(home.join(".claude/plugins/marketplaces/cursor-public")).unwrap();
+        std::fs::create_dir_all(cache.join("cursor-public")).unwrap();
+        std::fs::write(
+            cache.join("cursor-public/catalog.json"),
+            r#"{"indexVersion":2,"plugins":[]}"#,
+        )
+        .unwrap();
+        assert_eq!(call("cursor-public"), None);
+        let after: Vec<_> = ["stale", "v1", "broken", "lone"].map(before).into();
+        assert_eq!(saved, after);
         std::fs::remove_dir_all(&home).unwrap();
     }
 

@@ -20,6 +20,7 @@ mod host_config_strip;
 mod inventory;
 mod library;
 mod library_inventory;
+mod library_resource_create;
 mod library_resource_delete_plan;
 mod library_resource_detail;
 mod library_resource_files;
@@ -171,6 +172,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/marketplaces/branches") => {
             marketplaces::handle_marketplaces_branches(request, &target, ctx)?
         }
+        ("GET", path) if marketplaces::plugins_segment(path).is_some() => {
+            marketplaces::handle_marketplace_plugins_list(
+                request,
+                marketplaces::plugins_segment(path)?,
+                ctx,
+            )?
+        }
         ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,
         ("GET", "/v1/library/resource-directories") => {
@@ -193,6 +201,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/library/resources") => {
             library_resources::handle_library_resources(request, ctx)?
+        }
+        ("POST", "/v1/library/resources") => {
+            library_resource_create::handle_library_resource_create(request, ctx)?
         }
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?

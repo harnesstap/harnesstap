@@ -1,0 +1,1 @@
+{"error":"invalid_type","message":"type must be one of: instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config"}

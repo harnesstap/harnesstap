@@ -29,9 +29,9 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `status` and `scan`; the other colored action output still goes to the original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
-  detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect and branches up to their
+  detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect, branches and plugins up to their
   local and network hand-backs), library plugins,
-  resources, resource directories, and resource detail, files and delete plan. The rest
+  resources (list and create), resource directories, and resource detail, files and delete plan. The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
@@ -76,8 +76,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 3. The remaining command groups (`environment`, `profile`, `plugin` writes, `marketplace`,
    `harness sync`, `migrate`, ...), one group per pull request.
 4. The remaining sidecar routes (profile writes: `add-resource`, `add-all-resources`,
-   `commit-resource`, home and project profile create past the name checks; library writes, marketplace adds, detect of GitHub sources and
-   branches past their hand-backs, reachability and plugins, migrate,
+   `commit-resource`, home and project profile create past the name checks; library writes past resource create, marketplace adds, detect of GitHub sources,
+   branches and plugins past their hand-backs, reachability, migrate,
    switch, status and bootstrap), then the parity routes. Profiles that stack other plugins
    are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
    profile status (`detectGlobalProfileStatus`) still needs the global apply dry run

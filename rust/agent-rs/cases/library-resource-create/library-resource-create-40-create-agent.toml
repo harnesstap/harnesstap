@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/resources"
+body = '{"type":"agent","name":"rev","content":"Review code.","metadata":{"model":"m","extra":{"b":1,"a":{"2":true,"1":null}},"readonly":false}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
