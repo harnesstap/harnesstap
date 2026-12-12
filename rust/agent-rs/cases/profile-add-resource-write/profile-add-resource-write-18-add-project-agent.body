@@ -1,0 +1,1 @@
+{"resource":{"id":"[..]","type":"agent","name":"p","source":".claude/agents/p.md","origin_kind":"local_snapshot","origin_ref":"/tmp/ht-agent-projects/profile-add-resource-write/proj","filesystem_path":"/tmp/ht-agent-projects/profile-add-resource-write/proj/.claude/agents/p.md","apply_harnesses":[],"apply_not_set_up":true,"not_staged_kind":"add"}}

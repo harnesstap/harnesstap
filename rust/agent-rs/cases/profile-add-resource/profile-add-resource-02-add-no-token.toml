@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/profiles/work/add-resource"
+body = '{"scope": "home", "resourceType": "skill", "resourceName": "nope"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

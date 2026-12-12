@@ -27,7 +27,7 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
-  detail, `PATCH`, rename, composed create and preview), stash, telemetry, marketplaces (`GET`; `POST`, detect and branches up to their
+  detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect and branches up to their
   local and network hand-backs), library plugins,
   resources, resource directories, and resource detail, files and delete plan. The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/frozenps/commit-resource"
+body = '{"scope": "project", "projectPath": "/tmp/ht-agent-projects/profile-add-resource-write/proj", "resourceType": "skill", "resourceName": "ps"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
