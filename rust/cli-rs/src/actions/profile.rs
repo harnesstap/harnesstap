@@ -6,7 +6,7 @@
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
 //! as a profile), and the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`).
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY or colors for tables, table text
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
 //! `status --format json` (the whole status payload), `status` for a profile it would dry-run,
@@ -30,8 +30,11 @@ use super::plugin::{
 };
 use super::resource::wizard;
 use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded};
+use super::{
+    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, uncolored,
+};
 use crate::commander::ActionCall;
+use ui_rs::{Token, render_header};
 
 /// `profile list` (alias `ls`) of local profiles.
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
@@ -53,7 +56,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -73,7 +76,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .collect::<Option<Vec<Value>>>()?;
         return Some(print_json(&json!({ "profiles": rows })));
     }
-    let rows: Vec<[String; 4]> = profiles
+    let mut rows: Vec<[String; 4]> = profiles
         .iter()
         .map(|p| {
             [
@@ -87,8 +90,16 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if rows.iter().flatten().any(|c| !narrow(c)) {
         return None;
     }
-    let mut out = Printed::ui();
-    out.log(&format!("Local profiles ({})", profiles.len()));
+    // formatLocalPluginListName: the profile mark is accented in the cell.
+    let theme = theme();
+    for (row, p) in rows.iter_mut().zip(&profiles) {
+        row[0] = format!("{} {}", theme.style(Token::Accent, "◎"), p.name);
+    }
+    let mut out = Printed::styled();
+    out.log(&render_header(
+        &theme,
+        &format!("Local profiles ({})", profiles.len()),
+    ));
     out.stdout.push_str(&render_table(
         [
             ("NAME", 24),
@@ -133,7 +144,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !Path::new(&db_path(ctx)).exists() || trim(name) == "empty" {
         return None;
     }
-    if !json && (host.stdout_is_tty() || !ctx.answers(true)) {
+    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;

@@ -103,14 +103,14 @@ pub fn run(
         ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
         ["policy", "explain"] => trust::explain(call, &Ctx { host, args, shown }),
         ["resource", "list"] => resource::list(call, &Ctx { host, args, shown }),
-        ["resource", "show"] => with_selector_notices(true, || {
-            resource_show::show(call, &Ctx { host, args, shown })
-        }),
+        ["resource", "show"] => {
+            with_selector_notices(|| resource_show::show(call, &Ctx { host, args, shown }))
+        }
         ["resource", "delete"] => {
-            with_selector_notices(false, || resource::delete(call, &Ctx { host, args, shown }))
+            with_selector_notices(|| resource::delete(call, &Ctx { host, args, shown }))
         }
         ["resource", "scope"] => {
-            with_selector_notices(false, || resource::scope(call, &Ctx { host, args, shown }))
+            with_selector_notices(|| resource::scope(call, &Ctx { host, args, shown }))
         }
         ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
@@ -155,24 +155,20 @@ pub fn run(
 }
 
 /// Runs an action that resolves resource selectors, then warns of the deprecated ones it read
-/// (`plugin_pin:`), as `runHarnesstapCli` does once the action returns. `styled`: the notices
-/// are printed in color too (recorded for `resource show` only).
-fn with_selector_notices(
-    styled: bool,
-    action: impl FnOnce() -> Option<Printed>,
-) -> Option<Printed> {
+/// (`plugin_pin:`), as `runHarnesstapCli` does once the action returns.
+fn with_selector_notices(action: impl FnOnce() -> Option<Printed>) -> Option<Printed> {
     models_rs::services::resource_selector::take_selector_deprecations();
     let mut out = action()?;
-    selector_notices(&mut out, styled);
+    selector_notices(&mut out);
     Some(out)
 }
 
 /// `ui.warn` for each deprecated selector resolved since the last call. An action that writes
 /// calls it before it checks [`Ctx::answers`], since the notices theme its output.
-fn selector_notices(out: &mut Printed, styled: bool) {
+fn selector_notices(out: &mut Printed) {
     for notice in models_rs::services::resource_selector::take_selector_deprecations() {
         out.warn(&notice);
-        out.themed |= !styled || uncolored();
+        out.themed |= uncolored();
     }
 }
 

@@ -20,9 +20,9 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   actions whose output is only `ui` status, kv and info lines (`config`, `pack`, `approve`,
   `deny`, `policy explain`, `audit`, the `apply`/`install` refusals) or tables (`targets`,
   the `config show` profile table, `resource list`, `harness list`, `init`, the read-only
-  `plugin` subcommands, `resource show`, `environment` list, show and status) are answered
-  in color on `ui-rs`, off a terminal; the other colored action output still goes to the
-  original.
+  `plugin` subcommands, `resource show`, `delete` and `scope`, `environment` list, show and
+  status, `profile list` and `show`, `marketplace list` and `show`) are answered in color on
+  `ui-rs`, off a terminal; the other colored action output still goes to the original.
 - Wave 3 (sidecar): `rust/agent-rs` answers `OPTIONS`, health, environments, `GET` and
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename), stash, telemetry, marketplaces (`GET`; `POST`, detect and branches up to their
@@ -59,11 +59,7 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 
 1. Colored action output on `ui-rs` (root, commander and `help` output, the `ui` line
    actions and the table actions are done), one slice per pull request: `help scenario`
-   (`ui.subheader`, `ui.dim`); `profile list` and `show` (the profile table and
-   `show_named`, already styled for `plugin show`, behind `ctx.answers(true)` gates in
-   `profile.rs`; `make-profile-fixtures.mjs` needs a `--colored-only` mode); `marketplace`
-   list and show; human `resource delete` and `scope` (and their deprecated selector notices,
-   styled only for `show`); then the other themed action output: `harness set`, `status` and
+   (`ui.subheader`, `ui.dim`); then the other themed action output: `harness set`, `status` and
    `project` (their `✓` and panel lines are built by hand in `harness.rs`), `status` and
    `scan`. Text other than printable ASCII
    in a table could be answered once fixtures prove `ui-rs` measures it like cli-table3 (the
