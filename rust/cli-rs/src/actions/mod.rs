@@ -135,6 +135,7 @@ pub fn run(
         ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args, shown }),
         ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),
         ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
+        ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args, shown }, true),
         ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
         ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),

@@ -6,6 +6,8 @@
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
 //! as a profile), and the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`).
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
+//! `use` and `switch` answer a profile the library does not hold when `--no-pull` or `--dry-run`
+//! stops them, or when the catalog lookup of a bare name is refused before any connection.
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY or colors for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
@@ -153,13 +155,10 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 /// `profile use` (the action in `src/cli/commands/profile.ts`) up to the catalog: without a
 /// name, "Pass a profile name." (or the `--profile` refusal) when the original would not
-/// prompt or delegate to a project; with `--dry-run` or `--no-pull`, a profile
-/// `findLocalProfileForUse` does not find (`resolveProfileUseTarget`). Hands back an invalid
-/// `--format` or `--on-conflict` (thrown past the action), a `--project` the original expands
-/// (`~`, spaces), an `apm.yml` the port cannot read, the empty built-in profile, a profile it
-/// finds, and every run that would reach the catalog.
+/// prompt or delegate to a project; with a name, [`use_or_switch`]. Hands back an invalid
+/// `--format` (thrown past the action), a `--project` the original expands (`~`, spaces) and
+/// an `apm.yml` the port cannot read.
 pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let opts = call.opts();
     let host = ctx.host;
     let json = matches!(output_format(call).ok()?, Format::Json);
     let name = call
@@ -190,29 +189,7 @@ pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         open(host)?;
         return Some(fail(message, hint.as_slice()));
     }
-    // resolveApplyConflictPolicy throws past the action for an invalid policy.
-    if opts.get("onConflict").is_some_and(|v| !v.is_null()) || trim(name) == "empty" {
-        return None;
-    }
-    let pull = opts.get("pull") != Some(&Value::Bool(false));
-    let message = format!("Profile {name} is not installed locally.");
-    if (pull && !opts.get("dryRun").is_some_and(truthy)) || reworded(&message) {
-        return None;
-    }
-    let db = open(host)?;
-    let env = |n: &str| host.var(n);
-    if !matches!(
-        find_local(&model_ctx(&db, &env), name, true)?,
-        Local::Missing
-    ) {
-        return None;
-    }
-    let command = if name.chars().any(emit_rs::js::is_space) {
-        format!("ht profile pull \"{name}\"")
-    } else {
-        format!("ht profile pull {name}")
-    };
-    Some(fail(&message, &[&format!("Pull it first: {command}")]))
+    use_or_switch(call, ctx, false)
 }
 
 /// `profile status`, human output, where the original does not dry-run the active profile.
@@ -286,4 +263,73 @@ pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     Some(fail(&format!("Plugin not found: {name}"), &[]))
+}
+
+/// `pullCommand` (`src/services/profile-use-target.ts`).
+fn pull_command(selector: &str) -> String {
+    if selector.chars().any(emit_rs::js::is_space) {
+        format!("ht profile pull \"{selector}\"")
+    } else {
+        format!("ht profile pull {selector}")
+    }
+}
+
+/// `profile use <name>` and `profile switch <name>` up to `resolveProfileUseTarget`'s refusal:
+/// a profile the library does not hold, with `--no-pull` or `--dry-run`, or whose bare name's
+/// catalog lookup is refused before any connection (`crate::catalog`). `use` reports it with
+/// `failCaught` (the hint names `ht profile pull`), `switch` with `fail` (no hint). Hands back a
+/// missing name, an invalid `--format` and any `--on-conflict` (both thrown past the action),
+/// the `empty` profile, a profile the library holds or that is ambiguous, and everything that
+/// would pull.
+pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Option<Printed> {
+    let name = call
+        .args
+        .first()
+        .and_then(Value::as_str)
+        .filter(|n| !n.is_empty())?;
+    strict_format(call)?;
+    if call.opts().get("onConflict").is_some_and(|v| !v.is_null()) || trim(name) == "empty" {
+        return None;
+    }
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let stopped = call.opts().get("pull") == Some(&Value::Bool(false)) || flag("dryRun");
+    let host = ctx.host;
+    let env = |n: &str| host.var(n);
+    let catalog = if stopped {
+        None
+    } else {
+        Some(crate::catalog::catalog(
+            &env,
+            &db_rs::paths::harnesstap_dir(ctx),
+            opt_str(call, "baseUrl"),
+        )?)
+    };
+    if !ctx.answers(false) {
+        return None;
+    }
+    super::scan::library(ctx, |db| {
+        if !matches!(
+            find_local(&model_ctx(db, &env), name, true)?,
+            Local::Missing
+        ) {
+            return None;
+        }
+        let message = match &catalog {
+            None => format!("Profile {name} is not installed locally."),
+            Some(catalog) => format!(
+                "Profile {name} is not installed locally, and the catalog lookup failed: {}",
+                crate::catalog::install_selector_refused(catalog, name)?
+            ),
+        };
+        if switch {
+            return Some(fail(&message, &[]));
+        }
+        if reworded(&message) {
+            return None;
+        }
+        Some(fail(
+            &message,
+            &[&format!("Pull it first: {}", pull_command(name))],
+        ))
+    })
 }

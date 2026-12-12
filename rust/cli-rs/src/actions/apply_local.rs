@@ -292,7 +292,9 @@ fn run(
         .filter(|l| lock_is_usable(l, first))
         .map(|l| locked_versions_from(l).into_iter().collect());
 
-    let roots = match resolve_apply_root_selectors(mctx, selectors, false) {
+    // `apply` has no `--account` or `--base-url`.
+    let catalog = crate::catalog::catalog(&env, &db_rs::paths::harnesstap_dir(ctx), None);
+    let roots = match resolve_apply_root_selectors(mctx, selectors, false, catalog.as_ref()) {
         Ok(roots) => roots,
         Err(e) => return reported(out, e),
     };

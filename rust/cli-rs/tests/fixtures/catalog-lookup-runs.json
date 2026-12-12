@@ -1,0 +1,2719 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "empty": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Work profile",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFCAT",
+      "name": "catty",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/catty",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "accounts": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "registered": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "no-public": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "other-config": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+    "proj/": true
+   },
+   "tables": {}
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup@^1.0.0"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "my-setup@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile my-setup@^1.0.0 is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull my-setup@^1.0.0\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "my-setup@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile my-setup@^1.0.0 is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "my-setup@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    " spaced name "
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=spaced+name&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    " spaced name "
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile  spaced name  is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=spaced+name&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull \" spaced name \"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    " spaced name "
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile  spaced name  is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=spaced+name&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    " spaced name "
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=spaced+name&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "héllo wörld"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "héllo wörld"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile héllo wörld is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull \"héllo wörld\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "héllo wörld"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile héllo wörld is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "héllo wörld"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=h%C3%A9llo+w%C3%B6rld&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "fatal: nope"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=fatal%3A+nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "fatal: nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: nope\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "fatal: nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile fatal: nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=fatal%3A+nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "fatal: nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=fatal%3A+nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "a&b=c"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "a&b=c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile a&b=c is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull a&b=c\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "a&b=c"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile a&b=c is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "a&b=c"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=a%26b%3Dc&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "my-overrides"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "acme/internal/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--dry-run",
+    "--project",
+    "."
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--harness",
+    "codex"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "install"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_PUBLIC_CATALOG": "0"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nEnable catalog.publicCatalog in ~/.harnesstap/config.jsonc\nOr use a published selector: org/catalog/slug\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_PUBLIC_CATALOG": " YES "
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": null
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): https://harnesstap.com/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:8"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:6000/"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:6000/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "my profile",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile my profile is not installed locally.\nPull it first: ht profile pull \"my profile\"\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "work",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--base-url",
+    "http://127.0.0.1:7/"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:7/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--base-url",
+    "http://127.0.0.1:8"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--account",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--on-conflict",
+    "replace"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "empty"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "acme/default/work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile acme/default/work is not installed locally, and pulling acme/default/work failed: Plugin acme/work is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/work.\nPull it first: ht profile pull acme/default/work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--harness",
+    "claude-code,cursor"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "env": {
+    "HARNESSTAP_PUBLIC_CATALOG": "false"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--org",
+    "acme"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--base-url",
+    "http://127.0.0.1:9//"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "acme/internal/x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "x.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HARNESSTAP_PUBLIC_CATALOG": "no"
+   },
+   "stdout": "",
+   "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/1.0.0/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--as",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "  → Ctrl-C cancels before apply starts; it is ignored while files are being written.\n",
+   "stderr": "Error: Not set up for any harness yet.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "plain"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin \"plain\" is not tagged as a profile.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "catty"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "work"
+   ],
+   "stdout": "→ project $HOME/proj\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "work",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "pull",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "work",
+    "--no-pull"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nEnable catalog.publicCatalog in ~/.harnesstap/config.jsonc\nOr use a published selector: org/catalog/slug\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: team-base.\nEnable catalog.publicCatalog in ~/.harnesstap/config.jsonc\nOr use a published selector: org/catalog/slug\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull work\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "switch",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile work is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

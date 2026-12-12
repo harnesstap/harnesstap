@@ -61,7 +61,9 @@ impl From<SourceError> for ApplyError {
                 message,
                 hints,
             },
-            SourceError::Thrown(message) => ApplyError::error(message),
+            SourceError::Thrown(message) | SourceError::Refused(message) => {
+                ApplyError::error(message)
+            }
             SourceError::Held(message) => ApplyError::Held(message),
         }
     }
@@ -101,11 +103,12 @@ pub fn resolve_apply_root_selectors(
     ctx: &Ctx,
     plugin_names: &[String],
     can_prompt: bool,
+    catalog: Option<&crate::catalog::Catalog>,
 ) -> Result<RootSelectors, ApplyError> {
     let mut sources = Vec::new();
     let mut errors = Vec::new();
     for selector in plugin_names {
-        match resolve_apply_plugin_source(ctx, selector, can_prompt) {
+        match resolve_apply_plugin_source(ctx, selector, can_prompt, catalog) {
             Ok(source) => sources.push(source),
             Err(SourceError::Held(message)) => return Err(ApplyError::Held(message)),
             Err(e) => errors.push(e),
@@ -114,6 +117,10 @@ pub fn resolve_apply_root_selectors(
     match errors.len() {
         0 => {}
         1 => return Err(errors.remove(0).into()),
+        // Refused lookups wait out the same retry timers, so the first selector's rejects first.
+        _ if errors.iter().all(|e| matches!(e, SourceError::Refused(_))) => {
+            return Err(errors.remove(0).into());
+        }
         _ => {
             return Err(ApplyError::Held(
                 "Held: two apply selectors fail, and which error the original reports depends on timing"

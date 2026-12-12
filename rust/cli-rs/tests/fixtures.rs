@@ -2235,8 +2235,9 @@ fn apply_runs_match_the_original() {
         failures.join("\n")
     );
     // Handed back: `--global`, a manifest with selectors, an environment to import or bad
-    // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression.
-    assert_eq!(answered, 311);
+    // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression. A bare
+    // name's refused catalog lookup is answered.
+    assert_eq!(answered, 313);
 }
 
 /// `tests/fixtures/apply-colored-runs.json` (`make-apply-fixtures.mjs --colored-only`): the
@@ -2463,8 +2464,9 @@ fn apply_local_runs_match_the_original() {
     // Handed back: a plugin with a dependency (catalog installs, pin syncs), an MCP server whose
     // library row has an origin and a Claude Code plugin config on claude-code (both held by
     // `generateFiles`), `--explain`, `--on-conflict prompt`, and a selector not in the library
-    // (the catalog). Any other hand-back is a regression.
-    assert_eq!(answered, 186);
+    // that reaches the catalog (a bare name's refused lookup is answered). Any other hand-back
+    // is a regression.
+    assert_eq!(answered, 196);
 }
 
 /// Off the sandbox, an apply of a local plugin goes to the original before writing when the
@@ -3340,6 +3342,127 @@ fn profile_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 106, "answered");
 }
 
+/// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
+/// catalog lookup of `apply`, `profile use`, `profile switch`, `plugin pull` and `profile pull`
+/// on a port Node's fetch refuses before any connection, with no database, an empty one, a
+/// library, an accounts file, catalog settings, the public catalog off, other base URLs, the
+/// `--no-pull` and `--dry-run` refusals, and colors. An answered run must print and leave what
+/// the original did; a run handed back must leave every file and row untouched.
+#[test]
+fn catalog_lookup_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/catalog-lookup-runs.json"))
+            .expect("fixtures/catalog-lookup-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-catalog-lookup-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // git-like text failCaught rewrites, a published selector (install or download), `--explain`,
+    // a request that would go out, an invalid `--format` or any `--on-conflict` thrown past
+    // the action, the `empty` profile, the public catalog off where the original goes on with
+    // `resolveRemotePluginSelector`, `--org`, a colored destination line, profiles the library
+    // holds or that are not tagged, and every run with an accounts file or catalog settings.
+    let mut expected = vec![
+        "[nodb] profile use fatal: nope".to_owned(),
+        "[nodb] apply team-base acme/internal/x".to_owned(),
+        "[nodb] apply team-base --explain".to_owned(),
+        "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
+        "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}".to_owned(),
+        "[nodb] profile use work --base-url http://127.0.0.1:8".to_owned(),
+        "[nodb] profile use work --format xml".to_owned(),
+        "[nodb] profile use work --on-conflict replace".to_owned(),
+        "[nodb] profile use empty".to_owned(),
+        "[nodb] profile use acme/default/work".to_owned(),
+        "[nodb] profile use work {\"HARNESSTAP_PUBLIC_CATALOG\":\"false\"}".to_owned(),
+        "[nodb] plugin pull team-base --format xml".to_owned(),
+        "[nodb] plugin pull team-base --org acme".to_owned(),
+        "[nodb] plugin pull acme/internal/x".to_owned(),
+        "[nodb] plugin pull x.ap.json".to_owned(),
+        "[nodb] plugin pull team-base {\"HARNESSTAP_PUBLIC_CATALOG\":\"no\"}".to_owned(),
+        "[nodb] profile pull harnesstap-cloud/default/work@1.0.0".to_owned(),
+        "[nodb] apply team-base {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}".to_owned(),
+        "[lib] profile use work".to_owned(),
+        "[lib] profile switch work".to_owned(),
+        "[lib] profile use plain".to_owned(),
+        "[lib] profile use catty".to_owned(),
+        "[lib] profile use work --no-pull".to_owned(),
+    ];
+    for state in ["accounts", "registered", "no-public"] {
+        for argv in [
+            "apply team-base",
+            "apply team-base --format json",
+            "profile use work",
+            "profile switch work",
+            "plugin pull team-base",
+            "profile pull team-base",
+        ] {
+            expected.push(format!("[{state}] {argv}"));
+        }
+    }
+    assert_eq!(handed_back, expected);
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 68, "answered");
+}
+
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`
 /// and `profile list --remote-only` with the catalog on ports Node's fetch refuses before any
 /// connection, on other base URLs (another port, the default host, credentials, not a URL),
@@ -3805,7 +3928,7 @@ fn refusal_runs_match_the_original() {
     );
     // A missing name where the original may prompt, an environment or profile the library
     // holds, a run that would write (a blank or project environment, a registration, a
-    // pull), the catalog, `--interactive`, a message `failCaught` rewords, an invalid
+    // pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
     // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
     // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
     // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
@@ -3827,14 +3950,11 @@ fn refusal_runs_match_the_original() {
             "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] plugin pull acme/default/ok",
             "[nodb] profile pull acme/default/ok",
-            "[nodb] plugin pull nope",
-            "[nodb] profile pull nope",
             "[nodb] plugin pull acme/library --format xml",
             "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile use  --project ~",
             "[nodb] profile use  --project  .",
-            "[nodb] profile use nope",
             "[nodb] profile use empty --dry-run",
             "[nodb] profile use nope --dry-run --on-conflict skip",
             "[nodb] profile use nope --dry-run --format xml",
@@ -3865,7 +3985,6 @@ fn refusal_runs_match_the_original() {
             "[empty] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] profile use  --project ~",
             "[empty] profile use  --project  .",
-            "[empty] profile use nope",
             "[empty] profile use empty --dry-run",
             "[empty] profile use nope --dry-run --on-conflict skip",
             "[empty] profile use nope --dry-run --format xml",
@@ -3895,7 +4014,6 @@ fn refusal_runs_match_the_original() {
             "[lib] profile use  --project  .",
             "[lib] profile use work --dry-run",
             "[lib] profile use café --no-pull",
-            "[lib] profile use nope",
             "[lib] profile use empty --dry-run",
             "[lib] profile use nope --dry-run --on-conflict skip",
             "[lib] profile use nope --dry-run --format xml",
@@ -3919,5 +4037,5 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 249, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 254, "answered");
 }

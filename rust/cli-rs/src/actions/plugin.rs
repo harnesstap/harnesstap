@@ -138,29 +138,17 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
     if searched && wizard(ctx, json) {
         return None;
     }
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    if std::path::Path::new(&dir)
-        .join("cloud-accounts.json")
-        .exists()
-    {
-        return None;
-    }
-    // loadCatalogSettings falls back to its defaults when the file is missing or unreadable.
-    let config = std::fs::read_to_string(settings_rs::settings_path(&dir))
-        .ok()
-        .and_then(|text| settings_rs::parse_jsonc(&text).ok());
-    if config.is_some_and(|c| c.get("catalog").is_some_and(|v| !v.is_null())) {
-        return None;
-    }
+    let env = |name: &str| host.var(name);
+    let catalog = crate::catalog::catalog(
+        &env,
+        &db_rs::paths::harnesstap_dir(ctx),
+        opt_str(call, "baseUrl"),
+    )?;
     if !ctx.answers(!json && uncolored()) {
         return None;
     }
-    let base = cloud_rs::resolve_cloud_base_url(
-        opt_str(call, "baseUrl"),
-        host.var("HARNESSTAP_CLOUD_URL").as_deref(),
-    );
     let url = cloud_rs::public_plugins_url(
-        &base,
+        &catalog.base_url,
         &cloud_rs::ListOptions {
             q: search,
             tag,
@@ -770,13 +758,14 @@ fn render_show(
 
 /// `plugin pull` and `profile pull` (`handlePluginInstallCommand`) for a selector
 /// `parsePluginSelector` rejects: every path through `resolveInstallSelector` parses it before
-/// any catalog call, and the action prints it with `ui.danger`.
+/// any catalog call, and the action prints it with `ui.danger`. A selector that parses goes on
+/// to [`pull_refused`].
 pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let selector = call.args.first().and_then(Value::as_str)?;
     // An invalid --format is printed with ui.danger in its own words; left to the original.
     output_format(call).ok()?;
     let Err(message) = parse_plugin_selector(selector) else {
-        return None;
+        return pull_refused(call, ctx, selector);
     };
     let mut out = Printed::styled();
     out.danger(&message);
@@ -1095,4 +1084,37 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     Some(fail(&format!("Plugin not found: {name}"), &[]))
+}
+
+/// `plugin pull` and `profile pull` of a selector that parses, when `resolveInstallSelector`
+/// ends in a bare name's catalog lookup refused before any connection (`crate::catalog`): the
+/// `ui.danger` line, exit code 1 (`handleProfilePullCommand` stops there too). Hands back
+/// `--org`, `--catalog` or `--version`, a published selector, and everything that would go out.
+fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed> {
+    let opts = call.opts();
+    if ["org", "catalog", "version"]
+        .iter()
+        .any(|key| opts.get(*key).is_some_and(truthy))
+    {
+        return None;
+    }
+    let host = ctx.host;
+    let env = |n: &str| host.var(n);
+    let catalog = crate::catalog::catalog(
+        &env,
+        &db_rs::paths::harnesstap_dir(ctx),
+        opt_str(call, "baseUrl"),
+    )?;
+    if !crate::catalog::is_bare_install_selector(selector)
+        || !catalog.public
+        || !ctx.answers(uncolored())
+    {
+        return None;
+    }
+    let error = crate::catalog::install_selector_refused(&catalog, selector)?;
+    open(host)?;
+    let mut out = Printed::styled();
+    out.danger(&error);
+    out.code = 1;
+    Some(out)
 }
