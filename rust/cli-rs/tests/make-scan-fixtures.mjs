@@ -184,9 +184,12 @@ function writeFiles(home, files = {}) {
     }
   }
 }
-async function sandboxed(home, args) {
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so the colored runs' values go through `env`
+// (null unsets).
+async function sandboxed(home, args, color = {}) {
+  const envArgs = Object.entries(color).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
   try {
-    const { stdout, stderr } = await run("bash", [sandbox, "node", bin, ...args], {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
       timeout: 60000,
       cwd: join(home, "proj"),
       env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
@@ -197,13 +200,39 @@ async function sandboxed(home, args) {
   }
 }
 
+// `--colored-only` (tests/fixtures/scan-colored-runs.json): on every tree, `scan`, `--dry-run`
+// and the `--global --dry-run` warning (human and JSON) on a fresh library, and `scan` and
+// `--overwrite` on the other states, under the color settings chalk and the `preAction` hook
+// read (stdout is no terminal), with each state's files and rows once, like
+// plugin-colored-runs.json (`after` only when the run changed them; a state made by a scan
+// once per run).
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-scan-fixtures.mjs --colored-only'
+const coloredOnly = process.argv.includes("--colored-only");
+if (coloredOnly) {
+  const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+  const settings = [
+    [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
+    [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
+  ];
+  const fresh = ["scan", "scan --dry-run", "scan --global --dry-run", "scan --global --dry-run --format json"];
+  const other = ["scan", "scan --overwrite"];
+  const kept = cases.splice(0, cases.length)
+    .filter((c) => (c.state === "fresh" ? fresh : other).includes(c.args.join(" ")));
+  for (const { tree, state, args } of kept) {
+    for (const [color, before = [], after = []] of settings) cases.push({ tree, state, args: [...before, ...args, ...after], color });
+  }
+}
+const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
 let next = 0;
 async function worker() {
   while (next < cases.length) {
     const i = next++;
-    const { tree, state, args } = cases[i];
+    const { tree, state, args, color } = cases[i];
     const def = states[state];
     const home = join(BASE, String(i));
     mkdirSync(join(home, "proj"), { recursive: true });
@@ -217,13 +246,28 @@ async function worker() {
     // Only the files the tree has: a conflict edits what was scanned.
     writeFiles(home, Object.fromEntries(Object.entries(def.post ?? {}).filter(([p]) => p in trees[tree])));
     const before = snapshot(home, normHome);
-    const out = await sandboxed(home, args);
+    const unchanged = JSON.stringify(snapshot(home, normAll));
+    const out = await sandboxed(home, args, color);
     const after = snapshot(home, normAll);
-    results[i] = { state: `${tree}/${state}`, args, before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, after };
+    const output = { stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    if (coloredOnly) {
+      // A state made by a scan has imports stamped with the time: each run keeps its own.
+      const key = state === "fresh" ? `${tree}/${state}` : `${tree}/${state}/${i}`;
+      befores[key] ??= before;
+      results[i] = { state: key, args, env: color, ...output, ...(JSON.stringify(after) !== unchanged ? { after } : {}) };
+    } else {
+      results[i] = { state: `${tree}/${state}`, args, before, ...output, after };
+    }
     rmSync(home, { recursive: true, force: true });
   }
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 rmSync(BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "scan-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
-console.log(`${results.length} scan runs`);
+if (coloredOnly) {
+  if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
+  writeFileSync(join(here, "fixtures", "scan-colored-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+  console.log(`${results.length} runs in scan-colored-runs.json`);
+} else {
+  writeFileSync(join(here, "fixtures", "scan-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
+  console.log(`${results.length} scan runs`);
+}

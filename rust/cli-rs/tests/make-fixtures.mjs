@@ -147,8 +147,55 @@ if (process.argv.includes("--colored-only")) {
   process.exit(0);
 }
 
+// `--colored-scenarios-only` (tests/fixtures/scenario-colored-runs.json): `help scenario` on
+// every scenario and two refused ids, under the color settings chalk and the `preAction` hook
+// read (stdout is no terminal), in the format of colored-runs.json.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-fixtures.mjs --colored-scenarios-only'
+const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+const colorSettings = [
+  [on("1")], [on("2")], [on("3")], [on("3"), ["--no-color"]], [on("2"), [], ["--no-color"]],
+  [{ NO_COLOR: "1", FORCE_COLOR: "3" }], [on(null), ["--color"]], [on(null), [], ["--color"]],
+];
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so the colored runs' values go through `env`
+// (null unsets).
+const envArgs = (color = {}) => Object.entries(color).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
+if (process.argv.includes("--colored-scenarios-only")) {
+  const colored = [];
+  for (const id of [...scenarioIds, "0", "x"]) {
+    for (const [env, before = [], after = []] of colorSettings) colored.push({ args: [...before, "help", "scenario", id, ...after], env });
+  }
+  let at = 0;
+  async function scenarioWorker() {
+    while (at < colored.length) {
+      const c = colored[at++];
+      const cwd = mkdtempSync(join(tmpdir(), "cli-rs-case-"));
+      let stdout = "", stderr = "", code = 0;
+      try {
+        ({ stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs(c.env), "node", bin, ...c.args], {
+          timeout: 60000, cwd, env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1" },
+        }));
+      } catch (error) {
+        ({ stdout = "", stderr = "" } = error);
+        code = error.code ?? 1;
+      }
+      rmSync(cwd, { recursive: true, force: true });
+      Object.assign(c, { stdout, stderr, code });
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, scenarioWorker));
+  if (!colored.some((c) => c.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
+  writeFileSync(join(here, "fixtures", "scenario-colored-runs.json"), `${JSON.stringify(colored, null, 1)}\n`);
+  console.log(`${colored.length} runs in scenario-colored-runs.json`);
+  process.exit(0);
+}
+
 const coloredProjects = process.argv.includes("--colored-projects-only");
-const only = process.argv.includes("--projects-only") || coloredProjects;
+// `--colored-harness-only`: see the harness actions below.
+const coloredHarness = process.argv.includes("--colored-harness-only");
+const only = process.argv.includes("--projects-only") || coloredProjects || coloredHarness;
 const results = new Array(only ? 0 : cases.length);
 let next = 0;
 async function worker() {
@@ -805,6 +852,7 @@ if (coloredProjects) {
   }
   projects.splice(0, projects.length, ...colored);
 }
+if (coloredHarness) projects.splice(0, projects.length);
 
 const projectResults = new Array(projects.length);
 let nextProject = 0;
@@ -861,8 +909,10 @@ if (coloredProjects) {
   console.log(`${projectResults.length} colored project runs`);
   process.exit(0);
 }
-writeFileSync(join(here, "fixtures", "projects.json"), `${JSON.stringify(projectResults, null, 1)}\n`);
-console.log(`${projectResults.length} project runs`);
+if (!coloredHarness) {
+  writeFileSync(join(here, "fixtures", "projects.json"), `${JSON.stringify(projectResults, null, 1)}\n`);
+  console.log(`${projectResults.length} project runs`);
+}
 
 // Harness actions across states. Each case gets its own HOME under a fixed lowercase folder
 // (so the macOS project ids, which are lowercased real paths, read the same everywhere),
@@ -936,12 +986,23 @@ function harnessSnapshot(home, norm) {
 }
 const harnessCases = [];
 for (const [state, def] of Object.entries(states)) for (const args of harnessArgv) harnessCases.push({ state, args });
+// `--colored-harness-only` (tests/fixtures/harness-colored-runs.json): the `set`, `status` and
+// `project` runs above, under the color settings chalk and the `preAction` hook read (stdout is
+// no terminal), with each state's files and rows once, like plugin-colored-runs.json (`after`
+// only when the run changed them). Recorded like `--colored-scenarios-only`.
+if (coloredHarness) {
+  const kept = harnessCases.splice(0, harnessCases.length).filter((c) => ["set", "status", "project"].includes(c.args[1]));
+  for (const { state, args } of kept) {
+    for (const [color, before = [], after = []] of colorSettings) harnessCases.push({ state, args: [...before, ...args, ...after], color });
+  }
+}
+const harnessBefores = {};
 const harnessResults = new Array(harnessCases.length);
 rmSync(HARNESS_BASE, { recursive: true, force: true });
 let nextHarness = 0;
-async function sandboxed(home, args) {
+async function sandboxed(home, args, color) {
   try {
-    const { stdout, stderr } = await run("bash", [sandbox, "node", bin, ...args], {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs(color), "node", bin, ...args], {
       timeout: 60000,
       cwd: join(home, "proj"),
       env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
@@ -954,7 +1015,7 @@ async function sandboxed(home, args) {
 async function harnessWorker() {
   while (nextHarness < harnessCases.length) {
     const i = nextHarness++;
-    const { state, args } = harnessCases[i];
+    const { state, args, color } = harnessCases[i];
     const def = states[state];
     const home = join(HARNESS_BASE, String(i));
     mkdirSync(join(home, "proj"), { recursive: true });
@@ -971,13 +1032,26 @@ async function harnessWorker() {
       if (out.code !== 0) throw new Error(`setup ${setup.join(" ")} failed: ${out.stderr}`);
     }
     const before = harnessSnapshot(home, normHome);
-    const out = await sandboxed(home, args);
+    const unchanged = JSON.stringify(harnessSnapshot(home, normAll));
+    const out = await sandboxed(home, args, color);
     const after = harnessSnapshot(home, normAll);
-    harnessResults[i] = { state, args, before, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, after };
+    const output = { stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    if (coloredHarness) {
+      harnessBefores[state] ??= before;
+      harnessResults[i] = { state, args, env: color, ...output, ...(JSON.stringify(after) !== unchanged ? { after } : {}) };
+    } else {
+      harnessResults[i] = { state, args, before, ...output, after };
+    }
     rmSync(home, { recursive: true, force: true });
   }
 }
 await Promise.all(Array.from({ length: 8 }, harnessWorker));
 rmSync(HARNESS_BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "harness-runs.json"), `${JSON.stringify(harnessResults, null, 1)}\n`);
-console.log(`${harnessResults.length} harness runs`);
+if (coloredHarness) {
+  if (!harnessResults.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
+  writeFileSync(join(here, "fixtures", "harness-colored-runs.json"), `${JSON.stringify({ states: harnessBefores, runs: harnessResults }, null, 1)}\n`);
+  console.log(`${harnessResults.length} runs in harness-colored-runs.json`);
+} else {
+  writeFileSync(join(here, "fixtures", "harness-runs.json"), `${JSON.stringify(harnessResults, null, 1)}\n`);
+  console.log(`${harnessResults.length} harness runs`);
+}

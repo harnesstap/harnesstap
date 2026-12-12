@@ -9,7 +9,8 @@
 //! settings chalk and commander read: every one must be answered and match, but for the runs
 //! where Node warns that `NO_COLOR` is ignored. `tests/fixtures/colored-project-runs.json` does
 //! the same for project runs of the actions that print `ui` lines, and the `*-colored-runs.json`
-//! files for the runs of `apply`, `init`, `plugin`, `environment` and `resource show`.
+//! files for the runs of `apply`, `init`, `plugin`, `environment`, `resource show`, `harness`,
+//! `status` and `scan`, and `scenario-colored-runs.json` for `help scenario`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -1072,47 +1073,55 @@ impl Host for Colored {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// With colors on, a human `scan` (themed) and the JSON one that warns about `--global` go to
-/// the original before anything is written; plain JSON is still answered.
-#[test]
-fn colored_scans_hand_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
-        .expect("fixtures/scan-runs.json");
-    let find = |state: &str, args: &[&str]| {
-        runs.iter()
-            .find(|r| r.state == state && r.args == args)
-            .unwrap()
-    };
-    let base = "/tmp/ht-cli-scan-color-rs";
+/// A colored terminal: no NO_COLOR, no FORCE_COLOR, a real TERM, stdout and stderr TTYs (stdin
+/// is not one, so no prompt is in the way). Rust does not color it yet.
+struct ColoredTerminal(InHome);
+impl Host for ColoredTerminal {
+    fn var(&self, name: &str) -> Option<String> {
+        match name {
+            "NO_COLOR" | "FORCE_COLOR" => None,
+            "TERM" => Some("xterm-256color".into()),
+            _ => self.0.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        true
+    }
+    fn stderr_is_tty(&self) -> bool {
+        true
+    }
+    fn stdin_is_tty(&self) -> bool {
+        false
+    }
+    fn cwd(&self) -> Option<String> {
+        self.0.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+/// Runs each `(run, answered)` on a [`ColoredTerminal`] in a HOME of its own under `base`: it
+/// must be answered or handed back as given, and a run handed back must leave the HOME as it
+/// found it.
+fn on_a_colored_terminal(cases: &[(&HarnessRun, bool)], base: &str) {
     let _ = std::fs::remove_dir_all(base);
-    let cases = [
-        (find("claude/fresh", &["scan"]), false),
-        (
-            find(
-                "codexPlugin/fresh",
-                &["scan", "--global", "--dry-run", "--format", "json"],
-            ),
-            false,
-        ),
-        (
-            find("codexPlugin/fresh", &["scan", "--format", "json"]),
-            true,
-        ),
-    ];
-    for (i, (run, answered)) in cases.into_iter().enumerate() {
+    for (i, (run, answered)) in cases.iter().enumerate() {
         let home = format!("{base}/{i}");
         std::fs::create_dir_all(format!("{home}/proj")).unwrap();
         rebuild(&home, &run.before);
         let before = harness_snapshot(&home);
-        let mut host = Colored(InHome {
+        let mut host = ColoredTerminal(InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
         });
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
         assert_eq!(
             !matches!(outcome, Outcome::Original),
-            answered,
-            "{:?}",
+            *answered,
+            "[{}] {:?}",
+            run.state,
             run.args
         );
         if !answered {
@@ -1120,6 +1129,75 @@ fn colored_scans_hand_back_before_writing() {
         }
     }
     let _ = std::fs::remove_dir_all(base);
+}
+
+/// On a colored terminal (a spinner, conflict prompts) every `scan` goes to the original before
+/// anything is written, JSON too.
+#[test]
+fn colored_scans_on_a_terminal_hand_back_before_writing() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
+        .expect("fixtures/scan-runs.json");
+    let find = |state: &str, args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == state && r.args == args)
+            .unwrap()
+    };
+    on_a_colored_terminal(
+        &[
+            (find("claude/fresh", &["scan"]), false),
+            (
+                find(
+                    "codexPlugin/fresh",
+                    &["scan", "--global", "--dry-run", "--format", "json"],
+                ),
+                false,
+            ),
+            (
+                find("codexPlugin/fresh", &["scan", "--format", "json"]),
+                false,
+            ),
+        ],
+        "/tmp/ht-cli-scan-color-rs",
+    );
+}
+
+/// On a colored terminal, where Rust does not color, a human `harness set`, `project set`,
+/// `status` or `project status` goes to the original before the database is made or written;
+/// JSON is still answered.
+#[test]
+fn colored_harness_on_a_terminal_hands_back_before_writing() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/harness-runs.json"))
+        .expect("fixtures/harness-runs.json");
+    let find = |state: &str, args: &[&str]| {
+        runs.iter()
+            .find(|r| r.state == state && r.args == args)
+            .unwrap()
+    };
+    on_a_colored_terminal(
+        &[
+            (
+                find(
+                    "fresh",
+                    &["harness", "set", "--harnesses", "codex,claude-code,codex"],
+                ),
+                false,
+            ),
+            (
+                find(
+                    "set",
+                    &["harness", "project", "set", "--harnesses", "cursor"],
+                ),
+                false,
+            ),
+            (find("fresh", &["harness", "status"]), false),
+            (find("project", &["harness", "project", "status"]), false),
+            (
+                find("set", &["harness", "status", "--format", "json"]),
+                true,
+            ),
+        ],
+        "/tmp/ht-cli-harness-color-rs",
+    );
 }
 
 /// A status JSON output with the hashes of plugin imports masked: their metadata carries
@@ -1230,10 +1308,10 @@ fn status_runs_match_the_original() {
     assert_eq!(answered, 219);
 }
 
-/// With colors on, a human `status` (themed) goes to the original before the database is
-/// created; JSON is still answered.
+/// On a colored terminal, where Rust does not color, a human `status` goes to the original
+/// before the database is created; JSON is still answered.
 #[test]
-fn colored_status_hands_back_before_writing() {
+fn colored_status_on_a_terminal_hands_back_before_writing() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/status-runs.json"))
         .expect("fixtures/status-runs.json");
     let find = |state: &str, args: &[&str]| {
@@ -1241,34 +1319,14 @@ fn colored_status_hands_back_before_writing() {
             .find(|r| r.state == state && r.args == args)
             .unwrap()
     };
-    let base = "/tmp/ht-cli-status-color-rs";
-    let _ = std::fs::remove_dir_all(base);
-    let cases = [
-        (find("claude/fresh", &["status"]), false),
-        (find("claude/fresh", &["status", "--check"]), false),
-        (find("claude/fresh", &["status", "--format", "json"]), true),
-    ];
-    for (i, (run, answered)) in cases.into_iter().enumerate() {
-        let home = format!("{base}/{i}");
-        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
-        rebuild(&home, &run.before);
-        let before = harness_snapshot(&home);
-        let mut host = Colored(InHome {
-            cwd: real(&format!("{home}/proj")),
-            home: home.clone(),
-        });
-        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "{:?}",
-            run.args
-        );
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
-        }
-    }
-    let _ = std::fs::remove_dir_all(base);
+    on_a_colored_terminal(
+        &[
+            (find("claude/fresh", &["status"]), false),
+            (find("claude/fresh", &["status", "--check"]), false),
+            (find("claude/fresh", &["status", "--format", "json"]), true),
+        ],
+        "/tmp/ht-cli-status-color-rs",
+    );
 }
 
 /// `tests/fixtures/resource-runs.json` (`make-resource-fixtures.mjs`): `resource show`,
@@ -2106,7 +2164,9 @@ fn replay_state_runs(
                         got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // Plugin imports carry `imported_at`, so their hashes change with the clock.
+                let want = mask_imports(run.after.clone().unwrap_or_else(|| before.clone()));
+                let after = mask_imports(after);
                 if after != want {
                     failures.push(format!(
                         "[{}] {:?} state\n  want {want}\n  got  {after}",
@@ -2215,6 +2275,90 @@ fn colored_resource_show_runs_match_the_original() {
         "/tmp/ht-cli-resource-show-colored-rs",
     );
     assert_eq!(counts, (363, 102));
+}
+
+/// `tests/fixtures/harness-colored-runs.json` (`make-fixtures.mjs --colored-harness-only`): the
+/// `harness set`, `status` and `project` runs under the color settings.
+#[test]
+fn colored_harness_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/harness-colored-runs.json"),
+        "/tmp/ht-cli-harness-colored-rs",
+    );
+    assert_eq!(counts, (840, 252));
+}
+
+/// `tests/fixtures/status-colored-runs.json` (`make-status-fixtures.mjs --colored-only`): the
+/// human `status` and `status --check` runs under the color settings.
+#[test]
+fn colored_status_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/status-colored-runs.json"),
+        "/tmp/ht-cli-status-colored-rs",
+    );
+    assert_eq!(counts, (920, 336));
+}
+
+/// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,
+/// `--dry-run` and the `--global --dry-run` warning on a fresh library, and `scan` and
+/// `--overwrite` on a scanned one, under the color settings.
+#[test]
+fn colored_scan_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/scan-colored-runs.json"),
+        "/tmp/ht-cli-scan-colored-rs",
+    );
+    assert_eq!(counts, (730, 225));
+}
+
+/// `tests/fixtures/scenario-colored-runs.json` (`make-fixtures.mjs --colored-scenarios-only`):
+/// `help scenario` under the color settings. Every run is answered and matches, but for the
+/// runs where Node warns that `NO_COLOR` is ignored.
+#[test]
+fn colored_scenario_runs_match_the_original() {
+    let runs: Vec<ColoredRun> =
+        serde_json::from_str(include_str!("fixtures/scenario-colored-runs.json"))
+            .expect("fixtures/scenario-colored-runs.json");
+    let version = package_version();
+    let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
+    for run in &runs {
+        let mut host = run;
+        match cli_rs::run(&mut host, "dist/bin.js", &run.args, &version) {
+            Outcome::Original => {
+                if !run.stderr.contains("'NO_COLOR' env is ignored") {
+                    failures.push(format!("{:?} {:?} handed back", run.args, run.env));
+                }
+            }
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                answered += 1;
+                colored += usize::from(run.stdout.contains('\x1b'));
+                if (stdout.as_str(), stderr.as_str(), code)
+                    != (run.stdout.as_str(), run.stderr.as_str(), run.code)
+                {
+                    failures.push(format!(
+                        "{:?} {:?}\n  want ({}) {:?} {:?}\n  got  ({code}) {stdout:?} {stderr:?}",
+                        run.args, run.env, run.code, run.stdout, run.stderr
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    assert_eq!((answered, colored), (280, 114), "of {}", runs.len());
 }
 
 /// `tests/fixtures/apply-runs.json` (`make-apply-fixtures.mjs`): `apply` and `install` with no
