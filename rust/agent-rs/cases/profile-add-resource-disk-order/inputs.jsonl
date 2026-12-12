@@ -1,0 +1,4 @@
+{"name": "profile-add-resource-disk-order-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-disk-order-02-all", "method": "POST", "path": "/v1/profiles/work/add-all-resources", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\"}"}
+{"name": "profile-add-resource-disk-order-03-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-disk-order-04-detail", "method": "GET", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}}

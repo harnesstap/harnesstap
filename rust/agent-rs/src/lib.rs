@@ -26,6 +26,7 @@ mod library_resource_files;
 mod library_resources;
 mod marketplaces;
 mod plugin_resource_show;
+mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
 mod profile_create;
@@ -242,6 +243,27 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_rename::handle_profile_rename(
                 request,
                 profile_rename::rename_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_add_resource::add_all_segment(path).is_some() => {
+            profile_add_resource::handle_profile_add_all_resources(
+                request,
+                profile_add_resource::add_all_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_add_resource::add_segment(path).is_some() => {
+            profile_add_resource::handle_profile_add_resource(
+                request,
+                profile_add_resource::add_segment(path)?,
+                ctx,
+            )?
+        }
+        ("POST", path) if profile_add_resource::commit_segment(path).is_some() => {
+            profile_add_resource::handle_profile_commit_resource(
+                request,
+                profile_add_resource::commit_segment(path)?,
                 ctx,
             )?
         }

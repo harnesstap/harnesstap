@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/frozen/add-resource"
+body = '{"scope": "home", "resourceType": "command", "resourceName": "go"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

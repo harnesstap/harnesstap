@@ -39,7 +39,7 @@ const MATERIAL_RESOURCE_TYPES: &[&str] = models_rs::resource::LISTABLE_RESOURCE_
     .split_at(models_rs::resource::LISTABLE_RESOURCE_TYPES.len() - 1)
     .0;
 
-fn is_material(kind: &str) -> bool {
+pub(crate) fn is_material(kind: &str) -> bool {
     MATERIAL_RESOURCE_TYPES.contains(&kind)
 }
 
@@ -60,16 +60,18 @@ fn segment<'a>(pathname: &'a str, suffix: &str) -> Option<&'a str> {
         .filter(|s| !s.is_empty() && !s.contains('/'))
 }
 
-fn bad_request(error: &str, message: Option<&str>) -> Response {
+pub(crate) fn bad_request(error: &str, message: Option<&str>) -> Response {
     match message {
         Some(message) => Response::json(400, &json!({"error": error, "message": message})),
         None => Response::json(400, &json!({"error": error})),
     }
 }
 
-/// `parseAddResourceBody`: `Ok((project, projectPath))`; `harness` is checked, then ignored, as
-/// the discard scans every detected harness.
-fn parse_add_resource_body(body: &JsonValue) -> Result<(bool, Option<String>), Response> {
+/// `parseAddResourceBody`: `Ok((project, projectPath, harness))`, each trimmed; the discard
+/// ignores `harness`, as it scans every detected harness.
+type ParsedBody = (bool, Option<String>, Option<String>);
+
+fn parse_add_resource_body(body: &JsonValue) -> Result<ParsedBody, Response> {
     if !matches!(body, JsonValue::Object(_)) {
         return Err(bad_request("invalid_body", None));
     }
@@ -93,12 +95,16 @@ fn parse_add_resource_body(body: &JsonValue) -> Result<(bool, Option<String>), R
             ));
         }
     };
-    if !matches!(body.get("harness"), None | Some(JsonValue::String(_))) {
-        return Err(bad_request(
-            "invalid_harness",
-            Some("harness must be a string"),
-        ));
-    }
+    let harness = match body.get("harness") {
+        None => None,
+        Some(JsonValue::String(s)) => Some(trim(s).to_owned()).filter(|h| !h.is_empty()),
+        Some(_) => {
+            return Err(bad_request(
+                "invalid_harness",
+                Some("harness must be a string"),
+            ));
+        }
+    };
     let project_path = project_path
         .map(|p| trim(&p).to_owned())
         .filter(|p| !p.is_empty());
@@ -108,11 +114,11 @@ fn parse_add_resource_body(body: &JsonValue) -> Result<(bool, Option<String>), R
             Some("projectPath is required for project scope"),
         ));
     }
-    Ok((project, project_path))
+    Ok((project, project_path, harness))
 }
 
 /// A field as `typeof x === "string" ? x.trim() : ""`.
-fn trimmed_field(value: &JsonValue, key: &str) -> String {
+pub(crate) fn trimmed_field(value: &JsonValue, key: &str) -> String {
     match value.get(key) {
         Some(JsonValue::String(s)) => trim(s).to_owned(),
         _ => String::new(),
@@ -158,14 +164,15 @@ fn parse_selectors(body: &JsonValue) -> Result<Option<Vec<String>>, Response> {
 }
 
 /// What the handlers parsed, past the token and the body checks.
-struct Input {
-    selector: String,
-    project: bool,
-    project_path: Option<String>,
+pub(crate) struct Input {
+    pub(crate) selector: String,
+    pub(crate) project: bool,
+    pub(crate) project_path: Option<String>,
+    pub(crate) harness: Option<String>,
 }
 
 /// The route's decode, the token, the JSON body and `parseAddResourceBody`. `None` holds.
-fn parse_request(
+pub(crate) fn parse_request(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
@@ -179,12 +186,13 @@ fn parse_request(
         return Some(Err(bad_request("invalid_json", None)));
     };
     Some(
-        parse_add_resource_body(&body).map(|(project, project_path)| {
+        parse_add_resource_body(&body).map(|(project, project_path, harness)| {
             (
                 Input {
                     selector,
                     project,
                     project_path,
+                    harness,
                 },
                 body,
             )
@@ -449,7 +457,7 @@ fn tracked_keys(mctx: &models_rs::Ctx, plugin: &plugin_model_rs::Plugin) -> Opti
     )
 }
 
-fn text<'a>(value: &'a Value, key: &str) -> &'a str {
+pub(crate) fn text<'a>(value: &'a Value, key: &str) -> &'a str {
     value.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
@@ -514,7 +522,7 @@ fn is_file_in(path: &str, file: &str) -> bool {
 }
 
 /// `isMergedContainerResource`: a resource that lives inside a shared config file.
-fn is_merged_container(kind: &str, source: &str, origin: &str) -> bool {
+pub(crate) fn is_merged_container(kind: &str, source: &str, origin: &str) -> bool {
     let path = normalize_managed_path(source, Some(origin));
     if path.is_empty() {
         return false;
