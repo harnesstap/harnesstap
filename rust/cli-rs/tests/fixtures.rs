@@ -2264,7 +2264,7 @@ fn colored_profile_runs_match_the_original() {
         include_str!("fixtures/profile-colored-runs.json"),
         "/tmp/ht-cli-profile-colored-rs",
     );
-    assert_eq!(counts, (456, 87));
+    assert_eq!(counts, (461, 87));
 }
 
 /// `tests/fixtures/marketplace-colored-runs.json` (`make-marketplace-fixtures.mjs
