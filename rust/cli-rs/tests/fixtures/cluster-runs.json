@@ -42,7 +42,7 @@
    "tables": {
     "plugins": [
      {
-      "id": "01M9J1AM8MEE3HVMQVR3KH4HA9",
+      "id": "01M9J2CYTATZS06ADCPRH8VMJ1",
       "name": "mine",
       "version": "1.0.0",
       "org_slug": "",
@@ -52,8 +52,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-12-11T07:50:48.340Z",
-      "updated_at": "2026-12-11T07:50:48.340Z",
+      "created_at": "2026-12-11T08:09:33.258Z",
+      "updated_at": "2026-12-11T08:09:33.258Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -75,18 +75,18 @@
     ],
     "projects": [
      {
-      "id": "01M9J1AMEF6N7871BQ6ZBQH34T",
+      "id": "01M9J2CZ08JXW04HCZAWJRXD38",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-12-11T07:50:48.527Z"
+      "created_at": "2026-12-11T08:09:33.448Z"
      }
     ],
     "resources": [
      {
-      "id": "01M9J1AME8ME4YYGAR3B643TVK",
+      "id": "01M9J2CZ018JF6ZE8FCJP2H3ZM",
       "type": "instruction",
       "name": "claude-instructions",
       "description": "",
@@ -98,8 +98,8 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
       "content_blob_ref": "blobs/sha256/06/06324a8e74a679c40ed14b432ba081b1d56587965fbe97589d6162cee88b94a4",
-      "created_at": "2026-12-11T07:50:48.520Z",
-      "updated_at": "2026-12-11T07:50:48.520Z"
+      "created_at": "2026-12-11T08:09:33.440Z",
+      "updated_at": "2026-12-11T08:09:33.440Z"
      }
     ],
     "schema_version": [
@@ -121,6 +121,22 @@
    },
    "tables": {}
   },
+  "legacymkt": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.json": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"m\",\n        \"url\": \"git@github.com:acme/m.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "badconfig": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{ plugins: [unclosed\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
   "apm": {
    "files": {
     "proj/": true,
@@ -138,7 +154,7 @@
    "tables": {
     "plugins": [
      {
-      "id": "01M9J1AMT58G2M58KKFZEBZTBJ",
+      "id": "01M9J2CZHV5JJEWA9GANKGER5H",
       "name": "solo",
       "version": "1.0.0",
       "org_slug": "",
@@ -148,8 +164,8 @@
       "claude_config": "{}",
       "needs_config": "[]",
       "default_environment_id": null,
-      "created_at": "2026-12-11T07:50:48.901Z",
-      "updated_at": "2026-12-11T07:50:48.901Z",
+      "created_at": "2026-12-11T08:09:34.011Z",
+      "updated_at": "2026-12-11T08:09:34.011Z",
       "dirty": 0,
       "frozen_at": null,
       "overrides": "{}",
@@ -192,56 +208,22 @@
    "tables": {
     "project_harnesses": [
      {
-      "project_id": "01M9J1ANERXN71N37PHN32MDCZ",
+      "project_id": "01M9J2D02XAGENV456Y4YYFX7Q",
       "registered_harnesses": "[\"codex\",\"cursor\"]",
       "materialization_strategy": "symlink-preferred",
-      "updated_at": "2026-12-11T07:50:49.566Z",
+      "updated_at": "2026-12-11T08:09:34.561Z",
       "cursor_skill_mode": null
      }
     ],
     "projects": [
      {
-      "id": "01M9J1ANERXN71N37PHN32MDCZ",
+      "id": "01M9J2D02XAGENV456Y4YYFX7Q",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-12-11T07:50:49.559Z"
-     }
-    ],
-    "schema_version": [
-     {
-      "version": 45
-     }
-    ]
-   }
-  },
-  "projnone": {
-   "files": {
-    ".harnesstap/": true,
-    ".harnesstap/harnesstap.db": "<db>",
-    "proj/": true
-   },
-   "tables": {
-    "project_harnesses": [
-     {
-      "project_id": "01M9J1APM9B597YKWFE81414M1",
-      "registered_harnesses": "[]",
-      "materialization_strategy": "symlink-preferred",
-      "updated_at": "2026-12-11T07:50:50.767Z",
-      "cursor_skill_mode": null
-     }
-    ],
-    "projects": [
-     {
-      "id": "01M9J1APM9B597YKWFE81414M1",
-      "git_origin": "",
-      "local_id": "path:$HOME/proj",
-      "name": "proj",
-      "local_path": "$HOME/proj",
-      "tracked_at": "",
-      "created_at": "2026-12-11T07:50:50.761Z"
+      "created_at": "2026-12-11T08:09:34.557Z"
      }
     ],
     "schema_version": [
@@ -260,6 +242,40 @@
    },
    "tables": {}
   },
+  "projnone": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "project_harnesses": [
+     {
+      "project_id": "01M9J2D170CG2BV8CXZS1BHTF4",
+      "registered_harnesses": "[]",
+      "materialization_strategy": "symlink-preferred",
+      "updated_at": "2026-12-11T08:09:35.716Z",
+      "cursor_skill_mode": null
+     }
+    ],
+    "projects": [
+     {
+      "id": "01M9J2D170CG2BV8CXZS1BHTF4",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-11T08:09:35.712Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
   "global": {
    "files": {
     ".harnesstap/": true,
@@ -271,7 +287,7 @@
      {
       "scope": "default",
       "registered_harnesses": "[\"cursor\"]",
-      "updated_at": "2026-12-11T07:50:50.830Z"
+      "updated_at": "2026-12-11T08:09:35.801Z"
      }
     ],
     "schema_version": [
@@ -622,7 +638,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "→ project $HOME/proj\n",
-   "stderr": "(node:146) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "stderr": "(node:137) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
    "code": 1,
    "after": {
     "files": {
@@ -949,7 +965,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:383) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
+   "stderr": "(node:386) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Unrecognized source \"x\". Use owner/repo, a Git URL, or a local path.\n",
    "code": 1
   },
   {
@@ -1380,7 +1396,7 @@
      ".harnesstap/": true,
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
-     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003�Mo�0\u0010�9�W �\tk>\f��zˡ����Q�,\u00186n���Y\u0005U��a�_U�6\u0012\u001bE��b13�\u0007�~�p��\u000e�䄸5�����\u0017фdyLi��y�ƞO�\u001f��zm��}O�\n�T�\\��\u0012.��_q�g<\u0007������Q�$\u0014�?\u0005�\u0002Ě+)Z\u0010f�C����)IP�S\u0010.J)j�\n�i)f��\t���o��\u0011=֟ؐOf���\\�\u001fg�\u001fl>\u0001��w�6��V�����\u0015\\�^�\\��Oٖ�{0]�J��/��7�J3�k��������n�/�4��k#�����زh�=�cJ�֟\u0006Q�F��\u0006m���\u0006zh\u001b.�͞�\u0019�\u0006;�0\u001f�\u000fV�F�v��4�kk�u��4�\u001e�:�g�ރ(\u0007��\u0018o��Nɶ3P�w>{|m1_@�h��5h3�\u001b�9��y~��$K���`��zr���h\u000fx褲��`΍AL��\"�/��3ɗ�,S\u0012�w��`��E){�'���T\u001cev�1�E��\u0015\u0014ݡW�s�`��tamW�\u0006��{��C\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A���\tf\u0004\u0003�\u0000(\u0000\u0000"
+     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004\f\u000b��[o94R�V=4��\u0005��\r��6��*�^{��\u001b�i+�U��.\u00163�x��\u001f\b#ov�%'ĭq�\u001d�Oxq� 4OrJS\u001b�i�y~6�h��kÔ�{BV𫺗�0�~Ņ��\u001cl������q��i��\u0004�\u0011�5WR� �L����OҘ��� �J)j�\n�j)f��\tL����gqv�?YX����9�?�����\u0007�O@��ݥ\r(�\u0015�+��n\u0005��W.���c�e�\u001eLװ\u0012���W\\�\u0006\\)%�K]��ֆ\u001f��{~\u0006��\u0014�\\\u001b�����Ɩśۃ;�\u0004h�q\u0010�~��k�v��i�����>��)��k��\b�a�`5k4�6ﻊ��n��V]�JH��ᩓ}�o=�rp���f��l;\u0003մ���\u0016�/\b��\t^�6�\u0001^�����_�\u0014�\n6�_�.t\u001e��\u0003\u001e:���.�sc���^��E\u001c\"o���2ICB�`b䢔�pգu'?\u0015G�����v\u0013�l�\n��ЫӜ.X�<]X�ռ���^��\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010d>~\u0000�8��\u0000(\u0000\u0000"
     },
     "tables": {
      "schema_version": [
@@ -2124,7 +2140,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
+   "stderr": "(node:786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
    "code": 1,
    "after": {
     "files": {
@@ -3015,7 +3031,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1031) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No harnesses configured. Run ht harness project set or ht harness set.\n",
+   "stderr": "(node:1026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No harnesses configured. Run ht harness project set or ht harness set.\n",
    "code": 1,
    "after": {
     "files": {
@@ -3468,7 +3484,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
-   "stderr": "(node:1193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -4043,7 +4059,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "stderr": "(node:1396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
    "code": 1,
    "after": {
     "files": {
@@ -4320,7 +4336,7 @@
      ".harnesstap/": true,
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
-     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004\f�A�[o94R�V=4��\u0005��\r��6����{m��[�i#�Q��.��a<��o\b#ov�%'�]�\u001e\\��b� Y�P�,l<�R��t��<�׆)�����Ou���(a�5��\u000b=�>\u0018�������EJP�S\u0010F �\\Iт03m��?II����0*���*����i\r'p���՟��X�X����9�?��Ǚ�\u0007�O@��ݭ\r(�\u0015�+��~\u0005��W.���c�e�\u001eLװ\u0012���W\\�\u0006\\iF~-u�[\u001b~<߯�\u0005��R\\rm��|�-7�,\u001e\u001e\u000f�\u0012����(����]��S�M\u0003�i\u001b.�횂\u0019�\u0006;�0\u001fw/V�F�n��8�kk�u��4��<u����\u0007Qn\\�b��e:%��@5�|���b��0j��5h3�\t���<?��\"����`��zt���`\u000fx褲��`΍�=���8����$_R�L\u0017�;�~\r&F.J�\u000bW=Zw�Sq�ٟ57�C����+(�C�Ns�`��tamW�\u0006v�{��C\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A���\tj��\u0001\u0000(\u0000\u0000"
+     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004lv�fo���HUZ��(B\u0016\f\u001b7`S۬���{m�첉�4��*�|\u0017kg��߿�0�f�X2B�J��`}ģɂ�Y��if�v!���?��u�0����%����\u001b%�ں[s�g<\u0007��I���S�H\u0016��1\b#\u0010\u001b��h@��\u000e�����1E��A\u0018\u0015RT|\u001d~�R̴�\u00138].�B������?�i�\u0003�s���~��\u0004\u0004+���\u0001\u0005�\u0002}{��߯�Bv�����m��\u0003�֬��i�%\u0017�\u0001W���.~}c�\u000f��=���\\�\u000b��T�\u0007�pc���xp˔\u0000�?��؏6>w\u0005�N56\rt��\\�\u0005�=\u00053|\u0003v\u001ea>�^�b����][�q�m�ƪ�Z\tix�?v����\u0003Q�.U2^�2��Mk��v>y��b�\u0005a�0�+�f�\u001b�%��Y���'\u0014�\f\u0006�oF\u0017:�\u000f���V*{�s��\u0018�$N�h|F�g�nE�Wq\u0016�4�\u001aL��\u0017�\u0013�z���Oœ�����\u0019\u0002\\\u0014uWB�\u001ezu��9+��sk��װs�[t\u001c� \b� \b� \b� \b� \b� \b���O\\�6\u0004\u0000(\u0000\u0000"
     },
     "tables": {
      "schema_version": [
@@ -4686,7 +4702,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
+   "stderr": "(node:2257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: File not found: $HOME/proj/x.\n",
    "code": 1
   },
   {
@@ -5736,7 +5752,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\n",
-   "stderr": "(node:3104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:3061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -6017,7 +6033,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "stderr": "(node:3459) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
    "code": 1
   },
   {
@@ -6407,6 +6423,142 @@
    }
   },
   {
+   "state": "legacymkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: no plugin depends on formatter@m, so there is nothing to install. Add it with ht plugin add formatter@m --to <plugin>, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/marketplaces/": true,
+     ".harnesstap/config.json": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"m\",\n        \"url\": \"git@github.com:acme/m.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "legacymkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@n"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@n: marketplace n is not configured. Add it with ht marketplace add <git-url> --name n, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.json": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"m\",\n        \"url\": \"git@github.com:acme/m.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "legacymkt",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@n",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@n\",\n      \"reason\": \"marketplace n is not configured. Add it with ht marketplace add <git-url> --name n, then run this command again\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.json": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"m\",\n        \"url\": \"git@github.com:acme/m.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "badconfig",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m"
+   ],
+   "stdout": "",
+   "stderr": "Error: Could not install formatter@m: marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ plugins: [unclosed\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "badconfig",
+   "args": [
+    "resource",
+    "sync",
+    "formatter@m",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"checked\": 0,\n  \"updated\": [],\n  \"stale\": [],\n  \"unchanged\": [],\n  \"skipped\": [],\n  \"failed\": [\n    {\n      \"ref\": \"formatter@m\",\n      \"reason\": \"marketplace m is not configured. Add it with ht marketplace add <git-url> --name m, then run this command again\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{ plugins: [unclosed\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "plugin",
    "args": [
     "resource",
@@ -6763,7 +6915,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "→ project $HOME/proj\n",
-   "stderr": "(node:3848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+   "stderr": "(node:3896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
    "code": 1,
    "after": {
     "files": {
@@ -7242,7 +7394,7 @@
        "id": "<id>",
        "git_origin": "",
        "local_id": "path:$HOME",
-       "name": "313",
+       "name": "318",
        "local_path": "$HOME",
        "tracked_at": "",
        "created_at": "<ts>"
@@ -7295,7 +7447,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:4432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+   "stderr": "(node:4455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
    "code": 1
   },
   {

@@ -44,6 +44,9 @@ const states = {
   pluginsrc: { files: { "proj/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n" } },
   // A registered marketplace, a Claude marketplace folder, a plugin with no resources.
   mkt: { files: { ".harnesstap/config.jsonc": `${JSON.stringify({ plugins: { marketplaces: [{ name: "team-marketplace", url: "https://example.com/team.git", platforms: ["claude-code"] }] } }, null, 2)}\n` } },
+  // A legacy config.json that registers `m`, and a config.jsonc that does not parse.
+  legacymkt: { files: { ".harnesstap/config.json": `${JSON.stringify({ plugins: { marketplaces: [{ name: "m", url: "git@github.com:acme/m.git", platforms: ["claude-code"] }] } }, null, 2)}\n` } },
+  badconfig: { files: { ".harnesstap/config.jsonc": "{ plugins: [unclosed\n" } },
   claudemkt: { files: { ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n" } },
   plugin: { setup: [["plugin", "create", "solo"]] },
 };
@@ -113,6 +116,8 @@ const argvs = {
   lib: [exp("x", "--plugin", "mine"), exp("x", "--plugin", "nope"), sync(), sync("--format", "json"), sync("formatter@m"), mirror(".")],
   mkt: [sync("formatter@team-marketplace"), sync("formatter@m"), sync("formatter@m", "--format", "json")],
   claudemkt: [sync("formatter@other"), sync("formatter@m")],
+  legacymkt: [sync("formatter@m"), sync("formatter@n"), sync("formatter@n", "--format", "json")],
+  badconfig: [sync("formatter@m"), sync("formatter@m", "--format", "json")],
   plugin: [sync("formatter@m"), sync()],
   apm: [...compiles, add("notes.txt"), imp("notes.txt"), imp("apm.yml")],
   apmdeps: [compile(), compile("--dry-run")],
