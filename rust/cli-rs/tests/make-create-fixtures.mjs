@@ -96,12 +96,16 @@ const profileCreate = [
   rc("fresh", "--from-home", "--on-conflict", "replace"), rc("fresh", "--from-project", "."), rc("fresh", "--use"), rc("fresh", "--use", "--format", "json"),
   rc("fresh", "--from", "./nowhere"), rc("empty", "--format", "xml"),
   ...colored(["profile", "create", "fresh"]), c(["profile", "create", "fresh", "--no-color"], on("3")),
+  ...colored(["profile", "create", "empty"]), ...colored(["profile", "create", "fresh", "--format", "xml"]),
+  ...colored(["profile", "create", "fresh", "--preview"]),
 ];
 const profileCreateLib = [
   ...profileCreate,
   rc("work"), rc("work", "--format", "json"), rc("mine"), rc("mine", "--format", "json"), rc("stack"), rc("stack", "--format", "json"),
   rc("stack", "--version", "1.0.0"), rc("stack", "--version", "9.0.0"), rc("work", "--version", "2.0.0"), rc("cat-plugin"), rc("caf\u00e9"),
   rc("mine", "--version", "1.0.0", "--format", "json"),
+  ...colored(["profile", "create", "work"]), ...colored(["profile", "create", "mine"]),
+  ...colored(["profile", "create", "stack", "--version", "9.0.0"]), ...colored(["profile", "delete", "mine"]),
 ];
 const profileDelete = [
   rd("old-profile"), rd(""), rd("empty"), rd(" empty "), rd("nope", "--format", "xml"), rd("nope", "--format", "json"), rd("nope", "--plugin", "-y"),

@@ -3860,6 +3860,9 @@ fn create_runs_match_the_original() {
             "[nodb] profile create fresh --from ./nowhere",
             "[nodb] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile delete nope --format xml",
             "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin create x --from ./nowhere",
@@ -3877,6 +3880,13 @@ fn create_runs_match_the_original() {
             "[lib] profile create fresh --from ./nowhere",
             "[lib] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile create stack --version 9.0.0 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[lib] profile delete mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile delete nope --format xml",
             "[lib] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile delete work",
@@ -3893,7 +3903,69 @@ fn create_runs_match_the_original() {
             "[claude] profile create fresh -y",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 210, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 230, "answered");
+}
+
+/// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
+/// ask to enable the profile: it hands back with nothing written, unless `-y`,
+/// `--no-interactive` or JSON keep the prompt off.
+#[test]
+fn profile_create_hands_back_where_it_may_prompt() {
+    struct Tty(InHome);
+    impl Host for Tty {
+        fn var(&self, name: &str) -> Option<String> {
+            match name {
+                "CI" | "HARNESSTAP_NO_INTERACTIVE" | "FORCE_COLOR" => None,
+                // Colors off: a colored terminal hands back every `ui` line anyway.
+                "NO_COLOR" => Some("1".into()),
+                "TERM" => Some("xterm-256color".into()),
+                _ => self.0.var(name),
+            }
+        }
+        fn stdout_is_tty(&self) -> bool {
+            true
+        }
+        fn stderr_is_tty(&self) -> bool {
+            true
+        }
+        fn stdin_is_tty(&self) -> bool {
+            true
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            ProfileNames::Names(Vec::new())
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/create-runs.json"))
+        .expect("fixtures/create-runs.json");
+    let base = "/tmp/ht-cli-create-tty-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let cases: [(&[&str], bool); 4] = [
+        (&["profile", "create", "fresh"], false),
+        (&["profile", "create", "fresh", "-y"], true),
+        (&["profile", "create", "fresh", "--no-interactive"], true),
+        (&["profile", "create", "fresh", "--format", "json"], true),
+    ];
+    for (i, (args, answered)) in cases.into_iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states["lib"]);
+        let before = harness_snapshot(&home);
+        let in_home = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let outcome = cli_rs::run(&mut Tty(in_home), "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
+        if !answered {
+            assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
 }
 
 /// On a TTY, tables and the `show` panel hand back (sized to the terminal), and so does a
