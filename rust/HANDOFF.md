@@ -35,8 +35,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect, branches and plugins up to their
   local and network hand-backs), library plugins,
   resources (list and create), resource directories, resource detail, files and delete plan,
-  `POST /v1/migrate/detect-import-scope`, `POST /v1/bootstrap` and `POST /v1/migrate/export`
-  (partial). The rest
+  `POST /v1/migrate/detect-import-scope`, `POST /v1/bootstrap`, `POST /v1/migrate/export`
+  (partial) and `GET /v1/status` (partial: a missing or untagged active profile). The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
@@ -90,7 +90,7 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    `profile preview`, `stash` and `pull`, `pack --verbose`, `migrate export`,
    `environment show --plugin`; then the hand-backs inside answered groups (`environment`,
    `profile`, `plugin` writes, `marketplace`, `harness sync`), one group per pull request.
-4. The remaining sidecar routes: `GET /v1/status`, `POST /v1/switch`
+4. The remaining sidecar routes: `POST /v1/switch`
    with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
    import, `GET /v1/discover/search`, marketplace
    reachability, cloud profiles and pull, the cloud and GitHub device logins (login, poll
@@ -99,18 +99,20 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    track an MCP server or stack a Claude plugin config, home and project profile create past
    the name checks, marketplace adds, detect, branches and plugins, harness sync, migrate
    export of a plugin, a resource or a library with plugins or environments, file diff,
-   restore file, stash writes, apply preview), then the parity routes. The stash 409
-   "switch in progress" reads the switch registry the sidecar keeps in memory (#846): the
-   Rust server needs its own registry before the cutover. Cutover gate, same kind: the cloud
+   restore file, stash writes, apply preview, `GET /v1/status`), then the parity routes. The
+   stash 409 "switch in progress" and `GET /v1/status`'s `switching` (with its yellow
+   `switching` panel) read the switch registry the sidecar keeps in memory (#846): Rust answers
+   status as if no switch ran, so the Rust server needs its own registry before the cutover.
+   Cutover gate, same kind: the cloud
    and GitHub device logins keep their pending login in the sidecar's memory, which
    `GET /v1/cloud/auth` and `GET /v1/github/auth` report as `pendingLogin` and both logouts
    clear (#883). Rust cannot see it, so before those four routes serve live traffic the Rust
    server needs its own pending store and login, poll and cancel must be ported to it (a hard wave 4 gate).
-   Profiles that stack other plugins
-   are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
-   profile status (`detectGlobalProfileStatus`) still needs the global apply dry run
-   (`applyProfilePlugin` with `dryRun`), then the live harness rows, the panel, host managed
-   skills and updates.
+   Profiles that stack other plugins are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
+   profile status (`detectGlobalProfileStatus`; `GET /v1/status` answers only a missing or
+   untagged active profile) still needs the global apply dry run
+   (`applyProfilePlugin` with `dryRun`), then the live harness rows, the rest of the panel and
+   host managed skills.
 
 ## Decisions that matter now
 

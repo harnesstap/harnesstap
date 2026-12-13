@@ -48,6 +48,7 @@ mod profile_tag;
 mod profiles;
 mod resource_directories;
 mod stash;
+mod status;
 mod sync;
 mod telemetry;
 
@@ -167,6 +168,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     let target = Target::parse(&request.target)?;
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
+        ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
         ("POST", "/v1/bootstrap") => bootstrap::handle_bootstrap(request, ctx)?,
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,

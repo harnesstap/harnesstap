@@ -1,0 +1,2 @@
+{"name": "status-harness-files-01-fast", "method": "GET", "path": "/v1/status?depth=fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-harness-files-02-fast-harness", "method": "GET", "path": "/v1/status?depth=fast&harness=claude-code", "headers": {"Authorization": "Bearer ht-replay-token"}}
