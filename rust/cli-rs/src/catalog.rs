@@ -65,6 +65,25 @@ impl Catalog {
         );
         cloud_rs::fetch_refused(&url)
     }
+
+    /// `downloadCatalogPackage`'s scope check with no account (`isSelectorInCatalogScope` over
+    /// the default scope, which holds only the open catalog orgs): the `formatOutOfScopeMessage`
+    /// error it throws before any request. `None` for an org in scope (the download goes out).
+    pub fn out_of_scope(&self, org: &str, catalog: &str, name: &str) -> Option<String> {
+        let normalized = trim(org).to_lowercase();
+        if cloud_rs::OPEN_CATALOG_ORG_ALIASES.contains(&normalized.as_str()) {
+            return None;
+        }
+        // formatPublishedSelector
+        let selector = if catalog == "default" {
+            format!("{org}/{name}")
+        } else {
+            format!("{org}/{catalog}/{name}")
+        };
+        Some(format!(
+            "Plugin {selector} is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin {selector}"
+        ))
+    }
 }
 
 /// `isBareInstallSelector` (`src/services/plugin-bare-name-resolve.ts`).

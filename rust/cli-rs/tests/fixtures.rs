@@ -3633,7 +3633,8 @@ fn profile_runs_match_the_original() {
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
 /// catalog lookup of `apply`, `profile use`, `profile switch`, `plugin pull` and `profile pull`
-/// on a port Node's fetch refuses before any connection, with no database, an empty one, a
+/// on a port Node's fetch refuses before any connection, `apply` of published selectors in and
+/// out of the catalog scope, with no database, an empty one, a
 /// library, an accounts file, catalog settings, the public catalog off, other base URLs, the
 /// `--no-pull` and `--dry-run` refusals, and colors. An answered run must print and leave what
 /// the original did; a run handed back must leave every file and row untouched.
@@ -3730,12 +3731,28 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] plugin pull team-base {\"HARNESSTAP_PUBLIC_CATALOG\":\"no\"}".to_owned(),
         "[nodb] profile pull harnesstap-cloud/default/work@1.0.0".to_owned(),
         "[nodb] apply team-base {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}".to_owned(),
-        "[lib] profile use work".to_owned(),
-        "[lib] profile switch work".to_owned(),
-        "[lib] profile use plain".to_owned(),
-        "[lib] profile use catty".to_owned(),
-        "[lib] profile use work --no-pull".to_owned(),
     ];
+    // A published selector of an open catalog org (the download goes out), two failing
+    // selectors (which one the original reports depends on timing) and the colored `→ project`
+    // line of `apply`.
+    let published = [
+        "apply harnessdeck-cloud/default/x",
+        "apply acme/x ./build/my-pkg",
+        "apply acme/x {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+    ];
+    expected.extend(published.iter().map(|argv| format!("[nodb] {argv}")));
+    expected.extend(
+        [
+            "profile use work",
+            "profile switch work",
+            "profile use plain",
+            "profile use catty",
+            "profile use work --no-pull",
+        ]
+        .iter()
+        .chain(&published)
+        .map(|argv| format!("[lib] {argv}")),
+    );
     for state in ["accounts", "registered", "no-public"] {
         for argv in [
             "apply team-base",
@@ -3747,9 +3764,22 @@ fn catalog_lookup_runs_match_the_original() {
         ] {
             expected.push(format!("[{state}] {argv}"));
         }
+        // An accounts file or catalog settings: the scope the original reads is not ported.
+        if state != "no-public" {
+            for argv in [
+                "apply ./build/my-pkg",
+                "apply ./build/my-pkg --format json",
+                "apply acme/internal/x@1.0.0",
+            ]
+            .iter()
+            .chain(&published)
+            {
+                expected.push(format!("[{state}] {argv}"));
+            }
+        }
     }
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 68, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 91, "answered");
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`

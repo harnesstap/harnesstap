@@ -1894,6 +1894,254 @@
    }
   },
   {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./build/my-pkg",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/internal/x@1.0.0"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "HARNESSTAP-CLOUD/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: HARNESSTAP-CLOUD/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "harnessdeck-cloud/default/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnessdeck-cloud/default/x/versions/latest/package.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "café/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: café/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/x",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/x",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "empty",
    "args": [
     "apply",
@@ -2092,6 +2340,114 @@
    "code": 1
   },
   {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./build/my-pkg",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "acme/internal/x@1.0.0"
+   ],
+   "stdout": "→ project $HOME/proj\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "HARNESSTAP-CLOUD/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: HARNESSTAP-CLOUD/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "harnessdeck-cloud/default/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnessdeck-cloud/default/x/versions/latest/package.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "café/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: café/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "acme/x",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "acme/x",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
    "state": "accounts",
    "args": [
     "apply",
@@ -2248,6 +2604,264 @@
    }
   },
   {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "./build/my-pkg",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "acme/internal/x@1.0.0"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "HARNESSTAP-CLOUD/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: HARNESSTAP-CLOUD/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "harnessdeck-cloud/default/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnessdeck-cloud/default/x/versions/latest/package.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "café/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: café/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "acme/x",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "acme/x",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "registered",
    "args": [
     "apply",
@@ -2386,6 +3000,264 @@
    ],
    "stdout": "",
    "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "./build/my-pkg",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin ./build/my-pkg is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin ./build/my-pkg.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "acme/internal/x@1.0.0"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "HARNESSTAP-CLOUD/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: HARNESSTAP-CLOUD/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "harnessdeck-cloud/default/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnessdeck-cloud/default/x/versions/latest/package.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "café/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: café/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "acme/x",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "acme/x",
+    "./build/my-pkg"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
    "code": 1,
    "after": {
     "files": {
@@ -2542,6 +3414,31 @@
    ],
    "stdout": "",
    "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "apply",
+    "acme/x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
    "code": 1,
    "after": {
     "files": {
