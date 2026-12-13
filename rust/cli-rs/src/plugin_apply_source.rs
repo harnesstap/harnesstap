@@ -1,7 +1,9 @@
 //! The port of `src/services/plugin-apply-source.ts`, local half: which plugin an apply
 //! selector names, from the local library or a plugin export path, and a bare name's catalog
-//! lookup (`resolveBareNameFromCatalog`) when it is refused before any connection. What reaches
-//! the network (a plugin URL, a catalog lookup or install) or would prompt is held.
+//! lookup (`resolveBareNameFromCatalog`) when it is refused before any connection, and a published
+//! selector whose org is out of the catalog scope (refused by `downloadCatalogPackage` before
+//! any request). What reaches the network (a plugin URL, a catalog lookup or install) or would
+//! prompt is held.
 
 use apm_bundle_rs::{
     is_ap_envelope_path, is_plugin_package_directory, is_zip_bundle_path,
@@ -12,8 +14,8 @@ use models_rs::Ctx;
 use crate::catalog::Catalog;
 use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
 use plugin_model_rs::{
-    Plugin, format_published_plugin_selector, get_plugin_by_catalog_version, get_plugin_by_name,
-    get_plugin_by_published_identity, list_latest_published_plugins_by_slug,
+    Plugin, format_published_plugin_selector, get_plugin, get_plugin_by_catalog_version,
+    get_plugin_by_name, get_plugin_by_published_identity, list_latest_published_plugins_by_slug,
     resolve_plugin_selector,
 };
 use resolve_rs::plugin_constraints::satisfies_constraint;
@@ -231,5 +233,25 @@ pub fn resolve_apply_plugin_source(
             ],
         ));
     }
-    Err(held(selector, "installs the plugin from the catalog"))
+    // installPluginFromCatalog: assertInstallPluginNameAvailable, then downloadCatalogPackage,
+    // which refuses an org out of scope before any request when there is no account.
+    let installs = || held(selector, "installs the plugin from the catalog");
+    let (
+        Some(scope),
+        Ok(ParsedPluginSelector::Published {
+            org, catalog, name, ..
+        }),
+    ) = (catalog, parse_plugin_selector(selector))
+    else {
+        return Err(installs());
+    };
+    if get_plugin(ctx, &name)
+        .map_err(SourceError::Thrown)?
+        .is_some()
+    {
+        return Err(installs());
+    }
+    Err(scope
+        .out_of_scope(&org, &catalog, &name)
+        .map_or_else(installs, SourceError::Thrown))
 }

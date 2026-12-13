@@ -1,5 +1,5 @@
-// Records the catalog lookups of `apply <name>`, `profile use`, `profile switch`, `plugin pull`
-// and `profile pull` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
+// Records the catalog lookups of `apply <name>` (and of a published selector), `profile use`,
+// `profile switch`, `plugin pull` and `profile pull` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
 // (`catalog_lookup_runs_match_the_original`), in the format of profile-runs.json: each case
 // gets its own HOME under a fixed folder, writes the state's files, makes the database with an
 // argv the original rejects when the state has `sql`, then runs the argv from HOME/proj with the
@@ -60,6 +60,14 @@ const main = [
   c(["apply", "team-base"]), c(["apply", "team-base", "--format", "json"]), c(["profile", "use", "work"]), c(["profile", "switch", "work"]),
   c(["plugin", "pull", "team-base"]), c(["profile", "pull", "team-base"]),
 ];
+// A published selector `apply` installs from the catalog: an org out of the default scope is
+// refused before any request, an open catalog org goes on to the download.
+const published = [
+  c(["apply", "./build/my-pkg"]), c(["apply", "./build/my-pkg", "--format", "json"]), c(["apply", "acme/x"]),
+  c(["apply", "acme/internal/x@1.0.0"]), c(["apply", "HARNESSTAP-CLOUD/x"]), c(["apply", "harnessdeck-cloud/default/x"]),
+  c(["apply", "caf\u00e9/x"]), c(["apply", "acme/x", "--dry-run"]), c(["apply", "acme/x", "./build/my-pkg"]),
+  c(["apply", "acme/x"], { NO_COLOR: null, FORCE_COLOR: "1" }),
+];
 const argvs = {
   nodb: [
     ...main,
@@ -79,16 +87,16 @@ const argvs = {
     c(["plugin", "pull", "acme/internal/x"]), c(["plugin", "pull", "x.ap.json"]), c(["plugin", "pull", "team-base"], { HARNESSTAP_PUBLIC_CATALOG: "no" }),
     c(["profile", "pull", "harnesstap-cloud/default/work@1.0.0"]), c(["plugin", "pull", "team-base", "--as", "mine"]),
     c(["apply", "team-base"], { NO_COLOR: null, FORCE_COLOR: "1" }), c(["plugin", "pull", "team-base"], { NO_COLOR: null, FORCE_COLOR: "1" }),
-    c(["profile", "use", "work"], { NO_COLOR: null, FORCE_COLOR: "3" }),
+    c(["profile", "use", "work"], { NO_COLOR: null, FORCE_COLOR: "3" }), ...published,
   ],
   empty: main,
   lib: [
     ...main, c(["profile", "use", "plain"]), c(["profile", "use", "catty"]), c(["apply", "work"]), c(["apply", "work", "team-base"]),
-    c(["plugin", "pull", "work"]), c(["profile", "use", "work", "--no-pull"]),
+    c(["plugin", "pull", "work"]), c(["profile", "use", "work", "--no-pull"]), ...published,
   ],
-  accounts: main,
-  registered: main,
-  "no-public": main,
+  accounts: [...main, ...published],
+  registered: [...main, ...published],
+  "no-public": [...main, c(["apply", "acme/x"])],
   "other-config": main,
 };
 
