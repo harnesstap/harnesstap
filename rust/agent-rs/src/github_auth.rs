@@ -39,13 +39,17 @@ fn session_path(ctx: &Ctx) -> String {
 }
 
 /// `loadGithubSession`: the session when it reads, parses and has a `clientId` string and a
-/// non-empty `accessToken` string.
-fn load_session(path: &str) -> Option<JsonValue> {
-    let bytes = std::fs::read(path).ok()?;
-    let session = js_json_rs::parse(&String::from_utf8_lossy(&bytes)).ok()?;
+/// non-empty `accessToken` string. `None` holds.
+fn load_session(path: &str) -> Option<Option<JsonValue>> {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Some(None);
+    };
+    let Ok(session) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? else {
+        return Some(None);
+    };
     let valid = matches!(session.get("clientId"), Some(JsonValue::String(_)))
         && matches!(session.get("accessToken"), Some(JsonValue::String(t)) if !t.is_empty());
-    valid.then_some(session)
+    Some(valid.then_some(session))
 }
 
 fn now_seconds() -> f64 {
@@ -58,7 +62,7 @@ fn now_seconds() -> f64 {
 /// `buildStatus`; `None` where `ensureGithubSessionAccess` would refresh over the network.
 fn status(ctx: &Ctx) -> Option<Value> {
     let mut out = Map::new();
-    let Some(session) = load_session(&session_path(ctx)) else {
+    let Some(session) = load_session(&session_path(ctx))? else {
         out.insert("authenticated".into(), false.into());
         out.insert("clientId".into(), client_id(ctx).into());
         return Some(Value::Object(out));

@@ -31,7 +31,8 @@ fn load_store(path: &str) -> Result<Option<JsonValue>, ()> {
         return Ok(None);
     }
     let bytes = std::fs::read(path).map_err(|_| ())?;
-    let Ok(store) = js_json_rs::parse(&String::from_utf8_lossy(&bytes)) else {
+    let Ok(store) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)).ok_or(())?
+    else {
         return Ok(None);
     };
     match &store {

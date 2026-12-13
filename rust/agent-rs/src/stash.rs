@@ -80,7 +80,8 @@ fn list_entries(path: &str) -> Result<Vec<Value>, ()> {
     let Ok(bytes) = std::fs::read(path) else {
         return Ok(Vec::new());
     };
-    let Ok(parsed) = js_json_rs::parse(&String::from_utf8_lossy(&bytes)) else {
+    let Ok(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)).ok_or(())?
+    else {
         return Ok(Vec::new());
     };
     let Some(JsonValue::Array(entries)) = parsed.get("entries") else {

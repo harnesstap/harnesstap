@@ -108,16 +108,15 @@ fn stored_catalog_plugins(harnesstap_dir: &str, name: &str) -> Option<Vec<JsonVa
     {
         return None;
     }
-    // `serde_json` first: it bounds the nesting `js_json_rs` builds (and drops) recursively,
-    // and refuses infinite numbers.
+    let parsed = crate::body::parse_file_json(&text)?;
+    // `serde_json` refuses infinite numbers.
     let checked = serde_json::from_str::<Value>(&text);
-    if let Err(e) = &checked {
-        let message = e.to_string();
-        if message.contains("recursion limit") || message.contains("out of range") {
-            return None;
-        }
+    if let Err(e) = &checked
+        && e.to_string().contains("out of range")
+    {
+        return None;
     }
-    let Ok(raw) = js_json_rs::parse(&text) else {
+    let Ok(raw) = parsed else {
         return Some(Vec::new());
     };
     checked.ok()?;

@@ -43,12 +43,17 @@ pub fn model<'a>(db: &'a Db, env: &'a dyn Env) -> models_rs::Ctx<'a> {
 }
 
 /// `readActiveEnvironmentName` and `getActiveProfileName`'s read: a non-empty string `name`.
-fn read_name_file(path: &str) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
-    match js_json_rs::parse(&text).ok()?.get("name")? {
-        js_json_rs::JsonValue::String(s) if !s.is_empty() => Some(s.clone()),
+/// `Err` where the file nests too deep to read.
+fn read_name_file(path: &str) -> Result<Option<String>, String> {
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Ok(None);
+    };
+    let parsed = crate::body::parse_file_json(&text)
+        .ok_or_else(|| format!("{path}: JSON nested too deep"))?;
+    Ok(match parsed.as_ref().ok().and_then(|v| v.get("name")) {
+        Some(js_json_rs::JsonValue::String(s)) if !s.is_empty() => Some(s.clone()),
         _ => None,
-    }
+    })
 }
 
 /// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
@@ -147,7 +152,7 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     {
         models_rs::environment::create_environment(&model, "default", Some("Default environment"))
             .map_err(|e| e.to_string())?;
-        environment_pointer = read_name_file(&environment_file).is_none();
+        environment_pointer = read_name_file(&environment_file)?.is_none();
     }
     // scanAndPersistHomeDefaults
     let (results, _warnings) =
@@ -171,7 +176,7 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     .map_err(|e| e.to_string())?;
     reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").map_err(|e| e.to_string())?;
     // seedDefaultProfileFromLibrary
-    let active = read_name_file(&profile_file).is_some_and(|n| emit_rs::js::trim(&n) != "empty");
+    let active = read_name_file(&profile_file)?.is_some_and(|n| emit_rs::js::trim(&n) != "empty");
     let profile_pointer = seed_default_profile(&model, active)?;
     if environment_pointer {
         write_name_file(&dir, "active-environment.json", "default")?;
