@@ -1,5 +1,5 @@
 // Records the catalog lookups of `apply <name>` (and of a published selector), `profile use`,
-// `profile switch`, `plugin pull` and `profile pull` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
+// `profile switch`, `plugin pull`, `profile pull`, `mcp` and `auth` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
 // (`catalog_lookup_runs_match_the_original`), in the format of profile-runs.json: each case
 // gets its own HOME under a fixed folder, writes the state's files, makes the database with an
 // argv the original rejects when the state has `sql`, then runs the argv from HOME/proj with the
@@ -51,6 +51,8 @@ const states = {
   registered: { files: { ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n" } },
   "no-public": { files: { ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n" } },
   "other-config": { files: { ".harnesstap/config.jsonc": "// settings\n{\"updates\":{\"mode\":\"off\"},}\n" } },
+  // `mcp install` edits it: handed back.
+  apm: { files: { "proj/apm.yml": "name: proj\nversion: 1.0.0\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -68,8 +70,27 @@ const published = [
   c(["apply", "caf\u00e9/x"]), c(["apply", "acme/x", "--dry-run"]), c(["apply", "acme/x", "./build/my-pkg"]),
   c(["apply", "acme/x"], { NO_COLOR: null, FORCE_COLOR: "1" }),
 ];
+// The MCP Registry (`HARNESSTAP_MCP_REGISTRY_URL`) and `auth`, refused or with no account.
+const color = { NO_COLOR: null, FORCE_COLOR: "1" };
+const registry = (url) => ({ HARNESSTAP_MCP_REGISTRY_URL: url });
+const network = [
+  c(["mcp", "search", "github"]), c(["mcp", "search", " git hub ", "--limit", "5", "--cursor", "a b"]),
+  c(["mcp", "search", "x", "--limit", "abc"]), c(["mcp", "search", "x", "--limit", "007"]), c(["mcp", "search", " "]),
+  c(["mcp", "search", "x", "--format", "xml"]), c(["mcp", "search", "github"], registry(null)),
+  c(["mcp", "search", "github"], registry("http://127.0.0.1:9//")), c(["mcp", "search", "github"], registry("http://127.0.0.1:8")),
+  c(["mcp", "list"]), c(["mcp", "list", "--format", "json", "--limit", "0"]), c(["mcp", "list"], color),
+  c(["mcp", "show", "io.github.github/github-mcp-server"]), c(["mcp", "show", "a/b@1.0"]), c(["mcp", "show", "x@"]),
+  c(["mcp", "show", " "]), c(["mcp", "show", "caf\u00e9 (x)", "--format", "xml"]),
+  c(["mcp", "install", "io.github.github/github-mcp-server", "--target", "cursor"]), c(["mcp", "install", "x", "--project", "nope"]),
+  c(["mcp", "install", " "]),
+  c(["auth", "login"]), c(["auth", "login", "work"]), c(["auth", "login", "--base-url", "http://127.0.0.1:7/"]),
+  c(["auth", "login", "--base-url", "http://127.0.0.1:8"]), c(["auth", "login"], { HARNESSTAP_TELEMETRY: "1" }),
+  c(["a", "status"]), c(["auth", "status", "--format", "json", "--account", "x"]), c(["auth", "status", "--format", "xml"]),
+  c(["auth", "status"], color), c(["auth", "orgs"]), c(["auth", "orgs", "--format", "json"]), c(["auth", "orgs", "--switch", "org-slug"]),
+];
 const argvs = {
   nodb: [
+    ...network,
     ...main,
     ...names.flatMap((n) => [c(["apply", n]), c(["profile", "use", n]), c(["profile", "switch", n]), c(["plugin", "pull", n])]),
     c(["apply", "team-base", "my-overrides"]), c(["apply", "team-base", "acme/internal/x"]), c(["apply", "team-base", "--dry-run", "--project", "."]),
@@ -94,10 +115,11 @@ const argvs = {
     ...main, c(["profile", "use", "plain"]), c(["profile", "use", "catty"]), c(["apply", "work"]), c(["apply", "work", "team-base"]),
     c(["plugin", "pull", "work"]), c(["profile", "use", "work", "--no-pull"]), ...published,
   ],
-  accounts: [...main, ...published],
+  accounts: [...main, ...published, c(["auth", "status"]), c(["auth", "orgs"]), c(["auth", "login"]), c(["mcp", "list"])],
   registered: [...main, ...published],
   "no-public": [...main, c(["apply", "acme/x"])],
-  "other-config": main,
+  "other-config": [...main, c(["auth", "login"])],
+  apm: [c(["mcp", "install", "x"])],
 };
 
 function normHome(text, home) {

@@ -41,6 +41,7 @@ impl Host for Sandbox {
             "TERM" => "dumb",
             "TZ" => "UTC",
             "HARNESSTAP_CLOUD_URL" => "http://127.0.0.1:9",
+            "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
             // Never the real home: the runs that reach a database (`resource list` with a
             // bad type opens it before the error, as the original does) make it here.
             "HOME" => "/tmp/ht-cli-rs-sandbox",
@@ -3647,7 +3648,7 @@ fn profile_runs_match_the_original() {
 /// on a port Node's fetch refuses before any connection, `apply` of published selectors in and
 /// out of the catalog scope, with no database, an empty one, a
 /// library, an accounts file, catalog settings, the public catalog off, other base URLs, the
-/// `--no-pull` and `--dry-run` refusals, and colors. An answered run must print and leave what
+/// `--no-pull` and `--dry-run` refusals, colors, and the MCP Registry and `auth` refusals. An answered run must print and leave what
 /// the original did; a run handed back must leave every file and row untouched.
 #[test]
 fn catalog_lookup_runs_match_the_original() {
@@ -3723,7 +3724,22 @@ fn catalog_lookup_runs_match_the_original() {
     // the action, the `empty` profile, the public catalog off where the original goes on with
     // `resolveRemotePluginSelector`, `--org`, a colored destination line, profiles the library
     // holds or that are not tagged, and every run with an accounts file or catalog settings.
+    // The MCP Registry and `auth`: an empty query or identity, a `--limit` other than a plain
+    // integer, a request that would go out, telemetry on (`auth login` sends its connect
+    // events), an invalid `--format` thrown past `auth status`, an accounts file and an
+    // `apm.yml` that `mcp install` edits.
     let mut expected = vec![
+        "[nodb] mcp search x --limit abc".to_owned(),
+        "[nodb] mcp search x --limit 007".to_owned(),
+        "[nodb] mcp search  ".to_owned(),
+        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":null}".to_owned(),
+        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":\"http://127.0.0.1:8\"}"
+            .to_owned(),
+        "[nodb] mcp show  ".to_owned(),
+        "[nodb] mcp install  ".to_owned(),
+        "[nodb] auth login --base-url http://127.0.0.1:8".to_owned(),
+        "[nodb] auth login {\"HARNESSTAP_TELEMETRY\":\"1\"}".to_owned(),
+        "[nodb] auth status --format xml".to_owned(),
         "[nodb] profile use fatal: nope".to_owned(),
         "[nodb] apply team-base acme/internal/x".to_owned(),
         "[nodb] apply team-base --explain".to_owned(),
@@ -3788,9 +3804,15 @@ fn catalog_lookup_runs_match_the_original() {
                 expected.push(format!("[{state}] {argv}"));
             }
         }
+        if state == "accounts" {
+            for argv in ["auth status", "auth orgs", "auth login"] {
+                expected.push(format!("[{state}] {argv}"));
+            }
+        }
     }
+    expected.push("[apm] mcp install x".to_owned());
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 91, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 115, "answered");
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`

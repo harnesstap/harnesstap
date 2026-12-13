@@ -160,9 +160,416 @@
     "proj/": true
    },
    "tables": {}
+  },
+  "apm": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+   },
+   "tables": {}
   }
  },
  "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "github"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?search=github&version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    " git hub ",
+    "--limit",
+    "5",
+    "--cursor",
+    "a b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?search=git+hub&version=latest&limit=5&cursor=a+b.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "x",
+    "--limit",
+    "abc"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?search=x&version=latest&limit=NaN.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "x",
+    "--limit",
+    "007"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?search=x&version=latest&limit=7.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "Error: Provide a search query.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "x",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?search=x&version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "github"
+   ],
+   "env": {
+    "HARNESSTAP_MCP_REGISTRY_URL": null
+   },
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): https://registry.modelcontextprotocol.io/v0.1/servers?search=github&version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "github"
+   ],
+   "env": {
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://127.0.0.1:9//"
+   },
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9//v0.1/servers?search=github&version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "search",
+    "github"
+   ],
+   "env": {
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://127.0.0.1:8"
+   },
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:8/v0.1/servers?search=github&version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json",
+    "--limit",
+    "0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?version=latest&limit=0.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "show",
+    "io.github.github/github-mcp-server"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.github%2Fgithub-mcp-server/versions/latest.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "show",
+    "a/b@1.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/a%2Fb/versions/1.0.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "show",
+    "x@"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/x%40/versions/latest.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "show",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "Error: Provide an MCP Registry identity (for example io.github.github/github-mcp-server).\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "show",
+    "café (x)",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/caf%C3%A9%20(x)/versions/latest.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "install",
+    "io.github.github/github-mcp-server",
+    "--target",
+    "cursor"
+   ],
+   "stdout": "",
+   "stderr": "Error: No apm.yml found under $HOME/proj. Run ht config init first.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "install",
+    "x",
+    "--project",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Directory not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "mcp",
+    "install",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "Error: Provide an MCP Registry identity (for example io.github.github/github-mcp-server).\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "login"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "login",
+    "work"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "login",
+    "--base-url",
+    "http://127.0.0.1:7/"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:7/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "login",
+    "--base-url",
+    "http://127.0.0.1:8"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:8/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "login"
+   ],
+   "env": {
+    "HARNESSTAP_TELEMETRY": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"1e599a33-93a1-47b1-86f6-2184044db0e3\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "a",
+    "status"
+   ],
+   "stdout": "⚠ Not authenticated to cloud.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "status",
+    "--format",
+    "json",
+    "--account",
+    "x"
+   ],
+   "stdout": "{}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "status",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "status"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[93m⚠ Not authenticated to cloud.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "orgs"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not authenticated to HarnessTap Cloud.\nRun ht auth login to sign in.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "orgs",
+    "--format",
+    "json"
+   ],
+   "stdout": "[]\n",
+   "stderr": "Error: Not authenticated to HarnessTap Cloud.\nRun ht auth login to sign in.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "auth",
+    "orgs",
+    "--switch",
+    "org-slug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not authenticated to HarnessTap Cloud.\nRun ht auth login to sign in.\n",
+   "code": 1
+  },
   {
    "state": "nodb",
    "args": [
@@ -2862,6 +3269,46 @@
    }
   },
   {
+   "state": "accounts",
+   "args": [
+    "auth",
+    "status"
+   ],
+   "stdout": "⚠ Not authenticated to cloud.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "auth",
+    "orgs"
+   ],
+   "stdout": "",
+   "stderr": "Error: Not authenticated to HarnessTap Cloud.\nRun ht auth login to sign in.\n",
+   "code": 1
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "auth",
+    "login"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers?version=latest&limit=20.\n",
+   "code": 1
+  },
+  {
    "state": "registered",
    "args": [
     "apply",
@@ -3604,6 +4051,75 @@
      "proj/": true
     },
     "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "other-config",
+   "args": [
+    "auth",
+    "login"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\n",
+   "code": 1
+  },
+  {
+   "state": "apm",
+   "args": [
+    "mcp",
+    "install",
+    "x"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/x/versions/latest.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/apm.yml": "name: proj\nversion: 1.0.0\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "proj",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Project plugin materialized from $HOME/proj/apm.yml",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
      "schema_version": [
       {
        "version": 45
