@@ -1,4 +1,4 @@
-// Records the read-only `profile` subcommands (`list`, `show`, `status`) of dist/bin.js, built
+// Records the read-only `profile` subcommands (`list`, `show`, `status`) and `stash` of dist/bin.js, built
 // with HT_RELEASE=1, for tests/fixtures.rs (`profile_runs_match_the_original`), in the format of
 // environment-runs.json: each case gets its own HOME under a fixed folder, writes the state's
 // files, makes the database with an argv the original rejects and runs the state's `sql` on it,
@@ -92,12 +92,18 @@ const states = {
   lapsed: { sql: library, files: pointer("lapsed") },
   cursor: { sql: library, files: { ...pointer("ghost"), ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n" } },
   claude: { sql: library, files: { ".claude.json": "{}\n" } },
+  locked: { sql: library, files: { ...pointer("work"), ".harnesstap/profile-apply.lock": "4242\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
 const list = ["profile", "list"];
 const show = ["profile", "show"];
 const status = ["profile", "status"];
+const stash = ["profile", "stash"];
+const stashAll = [
+  c(stash), c([...stash, "--format", "json"]), c([...stash, "--dry-run"]), c([...stash, "--harness", "claude-code"]),
+  c([...stash, "--on-conflict", "skip"]), c([...stash, "--on-conflict", "bogus"]), c([...stash, "--format", "xml"]),
+];
 const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
 const colored = (args) => [c(args, on("1")), c(args, on("3")), c([...args, "--no-color"], on("3")), c(args, { NO_COLOR: "1", FORCE_COLOR: "3" })];
 const statusAll = [
@@ -108,10 +114,10 @@ const statusAll = [
 const argvs = {
   nodb: [
     c(list), c([...list, "--format", "json"]), c([...list, "--format", "xml"]), c([...show, "x"]), c([...show, "x", "--format", "json"]),
-    c(show), c([...show, ""]), c([...show, "empty"]), ...statusAll,
+    c(show), c([...show, ""]), c([...show, "empty"]), ...statusAll, ...stashAll,
   ],
-  "nodb-ghost": [c(status), c([...status, "--check"])],
-  empty: [c(list), c(["p", "ls", "--format", "json"]), c([...list, "-s", "x"]), c([...show, "x"]), c(show), c(status), c([...status, "--check"])],
+  "nodb-ghost": [c(status), c([...status, "--check"]), c(stash)],
+  empty: [c(list), c(["p", "ls", "--format", "json"]), c([...list, "-s", "x"]), c([...show, "x"]), c(show), c(status), c([...status, "--check"]), c(stash)],
   lib: [
     c(list), c(["profile", "ls"]), c(["p", "list"]), c([...list, "--format", "json"]), c([...list, "-s", "WORK"]), c([...list, "--search", "  profile "]),
     c([...list, "-s", "project", "--format", "json"]), c([...list, "-s", "zzz"]), c([...list, "-s", "zzz", "--format", "json"]), c([...list, "-s", ""]),
@@ -131,14 +137,15 @@ const argvs = {
   uni: [c(list), c([...list, "--format", "json"]), c([...list, "-s", "caf\u00e9"]), c([...show, "caf\u00e9"]), c([...show, "caf\u00e9", "--format", "json"]), c(status)],
   work: [
     c(list), c([...list, "--format", "json"]), c([...show, "work"]), c([...show, "work", "--format", "json"]), c([...show, "team", "--format", "json"]),
-    c(status), c([...status, "--format", "json"]), c([...status, "--check"]),
+    c(status), c([...status, "--format", "json"]), c([...status, "--check"]), c(stash), c([...stash, "--dry-run", "--format", "json"]),
   ],
-  blank: [c(list), c(status), c([...status, "--check"]), ...colored(status)],
-  cleared: [c([...list, "--format", "json"]), c(status), c([...status, "--check"])],
-  number: [c(status), c([...show, "work", "--format", "json"])],
-  broken: [c(status), c([...status, "--check"]), c([...list, "--format", "json"])],
-  ghost: [...statusAll, c([...status, "--check", "--depth", "fast"]), ...colored(status), ...colored(list), ...colored([...show, "work"])],
+  blank: [c(list), c(status), c([...status, "--check"]), ...colored(status), c(stash), ...colored(stash)],
+  cleared: [c([...list, "--format", "json"]), c(status), c([...status, "--check"]), c(stash)],
+  number: [c(status), c([...show, "work", "--format", "json"]), c(stash)],
+  broken: [c(status), c([...status, "--check"]), c([...list, "--format", "json"]), c(stash)],
+  ghost: [...statusAll, c([...status, "--check", "--depth", "fast"]), ...colored(status), ...colored(list), ...colored([...show, "work"]), c(stash)],
   "ghost-uni": [c(status), c([...status, "--check"])],
+  locked: [c(stash), c([...stash, "--format", "json"]), c([...stash, "--on-conflict", "bogus"])],
   plain: [c(status), c([...status, "--check"]), c([...status, "--depth", "fast"]), ...colored(status)],
   lapsed: [c(status), c([...status, "--check"])],
   cursor: [c(status), c([...status, "--depth", "fast"]), c([...status, "--check", "--depth", "fast"])],
