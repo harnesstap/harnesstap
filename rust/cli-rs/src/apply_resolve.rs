@@ -9,6 +9,7 @@
 
 use std::path::Path;
 
+use apm_bundle_rs::{BundleError, load_verified_package_files};
 use apm_rs::project_config::find_project_config;
 use apm_rs::targets::{
     ResolveCompileTargetsInput, ResolvedCompileTargets, TargetError, resolve_compile_targets,
@@ -95,15 +96,30 @@ pub struct RootSelectors {
     pub root_plugin_ids: Vec<String>,
 }
 
+/// `inspectPluginExportFile(path)` when `loadVerifiedPackageFiles` throws a plain `Error` the port
+/// words like the original (a file it cannot read, a path it cannot tell): that error. `None`
+/// when it reads the package (the import is not ported) or throws anything else.
+fn export_error(path: &str, cwd: &str) -> Option<ApplyError> {
+    let resolved = db_rs::paths::posix_resolve(cwd, path);
+    match load_verified_package_files(&resolved) {
+        Err(BundleError::Error(message)) if !message.contains("(os error ") => {
+            Some(ApplyError::error(message))
+        }
+        _ => None,
+    }
+}
+
 /// `resolveApplyRootSelectors`. The original resolves every selector at once
 /// (`Promise.all`): a selector that goes to the network may still install while another one's
 /// error is reported, and with two errors the one reported depends on how many `await`s each
-/// took, so both cases are held.
+/// took, so both cases are held. `cwd` (`process.cwd()`) answers a plugin export path the
+/// original fails to read; without it every plugin export is held.
 pub fn resolve_apply_root_selectors(
     ctx: &Ctx,
     plugin_names: &[String],
     can_prompt: bool,
     catalog: Option<&crate::catalog::Catalog>,
+    cwd: Option<&str>,
 ) -> Result<RootSelectors, ApplyError> {
     let mut sources = Vec::new();
     let mut errors = Vec::new();
@@ -137,9 +153,13 @@ pub fn resolve_apply_root_selectors(
                 ));
             }
             ResolvedApplyPluginSource::PluginExport { path } => {
-                return Err(ApplyError::Held(format!(
-                    "Held: applying {path} inspects and imports the plugin export"
-                )));
+                return Err(cwd
+                    .and_then(|cwd| export_error(path, cwd))
+                    .unwrap_or_else(|| {
+                        ApplyError::Held(format!(
+                            "Held: applying {path} inspects and imports the plugin export"
+                        ))
+                    }));
             }
             ResolvedApplyPluginSource::Local { plugin_id } => {
                 let plugin = get_plugin_by_id(ctx, plugin_id)

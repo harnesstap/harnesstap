@@ -509,10 +509,11 @@ fn run(
 
     // `apply` has no `--account` or `--base-url`.
     let catalog = crate::catalog::catalog(&env, &db_rs::paths::harnesstap_dir(ctx), None);
-    let roots = match resolve_apply_root_selectors(mctx, selectors, false, catalog.as_ref()) {
-        Ok(roots) => roots,
-        Err(e) => return reported(out, e),
-    };
+    let roots =
+        match resolve_apply_root_selectors(mctx, selectors, false, catalog.as_ref(), Some(cwd)) {
+            Ok(roots) => roots,
+            Err(e) => return reported(out, e),
+        };
     // `ensureMissingCatalogDependencies` and the pin preparation: any dependency hands back.
     for id in &roots.root_plugin_ids {
         if !list_dependencies(mctx, id).ok()?.is_empty() {
