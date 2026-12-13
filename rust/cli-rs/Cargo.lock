@@ -30,6 +30,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "apm-import-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "db-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "indexmap",
+ "lockfile-rs",
+ "models-rs",
+ "plugin-model-rs",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "apm-rs"
 version = "0.1.0"
 dependencies = [
@@ -119,6 +135,7 @@ name = "cli-rs"
 version = "0.1.0"
 dependencies = [
  "apm-bundle-rs",
+ "apm-import-rs",
  "apm-rs",
  "cloud-rs",
  "collate-rs",
@@ -691,6 +708,8 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]

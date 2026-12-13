@@ -2441,10 +2441,10 @@ fn apply_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Handed back: `--global`, a manifest with selectors, an environment to import or bad
-    // YAML, `install --mcp` with an `apm.yml`. Any other hand-back is a regression. A bare
-    // name's refused catalog lookup is answered.
-    assert_eq!(answered, 313);
+    // Handed back: `--global`, a manifest with `dependencies` (apm or MCP), an environment to
+    // import, a default profile to install, bad YAML, `install --mcp` with an `apm.yml`. Any
+    // other hand-back is a regression. A bare name's refused catalog lookup is answered.
+    assert_eq!(answered, 348);
 }
 
 /// `tests/fixtures/apply-colored-runs.json` (`make-apply-fixtures.mjs --colored-only`): the
@@ -2674,6 +2674,32 @@ fn apply_local_runs_match_the_original() {
     // that reaches the catalog (a bare name's refused lookup is answered). Any other hand-back
     // is a regression.
     assert_eq!(answered, 196);
+}
+
+/// `tests/fixtures/manifest-apply-runs.json` (`make-manifest-apply-fixtures.mjs`): `apply`,
+/// `install` and `compile` with no selector, on an `apm.yml` with `.apm/` primitives (the
+/// rust/app-cases `w-apply-*` trees and variants: no, unknown or one target, the manifest in the
+/// parent folder, a conflicting AGENTS.md, an org policy, a profile, an environment, an MCP
+/// server), fresh, with an empty database, applied once (then edited, a primitive removed or a
+/// deployed file edited) and with a profile plugin of the same name. An answered run must print
+/// and leave what the original did; a run handed back must leave every file and row untouched.
+#[test]
+fn manifest_apply_runs_match_the_original() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/manifest-apply-runs.json"))
+            .expect("fixtures/manifest-apply-runs.json");
+    let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-manifest-apply-rs");
+    let answered = answered.iter().filter(|a| **a).count();
+    eprintln!("{answered} of {} manifest apply runs answered", runs.len());
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Handed back: `--explain`, an environment to import or a default profile to install (both
+    // skipped on a dry run), an MCP server. Any other hand-back is a regression.
+    assert_eq!(answered, 172);
 }
 
 /// Off the sandbox, an apply of a local plugin goes to the original before writing when the
