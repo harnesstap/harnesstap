@@ -1,0 +1,4 @@
+{"name": "cloud-auth-missing-default-01-status", "method": "GET", "path": "/v1/cloud/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-missing-default-02-logout", "method": "POST", "path": "/v1/cloud/auth/logout", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-missing-default-03-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-missing-default-04-status-after", "method": "GET", "path": "/v1/cloud/auth?again", "headers": {"Authorization": "Bearer ht-replay-token"}}

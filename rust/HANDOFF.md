@@ -90,7 +90,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 4. The remaining sidecar routes: `GET /v1/status`, `POST /v1/switch`
    with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
    import, `GET /v1/discover/search`, marketplace
-   reachability, cloud profiles and pull, the cloud and GitHub auth routes; then the
+   reachability, cloud profiles and pull, the cloud and GitHub device logins (login, poll
+   and cancel, with the pending login the sidecar keeps in memory); then the
    partial routes past their hand-backs (add, add-all and commit resource on profiles that
    track an MCP server or stack a Claude plugin config, home and project profile create past
    the name checks, marketplace adds, detect, branches and plugins, harness sync, migrate

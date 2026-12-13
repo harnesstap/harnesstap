@@ -1,0 +1,10 @@
+{
+  "clientId": "fake-client-id",
+  "accessToken": "fake-gh-access",
+  "accessTokenExpiresAt": 1,
+  "refreshToken": "fake-gh-refresh",
+  "tokenType": "bearer",
+  "login": "octo-fake",
+  "userId": 1,
+  "name": "Fake Octo"
+}

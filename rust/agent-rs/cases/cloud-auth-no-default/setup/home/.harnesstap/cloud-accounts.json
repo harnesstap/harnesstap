@@ -1,0 +1,11 @@
+{
+  "default_account": null,
+  "accounts": {
+    "default": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "scopes": [],
+      "accessToken": "fake-access-token",
+      "refreshToken": "fake-refresh-token"
+    }
+  }
+}

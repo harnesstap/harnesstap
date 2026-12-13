@@ -629,7 +629,12 @@ fn replay_group(dir: &Path) -> Vec<String> {
     );
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).unwrap();
-    let vars = sandbox_env(&home);
+    let mut vars = sandbox_env(&home);
+    // `setup/env.json`: the group's own variables, as `record/serve-original.ts` sets them.
+    if let Ok(text) = std::fs::read_to_string(setup.join("env.json")) {
+        let own: BTreeMap<String, String> = serde_json::from_str(&text).unwrap();
+        vars.extend(own);
+    }
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();
     // `record/serve-original.ts`'s setup: the home files and projects, the boot, the seed.
