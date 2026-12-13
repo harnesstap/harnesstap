@@ -261,8 +261,12 @@ pub(crate) fn decode_uri_component(text: &str) -> Option<String> {
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'%' {
-            let hex = std::str::from_utf8(bytes.get(i + 1..i + 3)?).ok()?;
-            out.push(u8::from_str_radix(hex, 16).ok()?);
+            // Two hex digits: `from_str_radix` alone would take a sign (`%+1`).
+            let hex = bytes.get(i + 1..i + 3)?;
+            if !hex.iter().all(u8::is_ascii_hexdigit) {
+                return None;
+            }
+            out.push(u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?);
             i += 3;
         } else {
             out.push(bytes[i]);
@@ -311,6 +315,16 @@ mod tests {
         assert_eq!(p("-"), None);
         assert_eq!(p("1e3"), Some(1));
         assert_eq!(p("99999999999999999999999"), Some(usize::MAX));
+    }
+
+    #[test]
+    fn decodes_as_decode_uri_component_does() {
+        assert_eq!(decode_uri_component("a%2Fb%20c").as_deref(), Some("a/b c"));
+        assert_eq!(decode_uri_component("%C3%A9").as_deref(), Some("\u{e9}"));
+        // `decodeURIComponent` throws on each of these.
+        for bad in ["%+1", "%-1", "%1", "%", "%g0", "%C3", "%FF"] {
+            assert_eq!(decode_uri_component(bad), None, "{bad}");
+        }
     }
 
     #[test]
