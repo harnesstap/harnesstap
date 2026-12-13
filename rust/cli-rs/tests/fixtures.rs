@@ -489,6 +489,8 @@ fn project_runs_match_the_original() {
     let runs: Vec<ProjectRun> = serde_json::from_str(include_str!("fixtures/projects.json"))
         .expect("fixtures/projects.json");
     let mut answered = 0;
+    // `pack` under `--verbose` or the root `-v`: answered unless the original prints a stack.
+    let mut verbose_pack = 0;
     let mut failures = Vec::new();
     for run in &runs {
         let (outcome, changes, rows_before, rows_after) = run_project(run, true);
@@ -509,6 +511,11 @@ fn project_runs_match_the_original() {
                 code,
             } => {
                 answered += 1;
+                if run.args.iter().any(|a| a == "pack")
+                    && run.args.iter().any(|a| a == "-v" || a == "--verbose")
+                {
+                    verbose_pack += 1;
+                }
                 let want_rows = run.rows.clone().unwrap_or(Value::Null);
                 if (stdout.as_str(), stderr.as_str(), code)
                     != (run.stdout.as_str(), run.stderr.as_str(), run.code)
@@ -543,6 +550,7 @@ fn project_runs_match_the_original() {
         "only {answered} of {} answered",
         runs.len()
     );
+    assert_eq!(verbose_pack, 11, "pack runs answered under verbose");
 }
 
 /// `tests/fixtures/colored-project-runs.json`: project runs of the actions that print `ui` lines

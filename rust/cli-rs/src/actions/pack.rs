@@ -1,4 +1,7 @@
 //! `pack` (`handlePackCommand` in `src/cli/commands/pack.ts`), on `apm_bundle_rs::pack`.
+//! `--verbose` (or the root `-v`/`--verbose` anywhere in argv, `isVerboseMode`) lists the packed
+//! files; the action catches its own errors, so only an invalid `--format`, thrown past the
+//! action (a stack under verbose), hands back for it.
 //!
 //! The pack runs dry first, so the outcome is known before anything is written; the bundle
 //! is written only when that outcome is printed here. Handed back to the original: whatever
@@ -72,10 +75,19 @@ fn json_result(r: &PackResult) -> Printed {
     }))
 }
 
-fn human_result(r: &PackResult) -> Printed {
+fn human_result(r: &PackResult, verbose: bool) -> Printed {
     let mut p = Printed::styled();
     for warning in &r.warnings {
         p.warn(warning);
+    }
+    if verbose {
+        for file in &r.files {
+            let remap = file
+                .remapped_from
+                .as_ref()
+                .map_or_else(String::new, |from| format!("  \u{2190} {from}"));
+            p.log(&format!("  {}{remap}", file.path));
+        }
     }
     let dest = if r.dry_run {
         format!("{} (dry run)", r.output_path)
@@ -92,20 +104,23 @@ fn human_result(r: &PackResult) -> Printed {
     p
 }
 
-fn printed(format: Format, r: &PackResult) -> Printed {
+fn printed(format: Format, r: &PackResult, verbose: bool) -> Printed {
     match format {
         Format::Json => json_result(r),
-        Format::Human => human_result(r),
+        Format::Human => human_result(r, verbose),
     }
 }
 
 /// `pack`.
 pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
+    let flag = |k: &str| call.opts().get(k).is_some_and(emit_rs::js::truthy);
+    let verbose = flag("verbose") || ctx.args.iter().any(|a| a == "-v" || a == "--verbose");
     let format = match output_format(call) {
         Ok(f) => f,
+        // renderCliError prints the stack under verbose.
+        Err(_) if verbose => return None,
         Err(p) => return Some(p),
     };
-    let flag = |k: &str| call.opts().get(k).is_some_and(emit_rs::js::truthy);
     let mut options = PackOptions {
         project_root: ctx.resolve(opt_str(call, "project").unwrap_or("."))?,
         output_dir: opt_str(call, "output").map(str::to_owned),
@@ -118,7 +133,7 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         Err(e) => return failure(&e),
     };
     if flag("dryRun") {
-        return Some(printed(format, &dry));
+        return Some(printed(format, &dry, verbose));
     }
     let themed = matches!(format, Format::Human) && uncolored();
     if options.archive || !ctx.answers(themed) {
@@ -126,7 +141,7 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     }
     options.dry_run = false;
     match pack_project(&options, &clock) {
-        Ok(r) => Some(printed(format, &r)),
+        Ok(r) => Some(printed(format, &r, verbose)),
         Err(e) => failure(&e),
     }
 }

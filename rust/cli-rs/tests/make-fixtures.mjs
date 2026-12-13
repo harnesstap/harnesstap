@@ -505,6 +505,20 @@ proj(["pack", "--project", "sub"], { files: { "sub/apm.yml": packYml, "sub/agent
 proj(["pack", "--project", "missing", "--dry-run"], { files: packTrees.bare });
 proj(["pack", "--dry-run"], { files: { ...packTrees.bare, "sub/dir/": null }, cwd: "sub/dir" });
 proj(["pack"], { files: { "apm.yml/": null } });
+// pack --verbose and the root -v (isVerboseMode): the file list, remaps, and the errors the action
+// catches. Kept out of the colored runs, whose stride over the pack runs would shift.
+if (!coloredProjects) {
+  proj(["pack", "--dry-run", "--verbose"]);
+  for (const label of ["primitives", "apm", "unicodeWarn", "includesMissing", "authoredInvalid"]) {
+    proj(["pack", "--dry-run", "--verbose"], { files: packTrees[label], label });
+  }
+  proj(["pack", "--verbose"], { files: packTrees.apm });
+  proj(["-v", "pack", "--dry-run"], { files: packTrees.primitives });
+  proj(["pack", "--dry-run", "-v"], { files: packTrees.primitives });
+  proj(["pack", "--verbose", "--dry-run", "--format", "json"], { files: packTrees.apm });
+  proj(["pack", "--verbose", "--format", "xml"], { files: packTrees.bare });
+  proj(["pack", "--verbose", "--archive", "--dry-run"], { files: packTrees.primitives });
+}
 // approve, deny, policy explain: the trust gate on project trees (apm.yml grants, an org
 // policy, a lock whose plugins are in the database, a local plugin with `bin/`) and the
 // user config; apm-rs records the service itself on many more trees.

@@ -470,7 +470,8 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             call,
             group_help: false,
         } => {
-            if args.iter().any(|a| a == "-v" || a == "--verbose") {
+            // `pack` catches its own errors and reads verbose itself (it lists the files).
+            if call.path != ["pack"] && args.iter().any(|a| a == "-v" || a == "--verbose") {
                 return Outcome::Original;
             }
             // Whether output is printed by the Rust answer: themed output only when it
