@@ -8,8 +8,8 @@
 //! - native agent plugins turned on for Codex or Copilot CLI (`native-agent-plugins.ts`);
 //! - a Claude Code or Cursor global resource that may be bundled in an installed host plugin
 //!   (`hostPluginPinIsInstalled` reads host plugin installs, not ported);
-//! - an MCP server whose plugin package may be installed (`installedPackageForResource`, which
-//!   also creates the plugin's data folder);
+//! - an MCP server whose plugin package is installed (`installedPackageForResource`, which
+//!   rewrites its paths and creates the plugin's data folder), or, with no `cwd` option, may be;
 //!
 //! A hook or MCP server whose metadata is `null` and an MCP `command` that is not a string
 //! throw the original's `TypeError`.
@@ -70,6 +70,10 @@ pub struct GenerateFilesOptions<'a> {
     pub previous_managed_placements: Option<&'a HashMap<String, Vec<String>>>,
     pub pin_skill_emits: Option<bool>,
     pub replaces_harnesstap_registrations: Option<bool>,
+    /// `process.cwd()`, which turns on the ported `installedPackageForResource` lookup (it
+    /// resolves relative paths against it). `None` holds every MCP server a plugin links or
+    /// whose library row has an origin.
+    pub cwd: Option<&'a str>,
 }
 
 fn held(message: impl AsRef<str>) -> String {
@@ -237,7 +241,11 @@ fn mcp_command_matches_platform(metadata: &Value) -> JsResult<bool> {
 
 /// `resolveInstalledMcpResources(resources)`: drops servers for the other platform; a server
 /// whose plugin package may be installed is held (`installedPackageForResource`).
-fn resolve_installed_mcp_resources(ctx: &Ctx, resources: Vec<Value>) -> JsResult<Vec<Value>> {
+fn resolve_installed_mcp_resources(
+    ctx: &Ctx,
+    resources: Vec<Value>,
+    cwd: Option<&str>,
+) -> JsResult<Vec<Value>> {
     let mut out = Vec::with_capacity(resources.len());
     for r in resources {
         if text(&r, "type") != "mcp_server" {
@@ -248,7 +256,7 @@ fn resolve_installed_mcp_resources(ctx: &Ctx, resources: Vec<Value>) -> JsResult
             continue;
         }
         let id = text(&r, "id");
-        if !id.is_empty() && may_have_installed_package(ctx, id)? {
+        if !id.is_empty() && may_have_installed_package(ctx, id, cwd)? {
             return Err(held(format!(
                 "MCP server {} may come from an installed plugin package",
                 text(&r, "name")
@@ -259,9 +267,72 @@ fn resolve_installed_mcp_resources(ctx: &Ctx, resources: Vec<Value>) -> JsResult
     Ok(out)
 }
 
-/// Whether `installedPackageForResource(id)` could find a package: a plugin links the resource,
-/// or the library row has an origin.
-fn may_have_installed_package(ctx: &Ctx, id: &str) -> JsResult<bool> {
+/// Whether `installedPackageForResource(id)` could find a package: `false` only where the lookup
+/// is ported and finds none. Plugins linking the resource: a recorded install (rows in
+/// `plugin_install_files`), an origin locator other than a catalog one, a path origin locator
+/// holding a plugin or an install root for the plugin's name. Then the resource's own origin: a
+/// path holding a plugin or an install root.
+fn may_have_installed_package(ctx: &Ctx, id: &str, cwd: Option<&str>) -> JsResult<bool> {
+    let Some(cwd) = cwd else {
+        return may_be_linked_or_from_origin(ctx, id);
+    };
+    let lookup = |e: String| held(format!("plugin lookup failed ({e})"));
+    let mut statement = ctx
+        .db
+        .conn
+        .prepare("SELECT p.id FROM plugins p JOIN plugin_resources pr ON pr.plugin_id = p.id WHERE pr.resource_id = ?")
+        .map_err(|e| lookup(e.to_string()))?;
+    let plugin_ids = statement
+        .query_map([id], |row| row.get::<_, String>(0))
+        .and_then(Iterator::collect::<Result<Vec<_>, _>>)
+        .map_err(|e| lookup(e.to_string()))?;
+    let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
+    for plugin_id in plugin_ids {
+        let Some(plugin) = plugin_model_rs::get_plugin_by_id(ctx, &plugin_id).map_err(lookup)?
+        else {
+            continue;
+        };
+        let recorded: bool = ctx
+            .db
+            .conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
+                [&plugin.name, &plugin.version],
+                |row| row.get(0),
+            )
+            .map_err(|e| lookup(e.to_string()))?;
+        if recorded {
+            return Ok(true);
+        }
+        match plugin_model_rs::origin_locator::recover_origin_locator(ctx, &plugin)
+            .map_err(lookup)?
+        {
+            Some(plugin_model_rs::origin_locator::OriginLocator::Catalog { .. }) => continue,
+            Some(_) => return Ok(true),
+            None => {}
+        }
+        if path_install_root(plugin.origin_locator.as_deref().unwrap_or(""), cwd)?
+            || install_root(ctx, &plugin.name, &home_root, cwd)?
+        {
+            return Ok(true);
+        }
+    }
+    let origin = resource_origin(ctx, id)?;
+    if origin.is_empty() {
+        return Ok(false);
+    }
+    Ok(path_install_root(&origin, cwd)? || install_root(ctx, &origin, &home_root, cwd)?)
+}
+
+fn resource_origin(ctx: &Ctx, id: &str) -> JsResult<String> {
+    match get_resource(ctx, id, ResolveMode::default()) {
+        Ok(found) => Ok(found.map(|r| r.origin_ref).unwrap_or_default()),
+        Err(e) => Err(held(format!("resource lookup failed ({e})"))),
+    }
+}
+
+/// With no `cwd`: whether a plugin links the resource or its library row has an origin.
+fn may_be_linked_or_from_origin(ctx: &Ctx, id: &str) -> JsResult<bool> {
     let linked: bool = ctx
         .db
         .conn
@@ -271,13 +342,51 @@ fn may_have_installed_package(ctx: &Ctx, id: &str) -> JsResult<bool> {
             |row| row.get(0),
         )
         .map_err(|e| held(format!("plugin lookup failed ({e})")))?;
-    if linked {
-        return Ok(true);
+    Ok(linked || !resource_origin(ctx, id)?.is_empty())
+}
+
+/// Whether `pathInstallRoot(value)` finds a plugin: a trimmed absolute path, or a relative one
+/// against `cwd`, that holds one. A Windows drive path and a relative one with a `.` or `..`
+/// past its leading ones are held.
+fn path_install_root(value: &str, cwd: &str) -> JsResult<bool> {
+    let trimmed = js_trim(value);
+    let relative = trimmed.starts_with("./") || trimmed.starts_with("../");
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'/' | b'\\')
+    {
+        return Err(held(format!("would resolve the install path {trimmed}")));
     }
-    match get_resource(ctx, id, ResolveMode::default()) {
-        Ok(found) => Ok(found.is_some_and(|r| !r.origin_ref.is_empty())),
-        Err(e) => Err(held(format!("resource lookup failed ({e})"))),
+    if !trimmed.starts_with('/') && !relative {
+        return Ok(false);
     }
+    // The original tries `isPluginInstallRoot(trimmed)` against the process folder before
+    // `resolve(trimmed)`. They differ only where the file system and `resolve` read a `.` or
+    // `..` past the leading ones differently (a link before `..`): held.
+    if relative
+        && trimmed
+            .split('/')
+            .skip_while(|s| matches!(*s, "." | ".."))
+            .any(|s| matches!(s, "." | ".."))
+    {
+        return Err(held(format!("would resolve the install path {trimmed}")));
+    }
+    let path = if relative {
+        db_rs::paths::posix_resolve(cwd, trimmed)
+    } else {
+        trimmed.to_owned()
+    };
+    host_plugins_rs::install_root::is_plugin_install_root(&path)
+        .map_err(|e| held(format!("install root check failed ({e})")))
+}
+
+/// Whether `resolveInstallRoot(originRef, homeRoot)` finds an install root.
+fn install_root(ctx: &Ctx, origin_ref: &str, home_root: &str, cwd: &str) -> JsResult<bool> {
+    host_plugins_rs::install_root::resolve_install_root(ctx, origin_ref, home_root, cwd)
+        .map(|root| root.is_some())
+        .map_err(|e| held(format!("install root lookup failed ({e})")))
 }
 
 fn native_agent_plugins_enabled(ctx: &Ctx) -> bool {
@@ -411,7 +520,7 @@ pub fn generate_files(
                 warnings.push(warning(pid, "", "mcp-spec-field", message));
             }
         }
-        let emit = resolve_installed_mcp_resources(ctx, emit)?;
+        let emit = resolve_installed_mcp_resources(ctx, emit, options.cwd)?;
         // The original passes the records only when there are some; the serializers look a
         // path up in them, so an empty map reads the same.
         let records = managed_entry_records_at(ctx, project_root, pid);
@@ -482,6 +591,27 @@ pub fn generate_files(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn relative_install_paths_with_inner_dots_hold() {
+        for held in ["./plugins/cache/../p/1.0.0", "../a/./b", "./a/.."] {
+            let got = path_install_root(held, "/nonexistent-ht-cwd");
+            assert!(got.is_err_and(|e| e.starts_with(HELD_PREFIX)), "{held}");
+        }
+        for plain in [
+            "./a/b",
+            "../../a",
+            " ./missing ",
+            "/nonexistent-ht/p",
+            "name@mkt",
+        ] {
+            assert_eq!(
+                path_install_root(plain, "/nonexistent-ht-cwd"),
+                Ok(false),
+                "{plain}"
+            );
+        }
+    }
 
     #[test]
     fn truthiness_is_javascript_s() {

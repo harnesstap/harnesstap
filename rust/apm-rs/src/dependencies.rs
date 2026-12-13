@@ -333,7 +333,7 @@ fn mcp_transport(value: Option<&Value>) -> Option<McpTransport> {
     }
 }
 
-/// `stringMap`.
+/// `stringMap`. `result[key] = ...` with `__proto__` sets the prototype instead of a key.
 fn string_map(value: Option<&Value>) -> Option<Vec<(String, String)>> {
     let Some(Value::Object(map)) = value else {
         return None;
@@ -341,6 +341,7 @@ fn string_map(value: Option<&Value>) -> Option<Vec<(String, String)>> {
     Some(
         ordered_entries(map)
             .into_iter()
+            .filter(|(k, _)| k.as_str() != "__proto__")
             .map(|(k, v)| (k.clone(), to_string(v)))
             .collect(),
     )

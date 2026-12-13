@@ -50,6 +50,19 @@ fn apm_entries() {
     assert!(checked > 1500);
 }
 
+/// `stringMap` assigns each key, so `__proto__` sets the prototype and drops out of `env` and
+/// `headers` (checked against the original with the `yaml` package).
+#[test]
+fn mcp_entry_maps_drop_proto() {
+    let entry = json!({
+        "name": "x", "registry": false, "command": "npx",
+        "env": { "__proto__": "v", "A": "b" }, "headers": { "__proto__": "h" },
+    });
+    let parsed = parse_mcp_dependency_entry(&entry).unwrap();
+    assert_eq!(parsed.env, Some(vec![("A".to_owned(), "b".to_owned())]));
+    assert_eq!(parsed.headers, Some(Vec::new()));
+}
+
 #[test]
 fn mcp_entries() {
     let f = load("dependencies.json");
