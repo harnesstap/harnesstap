@@ -744,13 +744,17 @@ mod tests {
         let github = r#"{"x":{"source":{"source":"github","repo":"o/x"}}}"#;
         std::fs::write(&known, github).unwrap();
         assert_eq!(get("/v1/marketplaces").unwrap().status, 200);
+        assert_eq!(
+            get("/v1/discover/search?sources=mkt:x").unwrap().status,
+            200
+        );
         std::fs::write(
             &known,
             format!(r#"{{"x":{{"source":{{"source":"github","repo":"o/x"}},"junk":{junk}}}}}"#),
         )
         .unwrap();
-        assert_eq!(get("/v1/marketplaces"), None);
         assert_eq!(get("/v1/discover/search?sources=mkt:x"), None);
+        assert_eq!(get("/v1/marketplaces"), None);
         // The manifest under a directory marketplace's content root.
         let root = home.join("root").to_string_lossy().into_owned();
         std::fs::write(

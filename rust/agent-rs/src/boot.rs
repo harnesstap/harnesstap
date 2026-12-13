@@ -135,11 +135,13 @@ pub fn boot(env: &dyn Env) -> Result<bool, String> {
 
 fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     let dir = db_rs::paths::harnesstap_dir(env);
+    // Both pointers are read before anything is written; nothing below writes them until the
+    // end.
+    let environment_name = read_name_file(&posix_join(&[&dir, "active-environment.json"]))?;
+    let profile_name = read_name_file(&posix_join(&[&dir, "active-profile.json"]))?;
     assert_home_writable(&dir)?;
     let first_run = !Path::new(&db_rs::paths::db_path(env)).exists();
     let home_root = resolve_home_root_in(env);
-    let environment_file = posix_join(&[&dir, "active-environment.json"]);
-    let profile_file = posix_join(&[&dir, "active-profile.json"]);
     let db = open_library(env)?;
     let model = model(&db, env);
     // Rolled back when dropped: on a hold or an error.
@@ -152,7 +154,7 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     {
         models_rs::environment::create_environment(&model, "default", Some("Default environment"))
             .map_err(|e| e.to_string())?;
-        environment_pointer = read_name_file(&environment_file)?.is_none();
+        environment_pointer = environment_name.is_none();
     }
     // scanAndPersistHomeDefaults
     let (results, _warnings) =
@@ -176,7 +178,7 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     .map_err(|e| e.to_string())?;
     reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").map_err(|e| e.to_string())?;
     // seedDefaultProfileFromLibrary
-    let active = read_name_file(&profile_file)?.is_some_and(|n| emit_rs::js::trim(&n) != "empty");
+    let active = profile_name.is_some_and(|n| emit_rs::js::trim(&n) != "empty");
     let profile_pointer = seed_default_profile(&model, active)?;
     if environment_pointer {
         write_name_file(&dir, "active-environment.json", "default")?;

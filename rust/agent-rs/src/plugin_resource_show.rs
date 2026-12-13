@@ -881,6 +881,15 @@ mod tests {
             read_claude_known_marketplace(&format!("{home}/none"), "gh"),
             None
         );
+        assert!(!NESTED_TOO_DEEP.take());
+        // Nested too deep to read: flagged, so the extras hold.
+        std::fs::write(
+            format!("{plugins}/known_marketplaces.json"),
+            format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000)),
+        )
+        .unwrap();
+        assert_eq!(read("gh"), None);
+        assert!(NESTED_TOO_DEEP.take());
         std::fs::remove_dir_all(&home).unwrap();
     }
 
