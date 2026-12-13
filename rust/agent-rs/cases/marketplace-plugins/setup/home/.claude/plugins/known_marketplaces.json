@@ -1,0 +1,5 @@
+{
+  "gone": { "source": { "source": "directory", "path": "/nonexistent/gone" }, "installLocation": "/nonexistent/gone" },
+  "gh": { "source": { "source": "github", "repo": "other/repo" } },
+  " padded ": { "source": { "source": "github", "repo": "other/padded" }, "installLocation": "   " }
+}

@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/marketplaces/%C3%A9t%C3%A9/plugins"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

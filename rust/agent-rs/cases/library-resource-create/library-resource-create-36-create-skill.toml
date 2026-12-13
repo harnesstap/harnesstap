@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/resources"
+body = '{"type": "skill", "name": "  my-skill  ", "description": "Désc ☃ \"q\"", "content": "# Skill\n\nÉmoji 🎉\n", "metadata": {"scripts": ["a.sh"], "references": [], "companions": [{"path": "x.md", "b": 2, "1": "one"}]}, "extra": true}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

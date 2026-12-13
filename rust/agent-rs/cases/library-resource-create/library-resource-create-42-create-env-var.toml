@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/resources"
+body = '{"type":"env_var","name":"tok","metadata":{"key":"TOKEN","value":"abc"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

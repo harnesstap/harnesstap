@@ -1,0 +1,14 @@
+{"name": "marketplace-plugins-01-no-token", "method": "GET", "path": "/v1/marketplaces/team/plugins"}
+{"name": "marketplace-plugins-02-team", "method": "GET", "path": "/v1/marketplaces/team/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-03-cursor-public", "method": "GET", "path": "/v1/marketplaces/cursor-public/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-04-unknown", "method": "GET", "path": "/v1/marketplaces/nope/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-05-encoded-space", "method": "GET", "path": "/v1/marketplaces/my%20market/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-06-unknown-accents", "method": "GET", "path": "/v1/marketplaces/%C3%A9t%C3%A9/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-07-unknown-encoded-slash", "method": "GET", "path": "/v1/marketplaces/a%2Fb/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-08-unmanaged-gone", "method": "GET", "path": "/v1/marketplaces/gone/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-09-unmanaged-github", "method": "GET", "path": "/v1/marketplaces/gh/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-10-unmanaged-padded", "method": "GET", "path": "/v1/marketplaces/padded/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-11-empty", "method": "GET", "path": "/v1/marketplaces/empty/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-12-query-ignored", "method": "GET", "path": "/v1/marketplaces/team/plugins?refresh=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-plugins-13-origin", "method": "GET", "path": "/v1/marketplaces/empty/plugins?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}
+{"name": "marketplace-plugins-14-unknown-no-token", "method": "GET", "path": "/v1/marketplaces/nope/plugins?step=no-token"}

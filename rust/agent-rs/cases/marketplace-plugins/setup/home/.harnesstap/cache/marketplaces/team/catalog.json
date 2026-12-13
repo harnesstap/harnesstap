@@ -1,0 +1,26 @@
+{
+  "name": "team",
+  "indexVersion": 2,
+  "warnings": ["a warning"],
+  "plugins": [
+    {
+      "name": "alpha",
+      "description": "Ünïcode ☃ \"quoted\" \u0001",
+      "version": "1.0.0",
+      "source": "./plugins/alpha",
+      "flavor": "claude-code",
+      "keywords": ["a", "b"],
+      "10": "index key",
+      "2": "index key two",
+      "n": 1.50,
+      "big": 1e21,
+      "small": 1e-7,
+      "neg": -0,
+      "nothing": null,
+      "nested": { "z": 1, "1": [true, false] }
+    },
+    { "name": "beta", "source": { "source": "github", "repo": "acme/beta" }, "flavor": "cursor" },
+    "not an object",
+    42
+  ]
+}

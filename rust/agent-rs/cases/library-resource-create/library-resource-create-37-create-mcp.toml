@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/resources"
+body = '{"type":"mcp_server","name":"srv","metadata":{"transport":"stdio","command":"npx","args":["-y","pkg"],"env":{"B":"2","10":"ten","2":"two"},"auth":{"n":1.50,"e":1e2,"z":-0,"t":true,"u":null}}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,13 @@
+{
+  // Registered marketplaces with stored catalogs for GET /v1/marketplaces/:name/plugins; the
+  // huge refresh age keeps every catalog fresh.
+  "plugins": {
+    "marketplaceRefreshMaxAgeMinutes": 1e21,
+    "marketplaces": [
+      { "name": "team", "url": "https://github.com/acme/team.git", "platforms": ["claude-code", "cursor"] },
+      { "name": "cursor-public", "url": "", "platforms": ["cursor"] },
+      { "name": "my market", "url": "https://github.com/acme/market", "platforms": ["goose"] },
+      { "name": "empty", "url": "https://github.com/acme/empty", "platforms": ["claude-code"] },
+    ],
+  },
+}
