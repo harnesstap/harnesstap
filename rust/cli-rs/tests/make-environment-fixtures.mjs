@@ -120,6 +120,8 @@ const argvs = {
     c(list), c([...list, "--format", "json"]), c([...list, "--format", "xml"]), c([...list, "-s", "x"]),
     c([...show, "x"]), c([...show, "x", "--format", "json"]), c(show), c([...show, ""]),
     c(status), c([...status, "--format", "json"]), c([...status, "--check"]), c([...status, "--plugins", "x"]),
+    c([...show, "work", "--plugin", "my-setup"]), c([...show, "work", "--plugin", "my-setup", "--format", "json"]),
+    c([...show, "--plugin", "my-setup"]), c([...show, "", "--plugin", "my-setup"]),
   ],
   empty: [
     c(list), c(["environment", "ls", "--format", "json"]), c([...list, "-s", "foo"]), c([...list, "--format", "xml"]),
@@ -138,6 +140,9 @@ const argvs = {
     c(show), c([...show, ""]), c([...show, "staging", "--format", "xml"]), c([...show, "staging", "--plugin", "alpha-plug"]),
     c([...show, "staging", "--interactive"]), c([...show, "staging", "--no-interactive"]), c([...show, "a", "b"]),
     c(status), c([...status, "--format", "json"]), c([...status, "--plugins", "gamma"]), c([...status, "--plugins", "gamma", "--format", "json"]),
+    c([...show, "nope", "--plugin", "alpha-plug"]), c([...show, "nope", "--plugin", "alpha-plug", "--format", "json"]),
+    c([...show, "01J0", "--plugin", "alpha-plug"]), c([...show, "staging", "--plugin", ""]), c([...show, "nope", "--plugin", ""]),
+    c([...show, "staging", "--plugin", "alpha-plug", "--format", "json"]),
   ],
   uni: [
     c(list), c([...list, "--format", "json"]), c([...list, "-s", "caf\u00e9"]), c([...list, "-s", "CAF", "--format", "json"]),

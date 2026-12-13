@@ -2300,7 +2300,7 @@ fn colored_environment_runs_match_the_original() {
         include_str!("fixtures/environment-colored-runs.json"),
         "/tmp/ht-cli-env-colored-rs",
     );
-    assert_eq!(counts, (696, 138));
+    assert_eq!(counts, (796, 141));
 }
 
 /// `tests/fixtures/resource-show-colored-runs.json` (`make-resource-fixtures.mjs
@@ -3074,23 +3074,16 @@ fn environment_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // What the original throws past the action (no database to find a name in, an unknown or
-    // ambiguous name, an unknown plugin, an invalid `--format`), `show --plugin`, tables with
-    // text whose width is not measured, a session file named by `process.ppid`, and keychain
-    // secret refs.
+    // What the original throws past the action (an unknown plugin, an invalid `--format`),
+    // `show --plugin` of an environment it finds, tables with text whose width is not measured,
+    // a session file named by `process.ppid`, and keychain secret refs.
     assert_eq!(
         handed_back,
         [
-            "[nodb] environment show x",
-            "[nodb] environment show x --format json",
             "[nodb] environment status --plugins x",
-            "[empty] environment show x",
-            "[empty] environment show x --format json",
-            "[ascii] environment show 01J0",
-            "[ascii] environment show nope",
-            "[ascii] environment show nope --format json",
             "[ascii] environment show staging --format xml",
             "[ascii] environment show staging --plugin alpha-plug",
+            "[ascii] environment show staging --plugin alpha-plug --format json",
             "[uni] environment list",
             "[uni] environment list -s caf\u{e9}",
             "[uni] environment show caf\u{e9}",
@@ -3102,7 +3095,7 @@ fn environment_runs_match_the_original() {
             "[keyed] environment status --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 94, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 110, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
