@@ -78,6 +78,8 @@ const states = {
   origin: { files: { ...sub, ...git }, sql: (home) => project(home) },
   files: { files: tree, sql: () => plugin("01J0000000000000000PLUGMIN", "mine") },
   source: { files: { ...sub, ...pluginSource } },
+  // Scanned by the original first: from-project's reconcile drops the `project` rows.
+  scanned: { files: tree, sql: () => "", setup: ["scan", "."] },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -93,7 +95,7 @@ const history = [
 const fromProject = [
   f("inferred-stack", "--project", "."), f("my-setup", "--project", ".", "--description", "Inferred from web repo"), f("x"), f("x", "-d", ""),
   f("x", "--project", "nowhere"), f("x", "--project", "sub"), f(""), f(), f("--format", "xml"), f("--format", "json"), f("x", "--format", "xml"),
-  f("x", "--format", "json"), f("x", "--harness", "claude-code"), f("x", "--harness", "bogus"), f("x", "--interactive"), f("caf\u00e9"),
+  f("x", "--format", "json"), f("x", "--harness", "claude-code"), f("x", "--harness", "bogus"), f("x", "--harness", ""), f("x", "--interactive"), f("caf\u00e9"),
   f("a/b"), f("mine"), f("mine", "--project", "sub"), ...colored(["plugin", "from-project", "x"]),
 ];
 const argvs = {
@@ -105,6 +107,7 @@ const argvs = {
   origin: [h(), h(".", "--format", "json"), f("x")],
   files: [...fromProject, h()],
   source: [f("x"), f("x", "--harness", "claude-code"), ...colored(["plugin", "from-project", "x"])],
+  scanned: [f("x"), f("x", "--harness", "claude-code"), f("x", "--project", "sub"), h(), ...colored(["plugin", "from-project", "x"])],
 };
 
 function normHome(text, home) {
@@ -187,6 +190,7 @@ async function worker() {
       db.exec(def.sql(home));
       db.close();
     }
+    if (def.setup) await sandboxed(home, def.setup);
     befores[state] ??= snapshot(home, normHome);
     const unchanged = JSON.stringify(snapshot(home, normAll));
     const out = await sandboxed(home, args, extra);

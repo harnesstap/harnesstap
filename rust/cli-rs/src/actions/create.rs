@@ -31,7 +31,9 @@ use super::profile::status_not_ported;
 use super::resource::{quote_name, wizard};
 use super::scan::library;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown};
+use super::{
+    Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
+};
 use crate::commander::ActionCall;
 
 const PROFILE_TAG: &str = "profile";
@@ -178,7 +180,7 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
         open(host)?;
         return Some(fail(&format!("Directory not found: {arg}."), &[]));
     }
-    let harness = opt_str(call, "harness");
+    let harness = opt_str(call, "harness").filter(|s| !s.is_empty());
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
         if get_plugin(&mctx, name).ok()?.is_some() {
@@ -192,6 +194,10 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
                         .is_some_and(Vec::is_empty)
                 });
             return empty.then(|| thrown(&format!("Plugin already exists: {name}")));
+        }
+        // The success line is `ui` only: a colored run Rust cannot style hands back unwritten.
+        if !ctx.answers(uncolored()) {
+            return None;
         }
         let tx = db.conn.unchecked_transaction().ok()?;
         let resources = persist_merged_project_scan(
@@ -226,9 +232,6 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
             accent(&plugin.name),
             count(resources.len(), "resource")
         ));
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         tx.commit().ok()?;
         Some(out)
     })

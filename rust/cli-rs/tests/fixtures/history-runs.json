@@ -252,6 +252,98 @@
     "proj/sub/notes.txt": "not a harness file\n"
    },
    "tables": {}
+  },
+  "scanned": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/38/": true,
+    ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+    ".harnesstap/blobs/sha256/ac/": true,
+    ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+    ".harnesstap/blobs/sha256/f1/": true,
+    ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01M9PDJ9PCCAMSFJ4XW7Y76VZM",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-13T00:41:40.300Z"
+     }
+    ],
+    "resources": [
+     {
+      "id": "01M9PDJ9P53V00ZZER3X5T7GSW",
+      "type": "instruction",
+      "name": "agents-instructions",
+      "description": "",
+      "content": "# Project\n\nUse pnpm.\n",
+      "metadata": "{}",
+      "source": "AGENTS.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "created_at": "2026-12-13T00:41:40.293Z",
+      "updated_at": "2026-12-13T00:41:40.293Z"
+     },
+     {
+      "id": "01M9PDJ9P83J3M9EWDSB7SXWBV",
+      "type": "command",
+      "name": "hello",
+      "description": "",
+      "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+      "metadata": "{}",
+      "source": ".claude/commands/hello.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "created_at": "2026-12-13T00:41:40.296Z",
+      "updated_at": "2026-12-13T00:41:40.296Z"
+     },
+     {
+      "id": "01M9PDJ9P80Q9PGNKFRNXJ4Q51",
+      "type": "instruction",
+      "name": "style",
+      "description": "Style",
+      "content": "Use tabs.",
+      "metadata": "{}",
+      "source": ".cursor/rules/style.mdc",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "created_at": "2026-12-13T00:41:40.296Z",
+      "updated_at": "2026-12-13T00:41:40.296Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
   }
  },
  "runs": [
@@ -619,7 +711,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "⚠ No project record found. Run `ht scan` first.\n",
-   "stderr": "(node:130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:129) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -1307,6 +1399,68 @@
     "plugin",
     "from-project",
     "x",
+    "--harness",
+    ""
+   ],
+   "stdout": "✓ Created plugin x · 0 resources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "from-project",
+    "x",
     "--interactive"
    ],
    "stdout": "✓ Created plugin x · 0 resources\n",
@@ -1744,7 +1898,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 0 resources\n",
-   "stderr": "(node:348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -2157,7 +2311,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "No snapshots found.\n",
-   "stderr": "(node:799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2387,7 +2541,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       |                                                    |\n+------------------+----------------------------------------------------+\n| 2024-02-01       | third \"q\"                                          |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n3 snapshots\n",
-   "stderr": "(node:1082) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2414,7 +2568,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261213T002517Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261213T004138Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -2462,7 +2616,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261213T002517Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261213T004138Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -3948,6 +4102,184 @@
     "plugin",
     "from-project",
     "x",
+    "--harness",
+    ""
+   ],
+   "stdout": "✓ Created plugin x · 3 resources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 1,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 2,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "files",
+   "args": [
+    "plugin",
+    "from-project",
+    "x",
     "--interactive"
    ],
    "stdout": "✓ Created plugin x · 3 resources\n",
@@ -4867,7 +5199,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 3 resources\n",
-   "stderr": "(node:1568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -5059,8 +5391,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/30/": true,
-     ".harnesstap/blobs/sha256/30/30a8cc1f8fb7a7173db3d33af57da67ebf9d92891190deed823e32281e87edb4": "Greet the user.",
+     ".harnesstap/blobs/sha256/55/": true,
+     ".harnesstap/blobs/sha256/55/553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5137,8 +5469,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:30a8cc1f8fb7a7173db3d33af57da67ebf9d92891190deed823e32281e87edb4",
-       "content_blob_ref": "blobs/sha256/30/30a8cc1f8fb7a7173db3d33af57da67ebf9d92891190deed823e32281e87edb4",
+       "content_hash": "sha256:553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398",
+       "content_blob_ref": "blobs/sha256/55/553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5168,8 +5500,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/f8/": true,
-     ".harnesstap/blobs/sha256/f8/f805a291d0c9b12c640278751d0986de59d17588aa5e6a8dff45439c715c7850": "Greet the user.",
+     ".harnesstap/blobs/sha256/f7/": true,
+     ".harnesstap/blobs/sha256/f7/f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5246,8 +5578,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:f805a291d0c9b12c640278751d0986de59d17588aa5e6a8dff45439c715c7850",
-       "content_blob_ref": "blobs/sha256/f8/f805a291d0c9b12c640278751d0986de59d17588aa5e6a8dff45439c715c7850",
+       "content_hash": "sha256:f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5",
+       "content_blob_ref": "blobs/sha256/f7/f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5279,8 +5611,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/3f/": true,
-     ".harnesstap/blobs/sha256/3f/3fc04268e422cd6da08027f0594e6dbf6ee3cfc9a427c534cb0a5128d33a6747": "Greet the user.",
+     ".harnesstap/blobs/sha256/c0/": true,
+     ".harnesstap/blobs/sha256/c0/c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5357,8 +5689,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:3fc04268e422cd6da08027f0594e6dbf6ee3cfc9a427c534cb0a5128d33a6747",
-       "content_blob_ref": "blobs/sha256/3f/3fc04268e422cd6da08027f0594e6dbf6ee3cfc9a427c534cb0a5128d33a6747",
+       "content_hash": "sha256:c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54",
+       "content_blob_ref": "blobs/sha256/c0/c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5390,8 +5722,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/7e/": true,
-     ".harnesstap/blobs/sha256/7e/7edb01a4bc59b741312005b1f9d15d892c72057f1deb09ac3ce36840347e2369": "Greet the user.",
+     ".harnesstap/blobs/sha256/78/": true,
+     ".harnesstap/blobs/sha256/78/784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5468,8 +5800,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:7edb01a4bc59b741312005b1f9d15d892c72057f1deb09ac3ce36840347e2369",
-       "content_blob_ref": "blobs/sha256/7e/7edb01a4bc59b741312005b1f9d15d892c72057f1deb09ac3ce36840347e2369",
+       "content_hash": "sha256:784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c",
+       "content_blob_ref": "blobs/sha256/78/784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5494,15 +5826,15 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 1 resource\n",
-   "stderr": "(node:1585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/d9/": true,
-     ".harnesstap/blobs/sha256/d9/d9d2cf4b02a0a0647f14bf89cd14b9478d86070226c91c9d57274fa3ea41370f": "Greet the user.",
+     ".harnesstap/blobs/sha256/6e/": true,
+     ".harnesstap/blobs/sha256/6e/6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5579,8 +5911,905 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:d9d2cf4b02a0a0647f14bf89cd14b9478d86070226c91c9d57274fa3ea41370f",
-       "content_blob_ref": "blobs/sha256/d9/d9d2cf4b02a0a0647f14bf89cd14b9478d86070226c91c9d57274fa3ea41370f",
+       "content_hash": "sha256:6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2",
+       "content_blob_ref": "blobs/sha256/6e/6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x"
+   ],
+   "stdout": "✓ Created plugin x · 3 resources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 1,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 2,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x",
+    "--harness",
+    "claude-code"
+   ],
+   "stdout": "✓ Created plugin x · 1 resource\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x",
+    "--project",
+    "sub"
+   ],
+   "stdout": "✓ Created plugin x · 0 resources\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj/sub",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "project",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "project",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "project",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "history"
+   ],
+   "stdout": "No snapshots found.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Created plugin \u001b[96mx\u001b[39m\u001b[36m · 3 resources\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 1,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 2,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 3 resources\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 1,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 2,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "scanned",
+   "args": [
+    "plugin",
+    "from-project",
+    "x"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "✓ Created plugin x · 3 resources\n",
+   "stderr": "(node:1819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/38/": true,
+     ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+     ".harnesstap/blobs/sha256/ac/": true,
+     ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+     ".harnesstap/blobs/sha256/f1/": true,
+     ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.claude/": true,
+     "proj/.claude/commands/": true,
+     "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+     "proj/.cursor/": true,
+     "proj/.cursor/rules/": true,
+     "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+     "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "plugin_resources": [
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 0,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 1,
+       "harness_scope": "all"
+      },
+      {
+       "plugin_id": "<id>",
+       "resource_id": "<id>",
+       "order": 2,
+       "harness_scope": "all"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "x",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "Inferred from $HOME/proj",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "agents-instructions",
+       "description": "",
+       "content": "# Project\n\nUse pnpm.\n",
+       "metadata": "{}",
+       "source": "AGENTS.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "command",
+       "name": "hello",
+       "description": "",
+       "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+       "metadata": "{}",
+       "source": ".claude/commands/hello.md",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "instruction",
+       "name": "style",
+       "description": "Style",
+       "content": "Use tabs.",
+       "metadata": "{}",
+       "source": ".cursor/rules/style.mdc",
+       "namespace": "x",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "$HOME/proj",
+       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
