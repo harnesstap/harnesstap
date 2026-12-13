@@ -1,0 +1,1 @@
+{"groups":[{"sourceId":"mkt:team","sourceLabel":"team","plugins":[{"name":"Alpha","ref":"alpha@team","version":"1.0.0","description":"ÜNÏCODE ☃ \"quoted\" \u0001","tags":["Review","lint"],"contents":[{"2":[true,null],"10":1.5,"name":"code-review","description":"Reviews PULL requests","kind":"skill","big":1e+21,"neg":0},{"name":"helper","kind":"agent","description":null}]}]}]}

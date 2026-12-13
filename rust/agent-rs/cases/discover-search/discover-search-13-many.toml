@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/discover/search?q=alpha&sources=%20mkt:%20team%20,mkt:other,mkt:team,mkt:nope,local"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

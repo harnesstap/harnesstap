@@ -1,0 +1,17 @@
+{"name": "discover-search-01-no-token", "method": "GET", "path": "/v1/discover/search?sources=mkt:team"}
+{"name": "discover-search-02-no-sources", "method": "GET", "path": "/v1/discover/search", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-03-blank-sources", "method": "GET", "path": "/v1/discover/search?q=alpha&sources=,%20,,", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-04-other-kinds", "method": "GET", "path": "/v1/discover/search?sources=local,org:acme,cat:x,mkt:,mkt:%20%20,bogus,MKT:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-05-team", "method": "GET", "path": "/v1/discover/search?sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-06-name-case", "method": "GET", "path": "/v1/discover/search?q=ALPHA&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-07-tag", "method": "GET", "path": "/v1/discover/search?q=review&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-08-content-name", "method": "GET", "path": "/v1/discover/search?q=HELPER&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-09-content-description", "method": "GET", "path": "/v1/discover/search?q=pull&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-10-unicode", "method": "GET", "path": "/v1/discover/search?q=%C3%BCn%C3%AF&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-11-ref", "method": "GET", "path": "/v1/discover/search?q=special&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-12-no-match", "method": "GET", "path": "/v1/discover/search?q=zzz&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-13-many", "method": "GET", "path": "/v1/discover/search?q=alpha&sources=%20mkt:%20team%20,mkt:other,mkt:team,mkt:nope,local", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-14-empty-catalogs", "method": "GET", "path": "/v1/discover/search?sources=mkt:nocat,mkt:notjson,mkt:noarray,mkt:gh,mkt:cursor-public", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-15-plus-space", "method": "GET", "path": "/v1/discover/search?q=+hello+world+&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-16-first-param", "method": "GET", "path": "/v1/discover/search?q=zzz&q=alpha&sources=mkt:other&sources=mkt:team", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "discover-search-17-origin", "method": "GET", "path": "/v1/discover/search?sources=mkt:gh", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}

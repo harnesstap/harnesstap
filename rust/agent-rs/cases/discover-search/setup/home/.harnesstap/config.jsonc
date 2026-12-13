@@ -1,0 +1,14 @@
+{
+  // Registered marketplaces for GET /v1/discover/search. The tiny refresh age makes every
+  // stored catalog stale: search reads them as they are.
+  "plugins": {
+    "marketplaceRefreshMaxAgeMinutes": 1,
+    "marketplaces": [
+      { "name": "team", "url": "https://github.com/acme/team.git", "platforms": ["claude-code"] },
+      { "name": "other", "url": "https://github.com/acme/other", "platforms": ["cursor"] },
+      { "name": "nocat", "url": "https://github.com/acme/nocat", "platforms": ["claude-code"] },
+      { "name": "notjson", "url": "https://github.com/acme/notjson", "platforms": ["claude-code"] },
+      { "name": "noarray", "url": "https://github.com/acme/noarray", "platforms": ["claude-code"] },
+    ],
+  },
+}
