@@ -346,7 +346,8 @@ fn may_be_linked_or_from_origin(ctx: &Ctx, id: &str) -> JsResult<bool> {
 }
 
 /// Whether `pathInstallRoot(value)` finds a plugin: a trimmed absolute path, or a relative one
-/// against `cwd`, that holds one. A Windows drive path is held.
+/// against `cwd`, that holds one. A Windows drive path and a relative one with a `.` or `..`
+/// past its leading ones are held.
 fn path_install_root(value: &str, cwd: &str) -> JsResult<bool> {
     let trimmed = js_trim(value);
     let relative = trimmed.starts_with("./") || trimmed.starts_with("../");
@@ -361,8 +362,17 @@ fn path_install_root(value: &str, cwd: &str) -> JsResult<bool> {
     if !trimmed.starts_with('/') && !relative {
         return Ok(false);
     }
-    // `isPluginInstallRoot(trimmed)` reads a relative path against the process folder, as
-    // `resolve(trimmed)` does, so one check covers both.
+    // The original tries `isPluginInstallRoot(trimmed)` against the process folder before
+    // `resolve(trimmed)`. They differ only where the file system and `resolve` read a `.` or
+    // `..` past the leading ones differently (a link before `..`): held.
+    if relative
+        && trimmed
+            .split('/')
+            .skip_while(|s| matches!(*s, "." | ".."))
+            .any(|s| matches!(s, "." | ".."))
+    {
+        return Err(held(format!("would resolve the install path {trimmed}")));
+    }
     let path = if relative {
         db_rs::paths::posix_resolve(cwd, trimmed)
     } else {
@@ -581,6 +591,27 @@ pub fn generate_files(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn relative_install_paths_with_inner_dots_hold() {
+        for held in ["./plugins/cache/../p/1.0.0", "../a/./b", "./a/.."] {
+            let got = path_install_root(held, "/nonexistent-ht-cwd");
+            assert!(got.is_err_and(|e| e.starts_with(HELD_PREFIX)), "{held}");
+        }
+        for plain in [
+            "./a/b",
+            "../../a",
+            " ./missing ",
+            "/nonexistent-ht/p",
+            "name@mkt",
+        ] {
+            assert_eq!(
+                path_install_root(plain, "/nonexistent-ht-cwd"),
+                Ok(false),
+                "{plain}"
+            );
+        }
+    }
 
     #[test]
     fn truthiness_is_javascript_s() {
