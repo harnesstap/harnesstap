@@ -4335,6 +4335,96 @@ fn history_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 95, "answered");
 }
 
+/// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
+/// export paths (`.zip`, `.ap.json`, `plugin.json`, a package folder) that are missing or that
+/// `loadVerifiedPackageFiles` cannot read, and ones it reads, with no database, a library, and
+/// colors. An answered run must print and leave what the original did; a run handed back must
+/// leave every file and row untouched.
+#[test]
+fn apply_export_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/apply-export-runs.json"))
+            .expect("fixtures/apply-export-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-apply-export-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                // Plugin imports carry `imported_at`, so their hashes change with the clock.
+                let want = mask_imports(run.after.clone().unwrap_or_else(|| before.clone()));
+                if mask_imports(after.clone()) != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // `--explain` (not ported), the colored `→ project` line, and a `.zip` that is not a zip
+    // archive (the zip reader's errors are not checked against the original's).
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] apply ./dist/my-pkg-1.0.0.zip --explain",
+            "[nodb] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[lib] apply ./dist/my-pkg-1.0.0.zip --explain",
+            "[lib] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[files] apply ./dist/not-a.zip",
+            "[files] apply ./dist/not-a.zip --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 31, "answered");
+}
+
 /// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
 /// ask to enable the profile: it hands back with nothing written, unless `-y`,
 /// `--no-interactive` or JSON keep the prompt off.

@@ -172,6 +172,25 @@ fn is_record(value: &JsonValue) -> bool {
     matches!(value, JsonValue::Object(_))
 }
 
+/// `String(value)` for a `JSON.parse` value, held where it throws: an object with its own
+/// `toString` key (JSON cannot make it callable, so `ToPrimitive` fails with `Cannot convert
+/// object to primitive value`), alone or inside an array.
+fn js_string_or_held(value: &JsonValue) -> R<String> {
+    fn throws(value: &JsonValue) -> bool {
+        match value {
+            JsonValue::Object(_) => value.get("toString").is_some(),
+            JsonValue::Array(items) => items.iter().any(throws),
+            _ => false,
+        }
+    }
+    if throws(value) {
+        return Err(BundleError::Held(
+            "String() of an object with its own toString key throws in the original".into(),
+        ));
+    }
+    Ok(js_string(value))
+}
+
 /// `String(value)` for a `JSON.parse` value.
 fn js_string(value: &JsonValue) -> String {
     match value {
@@ -232,7 +251,10 @@ pub fn parse_ap_envelope(raw: &str, label: &str) -> R<ApPackageFiles> {
     match document.get("schema") {
         Some(JsonValue::String(s)) if s == AP_PACKAGE_SCHEMA => {}
         other => {
-            let shown = other.map_or_else(|| "undefined".to_owned(), js_string);
+            let shown = match other {
+                None => "undefined".to_owned(),
+                Some(v) => js_string_or_held(v)?,
+            };
             return Err(BundleError::Error(format!(
                 "{label} declares schema {shown}; expected {AP_PACKAGE_SCHEMA}"
             )));
@@ -261,7 +283,10 @@ pub fn parse_ap_envelope(raw: &str, label: &str) -> R<ApPackageFiles> {
             Some(JsonValue::String(s)) if s == "utf8" => ApEncoding::Utf8,
             Some(JsonValue::String(s)) if s == "base64" => ApEncoding::Base64,
             other => {
-                let shown = other.map_or_else(|| "undefined".to_owned(), js_string);
+                let shown = match other {
+                    None => "undefined".to_owned(),
+                    Some(v) => js_string_or_held(v)?,
+                };
                 return Err(BundleError::Error(format!(
                     "{label}: entry {path} has unsupported encoding {shown}"
                 )));
@@ -541,4 +566,32 @@ pub fn load_verified_package_files(file_path: &str) -> R<ApPackageFiles> {
     Err(BundleError::Error(format!(
         "Cannot tell what {resolved} is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope."
     )))
+}
+
+#[cfg(test)]
+mod string_tests {
+    use super::*;
+
+    #[test]
+    fn string_of_an_own_to_string_is_held() {
+        let parse = |t: &str| js_json_rs::parse(t).expect("json");
+        assert_eq!(
+            js_string_or_held(&parse(r#"{"a":1}"#)).ok().as_deref(),
+            Some("[object Object]")
+        );
+        assert_eq!(
+            js_string_or_held(&parse(r#"[1,null,"x"]"#)).ok().as_deref(),
+            Some("1,,x")
+        );
+        for held in [
+            r#"{"toString":0}"#,
+            r#"[1,{"toString":"x"}]"#,
+            r#"[[{"toString":null}]]"#,
+        ] {
+            assert!(
+                matches!(js_string_or_held(&parse(held)), Err(BundleError::Held(_))),
+                "{held}"
+            );
+        }
+    }
 }

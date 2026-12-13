@@ -1,0 +1,708 @@
+{
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "files": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/bad.ap.json": "{",
+    "proj/bare/": true,
+    "proj/bare/README.md": "no manifest\n",
+    "proj/dist/": true,
+    "proj/dist/folder.zip/": true,
+    "proj/dist/folder.zip/x": "x\n",
+    "proj/dist/not-a.zip": "not a zip\n",
+    "proj/empty.ap.json": "{}\n",
+    "proj/loose/": true,
+    "proj/loose/plugin.json": "{\"name\":\"my-pkg\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/pkg/": true,
+    "proj/pkg/plugin.json": "{\"name\":\"my-pkg\",\"version\":\"1.0.0\",\"description\":\"A package\"}"
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "dist/x.ZIP"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/x.ZIP'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "missing.ap.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/missing.ap.json'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./sub/plugin.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Cannot tell what $HOME/proj/sub/plugin.json is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "/nowhere/x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '/nowhere/x.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "~/x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/~/x.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./café.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/café.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "fatal: x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/fatal: x.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "mine"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=mine&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--project",
+    ".."
+   ],
+   "stdout": "→ project $HOME\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "dist/x.ZIP"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/x.ZIP'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--dry-run"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "missing.ap.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/missing.ap.json'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./sub/plugin.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Cannot tell what $HOME/proj/sub/plugin.json is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "/nowhere/x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '/nowhere/x.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "~/x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/~/x.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./café.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/café.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "fatal: x.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/fatal: x.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "mine"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin export paths and URLs cannot be mixed with plugin selectors.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--project",
+    ".."
+   ],
+   "stdout": "→ project $HOME\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./dist/not-a.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Invalid zip archive.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./dist/folder.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: EISDIR: illegal operation on a directory, read.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "bad.ap.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: $HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2).\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "empty.ap.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: $HOME/proj/empty.ap.json declares schema undefined; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./loose/plugin.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Cannot tell what $HOME/proj/loose/plugin.json is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./pkg/plugin.json"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Cannot tell what $HOME/proj/pkg/plugin.json is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./bare"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: ./bare.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./dist/my-pkg-1.0.0.zip"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/proj/dist/my-pkg-1.0.0.zip'.\n",
+   "code": 1
+  },
+  {
+   "state": "files",
+   "args": [
+    "apply",
+    "./dist/not-a.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid zip archive.\n",
+   "code": 1
+  }
+ ]
+}
