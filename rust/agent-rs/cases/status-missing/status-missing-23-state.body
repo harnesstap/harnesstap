@@ -1,0 +1,57 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [
+      "[\"n1\",\"update\",\"One\",\"\",\"alpha\",\"{\\\"version\\\":\\\"1.2.0\\\"}\",\"[TS]\",null]",
+      "[\"n2\",\"update\",\"Two\",\"\",\"beta\",\"{\\\"version\\\":\\\"1.3.0\\\"}\",\"[TS]\",null]",
+      "[\"n3\",\"update\",\"Three\",\"\",\"gamma\",\"{\\\"version\\\":\\\"1.0.0\\\"}\",\"[TS]\",\"[TS]\"]"
+    ],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": [
+      "[\"Zeta\",\"Zeta@^1.0.0\",\"1.0.0\",\"1.0.1\",\"\",\"update\",\"[TS]\",\"\",\"\"]",
+      "[\"alpha\",\"alpha@^1.0.0\",\"1.0.0\",\"1.2.0\",\"\",\"update\",\"[TS]\",\"\",\"\"]",
+      "[\"beta\",\"acme/tools/beta@^1.0.0\",\"1.0.0\",\"1.1.0\",\"\",\"update\",\"[TS]\",\"1.1.0\",\"\"]",
+      "[\"beta\",\"beta@^1.0.0\",\"1.0.0\",\"1.3.0\",\"\",\"update\",\"[TS]\",\"1.1.0\",\"\"]",
+      "[\"delta\",\"delta@^2.0.0\",\"2.0.0\",\"2.0.0\",\"3.0.0\",\"major\",\"[TS]\",\"\",\"\"]",
+      "[\"epsilon\",\"epsilon@^1.0.0\",\"1.0.0\",\"1.0.0\",\"2.0.0\",\"major\",\"[TS]\",\"2.0.0\",\"\"]",
+      "[\"eta\",\"eta@^1.0.0\",\"1.0.0\",\"1.4.0\",\"\",\"update\",\"[TS]\",\"\",\"\"]",
+      "[\"gamma\",\"gamma@^1.0.0\",\"1.0.0\",\"1.0.0\",\"\",\"current\",\"[TS]\",\"\",\"\"]",
+      "[\"kappa\",\"kappa@^1.0.0\",\"1.0.0\",\"\",\"\",\"unreachable\",\"[TS]\",\"\",\"offline\"]",
+      "[\"theta\",\"theta@^1.0.0\",\"1.0.0\",\"1.9.0\",\"\",\"update\",\"[TS]\",\"\",\"\"]",
+      "[\"ápha\",\"ápha@^0.1.0\",\"0.1.0\",\"0.1.5\",\"\",\"update\",\"[TS]\",\"\",\"\"]"
+    ]
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

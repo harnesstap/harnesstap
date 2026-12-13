@@ -132,6 +132,35 @@ pub fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
     profile_name_from(&String::from_utf8_lossy(&bytes))
 }
 
+/// `detectGlobalProfileStatus` up to the global apply dry run: for an active profile whose
+/// plugin is missing or not tagged as a profile, `(profile_exists, warning)`; `None` for a
+/// tagged profile (the dry run, not ported).
+pub fn status_warning_before_dry_run(ctx: &Ctx, active: &str) -> Result<Option<(bool, String)>> {
+    Ok(match resolve_plugin_selector(ctx, active)? {
+        None => Some((false, format!("missing plugin \"{active}\""))),
+        Some(p) if !is_profile_plugin(&p) => Some((
+            true,
+            format!("plugin \"{}\" is not tagged as a profile", p.name),
+        )),
+        Some(_) => None,
+    })
+}
+
+/// Whether a full-depth `detectGlobalProfileStatus` reads live harness files in `home`:
+/// Claude Code's and Cursor's installed plugins, MCP servers, Cursor's user data and its own
+/// skills (not ported).
+pub fn live_harness_files_in_home(home: &str) -> bool {
+    [
+        ".claude",
+        ".claude.json",
+        ".cursor",
+        ".config/Cursor",
+        "Library/Application Support/Cursor",
+    ]
+    .iter()
+    .any(|p| std::path::Path::new(&db_rs::paths::posix_join(&[home, p])).exists())
+}
+
 fn profile_name_from(text: &str) -> Option<String> {
     match js_json_rs::parse(text).ok()?.get("name")? {
         js_json_rs::JsonValue::String(s) if !s.is_empty() && emit_rs::js::trim(s) != "empty" => {

@@ -1,0 +1,3 @@
+{"name": "status-untagged-01-full", "method": "GET", "path": "/v1/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-untagged-02-fast", "method": "GET", "path": "/v1/status?depth=fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-untagged-03-project", "method": "GET", "path": "/v1/status?projectPath=/tmp/ht-agent-projects/status-untagged/p&depth=full", "headers": {"Authorization": "Bearer ht-replay-token"}}

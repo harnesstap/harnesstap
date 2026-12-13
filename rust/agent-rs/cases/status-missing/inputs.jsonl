@@ -1,0 +1,23 @@
+{"name": "status-missing-01-no-token", "method": "GET", "path": "/v1/status"}
+{"name": "status-missing-02-wrong-token", "method": "GET", "path": "/v1/status?depth=full", "headers": {"Authorization": "Bearer nope"}}
+{"name": "status-missing-03-full", "method": "GET", "path": "/v1/status?depth=full", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-04-depth-empty", "method": "GET", "path": "/v1/status?depth=", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-05-fast", "method": "GET", "path": "/v1/status?depth=fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-06-bogus", "method": "GET", "path": "/v1/status?depth=bogus", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-07-upper-fast", "method": "GET", "path": "/v1/status?depth=FAST", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-08-title-full", "method": "GET", "path": "/v1/status?depth=Full", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-09-padded-fast", "method": "GET", "path": "/v1/status?depth=%20fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-10-fast-then-bogus", "method": "GET", "path": "/v1/status?depth=fast&depth=bogus", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-11-bogus-then-fast", "method": "GET", "path": "/v1/status?depth=bogus&depth=fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-12-harness-fast", "method": "GET", "path": "/v1/status?depth=fast&harness=cursor", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-13-harness-unknown-full", "method": "GET", "path": "/v1/status?harness=nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-14-harness-empty", "method": "GET", "path": "/v1/status?harness=&depth=fast", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-15-project-full", "method": "GET", "path": "/v1/status?projectPath=/tmp/ht-agent-projects/status-missing/plain", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-16-project-fast", "method": "GET", "path": "/v1/status?depth=fast&projectPath=/tmp/ht-agent-projects/status-missing/plain", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-17-project-empty", "method": "GET", "path": "/v1/status?depth=fast&projectPath=", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-18-project-missing-dir", "method": "GET", "path": "/v1/status?depth=fast&projectPath=/tmp/ht-agent-projects/status-missing/nowhere", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-19-project-dot-dot", "method": "GET", "path": "/v1/status?depth=fast&projectPath=/tmp/ht-agent-projects/status-missing/plain/../plain/", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-20-project-accent", "method": "GET", "path": "/v1/status?depth=fast&projectPath=/tmp/ht-agent-projects/status-missing/proj%C3%A9t%20%C3%BC", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-21-project-and-harness", "method": "GET", "path": "/v1/status?projectPath=/tmp/ht-agent-projects/status-missing/plain&harness=claude-code&depth=full", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-22-full-again", "method": "GET", "path": "/v1/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "status-missing-23-state", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}

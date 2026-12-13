@@ -24,8 +24,10 @@ use apm_rs::project_config::find_project_config;
 use db_rs::paths::{db_path, harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::claude_pins::resolve_home_root;
-use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
-use plugin_model_rs::resolve_plugin_selector;
+use plugin_model_rs::profile::{
+    active_profile_name, is_profile_plugin, list_profile_plugins, live_harness_files_in_home,
+    status_warning_before_dry_run,
+};
 use serde_json::{Value, json};
 
 use super::apply::on_conflict_error;
@@ -226,14 +228,8 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(out);
     };
     let env = |n: &str| host.var(n);
-    let warning = match resolve_plugin_selector(&model_ctx(&db, &env), &active).ok()? {
-        None => format!("missing plugin \"{active}\""),
-        Some(p) if !is_profile_plugin(&p) => {
-            format!("plugin \"{}\" is not tagged as a profile", p.name)
-        }
-        // The global apply dry run that compares files is not ported.
-        Some(_) => return None,
-    };
+    // A tagged profile: the global apply dry run that compares files is not ported.
+    let (_, warning) = status_warning_before_dry_run(&model_ctx(&db, &env), &active).ok()??;
     out.warn(&warning);
     if call.opts().get("check").is_some_and(truthy) {
         out.code = 1;
@@ -262,12 +258,7 @@ pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> boo
     if !full {
         return false;
     }
-    let home = resolve_home_root(ctx);
-    let cursor_data = [".config/Cursor", "Library/Application Support/Cursor"];
-    [".claude", ".claude.json", ".cursor"]
-        .iter()
-        .chain(&cursor_data)
-        .any(|p| Path::new(&posix_join(&[&home, p])).exists())
+    live_harness_files_in_home(&resolve_home_root(ctx))
 }
 
 /// `profile publish <name>` (`handleProfilePublishCommand`) for a plugin not in the library.
