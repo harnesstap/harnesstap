@@ -3,14 +3,16 @@
 //! and `ensureCloudAccountAccess` (`src/services/cloud-account-auth.ts`).
 //!
 //! Answered: the states where `ensureCloudAccountAccess` finds no usable account without the
-//! network (no file, a file that does not parse, no default account, a default naming a missing
-//! account, an account with neither token), all `{"authenticated":false}`; and the logout that
-//! removes such an account, or one with no refresh token, from the file.
+//! network (no file, a file that does not parse or is not an object, no default account, a
+//! default naming a missing account, an account with neither token), all
+//! `{"authenticated":false}`; and the logout of a default account with no refresh token (an
+//! access token alone is not revoked), which rewrites the file without it.
 //!
-//! Held (the original answers), before anything is written: an account with a token (status
-//! refreshes it or calls `whoami`; logout revokes a refresh token), and a store the original
-//! reads with JavaScript coercion or throws on (a file it cannot read, a store or `accounts`
-//! that is not an object, a default account that is not a string).
+//! Held (the original answers), before anything is written: status on an account with either
+//! token (it refreshes or calls `whoami`), logout on one with a refresh token (it revokes it),
+//! a file it cannot read, an `accounts` that is truthy but not an object, a default account that
+//! is truthy but not a string (JavaScript coercion), and a logout rewrite holding U+FFFD (a lone
+//! surrogate escape the original would write back).
 //!
 //! The device login (`pendingLogin`) lives in the original's process: these answers are the
 //! original's with no login pending, and a Rust logout does not clear one.
@@ -34,7 +36,6 @@ fn load_store(path: &str) -> Result<Option<JsonValue>, ()> {
     match &store {
         // `parsed.accounts` on an array is undefined: no default account.
         JsonValue::Array(_) => Ok(None),
-        // `parsed.accounts` throws on null and the assignment on a primitive (strict mode).
         JsonValue::Object(_) => {
             // `if (!parsed.accounts) parsed.accounts = {}`; any other non-object is coerced.
             match store.get("accounts") {
@@ -49,7 +50,9 @@ fn load_store(path: &str) -> Result<Option<JsonValue>, ()> {
             }
             Ok(Some(store))
         }
-        _ => Err(()),
+        // `parsed.accounts` throws on null and the assignment on a primitive (strict mode),
+        // inside `loadCloudAccounts`' `try`: the default store.
+        _ => Ok(None),
     }
 }
 
@@ -109,6 +112,10 @@ fn remove_account(path: &str, store: &JsonValue, name: &str) -> Option<()> {
     // `default_account` is the name removed, set to undefined: `JSON.stringify` leaves it out.
     map.shift_remove("default_account");
     let text = emit_rs::json::stringify(&Value::Object(map), "  ");
+    // A lone surrogate escape reads as U+FFFD here; the original writes the escape back.
+    if text.contains('\u{FFFD}') {
+        return None;
+    }
     std::fs::write(path, text).ok()?;
     #[cfg(unix)]
     {
@@ -183,16 +190,20 @@ mod tests {
     #[test]
     fn stores_the_original_coerces_or_throws_on_are_held() {
         for text in [
-            "null",
-            "5",
-            "\"x\"",
             r#"{"default_account":5,"accounts":{}}"#,
             r#"{"default_account":"a","accounts":"abc"}"#,
             r#"{"default_account":"a","accounts":[{}]}"#,
         ] {
             assert_eq!(status(&temp_file("odd", text)), None, "{text}");
         }
-        for text in ["[]", "{", r#"{"default_account":0,"accounts":null}"#] {
+        for text in [
+            "[]",
+            "{",
+            "null",
+            "5",
+            "\"x\"",
+            r#"{"default_account":0,"accounts":null}"#,
+        ] {
             assert_eq!(
                 status(&temp_file("default", text)),
                 Some(json!({ "authenticated": false })),
@@ -223,6 +234,15 @@ mod tests {
             env: &env,
         };
         assert_eq!(handle_cloud_auth_logout(&request, &ctx), None);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+    }
+
+    #[test]
+    fn a_lone_surrogate_is_held_before_the_write() {
+        let text = r#"{"default_account":"a","accounts":{"a":{}},"x":"\ud800"}"#;
+        let path = temp_file("surrogate", text);
+        let store = load_store(&path).unwrap().unwrap();
+        assert_eq!(remove_account(&path, &store, "a"), None);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
     }
 
