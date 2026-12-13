@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/migrate/export"
+body = '{"scope": "workspace", "path": " /tmp/ht-agent-projects/migrate-export-empty/a b/./ws.tar.gz ", "include_plugins": "yes"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

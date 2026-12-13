@@ -16,10 +16,11 @@ use apm_bundle_rs::{
 };
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
+use crate::boot::{model, open_library};
 use crate::{Ctx, Request, Response};
 
 /// `clientErrorStatus`: the regex is tested on the whole message, the path included. Its `i`
@@ -109,6 +110,120 @@ pub(crate) fn handle_migrate_detect_import_scope(request: &Request, ctx: &Ctx) -
     })
 }
 
+/// `POST /v1/migrate/export` (`handleMigrateExport`): every body check, the refusals of
+/// `resolveExportScope`, "Plugin not found" for a plugin export, and the workspace export of a
+/// library with no plugins and no environments (`apm_bundle_rs::migrate_export`). The boot
+/// seeds a profile and an environment, so a real library's workspace export still hands back.
+/// Held (`None`): a path that is not absolute once trimmed, or holds U+FFFD or NUL; a plugin the
+/// library holds, an empty first plugin name, and a resource export (their writers are not
+/// ported); a workspace export `migrate_export` holds; and a write that fails (what it made is
+/// removed first).
+pub(crate) fn handle_migrate_export(request: &Request, ctx: &Ctx) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let Some(body) = request_json(request) else {
+        return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+    };
+    if !matches!(body, JsonValue::Object(_)) {
+        return Some(Response::json(400, &json!({ "error": "invalid_body" })));
+    }
+    let text = |key: &str| match body.get(key) {
+        Some(JsonValue::String(s)) => Some(s.as_str()),
+        _ => None,
+    };
+    let flag = |key: &str| body.get(key) == Some(&JsonValue::Bool(true));
+    let bad = |error: &str, message: &str| {
+        Some(Response::json(
+            400,
+            &json!({ "error": error, "message": message }),
+        ))
+    };
+    if text("environment").is_some_and(|e| !trim(e).is_empty()) {
+        return bad(
+            "invalid_scope",
+            "Environments are no longer exported on their own: they are machine-local \
+             secret references. Use workspace to back them up with everything else.",
+        );
+    }
+    let scope = match text("scope") {
+        Some(s @ ("workspace" | "plugin" | "resource")) => s,
+        _ => {
+            return bad(
+                "invalid_scope",
+                "scope must be workspace, plugin, or resource",
+            );
+        }
+    };
+    let path = match text("path").map(trim) {
+        Some(path) if !path.is_empty() => path,
+        _ => return bad("path_required", "path is required"),
+    };
+    let plugin = text("plugin");
+    match scope {
+        "plugin" if plugin.is_none_or(|p| trim(p).is_empty()) => {
+            return bad("plugin_required", "plugin is required for plugin export");
+        }
+        "resource" if text("resource").is_none_or(|r| trim(r).is_empty()) => {
+            return bad(
+                "resource_required",
+                "resource is required for resource export",
+            );
+        }
+        _ => {}
+    }
+    if !path.starts_with('/') || path.contains(['\u{FFFD}', '\0']) {
+        return None;
+    }
+    let output = db_rs::paths::posix_resolve("/", path);
+    // `resolveExportScope`.
+    let archive = flag("archive") || output.to_lowercase().ends_with(".zip");
+    let refusal = if flag("single_file") && archive {
+        Some("Choose a package directory, a .zip, or a .ap.json envelope.".to_owned())
+    } else if scope == "resource" && archive {
+        Some("Resource export writes a directory or a .ap.json envelope.".to_owned())
+    } else {
+        None
+    };
+    let env = ctx.env;
+    let refusal = match (refusal, scope) {
+        (Some(message), _) => message,
+        (None, "plugin") => {
+            // `resolvePluginOrThrow`: the first comma-separated name.
+            let first = trim(plugin?.split(',').next()?);
+            // U+FFFD may be a lone surrogate the original echoes as is.
+            if first.is_empty() || first.contains('\u{FFFD}') {
+                return None;
+            }
+            let db = open_library(env).ok()?;
+            if plugin_model_rs::get_plugin(&model(&db, env), first)
+                .ok()?
+                .is_some()
+            {
+                return None;
+            }
+            format!("Plugin not found: {first}")
+        }
+        (None, "workspace") => {
+            let dir = db_rs::paths::harnesstap_dir(env);
+            let tmp = apm_bundle_rs::migrate_export::node_tmpdir(&|k| env.var(k));
+            let prepared = apm_bundle_rs::migrate_export::prepare(&output, &tmp, &dir)?;
+            let db = open_library(env).ok()?;
+            let export = prepared.plan(&model(&db, env), &dir, flag("include_plugins"))?;
+            export.write()?;
+            let mut result = export.manifest.as_object()?.clone();
+            result.insert("output".into(), json!(output));
+            result.insert("scope".into(), json!("workspace"));
+            return Some(Response::json(200, &Value::Object(result)));
+        }
+        _ => return None,
+    };
+    Some(Response::json(
+        client_error_status(&refusal),
+        &json!({ "error": "export_failed", "message": refusal }),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,5 +262,137 @@ mod tests {
             };
             assert_eq!(crate::handle(&request, &ctx), None, "{body}");
         }
+    }
+
+    /// The workspace export's holds leave nothing behind (no output, no output folder, no temp
+    /// folder); a library with no plugins exports to a tar of the original's members.
+    #[test]
+    fn export_holds_write_nothing() {
+        let base = std::env::temp_dir().join(format!("agent-rs-export-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (home, tmp) = (base.join("home"), base.join("tmp"));
+        std::fs::create_dir_all(&tmp).unwrap();
+        std::fs::write(base.join("file.txt"), "x").unwrap();
+        // A link at the output path is never followed.
+        std::os::unix::fs::symlink(base.join("file.txt"), base.join("link.tar.gz")).unwrap();
+        let (home_str, tmp_str) = (
+            home.to_string_lossy().into_owned(),
+            tmp.to_string_lossy().into_owned(),
+        );
+        let relative_tmp = std::cell::Cell::new(false);
+        let env = |name: &str| match name {
+            "HOME" => Some(home_str.clone()),
+            "TMPDIR" if relative_tmp.get() => Some("rel-tmp".to_owned()),
+            "TMPDIR" => Some(tmp_str.clone()),
+            _ => None,
+        };
+        crate::boot::boot(&env).unwrap();
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let send = |body: Value| {
+            let request = Request {
+                method: "POST".into(),
+                target: "/v1/migrate/export".into(),
+                headers: vec![("Authorization".into(), "Bearer t".into())],
+                body: serde_json::to_vec(&body).unwrap(),
+            };
+            crate::handle(&request, &ctx)
+        };
+        let at = |p: &str| base.join(p).to_string_lossy().into_owned();
+        // The boot's `global default` profile and `default` environment: a plugin export, and a
+        // workspace with plugins and environments.
+        let plugin = json!({ "scope": "plugin", "path": at("p"), "plugin": "global default" });
+        assert_eq!(send(plugin), None);
+        let workspace = |path: String| json!({ "scope": "workspace", "path": path });
+        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
+        let resource = json!({ "scope": "resource", "path": at("r"), "resource": "skill:x" });
+        assert_eq!(send(resource), None);
+        rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db"))
+            .unwrap()
+            .execute_batch("DELETE FROM plugins; DELETE FROM environments;")
+            .unwrap();
+        for path in [
+            "rel/w.tar.gz".to_owned(),
+            "/ht-export-root.tar.gz".to_owned(),
+            at("file.txt"),
+            at("file.txt/sub/w.tar.gz"),
+            at("out/$x/w.tar.gz"),
+            at("out/a\"b.tar.gz"),
+            at("out/a`b.tar.gz"),
+            at("out/a\\b.tar.gz"),
+            at("out/\u{FFFD}.tar.gz"),
+            at("out/a\0.tar.gz"),
+            at("link.tar.gz"),
+        ] {
+            assert_eq!(send(workspace(path.clone())), None, "{path:?} is held");
+        }
+        // An empty first plugin name, and one holding U+FFFD (a lone surrogate in the body).
+        for name in [" , x", "a\u{FFFD}, x"] {
+            let plugin = json!({ "scope": "plugin", "path": at("p"), "plugin": name });
+            assert_eq!(send(plugin), None, "{name:?}");
+        }
+        let request = Request {
+            method: "POST".into(),
+            target: "/v1/migrate/export".into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: br#"{"scope":"plugin","path":"/tmp/p","plugin":"\ud800"}"#.to_vec(),
+        };
+        assert_eq!(crate::handle(&request, &ctx), None);
+        // A temp folder that is not absolute.
+        relative_tmp.set(true);
+        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
+        relative_tmp.set(false);
+        // An `active-profile.json` that is a folder, or (for a `.json` output) not JSON.
+        let pointer = home.join(".harnesstap/active-profile.json");
+        let saved = std::fs::read(&pointer).unwrap();
+        std::fs::remove_file(&pointer).unwrap();
+        std::fs::create_dir(&pointer).unwrap();
+        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
+        std::fs::remove_dir(&pointer).unwrap();
+        // Not JSON, a lone surrogate escape, or U+FFFD: held for a `.json` output.
+        for text in ["{", r#"{"name":"\uD83D"}"#, "{\"name\":\"\u{FFFD}\"}"] {
+            std::fs::write(&pointer, text).unwrap();
+            assert_eq!(send(workspace(at("out/s.json"))), None, "{text:?}");
+        }
+        std::fs::write(&pointer, &saved).unwrap();
+        assert!(!base.join("out").exists());
+        assert_eq!(std::fs::read_to_string(base.join("file.txt")).unwrap(), "x");
+        assert_eq!(std::fs::read_dir(&tmp).unwrap().count(), 0);
+
+        let response = send(workspace(at("out/w.tar.gz"))).unwrap();
+        assert_eq!(response.status, 200);
+        assert_eq!(std::fs::read_dir(&tmp).unwrap().count(), 0);
+        // A plain gzip stream, with no padding after it.
+        let gzip = std::process::Command::new("gzip")
+            .args(["-t", &at("out/w.tar.gz")])
+            .output()
+            .unwrap();
+        assert!(gzip.status.success() && gzip.stderr.is_empty(), "{gzip:?}");
+        let listing = std::process::Command::new("tar")
+            .args(["-tzf", &at("out/w.tar.gz")])
+            .output()
+            .unwrap();
+        let mut members: Vec<&str> = std::str::from_utf8(&listing.stdout)
+            .unwrap()
+            .lines()
+            .collect();
+        members.sort_unstable();
+        assert_eq!(
+            members,
+            [
+                "./",
+                "./active-profile.json",
+                "./config.json",
+                "./environments/",
+                "./manifest.json",
+                "./plugins/"
+            ]
+        );
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }

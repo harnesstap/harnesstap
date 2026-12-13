@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/migrate/export"
+body = '{"scope": "resource", "path": "  /tmp/ht-agent-projects/migrate-export/r.zip  ", "resource": "skill:x"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 500
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -9,14 +9,17 @@ description = "Agent Plugins bundles: reading and verifying .ap.json envelopes, 
 [dependencies]
 apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
+db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 js-json-rs = { path = "../js-json-rs" }
+models-rs = { path = "../models-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 ryu-js = "1"
 sha2 = "0.10"
 serializer-services-rs = { path = "../serializer-services-rs" }
+settings-rs = { path = "../settings-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 yaml-rs = { path = "../yaml-rs" }
 

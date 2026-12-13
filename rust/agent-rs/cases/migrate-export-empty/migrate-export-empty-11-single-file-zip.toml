@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/migrate/export"
+body = '{"scope": "workspace", "path": "/tmp/ht-agent-projects/migrate-export-empty/ws3.zip", "single_file": true}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 500
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
