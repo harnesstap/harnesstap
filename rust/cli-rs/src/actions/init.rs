@@ -22,6 +22,7 @@ use serializers_rs::scan_persist::{
 };
 use serializers_rs::scanner::{ScanResult, detect_home_platforms, scan_home_defaults};
 
+use super::clone::clone_failure;
 use super::config::{read_name_file, write_name_file};
 use super::harness::ctx as model_ctx;
 use super::scan::library;
@@ -362,8 +363,8 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `add <source>` (`handleAddCommand`) up to `resolveRemoteSource`: its option checks and the
-/// "Unrecognized source" refusal, through `failCaught`. A source that resolves (a path that
-/// exists, a GitHub shorthand, a Git URL) is cloned or read, and hands back.
+/// "Unrecognized source" refusal, through `failCaught`, and a GitHub shorthand whose clone fails
+/// (`clone_failure`). A path that exists, a Git URL and a clone that succeeds hand back.
 pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let out = add_refusal(call, ctx)?;
     (!super::reworded(&out.stderr)).then_some(out)
@@ -404,10 +405,12 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         part(owner) && part(repo)
     });
-    if shorthand
-        || ["git@", "http://", "https://"]
-            .iter()
-            .any(|p| trimmed.starts_with(p))
+    if shorthand {
+        return clone_failure(ctx, source);
+    }
+    if ["git@", "http://", "https://"]
+        .iter()
+        .any(|p| trimmed.starts_with(p))
     {
         return None;
     }

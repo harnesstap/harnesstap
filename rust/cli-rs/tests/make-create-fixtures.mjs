@@ -73,6 +73,7 @@ const pluginCreate = [
   pc("x", "--format", "json"), pc("x", "--format", "xml"), pc("x", "--format", ""), pc("x", "--tags", "a, b,,a"), pc("x", "--profile", "--tags", "profile"),
   pc("x", "--version", "2.0.0"), pc("x", "--version", ""), pc("  spaced  "), pc(""), pc(" "), pc("a/b"), pc("a\\b"), pc("a..b"), pc("x\u0001y"),
   pc("caf\u00e9"), pc("\u00e9t\u00e9 \"q\""), pc("x", "--from", ""), pc("x", "--from", "./nowhere"), pc("", "--from", "./nowhere"), pc("a/b", "--from", "./nowhere"),
+  pc("x", "--from", "owner/repo", "--format", "json"), pc("x", "--from", "owner/repo", "--install", "--global"), pc("x", "--from", "https://github.com/owner/repo"),
   pc("x", "--dry-run"), pc("x", "--install", "--global"), pc("x", "-y", "--interactive"), pc("x", "--skill", "s", "--all"),
   pc("x", "--on-conflict", "bogus"),
   ...colored(["plugin", "create", "x"]),

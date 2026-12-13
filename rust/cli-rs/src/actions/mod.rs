@@ -18,6 +18,7 @@ mod apply;
 mod apply_local;
 mod audit;
 mod auth;
+mod clone;
 mod config;
 mod create;
 mod environment;

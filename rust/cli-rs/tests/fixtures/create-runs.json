@@ -2467,6 +2467,100 @@
     "plugin",
     "create",
     "x",
+    "--from",
+    "owner/repo",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "create",
+    "x",
+    "--from",
+    "owner/repo",
+    "--install",
+    "--global"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "create",
+    "x",
+    "--from",
+    "https://github.com/owner/repo"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "create",
+    "x",
     "--dry-run"
    ],
    "stdout": "✓ Created plugin x@1.0.0\n",
@@ -2897,7 +2991,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x@1.0.0\n",
-   "stderr": "(node:283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -4940,7 +5034,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
-   "stderr": "(node:719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:758) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:758) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -5003,7 +5097,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
-   "stderr": "(node:726) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:767) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -5123,7 +5217,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:754) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+   "stderr": "(node:794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
    "code": 1,
    "after": {
     "files": {
@@ -5188,7 +5282,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+   "stderr": "(node:825) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
    "code": 1
   },
   {
@@ -5264,7 +5358,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
+   "stderr": "(node:850) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
    "code": 1,
    "after": {
     "files": {
@@ -5532,7 +5626,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:903) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
+   "stderr": "(node:939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
    "code": 1,
    "after": {
     "files": {
@@ -8729,6 +8823,664 @@
     "plugin",
     "create",
     "x",
+    "--from",
+    "owner/repo",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"a\",\"b\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "create",
+    "x",
+    "--from",
+    "owner/repo",
+    "--install",
+    "--global"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"a\",\"b\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "create",
+    "x",
+    "--from",
+    "https://github.com/owner/repo"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/owner/repo.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/owner/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "01J0000000000000000PLUGMIN",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"a\",\"b\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGWRK",
+       "name": "work",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[\"profile\"]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST1",
+       "name": "stack",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": "<ts>",
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGST2",
+       "name": "stack",
+       "version": "1.1.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGCAT",
+       "name": "cat-plugin",
+       "version": "1.0.0",
+       "org_slug": "acme",
+       "catalog_slug": "internal",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "catalog",
+       "ap_name": "",
+       "origin_locator": "acme/internal/slug",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      },
+      {
+       "id": "01J0000000000000000PLUGUNI",
+       "name": "café",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "create",
+    "x",
     "--dry-run"
    ],
    "stdout": "✓ Created plugin x@1.0.0\n",
@@ -10461,7 +11213,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x@1.0.0\n",
-   "stderr": "(node:1555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -11587,7 +12339,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1907) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+   "stderr": "(node:2030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
    "code": 1
   },
   {
@@ -18235,7 +18987,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
-   "stderr": "(node:2781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:2849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -18484,7 +19236,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
-   "stderr": "(node:2790) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:2904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -18762,7 +19514,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+   "stderr": "(node:2913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
    "code": 1
   },
   {
@@ -18813,7 +19565,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+   "stderr": "(node:2987) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
    "code": 1
   },
   {
@@ -18861,7 +19613,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
+   "stderr": "(node:3041) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
    "code": 1
   },
   {
@@ -20670,7 +21422,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "Profile work already exists\n  → Switch to it with ht profile use work or ht work\n",
-   "stderr": "(node:3206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:3299) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3299) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -21119,7 +21871,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Tagged plugin mine as profile\n  → Switch to it with ht profile use mine or ht mine\n",
-   "stderr": "(node:3280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:3376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -21372,7 +22124,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\n",
+   "stderr": "(node:3429) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\n",
    "code": 1
   },
   {
@@ -21417,7 +22169,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3399) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin \"mine\" is not tagged as a profile.\n",
+   "stderr": "(node:3476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin \"mine\" is not tagged as a profile.\n",
    "code": 1
   },
   {
@@ -21545,7 +22297,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
+   "stderr": "(node:3655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
    "code": 1
   },
   {

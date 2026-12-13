@@ -49,6 +49,9 @@ const states = {
   badconfig: { files: { ".harnesstap/config.jsonc": "{ plugins: [unclosed\n" } },
   claudemkt: { files: { ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n" } },
   plugin: { setup: [["plugin", "create", "solo"]] },
+  // A clone's staging folder left behind, a GitHub session file with no token.
+  staging: { files: { ".harnesstap/cache/sources/owner/repo.incoming/x": "x\n" } },
+  session: { files: { ".harnesstap/github-session.json": "{}\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -70,6 +73,10 @@ const adds = [
   add("x", "--plugin", "a", "--create-plugin", "b"), add("x", "--method", "bad"), add("x", "--method", ""),
   add("x", "--method", "copy"), add("x", "--format", "xml"), add("x", "--format", "json"), add("x", "--list"),
   ...colored(["add", "x"]),
+  // A clone that fails, through the sandbox's proxy and without it; a token; a Git URL.
+  add("owner/repo", "--list"), add("owner/repo", "--format", "json"), add("o.k/re_po-1", "--all", "--global", "-y"),
+  c(["add", "owner/repo"], { HTTPS_PROXY: null, https_proxy: null }), c(["add", "owner/repo"], { GH_TOKEN: "t" }),
+  add("https://github.com/owner/repo"),
 ];
 const exp = cmd(["migrate", "export"]);
 const imp = cmd(["migrate", "import"]);
@@ -119,6 +126,8 @@ const argvs = {
   legacymkt: [sync("formatter@m"), sync("formatter@n"), sync("formatter@n", "--format", "json")],
   badconfig: [sync("formatter@m"), sync("formatter@m", "--format", "json")],
   plugin: [sync("formatter@m"), sync()],
+  staging: [add("owner/repo")],
+  session: [add("owner/repo")],
   apm: [...compiles, add("notes.txt"), imp("notes.txt"), imp("apm.yml")],
   apmdeps: [compile(), compile("--dry-run")],
   projset: mirrors,

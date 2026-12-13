@@ -42,6 +42,10 @@ impl Host for Sandbox {
             "TZ" => "UTC",
             "HARNESSTAP_CLOUD_URL" => "http://127.0.0.1:9",
             "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
+            // run-sandboxed.sh: git's clones go to a proxy nothing listens on.
+            "HTTP_PROXY" | "HTTPS_PROXY" | "http_proxy" | "https_proxy" => "http://127.0.0.1:9",
+            // The recordings ran without gh; an installed gh keeps its device id out of HOME.
+            "XDG_STATE_HOME" => "/tmp/ht-cli-rs-sandbox/state",
             // Never the real home: the runs that reach a database (`resource list` with a
             // bad type opens it before the error, as the original does) make it here.
             "HOME" => "/tmp/ht-cli-rs-sandbox",
@@ -4189,7 +4193,7 @@ fn create_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // `--from` (a network checkout), `--on-conflict replace` of an existing plugin, the
+    // `--from` past a failed clone (a network checkout), `--on-conflict replace` of an existing plugin, the
     // library sources (`--compose`, `--from-home`, `--from-project`), `--use`, `--harness`, a
     // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
     // action), Claude Code files in HOME and an active profile that is the one created or a
@@ -4198,7 +4202,8 @@ fn create_runs_match_the_original() {
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin create x --from ./nowhere",
+            "[nodb] plugin create x --from owner/repo --install --global",
+            "[nodb] plugin create x --from https://github.com/owner/repo",
             "[nodb] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile create fresh --harness claude-code",
             "[nodb] profile create fresh --compose",
@@ -4215,7 +4220,8 @@ fn create_runs_match_the_original() {
             "[nodb] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile delete nope --format xml",
             "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin create x --from ./nowhere",
+            "[lib] plugin create x --from owner/repo --install --global",
+            "[lib] plugin create x --from https://github.com/owner/repo",
             "[lib] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin create mine --on-conflict replace",
             "[lib] plugin create mine --on-conflict overwrite",
@@ -4253,7 +4259,7 @@ fn create_runs_match_the_original() {
             "[claude] profile create fresh -y",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 230, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 234, "answered");
 }
 
 /// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
@@ -4866,7 +4872,8 @@ fn cluster_runs_match_the_original() {
         failures.join("\n")
     );
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
-    // or workspace export, no scope), an existing source or import file, a clone, a message
+    // or workspace export, no scope), an existing source or import file, a clone Rust does not
+    // run (outside the sandbox's proxy, a token, a staging folder, a Git URL), a message
     // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
     // a reference with resources, a plugin source, a library with resources or plugins, a
     // selector other than a marketplace dependency, a marketplace that resolves, and a colored
@@ -4877,11 +4884,12 @@ fn cluster_runs_match_the_original() {
             "[nodb] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] add .",
             "[nodb] add ../proj",
-            "[nodb] add owner/repo",
-            "[nodb] add ./x",
             "[nodb] add git@host:a/b",
             "[nodb] add fatal: x",
             "[nodb] add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] add owner/repo {\"HTTPS_PROXY\":null,\"https_proxy\":null}",
+            "[nodb] add owner/repo {\"GH_TOKEN\":\"t\"}",
+            "[nodb] add https://github.com/owner/repo",
             "[nodb] migrate export --plugin ,",
             "[nodb] migrate export x --resource skill:a",
             "[nodb] migrate export ./s.tar.gz",
@@ -4942,6 +4950,8 @@ fn cluster_runs_match_the_original() {
             "[claudemkt] resource sync formatter@m",
             "[legacymkt] resource sync formatter@m",
             "[plugin] resource sync formatter@m",
+            "[staging] add owner/repo",
+            "[session] add owner/repo",
             "[apm] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[apm] add notes.txt",
             "[apm] migrate import notes.txt",

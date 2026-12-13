@@ -1,10 +1,11 @@
-//! `plugin create <name>` without `--from` (`handlePluginCreateCommand` in
+//! `plugin create <name>` without `--from`, or with a `--from` GitHub shorthand whose clone
+//! fails (`clone_failure`) (`handlePluginCreateCommand` in
 //! `src/cli/commands/plugin.ts`), `profile create <name>` without a source
 //! (`handleProfileCreateCommand` in `src/cli/handlers/profile-create.ts`, `createProfileCommand`
 //! in `services/profile-commands.ts`, then the hint of `maybePromptProfileEnable`) and the
 //! refusals of `profile delete` (`deleteProfileCommand`). The writes run in one transaction on
 //! the library `scan::library` opens, committed only when Rust prints the outcome.
-//! Hands back: `--from`, `--compose`, `--from-home`, `--from-project` and `--use`,
+//! Hands back: any other `--from`, `--compose`, `--from-home`, `--from-project` and `--use`,
 //! `plugin create --on-conflict replace` of an existing plugin, a `profile create` that may
 //! prompt, has `--harness`, reads what `profile status` does not port, or whose active
 //! profile after the write is this one or a profile the status would dry-run, and `profile delete` of a profile it finds or with an
@@ -26,6 +27,7 @@ use serializers_rs::scanner::scan_project_with_plugin_source;
 use ui_rs::Token;
 
 use super::audit::count;
+use super::clone::clone_failure;
 use super::harness::{ctx as model_ctx, open};
 use super::profile::status_not_ported;
 use super::resource::{quote_name, wizard};
@@ -66,7 +68,23 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let from = flag(call, "from");
     let version = opt_str(call, "version")?;
     if from && !name.is_empty() && valid_plugin_name(name) {
-        return None;
+        // The checks between the name and the clone are not ported.
+        let checked = [
+            "install",
+            "global",
+            "project",
+            "method",
+            "onConflict",
+            "harness",
+        ];
+        if checked
+            .iter()
+            .any(|k| call.opts().get(*k).is_some_and(|v| !v.is_null()))
+        {
+            return None;
+        }
+        let source = opt_str(call, "from")?;
+        return library(ctx, |_| answer(ctx, clone_failure(ctx, source)?));
     }
     let host = ctx.host;
     let env = |n: &str| host.var(n);
