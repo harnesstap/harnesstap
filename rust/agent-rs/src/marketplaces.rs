@@ -39,9 +39,9 @@ const MANIFEST_PATHS: [&str; 5] = [
 ];
 
 /// `VisibleMarketplaceEntry` without `contentRoot`.
-struct Visible {
-    name: String,
-    url: String,
+pub(crate) struct Visible {
+    pub(crate) name: String,
+    pub(crate) url: String,
     platforms: Vec<String>,
     managed: bool,
     tracked_branches: Option<Vec<String>>,
@@ -231,7 +231,7 @@ pub(crate) fn visible_marketplace_may_have_content_root(
 }
 
 /// `listVisibleMarketplaces`. `None` holds.
-fn list_visible_marketplaces(
+pub(crate) fn list_visible_marketplaces(
     registered: &[PluginMarketplaceEntry],
     home_root: &str,
 ) -> Option<Vec<Visible>> {
@@ -422,7 +422,7 @@ fn url_param(target: &Target) -> Result<String, Response> {
 
 /// `normalizeMarketplaceUrl` with the home root the original resolves `~/` against. `None`
 /// holds, also for a home root that is not absolute.
-fn normalize_source(source: &str, ctx: &Ctx) -> Option<String> {
+pub(crate) fn normalize_source(source: &str, ctx: &Ctx) -> Option<String> {
     let home_root = resolve_home_root_in(ctx.env);
     if !home_root.starts_with('/') {
         return None;
