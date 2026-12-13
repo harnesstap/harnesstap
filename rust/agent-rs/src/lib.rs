@@ -26,6 +26,7 @@ mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplaces;
+mod migrate;
 mod plugin_resource_show;
 mod profile_add_resource;
 mod profile_apply_preview;
@@ -178,6 +179,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 marketplaces::plugins_segment(path)?,
                 ctx,
             )?
+        }
+        ("POST", "/v1/migrate/detect-import-scope") => {
+            migrate::handle_migrate_detect_import_scope(request, ctx)?
         }
         ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,

@@ -6,6 +6,7 @@ version = 4
 name = "agent-rs"
 version = "0.1.0"
 dependencies = [
+ "apm-bundle-rs",
  "apm-rs",
  "collate-rs",
  "config-edit-rs",
@@ -40,6 +41,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "apm-bundle-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "collate-rs",
+ "emit-rs",
+ "fs-layer-rs",
+ "host-plugins-rs",
+ "js-json-rs",
+ "plugin-model-rs",
+ "ryu-js",
+ "serde_json",
+ "serializer-services-rs",
+ "sha2",
+ "yaml-rs",
 ]
 
 [[package]]

@@ -1,0 +1,1 @@
+{"error":"detect_failed","message":"/ is a directory but has no plugin.json: expected an Agent Plugins package."}

@@ -32,7 +32,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `PUT /v1/harness`, harness inventory, `POST /v1/harness/sync` (partial), profiles (list,
   detail, `PATCH`, rename, composed create and preview, add, add-all and commit resource), stash, telemetry, marketplaces (`GET`; `POST`, detect, branches and plugins up to their
   local and network hand-backs), library plugins,
-  resources (list and create), resource directories, and resource detail, files and delete plan. The rest
+  resources (list and create), resource directories, resource detail, files and delete plan,
+  and `POST /v1/migrate/detect-import-scope`. The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
@@ -85,7 +86,7 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    `profile`, `plugin` writes, `marketplace`, `harness sync`), one group per pull request.
 4. The remaining sidecar routes: `GET /v1/status`, `POST /v1/bootstrap`, `POST /v1/switch`
    with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
-   (detect import scope, export, import), `GET /v1/discover/search`, marketplace
+   export and import, `GET /v1/discover/search`, marketplace
    reachability, cloud profiles and pull, the cloud and GitHub auth routes; then the
    partial routes past their hand-backs (add, add-all and commit resource on profiles that
    track an MCP server or stack a Claude plugin config, home and project profile create past

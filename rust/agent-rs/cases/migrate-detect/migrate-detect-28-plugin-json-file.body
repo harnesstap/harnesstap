@@ -1,0 +1,1 @@
+{"error":"detect_failed","message":"Cannot tell what /tmp/ht-agent-projects/migrate-detect/pkg/plugin.json is. Pass an Agent Plugins package directory, an .ap.json envelope, or a .tar.gz workspace archive."}
