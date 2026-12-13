@@ -104,6 +104,32 @@ function copyInReverseByteOrder(from: string, to: string, newestFirst: boolean):
   if (got !== want.join("/")) throw new Error(`${to} lists ${got}, not ${want.join("/")}`);
 }
 
+/** The statements of a SQL script: split on `;` outside quotes, `--` comments dropped. */
+function sqlStatements(sql: string): string[] {
+  const statements: string[] = [];
+  let current = "";
+  let quote = "";
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i];
+    if (quote) {
+      current += c;
+      if (c === quote) quote = "";
+    } else if (c === "-" && sql[i + 1] === "-") {
+      const end = sql.indexOf("\n", i);
+      i = end === -1 ? sql.length : end;
+      current += "\n";
+    } else if (c === ";") {
+      statements.push(current);
+      current = "";
+    } else {
+      if (c === "'" || c === '"') quote = c;
+      current += c;
+    }
+  }
+  statements.push(current);
+  return statements.map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
 if (group && existsSync(`${setup}/home`)) {
   const home = process.env.HOME ?? "";
   if (existsSync(`${setup}/reverse-disk-order`)) {
@@ -123,7 +149,17 @@ if (group && existsSync(`${setup}/env.json`)) {
 }
 const server = await startAgentServer({ port });
 if (group && existsSync(`${setup}/seed.sql`)) {
-  getDb().exec(readFileSync(`${setup}/seed.sql`, "utf8"));
+  // Bun's `exec` on several statements reports only the last one's error (a trailing newline
+  // counts as one), so a seed that breaks a constraint would record an empty library. Each
+  // statement runs on its own instead, and the start fails on the first error.
+  try {
+    for (const statement of sqlStatements(readFileSync(`${setup}/seed.sql`, "utf8"))) {
+      getDb().exec(statement);
+    }
+  } catch (error) {
+    console.error(`${setup}/seed.sql: ${error instanceof Error ? error.message : error}`);
+    process.exit(2);
+  }
 }
 console.error(`listening on ${server.url} (token: ${server.token})`);
 const shutdown = () => {

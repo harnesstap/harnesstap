@@ -11,7 +11,7 @@ use crate::install_root::list_existing_install_roots;
 use crate::js::join;
 
 /// `looksLikeFilesystemSource`.
-fn looks_like_fs(candidate: &str) -> bool {
+pub fn looks_like_fs(candidate: &str) -> bool {
     let t = trim(candidate);
     !t.is_empty() && t != "manual" && !t.starts_with("composition:")
 }
@@ -21,8 +21,8 @@ fn is_plugin_ref_hint(candidate: &str) -> bool {
     candidate.contains('@') && !candidate.contains('/') && !candidate.contains('\\')
 }
 
-/// `expandUserPath`.
-fn expand(candidate: &str, home: &str, cwd: &str) -> String {
+/// `expandUserPath`: `~/` joined to `home` like `path.join`, anything else resolved against `cwd`.
+pub fn expand(candidate: &str, home: &str, cwd: &str) -> String {
     let t = trim(candidate);
     if let Some(rest) = t.strip_prefix("~/") {
         return join(&[home, rest]);
