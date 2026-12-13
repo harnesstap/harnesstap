@@ -52,7 +52,7 @@ fn read_name_file(path: &str) -> Option<String> {
 }
 
 /// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
-pub(crate) fn write_name_file(dir: &str, file: &str, name: &str) -> Result<(), String> {
+fn write_name_file(dir: &str, file: &str, name: &str) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     std::fs::write(
         posix_join(&[dir, file]),

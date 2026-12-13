@@ -10,12 +10,14 @@
 //! folder that is not a directory (the original creates the profile, then fails the write or
 //! scans a file), an `apm.yml` that `findProjectConfig` rejects, a legacy `default` profile that
 //! `migrateLegacyDefaultProfile` renames, a `global default` plugin that is not a profile
-//! (`createProfileCommand` tags it), an existing `apm.yml` that cannot be opened for writing, and
-//! a scan or library write that fails or holds. A write of the pointer or a new `apm.yml` that
-//! fails after the commit is held too, but the original then runs on the committed library: the
-//! profile it finds unlisted, it allocates and seeds a second one.
+//! (`createProfileCommand` tags it), a pointer or `apm.yml` that cannot be opened for writing
+//! (both are opened before the commit; a file this run created is removed), and a scan or
+//! library write that fails or holds. Only an I/O error after a successful open is left once the
+//! library is committed.
 
-use std::path::Path;
+use std::fs::{File, OpenOptions};
+use std::io::{ErrorKind, Write};
+use std::path::{Path, PathBuf};
 
 use apm_rs::manifest::format_apm_manifest;
 use apm_rs::project_config::{
@@ -33,7 +35,7 @@ use serializers_rs::scan_persist::{PersistScanOptions, persist_merged_project_sc
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
-use crate::boot::{model, open_library, write_name_file};
+use crate::boot::{model, open_library};
 use crate::{Ctx, Request, Response};
 
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
@@ -178,6 +180,24 @@ fn seed_project_default_profile(model: &models_rs::Ctx, name: &str, root: &str) 
     Some(())
 }
 
+/// `path` opened for writing, unchanged: an existing file as is, else a new one, recorded in
+/// `created`.
+fn open_target(path: &Path, created: &mut Vec<PathBuf>) -> Option<File> {
+    match OpenOptions::new().write(true).open(path) {
+        Ok(file) => Some(file),
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            let file = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)
+                .ok()?;
+            created.push(path.to_owned());
+            Some(file)
+        }
+        Err(_) => None,
+    }
+}
+
 /// `ensureProfileListed(profiles, name, "start")`.
 fn ensure_profile_listed(profiles: &mut Vec<ProjectProfileEntry>, name: &str) {
     if profiles
@@ -262,19 +282,37 @@ pub(crate) fn handle_bootstrap(request: &Request, ctx: &Ctx) -> Option<Response>
     // `writeProjectConfigFile`: the package name falls back to the config file's folder.
     let config_dir = config_path.parent().unwrap_or(Path::new("/"));
     let manifest = format_apm_manifest(&config, &config_dir.to_string_lossy());
-    // An existing `apm.yml` that cannot be opened for writing is held before the commit.
-    if config_path.exists() {
-        std::fs::OpenOptions::new()
-            .append(true)
-            .open(&config_path)
-            .ok()?;
+    // Both files are opened before the commit, so a target that cannot be written hands back
+    // with the library rolled back and any file this run created removed. After the commit they
+    // are written through the open handles: only an I/O error past a successful open is left.
+    let mut created = Vec::new();
+    let mut targets = Vec::new();
+    let opened = (|| {
+        targets.push((
+            open_target(&config_path, &mut created)?,
+            manifest.into_bytes(),
+        ));
+        if write_pointer {
+            let dir = db_rs::paths::harnesstap_dir(ctx.env);
+            std::fs::create_dir_all(&dir).ok()?;
+            let pointer = Path::new(&dir).join("active-profile.json");
+            let text =
+                emit_rs::json::to_file_string(&json!({ "name": GLOBAL_DEFAULT_PROFILE_NAME }));
+            // `setActiveProfileName` runs first in the original.
+            targets.insert(0, (open_target(&pointer, &mut created)?, text.into_bytes()));
+        }
+        tx.commit().ok()
+    })();
+    if opened.is_none() {
+        for path in &created {
+            let _ = std::fs::remove_file(path);
+        }
+        return None;
     }
-    tx.commit().ok()?;
-    if write_pointer {
-        let dir = db_rs::paths::harnesstap_dir(ctx.env);
-        write_name_file(&dir, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME).ok()?;
+    for (mut file, bytes) in targets {
+        file.set_len(0).ok()?;
+        file.write_all(&bytes).ok()?;
     }
-    std::fs::write(&config_path, manifest).ok()?;
 
     let mut answer = json!({
         "config_path": config_path.to_string_lossy(),
@@ -363,6 +401,19 @@ mod tests {
         db.execute("DELETE FROM plugins", []).unwrap();
         let pointer = home.join(".harnesstap/active-profile.json");
         std::fs::remove_file(&pointer).unwrap();
+        // A pointer that cannot be opened (a folder): held, the library rolled back and the
+        // `apm.yml` this run created removed.
+        std::fs::create_dir(&pointer).unwrap();
+        assert!(send(&ctx, &project_str).is_none());
+        assert_eq!(plugin_count(&home), 0);
+        assert!(!project.join("apm.yml").exists());
+        std::fs::remove_dir(&pointer).unwrap();
+        // An existing `apm.yml` that cannot be opened (a folder) is refused by
+        // `findProjectConfig` first; nothing is written either way.
+        std::fs::create_dir(project.join("apm.yml")).unwrap();
+        assert!(send(&ctx, &project_str).is_none());
+        assert_eq!(plugin_count(&home), 0);
+        std::fs::remove_dir(project.join("apm.yml")).unwrap();
         assert_eq!(
             send(&ctx, &project_str).unwrap(),
             format!(
