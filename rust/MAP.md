@@ -66,7 +66,7 @@ States: `open`, `claimed by <session> <date>`, `done`.
 | Unit | State | Notes |
 | --- | --- | --- |
 | record and replay (`app-cases/`) | done | 564 cases, original 564/564 |
-| front door (`app/`) | done | 564/564, fallback 2.5% (14/564) |
+| front door (`app/`) | done | 564/564, fallback 99.8% (563/564) |
 | `ht --version` | done | wired to `version-rs` (`app/src/units/version.rs`); kill switch `RUST_ANYTHING_UNIT_VERSION=original` |
 | `src/version.ts` | done | `rust/version-rs`, gate passed, 90/90 cases |
 | `src/node-version.ts` | done | `rust/node-version-rs`, gate passed, 58/58 cases |
