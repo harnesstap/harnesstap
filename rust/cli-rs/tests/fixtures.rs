@@ -4107,6 +4107,109 @@ fn create_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 230, "answered");
 }
 
+/// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
+/// from-project` with no database, an empty one, a library with a plugin, a tracked project
+/// without and with snapshots, a git-origin project, harness files and a plugin source, for
+/// paths, formats, names, `--harness`, an existing plugin and colors. An answered run must
+/// print and leave what the original did; a run handed back must leave every file and row
+/// untouched.
+#[test]
+fn history_runs_match_the_original() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/history-runs.json"))
+        .expect("fixtures/history-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-history-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                // Plugin imports carry `imported_at`, so their hashes change with the clock.
+                let want = mask_imports(run.after.clone().unwrap_or_else(|| before.clone()));
+                if mask_imports(after.clone()) != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(label);
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A git-origin project (`migratePathProjectToOrigin`), the human table of a project with
+    // snapshots (`formatRelativeTime`), a scan the port does not take (`--harness bogus`), an
+    // existing plugin with resources to import (the conflict preview), and the runs where Node
+    // warns that `NO_COLOR` is ignored.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] plugin from-project x --harness bogus",
+            "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[snaps] history",
+            "[snaps] history .",
+            "[snaps] history --format ",
+            "[snaps] history --show-id",
+            "[snaps] history . {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[snaps] history . {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[origin] history",
+            "[origin] history . --format json",
+            "[files] plugin from-project x --harness bogus",
+            "[files] plugin from-project mine",
+            "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[source] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 87, "answered");
+}
+
 /// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
 /// ask to enable the profile: it hands back with nothing written, unless `-y`,
 /// `--no-interactive` or JSON keep the prompt off.

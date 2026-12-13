@@ -9,20 +9,29 @@
 //! prompt, has `--harness`, reads what `profile status` does not port, or whose active
 //! profile after the write is this one or a profile the status would dry-run, and `profile delete` of a profile it finds or with an
 //! invalid `--format` (thrown past the action).
+//! `plugin from-project <name>` (`handlePluginFromProjectCommand`, `createPluginFromProject` in
+//! `services/plugin-from-project.ts`): a new plugin, and "already exists" for an existing one
+//! with nothing to import; the conflict preview and prompt and the name wizard hand back.
 
 use emit_rs::js::{trim, truthy};
+use models_rs::resource::ConflictPolicy;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin};
 use plugin_model_rs::{
-    CreatePluginInput, create_plugin, get_plugin_by_name, resolve_plugin_selector, set_plugin_tags,
+    CreatePluginInput, add_resource_to_plugin, create_plugin, get_plugin, get_plugin_by_name,
+    resolve_plugin_selector, set_plugin_tags,
 };
 use serde_json::{Value, json};
+use serializers_rs::scan_persist::{PersistScanOptions, persist_merged_project_scan};
+use serializers_rs::scanner::scan_project_with_plugin_source;
 use ui_rs::Token;
 
-use super::harness::ctx as model_ctx;
+use super::audit::count;
+use super::harness::{ctx as model_ctx, open};
 use super::profile::status_not_ported;
-use super::resource::quote_name;
+use super::resource::{quote_name, wizard};
 use super::scan::library;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme};
+use super::targets::resolve_user_path;
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 const PROFILE_TAG: &str = "profile";
@@ -131,6 +140,92 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         };
+        if !ctx.answers(out.themed) {
+            return None;
+        }
+        tx.commit().ok()?;
+        Some(out)
+    })
+}
+
+/// `plugin from-project [name]` of a plugin the library does not hold.
+pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let host = ctx.host;
+    let name = call.args.first().and_then(Value::as_str);
+    // `--format` is only parsed for the name wizard (caught, so `fail`ed).
+    if name.is_none() {
+        let json = match output_format(call) {
+            Ok(format) => matches!(format, Format::Json),
+            Err(printed) => {
+                open(host)?;
+                return Some(printed);
+            }
+        };
+        if wizard(ctx, json) {
+            return None;
+        }
+    }
+    let Some(name) = name.filter(|n| !n.is_empty()) else {
+        open(host)?;
+        return Some(fail("error: missing required argument 'name'", &[]));
+    };
+    let arg = opt_str(call, "project")?;
+    let cwd = host.cwd()?;
+    let env = |n: &str| host.var(n);
+    let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
+    let root = resolve_user_path(arg, &home, &cwd);
+    if !std::path::Path::new(&root).exists() {
+        open(host)?;
+        return Some(fail(&format!("Directory not found: {arg}."), &[]));
+    }
+    let harness = opt_str(call, "harness");
+    library(ctx, |db| {
+        let mctx = model_ctx(db, &env);
+        if get_plugin(&mctx, name).ok()?.is_some() {
+            // `previewPluginFromProject`: a scan with nothing to import throws in
+            // `createPluginFromProject`; the conflict preview and its prompt are not ported.
+            let (harness, plugin) = scan_project_with_plugin_source(&mctx, &root, harness).ok()?;
+            let empty = harness.iter().all(|r| r.resources.is_empty())
+                && plugin.iter().all(|i| {
+                    i.get("resources")
+                        .and_then(Value::as_array)
+                        .is_some_and(Vec::is_empty)
+                });
+            return empty.then(|| thrown(&format!("Plugin already exists: {name}")));
+        }
+        let tx = db.conn.unchecked_transaction().ok()?;
+        let resources = persist_merged_project_scan(
+            &mctx,
+            &root,
+            harness,
+            PersistScanOptions {
+                conflict_policy: Some(ConflictPolicy::Overwrite),
+                namespace: Some(name),
+                origin_ref: Some(&root),
+            },
+        )
+        .ok()?
+        .resources;
+        let description = opt_str(call, "description")
+            .map_or_else(|| format!("Inferred from {root}"), str::to_owned);
+        let plugin = create_plugin(
+            &mctx,
+            &CreatePluginInput {
+                name: name.to_owned(),
+                description: Some(description),
+                ..Default::default()
+            },
+        )
+        .ok()?;
+        for resource in &resources {
+            add_resource_to_plugin(&mctx, &plugin.id, &resource.id, None).ok()?;
+        }
+        let mut out = Printed::styled();
+        out.success(&format!(
+            "Created plugin {} · {}",
+            accent(&plugin.name),
+            count(resources.len(), "resource")
+        ));
         if !ctx.answers(out.themed) {
             return None;
         }

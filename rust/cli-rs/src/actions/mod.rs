@@ -22,6 +22,7 @@ mod create;
 mod environment;
 mod harness;
 mod help;
+mod history;
 mod init;
 mod lock;
 mod marketplace;
@@ -139,8 +140,10 @@ pub fn run(
         ["plugin", "diff"] => plugin::diff(call, &Ctx { host, args, shown }),
         ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
+        ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
         ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
         ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
+        ["history"] => history::history(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
