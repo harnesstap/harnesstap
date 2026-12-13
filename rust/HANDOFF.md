@@ -18,8 +18,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `--from`, `profile create` without a source or `--use`, the refusals of `profile delete`,
   `history` (not the human table of a project with snapshots) and `plugin from-project` of a
   new plugin, and `apply`/`install`/`compile` from an `apm.yml` with `.apm/` primitives and
-  inline MCP servers, and `apply` of a published selector out of the catalog scope.
-  Front-door replay: 564/564, fallback 4.6% (26/564).
+  inline MCP servers, `apply` of a published selector out of the catalog scope or of a
+  plugin export path it cannot read, `pack --verbose`, the `profile stash` refusals before
+  its capture and `environment show` of a name it does not find.
+  Front-door replay: 564/564, fallback 3.9% (22/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the
@@ -37,7 +39,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   resources (list and create), resource directories, resource detail, files and delete plan,
   `POST /v1/migrate/detect-import-scope`, `POST /v1/bootstrap`, `POST /v1/migrate/export`
   (partial), `GET /v1/status` (partial: a missing or untagged active profile) and the
-  `POST /v1/open-path` refusals. The rest
+  `POST /v1/open-path` refusals, and `GET /v1/cloud/auth`, `GET /v1/github/auth` and their
+  logouts. The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
@@ -84,13 +87,14 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    runs on a terminal (recorded through util-linux `script`, as `make-fixtures.mjs
    --colored-only` does). Record each like `make-plugin-fixtures.mjs --colored-only` (or
    `make-fixtures.mjs --colored-projects-only` for project runs).
-2. `apply`, `install` and `compile` driven by a project `apm.yml` (the `w-apply-*`,
-   `w-install*` and `w-compile-*` cases, the largest group still in the fallback), then
-   `apply` of a URL, an archive or a folder.
-3. The remaining commands in the fallback: `add`, `mcp` and `auth` (network, ADR-016),
-   `profile preview`, `stash` and `pull`, `pack --verbose`, `migrate export`,
-   `environment show --plugin`; then the hand-backs inside answered groups (`environment`,
-   `profile`, `plugin` writes, `marketplace`, `harness sync`), one group per pull request.
+2. The 22 cases still in the fallback (local replay on main b2069a67): `add` (6, a git
+   clone that fails), `plugin create --from` a GitHub repo (1, same), `mcp` (4) and `auth`
+   (4) (network refusals and no account, ADR-016), `apply` of a URL (1), `apply --explain`
+   of a catalog name (1), `apply` of an `apm.yml` that is not valid YAML (1, the js-yaml
+   message), `profile preview` (1), `profile pull` of a published selector (1) and
+   `migrate export --include-plugins` (1).
+3. Then the hand-backs inside answered groups (`environment`, `profile`, `plugin` writes,
+   `marketplace`, `harness sync`, `environment show --plugin`), one group per pull request.
 4. The remaining sidecar routes: `POST /v1/switch`
    with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path` past its refusals
    (it starts the OS opener), migrate
