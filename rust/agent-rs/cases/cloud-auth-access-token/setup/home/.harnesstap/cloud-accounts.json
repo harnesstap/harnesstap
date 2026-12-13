@@ -1,0 +1,19 @@
+{
+  "default_account": "work",
+  "accounts": {
+    "work": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "orgSlug": "acme",
+      "scopes": [
+        "read"
+      ],
+      "accessToken": "fake-access-token",
+      "accessTokenExpiresAt": 4102444800
+    },
+    "other": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "scopes": [],
+      "refreshToken": "fake-refresh-token"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"name": "cloud-auth-array-01-status", "method": "GET", "path": "/v1/cloud/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-array-02-logout", "method": "POST", "path": "/v1/cloud/auth/logout", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-array-03-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

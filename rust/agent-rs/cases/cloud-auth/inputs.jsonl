@@ -1,0 +1,7 @@
+{"name": "cloud-auth-01-no-token", "method": "GET", "path": "/v1/cloud/auth"}
+{"name": "cloud-auth-02-wrong-token", "method": "GET", "path": "/v1/cloud/auth", "headers": {"Authorization": "Bearer not-the-token"}}
+{"name": "cloud-auth-03-status", "method": "GET", "path": "/v1/cloud/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-04-logout-no-token", "method": "POST", "path": "/v1/cloud/auth/logout"}
+{"name": "cloud-auth-05-logout-wrong-token", "method": "POST", "path": "/v1/cloud/auth/logout", "headers": {"Authorization": "Bearer not-the-token"}}
+{"name": "cloud-auth-06-logout", "method": "POST", "path": "/v1/cloud/auth/logout", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-auth-07-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

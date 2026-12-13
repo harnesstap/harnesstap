@@ -13,8 +13,10 @@ pub mod auth;
 pub mod body;
 pub mod boot;
 mod bootstrap;
+mod cloud_auth;
 pub mod cors;
 mod environments;
+mod github_auth;
 mod harness;
 mod health;
 mod host_config_strip;
@@ -337,6 +339,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 ctx,
             )?
         }
+        ("GET", "/v1/cloud/auth") => cloud_auth::handle_cloud_auth_status(request, ctx)?,
+        ("POST", "/v1/cloud/auth/logout") => cloud_auth::handle_cloud_auth_logout(request, ctx)?,
+        ("GET", "/v1/github/auth") => github_auth::handle_github_auth_status(request, ctx)?,
+        ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx)?,
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
         _ => return None,

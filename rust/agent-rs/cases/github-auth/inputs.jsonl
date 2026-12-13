@@ -1,0 +1,7 @@
+{"name": "github-auth-01-no-token", "method": "GET", "path": "/v1/github/auth"}
+{"name": "github-auth-02-wrong-token", "method": "GET", "path": "/v1/github/auth", "headers": {"Authorization": "Bearer not-the-token"}}
+{"name": "github-auth-03-status", "method": "GET", "path": "/v1/github/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "github-auth-04-logout-no-token", "method": "POST", "path": "/v1/github/auth/logout"}
+{"name": "github-auth-05-logout-wrong-token", "method": "POST", "path": "/v1/github/auth/logout", "headers": {"Authorization": "Bearer not-the-token"}}
+{"name": "github-auth-06-logout", "method": "POST", "path": "/v1/github/auth/logout", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "github-auth-07-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

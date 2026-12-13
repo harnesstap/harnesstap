@@ -1,0 +1,3 @@
+{"name": "github-auth-blank-client-01-status", "method": "GET", "path": "/v1/github/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "github-auth-blank-client-02-logout", "method": "POST", "path": "/v1/github/auth/logout", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "github-auth-blank-client-03-status-after", "method": "GET", "path": "/v1/github/auth?again", "headers": {"Authorization": "Bearer ht-replay-token"}}

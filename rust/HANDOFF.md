@@ -40,6 +40,9 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
+  Gates: the switch registry (#846), and a Rust pending device login store with cloud and
+  GitHub login, poll and cancel ported, before the auth status and logout routes (#883) serve
+  live traffic.
 - `PORT_MAP.md` lists only the units gated with `rust-anything` in wave 0. The plain
   crates (most of the port) are tracked in `MAP.md`, which is the source of truth.
 
@@ -90,14 +93,20 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 4. The remaining sidecar routes: `GET /v1/status`, `POST /v1/switch`
    with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
    import, `GET /v1/discover/search`, marketplace
-   reachability, cloud profiles and pull, the cloud and GitHub auth routes; then the
+   reachability, cloud profiles and pull, the cloud and GitHub device logins (login, poll
+   and cancel, with the pending login the sidecar keeps in memory); then the
    partial routes past their hand-backs (add, add-all and commit resource on profiles that
    track an MCP server or stack a Claude plugin config, home and project profile create past
    the name checks, marketplace adds, detect, branches and plugins, harness sync, migrate
    export of a plugin, a resource or a library with plugins or environments, file diff,
    restore file, stash writes, apply preview), then the parity routes. The stash 409
    "switch in progress" reads the switch registry the sidecar keeps in memory (#846): the
-   Rust server needs its own registry before the cutover. Profiles that stack other plugins
+   Rust server needs its own registry before the cutover. Cutover gate, same kind: the cloud
+   and GitHub device logins keep their pending login in the sidecar's memory, which
+   `GET /v1/cloud/auth` and `GET /v1/github/auth` report as `pendingLogin` and both logouts
+   clear (#883). Rust cannot see it, so before those four routes serve live traffic the Rust
+   server needs its own pending store and login, poll and cancel must be ported to it (a hard wave 4 gate).
+   Profiles that stack other plugins
    are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
    profile status (`detectGlobalProfileStatus`) still needs the global apply dry run
    (`applyProfilePlugin` with `dryRun`), then the live harness rows, the panel, host managed

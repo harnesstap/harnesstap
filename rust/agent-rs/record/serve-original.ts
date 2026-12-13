@@ -5,7 +5,8 @@
 //
 // A group's optional setup (cases/<group>/setup/, mirrored by tests/replay.rs): home/ is
 // copied into HOME and projects/ to /tmp/ht-agent-projects/<group>/ before the start, and
-// seed.sql runs on the library once the boot is through, before the first request.
+// seed.sql runs on the library once the boot is through, before the first request, and
+// env.json's variables are set before the start.
 //
 // A group with setup/reverse-disk-order runs on a tmpfs HOME (record.sh) and gets its home/
 // copied so that every folder lists its names in reverse byte order: the sidecar runs on Bun,
@@ -110,6 +111,15 @@ if (group && existsSync(`${setup}/home`)) {
   } else {
     cpSync(`${setup}/home`, home, { recursive: true });
   }
+}
+// setup/env.json: variables the group's routes read. None may override one already set (the
+// sandbox's HOME, proxies, service URLs...).
+if (group && existsSync(`${setup}/env.json`)) {
+  const own = JSON.parse(readFileSync(`${setup}/env.json`, "utf8")) as Record<string, string>;
+  for (const key of Object.keys(own)) {
+    if (key in process.env) throw new Error(`env.json may not override ${key}`);
+  }
+  Object.assign(process.env, own);
 }
 const server = await startAgentServer({ port });
 if (group && existsSync(`${setup}/seed.sql`)) {

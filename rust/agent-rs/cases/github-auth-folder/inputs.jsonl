@@ -1,0 +1,2 @@
+{"name": "github-auth-folder-01-status", "method": "GET", "path": "/v1/github/auth", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "github-auth-folder-02-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
