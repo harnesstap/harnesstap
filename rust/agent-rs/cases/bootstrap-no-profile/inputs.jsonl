@@ -1,0 +1,3 @@
+{"name": "bootstrap-no-profile-01-state-before", "method": "GET", "path": "/__replay/state?at=before&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "bootstrap-no-profile-02-solo", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\":\"/tmp/ht-agent-projects/bootstrap-no-profile/solo\"}"}
+{"name": "bootstrap-no-profile-03-state-after", "method": "GET", "path": "/__replay/state?at=after&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}

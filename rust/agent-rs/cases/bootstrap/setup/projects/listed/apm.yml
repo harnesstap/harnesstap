@@ -1,0 +1,6 @@
+name: listed
+version: 1.0.0
+profiles:
+  - name: pd
+    source: local
+    selector: project default

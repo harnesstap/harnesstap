@@ -1,0 +1,26 @@
+{"name": "bootstrap-01-no-token", "method": "POST", "path": "/v1/bootstrap", "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/p1\"}"}
+{"name": "bootstrap-02-not-json", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "not json"}
+{"name": "bootstrap-03-empty-body", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "bootstrap-04-array", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "bootstrap-05-null", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "bootstrap-06-string", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"/tmp/ht-agent-projects/bootstrap/p1\""}
+{"name": "bootstrap-07-no-path", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "bootstrap-08-path-number", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\":5}"}
+{"name": "bootstrap-09-path-empty", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\":\"\"}"}
+{"name": "bootstrap-10-path-null", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\":null}"}
+{"name": "bootstrap-11-state-before", "method": "GET", "path": "/__replay/state?at=before&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "bootstrap-12-p1", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/p1\"}"}
+{"name": "bootstrap-13-state-after-p1", "method": "GET", "path": "/__replay/state?at=after-p1&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "bootstrap-14-p1-again", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/x/../p1/\"}"}
+{"name": "bootstrap-15-p2", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/p2\"}"}
+{"name": "bootstrap-16-nested-p2", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap//nested/./p2\"}"}
+{"name": "bootstrap-17-taken", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/taken\"}"}
+{"name": "bootstrap-18-migrate", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/migrate\"}"}
+{"name": "bootstrap-19-custom", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/custom\"}"}
+{"name": "bootstrap-20-parent-child", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/parent/child\"}"}
+{"name": "bootstrap-21-local-override", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/local\"}"}
+{"name": "bootstrap-22-empty", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/empty\"}"}
+{"name": "bootstrap-23-accent", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/projét ü\"}"}
+{"name": "bootstrap-24-listed", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/tmp/ht-agent-projects/bootstrap/listed\"}"}
+{"name": "bootstrap-25-duplicate-key", "method": "POST", "path": "/v1/bootstrap", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\":5,\"projectPath\":\"/tmp/ht-agent-projects/bootstrap/p2\"}"}
+{"name": "bootstrap-26-state-after", "method": "GET", "path": "/__replay/state?at=after&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}

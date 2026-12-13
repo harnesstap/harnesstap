@@ -1,0 +1,9 @@
+{
+  "normalize": [
+    "timestamps",
+    "uuids"
+  ],
+  "normalizers": {
+    "ulid": "\\b[0-9A-HJKMNP-TV-Z]{26}\\b"
+  }
+}

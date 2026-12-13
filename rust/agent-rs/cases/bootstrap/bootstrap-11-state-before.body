@@ -1,0 +1,81 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-taken-1\",\"project default (taken)\",\"1.0.0\",\"\",\"\",\"Not a profile\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-taken-2\",\"project default (taken 2)\",\"1.0.0\",\"\",\"\",\"A home profile\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d custom",
+    "d empty",
+    "d listed",
+    "d local",
+    "d local/.harnesstap",
+    "d migrate",
+    "d nested",
+    "d nested/p2",
+    "d p1",
+    "d p1/.claude",
+    "d p1/.claude/skills",
+    "d p1/.claude/skills/demo",
+    "d p2",
+    "d parent",
+    "d parent/child",
+    "d projét ü",
+    "d taken",
+    "f custom/AGENTS.md 644 4c86ba1d790b61002e07631d5b096c5faf95f44d77ba441cc0b7b4342bd43775",
+    "f custom/apm.yml 644 3b3551ca9d49ba54bdba3ba75830f2fb9f4207fe5678a2391046d5a61fe9f9d4",
+    "f empty/README.md 644 08d5f345ce0026676b7f3586642f15e05fd957cadc5c0980e10855c8ac9b6736",
+    "f listed/apm.yml 644 bcce704489d4dfe763795bb7aa5a503a3d2ef062c35292330d88a9398772cc80",
+    "f local/.harnesstap/local.toml 644 d75373b60f14ca1acef90b00708e6dfc65ee5b0e5896562a55cbf50df610c9b1",
+    "f local/AGENTS.md 644 7c4f8793b707349b0bb7fb812b703ca432c4c30a9dd439fe04373c9630e773af",
+    "f local/apm.yml 644 ff204da8a33d098570fe0313c2082a15f3a2f223489e6a0c7cb1b6a8772f3645",
+    "f migrate/AGENTS.md 644 f451e83c3adeb4c7823011d2cc02491d1d7420cea263cbff7b968d0646be83b4",
+    "f migrate/apm.yml 644 648862d0691f059b003d459a4a5c58f3c1d63dfa78f5787e4867506539753a64",
+    "f nested/p2/AGENTS.md 644 382f00e598ecd224253ecd7eb3c85b0524b73fa5e687cb16e56cd9741de41685",
+    "f p1/.claude/skills/demo/SKILL.md 644 33f4624a72c66c3167e16dfc8c3653aa2706d505691a50748fc4e3efe4e8b5bf",
+    "f p1/AGENTS.md 644 5f398ef7a04cca8235f3a205e437373c73fda7422c31eda76bf94199f6bf1414",
+    "f p2/AGENTS.md 644 ee760d05888febffba722dddb25ce8af3b290a4b544147830cae470b7ab9ad0f",
+    "f parent/apm.yml 644 c56756d8399d76f7c3ddae1ca754b324d252d7a3f7cd93e8210b34342fcf826a",
+    "f parent/child/AGENTS.md 644 286b430431dfbf136d65276a6997fa6d62f24594dd7e60e4ea50f6ca36fc378c",
+    "f projét ü/AGENTS.md 644 262ca7e82ff75a833dae4e2a14df2600fc92ddb858120904531d42d2912f679a",
+    "f taken/AGENTS.md 644 ddd23d9928700a59528221fb28c2fdc809cdece45fd0b484766374b4442dfeea"
+  ]
+}
