@@ -1,7 +1,8 @@
 //! The catalog and cloud HTTP client as the CLI's catalog lookups use it: `fetchWithTimeout`
 //! (`src/utils/fetch-with-timeout.ts`) with its retry loop and error texts, `resolveCloudBaseUrl`
 //! (`src/config/catalog.ts`) and the public catalog's list URL (`buildSearchParams` and
-//! `listPlugins` in `src/services/public-catalog-client.ts`).
+//! `listPlugins` in `src/services/public-catalog-client.ts`), and the MCP Registry URLs of
+//! `src/services/mcp-registry.ts`.
 //!
 //! Only the requests Node's fetch (undici) refuses before any connection are answered: an
 //! `http:` or `https:` URL on a WHATWG "bad port", which is what `rust/run-sandboxed.sh` points
@@ -106,6 +107,73 @@ pub fn public_plugins_url(base_url: &str, options: &ListOptions) -> String {
     )
 }
 
+/// `DEFAULT_MCP_REGISTRY_URL` (`src/services/mcp-registry.ts`).
+pub const DEFAULT_MCP_REGISTRY_URL: &str = "https://registry.modelcontextprotocol.io";
+
+/// `mcpRegistryBaseUrl()`: `HARNESSTAP_MCP_REGISTRY_URL` trimmed when it is not blank, else
+/// [`DEFAULT_MCP_REGISTRY_URL`], without one trailing slash.
+pub fn mcp_registry_base_url(env: Option<&str>) -> String {
+    let base = env
+        .map(trim)
+        .filter(|v| !v.is_empty())
+        .unwrap_or(DEFAULT_MCP_REGISTRY_URL);
+    base.strip_suffix('/').unwrap_or(base).to_owned()
+}
+
+/// The URL `searchMcpRegistryServers(search, ...)` (or `listMcpRegistryServers` without a
+/// search) fetches; `limit` is `String(limit)`.
+pub fn mcp_registry_servers_url(
+    base_url: &str,
+    search: Option<&str>,
+    limit: &str,
+    cursor: Option<&str>,
+) -> String {
+    let mut params = form_urlencoded::Serializer::new(String::new());
+    if let Some(search) = search {
+        params.append_pair("search", search);
+    }
+    params.append_pair("version", "latest");
+    params.append_pair("limit", limit);
+    if let Some(cursor) = cursor.filter(|c| !c.is_empty()) {
+        params.append_pair("cursor", cursor);
+    }
+    format!("{base_url}/v0.1/servers?{}", params.finish())
+}
+
+/// The URL `fetchMcpRegistryServer(identity)` fetches, split by `splitMcpRegistryIdentity`
+/// (`name@version` after the last `/`, else `latest`).
+pub fn mcp_registry_server_url(base_url: &str, identity: &str) -> String {
+    let trimmed = trim(identity);
+    let (name, version) = match trimmed.rfind('@') {
+        Some(at)
+            if at > 0
+                && at + 1 < trimmed.len()
+                && trimmed.rfind('/').is_none_or(|slash| at > slash) =>
+        {
+            (&trimmed[..at], &trimmed[at + 1..])
+        }
+        _ => (trimmed, "latest"),
+    };
+    format!(
+        "{base_url}/v0.1/servers/{}/versions/{}",
+        encode_uri_component(name),
+        encode_uri_component(version)
+    )
+}
+
+/// JS `encodeURIComponent` of a well-formed string.
+fn encode_uri_component(value: &str) -> String {
+    let mut out = String::new();
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
 /// Whether undici refuses `url` before any connection: an `http:` or `https:` URL without
 /// credentials (the `Request` constructor throws on those first) on a bad port.
 fn refused_before_connect(url: &str) -> bool {
@@ -196,6 +264,39 @@ mod tests {
             search_params(&sorted),
             format!("q=my-setup&limit=100&sort=name&{tail}")
         );
+    }
+
+    /// URLs from `rust/app-cases` and the original's `splitMcpRegistryIdentity`.
+    #[test]
+    fn builds_mcp_registry_urls() {
+        let base = mcp_registry_base_url(Some(" http://127.0.0.1:9// "));
+        assert_eq!(base, "http://127.0.0.1:9/");
+        assert_eq!(mcp_registry_base_url(Some("  ")), DEFAULT_MCP_REGISTRY_URL);
+        let base = "http://127.0.0.1:9";
+        assert_eq!(
+            mcp_registry_servers_url(base, Some("github"), "20", None),
+            "http://127.0.0.1:9/v0.1/servers?search=github&version=latest&limit=20"
+        );
+        assert_eq!(
+            mcp_registry_servers_url(base, None, "5", Some("a b")),
+            "http://127.0.0.1:9/v0.1/servers?version=latest&limit=5&cursor=a+b"
+        );
+        for (identity, tail) in [
+            (
+                "io.github.github/github-mcp-server",
+                "io.github.github%2Fgithub-mcp-server/versions/latest",
+            ),
+            (" a/b@1.0 ", "a%2Fb/versions/1.0"),
+            ("a@b/c", "a%40b%2Fc/versions/latest"),
+            ("@x", "%40x/versions/latest"),
+            ("x@", "x%40/versions/latest"),
+            ("caf\u{e9} (x)*", "caf%C3%A9%20(x)*/versions/latest"),
+        ] {
+            assert_eq!(
+                mcp_registry_server_url(base, identity),
+                format!("{base}/v0.1/servers/{tail}")
+            );
+        }
     }
 
     #[test]

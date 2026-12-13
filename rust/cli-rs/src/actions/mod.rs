@@ -17,6 +17,7 @@ use crate::commander::ActionCall;
 mod apply;
 mod apply_local;
 mod audit;
+mod auth;
 mod config;
 mod create;
 mod environment;
@@ -26,6 +27,7 @@ mod history;
 mod init;
 mod lock;
 mod marketplace;
+mod mcp;
 mod migrate;
 mod mirror;
 mod pack;
@@ -164,6 +166,13 @@ pub fn run(
         ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),
         ["environment", "use"] => environment::use_environment(call, &Ctx { host, args, shown }),
         ["use"] => config::use_project(call, &Ctx { host, args, shown }),
+        ["mcp", "search"] => mcp::search(call, &Ctx { host, args, shown }),
+        ["mcp", "list"] => mcp::list(call, &Ctx { host, args, shown }),
+        ["mcp", "show"] => mcp::show(call, &Ctx { host, args, shown }),
+        ["mcp", "install"] => mcp::install(call, &Ctx { host, args, shown }),
+        ["auth", "login"] => auth::login(call, &Ctx { host, args, shown }),
+        ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
+        ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call, host),
         ["harness", "set"] => harness::set(call, host, shown),
         ["harness", "status"] => harness::status(call, host, shown),
