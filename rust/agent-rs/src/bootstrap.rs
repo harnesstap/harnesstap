@@ -10,9 +10,10 @@
 //! folder that is not a directory (the original creates the profile, then fails the write or
 //! scans a file), an `apm.yml` that `findProjectConfig` rejects, a legacy `default` profile that
 //! `migrateLegacyDefaultProfile` renames, a `global default` plugin that is not a profile
-//! (`createProfileCommand` tags it), and a scan or library write that fails or holds. A write of
-//! the pointer or `apm.yml` that fails after the commit is held too: the original then runs on
-//! the committed library.
+//! (`createProfileCommand` tags it), an existing `apm.yml` that cannot be opened for writing, and
+//! a scan or library write that fails or holds. A write of the pointer or a new `apm.yml` that
+//! fails after the commit is held too, but the original then runs on the committed library: the
+//! profile it finds unlisted, it allocates and seeds a second one.
 
 use std::path::Path;
 
@@ -261,6 +262,13 @@ pub(crate) fn handle_bootstrap(request: &Request, ctx: &Ctx) -> Option<Response>
     // `writeProjectConfigFile`: the package name falls back to the config file's folder.
     let config_dir = config_path.parent().unwrap_or(Path::new("/"));
     let manifest = format_apm_manifest(&config, &config_dir.to_string_lossy());
+    // An existing `apm.yml` that cannot be opened for writing is held before the commit.
+    if config_path.exists() {
+        std::fs::OpenOptions::new()
+            .append(true)
+            .open(&config_path)
+            .ok()?;
+    }
     tx.commit().ok()?;
     if write_pointer {
         let dir = db_rs::paths::harnesstap_dir(ctx.env);
