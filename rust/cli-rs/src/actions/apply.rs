@@ -1,8 +1,8 @@
 //! `apply` and `install` (`src/cli/commands/apply.ts`, `handleProjectApplyCommand` in
 //! `commands/plugin.ts`) up to the point where a plugin would be resolved: the option checks,
 //! the project folder, the destination line and the refusal when there is nothing to apply.
-//! Resolving and materializing plugins (catalog lookups over the network, harness writes),
-//! `--global`, and a manifest that yields selectors or imports environments hand back.
+//! Selectors on the command line, and an `apm.yml` that needs only ported code to yield them,
+//! go on to `apply_local.rs`; `--global` and any other manifest hand back.
 //! The project apply opens the database, which creates it, so the run hands back before
 //! that unless Rust prints the outcome.
 
@@ -12,7 +12,7 @@ use apm_rs::mcp_manifest::apm_manifest_path;
 use apm_rs::project_config::find_project_config;
 use serde_json::Value;
 
-use super::apply_local::{Opts, apply_local};
+use super::apply_local::{Opts, Selectors, apply_local, manifest_is_local};
 use super::harness::open;
 use super::resource::wizard;
 use super::targets::resolve_user_path;
@@ -100,7 +100,16 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
         out.muted(&format!("→ project {root}"));
     }
     let refusal = if plugins.is_empty() {
-        manifest_has_no_selectors(&root, flag(call, "dryRun"))?;
+        let dry_run = flag(call, "dryRun");
+        if manifest_has_no_selectors(&root, dry_run).is_none() {
+            // A read error hands back here too (YAML texts differ).
+            let config = find_project_config(Path::new(&root)).ok()??;
+            if flag(call, "explain") || !manifest_is_local(&config, dry_run) {
+                return None;
+            }
+            let opts = Opts::from(call, format);
+            return apply_local(ctx, out, &root, Selectors::Manifest, &opts);
+        }
         if wizard(ctx, json) {
             return None;
         }
@@ -116,7 +125,13 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
             return None;
         }
         let selectors: Vec<String> = plugins.iter().map(|p| (*p).to_owned()).collect();
-        return apply_local(ctx, out, &root, &selectors, &Opts::from(call, format));
+        return apply_local(
+            ctx,
+            out,
+            &root,
+            Selectors::Given(&selectors),
+            &Opts::from(call, format),
+        );
     };
     out.stderr = refusal.stderr;
     out.code = refusal.code;

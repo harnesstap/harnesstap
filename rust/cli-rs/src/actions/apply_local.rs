@@ -1,6 +1,7 @@
 //! `handleProjectApplyCommand` (`src/cli/commands/plugin.ts`) for selectors given on the command
-//! line that name plugins of the local library: resolve, gate, generate, then write the harness
-//! files, the lock, the ownership rows, the project link and the snapshot.
+//! line that name plugins of the local library, or the project plugin `apm.yml` builds from its
+//! `.apm/` primitives: resolve, gate, generate, then write the harness files, the lock, the
+//! ownership rows, the project link and the snapshot.
 //!
 //! Every outcome is decided before the first write. Handed back before any write: a plugin with
 //! dependencies or pins (catalog installs, host plugin syncs), a Claude plugin config, the
@@ -12,17 +13,25 @@
 
 use std::collections::HashSet;
 
+use apm_import_rs::git_import::{PluginSourceScanner, ScannedPluginSource};
+use apm_import_rs::graph::{ApmGraphHost, FetchedApmGit};
+use apm_import_rs::project_plugin::{
+    ManifestApplyOptions, ProfilePullOptions, ProjectPluginHost, ResolvedMcpDependency,
+    resolve_apply_selectors_from_project_manifest,
+};
+use apm_import_rs::{ApmError, Result as ApmResult};
 use apm_rs::apply_gate::{
     ApplyPolicyInput, TrustGateInput, apply_executable_trust_gate, evaluate_apply_policy,
     overlapping_deployed_hashes,
 };
+use apm_rs::dependencies::{ParsedApmDependency, ParsedMcpDependency};
 use apm_rs::deploy_gate::{
     DeployGateError, DeployGateOptions, gate_deploy_files, unicode_gate_warnings,
 };
 use apm_rs::executable_trust::quote_cli_arg;
 use apm_rs::plugin_lookup::ModelLookup;
 use apm_rs::policy::{Enforcement, assert_policy_allows_apply};
-use apm_rs::project_config::find_project_config;
+use apm_rs::project_config::{ProjectProfileEntry, ResolvedProjectConfig, find_project_config};
 use fs_layer_rs::capture::{
     CaptureInput, Encoding, GeneratedFile, GeneratedPlatform, SerializedFile,
     capture_managed_snapshot_state,
@@ -35,7 +44,7 @@ use harness_rs::project_identity::{
     Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
 };
 use lockfile_rs::{
-    DeployedFile, LockError, LockfileExtras, lock_is_usable, locked_versions_from,
+    DeployedFile, LockError, Lockfile, LockfileExtras, lock_is_usable, locked_versions_from,
     lockfile_from_resolution, read_lockfile, write_lockfile,
 };
 use models_rs::resource::Resource;
@@ -74,6 +83,8 @@ pub(super) struct Opts<'a> {
     pub target: Option<&'a str>,
     pub all: bool,
     pub harness: Option<&'a str>,
+    /// `--strict-plugin-versions` with `--ignore-plugin-versions`.
+    pub both_version_flags: bool,
 }
 
 impl<'a> Opts<'a> {
@@ -96,8 +107,96 @@ impl<'a> Opts<'a> {
             target: text("target"),
             all: flag("all"),
             harness: text("harness"),
+            both_version_flags: flag("strictPluginVersions") && flag("ignorePluginVersions"),
         }
     }
+}
+
+/// What to apply: selectors from the command line, or the ones `apm.yml` yields.
+pub(super) enum Selectors<'a> {
+    Given(&'a [String]),
+    Manifest,
+}
+
+/// The name of the error [`Unported`] throws, which hands the run back.
+const HELD: &str = "cli-rs:held";
+
+fn held() -> ApmError {
+    ApmError::new(HELD, "not ported")
+}
+
+/// The services `resolveApplySelectorsFromProjectManifest` reaches that are not ported: git
+/// fetches and the scanner (`dependencies.apm`), the MCP registry, importing environments and
+/// installing a profile. `apply.rs` hands those manifests back before the database opens, so
+/// these only guard.
+struct Unported;
+
+impl PluginSourceScanner for Unported {
+    fn is_plugin_install_root(&self, _: &str) -> bool {
+        false
+    }
+    fn scan_plugin_source(&self, _: &models_rs::Ctx, _: &str) -> ApmResult<ScannedPluginSource> {
+        Err(held())
+    }
+}
+
+impl ApmGraphHost for Unported {
+    fn fetch_git(
+        &self,
+        _: &ParsedApmDependency,
+        _: &str,
+        _: bool,
+        _: Option<&Lockfile>,
+    ) -> ApmResult<FetchedApmGit> {
+        Err(held())
+    }
+}
+
+impl ProjectPluginHost for Unported {
+    fn resolve_mcp_dependencies(
+        &self,
+        deps: &[ParsedMcpDependency],
+    ) -> ApmResult<Vec<ResolvedMcpDependency>> {
+        if deps.is_empty() {
+            Ok(Vec::new())
+        } else {
+            Err(held())
+        }
+    }
+    fn import_project_config_environments(
+        &self,
+        _: &models_rs::Ctx,
+        config: &ResolvedProjectConfig,
+    ) -> ApmResult<()> {
+        if config.config.environments.is_empty() {
+            Ok(())
+        } else {
+            Err(held())
+        }
+    }
+    fn resolve_project_profile_plugin_name(
+        &self,
+        _: &models_rs::Ctx,
+        _: &ResolvedProjectConfig,
+        _: &ProjectProfileEntry,
+        _: ProfilePullOptions,
+    ) -> ApmResult<String> {
+        Err(held())
+    }
+}
+
+/// Whether `resolveApplySelectorsFromProjectManifest` needs only ported code for `config`: no
+/// `dependencies.apm`, no MCP dependency, no environment to import (a dry run imports none) and
+/// no default profile to install (a dry run only names it).
+pub(super) fn manifest_is_local(config: &ResolvedProjectConfig, dry_run: bool) -> bool {
+    config.apm_dependencies.is_empty()
+        && config.mcp_dependencies.is_empty()
+        && (dry_run || config.config.environments.is_empty())
+        && config
+            .config
+            .default_profile
+            .as_deref()
+            .is_none_or(|p| dry_run && !p.is_empty())
 }
 
 /// What the run printed so far: `console.log` and `ui.*` lines on stdout, `console.warn` and
@@ -231,7 +330,7 @@ pub(super) fn apply_local(
     ctx: &Ctx,
     out: Printed,
     root: &str,
-    selectors: &[String],
+    selectors: Selectors,
     opts: &Opts,
 ) -> Option<Printed> {
     let host = ctx.host;
@@ -260,10 +359,73 @@ pub(super) fn apply_local(
         let mctx = model_ctx(db, &env);
         let tx = db.conn.unchecked_transaction().ok()?;
         // Every answered run commits: the original writes as it goes, its errors included.
-        let printed = run(ctx, &mctx, out, root, selectors, opts, &identity, &cwd)?;
+        let printed = match selectors {
+            Selectors::Given(selectors) => {
+                run(ctx, &mctx, out, root, selectors, opts, &identity, &cwd)?
+            }
+            Selectors::Manifest => from_manifest(ctx, &mctx, out, root, opts, &identity, &cwd)?,
+        };
         tx.commit().ok()?;
         Some(printed)
     })
+}
+
+/// The start of `handleProjectApplyCommand` with no selector: build the project plugin from
+/// `apm.yml` (rows written even on a dry run), print the manifest's warnings, refuse both
+/// version flags, then apply what it yields.
+fn from_manifest(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    mut out: Printed,
+    root: &str,
+    opts: &Opts,
+    identity: &Identity,
+    cwd: &str,
+) -> Option<Printed> {
+    // The dependency graph reads the lock (not with `--update`); a lock it cannot read throws
+    // Node's `EISDIR`/`EACCES` texts, which differ from Rust's, and reaches `fail` below as a
+    // plain error. Hand those back.
+    if !opts.update
+        && matches!(
+            read_lockfile(root),
+            Err(LockError::Io(_) | LockError::Model(_))
+        )
+    {
+        return None;
+    }
+    let options = ManifestApplyOptions {
+        dry_run: opts.dry_run,
+        update: opts.update,
+        ..Default::default()
+    };
+    let selectors =
+        match resolve_apply_selectors_from_project_manifest(mctx, &Unported, root, options) {
+            Ok(Some(found)) if found.git_locks.is_empty() => found.selectors,
+            // No selector comes only after importing environments, and git locks only from
+            // `dependencies.apm`: both held.
+            Ok(_) => return None,
+            // Lock YAML errors read differently here.
+            Err(e) if e.name == HELD || e.name == "YAMLParseError" => return None,
+            Err(e) => return Some(failed(out, &e.message, &[], 1)),
+        };
+    if !matches!(opts.format, Format::Json) {
+        for warning in find_project_config(std::path::Path::new(root))
+            .ok()?
+            .iter()
+            .flat_map(|m| &m.warnings)
+        {
+            out.warn(warning);
+        }
+    }
+    if opts.both_version_flags {
+        return Some(failed(
+            out,
+            "Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.",
+            &[],
+            1,
+        ));
+    }
+    run(ctx, mctx, out, root, &selectors, opts, identity, cwd)
 }
 
 #[allow(clippy::too_many_arguments)]

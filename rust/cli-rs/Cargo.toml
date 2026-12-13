@@ -8,6 +8,7 @@ description = "The CLI front end of `ht`: src/bin.ts and src/cli/runtime.ts befo
 
 [dependencies]
 apm-bundle-rs = { path = "../apm-bundle-rs" }
+apm-import-rs = { path = "../apm-import-rs" }
 apm-rs = { path = "../apm-rs" }
 cloud-rs = { path = "../cloud-rs" }
 collate-rs = { path = "../collate-rs" }

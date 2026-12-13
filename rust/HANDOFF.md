@@ -17,7 +17,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   and `mirror`, `resource sync` on a library with no resources, `plugin create` without
   `--from`, `profile create` without a source or `--use`, the refusals of `profile delete`,
   `history` (not the human table of a project with snapshots) and `plugin from-project` of a
-  new plugin. Front-door replay: 564/564, fallback 7.4% (42/564).
+  new plugin, and `apply`/`install`/`compile` from an `apm.yml` with only `.apm/` primitives.
+  Front-door replay: 564/564, fallback 5.7% (32/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the
