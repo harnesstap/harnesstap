@@ -102,7 +102,10 @@ pub struct RootSelectors {
 fn export_error(path: &str, cwd: &str) -> Option<ApplyError> {
     let resolved = db_rs::paths::posix_resolve(cwd, path);
     match load_verified_package_files(&resolved) {
-        Err(BundleError::Error(message)) if !message.contains("(os error ") => {
+        // `node_error` words errnos it does not list as `EIO`: only the listed ones match Node.
+        Err(BundleError::Error(message))
+            if !message.contains("(os error ") && !message.starts_with("EIO: ") =>
+        {
             Some(ApplyError::error(message))
         }
         _ => None,
