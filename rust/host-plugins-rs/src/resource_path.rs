@@ -11,7 +11,7 @@ use crate::install_root::list_existing_install_roots;
 use crate::js::join;
 
 /// `looksLikeFilesystemSource`.
-fn looks_like_fs(candidate: &str) -> bool {
+pub fn looks_like_fs(candidate: &str) -> bool {
     let t = trim(candidate);
     !t.is_empty() && t != "manual" && !t.starts_with("composition:")
 }

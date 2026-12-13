@@ -14,7 +14,7 @@ use std::fs;
 
 use emit_rs::js::trim;
 use host_plugins_rs::resource_path::{
-    expand, resolve_existing_editor_path, resolve_existing_resource_filesystem_path,
+    expand, looks_like_fs, resolve_existing_editor_path, resolve_existing_resource_filesystem_path,
 };
 use js_json_rs::JsonValue;
 use models_rs::resource::{ResolveMode, ResourceLookup};
@@ -36,12 +36,6 @@ fn failed(message: String) -> Option<Response> {
 /// A string the original may echo but the port cannot: U+FFFD (maybe a lone surrogate) or NUL.
 fn unechoable(value: &str) -> bool {
     value.contains(['\u{FFFD}', '\0'])
-}
-
-/// `looksLikeFilesystemSource`.
-fn looks_like_fs(candidate: &str) -> bool {
-    let t = trim(candidate);
-    !t.is_empty() && t != "manual" && !t.starts_with("composition:")
 }
 
 pub(crate) fn handle_open_path(request: &Request, ctx: &Ctx) -> Option<Response> {
@@ -182,7 +176,8 @@ fn reveal_refusal(path: &str, home: &str, cwd: &str, ctx: &Ctx) -> Option<Respon
     candidates.extend(tracked.into_iter().map(|t| t.path));
     // `existsSync("")` is false: an empty path is no root.
     for candidate in candidates.into_iter().filter(|c| !c.is_empty()) {
-        // `isNestedOrEqual` on two real paths.
+        // `isNestedOrEqual` on two real paths. `posix_resolve` before `canonicalize` is
+        // deliberate: like Bun, it folds `..` lexically before any symlink is followed.
         if let Some(root) = real_existing_path(&db_rs::paths::posix_resolve(cwd, &candidate))?
             && (root == "/"
                 || real == root
@@ -263,6 +258,77 @@ mod tests {
         }
         assert_eq!(send(&ctx, r#"{"path":"/tmp/\ud800"}"#), None);
         assert!(!home.join(".harnesstap/editor-scratch").exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// Reveal roots: a project, a tracked folder, HOME; not a sibling sharing a prefix, a link
+    /// out of HOME, or the working folder through a project with an empty path.
+    #[test]
+    fn reveal_roots() {
+        let base = std::env::temp_dir().join(format!("agent-rs-open-roots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let home = base.join("home");
+        for dir in ["home/.harnesstap", "proj", "proj2", "tracked", "outside"] {
+            std::fs::create_dir_all(base.join(dir)).unwrap();
+        }
+        for file in ["proj/x.md", "proj2/z.md", "tracked/y.md"] {
+            std::fs::write(base.join(file), "x").unwrap();
+        }
+        std::os::unix::fs::symlink(base.join("outside"), home.join("out")).unwrap();
+        let path = |p: &str| base.join(p).to_string_lossy().into_owned();
+        std::fs::write(
+            home.join(".harnesstap/resource-tracked-directories.json"),
+            json!({ "directories": [path("tracked")] }).to_string(),
+        )
+        .unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        crate::boot::boot(&env).unwrap();
+        rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db"))
+            .unwrap()
+            .execute(
+                "INSERT INTO projects (id, local_id, local_path, created_at) VALUES \
+                 ('p1', 'l1', ?1, ''), ('p2', 'l2', '', '')",
+                [path("proj")],
+            )
+            .unwrap();
+        let ctx = Ctx {
+            token: "t",
+            port: 7474,
+            version: "0.0.0",
+            first_run: false,
+            env: &env,
+        };
+        let reveal = |p: &str| send(&ctx, &json!({ "path": p, "reveal": true }).to_string());
+        for held in [
+            path("proj"),
+            path("proj/x.md"),
+            path("tracked/y.md"),
+            "~/out/..".to_owned(),
+        ] {
+            assert_eq!(reveal(&held), None, "{held}");
+        }
+        let real = |p: &str| {
+            std::fs::canonicalize(p)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        };
+        for (sent, refused) in [
+            (path("proj2/z.md"), real(&path("proj2/z.md"))),
+            ("~/out".to_owned(), real(&path("outside"))),
+            ("Cargo.toml".to_owned(), real("Cargo.toml")),
+        ] {
+            let response = reveal(&sent).expect(&sent);
+            let message = format!("Path is outside allowed roots: {refused}");
+            assert_eq!(
+                response,
+                Response::json(
+                    400,
+                    &json!({ "error": "open_path_failed", "message": message })
+                )
+            );
+        }
         let _ = std::fs::remove_dir_all(&base);
     }
 }

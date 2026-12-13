@@ -392,7 +392,10 @@ fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for entry in std::fs::read_dir(from).unwrap().flatten() {
         let path = entry.path();
-        if path.is_dir() {
+        // A symlink is copied as a link, as `cpSync` does.
+        if let Ok(target) = std::fs::read_link(&path) {
+            std::os::unix::fs::symlink(target, to.join(entry.file_name())).unwrap();
+        } else if path.is_dir() {
             copy_tree(&path, &to.join(entry.file_name()));
         } else {
             std::fs::copy(&path, to.join(entry.file_name())).unwrap();
