@@ -168,16 +168,20 @@ fn reveal_refusal(path: &str, home: &str, cwd: &str, ctx: &Ctx) -> Option<Respon
     // directories (HOME, then the custom ones).
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let db = open_library(ctx.env).ok()?;
-    let projects = models_rs::project::list_projects(&model(&db, ctx.env)).ok()?;
+    let mctx = model(&db, ctx.env);
+    let projects = models_rs::project::list_projects(&mctx).ok()?;
+    // `None` where the original's listing throws (home detection, resource count).
+    let tracked = serializers_rs::resource_tracked_directories::list_resource_tracked_directories(
+        &mctx,
+        cwd,
+        home,
+        &harnesstap_dir,
+    )?;
     let mut candidates = vec![harnesstap_dir.clone(), home.to_owned()];
     candidates.extend(projects.into_iter().map(|p| p.local_path));
-    candidates.push(db_rs::paths::posix_resolve(cwd, home));
-    candidates.extend(
-        serializers_rs::resource_tracked_directories::custom_directories(&harnesstap_dir)
-            .iter()
-            .map(|d| db_rs::paths::posix_resolve(cwd, d)),
-    );
-    for candidate in candidates {
+    candidates.extend(tracked.into_iter().map(|t| t.path));
+    // `existsSync("")` is false: an empty path is no root.
+    for candidate in candidates.into_iter().filter(|c| !c.is_empty()) {
         // `isNestedOrEqual` on two real paths.
         if let Some(root) = real_existing_path(&db_rs::paths::posix_resolve(cwd, &candidate))?
             && (root == "/"
