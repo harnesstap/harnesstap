@@ -5224,6 +5224,581 @@
     ]
    }
   },
+  "locked": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    ".harnesstap/profile-apply.lock": "4242\n",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
   "plain": {
    "files": {
     ".harnesstap/": true,
@@ -7935,6 +8510,185 @@
    }
   },
   {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--dry-run"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--harness",
+    "claude-code"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--on-conflict",
+    "skip"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "stash",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "nodb-ghost",
    "args": [
     "profile",
@@ -7968,6 +8722,31 @@
    ],
    "stdout": "⚠ missing plugin \"ghost\"\n",
    "stderr": "",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"ghost\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb-ghost",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile not found: ghost.\n",
    "code": 1,
    "after": {
     "files": {
@@ -8060,6 +8839,16 @@
    "stdout": "No active profile set.\n",
    "stderr": "",
    "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
   },
   {
    "state": "lib",
@@ -8913,6 +9702,29 @@
    "code": 1
   },
   {
+   "state": "work",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness set or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "work",
+   "args": [
+    "profile",
+    "stash",
+    "--dry-run",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No harnesses configured. Run ht harness set or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
    "state": "blank",
    "args": [
     "profile",
@@ -9001,6 +9813,73 @@
    "code": 0
   },
   {
+   "state": "blank",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
+   "state": "blank",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
+   "state": "blank",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
+   "state": "blank",
+   "args": [
+    "profile",
+    "stash",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
+   "state": "blank",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2022) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
    "state": "cleared",
    "args": [
     "profile",
@@ -9032,6 +9911,16 @@
    "stdout": "No active profile set.\n",
    "stderr": "",
    "code": 0
+  },
+  {
+   "state": "cleared",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
   },
   {
    "state": "number",
@@ -9057,6 +9946,16 @@
    "code": 0
   },
   {
+   "state": "number",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
+  },
+  {
    "state": "broken",
    "args": [
     "profile",
@@ -9088,6 +9987,16 @@
    "stdout": "{\n  \"profiles\": [\n    {\n      \"id\": \"01J0000000000000000PROFBAD\",\n      \"name\": \"baddate\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"2024-01-01 00:00:00\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFDRF\",\n      \"name\": \"drafty\",\n      \"version\": \"0.2.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": true,\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFDU1\",\n      \"name\": \"dup-a\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"acme\",\n      \"catalog_slug\": \"internal\",\n      \"origin\": \"catalog\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"origin_locator\": \"acme/internal/dup\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFDU2\",\n      \"name\": \"dup-b\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"beta\",\n      \"catalog_slug\": \"public\",\n      \"origin\": \"catalog\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"origin_locator\": \"beta/public/dup\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFGDF\",\n      \"name\": \"global default\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"Home defaults\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFKID\",\n      \"name\": \"kid\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"work\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFSHP\",\n      \"name\": \"shared-profile\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"acme\",\n      \"catalog_slug\": \"internal\",\n      \"origin\": \"catalog\",\n      \"description\": \"\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"origin_locator\": \"acme/internal/shared\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFST2\",\n      \"name\": \"stack\",\n      \"version\": \"1.1.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"Head\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFTEM\",\n      \"name\": \"team\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"Project profile\",\n      \"tags\": [\n        \"profile\",\n        \"project\"\n      ],\n      \"dirty\": false,\n      \"default_environment_id\": \"<id>\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    },\n    {\n      \"id\": \"01J0000000000000000PROFWRK\",\n      \"name\": \"work\",\n      \"version\": \"1.0.0\",\n      \"org_slug\": \"\",\n      \"catalog_slug\": \"\",\n      \"origin\": \"authored\",\n      \"description\": \"A profile whose description is far longer than the fifty columns the profile table gives it\",\n      \"tags\": [\n        \"profile\"\n      ],\n      \"dirty\": false,\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"active\": false\n    }\n  ]\n}\n",
    "stderr": "",
    "code": 0
+  },
+  {
+   "state": "broken",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: No active profile to stash. Set one with profile use <name> first.\n",
+   "code": 1
   },
   {
    "state": "ghost",
@@ -9372,6 +10281,16 @@
    "code": 0
   },
   {
+   "state": "ghost",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile not found: ghost.\n",
+   "code": 1
+  },
+  {
    "state": "ghost-uni",
    "args": [
     "profile",
@@ -9390,6 +10309,40 @@
    ],
    "stdout": "⚠ missing plugin \"ghöst\"\n",
    "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "locked",
+   "args": [
+    "profile",
+    "stash"
+   ],
+   "stdout": "",
+   "stderr": "Error: Another profile apply or switch is in progress ($HOME/.harnesstap/profile-apply.lock). Wait for it to finish, or remove the lock file if no other HarnessTap process is running.\n",
+   "code": 1
+  },
+  {
+   "state": "locked",
+   "args": [
+    "profile",
+    "stash",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Another profile apply or switch is in progress ($HOME/.harnesstap/profile-apply.lock). Wait for it to finish, or remove the lock file if no other HarnessTap process is running.\n",
+   "code": 1
+  },
+  {
+   "state": "locked",
+   "args": [
+    "profile",
+    "stash",
+    "--on-conflict",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
    "code": 1
   },
   {

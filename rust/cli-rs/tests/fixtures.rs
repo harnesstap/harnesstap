@@ -3497,13 +3497,14 @@ struct ProfileRuns {
     runs: Vec<ProfileRun>,
 }
 
-/// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show` and
-/// `status` with no database, an empty one, a library of profiles (a project profile, a dirty
+/// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show`,
+/// `status` and `stash` with no database, an empty one, a library of profiles (a project profile, a dirty
 /// one, frozen versions, one whose latest version lost the tag, shared catalog slugs, extends,
 /// a default environment, a bad date), the same with a non-ASCII name, and active profile
 /// pointers that are set, blank, `empty`, not a string, not JSON, dangling and not a profile,
-/// with Claude Code or Cursor files in HOME and under colors. An answered run must print and
-/// leave what the original did; a run handed back must leave every file and row untouched.
+/// with Claude Code or Cursor files in HOME, a held apply lock and under colors. An answered run
+/// must print and leave what the original did; a run handed back must leave every file and row
+/// untouched.
 #[test]
 fn profile_runs_match_the_original() {
     let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
@@ -3577,7 +3578,8 @@ fn profile_runs_match_the_original() {
     // form, table text whose width is not measured, `status --format json`, `--project` and an
     // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
     // Code or Cursor files in HOME, and the runs where Node warns that
-    // `NO_COLOR` is ignored.
+    // `NO_COLOR` is ignored; `stash` with an invalid `--format` or `--on-conflict` (thrown past
+    // the action) or an active profile (the capture).
     assert_eq!(
         handed_back,
         [
@@ -3587,6 +3589,9 @@ fn profile_runs_match_the_original() {
             "[nodb] profile status --format json",
             "[nodb] profile status --project .",
             "[nodb] profile status --format xml",
+            "[nodb] profile stash --on-conflict bogus",
+            "[nodb] profile stash --format xml",
+            "[nodb-ghost] profile stash",
             "[empty] profile show x",
             "[lib] profile list --remote",
             "[lib] profile show dup",
@@ -3608,8 +3613,11 @@ fn profile_runs_match_the_original() {
             "[work] profile status",
             "[work] profile status --format json",
             "[work] profile status --check",
+            "[work] profile stash",
+            "[work] profile stash --dry-run --format json",
             "[blank] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[blank] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[blank] profile stash {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile status --format json",
             "[ghost] profile status --project .",
             "[ghost] profile status --format xml",
@@ -3617,6 +3625,8 @@ fn profile_runs_match_the_original() {
             "[ghost] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[ghost] profile show work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[ghost] profile stash",
+            "[locked] profile stash --on-conflict bogus",
             "[plain] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[plain] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[cursor] profile status",
@@ -3628,7 +3638,7 @@ fn profile_runs_match_the_original() {
             "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 110, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 125, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name

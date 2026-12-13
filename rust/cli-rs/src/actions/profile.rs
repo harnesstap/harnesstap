@@ -4,7 +4,9 @@
 //! then `handlePluginShowCommand` with the profile's extras) and `status` where it does not
 //! reach the global apply dry run (`detectGlobalProfileStatus` in
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
-//! as a profile), and the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`).
+//! as a profile), the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`),
+//! and the refusals of `stash` before its capture (`stashProfileCommand` in
+//! `services/profile-stash.ts`: a held lock, no active profile).
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
 //! `use` and `switch` answer a profile the library does not hold when `--no-pull` or `--dry-run`
 //! stops them, or when the catalog lookup of a bare name is refused before any connection.
@@ -19,13 +21,14 @@
 use std::path::Path;
 
 use apm_rs::project_config::find_project_config;
-use db_rs::paths::{db_path, posix_join};
+use db_rs::paths::{db_path, harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
 use plugin_model_rs::resolve_plugin_selector;
 use serde_json::{Value, json};
 
+use super::apply::on_conflict_error;
 use super::harness::{ctx as model_ctx, open};
 use super::plugin::{
     Local, filter_local, find_local, narrow, show_named, strict_format, version_label,
@@ -349,4 +352,30 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
             &[&format!("Pull it first: {}", pull_command(name))],
         ))
     })
+}
+
+/// `profile stash` up to `resolveStashableActiveProfile`: the lock another apply holds
+/// (`acquireProfileApplyLock`, which opens it with `wx`) and no active profile, each through the
+/// action's `fail`. Hands back an invalid `--format` or `--on-conflict` (thrown past the action)
+/// and an active profile (the untracked capture and the removals are not ported).
+pub(super) fn stash(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    output_format(call).ok()?;
+    if on_conflict_error(opt_str(call, "onConflict")).is_some() {
+        return None;
+    }
+    let lock = posix_join(&[&harnesstap_dir(ctx), "profile-apply.lock"]);
+    let message = if std::fs::symlink_metadata(&lock).is_ok() {
+        format!(
+            "Another profile apply or switch is in progress ({lock}). Wait for it to finish, or remove the lock file if no other HarnessTap process is running."
+        )
+    } else if active_profile_name(ctx).is_none() {
+        "No active profile to stash. Set one with profile use <name> first.".to_owned()
+    } else {
+        return None;
+    };
+    if reworded(&message) {
+        return None;
+    }
+    open(ctx.host)?;
+    Some(fail(&message, &[]))
 }
