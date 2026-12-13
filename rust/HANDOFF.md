@@ -4,7 +4,7 @@ Start with `MAP.md` (goal, ADR index, units and their states, open questions), t
 this file. Load the `rust-anything` skill and its `whole-app.md`
 (https://github.com/erkamyaman/rust-anything, 5.0.1).
 
-## Where the port stands (2026-12-10)
+## Where the port stands (2026-12-13)
 
 - Wave 0 and wave 1 (core engine) are merged, the harness serializers included. Tracking
   issue: #697.
@@ -57,8 +57,11 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   (`agent-rs`, `fs-layer-rs`, `serializers-rs`), a non-UTF-8 file name (`host-plugins-rs`)
   and the `init` table width with a longer HOME (`cli-rs`). Use Linux CI as the gate.
 - Rust CI (`.github/workflows/rust-ci.yml`) runs fmt, clippy on 1.90, the tests and the
-  replay on every pull request that touches `rust/`. It is not in `main-ci-required`:
-  check that `rust-check` and `rust-replay` are green before merging.
+  replay on every pull request that touches `rust/`. `rust-check` and `rust-replay` are
+  required by `main-ci-required`; the work runs in `rust-check-run` and `rust-replay-run`
+  (60 minutes each).
+- `cli-rs` fixture tests write to fixed `/tmp/ht-cli-*-rs` folders: run one `cli-rs` test
+  suite at a time.
 
 ## Next
 
@@ -73,13 +76,23 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    runs on a terminal (recorded through util-linux `script`, as `make-fixtures.mjs
    --colored-only` does). Record each like `make-plugin-fixtures.mjs --colored-only` (or
    `make-fixtures.mjs --colored-projects-only` for project runs).
-2. `apply` and `install` past plugin resolution (local-library plugins first).
-3. The remaining command groups (`environment`, `profile`, `plugin` writes, `marketplace`,
-   `harness sync`, `migrate`, ...), one group per pull request.
-4. The remaining sidecar routes (profile writes: `add-resource`, `add-all-resources`,
-   `commit-resource`, home and project profile create past the name checks; library writes past resource create, marketplace adds, detect of GitHub sources,
-   branches and plugins past their hand-backs, reachability, migrate,
-   switch, status and bootstrap), then the parity routes. Profiles that stack other plugins
+2. `apply`, `install` and `compile` driven by a project `apm.yml` (the `w-apply-*`,
+   `w-install*` and `w-compile-*` cases, the largest group still in the fallback), then
+   `apply` of a URL, an archive or a folder.
+3. The remaining commands in the fallback: `add`, `mcp` and `auth` (network, ADR-016),
+   `profile preview`, `stash` and `pull`, `pack --verbose`, `migrate export`,
+   `environment show --plugin`; then the hand-backs inside answered groups (`environment`,
+   `profile`, `plugin` writes, `marketplace`, `harness sync`), one group per pull request.
+4. The remaining sidecar routes: `GET /v1/status`, `POST /v1/bootstrap`, `POST /v1/switch`
+   with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
+   (detect import scope, export, import), `GET /v1/discover/search`, marketplace
+   reachability, cloud profiles and pull, the cloud and GitHub auth routes; then the
+   partial routes past their hand-backs (add, add-all and commit resource on profiles that
+   track an MCP server or stack a Claude plugin config, home and project profile create past
+   the name checks, marketplace adds, detect, branches and plugins, harness sync, file diff,
+   restore file, stash writes, apply preview), then the parity routes. The stash 409
+   "switch in progress" reads the switch registry the sidecar keeps in memory (#846): the
+   Rust server needs its own registry before the cutover. Profiles that stack other plugins
    are answered by remove-resource and the library resource detail (`collect_profile_plugin_ids`);
    profile status (`detectGlobalProfileStatus`) still needs the global apply dry run
    (`applyProfilePlugin` with `dryRun`), then the live harness rows, the panel, host managed
