@@ -1,0 +1,1 @@
+{"error":"detect_failed","message":"/tmp/ht-agent-projects/migrate-detect/dir.tar.gz is a directory but has no plugin.json: expected an Agent Plugins package."}

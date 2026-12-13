@@ -1,0 +1,1 @@
+{"error":"detect_failed","message":"/tmp/ht-agent-projects/migrate-detect/legacy.environment.toml is a HarnessTap TOML transport file, which is no longer supported. Portable artifacts are Agent Plugins packages: a directory with a plugin.json, or a single .ap.json envelope."}

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/migrate/detect-import-scope"
+body = '{"path":"/tmp/ht-agent-projects/migrate-detect/one.ap.json"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
