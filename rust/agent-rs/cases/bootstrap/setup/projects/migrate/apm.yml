@@ -1,0 +1,23 @@
+name: migrate-pkg
+version: 2.0.0
+description: Migrated package
+scripts:
+  build: echo hi
+default_profile: global default
+profiles:
+  - name: global default
+    source: local
+  - name: legacy
+    source: local
+    selector: default
+  - name: mine
+    source: local
+    environment: dev
+environments:
+  default: dev
+  dev:
+    values:
+      KEY: v
+plugins:
+  - name: tooling
+    version: 1.0.0

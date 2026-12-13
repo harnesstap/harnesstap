@@ -1,0 +1,7 @@
+name: custom
+version: 1.0.0
+default_profile: solo
+profiles:
+  - name: alias
+    source: local
+    selector: solo

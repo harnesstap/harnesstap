@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/bootstrap"
+body = '{"projectPath": "/tmp/ht-agent-projects/bootstrap/p1"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

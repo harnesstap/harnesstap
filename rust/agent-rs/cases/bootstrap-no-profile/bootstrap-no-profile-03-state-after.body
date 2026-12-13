@@ -1,0 +1,56 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Global default profile\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"project default\",\"1.0.0\",\"\",\"\",\"Project default inferred from /tmp/ht-agent-projects/bootstrap-no-profile/solo\",\"[\\\"profile\\\",\\\"project\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-tooling-1\",\"tooling\",\"1.0.0\",\"\",\"\",\"Not a profile\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"instruction\",\"agents-instructions\",\"\",\"# Solo agents\\n\",\"{}\",\"AGENTS.md\",\"project default\",\"local_snapshot\",\"/tmp/ht-agent-projects/bootstrap-no-profile/solo\",\"sha256:1235c35af3af00a34d2c35117d71ee2635b17668522253c8aed2af5ac0f0a1b4\",\"blobs/sha256/12/1235c35af3af00a34d2c35117d71ee2635b17668522253c8aed2af5ac0f0a1b4\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/12",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/12/1235c35af3af00a34d2c35117d71ee2635b17668522253c8aed2af5ac0f0a1b4 644 d3ec35d0611edad5a830360356f8206e149844cabf8b94bc972c83a37bce1ca8"
+  ],
+  "projects": [
+    "d solo",
+    "f solo/AGENTS.md 644 d3ec35d0611edad5a830360356f8206e149844cabf8b94bc972c83a37bce1ca8",
+    "f solo/apm.yml 644 bceebdcab3a59f3b6fcd8f609f4c803928cdbadf891599a1174c1bf70990c2dc"
+  ]
+}
