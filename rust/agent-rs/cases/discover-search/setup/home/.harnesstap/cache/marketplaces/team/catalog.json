@@ -1,0 +1,21 @@
+{
+  "name": "team",
+  "indexVersion": 2,
+  "plugins": [
+    {
+      "name": "Alpha",
+      "ref": "alpha@team",
+      "version": "1.0.0",
+      "description": "ÜNÏCODE ☃ \"quoted\" \u0001",
+      "source": "./plugins/alpha",
+      "tags": ["Review", "lint"],
+      "contents": [
+        { "name": "code-review", "description": "Reviews PULL requests", "kind": "skill", "10": 1.50, "2": [true, null], "big": 1e21, "neg": -0 },
+        { "name": "helper", "kind": "agent", "description": null }
+      ]
+    },
+    { "name": "beta", "ref": "beta@team", "version": "", "description": "", "tags": [], "contents": [] },
+    { "name": "gamma", "ref": "gamma@team", "version": null, "description": null, "tags": null, "contents": null, "keywords": ["x"] },
+    { "name": "delta", "ref": "delta-special@team", "description": "Hello world" }
+  ]
+}

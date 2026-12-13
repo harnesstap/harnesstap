@@ -1,0 +1,1 @@
+{"groups":[{"sourceId":"mkt:nocat","sourceLabel":"nocat","plugins":[]},{"sourceId":"mkt:notjson","sourceLabel":"notjson","plugins":[]},{"sourceId":"mkt:noarray","sourceLabel":"noarray","plugins":[]},{"sourceId":"mkt:gh","sourceLabel":"gh","plugins":[{"name":"ghost","ref":"ghost@gh","version":"0.1.0"}]},{"sourceId":"mkt:cursor-public","sourceLabel":"cursor-public","plugins":[]}]}

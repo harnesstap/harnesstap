@@ -15,6 +15,7 @@ pub mod boot;
 mod bootstrap;
 mod cloud_auth;
 pub mod cors;
+mod discover_search;
 mod environments;
 mod github_auth;
 mod harness;
@@ -171,6 +172,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
         ("POST", "/v1/bootstrap") => bootstrap::handle_bootstrap(request, ctx)?,
+        ("GET", "/v1/discover/search") => {
+            discover_search::handle_discover_search(request, &target, ctx)?
+        }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
         ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,

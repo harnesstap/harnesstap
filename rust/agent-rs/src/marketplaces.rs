@@ -211,6 +211,25 @@ pub(crate) fn visible_marketplace_url(
     )
 }
 
+/// The visible marketplace `name`: `Some(None)` when there is none, else whether it is unmanaged
+/// and may have a `contentRoot` (see [`may_have_content_root`]). `None` holds.
+pub(crate) fn visible_marketplace_may_have_content_root(
+    harnesstap_dir: &str,
+    home_root: &str,
+    name: &str,
+) -> Option<Option<bool>> {
+    let settings = settings_rs::load_settings(harnesstap_dir);
+    let Some(entry) = list_visible_marketplaces(&settings.marketplaces, home_root)?
+        .into_iter()
+        .find(|e| e.name == name)
+    else {
+        return Some(None);
+    };
+    Some(Some(
+        !entry.managed && may_have_content_root(home_root, &entry.name)?,
+    ))
+}
+
 /// `listVisibleMarketplaces`. `None` holds.
 fn list_visible_marketplaces(
     registered: &[PluginMarketplaceEntry],

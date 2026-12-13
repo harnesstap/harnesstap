@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/discover/search?q=%C3%BCn%C3%AF&sources=mkt:team"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
