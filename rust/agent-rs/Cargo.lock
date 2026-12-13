@@ -49,14 +49,17 @@ version = "0.1.0"
 dependencies = [
  "apm-rs",
  "collate-rs",
+ "db-rs",
  "emit-rs",
  "fs-layer-rs",
  "host-plugins-rs",
  "js-json-rs",
+ "models-rs",
  "plugin-model-rs",
  "ryu-js",
  "serde_json",
  "serializer-services-rs",
+ "settings-rs",
  "sha2",
  "yaml-rs",
 ]

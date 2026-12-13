@@ -1,0 +1,7 @@
+{
+  // kept by the export
+  "plugins": { "refreshMaxAgeHours": 1.5, "marketplaces": [{ "name": "team", "url": "https://example.com/t.git", "platforms": ["cursor", "nope"], "trackedBranches": ["main"] }] },
+  "pluginVersionHistoryLimit": 3,
+  "harnessSync": { "nativeAgentPlugins": true },
+  "extra": 1
+}

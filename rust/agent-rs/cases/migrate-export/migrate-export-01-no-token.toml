@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/migrate/export"
+body = '{"scope": "workspace", "path": "/tmp/ht-agent-projects/migrate-export/a.tar.gz"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

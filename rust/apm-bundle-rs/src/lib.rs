@@ -16,6 +16,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod migrate_export;
 pub mod pack;
 
 use apm_rs::path_containment::{PathEscapeError, assert_contained_path, posix_resolve};
