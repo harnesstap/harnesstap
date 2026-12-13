@@ -390,7 +390,8 @@ fn from_manifest(
     let selectors =
         match resolve_apply_selectors_from_project_manifest(mctx, &Unported, root, options) {
             Ok(Some(found)) if found.git_locks.is_empty() => found.selectors,
-            // Nothing to apply only after importing environments, which are held.
+            // No selector comes only after importing environments, and git locks only from
+            // `dependencies.apm`: both held.
             Ok(_) => return None,
             // Lock YAML errors read differently here.
             Err(e) if e.name == HELD || e.name == "YAMLParseError" => return None,
