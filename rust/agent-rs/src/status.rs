@@ -5,13 +5,15 @@
 //! Answered: an invalid `depth`; an active profile whose plugin is missing or not tagged as a
 //! profile, at either depth, with `projectPath` unset or naming a folder no
 //! project record matches (`drift_summary.project` is then `na`). The payload is read fresh each
-//! time: the original's status read cache answers the same once warm, but a stale entry it
-//! serves while refreshing (`refreshing: true`) is not reproduced.
+//! time: the original's status read cache (in its memory) answers the same once warm, but the
+//! stale entry it serves while refreshing after a watched path changes (`refreshing: true`) is
+//! not reproduced, a wave 4 cutover gate.
 //!
 //! The switch registry lives in the original sidecar's memory (#846): this answers as if no
 //! switch were in progress (`switching: false`), a wave 4 cutover gate.
 //!
-//! Held (`None`, nothing read past the check, nothing written): no active profile (the boot
+//! Held (`None`, nothing written; the library and a project folder's git `origin` may have been
+//! read first): no library, no active profile (the boot
 //! always sets one, so the original could not be recorded there); a tagged profile (the global
 //! apply dry run is not ported); a full depth with Claude Code or Cursor files in HOME (the live
 //! harness rows and Cursor's host managed skills); a `projectPath` that is not absolute or holds
@@ -120,9 +122,13 @@ pub(crate) fn handle_status(target: &Target, ctx: &Ctx) -> Option<Response> {
     if full && plugin_model_rs::profile::live_harness_files_in_home(&home) {
         return None;
     }
+    let active = plugin_model_rs::profile::active_profile_name(ctx.env)?;
+    // A hand-back never creates the library.
+    if !std::path::Path::new(&db_rs::paths::db_path(ctx.env)).exists() {
+        return None;
+    }
     let db = open_library(ctx.env).ok()?;
     let model = model(&db, ctx.env);
-    let active = plugin_model_rs::profile::active_profile_name(ctx.env)?;
     let (profile_exists, warning) =
         plugin_model_rs::profile::status_warning_before_dry_run(&model, &active).ok()??;
     let project = match &project_path {
@@ -311,6 +317,12 @@ mod tests {
         // No active profile: the boot always sets one, so it is not recorded.
         std::fs::remove_file(&pointer).unwrap();
         home.held("/v1/status");
+        // No library: handed back without creating it.
+        std::fs::write(&pointer, "{\"name\":\"ghost\"}").unwrap();
+        let db = home.0.join("home/.harnesstap/harnesstap.db");
+        std::fs::remove_file(&db).unwrap();
+        home.held("/v1/status?depth=fast");
+        assert!(!db.exists());
         // The depth is checked first.
         assert_eq!(home.get("/v1/status?depth=no").unwrap().status, 400);
     }

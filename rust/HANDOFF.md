@@ -103,6 +103,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    stash 409 "switch in progress" and `GET /v1/status`'s `switching` (with its yellow
    `switching` panel) read the switch registry the sidecar keeps in memory (#846): Rust answers
    status as if no switch ran, so the Rust server needs its own registry before the cutover.
+   Same kind of gate: the status read cache (`withStatusReadCache` in
+   `status-read-cache.ts`) lives in the sidecar's memory. After a watched harness path
+   changes, the original answers the cached payload with `refreshing: true` while it reads
+   again; Rust always reads fresh and answers `refreshing: false`.
    Cutover gate, same kind: the cloud
    and GitHub device logins keep their pending login in the sidecar's memory, which
    `GET /v1/cloud/auth` and `GET /v1/github/auth` report as `pendingLogin` and both logouts
