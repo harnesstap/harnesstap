@@ -12,8 +12,9 @@
 //! `migrateLegacyDefaultProfile` renames, a `global default` plugin that is not a profile
 //! (`createProfileCommand` tags it), a pointer or `apm.yml` that cannot be opened for writing
 //! (both are opened before the commit; a file this run created is removed), and a scan or
-//! library write that fails or holds. Only an I/O error after a successful open is left once the
-//! library is committed.
+//! library write that fails or holds. The files are opened before the scan. A write that fails
+//! after the commit answers the original's 500 `bootstrap_failed`, its message built from the
+//! error kind (it may differ from Node's for other errors).
 
 use std::fs::{File, OpenOptions};
 use std::io::{ErrorKind, Write};
@@ -248,81 +249,117 @@ pub(crate) fn handle_bootstrap(request: &Request, ctx: &Ctx) -> Option<Response>
     // Rolled back when dropped: on a hold or an error.
     let tx = db.conn.unchecked_transaction().ok()?;
     let write_pointer = ensure_default_profile_plugin(&model, ctx.env)?;
-    let migrated = existing
-        .as_ref()
-        .map(|e| drop_auto_seeded_home_profiles(e.config.clone()));
-    let name = allocate_project_default_plugin_name(&model, &root, migrated.as_ref())?;
-    seed_project_default_profile(&model, &name, &root)?;
-
-    let migrated = migrated.unwrap_or_default();
-    let mut profiles = migrated.profiles;
-    ensure_profile_listed(&mut profiles, &name);
-    // The migrated default is never an auto-seeded name.
-    let default_profile = migrated.default_profile.unwrap_or_else(|| name.clone());
-    if !profiles.iter().any(|p| p.name == default_profile) {
-        ensure_profile_listed(&mut profiles, &default_profile);
-    }
     let config_path = existing.as_ref().map_or_else(
         || project_manifest_path(Path::new(&root)),
         |e| e.config_path.clone(),
     );
-    let truthy = |v: Option<String>| v.filter(|s| !s.is_empty());
-    let names: Vec<String> = profiles.iter().map(|p| p.name.clone()).collect();
-    let config = ProjectConfig {
-        default_profile: Some(default_profile.clone()),
-        default_environment: truthy(migrated.default_environment),
-        profiles,
-        environments: migrated.environments,
-        plugins: migrated.plugins,
-        apm_name: truthy(migrated.apm_name),
-        apm_version: truthy(migrated.apm_version),
-        apm_description: truthy(migrated.apm_description),
-        apm_document: migrated.apm_document,
-    };
-    // `writeProjectConfigFile`: the package name falls back to the config file's folder.
-    let config_dir = config_path.parent().unwrap_or(Path::new("/"));
-    let manifest = format_apm_manifest(&config, &config_dir.to_string_lossy());
-    // Both files are opened before the commit, so a target that cannot be written hands back
-    // with the library rolled back and any file this run created removed. After the commit they
-    // are written through the open handles: only an I/O error past a successful open is left.
+    // Both files are opened before the scan writes any blob and before the commit, so a target
+    // that cannot be written hands back with the library rolled back and any file this run
+    // created removed. `setActiveProfileName` runs first in the original.
     let mut created = Vec::new();
-    let mut targets = Vec::new();
+    let mut targets: Vec<(File, PathBuf)> = Vec::new();
+    let pointer_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let opened = (|| {
+        if write_pointer {
+            std::fs::create_dir_all(&pointer_dir).ok()?;
+            let pointer = PathBuf::from(db_rs::paths::posix_join(&[
+                &pointer_dir,
+                "active-profile.json",
+            ]));
+            targets.push((open_target(&pointer, &mut created)?, pointer));
+        }
         targets.push((
             open_target(&config_path, &mut created)?,
-            manifest.into_bytes(),
+            config_path.clone(),
         ));
-        if write_pointer {
-            let dir = db_rs::paths::harnesstap_dir(ctx.env);
-            std::fs::create_dir_all(&dir).ok()?;
-            let pointer = Path::new(&dir).join("active-profile.json");
-            let text =
-                emit_rs::json::to_file_string(&json!({ "name": GLOBAL_DEFAULT_PROFILE_NAME }));
-            // `setActiveProfileName` runs first in the original.
-            targets.insert(0, (open_target(&pointer, &mut created)?, text.into_bytes()));
-        }
-        tx.commit().ok()
+        Some(())
     })();
-    if opened.is_none() {
+    let prepared = opened.and_then(|()| {
+        let migrated = existing
+            .as_ref()
+            .map(|e| drop_auto_seeded_home_profiles(e.config.clone()));
+        let name = allocate_project_default_plugin_name(&model, &root, migrated.as_ref())?;
+        seed_project_default_profile(&model, &name, &root)?;
+
+        let migrated = migrated.unwrap_or_default();
+        let mut profiles = migrated.profiles;
+        ensure_profile_listed(&mut profiles, &name);
+        // The migrated default is never an auto-seeded name.
+        let default_profile = migrated.default_profile.unwrap_or_else(|| name.clone());
+        if !profiles.iter().any(|p| p.name == default_profile) {
+            ensure_profile_listed(&mut profiles, &default_profile);
+        }
+        let truthy = |v: Option<String>| v.filter(|s| !s.is_empty());
+        let names: Vec<String> = profiles.iter().map(|p| p.name.clone()).collect();
+        let config = ProjectConfig {
+            default_profile: Some(default_profile.clone()),
+            default_environment: truthy(migrated.default_environment),
+            profiles,
+            environments: migrated.environments,
+            plugins: migrated.plugins,
+            apm_name: truthy(migrated.apm_name),
+            apm_version: truthy(migrated.apm_version),
+            apm_description: truthy(migrated.apm_description),
+            apm_document: migrated.apm_document,
+        };
+        // `writeProjectConfigFile`: the package name falls back to the config file's folder.
+        let config_dir = config_path.parent().unwrap_or(Path::new("/"));
+        let manifest = format_apm_manifest(&config, &config_dir.to_string_lossy());
+        let mut answer = json!({
+            "config_path": config_path.to_string_lossy(),
+            "default_profile": default_profile,
+            "profiles": names,
+        });
+        if existing.is_some() {
+            answer["already_existed"] = json!(true);
+        }
+        tx.commit().ok()?;
+        Some((manifest, answer))
+    });
+    let Some((manifest, answer)) = prepared else {
         for path in &created {
             let _ = std::fs::remove_file(path);
         }
         return None;
-    }
-    for (mut file, bytes) in targets {
-        file.set_len(0).ok()?;
-        file.write_all(&bytes).ok()?;
-    }
+    };
 
-    let mut answer = json!({
-        "config_path": config_path.to_string_lossy(),
-        "default_profile": default_profile,
-        "profiles": names,
-    });
-    if existing.is_some() {
-        answer["already_existed"] = json!(true);
+    // Committed: from here the original's `catch` answers, never a hand-back.
+    let mut contents = Vec::new();
+    if write_pointer {
+        contents.push(
+            emit_rs::json::to_file_string(&json!({ "name": GLOBAL_DEFAULT_PROFILE_NAME }))
+                .into_bytes(),
+        );
+    }
+    contents.push(manifest.into_bytes());
+    let paths: Vec<PathBuf> = targets.iter().map(|(_, p)| p.clone()).collect();
+    for (i, ((mut file, _), bytes)) in targets.into_iter().zip(contents).enumerate() {
+        if let Err(e) = file.set_len(0).and_then(|()| file.write_all(&bytes)) {
+            // The original stops at the failed write; a file this run created and did not
+            // finish is removed.
+            for path in paths[i..].iter().filter(|p| created.contains(p)) {
+                let _ = std::fs::remove_file(path);
+            }
+            return Some(Response::json(
+                500,
+                &json!({ "error": "bootstrap_failed", "message": node_write_error(&e) }),
+            ));
+        }
     }
     Some(Response::json(200, &answer))
+}
+
+/// The message Node's `writeFileSync` throws for a failed write, as near as the error kind
+/// tells it. The text may differ from Node's for errors outside these kinds.
+fn node_write_error(error: &std::io::Error) -> String {
+    let (code, text) = match error.kind() {
+        ErrorKind::StorageFull => ("ENOSPC", "no space left on device"),
+        ErrorKind::QuotaExceeded => ("EDQUOT", "disk quota exceeded"),
+        ErrorKind::FileTooLarge => ("EFBIG", "file too large"),
+        ErrorKind::ReadOnlyFilesystem => ("EROFS", "read-only file system"),
+        _ => ("EIO", "i/o error"),
+    };
+    format!("{code}: {text}, write")
 }
 
 #[cfg(test)]
@@ -345,6 +382,39 @@ mod tests {
             .unwrap()
             .query_row("SELECT count(*) FROM plugins", [], |r| r.get(0))
             .unwrap()
+    }
+
+    /// Every path under `root`, sorted, without the library's own files.
+    fn files(root: &Path) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut stack = vec![root.to_path_buf()];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    stack.push(path.clone());
+                }
+                let text = path.to_string_lossy().into_owned();
+                if !text.contains("harnesstap.db") {
+                    out.push(text);
+                }
+            }
+        }
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn write_errors_read_as_node_words_them() {
+        let message = |kind| node_write_error(&std::io::Error::from(kind));
+        assert_eq!(
+            message(ErrorKind::StorageFull),
+            "ENOSPC: no space left on device, write"
+        );
+        assert_eq!(
+            message(ErrorKind::QuotaExceeded),
+            "EDQUOT: disk quota exceeded, write"
+        );
     }
 
     /// The holds write nothing; with no profile and no pointer, both are written.
@@ -403,10 +473,14 @@ mod tests {
         std::fs::remove_file(&pointer).unwrap();
         // A pointer that cannot be opened (a folder): held, the library rolled back and the
         // `apm.yml` this run created removed.
+        // The project has material, so a scan would write blobs under HOME.
+        std::fs::write(project.join("AGENTS.md"), "# Agents\n").unwrap();
         std::fs::create_dir(&pointer).unwrap();
+        let files_before = files(&home);
         assert!(send(&ctx, &project_str).is_none());
         assert_eq!(plugin_count(&home), 0);
         assert!(!project.join("apm.yml").exists());
+        assert_eq!(files(&home), files_before, "nothing written under HOME");
         std::fs::remove_dir(&pointer).unwrap();
         // An existing `apm.yml` that cannot be opened (a folder) is refused by
         // `findProjectConfig` first; nothing is written either way.
@@ -425,6 +499,8 @@ mod tests {
             "{\n  \"name\": \"global default\"\n}\n"
         );
         assert_eq!(plugin_count(&home), 2);
+        // The scan that answers writes blobs under HOME: the hold above is what kept it clean.
+        assert_ne!(files(&home), files_before);
         assert!(project.join("apm.yml").is_file());
         std::fs::remove_dir_all(&base).unwrap();
     }
