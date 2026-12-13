@@ -108,11 +108,19 @@ fn stored_catalog_plugins(harnesstap_dir: &str, name: &str) -> Option<Vec<JsonVa
     {
         return None;
     }
+    // `serde_json` first: it bounds the nesting `js_json_rs` builds (and drops) recursively,
+    // and refuses infinite numbers.
+    let checked = serde_json::from_str::<Value>(&text);
+    if let Err(e) = &checked {
+        let message = e.to_string();
+        if message.contains("recursion limit") || message.contains("out of range") {
+            return None;
+        }
+    }
     let Ok(raw) = js_json_rs::parse(&text) else {
         return Some(Vec::new());
     };
-    // Bounds the nesting `to_value` recurses through, and refuses infinite numbers.
-    serde_json::from_str::<Value>(&text).ok()?;
+    checked.ok()?;
     let Some(JsonValue::Array(plugins)) = raw.get("plugins") else {
         return Some(Vec::new());
     };
@@ -191,8 +199,8 @@ mod tests {
         let cache = home.join(".harnesstap/cache/marketplaces");
         let deep = format!(
             r#"{{"indexVersion":2,"plugins":[{{"name":"a","ref":"a","contents":[{{"name":"c","x":{}1{}}}]}}]}}"#,
-            "[".repeat(200),
-            "]".repeat(200)
+            "[".repeat(200_000),
+            "]".repeat(200_000)
         );
         let catalogs: Vec<(&str, Vec<u8>)> = vec![
             (
@@ -292,6 +300,18 @@ mod tests {
             String::from_utf8(answer.body).unwrap(),
             r#"{"groups":[{"sourceId":"mkt:stale","sourceLabel":"stale","plugins":[{"name":"a","ref":"a"}]}]}"#
         );
+        let relative = |name: &str| (name == "HOME").then(|| "relative".to_owned());
+        let relative_ctx = Ctx {
+            env: &relative,
+            ..ctx
+        };
+        let request = Request {
+            method: "GET".into(),
+            target: "/v1/discover/search?sources=mkt:stale".into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: Vec::new(),
+        };
+        assert_eq!(crate::handle(&request, &relative_ctx), None);
         for (name, catalog) in &catalogs {
             assert_eq!(
                 &std::fs::read(cache.join(name).join("catalog.json")).unwrap(),
