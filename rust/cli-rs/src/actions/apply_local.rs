@@ -382,6 +382,17 @@ fn from_manifest(
     identity: &Identity,
     cwd: &str,
 ) -> Option<Printed> {
+    // The dependency graph reads the lock (not with `--update`); a lock it cannot read throws
+    // Node's `EISDIR`/`EACCES` texts, which differ from Rust's, and reaches `fail` below as a
+    // plain error. Hand those back.
+    if !opts.update
+        && matches!(
+            read_lockfile(root),
+            Err(LockError::Io(_) | LockError::Model(_))
+        )
+    {
+        return None;
+    }
     let options = ManifestApplyOptions {
         dry_run: opts.dry_run,
         update: opts.update,

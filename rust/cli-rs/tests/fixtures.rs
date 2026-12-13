@@ -2702,6 +2702,66 @@ fn manifest_apply_runs_match_the_original() {
     assert_eq!(answered, 172);
 }
 
+/// A lock the manifest's dependency graph cannot read (a folder, or a file with no read
+/// permission) makes the original throw Node's `EISDIR` or `EACCES` text: `apply`, `install` and
+/// `compile` from `apm.yml` hand those back with every file and row untouched. `--update` skips
+/// that read, and the apply's own lock read hands back too.
+#[test]
+fn manifest_apply_hands_back_on_a_lock_it_cannot_read() {
+    use std::os::unix::fs::PermissionsExt;
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/manifest-apply-runs.json"))
+            .expect("fixtures/manifest-apply-runs.json");
+    let fresh = runs
+        .iter()
+        .find(|r| r.state == "six/fresh" && r.args == ["apply"])
+        .unwrap();
+    let base = "/tmp/ht-cli-manifest-lock-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let argvs: [&[&str]; 4] = [
+        &["apply", "--on-conflict", "replace"],
+        &["apply", "--dry-run"],
+        &["install", "--update"],
+        &["compile", "-t", "claude"],
+    ];
+    let mut i = 0;
+    for kind in ["folder", "unreadable"] {
+        for args in argvs {
+            let home = format!("{base}/{i}");
+            i += 1;
+            std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+            rebuild(&home, &fresh.before);
+            let lock = format!("{home}/proj/apm.lock.yaml");
+            if kind == "folder" {
+                std::fs::create_dir(&lock).unwrap();
+            } else {
+                std::fs::write(&lock, "lockfile_version: \"1\"\n").unwrap();
+            }
+            // Before the permission change: the snapshot reads every file.
+            let before = harness_snapshot(&home);
+            if kind == "unreadable" {
+                std::fs::set_permissions(&lock, std::fs::Permissions::from_mode(0o000)).unwrap();
+                // Root reads it anyway: nothing to check there.
+                if std::fs::read(&lock).is_ok() {
+                    continue;
+                }
+            }
+            let mut host = InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            };
+            let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+            let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+            if kind == "unreadable" {
+                std::fs::set_permissions(&lock, std::fs::Permissions::from_mode(0o644)).unwrap();
+            }
+            assert_eq!(outcome, Outcome::Original, "{kind} {args:?}");
+            assert_eq!(harness_snapshot(&home), before, "{kind} {args:?} wrote");
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// Off the sandbox, an apply of a local plugin goes to the original before writing when the
 /// original would report it to telemetry, show spinners on a TTY, color its human output or
 /// prompt (the wizard forced on); JSON with colors on is still answered.
