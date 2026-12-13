@@ -21,8 +21,8 @@ fn is_plugin_ref_hint(candidate: &str) -> bool {
     candidate.contains('@') && !candidate.contains('/') && !candidate.contains('\\')
 }
 
-/// `expandUserPath`.
-fn expand(candidate: &str, home: &str, cwd: &str) -> String {
+/// `expandUserPath`: `~/` joined to `home` like `path.join`, anything else resolved against `cwd`.
+pub fn expand(candidate: &str, home: &str, cwd: &str) -> String {
     let t = trim(candidate);
     if let Some(rest) = t.strip_prefix("~/") {
         return join(&[home, rest]);

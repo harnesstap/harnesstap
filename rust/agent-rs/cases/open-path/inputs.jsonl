@@ -1,0 +1,46 @@
+{"name": "open-path-01-no-token", "method": "POST", "path": "/v1/open-path", "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/missing.md\"}"}
+{"name": "open-path-02-not-json", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "open-path-03-empty-body", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "open-path-04-array", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "open-path-05-number", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "1"}
+{"name": "open-path-06-null", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "open-path-07-string", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "open-path-08-empty-object", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "open-path-09-selector-blank", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \" \\t\\n\"}"}
+{"name": "open-path-10-wrong-types", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": 1, \"path\": 2, \"pathHint\": \"/x\", \"reveal\": true}"}
+{"name": "open-path-11-path-blank", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"  \\t\"}"}
+{"name": "open-path-12-path-empty", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"\", \"selector\": \"\"}"}
+{"name": "open-path-13-missing", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/missing.md\"}"}
+{"name": "open-path-14-missing-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/missing.md\", \"reveal\": true}"}
+{"name": "open-path-15-missing-reveal-string", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/missing.md\", \"reveal\": \"true\"}"}
+{"name": "open-path-16-missing-padded", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"\\u00a0 /tmp/ht-agent-projects/open-path/missing.md\\ufeff\\n\"}"}
+{"name": "open-path-17-relative", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"nope-open-path/missing.md\"}"}
+{"name": "open-path-18-relative-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"./nope-open-path/missing.md\", \"reveal\": true}"}
+{"name": "open-path-19-tilde-missing", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"~/nope.md\"}"}
+{"name": "open-path-20-tilde-missing-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"~/nope.md\", \"reveal\": true}"}
+{"name": "open-path-21-tilde-double-slash", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"~//etc\"}"}
+{"name": "open-path-22-tilde-double-slash-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"~//etc\", \"reveal\": true}"}
+{"name": "open-path-23-tilde-file-trailing-slash", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"~/file.md/\"}"}
+{"name": "open-path-24-dev-null", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/dev/null\"}"}
+{"name": "open-path-25-dev-null-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/dev/null\", \"reveal\": true}"}
+{"name": "open-path-26-root-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/\", \"reveal\": true}"}
+{"name": "open-path-27-project-file-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/file.md\", \"reveal\": true}"}
+{"name": "open-path-28-project-dir-reveal-dotdot", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/dir/../dir/\", \"reveal\": true}"}
+{"name": "open-path-29-unicode-missing", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\": \"/tmp/ht-agent-projects/open-path/\\u00e9t\\u00e9 \\ud83d\\ude00.md\"}"}
+{"name": "open-path-30-duplicate-path-key", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"path\":\"/tmp/ht-agent-projects/open-path/file.md\",\"path\":\"/tmp/ht-agent-projects/open-path/missing.md\",\"extra\":true}"}
+{"name": "open-path-31-selector-unknown", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"skill:nope\"}"}
+{"name": "open-path-32-selector-unknown-padded", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"  skill:nope\\u00a0\", \"path\": \"/tmp/ht-agent-projects/open-path/file.md\"}"}
+{"name": "open-path-33-selector-ulid-unknown", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"01ARZ3NDEKTSV4RRFFQ69G5FAV\", \"reveal\": true}"}
+{"name": "open-path-34-selector-ambiguous", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"skill:twin\"}"}
+{"name": "open-path-35-selector-no-file", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"rule:gone\"}"}
+{"name": "open-path-36-selector-no-file-reveal", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"gone\", \"reveal\": true}"}
+{"name": "open-path-37-selector-hint-missing", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"instruction:plain\", \"pathHint\": \"  /tmp/ht-agent-projects/open-path/nope.md \"}"}
+{"name": "open-path-38-selector-hint-wins", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"rule:gone\", \"pathHint\": \"~/nope.md\"}"}
+{"name": "open-path-39-selector-composed-origin", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"agent:composed\"}"}
+{"name": "open-path-40-selector-plugin-ref-origin", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"command:plugref\"}"}
+{"name": "open-path-41-untracked-no-hint", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"untracked:skill:x\"}"}
+{"name": "open-path-42-untracked-blank-hint", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \" untracked:skill:x \", \"pathHint\": \"  \"}"}
+{"name": "open-path-43-untracked-number-hint", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"untracked:skill:x\", \"pathHint\": 5, \"path\": \"/tmp/ht-agent-projects/open-path/file.md\"}"}
+{"name": "open-path-44-untracked-hint-padded", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"untracked:skill:x\", \"pathHint\": \"  ~/nope.md \"}"}
+{"name": "open-path-45-untracked-hint-tilde", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"untracked:skill:x\", \"pathHint\": \"~\"}"}
+{"name": "open-path-46-untracked-hint-relative", "method": "POST", "path": "/v1/open-path", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\": \"untracked:\", \"pathHint\": \"nope-open-path/x.md\"}"}

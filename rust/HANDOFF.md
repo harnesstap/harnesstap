@@ -36,7 +36,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   local and network hand-backs), library plugins,
   resources (list and create), resource directories, resource detail, files and delete plan,
   `POST /v1/migrate/detect-import-scope`, `POST /v1/bootstrap`, `POST /v1/migrate/export`
-  (partial) and `GET /v1/status` (partial: a missing or untagged active profile). The rest
+  (partial), `GET /v1/status` (partial: a missing or untagged active profile) and the
+  `POST /v1/open-path` refusals. The rest
   of `src/agent/routes.ts` and every parity route still go to the original. No Rust
   server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
@@ -91,7 +92,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    `environment show --plugin`; then the hand-backs inside answered groups (`environment`,
    `profile`, `plugin` writes, `marketplace`, `harness sync`), one group per pull request.
 4. The remaining sidecar routes: `POST /v1/switch`
-   with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path`, migrate
+   with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path` past its refusals
+   (it starts the OS opener), migrate
    import, `GET /v1/discover/search`, marketplace
    reachability, cloud profiles and pull, the cloud and GitHub device logins (login, poll
    and cancel, with the pending login the sidecar keeps in memory); then the
