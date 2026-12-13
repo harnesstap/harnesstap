@@ -49,6 +49,13 @@ const trees = {
   profile: overlay("targets: [claude]\ndefault_profile: work\nprofiles:\n  - name: work\n    source: local\n    selector: work\n"),
   environment: overlay("targets: [claude]\nenvironments:\n  dev:\n    values:\n      A: \"1\"\n"),
   mcp: overlay("targets: [claude]\ndependencies:\n  mcp:\n    - name: local-fs\n      registry: false\n      transport: stdio\n      command: npx\n"),
+  // MCP servers defined inline (as in the w-apply-* MCP cases, with env and headers), one from
+  // the registry (not ported) and a mix.
+  mcpSix: overlay(`${six}dependencies:\n  mcp:\n    - name: local-fs\n      registry: false\n      transport: stdio\n      command: npx\n      args: ["-y", "@modelcontextprotocol/server-filesystem", "."]\n`),
+  mcpRemote: overlay(`${six}dependencies:\n  mcp:\n    - name: remote-docs\n      registry: false\n      transport: http\n      url: https://mcp.example.invalid/mcp\n`),
+  mcpEnv: overlay("targets: [claude, cursor, codex]\ndependencies:\n  mcp:\n    - name: tool\n      registry: false\n      command: tool-mcp\n      args: []\n      env:\n        TOKEN: ${TOOL_TOKEN}\n    - name: api\n      registry: false\n      url: https://api.example.invalid/mcp\n      headers:\n        Authorization: Bearer ${API_KEY}\n"),
+  mcpRegistry: overlay("targets: [claude]\ndependencies:\n  mcp:\n    - io.github.example/server\n"),
+  mcpMixed: overlay("targets: [claude]\ndependencies:\n  mcp:\n    - name: local\n      registry: false\n      command: npx\n    - io.github.example/server\n"),
   // An org policy that allows only hooks.
   policy: { ...overlay("targets: [claude]\n"), "proj/apm-policy.yml": "name: org\nversion: 1.0.0\nenforcement: block\nmanifest:\n  content_types:\n    allow: [hook]\n" },
 };
@@ -81,9 +88,9 @@ const few = [["apply"], ["apply", "--dry-run"], ["apply", ...replace], ["apply",
 const cases = [];
 for (const tree of Object.keys(trees)) {
   for (const state of Object.keys(states)) {
-    const more = tree === "six" || (["cursor", "parent"].includes(tree) && state === "applied");
+    const more = tree === "six" || (["cursor", "parent", "mcpSix"].includes(tree) && state === "applied");
     if (state !== "fresh" && state !== "db" && !more) continue;
-    const all = (tree === "six" && (state === "fresh" || state === "applied")) || (tree === "conflict" && state === "fresh");
+    const all = (["six", "mcpSix"].includes(tree) && (state === "fresh" || state === "applied")) || (tree === "conflict" && state === "fresh");
     for (const args of all ? argvs : few) cases.push({ tree, state, args });
   }
 }

@@ -192,6 +192,8 @@ fn generate_files_matches_the_recording() {
             previous_managed_placements: recorded_placements.as_ref(),
             pin_skill_emits: bool_opt("pinSkillEmits"),
             replaces_harnesstap_registrations: bool_opt("replacesHarnessTapRegistrations"),
+            // Turns on the ported installed-package lookup for MCP servers.
+            cwd: Some(env!("CARGO_MANIFEST_DIR")),
         };
         let platforms: Vec<String> = s["platforms"]
             .as_array()
@@ -242,7 +244,7 @@ fn generate_files_matches_the_recording() {
         "{matched} matched ({files} files), {errors} errors matched, {held} held, {pins} pins"
     );
     assert_eq!(pins, 363);
-    assert_eq!((matched, errors, held), (274, 48, 41), "counts");
+    assert_eq!((matched, errors, held), (288, 48, 27), "counts");
 }
 
 #[test]

@@ -2668,19 +2668,18 @@ fn apply_local_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Handed back: a plugin with a dependency (catalog installs, pin syncs), an MCP server whose
-    // library row has an origin and a Claude Code plugin config on claude-code (both held by
-    // `generateFiles`), `--explain`, `--on-conflict prompt`, and a selector not in the library
-    // that reaches the catalog (a bare name's refused lookup is answered). Any other hand-back
-    // is a regression.
-    assert_eq!(answered, 196);
+    // Handed back: a plugin with a dependency (catalog installs, pin syncs), a Claude Code plugin
+    // config on claude-code (held by `generateFiles`), `--explain`, `--on-conflict prompt`, and
+    // a selector not in the library that reaches the catalog (a bare name's refused lookup is
+    // answered). Any other hand-back is a regression.
+    assert_eq!(answered, 207);
 }
 
 /// `tests/fixtures/manifest-apply-runs.json` (`make-manifest-apply-fixtures.mjs`): `apply`,
 /// `install` and `compile` with no selector, on an `apm.yml` with `.apm/` primitives (the
 /// rust/app-cases `w-apply-*` trees and variants: no, unknown or one target, the manifest in the
-/// parent folder, a conflicting AGENTS.md, an org policy, a profile, an environment, an MCP
-/// server), fresh, with an empty database, applied once (then edited, a primitive removed or a
+/// parent folder, a conflicting AGENTS.md, an org policy, a profile, an environment, MCP
+/// servers inline and from the registry), fresh, with an empty database, applied once (then edited, a primitive removed or a
 /// deployed file edited) and with a profile plugin of the same name. An answered run must print
 /// and leave what the original did; a run handed back must leave every file and row untouched.
 #[test]
@@ -2698,8 +2697,9 @@ fn manifest_apply_runs_match_the_original() {
         failures.join("\n")
     );
     // Handed back: `--explain`, an environment to import or a default profile to install (both
-    // skipped on a dry run), an MCP server. Any other hand-back is a regression.
-    assert_eq!(answered, 172);
+    // skipped on a dry run), an MCP server from the registry. Any other hand-back is a
+    // regression.
+    assert_eq!(answered, 243);
 }
 
 /// A lock the manifest's dependency graph cannot read (a folder, or a file with no read

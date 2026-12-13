@@ -24,7 +24,7 @@ use apm_rs::apply_gate::{
     ApplyPolicyInput, TrustGateInput, apply_executable_trust_gate, evaluate_apply_policy,
     overlapping_deployed_hashes,
 };
-use apm_rs::dependencies::{ParsedApmDependency, ParsedMcpDependency};
+use apm_rs::dependencies::{McpTransport, ParsedApmDependency, ParsedMcpDependency};
 use apm_rs::deploy_gate::{
     DeployGateError, DeployGateOptions, gate_deploy_files, unicode_gate_warnings,
 };
@@ -128,7 +128,7 @@ fn held() -> ApmError {
 /// The services `resolveApplySelectorsFromProjectManifest` reaches that are not ported: git
 /// fetches and the scanner (`dependencies.apm`), the MCP registry, importing environments and
 /// installing a profile. `apply.rs` hands those manifests back before the database opens, so
-/// these only guard.
+/// these only guard. MCP servers defined inline need no registry.
 struct Unported;
 
 impl PluginSourceScanner for Unported {
@@ -157,11 +157,18 @@ impl ProjectPluginHost for Unported {
         &self,
         deps: &[ParsedMcpDependency],
     ) -> ApmResult<Vec<ResolvedMcpDependency>> {
-        if deps.is_empty() {
-            Ok(Vec::new())
-        } else {
-            Err(held())
-        }
+        deps.iter()
+            .map(|dep| {
+                if mcp_dependency_needs_registry(dep) {
+                    return Err(held());
+                }
+                Ok(ResolvedMcpDependency {
+                    name: dep.name.clone(),
+                    registry_id: dep.registry_id.clone(),
+                    metadata: metadata_from_inline(dep),
+                })
+            })
+            .collect()
     }
     fn import_project_config_environments(
         &self,
@@ -185,12 +192,58 @@ impl ProjectPluginHost for Unported {
     }
 }
 
+/// `mcpDependencyNeedsRegistry(dep)` (`mcp-registry-resolve.ts`).
+fn mcp_dependency_needs_registry(dep: &ParsedMcpDependency) -> bool {
+    let set = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.is_empty());
+    !dep.self_defined && !set(&dep.command) && !set(&dep.url) && set(&dep.registry_id)
+}
+
+/// `metadataFromInline(dep)` (`mcp-registry-resolve.ts`): the keys in its order, `command` and
+/// `url` only when not empty.
+fn metadata_from_inline(dep: &ParsedMcpDependency) -> Value {
+    let text = |v: &Option<String>| v.clone().filter(|s| !s.is_empty());
+    let pairs = |v: &[(String, String)]| {
+        Value::Object(
+            v.iter()
+                .map(|(k, v)| (k.clone(), Value::String(v.clone())))
+                .collect(),
+        )
+    };
+    let transport = match dep.transport {
+        Some(McpTransport::Stdio) => "stdio",
+        Some(McpTransport::Http) => "http",
+        None if text(&dep.url).is_some() => "http",
+        None => "stdio",
+    };
+    let mut metadata = Map::new();
+    metadata.insert("transport".into(), json!(transport));
+    if let Some(command) = text(&dep.command) {
+        metadata.insert("command".into(), json!(command));
+    }
+    if let Some(args) = &dep.args {
+        metadata.insert("args".into(), json!(args));
+    }
+    if let Some(url) = text(&dep.url) {
+        metadata.insert("url".into(), json!(url));
+    }
+    if let Some(env) = &dep.env {
+        metadata.insert("env".into(), pairs(env));
+    }
+    if let Some(headers) = &dep.headers {
+        metadata.insert("headers".into(), pairs(headers));
+    }
+    Value::Object(metadata)
+}
+
 /// Whether `resolveApplySelectorsFromProjectManifest` needs only ported code for `config`: no
-/// `dependencies.apm`, no MCP dependency, no environment to import (a dry run imports none) and
+/// `dependencies.apm`, no MCP dependency from the registry, no environment to import (a dry run imports none) and
 /// no default profile to install (a dry run only names it).
 pub(super) fn manifest_is_local(config: &ResolvedProjectConfig, dry_run: bool) -> bool {
     config.apm_dependencies.is_empty()
-        && config.mcp_dependencies.is_empty()
+        && !config
+            .mcp_dependencies
+            .iter()
+            .any(mcp_dependency_needs_registry)
         && (dry_run || config.config.environments.is_empty())
         && config
             .config
@@ -637,6 +690,7 @@ fn run(
                 .as_ref()
                 .and_then(|c| c.cursor_skill_mode.as_deref()),
             previous_managed_placements: placements.as_ref(),
+            cwd: Some(cwd),
             ..Default::default()
         },
     )
