@@ -1,0 +1,5 @@
+{"name": "marketplaces-reachability-01-no-token", "method": "GET", "path": "/v1/marketplaces/reachability"}
+{"name": "marketplaces-reachability-02-wrong-token", "method": "GET", "path": "/v1/marketplaces/reachability", "headers": {"Authorization": "Bearer nope"}}
+{"name": "marketplaces-reachability-03-list", "method": "GET", "path": "/v1/marketplaces/reachability?step=list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplaces-reachability-04-origin", "method": "GET", "path": "/v1/marketplaces/reachability?step=origin", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "tauri://localhost"}}
+{"name": "marketplaces-reachability-05-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}

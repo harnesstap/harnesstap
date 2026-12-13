@@ -1,0 +1,4 @@
+{
+  "disc": { "source": { "source": "directory", "path": "~/markets/disc" } },
+  "abs-again": { "source": { "source": "directory", "path": "/tmp/ht-agent-projects/marketplaces-reachability/abs/" } }
+}

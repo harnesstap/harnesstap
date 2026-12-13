@@ -28,6 +28,7 @@ mod library_resource_delete_plan;
 mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
+mod marketplace_reachability;
 mod marketplaces;
 mod migrate;
 mod open_path;
@@ -176,6 +177,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
         ("GET", "/v1/marketplaces/detect") => {
             marketplaces::handle_marketplaces_detect(request, &target, ctx)?
+        }
+        ("GET", "/v1/marketplaces/reachability") => {
+            marketplace_reachability::handle_marketplaces_reachability(request, ctx)?
         }
         ("GET", "/v1/marketplaces/branches") => {
             marketplaces::handle_marketplaces_branches(request, &target, ctx)?

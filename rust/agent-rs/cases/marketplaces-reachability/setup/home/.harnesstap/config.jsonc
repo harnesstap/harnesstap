@@ -1,0 +1,21 @@
+{
+  // Every visible marketplace is local, so GET /v1/marketplaces/reachability needs no git.
+  "plugins": {
+    "marketplaces": [
+      { "name": "cursor-public", "url": "~/markets/cursor", "platforms": ["cursor"] },
+      { "name": "abs", "url": "/tmp/ht-agent-projects/marketplaces-reachability/abs", "platforms": ["cursor"] },
+      { "name": "suffix", "url": "  ~/markets/cursor.GIT  ", "platforms": ["cursor"] },
+      { "name": "trailing", "url": "~/markets/cursor/", "platforms": ["cursor"] },
+      { "name": "home", "url": "~/", "platforms": ["cursor"] },
+      { "name": "missing", "url": "~/nope", "platforms": ["cursor"] },
+      { "name": "missing-abs", "url": "/tmp/ht-agent-projects/marketplaces-reachability/nope", "platforms": ["cursor"] },
+      { "name": "file", "url": "~/markets/file.txt", "platforms": ["cursor"] },
+      { "name": "through-file", "url": "~/markets/file.txt/sub", "platforms": ["cursor"] },
+      { "name": "only-git", "url": ".git", "platforms": ["cursor"] },
+      { "name": "dup", "url": "~/markets/cursor", "platforms": ["cursor"] },
+      { "name": "dup", "url": "~/nope", "platforms": ["cursor"] },
+      { "name": "dup2", "url": "~/nope", "platforms": ["cursor"] },
+      { "name": "dup2", "url": "~/markets/cursor", "platforms": ["cursor"] },
+    ],
+  },
+}
