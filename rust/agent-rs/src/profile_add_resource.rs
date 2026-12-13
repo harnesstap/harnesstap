@@ -404,11 +404,13 @@ fn origin_for(input: &Input, ctx: &Ctx) -> Option<Thrown<String>> {
         }
         return Some(Ok(db_rs::paths::posix_resolve("/", path)));
     }
+    // `resolveHomeRoot()` is the raw HOME: one that `resolve` would rewrite (`/home/u/`,
+    // `/home//u`) keys the rows and the mirror lookup by a path this does not use.
     let home = crate::health::resolve_home_root_in(ctx.env);
-    if !home.starts_with('/') {
+    if !home.starts_with('/') || db_rs::paths::posix_resolve("/", &home) != home {
         return None;
     }
-    Some(Ok(db_rs::paths::posix_resolve("/", &home)))
+    Some(Ok(home))
 }
 
 /// `scanProject(origin)`, or `scanHomeDefaults(harness ? resolveRegisteredScanTargets(harness)[0]
@@ -621,13 +623,16 @@ fn live_differs_from_tracked(live: &Value, tracked: &Resource) -> Option<bool> {
 /// `materialFingerprint`.
 fn fingerprint(description: &str, content: &str, metadata: Option<&Value>) -> Option<String> {
     let metadata = match metadata {
+        // `JSON.stringify` prints integer-like keys first, at every depth; `stringify` keeps
+        // insertion order, so such metadata is not compared here.
+        Some(m @ Value::Object(_)) if has_integer_like_key(m) => return None,
+        // `{ ...array }` spreads index keys: not ported.
+        Some(Value::Array(_)) => return None,
         Some(Value::Object(map)) => {
             let mut map = map.clone();
             map.shift_remove("content_status");
             Value::Object(map)
         }
-        // `{ ...array }` spreads index keys: not ported.
-        Some(Value::Array(_)) => return None,
         // `!metadata || typeof metadata !== "object"`; a string spreads nothing either way.
         _ => json!({}),
     };
@@ -637,6 +642,21 @@ fn fingerprint(description: &str, content: &str, metadata: Option<&Value>) -> Op
         trim(&content.replace("\r\n", "\n")),
         emit_rs::json::stringify(&metadata, "")
     ))
+}
+
+/// Whether an object key at any depth is an array index, which `JSON.stringify` prints first.
+fn has_integer_like_key(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => map.iter().any(|(k, v)| {
+            let index = k == "0"
+                || (!k.starts_with('0')
+                    && k.bytes().all(|b| b.is_ascii_digit())
+                    && k.parse::<u64>().is_ok_and(|n| n < u64::from(u32::MAX)));
+            index || has_integer_like_key(v)
+        }),
+        Value::Array(items) => items.iter().any(has_integer_like_key),
+        _ => false,
+    }
 }
 
 fn persist_options(origin: &str) -> PersistScanOptions<'_> {
@@ -681,6 +701,16 @@ fn contents(mctx: &models_rs::Ctx, ctx: &Ctx, resource: Resource) -> Option<Valu
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn metadata_with_index_keys_is_not_compared() {
+        let print = |m: serde_json::Value| fingerprint("d", "c", Some(&m));
+        assert!(print(serde_json::json!({"a": 1, "b": {"c": [1]}})).is_some());
+        assert!(print(serde_json::json!({"a": 1, "1": 2})).is_none());
+        assert!(print(serde_json::json!({"a": {"0": true}})).is_none());
+        assert!(print(serde_json::json!({"a": [{"7": 1}]})).is_none());
+        assert!(print(serde_json::json!({"01": 1, "4294967295": 2})).is_some());
+    }
+
     use super::*;
 
     #[test]

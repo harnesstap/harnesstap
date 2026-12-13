@@ -323,11 +323,12 @@ fn discard(
         (true, Some(path)) if path.starts_with('/') => db_rs::paths::posix_resolve("/", path),
         (true, _) => return None,
         (false, _) => {
+            // The raw HOME, as `resolveHomeRoot()`: one `resolve` would rewrite holds.
             let home = crate::health::resolve_home_root_in(ctx.env);
-            if !home.starts_with('/') {
+            if !home.starts_with('/') || db_rs::paths::posix_resolve("/", &home) != home {
                 return None;
             }
-            db_rs::paths::posix_resolve("/", &home)
+            home
         }
     };
     let scan = |mctx: &models_rs::Ctx| -> Result<Vec<ScanResult>, String> {
