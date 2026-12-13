@@ -4769,6 +4769,115 @@
    }
   },
   {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "empty",
    "args": [
     "environment",
@@ -5364,6 +5473,88 @@
     "json"
    ],
    "stdout": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "stdout": "ENVIRONMENT  staging\n  Description           Staging cluster\n  Env vars              4\n  Model configs         2\n  Permissions           2\n  Secret refs           1\nENV VARS\n+------------------------------+-------------------------------------------------------------------+\n| KEY                          | VALUE                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\nMODEL CONFIGS\n+--------------------------+------------------------------+----------------------+\n| NAME                     | MODEL                        | PROVIDER             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\nPERMISSIONS\n+--------------------------------+------------+----------------------------------------+\n| NAME                           | ACTION     | PATTERN                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\nSECRET REFS\n+--------------------------+--------------+------------------------------------------+\n| KEY                      | PROVIDER     | REF                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\nREFERENCES\n+------------------------------------------+\n| PLUGIN                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
    "stderr": "",
    "code": 0
   },

@@ -6993,6 +6993,910 @@
    "code": 1
   },
   {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:2996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: work.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "work",
+    "--plugin",
+    "my-setup",
+    "--format",
+    "json",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "--plugin",
+    "my-setup",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:3211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No environments found. Create one with `ht environment create <name>` first.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "environment",
+    "show",
+    "",
+    "--plugin",
+    "my-setup",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
    "state": "empty",
    "args": [
     "environment",
@@ -13618,6 +14522,878 @@
    },
    "stdout": "",
    "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment status --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:10714) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:10858) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:11002) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "01J0",
+    "--plugin",
+    "alpha-plug",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[34mstaging\u001b[39m\n  \u001b[34mDescription         \u001b[39m  Staging cluster\n  \u001b[34mEnv vars            \u001b[39m  4\n  \u001b[34mModel configs       \u001b[39m  2\n  \u001b[34mPermissions         \u001b[39m  2\n  \u001b[34mSecret refs         \u001b[39m  1\n\u001b[34mENV VARS\u001b[39m\n+------------------------------+-------------------------------------------------------------------+\n| \u001b[1m\u001b[96mKEY\u001b[39m\u001b[22m                          | \u001b[1m\u001b[96mVALUE\u001b[39m\u001b[22m                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\n\u001b[34mMODEL CONFIGS\u001b[39m\n+--------------------------+------------------------------+----------------------+\n| \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                     | \u001b[1m\u001b[96mMODEL\u001b[39m\u001b[22m                        | \u001b[1m\u001b[96mPROVIDER\u001b[39m\u001b[22m             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\n\u001b[34mPERMISSIONS\u001b[39m\n+--------------------------------+------------+----------------------------------------+\n| \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                           | \u001b[1m\u001b[96mACTION\u001b[39m\u001b[22m     | \u001b[1m\u001b[96mPATTERN\u001b[39m\u001b[22m                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\n\u001b[34mSECRET REFS\u001b[39m\n+--------------------------+--------------+------------------------------------------+\n| \u001b[1m\u001b[96mKEY\u001b[39m\u001b[22m                      | \u001b[1m\u001b[96mPROVIDER\u001b[39m\u001b[22m     | \u001b[1m\u001b[96mREF\u001b[39m\u001b[22m                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\n\u001b[34mREFERENCES\u001b[39m\n+------------------------------------------+\n| \u001b[1m\u001b[96mPLUGIN\u001b[39m\u001b[22m                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n+------------------------------+-------------------------------------------------------------------+\n| \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          | \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n+--------------------------+------------------------------+----------------------+\n| \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     | \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        | \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n+--------------------------------+------------+----------------------------------------+\n| \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           | \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     | \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\n\u001b[38;5;103mSECRET REFS\u001b[39m\n+--------------------------+--------------+------------------------------------------+\n| \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      | \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     | \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\n\u001b[38;5;103mREFERENCES\u001b[39m\n+------------------------------------------+\n| \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;2;107;114;128mstaging\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Staging cluster\n  \u001b[38;2;107;114;128mEnv vars            \u001b[39m  4\n  \u001b[38;2;107;114;128mModel configs       \u001b[39m  2\n  \u001b[38;2;107;114;128mPermissions         \u001b[39m  2\n  \u001b[38;2;107;114;128mSecret refs         \u001b[39m  1\n\u001b[38;2;107;114;128mENV VARS\u001b[39m\n+------------------------------+-------------------------------------------------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                          | \u001b[1m\u001b[38;2;59;130;246mVALUE\u001b[39m\u001b[22m                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\n\u001b[38;2;107;114;128mMODEL CONFIGS\u001b[39m\n+--------------------------+------------------------------+----------------------+\n| \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     | \u001b[1m\u001b[38;2;59;130;246mMODEL\u001b[39m\u001b[22m                        | \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\n\u001b[38;2;107;114;128mPERMISSIONS\u001b[39m\n+--------------------------------+------------+----------------------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                           | \u001b[1m\u001b[38;2;59;130;246mACTION\u001b[39m\u001b[22m     | \u001b[1m\u001b[38;2;59;130;246mPATTERN\u001b[39m\u001b[22m                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\n\u001b[38;2;107;114;128mSECRET REFS\u001b[39m\n+--------------------------+--------------+------------------------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      | \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m     | \u001b[1m\u001b[38;2;59;130;246mREF\u001b[39m\u001b[22m                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\n\u001b[38;2;107;114;128mREFERENCES\u001b[39m\n+------------------------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mPLUGIN\u001b[39m\u001b[22m                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "ENVIRONMENT  staging\n  Description           Staging cluster\n  Env vars              4\n  Model configs         2\n  Permissions           2\n  Secret refs           1\nENV VARS\n+------------------------------+-------------------------------------------------------------------+\n| KEY                          | VALUE                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\nMODEL CONFIGS\n+--------------------------+------------------------------+----------------------+\n| NAME                     | MODEL                        | PROVIDER             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\nPERMISSIONS\n+--------------------------------+------------+----------------------------------------+\n| NAME                           | ACTION     | PATTERN                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\nSECRET REFS\n+--------------------------+--------------+------------------------------------------+\n| KEY                      | PROVIDER     | REF                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\nREFERENCES\n+------------------------------------------+\n| PLUGIN                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "ENVIRONMENT  staging\n  Description           Staging cluster\n  Env vars              4\n  Model configs         2\n  Permissions           2\n  Secret refs           1\nENV VARS\n+------------------------------+-------------------------------------------------------------------+\n| KEY                          | VALUE                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\nMODEL CONFIGS\n+--------------------------+------------------------------+----------------------+\n| NAME                     | MODEL                        | PROVIDER             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\nPERMISSIONS\n+--------------------------------+------------+----------------------------------------+\n| NAME                           | ACTION     | PATTERN                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\nSECRET REFS\n+--------------------------+--------------+------------------------------------------+\n| KEY                      | PROVIDER     | REF                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\nREFERENCES\n+------------------------------------------+\n| PLUGIN                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "ENVIRONMENT  staging\n  Description           Staging cluster\n  Env vars              4\n  Model configs         2\n  Permissions           2\n  Secret refs           1\nENV VARS\n+------------------------------+-------------------------------------------------------------------+\n| KEY                          | VALUE                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| 42                           | answer                                                            |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_A                     | alpha                                                             |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_B                     | beta value                                                        |\n+------------------------------+-------------------------------------------------------------------+\n| HT_FIX_URL                   | https://example.com/a/very/long/path/that/does/not/fit/in/the/... |\n+------------------------------+-------------------------------------------------------------------+\nMODEL CONFIGS\n+--------------------------+------------------------------+----------------------+\n| NAME                     | MODEL                        | PROVIDER             |\n+--------------------------+------------------------------+----------------------+\n| Alpha                    | llama                        | :                    |\n+--------------------------+------------------------------+----------------------+\n| sonnet                   | claude-sonnet                | anthropic            |\n+--------------------------+------------------------------+----------------------+\nPERMISSIONS\n+--------------------------------+------------+----------------------------------------+\n| NAME                           | ACTION     | PATTERN                                |\n+--------------------------------+------------+----------------------------------------+\n| Bash-allow                     | allow      | Bash(npm *)                            |\n+--------------------------------+------------+----------------------------------------+\n| read-deny                      | deny       | Read(.env)                             |\n+--------------------------------+------------+----------------------------------------+\nSECRET REFS\n+--------------------------+--------------+------------------------------------------+\n| KEY                      | PROVIDER     | REF                                      |\n+--------------------------+--------------+------------------------------------------+\n| HT_FIX_SECRET            | env          | HT_FIX_SOURCE                            |\n+--------------------------+--------------+------------------------------------------+\nREFERENCES\n+------------------------------------------+\n| PLUGIN                                   |\n+------------------------------------------+\n| alpha-plug@1.0.0                         |\n+------------------------------------------+\n| beta-plug@2.0.0                          |\n+------------------------------------------+\n",
+   "stderr": "(node:11119) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "",
+   "stderr": "Error: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "(node:11263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    ""
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "nope",
+    "--plugin",
+    "",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--no-color",
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "2"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+   "stderr": "(node:11425) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "--color",
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "ascii",
+   "args": [
+    "environment",
+    "show",
+    "staging",
+    "--plugin",
+    "alpha-plug",
+    "--format",
+    "json",
+    "--color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": null
+   },
+   "stdout": "",
+   "stderr": "Error: unknown option '--color'\n(Did you mean --no-color?).\nRun ht environment show --help to see the options.\n",
    "code": 1
   },
   {

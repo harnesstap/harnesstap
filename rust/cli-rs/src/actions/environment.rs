@@ -4,9 +4,9 @@
 //! (`detectEnvironmentStatus` in `services/environment-status.ts`, with the active names of
 //! `services/environment-session.ts` and `resolveSecretRefsBestEffort`).
 //! Hands back: wizards and prompts, a TTY for human output, table text other than
-//! printable ASCII, `show --plugin` (the plugin graph is not ported), what the original throws
-//! past the action (an invalid `--format` for `show` and `status`, an unknown or ambiguous
-//! `show` name, an unknown `status --plugins` selector), a session file the original finds
+//! printable ASCII, `show --plugin` of an environment it finds (the plugin graph is not ported),
+//! what the original throws past the action (an invalid `--format` for `show` and `status`, an
+//! unknown `status --plugins` selector), a session file the original finds
 //! through `process.ppid`, keychain secret refs (the original runs `security`), the values the
 //! cascade port holds, and value metadata or expected values that are not strings (an
 //! `env_var` key or value, a `model_config` model or provider, a `permission` action or
@@ -223,13 +223,12 @@ fn values(mctx: &models_rs::Ctx, environment_id: &str) -> Option<Values> {
     Some(values)
 }
 
-/// `environment show`. Hands back `--plugin`, the wizard, and the errors thrown past the
-/// action (an invalid `--format`, a name it does not find or that is ambiguous).
+/// `environment show`. A name it does not find or finds ambiguous is thrown past the action
+/// (`failCaught`). Hands back `--plugin` of an environment it finds, the wizard, and an invalid
+/// `--format` (thrown past the action).
 pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    if opt_str(call, "plugin").is_some() {
-        return None;
-    }
+    let plugin = opt_str(call, "plugin").is_some_and(|p| !p.is_empty());
     let json = matches!(output_format(call).ok()?, Format::Json);
     let name = call.args.first().and_then(Value::as_str);
     let Some(name) = name.filter(|n| !n.is_empty()) else {
@@ -249,8 +248,12 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &[],
         ));
     };
-    // Without a database nothing is found, which the original throws.
-    if !db_exists(ctx) || (!json && (host.stdout_is_tty() || !ctx.answers(uncolored()))) {
+    // `showEnvironmentCommand` throws before `analyzeEnvironmentGaps` reads the plugin graph (not
+    // ported). Without a database nothing is found.
+    if plugin || !db_exists(ctx) {
+        return not_found(ctx, name);
+    }
+    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -259,7 +262,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let EnvironmentLookup::Found { environment } =
         resolve_environment_selector(&mctx, name).ok()?
     else {
-        return None;
+        return not_found(ctx, name);
     };
     let values = values(&mctx, &environment.id)?;
     let secret_refs: Map<String, Value> = get_environment_secret_refs(&mctx, &environment.id)
