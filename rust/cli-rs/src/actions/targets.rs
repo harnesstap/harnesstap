@@ -32,7 +32,8 @@ pub(super) fn resolve_user_path(arg: &str, home: &str, cwd: &str) -> String {
         .strip_prefix("~/")
         .or_else(|| trimmed.strip_prefix("~\\"))
     {
-        db_rs::paths::posix_resolve(home, rest)
+        // `join(home, rest)`: a `rest` that starts with `/` stays under HOME (`~//tmp`).
+        format!("{home}/{rest}")
     } else {
         trimmed.to_owned()
     };
@@ -160,4 +161,21 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
         );
     }
     Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_user_path;
+
+    #[test]
+    fn tilde_paths_join_home_like_node() {
+        let r = |a: &str| resolve_user_path(a, "/home/u", "/w");
+        assert_eq!(r("~"), "/home/u");
+        assert_eq!(r("~/"), "/home/u");
+        assert_eq!(r("~/a/../b"), "/home/u/b");
+        assert_eq!(r("~//tmp"), "/home/u/tmp");
+        assert_eq!(r("~\\x"), "/home/u/x");
+        assert_eq!(r("/abs"), "/abs");
+        assert_eq!(r("rel"), "/w/rel");
+    }
 }
