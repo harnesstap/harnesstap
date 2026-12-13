@@ -631,9 +631,20 @@ fn replay_group(dir: &Path) -> Vec<String> {
     std::fs::create_dir_all(&home).unwrap();
     let mut vars = sandbox_env(&home);
     // `setup/env.json`: the group's own variables, as `record/serve-original.ts` sets them.
-    if let Ok(text) = std::fs::read_to_string(setup.join("env.json")) {
-        let own: BTreeMap<String, String> = serde_json::from_str(&text).unwrap();
-        vars.extend(own);
+    match std::fs::read_to_string(setup.join("env.json")) {
+        Ok(text) => {
+            let own: BTreeMap<String, String> = serde_json::from_str(&text).unwrap();
+            for key in own.keys() {
+                assert!(
+                    !vars.contains_key(key),
+                    "{}: env.json may not override the sandbox's {key}",
+                    dir.display()
+                );
+            }
+            vars.extend(own);
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => panic!("{}: cannot read setup/env.json: {e}", dir.display()),
     }
     let env = |name: &str| vars.get(name).cloned();
     let version = package_version();

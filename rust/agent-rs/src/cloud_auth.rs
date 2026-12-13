@@ -11,8 +11,9 @@
 //! Held (the original answers), before anything is written: status on an account with either
 //! token (it refreshes or calls `whoami`), logout on one with a refresh token (it revokes it),
 //! a file it cannot read, an `accounts` that is truthy but not an object, a default account that
-//! is truthy but not a string (JavaScript coercion), and a logout rewrite holding U+FFFD (a lone
-//! surrogate escape the original would write back).
+//! is truthy but not a string (JavaScript coercion), a `default_account` or account name holding
+//! U+FFFD (lone surrogate escapes such as `\ud800` and `\udbff` read alike, so the wrong account
+//! could be picked), and a logout rewrite holding U+FFFD (the original writes the escape back).
 //!
 //! The device login (`pendingLogin`) lives in the original's process: these answers are the
 //! original's with no login pending, and a Rust logout does not clear one.
@@ -43,7 +44,15 @@ fn load_store(path: &str) -> Result<Option<JsonValue>, ()> {
                 Some(v) if !truthy(v) => {}
                 Some(_) => return Err(()),
             }
+            // A lone surrogate escape reads as U+FFFD, so two names could read the same.
+            let fffd = |s: &str| s.contains('\u{FFFD}');
+            if let Some(JsonValue::Object(accounts)) = store.get("accounts")
+                && accounts.iter().any(|(k, _)| fffd(k))
+            {
+                return Err(());
+            }
             match store.get("default_account") {
+                Some(JsonValue::String(s)) if fffd(s) => return Err(()),
                 None | Some(JsonValue::String(_)) => {}
                 Some(v) if !truthy(v) => {}
                 Some(_) => return Err(()),
@@ -235,6 +244,19 @@ mod tests {
         };
         assert_eq!(handle_cloud_auth_logout(&request, &ctx), None);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+    }
+
+    #[test]
+    fn lone_surrogate_names_are_held() {
+        for text in [
+            r#"{"default_account":"\ud800","accounts":{"\udbff":{"accessToken":"x"}}}"#,
+            r#"{"default_account":"a","accounts":{"\ud800":{}}}"#,
+            r#"{"default_account":"\udbff","accounts":{}}"#,
+        ] {
+            let path = temp_file("surrogate-name", text);
+            assert_eq!(status(&path), None, "{text}");
+            assert_eq!(load_store(&path).ok(), None, "{text}");
+        }
     }
 
     #[test]

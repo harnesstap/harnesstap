@@ -112,9 +112,14 @@ if (group && existsSync(`${setup}/home`)) {
     cpSync(`${setup}/home`, home, { recursive: true });
   }
 }
-// setup/env.json: variables the group's routes read, set over the sandbox's.
+// setup/env.json: variables the group's routes read. None may override one already set (the
+// sandbox's HOME, proxies, service URLs...).
 if (group && existsSync(`${setup}/env.json`)) {
-  Object.assign(process.env, JSON.parse(readFileSync(`${setup}/env.json`, "utf8")));
+  const own = JSON.parse(readFileSync(`${setup}/env.json`, "utf8")) as Record<string, string>;
+  for (const key of Object.keys(own)) {
+    if (key in process.env) throw new Error(`env.json may not override ${key}`);
+  }
+  Object.assign(process.env, own);
 }
 const server = await startAgentServer({ port });
 if (group && existsSync(`${setup}/seed.sql`)) {

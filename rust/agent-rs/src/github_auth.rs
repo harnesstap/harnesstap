@@ -77,6 +77,8 @@ fn status(ctx: &Ctx) -> Option<Value> {
     out.insert("authenticated".into(), true.into());
     for key in ["login", "name"] {
         match session.get(key) {
+            // A lone surrogate escape reads as U+FFFD; the original echoes the escape.
+            Some(JsonValue::String(s)) if s.contains('\u{FFFD}') => return None,
             Some(JsonValue::String(s)) if !s.is_empty() => {
                 out.insert(key.into(), s.clone().into());
             }
@@ -86,6 +88,7 @@ fn status(ctx: &Ctx) -> Option<Value> {
         }
     }
     let session_client = match session.get("clientId") {
+        Some(JsonValue::String(s)) if s.contains('\u{FFFD}') => return None,
         Some(JsonValue::String(s)) if !s.is_empty() => s.clone(),
         _ => client_id(ctx),
     };
@@ -184,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn a_logout_that_would_refresh_still_removes_the_file_before_holding() {
+    fn a_logout_removes_the_session_file_then_answers_unauthenticated() {
         // The original removes the file first, so after it the status needs no refresh.
         let text =
             r#"{"clientId":"c","accessToken":"a","accessTokenExpiresAt":1,"refreshToken":"r"}"#;
@@ -198,6 +201,19 @@ mod tests {
             assert_eq!(response.status, 200);
             assert!(!std::path::Path::new(path).exists());
         });
+    }
+
+    #[test]
+    fn a_lone_surrogate_in_an_echoed_string_is_held() {
+        for text in [
+            r#"{"clientId":"c","accessToken":"a","login":"\ud800"}"#,
+            r#"{"clientId":"c","accessToken":"a","name":"x\udbff"}"#,
+            r#"{"clientId":"\ud800","accessToken":"a"}"#,
+        ] {
+            with_session("surrogate", Some(text), &[], |ctx, _| {
+                assert_eq!(status(ctx), None, "{text}");
+            });
+        }
     }
 
     #[test]
