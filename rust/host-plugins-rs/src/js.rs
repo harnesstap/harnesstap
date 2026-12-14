@@ -76,6 +76,20 @@ pub fn read_json(path: &str) -> Option<Value> {
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
 }
 
+/// A `Held` error (printed `Held: …`) when `path` is a file only `JSON.parse` reads: a reader
+/// that takes a refusal as no file would answer otherwise than the original.
+pub fn hold_on_only_json_parse_reads(path: &str) -> Result<(), JsError> {
+    match std::fs::read(path) {
+        Ok(bytes) if js_json_rs::only_json_parse_reads(&String::from_utf8_lossy(&bytes)) => {
+            Err(JsError {
+                name: "Held",
+                message: format!("would read {path}, which only JSON.parse reads"),
+            })
+        }
+        _ => Ok(()),
+    }
+}
+
 /// `readJsonObject`: a parsed JSON object, `null` for anything else.
 pub fn read_json_object(path: &str) -> Option<serde_json::Map<String, Value>> {
     match read_json(path)? {

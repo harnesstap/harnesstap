@@ -226,9 +226,12 @@ fn same_name(a: &Value, b: &Value) -> bool {
 }
 
 /// MCP folders that are not already a cache, marketplace or local row.
-fn scan_mcp_only_installs(home_root: &str, existing: &[PluginInstall]) -> Vec<PluginInstall> {
+fn scan_mcp_only_installs(
+    home_root: &str,
+    existing: &[PluginInstall],
+) -> Result<Vec<PluginInstall>, JsError> {
     let Ok(entries) = js::read_dir(&cursor_projects_mcps_root(home_root)) else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let cached: Vec<(Value, String)> = existing
         .iter()
@@ -241,7 +244,7 @@ fn scan_mcp_only_installs(home_root: &str, existing: &[PluginInstall]) -> Vec<Pl
         .into_iter()
         .filter(|e| e.is_dir && e.name.starts_with("plugin-"))
     {
-        let Some(resolved) = resolve_cursor_mcp_folder_plugin(home_root, &folder.name, &cached)
+        let Some(resolved) = resolve_cursor_mcp_folder_plugin(home_root, &folder.name, &cached)?
         else {
             continue;
         };
@@ -268,7 +271,7 @@ fn scan_mcp_only_installs(home_root: &str, existing: &[PluginInstall]) -> Vec<Pl
             metadata: None,
         });
     }
-    installs
+    Ok(installs)
 }
 
 /// `listCursorPluginInstalls`: cache, local, marketplace, then MCP-only rows.
@@ -280,7 +283,7 @@ pub fn list_cursor_plugin_installs(home_root: &str) -> Result<Vec<PluginInstall>
     let mut installed = cache;
     installed.extend(local);
     installed.extend(marketplaces);
-    let mcp = scan_mcp_only_installs(home_root, &installed);
+    let mcp = scan_mcp_only_installs(home_root, &installed)?;
     installed.extend(mcp);
     // The original then keeps rows without a path and rows under
     // `~/.cursor/plugins`; every row with a path is joined under it, so all stay.

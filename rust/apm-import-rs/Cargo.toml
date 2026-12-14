@@ -10,6 +10,7 @@ description = "The apm services that write the plugin model: apm-graph.ts first"
 apm-rs = { path = "../apm-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+js-json-rs = { path = "../js-json-rs" }
 frontmatter-rs = { path = "../frontmatter-rs" }
 indexmap = { version = "2", features = ["serde"] }
 lockfile-rs = { path = "../lockfile-rs" }

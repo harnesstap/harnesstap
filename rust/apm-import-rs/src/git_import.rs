@@ -266,13 +266,21 @@ fn assert_package_root_safe(package_root: &str) -> Result<()> {
 /// `apm.yml` (whose parse errors are thrown).
 pub fn peek_apm_package_identity(package_root: &str) -> Result<PeekedIdentity> {
     let plugin_json = format!("{package_root}/.claude-plugin/plugin.json");
-    if is_plain_file(&plugin_json)
-        && let Ok(Value::Object(parsed)) = serde_json::from_str::<Value>(&read_text(&plugin_json)?)
-    {
-        return Ok(PeekedIdentity {
-            name: trimmed_string(parsed.get("name")),
-            version: trimmed_string(parsed.get("version")),
-        });
+    if is_plain_file(&plugin_json) {
+        let text = read_text(&plugin_json)?;
+        // The original reads such a file and never falls through to `apm.yml`.
+        if js_json_rs::only_json_parse_reads(&text) {
+            return Err(ApmError::new(
+                "Error",
+                format!("Held: would read {plugin_json}, which only JSON.parse reads"),
+            ));
+        }
+        if let Ok(Value::Object(parsed)) = serde_json::from_str::<Value>(&text) {
+            return Ok(PeekedIdentity {
+                name: trimmed_string(parsed.get("name")),
+                version: trimmed_string(parsed.get("version")),
+            });
+        }
     }
     let manifest_path = format!("{package_root}/apm.yml");
     if !is_plain_file(&manifest_path) {

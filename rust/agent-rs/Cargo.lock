@@ -516,6 +516,7 @@ dependencies = [
  "db-rs",
  "emit-rs",
  "fs-layer-rs",
+ "js-json-rs",
  "models-rs",
  "node-semver-rs",
  "plugin-model-rs",

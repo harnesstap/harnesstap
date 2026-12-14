@@ -457,8 +457,14 @@ fn from_manifest(
             // No selector comes only after importing environments, and git locks only from
             // `dependencies.apm`: both held.
             Ok(_) => return None,
-            // Lock YAML errors read differently here.
-            Err(e) if e.name == HELD || e.name == "YAMLParseError" => return None,
+            // Lock YAML errors read differently here; a `Held: ` error is a hold.
+            Err(e)
+                if e.name == HELD
+                    || e.name == "YAMLParseError"
+                    || e.message.starts_with("Held: ") =>
+            {
+                return None;
+            }
             Err(e) => return Some(failed(out, &e.message, &[], 1)),
         };
     if !matches!(opts.format, Format::Json) {

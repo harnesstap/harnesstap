@@ -442,6 +442,13 @@ fn collect_hooks(
             continue;
         }
         let raw = read_utf8(&project_root.join(&relative_path))?;
+        // The original reads the hooks of such a file; callers hold on `Unsupported`.
+        if js_json_rs::only_json_parse_reads(&raw) {
+            return Err(OverlayError {
+                name: "Unsupported".into(),
+                message: format!("Held: would read {relative_path}, which only JSON.parse reads"),
+            });
+        }
         let parsed = parse_hooks_json_content(&raw, &relative_path);
         if !parsed.is_empty() {
             for resource in parsed {

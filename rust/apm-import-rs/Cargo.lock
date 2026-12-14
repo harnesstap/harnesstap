@@ -20,6 +20,7 @@ dependencies = [
  "emit-rs",
  "frontmatter-rs",
  "indexmap",
+ "js-json-rs",
  "lockfile-rs",
  "models-rs",
  "plugin-model-rs",

@@ -11,6 +11,7 @@ collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+js-json-rs = { path = "../js-json-rs" }
 fs-layer-rs = { path = "../fs-layer-rs" }
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
