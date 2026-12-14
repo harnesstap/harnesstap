@@ -289,7 +289,7 @@ fn format_mcp_server_config(name: &str, entry: Value) -> String {
 /// `extractMcpServerConfigFromFile`: `Some(None)` when the text is not JSON, has no servers
 /// record or no entry of that name.
 fn extract_mcp_server_config(content: &str, name: &str) -> Option<Option<String>> {
-    let Ok(document) = crate::body::parse_file_json(content)? else {
+    let Ok(document) = js_json_rs::parse_bounded(content)? else {
         return Some(None);
     };
     let Some(document) = document.to_value() else {
@@ -355,7 +355,7 @@ fn attacher_payload(
             plugins.push(plugin.name);
         }
     }
-    let active = active_profile_name(env);
+    let active = active_profile_name(env)?;
     let in_active = match active.as_deref() {
         None => false,
         Some(name) => match plugin_model_rs::get_plugin(mctx, name).ok()? {

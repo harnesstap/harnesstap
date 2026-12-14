@@ -119,7 +119,7 @@ pub fn prepare(output: &str, tmp: &str, harnesstap_dir: &str) -> Option<Prepared
             if surrogate_escape(&text) {
                 return None;
             }
-            let value = js_json_rs::parse(&text)
+            let value = js_json_rs::parse_bounded(&text)?
                 .ok()
                 .as_ref()
                 .and_then(JsonValue::to_value)?;

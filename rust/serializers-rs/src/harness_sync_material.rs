@@ -120,7 +120,10 @@ fn read_marker(path: &str) -> Result<Option<Vec<Entry>>, ()> {
         return Err(());
     }
     let text = fs::read_to_string(path).map_err(|_| ())?;
-    let JsonValue::Object(top) = js_json_rs::parse(&text).map_err(|_| ())? else {
+    let JsonValue::Object(top) = js_json_rs::parse_bounded(&text)
+        .ok_or(())?
+        .map_err(|_| ())?
+    else {
         return Err(());
     };
     let schema = top.iter().find(|(k, _)| k == "schema").map(|(_, v)| v);

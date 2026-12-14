@@ -33,7 +33,7 @@ pub(crate) fn handle_resource_directories_list(request: &Request, ctx: &Ctx) -> 
         return Some(denied);
     }
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
-    if custom_directories(&harnesstap_dir)
+    if custom_directories(&harnesstap_dir)?
         .iter()
         .any(|d| !d.starts_with('/'))
     {
@@ -68,7 +68,7 @@ struct Tracked {
 fn tracked(ctx: &Ctx) -> Option<Tracked> {
     let home = resolve_home_root_in(ctx.env);
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
-    let custom = custom_directories(&harnesstap_dir);
+    let custom = custom_directories(&harnesstap_dir)?;
     if !home.starts_with('/') || custom.iter().any(|d| !d.starts_with('/')) {
         return None;
     }

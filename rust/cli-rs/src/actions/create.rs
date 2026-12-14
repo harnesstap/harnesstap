@@ -420,7 +420,7 @@ pub(super) fn profile_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         } else {
             // maybePromptProfileEnable: the status of an active profile that is this one, or
             // that is a profile it dry-runs, is not ported.
-            if let Some(active) = active_profile_name(ctx).filter(|_| enable) {
+            if enable && let Some(active) = active_profile_name(ctx)? {
                 if active == name {
                     return None;
                 }

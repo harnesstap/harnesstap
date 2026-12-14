@@ -244,7 +244,8 @@ pub fn legacy_toml_transport_rejection(file_path: &str) -> String {
 
 /// `parseApEnvelope(raw, label)`.
 pub fn parse_ap_envelope(raw: &str, label: &str) -> R<ApPackageFiles> {
-    let document = js_json_rs::parse(raw)
+    let document = js_json_rs::parse_bounded(raw)
+        .ok_or_else(|| BundleError::Held(format!("{label} is nested too deep to read")))?
         .map_err(|e| BundleError::Error(format!("{label} is not valid JSON: {}", e.message)))?;
     if !is_record(&document) {
         return Err(BundleError::Error(format!("{label} must be a JSON object")));

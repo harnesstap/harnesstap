@@ -104,6 +104,9 @@ pub(crate) fn handle_profile_patch(
         Ok(profile) => profile,
         Err(response) => return Some(response),
     };
+    // Probe the detail before the first write, so a hold (e.g. an active-profile file
+    // nested too deep) happens before anything is written.
+    profile_detail(&mctx, ctx, &profile)?;
     if let Some(description) = &description {
         plugin_model_rs::update_plugin_description(&mctx, &profile.id, description).ok()?;
     }

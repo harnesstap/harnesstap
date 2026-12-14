@@ -69,7 +69,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let profiles = filter_local(list_profile_plugins(&model_ctx(&db, &env)).ok()?, call);
-    let active = active_profile_name(ctx);
+    let active = active_profile_name(ctx)?;
     let is_active = |name: &str| active.as_deref() == Some(name);
     if json {
         let rows = profiles
@@ -164,7 +164,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !is_profile_plugin(&profile) {
         return None;
     }
-    let active = active_profile_name(ctx).is_some_and(|n| n == profile.name);
+    let active = active_profile_name(ctx)?.is_some_and(|n| n == profile.name);
     let label = format!("{}@{}", profile.name, profile.version);
     show_named(call, ctx, &mctx, &label, json, Some(active))
 }
@@ -223,7 +223,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     let db = open(host)?;
-    let Some(active) = active_profile_name(ctx) else {
+    let Some(active) = active_profile_name(ctx)? else {
         out.info("No active profile set.");
         return Some(out);
     };
@@ -359,7 +359,7 @@ pub(super) fn stash(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         format!(
             "Another profile apply or switch is in progress ({lock}). Wait for it to finish, or remove the lock file if no other HarnessTap process is running."
         )
-    } else if active_profile_name(ctx).is_none() {
+    } else if active_profile_name(ctx)?.is_none() {
         "No active profile to stash. Set one with profile use <name> first.".to_owned()
     } else {
         return None;

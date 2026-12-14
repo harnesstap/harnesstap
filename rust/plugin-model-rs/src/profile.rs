@@ -125,10 +125,13 @@ pub fn collect_profile_plugin_ids(ctx: &Ctx, profile: &Plugin) -> Result<Vec<Str
 }
 
 /// `getActiveProfileName`: a non-empty string `name` in `active-profile.json`, except `empty`.
-pub fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<String> {
+/// `None` holds: the file nests too deep to read.
+pub fn active_profile_name(env: &dyn db_rs::paths::Env) -> Option<Option<String>> {
     let path =
         db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(env), "active-profile.json"]);
-    let bytes = std::fs::read(path).ok()?;
+    let Ok(bytes) = std::fs::read(path) else {
+        return Some(None);
+    };
     profile_name_from(&String::from_utf8_lossy(&bytes))
 }
 
@@ -161,13 +164,16 @@ pub fn live_harness_files_in_home(home: &str) -> bool {
     .any(|p| std::path::Path::new(&db_rs::paths::posix_join(&[home, p])).exists())
 }
 
-fn profile_name_from(text: &str) -> Option<String> {
-    match js_json_rs::parse(text).ok()?.get("name")? {
-        js_json_rs::JsonValue::String(s) if !s.is_empty() && emit_rs::js::trim(s) != "empty" => {
+fn profile_name_from(text: &str) -> Option<Option<String>> {
+    let parsed = js_json_rs::parse_bounded(text)?;
+    Some(match parsed.as_ref().ok().and_then(|v| v.get("name")) {
+        Some(js_json_rs::JsonValue::String(s))
+            if !s.is_empty() && emit_rs::js::trim(s) != "empty" =>
+        {
             Some(s.clone())
         }
         _ => None,
-    }
+    })
 }
 
 #[cfg(test)]
@@ -185,17 +191,25 @@ mod tests {
     #[test]
     fn profile_names() {
         assert_eq!(
-            profile_name_from(r#"{"name":"work"}"#).as_deref(),
+            profile_name_from(r#"{"name":"work"}"#).flatten().as_deref(),
             Some("work")
         );
-        assert_eq!(profile_name_from(r#"{"name":" empty "}"#), None);
-        assert_eq!(profile_name_from(r#"{"name":""}"#), None);
-        assert_eq!(profile_name_from(r#"{"name":3}"#), None);
-        assert_eq!(profile_name_from("null"), None);
-        assert_eq!(profile_name_from("{"), None);
+        assert_eq!(profile_name_from(r#"{"name":" empty "}"#), Some(None));
+        assert_eq!(profile_name_from(r#"{"name":""}"#), Some(None));
+        assert_eq!(profile_name_from(r#"{"name":3}"#), Some(None));
+        assert_eq!(profile_name_from("null"), Some(None));
+        assert_eq!(profile_name_from("{"), Some(None));
         assert_eq!(
-            profile_name_from(r#"{"name":"a","name":"b"}"#).as_deref(),
+            profile_name_from(r#"{"name":"a","name":"b"}"#)
+                .flatten()
+                .as_deref(),
             Some("b")
         );
+        let deep = format!(
+            r#"{{"name":"a","x":{}1{}}}"#,
+            "[".repeat(200_000),
+            "]".repeat(200_000)
+        );
+        assert_eq!(profile_name_from(&deep), None);
     }
 }

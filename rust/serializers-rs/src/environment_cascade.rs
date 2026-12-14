@@ -144,7 +144,9 @@ fn read_json(path: &str) -> JsResult<Option<Value>> {
     let Ok(bytes) = fs::read(path) else {
         return Ok(None);
     };
-    let Ok(parsed) = js_json_rs::parse(&String::from_utf8_lossy(&bytes)) else {
+    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))
+        .ok_or_else(|| held(format!("reading {path}, nested too deep")))?;
+    let Ok(parsed) = parsed else {
         return Ok(None);
     };
     parsed.to_value().map(Some).ok_or_else(|| {

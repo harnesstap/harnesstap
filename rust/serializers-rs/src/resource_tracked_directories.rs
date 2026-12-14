@@ -127,16 +127,16 @@ impl Tracked {
 
 /// `readCustomDirectories`: the non-blank strings of `directories`, or nothing. Read as
 /// `readFileSync(path, "utf-8")` and `JSON.parse` do (invalid UTF-8 replaced, a BOM rejected,
-/// a repeated key taking the last value).
-pub fn custom_directories(harnesstap_dir: &str) -> Vec<String> {
+/// a repeated key taking the last value). `None` holds: the file nests too deep to read.
+pub fn custom_directories(harnesstap_dir: &str) -> Option<Vec<String>> {
     let path = db_rs::paths::posix_join(&[harnesstap_dir, TRACKED_DIRECTORIES_FILE]);
     let Ok(bytes) = std::fs::read(path) else {
-        return Vec::new();
+        return Some(Vec::new());
     };
-    let Ok(parsed) = js_json_rs::parse(&String::from_utf8_lossy(&bytes)) else {
-        return Vec::new();
+    let Ok(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
+        return Some(Vec::new());
     };
-    match parsed.get("directories") {
+    Some(match parsed.get("directories") {
         Some(JsonValue::Array(items)) => items
             .iter()
             .filter_map(|item| match item {
@@ -145,7 +145,7 @@ pub fn custom_directories(harnesstap_dir: &str) -> Vec<String> {
             })
             .collect(),
         _ => Vec::new(),
-    }
+    })
 }
 
 /// `listResourceTrackedDirectories`, with relative paths resolved against `cwd`. `None`: the
@@ -182,7 +182,7 @@ pub fn list_resource_tracked_directories(
         home: true,
         path: home.clone(),
     }];
-    for directory in custom_directories(harnesstap_dir) {
+    for directory in custom_directories(harnesstap_dir)? {
         let resolved = db_rs::paths::posix_resolve(cwd, &directory);
         if resolved == home {
             continue;
@@ -258,7 +258,7 @@ mod tests {
         let dir_str = dir.to_string_lossy().into_owned();
         let read = |text: &[u8]| {
             std::fs::write(dir.join("resource-tracked-directories.json"), text).unwrap();
-            custom_directories(&dir_str)
+            custom_directories(&dir_str).unwrap()
         };
         assert_eq!(
             read(br#"{"directories":["/a"," ",1,null,"\u2028","/b"]}"#),
@@ -271,8 +271,11 @@ mod tests {
         assert!(read(b"\xef\xbb\xbf{\"directories\":[\"/a\"]}").is_empty());
         assert!(read(br#"null"#).is_empty());
         assert!(read(br#"{"directories":"/a"}"#).is_empty());
+        let deep = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        std::fs::write(dir.join("resource-tracked-directories.json"), deep).unwrap();
+        assert_eq!(custom_directories(&dir_str), None);
         std::fs::remove_dir_all(&dir).unwrap();
-        assert!(custom_directories(&dir_str).is_empty());
+        assert!(custom_directories(&dir_str).unwrap().is_empty());
     }
 
     /// A configured path that leaves the root is skipped; two harnesses in one folder share it.

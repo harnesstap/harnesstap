@@ -259,12 +259,13 @@ fn js_equal(left: &JsonValue, right: &JsonValue) -> bool {
 }
 
 /// `jsonContentsEquivalent`.
-fn json_contents_equivalent(left: &str, right: &str) -> bool {
-    let parse = |text: &str| js_json_rs::parse(&surrogates_as_private_use(text));
-    match (parse(left), parse(right)) {
+/// `None`: a text nests too deep to read.
+fn json_contents_equivalent(left: &str, right: &str) -> Option<bool> {
+    let parse = |text: &str| js_json_rs::parse_bounded(&surrogates_as_private_use(text));
+    Some(match (parse(left)?, parse(right)?) {
         (Ok(l), Ok(r)) => js_equal(&l, &r),
         _ => false,
-    }
+    })
 }
 
 /// A smol-toml value after `JSON.stringify` and `JSON.parse`: dates as their ISO text, `-0` as
@@ -317,19 +318,19 @@ fn finite_value(value: &JsonValue) -> Value {
     }
 }
 
-/// `mcpConfigContentsEquivalent`, each text read as `JSON.parse` reads it.
-fn mcp_contents_equivalent(left: &str, right: &str) -> bool {
+/// `mcpConfigContentsEquivalent`, each text read as `JSON.parse` reads it. `None`: a text nests
+/// too deep to read.
+fn mcp_contents_equivalent(left: &str, right: &str) -> Option<bool> {
     let canonical = |text: &str| {
-        js_json_rs::parse(&surrogates_as_private_use(text))
-            .ok()
-            .map(|parsed| finite_value(&parsed).to_string())
+        js_json_rs::parse_bounded(&surrogates_as_private_use(text))
+            .map(|parsed| parsed.ok().map(|parsed| finite_value(&parsed).to_string()))
     };
-    match (canonical(left), canonical(right)) {
+    Some(match (canonical(left)?, canonical(right)?) {
         (Some(l), Some(r)) => {
             serializer_services_rs::mcp_config_bridge::mcp_config_contents_equivalent(&l, &r)
         }
         _ => false,
-    }
+    })
 }
 
 fn ends_with_ignore_case(path: &str, suffix: &str) -> bool {
@@ -339,15 +340,22 @@ fn ends_with_ignore_case(path: &str, suffix: &str) -> bool {
             .is_some_and(|tail| tail.eq_ignore_ascii_case(suffix))
 }
 
-/// `fileContentsEquivalentForDrift`.
-pub fn file_contents_equivalent_for_drift(path: &str, current: &str, expected: &str) -> bool {
-    current == expected
-        || normalize_line_endings_and_trailing_newlines(current)
-            == normalize_line_endings_and_trailing_newlines(expected)
-        || ((ends_with_ignore_case(path, ".json") || ends_with_ignore_case(path, ".jsonc"))
-            && json_contents_equivalent(current, expected))
-        || (ends_with_ignore_case(path, ".toml") && toml_contents_equivalent(current, expected))
-        || (is_mcp_config_managed_path(path) && mcp_contents_equivalent(current, expected))
+/// `fileContentsEquivalentForDrift`. `None`: a JSON text nests too deep to read.
+pub fn file_contents_equivalent_for_drift(
+    path: &str,
+    current: &str,
+    expected: &str,
+) -> Option<bool> {
+    Some(
+        current == expected
+            || normalize_line_endings_and_trailing_newlines(current)
+                == normalize_line_endings_and_trailing_newlines(expected)
+            || ((ends_with_ignore_case(path, ".json") || ends_with_ignore_case(path, ".jsonc"))
+                && json_contents_equivalent(current, expected)?)
+            || (ends_with_ignore_case(path, ".toml")
+                && toml_contents_equivalent(current, expected))
+            || (is_mcp_config_managed_path(path) && mcp_contents_equivalent(current, expected)?),
+    )
 }
 
 // ---- profile-commit-resource.ts path predicates ----
@@ -502,20 +510,24 @@ pub fn serialized_file_bytes(file: &Value) -> Vec<u8> {
     }
 }
 
-/// `semanticallyMatchesExisting`: the same bytes, or contents drift treats as the same.
-pub fn semantically_matches_existing(full_path: &str, file: &Value) -> bool {
+/// `semanticallyMatchesExisting`: the same bytes, or contents drift treats as the same. Holds
+/// on JSON nested too deep to read.
+pub fn semantically_matches_existing(full_path: &str, file: &Value) -> JsResult<bool> {
     if !Path::new(full_path).exists() {
-        return false;
+        return Ok(false);
     }
     let Ok(bytes) = fs::read(full_path) else {
-        return false;
+        return Ok(false);
     };
-    bytes == serialized_file_bytes(file)
-        || file_contents_equivalent_for_drift(
-            path_of(file),
-            &utf8_lossy(&bytes),
-            text(file, "content"),
-        )
+    if bytes == serialized_file_bytes(file) {
+        return Ok(true);
+    }
+    file_contents_equivalent_for_drift(path_of(file), &utf8_lossy(&bytes), text(file, "content"))
+        .ok_or_else(|| {
+            held(format!(
+                "would compare {full_path}, nested too deep to read"
+            ))
+        })
 }
 
 /// `holdsHarnessTapHostViewBytes`.
@@ -556,7 +568,7 @@ pub fn plan_materialization_conflicts(
             });
             continue;
         }
-        if !Path::new(&full_path).exists() || semantically_matches_existing(&full_path, file) {
+        if !Path::new(&full_path).exists() || semantically_matches_existing(&full_path, file)? {
             continue;
         }
         match classify_managed_path_ownership(ctx, root_path, path) {
@@ -662,8 +674,9 @@ pub fn plan_materialization_across_harnesses(
                 .unwrap_or("utf8")
                 .to_owned()
         };
-        let repeat = kept.get(path).into_iter().flatten().any(|other| {
-            encoding(other) == encoding(file)
+        let mut repeat = false;
+        for other in kept.get(path).into_iter().flatten() {
+            repeat = encoding(other) == encoding(file)
                 && if is_base64(file) {
                     text(other, "content") == text(file, "content")
                 } else {
@@ -672,8 +685,12 @@ pub fn plan_materialization_across_harnesses(
                         text(other, "content"),
                         text(file, "content"),
                     )
-                }
-        });
+                    .ok_or_else(|| held(format!("would compare {path}, nested too deep to read")))?
+                };
+            if repeat {
+                break;
+            }
+        }
         if repeat {
             continue;
         }
@@ -723,12 +740,12 @@ pub fn materialize_files(
         let skipped = if leaf_link_leaves_root(root_path, &full_path) {
             true
         } else if should_preserve_unowned_file(path) {
-            semantically_matches_existing(&full_path, file)
+            semantically_matches_existing(&full_path, file)?
         } else {
             (Path::new(&full_path).exists()
                 && !is_harness_tap_owned_path(ctx, root_path, path)
                 && !holds_harness_tap_host_view_bytes(ctx, &full_path))
-                || semantically_matches_existing(&full_path, file)
+                || semantically_matches_existing(&full_path, file)?
         };
         if skipped {
             preexisting.insert(path.to_owned());
@@ -975,6 +992,8 @@ fn write_planned_files(
                 "materializeFiles would write {path} through a link whose target is outside the root; the original follows it"
             )));
         }
+        // The comparison below, after writes, holds here instead.
+        semantically_matches_existing(&full_path, file)?;
         full_paths.push(Some(full_path));
     }
     let undesired = prune_managed_cursor_local_plugins(root_path, files);
@@ -1034,7 +1053,7 @@ fn write_planned_files(
                 continue;
             }
         }
-        if semantically_matches_existing(&full_path, file) {
+        if semantically_matches_existing(&full_path, file)? {
             if ht_view_bytes && !has_current_harness_tap_materialization(ctx, root_path, path) {
                 adopted.push(path.to_owned());
             }
@@ -1267,28 +1286,26 @@ mod tests {
 
     #[test]
     fn json_equality_follows_object_is() {
-        assert!(!json_contents_equivalent("-0", "0"));
-        assert!(json_contents_equivalent("1.0", "1"));
-        assert!(json_contents_equivalent(
-            r#"{"a":1,"b":[2]}"#,
-            r#"{"b":[2],"a":1}"#
-        ));
-        assert!(json_contents_equivalent(r#"{"a":1,"a":2}"#, r#"{"a":2}"#));
-        assert!(!json_contents_equivalent(r#"{"a":1}"#, r#"{"a":1,"b":1}"#));
-        assert!(!json_contents_equivalent("[1]", "[1,2]"));
-        assert!(!json_contents_equivalent("x", "x"));
-        assert!(json_contents_equivalent("[null,true]", "[ null, true ]"));
-        assert!(!json_contents_equivalent("[true]", "[ false ]"));
-        assert!(!json_contents_equivalent("[null]", "[ 0 ]"));
+        let eq = |l: &str, r: &str| json_contents_equivalent(l, r).unwrap();
+        assert!(!eq("-0", "0"));
+        assert!(eq("1.0", "1"));
+        assert!(eq(r#"{"a":1,"b":[2]}"#, r#"{"b":[2],"a":1}"#));
+        assert!(eq(r#"{"a":1,"a":2}"#, r#"{"a":2}"#));
+        assert!(!eq(r#"{"a":1}"#, r#"{"a":1,"b":1}"#));
+        assert!(!eq("[1]", "[1,2]"));
+        assert!(!eq("x", "x"));
+        assert!(eq("[null,true]", "[ null, true ]"));
+        assert!(!eq("[true]", "[ false ]"));
+        assert!(!eq("[null]", "[ 0 ]"));
         // Lone surrogates compare by code unit, a pair as the character it makes.
-        assert!(!json_contents_equivalent(r#""\ud800""#, r#""\ud801""#));
-        assert!(!json_contents_equivalent(r#""\ud800""#, "\"\u{FFFD}\""));
-        assert!(json_contents_equivalent(r#""\ud800""#, r#""\uD800""#));
-        assert!(json_contents_equivalent(
-            r#"{"\ud83d\ude00":1}"#,
-            "{\"\u{1F600}\":1}"
-        ));
-        assert!(!json_contents_equivalent(r#""\\ud800""#, r#""\ud800""#));
+        assert!(!eq(r#""\ud800""#, r#""\ud801""#));
+        assert!(!eq(r#""\ud800""#, "\"\u{FFFD}\""));
+        assert!(eq(r#""\ud800""#, r#""\uD800""#));
+        assert!(eq(r#"{"\ud83d\ude00":1}"#, "{\"\u{1F600}\":1}"));
+        assert!(!eq(r#""\\ud800""#, r#""\ud800""#));
+        let deep = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        assert_eq!(json_contents_equivalent(&deep, "1"), None);
+        assert_eq!(mcp_contents_equivalent("{}", &deep), None);
     }
 
     #[test]

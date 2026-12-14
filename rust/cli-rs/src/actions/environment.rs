@@ -421,9 +421,18 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `readActiveEnvironmentName`: the file's string `name`, when it parses and is not empty.
-fn read_active_name(path: &str) -> Option<String> {
-    let bytes = std::fs::read(path).ok()?;
-    let parsed = js_json_rs::parse(&String::from_utf8_lossy(&bytes)).ok()?;
+/// `None` holds: the file nests too deep to read.
+fn read_active_name(path: &str) -> Option<Option<String>> {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Some(None);
+    };
+    let Ok(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
+        return Some(None);
+    };
+    Some(read_name(parsed))
+}
+
+fn read_name(parsed: js_json_rs::JsonValue) -> Option<String> {
     let js_json_rs::JsonValue::Object(members) = parsed else {
         return None;
     };
@@ -464,11 +473,11 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             "sessions",
             &key,
             "active-environment.json",
-        ])),
+        ]))?,
         (None, None) if Path::new(&posix_join(&[&dir, "sessions"])).exists() => return None,
         (None, None) => None,
     };
-    let global = read_active_name(&posix_join(&[&dir, "active-environment.json"]));
+    let global = read_active_name(&posix_join(&[&dir, "active-environment.json"]))?;
     let effective = local.clone().or_else(|| global.clone());
 
     let db = open(host)?;

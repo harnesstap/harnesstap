@@ -44,7 +44,7 @@ fn load_session(path: &str) -> Option<Option<JsonValue>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
     };
-    let Ok(session) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? else {
+    let Ok(session) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
         return Some(None);
     };
     let valid = matches!(session.get("clientId"), Some(JsonValue::String(_)))

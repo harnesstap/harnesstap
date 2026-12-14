@@ -153,7 +153,7 @@ pub(crate) fn handle_profile_apply_preview(request: &Request, ctx: &Ctx) -> Opti
     } else {
         Value::Null
     };
-    let active = plugin_model_rs::profile::active_profile_name(ctx.env);
+    let active = plugin_model_rs::profile::active_profile_name(ctx.env)?;
     let not_set_up = parsed.harness.is_none()
         && crate::profile_detail::registered_harness_ids(&mctx)?.is_empty();
 

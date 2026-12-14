@@ -508,7 +508,9 @@ pub fn synthesize_plugin_manifest(
 /// `JSON.parse` of a file's text, as a JSON value; `Err(())` when it does not parse, held
 /// when it parses to a number JSON cannot write back.
 fn parse_json(bytes: &[u8], label: &str) -> R<Result<Value, ()>> {
-    match js_json_rs::parse(&utf8_lossy(bytes)) {
+    let parsed = js_json_rs::parse_bounded(&utf8_lossy(bytes))
+        .ok_or_else(|| PackError::Held(format!("{label} is nested too deep to read")))?;
+    match parsed {
         Err(_) => Ok(Err(())),
         Ok(v) => v.to_value().map(Ok).ok_or_else(|| {
             PackError::Held(format!("{label} holds a number JSON cannot write back"))
@@ -567,7 +569,9 @@ fn normalize_packed_mcp_json(files: &mut Files, warnings: &mut Vec<String>) -> R
     };
     let remapped_from = packed.remapped_from.clone();
     let label = remapped_from.as_deref().unwrap_or("mcp.json").to_owned();
-    let Ok(parsed) = js_json_rs::parse(&utf8_lossy(&packed.bytes)) else {
+    let parsed = js_json_rs::parse_bounded(&utf8_lossy(&packed.bytes))
+        .ok_or_else(|| PackError::Held(format!("{label} is nested too deep to read")))?;
+    let Ok(parsed) = parsed else {
         warnings.push(format!(
             "{label} is not valid JSON; packed as is (not a valid Agent Plugins mcp.json)"
         ));

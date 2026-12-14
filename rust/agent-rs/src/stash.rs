@@ -80,8 +80,7 @@ fn list_entries(path: &str) -> Result<Vec<Value>, ()> {
     let Ok(bytes) = std::fs::read(path) else {
         return Ok(Vec::new());
     };
-    let Ok(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)).ok_or(())?
-    else {
+    let Ok(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)).ok_or(())? else {
         return Ok(Vec::new());
     };
     let Some(JsonValue::Array(entries)) = parsed.get("entries") else {
@@ -163,10 +162,13 @@ pub(crate) fn handle_stash_push(request: &Request, ctx: &Ctx) -> Option<Response
     if let Some(response) = prologue(request, ctx)? {
         return Some(response);
     }
+    // Read before the lock, so a file nested too deep holds before the lock file exists; the
+    // push holds or fails below either way.
+    let active = crate::library_resource_detail::active_profile_name(ctx.env)?;
     let _lock = ApplyLock::acquire(ctx)?;
     // `resolveStashableActiveProfile`; its `empty` branch is unreachable, as
     // `getActiveProfileName` already reads `empty` as no profile.
-    let Some(name) = crate::library_resource_detail::active_profile_name(ctx.env) else {
+    let Some(name) = active else {
         return Some(stash_failed(
             "No active profile to stash. Set one with profile use <name> first.",
         ));
@@ -202,8 +204,10 @@ pub(crate) fn handle_stash_pop(request: &Request, ctx: &Ctx) -> Option<Response>
     if let Some(response) = prologue(request, ctx)? {
         return Some(response);
     }
-    let _lock = ApplyLock::acquire(ctx)?;
     let stash = stash_path(ctx);
+    // A stash nested too deep holds before the lock file exists; read again under the lock.
+    list_entries(&stash).ok()?;
+    let _lock = ApplyLock::acquire(ctx)?;
     let mut entries = list_entries(&stash).ok()?;
     if entries.is_empty() {
         return Some(stash_failed("No stashed profile to restore."));
@@ -381,6 +385,19 @@ mod tests {
         }
         assert!(!root.join("escape").exists() && !root.join("outside").exists());
         assert!(!home.join(".claude/ok.md").exists());
+
+        // Nested too deep: push and pop hold, with no lock and the stash as it was.
+        let deep = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        let active_file = dot.join("active-profile.json");
+        let active = std::fs::read(&active_file).unwrap();
+        std::fs::write(&active_file, format!(r#"{{"name":"x","j":{deep}}}"#)).unwrap();
+        assert!(handle("/v1/profiles/stash").is_none());
+        assert!(!lock.exists());
+        std::fs::write(&active_file, &active).unwrap();
+        std::fs::write(&stash, &deep).unwrap();
+        assert!(handle("/v1/profiles/stash/pop").is_none());
+        assert_eq!(std::fs::read_to_string(&stash).unwrap(), deep);
+        assert!(!lock.exists());
 
         // No active profile: the original's refusal.
         std::fs::remove_file(dot.join("active-profile.json")).unwrap();

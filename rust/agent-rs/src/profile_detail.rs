@@ -85,7 +85,7 @@ pub(crate) fn resolve_profile(
 
 /// `getProfileDetail` for a resolved profile.
 pub(crate) fn profile_detail(mctx: &models_rs::Ctx, ctx: &Ctx, profile: &Plugin) -> Option<Value> {
-    let active = crate::library_resource_detail::active_profile_name(ctx.env)
+    let active = crate::library_resource_detail::active_profile_name(ctx.env)?
         .is_some_and(|name| name == profile.name);
     let attached = plugin_model_rs::get_plugin_resources(mctx, &profile.id).ok()?;
     let dependencies: Vec<Value> = plugin_model_rs::list_plugin_dependencies(mctx, &profile.id)

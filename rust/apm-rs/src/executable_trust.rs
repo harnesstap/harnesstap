@@ -948,9 +948,11 @@ pub fn write_user_executable_grant(
     let mut document = if exists(&path) {
         let text = read_text(&path).map_err(TrustError::Io)?;
         let held = |why: &str| TrustError::Held(format!("{path} {why}"));
-        let parsed = js_json_rs::parse(&text).map_err(|_| {
-            held("is not plain JSON: the original drops its comments or replaces it")
-        })?;
+        let parsed = js_json_rs::parse_bounded(&text)
+            .ok_or_else(|| held("is nested too deep to read"))?
+            .map_err(|_| {
+                held("is not plain JSON: the original drops its comments or replaces it")
+            })?;
         let Some(Value::Object(map)) = parsed.to_value() else {
             return Err(held(
                 "does not hold a JSON object of finite numbers: the original replaces it",

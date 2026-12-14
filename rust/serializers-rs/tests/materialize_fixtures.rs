@@ -338,9 +338,9 @@ fn file_contents_drift_matches_the_recording() {
             u[1].as_str().unwrap(),
             u[2].as_str().unwrap(),
         );
-        let got = Ok(Value::Bool(file_contents_equivalent_for_drift(
-            path, current, expected,
-        )));
+        let got = Ok(Value::Bool(
+            file_contents_equivalent_for_drift(path, current, expected).unwrap(),
+        ));
         held += usize::from(check("unit", &format!("{u}"), got, &u[3]));
     }
     eprintln!("{held} held");

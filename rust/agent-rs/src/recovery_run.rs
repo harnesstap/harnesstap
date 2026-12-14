@@ -23,7 +23,7 @@ use js_json_rs::JsonValue;
 use serde_json::json;
 
 use crate::auth::require_agent_bearer_auth;
-use crate::body::{parse_file_json, request_json};
+use crate::body::request_json;
 use crate::boot::{model, open_library};
 use crate::open_path::unechoable;
 use crate::{Ctx, Request, Response};
@@ -203,7 +203,7 @@ pub(crate) fn handle_recovery_run(request: &Request, ctx: &Ctx) -> Option<Respon
             // `getPluginOverrides`, then `name in versions`: only a missing name is answered.
             let has_override = match raw.as_deref() {
                 None | Some("" | "{}") => false,
-                Some(text) => match parse_file_json(text)?.ok()? {
+                Some(text) => match js_json_rs::parse_bounded(text)?.ok()? {
                     overrides @ JsonValue::Object(_) => match overrides.get("versions") {
                         None | Some(JsonValue::Null) => false,
                         Some(versions @ JsonValue::Object(_)) => {
