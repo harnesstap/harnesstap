@@ -23,9 +23,9 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::goose::readdir;
 use crate::js::{JsResult, join, relative};
 use crate::support::{
-    HELD_PREFIX, file, hook_entries, hook_resource_json, key_count, str_field, type_error,
+    HELD_PREFIX, file, hook_entries, key_count, scan_user_hooks_file, str_field, type_error,
 };
-use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use emit_rs::js::{ordered_entries, to_string, trim, truthy};
 use serde_json::{Map, Value, json};
 use yaml_rs::YamlError;
@@ -669,7 +669,7 @@ impl DeepSeekHarnessSerializer {
     }
 
     /// `scanHooksDir(fullPath, displayPath)`.
-    fn scan_hooks_dir(&self, full_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_hooks_dir(&self, full_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let prefix = if display_path.ends_with('/') {
             display_path.to_owned()
         } else {
@@ -680,16 +680,12 @@ impl DeepSeekHarnessSerializer {
             if !name.ends_with(".json") {
                 continue;
             }
-            resources.extend(
-                scan_hooks_file(
-                    std::path::Path::new(&join(&[full_path, &name])),
-                    &format!("{prefix}{name}"),
-                )
-                .into_iter()
-                .map(hook_resource_json),
-            );
+            resources.extend(scan_user_hooks_file(
+                &join(&[full_path, &name]),
+                &format!("{prefix}{name}"),
+            )?);
         }
-        resources
+        Ok(resources)
     }
 
     /// `scan`.
@@ -733,7 +729,7 @@ impl DeepSeekHarnessSerializer {
             b.append_unique_skills(&mut resources, &mut seen_skill_names, found);
         }
         let hooks_path = paths.hooks.unwrap_or(".dsh/hooks/");
-        resources.extend(self.scan_hooks_dir(&join(&[project_root, hooks_path]), hooks_path));
+        resources.extend(self.scan_hooks_dir(&join(&[project_root, hooks_path]), hooks_path)?);
         Ok(resources)
     }
 
@@ -769,7 +765,7 @@ impl DeepSeekHarnessSerializer {
             collect_mcp_items(&parsed, &mut resources, "~/.dsh/cordis.patch.yml");
         }
 
-        resources.extend(self.scan_hooks_dir(&join(&[&dsh_home, "hooks"]), "~/.dsh/hooks/"));
+        resources.extend(self.scan_hooks_dir(&join(&[&dsh_home, "hooks"]), "~/.dsh/hooks/")?);
 
         let settings_path = join(&[&dsh_home, "settings.yaml"]);
         if let Some(content) = b.read_file(&settings_path).filter(|c| !c.is_empty()) {

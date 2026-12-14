@@ -8,10 +8,11 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::support::{
-    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_hooks_config_file,
-    push_shared_config_file, read, spread, str_field, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, key_count, push_hooks_config_file,
+    push_shared_config_file, read, scan_user_hooks_file, spread, str_field,
+    without_stale_server_fields,
 };
-use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use config_edit_rs::managed_entries::{ConfigFormat, live_toml_section, merge_managed_lists};
 use config_edit_rs::{managed_key_shape, overlay_toml_preserving_format, parse_toml, toml_date};
 use emit_rs::js::{ordered_entries, to_number, truthy};
@@ -192,7 +193,7 @@ impl GrokBuildSerializer {
     }
 
     /// `scanHooksDir(fullPath, displayPath)`.
-    fn scan_hooks_dir(&self, full_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_hooks_dir(&self, full_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let prefix = if display_path.ends_with('/') {
             display_path.to_owned()
         } else {
@@ -203,16 +204,12 @@ impl GrokBuildSerializer {
             if !name.ends_with(".json") {
                 continue;
             }
-            resources.extend(
-                scan_hooks_file(
-                    std::path::Path::new(&join(&[full_path, &name])),
-                    &format!("{prefix}{name}"),
-                )
-                .into_iter()
-                .map(hook_resource_json),
-            );
+            resources.extend(scan_user_hooks_file(
+                &join(&[full_path, &name]),
+                &format!("{prefix}{name}"),
+            )?);
         }
-        resources
+        Ok(resources)
     }
 
     /// `scanCommandsAt(fullPath, displayPath)`.
@@ -416,7 +413,7 @@ impl GrokBuildSerializer {
             &[".md"],
         )?);
         let hooks_path = paths.hooks.unwrap_or(".grok/hooks/");
-        resources.extend(self.scan_hooks_dir(&join(&[project_root, hooks_path]), hooks_path));
+        resources.extend(self.scan_hooks_dir(&join(&[project_root, hooks_path]), hooks_path)?);
         if let Some(commands_path) = paths.commands {
             resources.extend(
                 self.scan_commands_at(&join(&[project_root, commands_path]), commands_path),
@@ -470,7 +467,7 @@ impl GrokBuildSerializer {
         )?);
         let hooks_path = paths.hooks.unwrap_or("~/.grok/hooks/");
         resources
-            .extend(self.scan_hooks_dir(&resolve_global_path(home_root, hooks_path), hooks_path));
+            .extend(self.scan_hooks_dir(&resolve_global_path(home_root, hooks_path), hooks_path)?);
         if let Some(commands_path) = paths.commands {
             resources.extend(self.scan_commands_at(
                 &resolve_global_path(home_root, commands_path),

@@ -3,7 +3,7 @@
 //! owned path, so nothing here merges into or rewrites a file the user wrote.
 
 use crate::js::{JsResult, join};
-use crate::support::{file, type_error};
+use crate::support::{file, parse_user_json, type_error};
 use serde_json::{Map, Value, json};
 
 /// `KIRO_HOOKS_PLATFORM_ID`.
@@ -125,9 +125,9 @@ fn event_for_trigger(trigger: &str) -> Option<&'static str> {
 
 /// `scanKiroHooksDir(dirPath, displayPath)`: hook resources from the `.json` files
 /// of a folder, in name order; unreadable files and entries are skipped.
-pub fn scan_kiro_hooks_dir(dir_path: &str, display_path: &str) -> Vec<Value> {
+pub fn scan_kiro_hooks_dir(dir_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
     let Ok(entries) = std::fs::read_dir(dir_path) else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let mut files: Vec<String> = entries
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
@@ -144,7 +144,8 @@ pub fn scan_kiro_hooks_dir(dir_path: &str, display_path: &str) -> Vec<Value> {
         let Ok(bytes) = std::fs::read(join(&[dir_path, &f])) else {
             continue;
         };
-        let Ok(document) = serde_json::from_str::<Value>(&String::from_utf8_lossy(&bytes)) else {
+        let path = join(&[dir_path, &f]);
+        let Some(document) = parse_user_json(&String::from_utf8_lossy(&bytes), &path)? else {
             continue;
         };
         let Some(hooks) = document.get("hooks").and_then(Value::as_array) else {
@@ -196,5 +197,5 @@ pub fn scan_kiro_hooks_dir(dir_path: &str, display_path: &str) -> Vec<Value> {
             }));
         }
     }
-    resources
+    Ok(resources)
 }

@@ -15,12 +15,11 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::support::{
-    COMMAND_AND_ARGS, file, hook_entries, push_hooks_config_file, push_shared_config_file, read,
-    str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, parse_user_json, push_hooks_config_file,
+    push_shared_config_file, read, scan_user_hooks_file, str_field, type_error,
+    without_stale_server_fields,
 };
-use apm_rs::hook_serialization::{
-    BuildHooksJsonOptions, HooksJsonShape, build_hooks_json, scan_hooks_file,
-};
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, HooksJsonShape, build_hooks_json};
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{to_number, trim, truthy};
@@ -214,14 +213,14 @@ impl CursorSerializer {
     }
 
     /// `scanMcpConfig(configPath, displayPath)`.
-    fn scan_mcp_config(&self, config_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_mcp_config(&self, config_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let Some(content) = self.base.read_file(config_path).filter(|c| !c.is_empty()) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        let Ok(document) = serde_json::from_str::<Value>(&content) else {
-            return Vec::new();
+        let Some(document) = parse_user_json(&content, config_path)? else {
+            return Ok(Vec::new());
         };
-        parse_mcp_servers_document(&document)
+        Ok(parse_mcp_servers_document(&document)
             .into_iter()
             .map(|(name, metadata)| {
                 self.base.make_resource(
@@ -233,7 +232,7 @@ impl CursorSerializer {
                     "".into(),
                 )
             })
-            .collect()
+            .collect())
     }
 
     /// `scan`.
@@ -276,18 +275,14 @@ impl CursorSerializer {
             ".cursor/agents/",
             &[".md"],
         )?);
-        resources.extend(
-            scan_hooks_file(
-                std::path::Path::new(&join(&[project_root, ".cursor", "hooks.json"])),
-                ".cursor/hooks.json",
-            )
-            .into_iter()
-            .map(crate::support::hook_resource_json),
-        );
+        resources.extend(scan_user_hooks_file(
+            &join(&[project_root, ".cursor", "hooks.json"]),
+            ".cursor/hooks.json",
+        )?);
         resources.extend(self.scan_mcp_config(
             &join(&[project_root, ".cursor", "mcp.json"]),
             ".cursor/mcp.json",
-        ));
+        )?);
         Ok(resources)
     }
 
@@ -306,7 +301,7 @@ impl CursorSerializer {
         )?);
         if let Some(settings) = b.platform.global_paths.settings.filter(|s| !s.is_empty()) {
             resources
-                .extend(self.scan_mcp_config(&b.resolve_home_path(home_root, settings), settings));
+                .extend(self.scan_mcp_config(&b.resolve_home_path(home_root, settings), settings)?);
         }
         resources.extend(
             host_plugins_rs::cursor_installed::list_cursor_plugin_pin_create_inputs(home_root)

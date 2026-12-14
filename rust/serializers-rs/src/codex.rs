@@ -11,10 +11,11 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::support::{
-    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_hooks_config_file,
-    push_shared_config_file, read, spread, str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, key_count, push_hooks_config_file,
+    push_shared_config_file, read, scan_user_hooks_file, spread, str_field, type_error,
+    without_stale_server_fields,
 };
-use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_toml_preserving_format, parse_toml, toml_date};
 use emit_rs::js::{ordered_entries, to_number, truthy};
@@ -533,14 +534,10 @@ impl CodexSerializer {
             &join(&[project_root, ".codex", "config.toml"]),
             ".codex/config.toml",
         ));
-        resources.extend(
-            scan_hooks_file(
-                std::path::Path::new(&join(&[project_root, ".codex", "hooks.json"])),
-                ".codex/hooks.json",
-            )
-            .into_iter()
-            .map(hook_resource_json),
-        );
+        resources.extend(scan_user_hooks_file(
+            &join(&[project_root, ".codex", "hooks.json"]),
+            ".codex/hooks.json",
+        )?);
         resources.extend(self.scan_markdown_commands_at(
             &join(&[project_root, ".codex", "prompts"]),
             ".codex/prompts/",

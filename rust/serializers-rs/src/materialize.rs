@@ -970,9 +970,7 @@ fn only_json_parse_reads(full_path: &str) -> bool {
     let Ok(bytes) = fs::read(full_path) else {
         return false;
     };
-    let text = utf8_lossy(&bytes);
-    serde_json::from_str::<Value>(&text).is_err()
-        && !matches!(js_json_rs::parse_bounded(&text), Some(Err(_)))
+    js_json_rs::only_json_parse_reads(&utf8_lossy(&bytes))
 }
 
 /// Whether `files` writes a Claude settings file under `root_path` that only `JSON.parse` reads:

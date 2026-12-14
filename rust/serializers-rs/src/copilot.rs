@@ -11,7 +11,9 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json};
 use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
-use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use crate::support::{
+    file, key_count, parse_user_json, push_shared_config_file, read, str_field, type_error,
+};
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, trim, truthy};
@@ -195,9 +197,9 @@ impl CopilotSerializer {
         display_path: &str,
         seen: Option<&mut Vec<String>>,
         resources: &mut Vec<Value>,
-    ) {
-        let Ok(document) = serde_json::from_str::<Value>(content) else {
-            return;
+    ) -> JsResult<()> {
+        let Some(document) = parse_user_json(content, display_path)? else {
+            return Ok(());
         };
         let mut seen = seen;
         for (name, metadata) in parse_mcp_servers_document(&document) {
@@ -216,6 +218,7 @@ impl CopilotSerializer {
                 "".into(),
             ));
         }
+        Ok(())
     }
 
     /// `scan`.
@@ -294,7 +297,7 @@ impl CopilotSerializer {
                     .read_file(&join(&[project_root, config]))
                     .filter(|c| !c.is_empty())
                 {
-                    self.mcp_from(&content, config, Some(&mut seen), &mut resources);
+                    self.mcp_from(&content, config, Some(&mut seen), &mut resources)?;
                 }
             }
         }
@@ -315,7 +318,7 @@ impl CopilotSerializer {
                 .read_file(&b.resolve_home_path(home_root, settings))
                 .filter(|c| !c.is_empty())
         {
-            self.mcp_from(&content, settings, None, &mut resources);
+            self.mcp_from(&content, settings, None, &mut resources)?;
         }
         if paths.plugins.is_some_and(|p| !p.is_empty()) {
             resources.extend(

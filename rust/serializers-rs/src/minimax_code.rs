@@ -11,7 +11,8 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
 use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
 use crate::support::{
-    file, key_count, push_shared_config_file, push_unseen_skills, read, str_field, type_error,
+    file, key_count, parse_user_json, push_shared_config_file, push_unseen_skills, read, str_field,
+    type_error,
 };
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
@@ -138,13 +139,13 @@ impl MiniMaxCodeSerializer {
         display_path: &str,
         resources: &mut Vec<Value>,
         seen: &mut Vec<String>,
-    ) {
+    ) -> JsResult<()> {
         let b = &self.base;
         let Some(content) = b.read_file(full_path).filter(|c| !c.is_empty()) else {
-            return;
+            return Ok(());
         };
-        let Ok(parsed) = serde_json::from_str::<Value>(&content) else {
-            return;
+        let Some(parsed) = parse_user_json(&content, full_path)? else {
+            return Ok(());
         };
         let raw_servers = parsed.get("mcpServers").and_then(Value::as_object);
         for (name, metadata) in parse_mcp_servers_document(&parsed) {
@@ -162,6 +163,7 @@ impl MiniMaxCodeSerializer {
                 "".into(),
             ));
         }
+        Ok(())
     }
 
     /// `scan`.
@@ -195,7 +197,7 @@ impl MiniMaxCodeSerializer {
             PROJECT_MCP_PATH,
             &mut resources,
             &mut Vec::new(),
-        );
+        )?;
         Ok(resources)
     }
 
@@ -218,7 +220,7 @@ impl MiniMaxCodeSerializer {
                 display,
                 &mut resources,
                 &mut seen_mcp,
-            );
+            )?;
         }
         Ok(resources)
     }
