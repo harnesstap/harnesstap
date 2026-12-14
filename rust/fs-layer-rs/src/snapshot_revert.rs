@@ -37,6 +37,7 @@ use crate::safe_removal::{
 };
 use crate::{dirname, node_error, resolve};
 use models_rs::Ctx;
+use models_rs::apply_removal_backup::list_apply_removal_backups;
 use models_rs::global_apply_snapshot::{get_global_apply_snapshot, list_global_apply_snapshots};
 use models_rs::project::get_project;
 use models_rs::resource_materialization::clear_managed_entries_at;
@@ -373,6 +374,41 @@ fn unique(list: &[String]) -> Vec<String> {
     out
 }
 
+/// The files a revert reads as JSON: the plugin registries, and the settings
+/// whose `enabledPlugins` and marketplaces it merges and records.
+fn read_as_json(path: &str) -> bool {
+    path.ends_with("/settings.json")
+        || path.ends_with("/plugins/installed_plugins.json")
+        || path.ends_with("/plugins/known_marketplaces.json")
+}
+
+/// Holds when a file the revert reads, as the snapshot has it, as it is on disk or as a backup
+/// would put it back, is one `serde_json` refuses and `JSON.parse` reads: the revert would read
+/// it as absent and write or record otherwise than the original. Runs before any write.
+fn hold_on_only_json_parse_reads(ctx: &Ctx, plan: &RevertPlan, root: &str) -> Result<()> {
+    let held = |path: &str| format!("Held: revert would read {path}, which only JSON.parse reads");
+    for file in plan.restore_files.iter().filter(|f| read_as_json(&f.path)) {
+        let live = read_live(root, &file.path);
+        if js_json_rs::only_json_parse_reads(&file.content(ctx)?)
+            || live.is_some_and(|t| js_json_rs::only_json_parse_reads(&t))
+        {
+            return Err(held(&file.path));
+        }
+    }
+    if !plan.has_captured_state && plan.kind == RevertKind::Global {
+        for backup in list_apply_removal_backups(ctx, None, Some(&plan.id))? {
+            if is_claude_settings_path(&backup.relative_path)
+                && js_json_rs::only_json_parse_reads(&String::from_utf8_lossy(
+                    &backup.content(ctx)?,
+                ))
+            {
+                return Err(held(&backup.relative_path));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// `executeRevert`.
 pub fn execute_revert(
     ctx: &Ctx,
@@ -383,6 +419,7 @@ pub fn execute_revert(
     let mut skipped: Vec<SafeRemovalSkip> = Vec::new();
     let apply_id = options.apply_id.clone().unwrap_or_else(|| plan.id.clone());
     let root = plan.root_path.as_str();
+    hold_on_only_json_parse_reads(ctx, plan, root)?;
 
     if !plan.has_captured_state && plan.kind == RevertKind::Global && !options.dry_run {
         let mut on_skip = |skip: SafeRemovalSkip| skipped.push(skip);

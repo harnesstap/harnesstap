@@ -11,6 +11,7 @@ apm-rs = { path = "../apm-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
+js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
 platforms-rs = { path = "../platforms-rs" }
 sha2 = "0.10"

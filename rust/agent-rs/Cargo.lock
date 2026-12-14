@@ -338,6 +338,7 @@ dependencies = [
  "config-edit-rs",
  "db-rs",
  "emit-rs",
+ "js-json-rs",
  "models-rs",
  "platforms-rs",
  "serde_json",

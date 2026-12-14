@@ -729,6 +729,16 @@ pub fn backup_and_rewrite_file(
     mode: Option<u32>,
 ) -> Result<()> {
     let full_path = resolve(&[root_path, relative_path]);
+    // The keys recorded after the write read it back: one only `JSON.parse` reads would read as
+    // empty and forget them. A backstop: callers hold before their first write.
+    if is_claude_settings_path(relative_path)
+        && next_content
+            .is_some_and(|c| js_json_rs::only_json_parse_reads(&String::from_utf8_lossy(c)))
+    {
+        return Err(format!(
+            "Held: would record the keys of {relative_path}, which only JSON.parse reads"
+        ));
+    }
     if fs::metadata(&full_path).is_err() {
         // Nothing on disk to back up: a revert restoring a file an apply removed.
         let Some(content) = next_content else {
