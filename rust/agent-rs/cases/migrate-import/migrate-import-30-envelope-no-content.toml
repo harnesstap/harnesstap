@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/migrate/import"
+body = '{"path":"/tmp/ht-agent-projects/migrate-import/nocontent.ap.json"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 500
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

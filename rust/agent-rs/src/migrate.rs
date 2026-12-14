@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use apm_bundle_rs::{
-    is_ap_envelope_path, is_legacy_toml_transport_path, is_zip_bundle_path,
+    BundleError, is_ap_envelope_path, is_legacy_toml_transport_path, is_zip_bundle_path,
     legacy_toml_transport_rejection,
 };
 use emit_rs::js::trim;
@@ -224,6 +224,95 @@ pub(crate) fn handle_migrate_export(request: &Request, ctx: &Ctx) -> Option<Resp
     ))
 }
 
+/// `POST /v1/migrate/import` (`handleMigrateImport`, `resolveImportScope`,
+/// `importScopedMigration`): every body check in the original's order, then what
+/// `statSync`, `detectImportScopeFromFile`, the forced scope check and, for a plugin package,
+/// `loadVerifiedPackageFiles` throw before anything is written. Rust writes nothing.
+/// Held (`None`): a path that is not absolute once trimmed, or holds U+FFFD or NUL; a `stat`
+/// error other than a missing file; a workspace archive (`importMigrationState` is not
+/// ported); a package that loads (`importApPackageFiles` is not ported); a load error the
+/// port does not word like the original (held bundles, YAML, an envelope that is not valid
+/// JSON, which Bun words differently, an errno `node_error` does not list); and a message
+/// holding U+FFFD (a lone surrogate the original echoes).
+pub(crate) fn handle_migrate_import(request: &Request, ctx: &Ctx) -> Option<Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Some(denied);
+    }
+    let Some(body) = request_json(request) else {
+        return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+    };
+    if !matches!(body, JsonValue::Object(_)) {
+        return Some(Response::json(400, &json!({ "error": "invalid_body" })));
+    }
+    let bad = |error: &str, message: &str| {
+        Some(Response::json(
+            400,
+            &json!({ "error": error, "message": message }),
+        ))
+    };
+    let path = match body.get("path") {
+        Some(JsonValue::String(path)) if !trim(path).is_empty() => trim(path),
+        _ => return bad("path_required", "path is required"),
+    };
+    let forced = match body.get("scope") {
+        None | Some(JsonValue::Null) => None,
+        Some(JsonValue::String(s)) if s == "environment" => {
+            return bad(
+                "invalid_scope",
+                "Environments are no longer imported on their own: they are machine-local \
+                 secret references. Use workspace to restore them with everything else.",
+            );
+        }
+        Some(JsonValue::String(s)) if matches!(s.as_str(), "workspace" | "plugin" | "resource") => {
+            Some(s.as_str())
+        }
+        Some(_) => {
+            return bad(
+                "invalid_scope",
+                "scope must be workspace, plugin, or resource",
+            );
+        }
+    };
+    if !path.starts_with('/') || path.contains(['\u{FFFD}', '\0']) {
+        return None;
+    }
+    let resolved = db_rs::paths::posix_resolve("/", path);
+    let message = match std::fs::metadata(&resolved) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            fs_layer_rs::node_error(&e, "stat", &resolved)
+        }
+        Err(_) => return None,
+        Ok(_) => match detect_import_scope(&resolved) {
+            Err(message) => message,
+            Ok(detected) if forced.is_some_and(|f| f != detected) => format!(
+                "Import file looks like {detected} data but --{} was specified.",
+                forced?
+            ),
+            Ok("plugin") => match apm_bundle_rs::load_verified_package_files(&resolved) {
+                Err(
+                    e @ (BundleError::Error(_)
+                    | BundleError::PathEscape(_)
+                    | BundleError::Symlink(_)
+                    | BundleError::Integrity(_)
+                    | BundleError::Zip(_)),
+                ) => e.message(),
+                _ => return None,
+            },
+            Ok(_) => return None,
+        },
+    };
+    if message.contains('\u{FFFD}')
+        || message.contains(" is not valid JSON: ")
+        || message.starts_with("EIO: ")
+    {
+        return None;
+    }
+    Some(Response::json(
+        client_error_status(&message),
+        &json!({ "error": "import_failed", "message": message }),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -262,6 +351,86 @@ mod tests {
             };
             assert_eq!(crate::handle(&request, &ctx), None, "{body}");
         }
+    }
+
+    /// Import hand-backs write nothing: no HOME, no temp folder, no change under the inputs.
+    #[test]
+    fn import_holds_write_nothing() {
+        let base = std::env::temp_dir().join(format!("agent-rs-import-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (home, tmp, files) = (base.join("home"), base.join("tmp"), base.join("files"));
+        std::fs::create_dir_all(files.join("pkg")).unwrap();
+        std::fs::create_dir_all(&tmp).unwrap();
+        std::fs::write(files.join("pkg/plugin.json"), r#"{"name":"pkg"}"#).unwrap();
+        std::fs::create_dir_all(files.join("yaml")).unwrap();
+        std::fs::write(files.join("yaml/plugin.json"), "{}").unwrap();
+        std::fs::write(files.join("yaml/apm.lock.yaml"), "a: [").unwrap();
+        std::fs::write(files.join("w.tar.gz"), "x").unwrap();
+        std::fs::write(files.join("file.txt"), "x").unwrap();
+        std::fs::write(files.join("bad.ap.json"), "{").unwrap();
+        std::fs::write(files.join("deep.ap.json"), "[".repeat(100_000)).unwrap();
+        std::fs::write(
+            files.join("surrogate.ap.json"),
+            r#"{"schema":"\ud800","files":{}}"#,
+        )
+        .unwrap();
+        let listing = || {
+            let mut out = Vec::new();
+            let mut stack = vec![base.clone()];
+            while let Some(dir) = stack.pop() {
+                for entry in std::fs::read_dir(&dir).unwrap() {
+                    let path = entry.unwrap().path();
+                    if path.is_dir() {
+                        stack.push(path.clone());
+                    }
+                    out.push(path);
+                }
+            }
+            out.sort();
+            out
+        };
+        let before = listing();
+        let (home_str, tmp_str) = (
+            home.to_string_lossy().into_owned(),
+            tmp.to_string_lossy().into_owned(),
+        );
+        let env = |name: &str| match name {
+            "HOME" => Some(home_str.clone()),
+            "TMPDIR" => Some(tmp_str.clone()),
+            _ => None,
+        };
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let at = |p: &str| files.join(p).to_string_lossy().into_owned();
+        for (path, scope) in [
+            ("rel/x.zip".to_owned(), None),
+            (at("a\u{FFFD}.zip"), None),
+            (at("a\0.zip"), None),
+            (at("file.txt/x.zip"), None),
+            (at("w.tar.gz"), None),
+            (at("w.tar.gz"), Some("workspace")),
+            (at("pkg"), None),
+            (at("pkg"), Some("plugin")),
+            (at("yaml"), None),
+            (at("bad.ap.json"), None),
+            (at("deep.ap.json"), None),
+            (at("surrogate.ap.json"), None),
+        ] {
+            let request = Request {
+                method: "POST".into(),
+                target: "/v1/migrate/import".into(),
+                headers: vec![("Authorization".into(), "Bearer t".into())],
+                body: serde_json::to_vec(&json!({ "path": path, "scope": scope })).unwrap(),
+            };
+            assert_eq!(crate::handle(&request, &ctx), None, "{path:?}");
+        }
+        assert_eq!(listing(), before);
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     /// The workspace export's holds leave nothing behind (no output, no output folder, no temp

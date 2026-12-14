@@ -1,0 +1,1 @@
+{"error":"invalid_scope","message":"Environments are no longer imported on their own: they are machine-local secret references. Use workspace to restore them with everything else."}

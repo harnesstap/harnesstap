@@ -1,0 +1,71 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d bare",
+    "d dir.ap.json",
+    "d extra",
+    "d link-pkg",
+    "d mismatch",
+    "d pkg",
+    "f array.ap.json 644 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "f bare/README.md 644 253b610bd786f2543252c8d4b45bb40eb375882587f825cb9ce1fd1241f66f1e",
+    "f bundle.zip 644 ee3a20bc47f5944764537f1e81284ace4069ea6058a629273a23389e8790334c",
+    "f dir.ap.json/plugin.json 644 8d7f0dca460e12895430b66e22d5233d79fa6f3e6b0cb6c2777ffeee6ac9315a",
+    "f encoding.ap.json 644 541efa4514723f9b6e33bddd4679489525b212952a001dddf11514dc5fc382ad",
+    "f escape.ap.json 644 7b5e59270d029ba32e567e073fab96a9fa0e5a820f17cbfdd5216f4dfeec321e",
+    "f extra/apm.lock.yaml 644 042829115c8af547e7154644cd01c061a69614af8086d8e841ebb8623c1003e1",
+    "f extra/notes.md 644 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+    "f extra/plugin.json 644 07a8dfd406a654f1916a2f07e24e83593c88c9557be16391cbc93fdd8bb091b6",
+    "f legacy.harnesstap.toml 644 cb78bd8a17f7b751fe0d4663366dcbc257204033ef7ddd64b1f2969573b5b2e2",
+    "f link-pkg/plugin.json 644 80446de9defe266473abfe9b69063954678140e815ecd03a9dcfe9812e782dd5",
+    "f mismatch/apm.lock.yaml 644 ea53aaec4e3d727630156d4060a1b1bf1afcc7ca126e23aa7a8a64460d72078d",
+    "f mismatch/plugin.json 644 038f822f6e666f320dc9aeac171fd97ed215f2d5d3afd1f41b835eb16b41c991",
+    "f nocontent.ap.json 644 edfe8b2e08632d52d64580b8d516850caeff57c3e01de5c2fdb0fce678593a71",
+    "f nofiles.ap.json 644 0cade58dc723b6e1d83623c3f7b484e885e42981332c62695a39d4a043bc1847",
+    "f notes.txt 644 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+    "f pkg/plugin.json 644 c6be37dd730666f8c0262f454def59529a7b3e596dc575886609c1a02c2c1a68",
+    "f schema.ap.json 644 dda91cd8548d03e59e80c60aa2aa4d2e9af2cbffb2fedf10e4932e139c0de177",
+    "f state.tar.gz 644 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+    "l link-pkg/alias.json -> plugin.json"
+  ]
+}
