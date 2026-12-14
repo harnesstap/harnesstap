@@ -170,6 +170,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         return Some(cors::with_cors(request, Response::empty(204)));
     }
     let target = Target::parse(&request.target)?;
+    // A body nested too deep overflows the stack where a route parses it; the original reads it.
+    if js_json_rs::nested_too_deep(&request.body) {
+        return None;
+    }
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,

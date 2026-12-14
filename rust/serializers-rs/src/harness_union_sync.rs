@@ -476,7 +476,10 @@ fn skipped_unowned_warnings(
         file_of
             .iter()
             .find(|(p, _)| *p == path)
-            .is_some_and(|(_, file)| semantically_matches_existing(&join(&[root_path, path]), file))
+            .is_some_and(|(_, file)| {
+                // The apply's plan already held on a file nested too deep to read.
+                semantically_matches_existing(&join(&[root_path, path]), file).unwrap_or(false)
+            })
     };
     materialized
         .skipped_files

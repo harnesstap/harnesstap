@@ -768,7 +768,7 @@ fn read_json_file(path: &str) -> Option<Value> {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
-    let Some(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)) else {
+    let Some(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) else {
         NESTED_TOO_DEEP.set(true);
         return None;
     };

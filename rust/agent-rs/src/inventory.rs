@@ -1101,7 +1101,7 @@ fn read_json_object(path: &str) -> Option<Option<Vec<(String, js_json_rs::JsonVa
     let Ok(bytes) = fs::read(path) else {
         return Some(None);
     };
-    match crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? {
+    match js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? {
         Ok(js_json_rs::JsonValue::Object(members)) => Some(Some(members)),
         _ => Some(None),
     }

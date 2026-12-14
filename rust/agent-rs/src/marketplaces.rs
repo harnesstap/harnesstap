@@ -109,7 +109,7 @@ fn read_marketplace_manifest(root: &str) -> Result<Option<Value>, ()> {
     let Ok(bytes) = std::fs::read(path) else {
         return Ok(None);
     };
-    let parsed = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)).ok_or(())?;
+    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)).ok_or(())?;
     Ok(parsed.ok().and_then(|v| v.to_value()))
 }
 
@@ -140,7 +140,7 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(Vec::new());
     };
-    let Ok(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? else {
+    let Ok(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
         return Some(Vec::new());
     };
     let Value::Object(known) = parsed.to_value()? else {
@@ -598,7 +598,7 @@ fn may_have_content_root(home_root: &str, name: &str) -> Option<bool> {
         &plugins,
         "known_marketplaces.json",
     ])) {
-        Ok(bytes) => crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))?.ok(),
+        Ok(bytes) => js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok(),
         Err(_) => None,
     };
     let Some(JsonValue::Object(known)) = known else {
@@ -649,7 +649,7 @@ fn fresh_catalog_plugins(harnesstap_dir: &str, name: &str, max_age_minutes: f64)
     {
         return None;
     }
-    let Value::Object(raw) = crate::body::parse_file_json(&text)?.ok()?.to_value()? else {
+    let Value::Object(raw) = js_json_rs::parse_bounded(&text)?.ok()?.to_value()? else {
         return None;
     };
     if raw.get("indexVersion").and_then(Value::as_f64) != Some(2.0) {

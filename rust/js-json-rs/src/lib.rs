@@ -448,7 +448,58 @@ pub fn parse(text: &str) -> Result<JsonValue, JsonSyntaxError> {
     parse_units(&units)
 }
 
+/// The deepest nesting [`parse_bounded`] reads: 128 arrays or objects open at once, about
+/// where `serde_json` stops (it refuses the 128th). Deeper, a value overflows the stack when
+/// dropped or converted (both recurse), where `JSON.parse` reads it.
+pub const MAX_DEPTH: usize = 128;
+
+/// `JSON.parse(text)` for text a user wrote, or `None` (the caller holds, so the original
+/// answers) when it opens more than [`MAX_DEPTH`] arrays or objects at once. Brackets inside
+/// strings do not count; text that is not JSON may give `None` where it would throw.
+pub fn parse_bounded(text: &str) -> Option<Result<JsonValue, JsonSyntaxError>> {
+    (!nested_too_deep(text.as_bytes())).then(|| parse(text))
+}
+
+/// Whether `text` opens more than [`MAX_DEPTH`] arrays or objects at once, brackets inside
+/// strings aside.
+pub fn nested_too_deep(text: &[u8]) -> bool {
+    let (mut depth, mut in_string, mut escaped) = (0usize, false, false);
+    for &b in text {
+        match b {
+            _ if escaped => escaped = false,
+            b'\\' if in_string => escaped = true,
+            b'"' => in_string = !in_string,
+            _ if in_string => {}
+            b'[' | b'{' => {
+                depth += 1;
+                if depth > MAX_DEPTH {
+                    return true;
+                }
+            }
+            b']' | b'}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    false
+}
+
 /// `JSON.parse` on a JavaScript string given as UTF-16 code units, lone surrogates and all.
 pub fn parse_units(units: &[u16]) -> Result<JsonValue, JsonSyntaxError> {
     Parser { src: units, pos: 0 }.parse()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_too_deep_is_none() {
+        let nest = |n: usize| format!("{}1{}", "[".repeat(n), "]".repeat(n));
+        assert!(parse_bounded(&nest(MAX_DEPTH)).unwrap().is_ok());
+        assert!(parse_bounded(&nest(MAX_DEPTH + 1)).is_none());
+        assert!(parse_bounded(&format!(r#"{{"a":"\ud800","b":{}}}"#, nest(200_000))).is_none());
+        let quoted = format!(r#"["\"{}\\"]"#, "[".repeat(200_000));
+        assert!(parse_bounded(&quoted).unwrap().is_ok());
+        assert!(parse_bounded("{").unwrap().is_err());
+    }
 }

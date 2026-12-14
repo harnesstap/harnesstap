@@ -122,7 +122,7 @@ pub(crate) fn handle_status(target: &Target, ctx: &Ctx) -> Option<Response> {
     if full && plugin_model_rs::profile::live_harness_files_in_home(&home) {
         return None;
     }
-    let active = plugin_model_rs::profile::active_profile_name(ctx.env)?;
+    let active = plugin_model_rs::profile::active_profile_name(ctx.env)??;
     // A hand-back never creates the library.
     if !std::path::Path::new(&db_rs::paths::db_path(ctx.env)).exists() {
         return None;

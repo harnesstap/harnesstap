@@ -154,7 +154,7 @@ pub(crate) fn handle_profile_plugin_add(
         )));
     }
     // The active profile also gets its marketplaces bootstrapped and the pin installed.
-    if crate::library_resource_detail::active_profile_name(ctx.env).as_deref()
+    if crate::library_resource_detail::active_profile_name(ctx.env)?.as_deref()
         == Some(plugin.name.as_str())
     {
         return None;

@@ -48,8 +48,8 @@ fn read_name_file(path: &str) -> Result<Option<String>, String> {
     let Ok(text) = std::fs::read_to_string(path) else {
         return Ok(None);
     };
-    let parsed = crate::body::parse_file_json(&text)
-        .ok_or_else(|| format!("{path}: JSON nested too deep"))?;
+    let parsed = js_json_rs::parse_bounded(&text)
+        .ok_or_else(|| held(&format!("{path} is JSON nested too deep to read")))?;
     Ok(match parsed.as_ref().ok().and_then(|v| v.get("name")) {
         Some(js_json_rs::JsonValue::String(s)) if !s.is_empty() => Some(s.clone()),
         _ => None,

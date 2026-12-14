@@ -231,15 +231,21 @@ fn marker_directory_for_source(root_path: &str, resource: &Value) -> JsResult<Op
     Ok(Some(dirname(&absolute)))
 }
 
-/// `readPluginTranslationMarker`: the `{type, name}` of each valid entry, or `None`.
-fn read_marker_entries(marker_path: &str) -> Option<Vec<(String, String)>> {
+/// `readPluginTranslationMarker`: the `{type, name}` of each valid entry, or `None`. Holds on
+/// a marker nested too deep to read.
+fn read_marker_entries(marker_path: &str) -> JsResult<Option<Vec<(String, String)>>> {
     // `existsSync` then `lstatSync().isFile()`: a link is never a file under lstat, so lstat decides
-    if !fs::symlink_metadata(marker_path).ok()?.is_file() {
-        return None;
-    }
-    let text = read_utf8(marker_path)?;
-    let parsed = js_json_rs::parse(&text).ok()?;
-    let js_json_rs::JsonValue::Object(_) = &parsed else {
+    let is_file = fs::symlink_metadata(marker_path).is_ok_and(|m| m.is_file());
+    let Some(text) = is_file.then(|| read_utf8(marker_path)).flatten() else {
+        return Ok(None);
+    };
+    let parsed = js_json_rs::parse_bounded(&text)
+        .ok_or_else(|| held(format!("would read {marker_path}, nested too deep")))?;
+    Ok(parsed.ok().and_then(|parsed| marker_entries(&parsed)))
+}
+
+fn marker_entries(parsed: &js_json_rs::JsonValue) -> Option<Vec<(String, String)>> {
+    let js_json_rs::JsonValue::Object(_) = parsed else {
         return None;
     };
     match parsed.get("schema") {
@@ -297,7 +303,7 @@ pub fn is_plugin_translated(ctx: &Ctx, root_path: &str, resource: &Value) -> JsR
         return Ok(false);
     };
     Ok(
-        read_marker_entries(&posix_join(&[&marker_dir, ".harnesstap"]))
+        read_marker_entries(&posix_join(&[&marker_dir, ".harnesstap"]))?
             .is_some_and(|entries| entries.iter().any(|(t, n)| t == kind && n == name)),
     )
 }

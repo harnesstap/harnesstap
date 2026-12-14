@@ -108,7 +108,7 @@ fn stored_catalog_plugins(harnesstap_dir: &str, name: &str) -> Option<Vec<JsonVa
     {
         return None;
     }
-    let parsed = crate::body::parse_file_json(&text)?;
+    let parsed = js_json_rs::parse_bounded(&text)?;
     // `serde_json` refuses infinite numbers.
     let checked = serde_json::from_str::<Value>(&text);
     if let Err(e) = &checked

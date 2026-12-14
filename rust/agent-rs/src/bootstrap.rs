@@ -83,7 +83,8 @@ fn ensure_default_profile_plugin(
         ..Default::default()
     };
     create_plugin(model, &input).ok()?;
-    Some(active_profile_name(env).is_none())
+    // Inside the caller's transaction: a hold rolls the plugin back.
+    Some(active_profile_name(env)?.is_none())
 }
 
 /// `dropAutoSeededHomeProfiles`.

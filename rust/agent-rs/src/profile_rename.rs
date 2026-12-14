@@ -104,9 +104,10 @@ pub(crate) fn handle_profile_rename(
             }),
         )
     };
+    // Read before the first write, so a file nested too deep holds with nothing renamed.
+    let was_active = crate::library_resource_detail::active_profile_name(ctx.env)?
+        .is_some_and(|active| active == old_name);
     if next_name == old_name {
-        let was_active = crate::library_resource_detail::active_profile_name(ctx.env)
-            .is_some_and(|active| active == old_name);
         return Some(renamed(was_active));
     }
     if plugin_model_rs::get_plugin_by_name(&mctx, next_name, None)
@@ -123,8 +124,6 @@ pub(crate) fn handle_profile_rename(
         &mctx, &old_name, next_name,
     )
     .ok()?;
-    let was_active = crate::library_resource_detail::active_profile_name(ctx.env)
-        .is_some_and(|active| active == old_name);
     if was_active {
         set_active_profile_name(ctx.env, next_name)?;
     }
@@ -156,5 +155,52 @@ mod tests {
         assert_eq!(rename_segment("/v1/profiles/a/b/rename"), None);
         assert_eq!(rename_segment("/v1/profiles/work"), None);
         assert_eq!(rename_segment("/v1/plugins/work/rename"), None);
+    }
+
+    /// An `active-profile.json` nested too deep holds before the library is renamed.
+    #[test]
+    fn active_profile_nested_too_deep_holds_before_any_write() {
+        let home =
+            std::env::temp_dir().join(format!("agent-rs-rename-deep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        crate::boot::boot(&env).unwrap();
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let rename = |name: &str| {
+            crate::handle(
+                &Request {
+                    method: "POST".into(),
+                    target: "/v1/profiles/global%20default/rename".into(),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: format!(r#"{{"name":"{name}"}}"#).into_bytes(),
+                },
+                &ctx,
+            )
+        };
+        let active = home.join(".harnesstap/active-profile.json");
+        let deep = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        let text = format!(r#"{{"name":"global default","j":{deep}}}"#);
+        std::fs::write(&active, &text).unwrap();
+        assert_eq!(rename("next"), None);
+        assert_eq!(std::fs::read_to_string(&active).unwrap(), text);
+        let db = open_library(&env).unwrap();
+        let named = |n: &str| {
+            plugin_model_rs::get_plugin_by_name(&model(&db, &env), n, None)
+                .unwrap()
+                .is_some()
+        };
+        assert!(named("global default") && !named("next"));
+        std::fs::write(&active, r#"{"name":"global default"}"#).unwrap();
+        assert_eq!(rename("next").unwrap().status, 200);
+        assert!(named("next"));
+        std::fs::remove_dir_all(&home).unwrap();
     }
 }

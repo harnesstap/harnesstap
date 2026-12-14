@@ -46,7 +46,7 @@ fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
     {
         return None;
     }
-    let Ok(parsed) = js_json_rs::parse(&text) else {
+    let Ok(parsed) = js_json_rs::parse_bounded(&text)? else {
         return Some(None);
     };
     let Value::Object(raw) = parsed.to_value()? else {
