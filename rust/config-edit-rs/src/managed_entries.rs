@@ -159,9 +159,10 @@ pub fn merge_managed_lists(
 }
 
 /// `liveJsonSection`: `key` of the live JSON object, or none when there is none or it does
-/// not parse.
-pub fn live_json_section(raw: Option<&str>, key: &str) -> Option<Value> {
-    parse_json_object(raw?)?.get(key).cloned()
+/// not parse. Errors with [`crate::HELD_JSONC`] as [`parse_json_object`] does.
+pub fn live_json_section(raw: Option<&str>, key: &str) -> Result<Option<Value>, String> {
+    let Some(raw) = raw else { return Ok(None) };
+    Ok(parse_json_object(raw)?.and_then(|map| map.get(key).cloned()))
 }
 
 /// `liveTomlSection`: `key` of the live TOML document, or none when there is none or it
@@ -278,7 +279,7 @@ pub fn drop_stale_server_fields(
         return Ok((existing.map(str::to_owned), recorded));
     };
     let live = match format {
-        ConfigFormat::Json => parse_json_object(existing),
+        ConfigFormat::Json => parse_json_object(existing)?,
         ConfigFormat::Toml => parse_toml(existing).ok(),
     };
     let Some(mut live) = live else {

@@ -51,6 +51,8 @@ pub enum LockError {
     Io(std::io::Error),
     /// The plugin model failed to read its database.
     Model(String),
+    /// `Held: ...`: the original reads a planned file differently (nothing is written).
+    Held(String),
 }
 
 impl std::fmt::Display for LockError {
@@ -60,7 +62,7 @@ impl std::fmt::Display for LockError {
             Self::Yaml(e) => write!(f, "{e:?}"),
             Self::Type(m) => f.write_str(m),
             Self::Io(e) => write!(f, "{e}"),
-            Self::Model(m) => f.write_str(m),
+            Self::Model(m) | Self::Held(m) => f.write_str(m),
         }
     }
 }
@@ -388,7 +390,8 @@ pub fn lockfile_from_resolution(
     let managed = extras
         .deployed_files
         .as_deref()
-        .map(deployed::deployed_managed_hashes);
+        .map(deployed::deployed_managed_hashes)
+        .transpose()?;
     let resource_map_hash = resource_map_hash(&plain_resources(result))?;
     let git_locks = extras.git_locks.as_deref();
     let plugins = result

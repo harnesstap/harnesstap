@@ -80,16 +80,21 @@ pub(crate) fn deployed_file_hashes(files: &[DeployedFile]) -> Vec<(String, Strin
 }
 
 /// `managedHash`: the hash of the keys HarnessTap writes in a shared file.
-fn managed_hash(file: &DeployedFile) -> Option<String> {
-    let shape = file.managed_keys.as_ref()?;
-    let projection = config_edit_rs::managed_keys_projection(&file.path, &file.content, shape)?;
-    Some(sha256_envelope(&projection))
+fn managed_hash(file: &DeployedFile) -> Result<Option<String>, LockError> {
+    let Some(shape) = file.managed_keys.as_ref() else {
+        return Ok(None);
+    };
+    let projection = config_edit_rs::managed_keys_projection(&file.path, &file.content, shape)
+        .map_err(LockError::Held)?;
+    Ok(projection.map(|p| sha256_envelope(&p)))
 }
 
 /// `deployedManagedHashes`: per path (sorted by `localeCompare`, the last file wins, as a
 /// `Map` keeps the first position), the managed hash when the file is a shared config,
 /// written into a plain object (`__proto__` is swallowed).
-pub(crate) fn deployed_managed_hashes(files: &[DeployedFile]) -> Vec<(String, String)> {
+pub(crate) fn deployed_managed_hashes(
+    files: &[DeployedFile],
+) -> Result<Vec<(String, String)>, LockError> {
     let mut sorted: Vec<&DeployedFile> = files.iter().collect();
     sorted.sort_by(|a, b| collate_rs::locale_compare(&a.path, &b.path));
     let mut last: Vec<(&str, &DeployedFile)> = Vec::new();
@@ -104,14 +109,14 @@ pub(crate) fn deployed_managed_hashes(files: &[DeployedFile]) -> Vec<(String, St
         if path == "__proto__" {
             continue;
         }
-        if let Some(hash) = managed_hash(file) {
+        if let Some(hash) = managed_hash(file)? {
             hashes.insert(path.to_owned(), Value::String(hash));
         }
     }
-    emit_rs::js::ordered_entries(&hashes)
+    Ok(emit_rs::js::ordered_entries(&hashes)
         .into_iter()
         .map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_owned()))
-        .collect()
+        .collect())
 }
 
 /// `record[key]` on a plain object holding `entries`: an own string, an
@@ -166,7 +171,7 @@ pub fn diff_deployed_file_hashes(
     expected_managed: Option<&[(String, String)]>,
 ) -> Result<Vec<DeployedHashIssue>, LockError> {
     let planned = deployed_file_hashes(files);
-    let planned_managed = deployed_managed_hashes(files);
+    let planned_managed = deployed_managed_hashes(files)?;
     let planned_hash = |p: &str| {
         planned
             .iter()

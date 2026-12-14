@@ -22,6 +22,12 @@ fn obj(v: &Value) -> Map<String, Value> {
     }
 }
 
+/// Whether the port holds ([`HELD_JSONC`]) on a recorded input that has a number past `f64`:
+/// the original reads it as `Infinity`, the port would read `null`.
+fn held_past_f64(got: &Value, input: Option<&str>) -> bool {
+    got == &json!({ "err": HELD_JSONC }) && input.is_some_and(|t| t.contains("1e400"))
+}
+
 fn result(r: Result<String, String>) -> Value {
     match r {
         Ok(s) => json!({ "ok": s }),
@@ -117,7 +123,10 @@ fn replays_json_cases() {
     for (i, c) in cases.iter().enumerate() {
         let raw = c["raw"].as_str();
         let got = match c["fn"].as_str().unwrap() {
-            "parse" => parse_json_object(raw.unwrap()).map_or(Value::Null, Value::Object),
+            "parse" => match parse_json_object(raw.unwrap()) {
+                Ok(map) => map.map_or(Value::Null, Value::Object),
+                Err(e) => json!({ "err": e }),
+            },
             "overlay" => {
                 let opts = &c["opts"];
                 let keys: Vec<String> = opts
@@ -136,7 +145,7 @@ fn replays_json_cases() {
             )),
             other => panic!("{other}"),
         };
-        if norm(&got) != norm(&c["out"]) {
+        if norm(&got) != norm(&c["out"]) && !held_past_f64(&got, raw) {
             failures.push(format!(
                 "#{i} {} {:?}\n  want {}\n  got  {got}",
                 c["fn"], raw, c["out"]
@@ -204,15 +213,17 @@ fn replays_managed_key_cases() {
                 let keys: Vec<String> = serde_json::from_value(c["keys"].clone()).unwrap();
                 managed_key_shape(&obj(&c["overlay"]), &keys)
             }
-            "project" => managed_keys_projection(
+            "project" => match managed_keys_projection(
                 c["path"].as_str().unwrap(),
                 c["content"].as_str().unwrap(),
                 &c["shape"],
-            )
-            .map_or(Value::Null, Value::String),
+            ) {
+                Ok(projection) => projection.map_or(Value::Null, Value::String),
+                Err(e) => json!({ "err": e }),
+            },
             other => panic!("{other}"),
         };
-        if got != c["out"] {
+        if got != c["out"] && !held_past_f64(&got, c["content"].as_str()) {
             failures.push(format!(
                 "#{i} {}\n  want {}\n  got  {got}",
                 c["fn"], c["out"]

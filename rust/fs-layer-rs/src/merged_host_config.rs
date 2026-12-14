@@ -158,7 +158,7 @@ pub fn merge_claude_settings_content(
     record: Option<&Map<String, Value>>,
     recorded: Option<&mut Map<String, Value>>,
 ) -> Result<String, String> {
-    let Some(mut generated) = parse_json_object(generated_raw) else {
+    let Some(mut generated) = parse_json_object(generated_raw)? else {
         return Ok(generated_raw.to_owned());
     };
     if let Some(Value::Object(hooks)) = generated.get("hooks") {
@@ -180,7 +180,7 @@ pub fn merge_claude_settings_content(
         }
     }
     let (permission_section, mut permission_recorded) = merge_managed_lists(
-        live_json_section(existing_raw, "permissions").as_ref(),
+        live_json_section(existing_raw, "permissions")?.as_ref(),
         &lists,
         record,
         "permissions",
@@ -203,7 +203,7 @@ pub fn merge_claude_settings_content(
         _ => &no_events,
     };
     let (hook_section, mut hook_recorded) = merge_managed_lists(
-        live_json_section(existing_raw, "hooks").as_ref(),
+        live_json_section(existing_raw, "hooks")?.as_ref(),
         events,
         record,
         "hooks",
@@ -229,7 +229,7 @@ pub fn merge_claude_user_json_content(
     existing_raw: Option<&str>,
     generated_raw: &str,
 ) -> Result<String, String> {
-    let Some(generated) = parse_json_object(generated_raw) else {
+    let Some(generated) = parse_json_object(generated_raw)? else {
         return Ok(existing_raw.unwrap_or(generated_raw).to_owned());
     };
     overlay_json_preserving_format(existing_raw, &generated, &merge_keys(&["mcpServers"]))
@@ -240,7 +240,7 @@ pub fn merge_muse_settings_content(
     existing_raw: Option<&str>,
     generated_raw: &str,
 ) -> Result<String, String> {
-    let Some(generated) = parse_json_object(generated_raw) else {
+    let Some(generated) = parse_json_object(generated_raw)? else {
         return Ok(generated_raw.to_owned());
     };
     let mut overlay = Map::new();
@@ -257,7 +257,7 @@ pub fn merge_minimax_mcp_content(
     existing_raw: Option<&str>,
     generated_raw: &str,
 ) -> Result<String, String> {
-    let Some(generated) = parse_json_object(generated_raw) else {
+    let Some(generated) = parse_json_object(generated_raw)? else {
         return Ok(generated_raw.to_owned());
     };
     overlay_json_preserving_format(existing_raw, &generated, &merge_keys(&["mcpServers"]))

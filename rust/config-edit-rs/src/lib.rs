@@ -202,16 +202,23 @@ fn not_an_object(value: &Value) -> Value {
 
 /// `managedKeysProjection(path, content, shape)`: the canonical JSON of the values `shape`
 /// names in the file (`.toml` paths parse as TOML, others as JSON), or `None` when it does not
-/// parse.
-pub fn managed_keys_projection(path: &str, content: &str, shape: &Value) -> Option<String> {
+/// parse. Errors with [`HELD_JSONC`] as [`parse_json_object`] does.
+pub fn managed_keys_projection(
+    path: &str,
+    content: &str,
+    shape: &Value,
+) -> Result<Option<String>, String> {
     // `/\.toml$/i`.
     let toml = path.len() >= 5
         && path.is_char_boundary(path.len() - 5)
         && path[path.len() - 5..].eq_ignore_ascii_case(".toml");
     let parsed = if toml {
-        parse_toml(content).ok()?
+        parse_toml(content).ok()
     } else {
         parse_json_object(content)?
+    };
+    let Some(parsed) = parsed else {
+        return Ok(None);
     };
     let empty = Map::new();
     let shape_map = shape.as_object().unwrap_or(&empty);
@@ -259,7 +266,7 @@ pub fn managed_keys_projection(path: &str, content: &str, shape: &Value) -> Opti
     let mut doc = Map::new();
     doc.insert("shape".into(), shape.clone());
     doc.insert("values".into(), Value::Object(projection));
-    canonical_json(Some(&Value::Object(doc)))
+    Ok(canonical_json(Some(&Value::Object(doc))))
 }
 
 /// `jsonValuesEqual(left, right)`.
@@ -267,12 +274,17 @@ pub fn json_values_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
     canonical_json(left) == canonical_json(right)
 }
 
+/// The error of a JSON read the original makes differently: a lone surrogate escape, a number
+/// past `f64` or nesting past 128. Nothing is written; the original answers.
+pub const HELD_JSONC: &str = "Held: only the original reads this JSON file identically";
+
 /// `parseJsonObject(raw)`: the object, or `None` when the text has any JSONC error or is not
-/// an object.
-pub fn parse_json_object(raw: &str) -> Option<Map<String, Value>> {
+/// an object. Errors with [`HELD_JSONC`] where the original reads the text differently.
+pub fn parse_json_object(raw: &str) -> Result<Option<Map<String, Value>>, String> {
     match jsonc::parse(raw) {
-        (Some(Value::Object(map)), false) => Some(map),
-        _ => None,
+        (_, _, true) => Err(HELD_JSONC.to_owned()),
+        (Some(Value::Object(map)), false, false) => Ok(Some(map)),
+        _ => Ok(None),
     }
 }
 
@@ -467,7 +479,8 @@ pub fn is_unparseable(error: &str) -> bool {
 }
 
 /// `overlayJsonPreservingFormat(existingRaw, overlay, { mergeObjectKeys })`: errors with
-/// [`UNPARSEABLE_JSON`] when the live text is not blank and does not parse as an object.
+/// [`UNPARSEABLE_JSON`] when the live text is not blank and does not parse as an object, and
+/// with [`HELD_JSONC`] as [`parse_json_object`] does.
 pub fn overlay_json_preserving_format(
     existing_raw: Option<&str>,
     overlay: &Map<String, Value>,
@@ -476,19 +489,20 @@ pub fn overlay_json_preserving_format(
     let Some(raw) = existing_raw.filter(|r| !emit_rs::js::trim(r).is_empty()) else {
         return Ok(stringify_new_json(overlay));
     };
-    let Some(existing) = parse_json_object(raw) else {
+    let Some(existing) = parse_json_object(raw)? else {
         return Err(UNPARSEABLE_JSON.to_owned());
     };
     let merged = overlay_records(&existing, overlay, merge_object_keys);
     apply_json_object_preserving_format(raw, &existing, &merged, merge_object_keys, false)
 }
 
-/// `applyJsonObjectUpdatePreservingFormat(existingRaw, next)`.
+/// `applyJsonObjectUpdatePreservingFormat(existingRaw, next)`. Errors with [`HELD_JSONC`]
+/// as [`parse_json_object`] does, rather than replacing the file.
 pub fn apply_json_object_update_preserving_format(
     existing_raw: &str,
     next: &Map<String, Value>,
 ) -> Result<String, String> {
-    match parse_json_object(existing_raw) {
+    match parse_json_object(existing_raw)? {
         None => Ok(stringify_new_json(next)),
         Some(existing) => {
             apply_json_object_preserving_format(existing_raw, &existing, next, &[], true)
@@ -1104,5 +1118,45 @@ mod tests {
             Value::Object(record_from_path(&p(&["a", ""]), &v)),
             json!({"a": {}})
         );
+    }
+
+    /// JSONC the original reads differently holds, comments and trailing commas aside; every
+    /// writer holds before it edits.
+    #[test]
+    fn jsonc_the_original_reads_differently_holds() {
+        let held = Some(super::HELD_JSONC.to_owned());
+        let nest = |n: usize| format!("{{\"a\": {}1{}}}", "[".repeat(n - 1), "]".repeat(n - 1));
+        let holds = [
+            "// c\n{\"a\": \"x\\ud800\", /* b */}".to_owned(),
+            "{\"\\udc00\": 1,}".to_owned(),
+            "// c\n{\"a\": 1e400}".to_owned(),
+            format!("{{\"a\": -{}}}", "9".repeat(400)),
+            nest(129),
+            nest(100_000),
+        ];
+        for text in &holds {
+            assert_eq!(super::parse_json_object(text).err(), held, "{text}");
+            let overlay = serde_json::Map::from_iter([("b".to_owned(), json!(1))]);
+            let edited = super::overlay_json_preserving_format(Some(text), &overlay, &[]);
+            assert_eq!(edited.err(), held);
+            let edited = super::apply_json_object_update_preserving_format(text, &overlay);
+            assert_eq!(edited.err(), held);
+            let section = super::managed_entries::live_json_section(Some(text), "a");
+            assert_eq!(section.err(), held);
+        }
+        let reads = [
+            "// c\n{\"a\": \"\\ud83d\\ude00\",}".to_owned(),
+            "{\"a\": 1e308}".to_owned(),
+            nest(128),
+            format!(
+                "// [[[ \" {{\n{{\"s\": \"[[[[\", \"a\": {}1{}}}",
+                "[".repeat(127),
+                "]".repeat(127)
+            ),
+        ];
+        for text in &reads {
+            let got = super::parse_json_object(text);
+            assert!(matches!(got, Ok(Some(_))), "{text}: {got:?}");
+        }
     }
 }

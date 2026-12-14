@@ -29,7 +29,11 @@ const PROTOTYPE_KEYS: [&str; 12] = [
 /// Whether the port answers as the original would: a name `in` also matches on the prototype,
 /// and a `__proto__` key in the text changes what the original's parser builds.
 pub(crate) fn is_portable(content: &str, resource: &Resource) -> bool {
-    !PROTOTYPE_KEYS.contains(&resource.name.as_str()) && !content.contains("__proto__")
+    !PROTOTYPE_KEYS.contains(&resource.name.as_str())
+        && !content.contains("__proto__")
+        // JSON only the original reads identically (a lone surrogate escape, a number past
+        // `f64`, deep nesting).
+        && parse_json_object(content).is_ok()
 }
 
 /// The edited text and whether no keys remain, or the reason it cannot be edited.
@@ -44,7 +48,10 @@ pub(crate) fn try_edit_aggregate_content(
         || trimmed.starts_with('[')
     {
         // A text JSONC rejects is never strict JSON either, and an array is not an object.
-        let parsed = parse_json_object(content).ok_or(UNIDENTIFIED)?;
+        let parsed = parse_json_object(content)
+            .ok()
+            .flatten()
+            .ok_or(UNIDENTIFIED)?;
         let next = strip_json_object(&parsed, resource).ok_or(UNIDENTIFIED)?;
         let text =
             apply_json_object_update_preserving_format(content, &next).map_err(|_| UNIDENTIFIED)?;
@@ -235,5 +242,7 @@ mod tests {
         let gh = resource("mcp_server", "gh", "", "");
         assert!(!is_portable(r#"{"__proto__":{}}"#, &gh));
         assert!(is_portable(r#"{"gh":{}}"#, &gh));
+        assert!(!is_portable("// c\n{\"gh\":{\"x\":\"\\ud800\"}}", &gh));
+        assert!(!is_portable(r#"{"gh":{"x":1e400}}"#, &gh));
     }
 }

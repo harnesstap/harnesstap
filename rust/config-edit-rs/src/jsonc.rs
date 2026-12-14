@@ -345,12 +345,20 @@ enum Event {
     Error,
 }
 
-/// `visit(text, visitor, { allowTrailingComma })`, collecting the events in order.
-fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
+/// How many arrays or objects [`visit`] opens at once before it holds (`js_json_rs::MAX_DEPTH`).
+const MAX_DEPTH: usize = 128;
+
+/// `visit(text, visitor, { allowTrailingComma })`, collecting the events in order, and whether
+/// the original reads the text differently: a lone surrogate escape in a string or key (kept
+/// by the original, U+FFFD here), a number past `f64` (`Infinity` there, `null` here), or
+/// nesting past [`MAX_DEPTH`] (the rest is skipped rather than recursed into).
+fn visit(text: &[u16], allow_trailing_comma: bool) -> (Vec<Event>, bool) {
     struct P<'a> {
         s: Scanner<'a>,
         events: Vec<Event>,
         trailing: bool,
+        held: bool,
+        depth: usize,
     }
     impl P<'_> {
         fn off(&self) -> usize {
@@ -387,13 +395,17 @@ fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
                 }
             }
         }
-        fn value_string(&self) -> String {
-            String::from_utf16_lossy(&self.s.value)
+        fn value_string(&mut self) -> String {
+            String::from_utf16(&self.s.value).unwrap_or_else(|_| {
+                self.held = true;
+                String::from_utf16_lossy(&self.s.value)
+            })
         }
         fn parse_literal(&mut self) -> bool {
             let value = match self.s.token {
                 Tok::Num => {
                     let n = emit_rs::js::string_to_number(&self.value_string());
+                    self.held |= n.is_infinite();
                     if n.is_nan() {
                         self.handle_error(&[], &[]);
                         emit_rs::js::number_value(0.0)
@@ -416,8 +428,9 @@ fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
                 self.handle_error(&[], &[Tok::CloseBrace, Tok::Comma]);
                 return false;
             }
+            let name = self.value_string();
             self.events
-                .push(Event::Property(self.value_string(), self.off(), self.len()));
+                .push(Event::Property(name, self.off(), self.len()));
             self.scan_next();
             if self.s.token == Tok::Colon {
                 self.events.push(Event::Separator(b':', self.off()));
@@ -431,6 +444,19 @@ fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
             true
         }
         fn parse_container(&mut self, object: bool) -> bool {
+            if self.depth == MAX_DEPTH {
+                self.held = true;
+                while self.s.token != Tok::Eof {
+                    self.s.scan();
+                }
+                return true;
+            }
+            self.depth += 1;
+            let ok = self.parse_container_body(object);
+            self.depth -= 1;
+            ok
+        }
+        fn parse_container_body(&mut self, object: bool) -> bool {
             let (close, begin) = if object {
                 (Tok::CloseBrace, Event::ObjectBegin(self.off()))
             } else {
@@ -479,11 +505,9 @@ fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
                 Tok::OpenBracket => self.parse_container(false),
                 Tok::OpenBrace => self.parse_container(true),
                 Tok::Str => {
-                    self.events.push(Event::Literal(
-                        Value::String(self.value_string()),
-                        self.off(),
-                        self.len(),
-                    ));
+                    let value = self.value_string();
+                    self.events
+                        .push(Event::Literal(Value::String(value), self.off(), self.len()));
                     self.scan_next();
                     true
                 }
@@ -495,20 +519,14 @@ fn visit(text: &[u16], allow_trailing_comma: bool) -> Vec<Event> {
         s: Scanner::new(text),
         events: Vec::new(),
         trailing: allow_trailing_comma,
+        held: false,
+        depth: 0,
     };
     p.scan_next();
-    if p.s.token == Tok::Eof {
-        p.handle_error(&[], &[]);
-        return p.events;
-    }
-    if !p.parse_value() {
-        p.handle_error(&[], &[]);
-        return p.events;
-    }
-    if p.s.token != Tok::Eof {
+    if p.s.token == Tok::Eof || !p.parse_value() || p.s.token != Tok::Eof {
         p.handle_error(&[], &[]);
     }
-    p.events
+    (p.events, p.held)
 }
 
 fn utf16(text: &str) -> Vec<u16> {
@@ -523,9 +541,9 @@ pub(crate) fn js_assign(map: &mut Map<String, Value>, key: &str, value: Value) {
     }
 }
 
-/// `parse(text, errors, { allowTrailingComma: true })`: the value and whether any error was
-/// reported.
-pub fn parse(text: &str) -> (Option<Value>, bool) {
+/// `parse(text, errors, { allowTrailingComma: true })`: the value, whether any error was
+/// reported, and whether the original reads the text differently (see [`visit`]).
+pub fn parse(text: &str) -> (Option<Value>, bool, bool) {
     enum Frame {
         Arr(Vec<Value>),
         Obj(Map<String, Value>, Option<String>),
@@ -543,7 +561,8 @@ pub fn parse(text: &str) -> (Option<Value>, bool) {
     let mut stack: Vec<Frame> = Vec::new();
     let mut root = None;
     let mut errors = false;
-    for event in visit(&utf16(text), true) {
+    let (events, held) = visit(&utf16(text), true);
+    for event in events {
         match event {
             Event::ObjectBegin(_) => stack.push(Frame::Obj(Map::new(), None)),
             Event::ArrayBegin(_) => stack.push(Frame::Arr(Vec::new())),
@@ -567,7 +586,7 @@ pub fn parse(text: &str) -> (Option<Value>, bool) {
             Event::Error => errors = true,
         }
     }
-    (root, errors)
+    (root, errors, held)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -605,7 +624,8 @@ fn type_name(value: &Value) -> &'static str {
 }
 
 impl Tree {
-    fn parse(text: &[u16]) -> Tree {
+    /// `None` where the original reads the text differently (see [`visit`]).
+    fn parse(text: &[u16]) -> Option<Tree> {
         let mut nodes = vec![Node {
             kind: Kind::Array,
             type_name: "array",
@@ -642,7 +662,11 @@ impl Tree {
             nodes[parent].children.push(id);
             id
         };
-        for event in visit(text, false) {
+        let (events, held) = visit(text, false);
+        if held {
+            return None;
+        }
+        for event in events {
             let is_object_end = matches!(event, Event::ObjectEnd(..));
             match event {
                 Event::ObjectBegin(offset) => {
@@ -709,7 +733,7 @@ impl Tree {
                 Event::Error => {}
             }
         }
-        Tree { nodes }
+        Some(Tree { nodes })
     }
 
     fn root(&self) -> Option<usize> {
@@ -1028,7 +1052,9 @@ pub fn modify(
     options: &Formatting,
 ) -> Result<String, String> {
     let text16 = utf16(text);
-    let tree = Tree::parse(&text16);
+    let Some(tree) = Tree::parse(&text16) else {
+        return Err(crate::HELD_JSONC.to_owned());
+    };
     let root = tree.root();
     let mut path = path.to_vec();
     let mut value = value.cloned();
@@ -1153,7 +1179,8 @@ mod tests {
 
     #[test]
     fn parses_with_comments_and_trailing_commas() {
-        let (v, errors) = parse("{\n // c\n \"a\": [1, 2,], /* b */ \"b\": {\"__proto__\": 1},\n}");
+        let (v, errors, _) =
+            parse("{\n // c\n \"a\": [1, 2,], /* b */ \"b\": {\"__proto__\": 1},\n}");
         assert!(!errors);
         assert_eq!(v, Some(json!({"a": [1, 2], "b": {}})));
         assert!(parse("{\"a\": }").1);
