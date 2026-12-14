@@ -75,3 +75,8 @@ fn cursor_mcp_json_only_json_parse_reads_holds() {
 fn codex_hooks_json_only_json_parse_reads_holds() {
     check("codex", "codex", ".codex/hooks.json", false);
 }
+
+#[test]
+fn roo_mcp_json_only_json_parse_reads_holds() {
+    check("roo", "roo", ".roo/mcp.json", false);
+}

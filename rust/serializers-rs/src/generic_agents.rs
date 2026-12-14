@@ -356,10 +356,13 @@ impl GenericAgentsSerializer {
         let Some(content) = b.read_file(full_path).filter(|c| !c.is_empty()) else {
             return Ok(Vec::new());
         };
-        let document = match parse_json_object(&content) {
-            Some(map) => Value::Object(map),
-            None => match parse_user_json(&content, full_path)? {
-                Some(v) => v,
+        // Plain JSON first, so a file only `JSON.parse` reads holds: the JSONC parser
+        // would read it with `\ud800` as U+FFFD and `1e400` as null. Valid JSON reads
+        // the same through either parser, so the original's JSONC-first order is kept.
+        let document = match parse_user_json(&content, full_path)? {
+            Some(v) => v,
+            None => match parse_json_object(&content) {
+                Some(map) => Value::Object(map),
                 None => return Ok(Vec::new()),
             },
         };
