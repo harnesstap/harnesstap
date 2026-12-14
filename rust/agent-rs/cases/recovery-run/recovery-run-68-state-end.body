@@ -1,0 +1,57 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"description\\\":\\\"App\\\",\\\"tags\\\":[],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"app\",\"1.0.0\",\"\",\"\",\"App\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"existing\",\"1.0.0\",\"\",\"\",\"Here already\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"fresh\",\"1.0.0\",\"\",\"\",\"Created to satisfy app\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"frozen\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"ov\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"x\\\",\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{\\\"versions\\\":{\\\"kid\\\":\\\"1.0.0\\\"},\\\"resources\\\":{}}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"plugin\",\"cat\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"catalog\\\"}\",\"composition:plugin\",\"acme/tools\",\"marketplace_link\",\"acme/tools/cat\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dup\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"catalog\\\"}\",\"composition:plugin\",\"a/x\",\"marketplace_link\",\"a/x/dup\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"dup\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"catalog\\\"}\",\"composition:plugin\",\"b/y\",\"marketplace_link\",\"b/y/dup\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"gt\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"git\\\"}\",\"composition:plugin\",\"github.com/o\",\"marketplace_link\",\"https://github.com/o/gt.git/\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"kid\",\"Dependency: kid\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"mk\",\"\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"market\\\"}\",\"composition:plugin\",\"market\",\"marketplace_link\",\"mk@market\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

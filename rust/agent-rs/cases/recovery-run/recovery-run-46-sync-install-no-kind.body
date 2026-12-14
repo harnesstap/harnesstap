@@ -1,0 +1,1 @@
+{"error":"recovery_failed","message":"Automated sync-install is only supported for marketplace, catalog and git dependencies. Create or import kid first (ht plugin create kid)."}

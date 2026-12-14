@@ -32,16 +32,40 @@ pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) ->
     }
     let not_found =
         |message: String| Response::json(404, &json!({"error": "not_found", "message": message}));
-    // `isEmptyBuiltinProfile`.
-    if emit_rs::js::trim(&name) == CLEARED_GLOBAL_PROFILE_NAME {
-        return Some(not_found(format!(
-            "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
-        )));
+    if let Some(message) = reserved_name_error(&name) {
+        return Some(not_found(message));
     }
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, &name).ok()? else {
-        return Some(not_found(format!("Plugin not found: {name}")));
+    Some(match tag_profile_command(&mctx, &name)? {
+        Ok((plugin_id, tags)) => {
+            Response::json(200, &json!({"plugin_id": plugin_id, "tags": tags}))
+        }
+        Err(message) => not_found(message),
+    })
+}
+
+/// `isEmptyBuiltinProfile`: the `ProfileReservedNameError` message, checked before the library
+/// opens.
+fn reserved_name_error(name: &str) -> Option<String> {
+    (emit_rs::js::trim(name) == CLEARED_GLOBAL_PROFILE_NAME).then(|| {
+        format!(
+            "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
+        )
+    })
+}
+
+/// `tagProfileCommand`: `Ok((plugin_id, tags))`, `Err(message)` where it throws, `None` (hold)
+/// where the library cannot be read or written.
+pub(crate) fn tag_profile_command(
+    mctx: &models_rs::Ctx,
+    name: &str,
+) -> Option<Result<(String, Vec<String>), String>> {
+    if let Some(message) = reserved_name_error(name) {
+        return Some(Err(message));
+    }
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(mctx, name).ok()? else {
+        return Some(Err(format!("Plugin not found: {name}")));
     };
     let mut tags: Vec<String> = Vec::new();
     for tag in plugin
@@ -54,11 +78,8 @@ pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) ->
             tags.push(tag.to_owned());
         }
     }
-    plugin_model_rs::set_plugin_tags(&mctx, &plugin.id, &tags).ok()?;
-    Some(Response::json(
-        200,
-        &json!({"plugin_id": plugin.id, "tags": tags}),
-    ))
+    plugin_model_rs::set_plugin_tags(mctx, &plugin.id, &tags).ok()?;
+    Some(Ok((plugin.id, tags)))
 }
 
 #[cfg(test)]

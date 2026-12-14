@@ -34,7 +34,7 @@ fn failed(message: String) -> Option<Response> {
 }
 
 /// A string the original may echo but the port cannot: U+FFFD (maybe a lone surrogate) or NUL.
-fn unechoable(value: &str) -> bool {
+pub(crate) fn unechoable(value: &str) -> bool {
     value.contains(['\u{FFFD}', '\0'])
 }
 
