@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/recovery/run"
+body = '{"root": "nope", "action": {"id": "override-resource", "label": "Fix it", "rootName": "app", "key": "k", "winnerPluginName": "w"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

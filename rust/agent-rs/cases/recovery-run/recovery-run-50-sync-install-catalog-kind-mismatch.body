@@ -1,0 +1,1 @@
+{"error":"recovery_failed","message":"Cannot pull mk from catalog: no catalog dependency on app. Use a fully qualified selector (org/catalog/mk)."}

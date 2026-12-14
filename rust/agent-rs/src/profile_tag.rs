@@ -30,18 +30,30 @@ pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) ->
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    let not_found =
-        |message: String| Response::json(404, &json!({"error": "not_found", "message": message}));
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    Some(match tag_profile_command(&mctx, &name)? {
+        Ok((plugin_id, tags)) => {
+            Response::json(200, &json!({"plugin_id": plugin_id, "tags": tags}))
+        }
+        Err(message) => Response::json(404, &json!({"error": "not_found", "message": message})),
+    })
+}
+
+/// `tagProfileCommand`: `Ok((plugin_id, tags))`, `Err(message)` where it throws, `None` (hold)
+/// where the library cannot be read or written.
+pub(crate) fn tag_profile_command(
+    mctx: &models_rs::Ctx,
+    name: &str,
+) -> Option<Result<(String, Vec<String>), String>> {
     // `isEmptyBuiltinProfile`.
-    if emit_rs::js::trim(&name) == CLEARED_GLOBAL_PROFILE_NAME {
-        return Some(not_found(format!(
+    if emit_rs::js::trim(name) == CLEARED_GLOBAL_PROFILE_NAME {
+        return Some(Err(format!(
             "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
         )));
     }
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, &name).ok()? else {
-        return Some(not_found(format!("Plugin not found: {name}")));
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(mctx, name).ok()? else {
+        return Some(Err(format!("Plugin not found: {name}")));
     };
     let mut tags: Vec<String> = Vec::new();
     for tag in plugin
@@ -54,11 +66,8 @@ pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) ->
             tags.push(tag.to_owned());
         }
     }
-    plugin_model_rs::set_plugin_tags(&mctx, &plugin.id, &tags).ok()?;
-    Some(Response::json(
-        200,
-        &json!({"plugin_id": plugin.id, "tags": tags}),
-    ))
+    plugin_model_rs::set_plugin_tags(mctx, &plugin.id, &tags).ok()?;
+    Some(Ok((plugin.id, tags)))
 }
 
 #[cfg(test)]

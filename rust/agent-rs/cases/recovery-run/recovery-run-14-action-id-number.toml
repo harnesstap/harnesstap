@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/recovery/run"
+body = '{"root": "app", "action": {"id": 1, "label": "x"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

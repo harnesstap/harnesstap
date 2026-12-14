@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/recovery/run"
+body = '{"root": "app", "action": {"id": "tag-as-profile", "label": "Fix it", "pluginName": "ov"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

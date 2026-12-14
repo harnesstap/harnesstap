@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/recovery/run"
+body = '{"root": "app@1.0.0", "action": {"id": "detach-dependency", "label": "Fix it", "pluginName": " kid ", "rootName": "app"}, "chosenVersion": "x", "projectPath": "/tmp"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

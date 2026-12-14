@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/recovery/run"
+body = '{"root": "01JDT000000000000000000003", "action": {"id": "clear-override", "label": "Fix it", "pluginName": "other", "rootName": "ov"}}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
