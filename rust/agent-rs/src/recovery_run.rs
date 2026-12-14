@@ -14,7 +14,9 @@
 //! `sync-install` that installs (one catalog match, marketplace or git pins: the network), a
 //! root or `pluginName` holding U+FFFD (maybe a lone surrogate the original echoes) or NUL,
 //! an overrides cell the port does not read as the original does, and a library that cannot be
-//! read or written. Every hold comes before the first write.
+//! read or written. Every hold comes before the first write, but for a library error between
+//! `removeDependency`'s dirty mark and its detach (the original's own two steps, idempotent when
+//! it runs again).
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
