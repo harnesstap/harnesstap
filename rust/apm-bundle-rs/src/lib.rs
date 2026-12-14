@@ -515,7 +515,8 @@ fn files_from_directory(package_dir: &str) -> R<Vec<(String, Vec<u8>)>> {
             if e.name == "BundleSymlinkError" {
                 BundleError::Symlink(e.message)
             } else {
-                BundleError::Error(e.message)
+                // Rust I/O text, not Node's: the original answers these, so hold.
+                BundleError::Held(e.message)
             }
         })?;
     paths.sort_by(|a, b| utf16_cmp(a, b));
@@ -573,6 +574,25 @@ pub fn load_verified_package_files(file_path: &str) -> R<ApPackageFiles> {
 #[cfg(test)]
 mod string_tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn unreadable_package_folder_is_held() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir =
+            std::env::temp_dir().join(format!("apm-bundle-unreadable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("sub")).unwrap();
+        std::fs::write(dir.join("plugin.json"), "{}").unwrap();
+        std::fs::set_permissions(dir.join("sub"), std::fs::Permissions::from_mode(0o000)).unwrap();
+        let readable = std::fs::read_dir(dir.join("sub")).is_ok(); // root reads anyway
+        let result = files_from_directory(&dir.to_string_lossy());
+        std::fs::set_permissions(dir.join("sub"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        if !readable {
+            assert!(matches!(result, Err(BundleError::Held(_))));
+        }
+    }
 
     #[test]
     fn string_of_an_own_to_string_is_held() {
