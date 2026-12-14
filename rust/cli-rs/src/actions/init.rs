@@ -184,6 +184,13 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let had_store = Path::new(&db_path).exists();
     let environment_file = db_rs::paths::posix_join(&[&dir, "active-environment.json"]);
     let profile_file = db_rs::paths::posix_join(&[&dir, "active-profile.json"]);
+    // Read before the library opens, so a hand-back leaves nothing behind.
+    let environment_name = read_name_file(&environment_file)?;
+    let profile_name = if seed {
+        read_name_file(&profile_file)?
+    } else {
+        None
+    };
     library(ctx, |db: &Db| {
         let model = model_ctx(db, &env);
         // Rolled back when dropped: on a hold, an error or a hand-back.
@@ -201,7 +208,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     Some("Default environment"),
                 )
                 .ok()?;
-                pointers.environment = read_name_file(&environment_file).is_none();
+                pointers.environment = environment_name.is_none();
             }
             // scanAndPersistHomeDefaults
             let detected = detect_home_platforms(&home_root).ok()?;
@@ -225,7 +232,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .ok()?;
             reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").ok()?;
             if seed {
-                let active = read_name_file(&profile_file).is_some_and(|n| trim(&n) != "empty");
+                let active = profile_name.as_ref().is_some_and(|n| trim(n) != "empty");
                 pointers.profile = seed_default_profile(&model, active)?;
             }
 

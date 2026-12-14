@@ -1881,6 +1881,94 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// `init` reads `active-profile.json` as `JSON.parse` does: in an initialized library, a lone
+/// surrogate elsewhere in the file still names the active profile, which stays; a file nested too deep to read, or a name
+/// that may hold a lone surrogate, hands back before anything is written.
+#[test]
+fn init_reads_the_profile_pointer_like_json_parse() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+        .expect("fixtures/init-runs.json");
+    let deep = format!(
+        "{{\"name\":\"work\",\"x\":{}{}}}",
+        "[".repeat(200),
+        "]".repeat(200)
+    );
+    // pointer text, answered.
+    let cases: [(&str, bool); 4] = [
+        ("{\"name\":\"work\"}", true),
+        ("{\"name\":\"work\",\"x\":\"\\ud800\"}", true),
+        (&deep, false),
+        ("{\"name\":\"w\\ud800\"}", false),
+    ];
+    let base = "/tmp/ht-cli-init-pointer";
+    let _ = std::fs::remove_dir_all(base);
+    // An initialized library: `global default` exists, so an active pointer stays.
+    for state in ["empty/initialized", "claude/initialized"] {
+        let run = runs
+            .iter()
+            .find(|r| r.state == state && r.args == ["init"])
+            .unwrap();
+        for (i, (pointer, answered)) in cases.into_iter().enumerate() {
+            let home = format!("{base}/{i}");
+            std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+            rebuild(&home, &run.before);
+            let file = format!("{home}/.harnesstap/active-profile.json");
+            std::fs::write(&file, pointer).unwrap();
+            let before = harness_snapshot(&home);
+            let mut host = InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            };
+            let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+            assert_eq!(
+                !matches!(outcome, Outcome::Original),
+                answered,
+                "[{state}] {pointer:.40}"
+            );
+            if answered {
+                assert_eq!(
+                    std::fs::read_to_string(&file).unwrap(),
+                    pointer,
+                    "[{state}]"
+                );
+            } else {
+                assert_eq!(
+                    harness_snapshot(&home),
+                    before,
+                    "[{state}] {pointer:.40} wrote"
+                );
+            }
+            std::fs::remove_dir_all(&home).unwrap();
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// A settings file only `JSON.parse` reads (a lone surrogate, a number past `f64`) hands every
+/// command back: the readers here would take the defaults.
+#[test]
+fn a_settings_file_only_json_parse_reads_hands_back() {
+    let home = "/tmp/ht-cli-settings-held";
+    let _ = std::fs::remove_dir_all(home);
+    std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
+    for (text, answered) in [
+        ("{}", true),
+        ("{\"x\":\"\\ud800\"}", false),
+        ("{\"x\":1e999}", false),
+    ] {
+        std::fs::write(format!("{home}/.harnesstap/config.jsonc"), text).unwrap();
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.to_owned(),
+        };
+        let args = ["marketplace".to_owned(), "list".to_owned()];
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{text}");
+    }
+    let _ = std::fs::remove_dir_all(home);
+}
+
 #[derive(Deserialize)]
 struct PluginRun {
     state: String,
@@ -2599,6 +2687,79 @@ fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>
     }
     let _ = std::fs::remove_dir_all(base);
     (answered, failures)
+}
+
+/// `apply` into a project whose `.claude/settings.json` only `JSON.parse` reads (a lone surrogate,
+/// a number past `f64`): the keys recorded after the write would count the user's as ours, so the
+/// run hands back before writing anything. The plain file is written as the original does.
+#[test]
+fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+            .expect("fixtures/apply-local-runs.json");
+    let base = "/tmp/ht-cli-apply-settings-rs";
+    let _ = std::fs::remove_dir_all(base);
+    for (i, (settings, answered)) in [
+        ("{}\n", true),
+        ("{\"x\":\"\\ud800\"}\n", false),
+        ("{\"x\":1e400}\n", false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let run = runs
+            .iter()
+            .find(|r| r.state == "claude/full" && r.args == ["apply", "demo"])
+            .unwrap();
+        // A hook in the plugin, so the apply writes `.claude/settings.json`.
+        let mut state = run.before.clone();
+        let tables = &mut state["tables"];
+        let plugin_id = tables["plugin_resources"][0]["plugin_id"].clone();
+        let mut resource = tables["resources"][0].clone();
+        resource["id"] = json!("01M96FBF2DZZZZZZZZZZZZZENV");
+        resource["type"] = json!("hook");
+        resource["name"] = json!("MODE");
+        resource["content"] = json!("");
+        resource["metadata"] = json!("{\"event\":\"Stop\",\"command\":\"true\"}");
+        resource["source"] = json!(".claude/settings.json");
+        resource["content_hash"] = json!("");
+        resource["content_blob_ref"] = json!("");
+        tables["resources"].as_array_mut().unwrap().push(resource);
+        tables["plugin_resources"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "plugin_id": plugin_id,
+                "resource_id": "01M96FBF2DZZZZZZZZZZZZZENV",
+                "order": 99,
+                "harness_scope": "all",
+            }));
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &state);
+        std::fs::write(format!("{home}/proj/.claude/settings.json"), settings).unwrap();
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args = ["apply", "demo", "--on-conflict", "replace"].map(str::to_owned);
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{settings}"
+        );
+        if answered {
+            let written =
+                std::fs::read_to_string(format!("{home}/proj/.claude/settings.json")).unwrap();
+            assert!(written.contains("\"Stop\""), "{written} {outcome:?}");
+        } else {
+            assert_eq!(harness_snapshot(&home), before, "{settings} wrote");
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
 }
 
 /// `tests/fixtures/apply-local-runs.json` (`make-apply-local-fixtures.mjs`): `apply <plugin>` of

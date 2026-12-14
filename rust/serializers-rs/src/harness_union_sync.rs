@@ -51,8 +51,8 @@ use crate::host_plugin_material::{
 use crate::js::join;
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    MaterializationResult, MaterializeOptions, materialize_files,
-    prune_managed_cursor_local_plugins, semantically_matches_existing,
+    MaterializationResult, MaterializeOptions, claude_settings_only_json_parse_reads,
+    materialize_files, prune_managed_cursor_local_plugins, semantically_matches_existing,
 };
 use crate::platform_serializers::get_platform_serializer;
 use crate::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
@@ -430,6 +430,11 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<Materia
         skill_cursor_mode: planned.skill_cursor_mode.as_deref(),
         planned_paths: &planned_paths,
     })?;
+    if claude_settings_only_json_parse_reads(root_path, &planned.files) {
+        return Err(held_write(
+            "where the Claude settings file is one only JSON.parse reads",
+        ));
+    }
     if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
         return Err(held_write(
             "where the Cursor local plugin prune would remove files",

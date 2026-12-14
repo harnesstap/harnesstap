@@ -433,6 +433,10 @@ pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -
 
 /// `runHarnesstapCli` from the profile shorthand on: the parse and the action.
 fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &str) -> Outcome {
+    // A settings file only `JSON.parse` reads: every reader here would take the defaults.
+    if settings_rs::settings_held(&db_rs::paths::harnesstap_dir(&|n: &str| host.var(n))) {
+        return Outcome::Original;
+    }
     let data = tree();
     // rewriteProfileShorthandArgv
     if let Some(index) = first_positional_index(args) {

@@ -964,6 +964,27 @@ fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) ->
     Ok(())
 }
 
+/// Whether the file is one `serde_json` refuses and `JSON.parse` reads (a lone surrogate, a number
+/// past `f64`, nesting past 128).
+fn only_json_parse_reads(full_path: &str) -> bool {
+    let Ok(bytes) = fs::read(full_path) else {
+        return false;
+    };
+    let text = utf8_lossy(&bytes);
+    serde_json::from_str::<Value>(&text).is_err()
+        && !matches!(js_json_rs::parse_bounded(&text), Some(Err(_)))
+}
+
+/// Whether `files` writes a Claude settings file under `root_path` that only `JSON.parse` reads:
+/// the enabled keys and marketplaces recorded after the write would read it as empty and count
+/// the user's own as ours. The caller holds before it writes anything.
+pub fn claude_settings_only_json_parse_reads(root_path: &str, files: &[Value]) -> bool {
+    files.iter().any(|file| {
+        let path = path_of(file);
+        is_claude_settings_path(path) && only_json_parse_reads(&resolve(&[root_path, path]))
+    })
+}
+
 /// `materializeFiles` past a cancelled plan and a dry run: the Cursor local plugin prune, the
 /// legacy emit repair, then each file written unless skipped, a link out of the root, someone
 /// else's file, or already on disk.
@@ -994,6 +1015,12 @@ fn write_planned_files(
         }
         // The comparison below, after writes, holds here instead.
         semantically_matches_existing(&full_path, file)?;
+        // A backstop: callers check [`claude_settings_only_json_parse_reads`] before any write.
+        if is_claude_settings_path(path) && only_json_parse_reads(&full_path) {
+            return Err(held(format!(
+                "materializeFiles would record the keys of {path}, which only JSON.parse reads"
+            )));
+        }
         full_paths.push(Some(full_path));
     }
     let undesired = prune_managed_cursor_local_plugins(root_path, files);

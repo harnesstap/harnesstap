@@ -349,13 +349,14 @@ pub(super) fn validate(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     Some(out)
 }
 
-/// `JSON.parse(readFileSync(path)).name` when it is a non-empty string.
-pub(super) fn read_name_file(path: &str) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
-    match serde_json::from_str::<Value>(&text).ok()?.get("name")? {
-        Value::String(s) if !s.is_empty() => Some(s.clone()),
-        _ => None,
+/// `JSON.parse(readFileSync(path)).name` when it is a non-empty string. `None` holds: the
+/// file nests too deep to read, or the name holds U+FFFD, which may stand for a lone surrogate.
+pub(super) fn read_name_file(path: &str) -> Option<Option<String>> {
+    let name = super::environment::read_active_name(path)?;
+    if name.as_deref().is_some_and(|n| n.contains('\u{FFFD}')) {
+        return None;
     }
+    Some(name)
 }
 
 /// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
@@ -503,7 +504,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let home = db_rs::paths::harnesstap_dir(ctx);
     let profile_file = db_rs::paths::posix_join(&[&home, "active-profile.json"]);
     // getActiveProfileName: `empty` is no profile.
-    let active_before = read_name_file(&profile_file).filter(|n| emit_rs::js::trim(n) != "empty");
+    let active_before = read_name_file(&profile_file)?.filter(|n| emit_rs::js::trim(n) != "empty");
     let set_active = create_profile && active_before.is_none();
     let active = if set_active {
         Some(GLOBAL_DEFAULT_PROFILE_NAME.to_owned())
@@ -513,7 +514,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let environments = models_rs::environment::list_environments(&mctx).ok()?;
     let create_environment = environments.is_empty();
     let environment_file = db_rs::paths::posix_join(&[&home, "active-environment.json"]);
-    let set_active_environment = create_environment && read_name_file(&environment_file).is_none();
+    let set_active_environment = create_environment && read_name_file(&environment_file)?.is_none();
 
     let project = opt_str(call, "project").unwrap_or(".");
     let root = ctx.resolve(project)?;

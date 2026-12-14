@@ -133,3 +133,27 @@ fn settings_match_the_original() {
     );
     assert!(cases.len() >= 2500);
 }
+
+/// `settings_held`: only a file `parse_jsonc` refuses for its depth or a lone surrogate, which
+/// `JSON.parse` reads.
+#[test]
+fn settings_held_where_only_json_parse_reads() {
+    let d = std::env::temp_dir().join(format!("ht-settings-held-{}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let dir = d.to_str().unwrap();
+    assert!(!settings_held(dir), "absent");
+    let deep = format!("{{\"x\":{}{}}}", "[".repeat(200), "]".repeat(200));
+    for (text, held) in [
+        ("{\"a\":\"\\ud83d\\ude80\"}", false),
+        ("{ not json", false),
+        ("// c\n{\"a\":1,}", false),
+        ("{\"a\":\"\\ud800\"}", true),
+        ("{\"a\":\"\\uDC00\"}", true),
+        ("{\"a\":1e999}", true),
+        (deep.as_str(), true),
+    ] {
+        std::fs::write(settings_path(dir), text).unwrap();
+        assert_eq!(settings_held(dir), held, "{text:.40}");
+    }
+    std::fs::remove_dir_all(&d).unwrap();
+}

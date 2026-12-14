@@ -479,3 +479,64 @@ fn a_cursor_prune_through_a_folder_link_is_held() {
     assert_eq!(ids.0.get(), 0);
     let _ = fs::remove_dir_all(&base);
 }
+
+/// A Claude settings file `JSON.parse` reads and `serde_json` refuses (a lone surrogate): the
+/// keys recorded after the write would count the user's own as ours, so the call is held before
+/// anything is written. The same file without it is written.
+#[test]
+fn a_claude_settings_file_only_json_parse_reads_is_held() {
+    for (i, (extra, held)) in [("", false), (",\"x\":\"\\ud800\"", true)]
+        .into_iter()
+        .enumerate()
+    {
+        let base = std::env::temp_dir().join(format!("ht-mw-settings-{}-{i}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let root = base.join("root");
+        fs::create_dir_all(root.join(".claude")).unwrap();
+        let before = format!("{{\"enabledPlugins\":{{\"mine@x\":true}}{extra}}}");
+        fs::write(root.join(".claude/settings.json"), &before).unwrap();
+        let root = root.to_string_lossy().into_owned();
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
+        let db = Db::from_connection(conn, ":memory:");
+        let home = base.to_string_lossy().into_owned();
+        let env = move |name: &str| (name == "HOME").then(|| home.clone());
+        let ids = CountIds(Cell::new(0));
+        let ctx = Ctx {
+            db: &db,
+            env: &env,
+            clock: &FixedClock,
+            ids: &ids,
+        };
+        let settings = ".claude/settings.json";
+        let files = [
+            json!({ "path": settings, "content": "{\"enabledPlugins\":{\"mine@x\":true,\"ours@y\":true}}\n" }),
+            json!({ "path": "AGENTS.md", "content": "x\n" }),
+        ];
+        let plan = serializers_rs::materialize::Plan {
+            cancelled: false,
+            conflicts: Vec::new(),
+            decisions: vec![(settings.to_owned(), Resolution::Replace)],
+        };
+        let got = materialize_files(
+            &ctx,
+            &files,
+            &root,
+            &mut MaterializeOptions::default(),
+            Some(plan),
+        );
+        if held {
+            let e = got.unwrap_err();
+            assert!(e.starts_with(HELD_PREFIX), "{e}");
+            assert_eq!(
+                fs::read_to_string(Path::new(&root).join(settings)).unwrap(),
+                before
+            );
+            assert!(!Path::new(&root).join("AGENTS.md").exists());
+        } else {
+            assert!(got.is_ok(), "{:?}", got.err());
+            assert!(Path::new(&root).join("AGENTS.md").exists());
+        }
+        let _ = fs::remove_dir_all(&base);
+    }
+}
