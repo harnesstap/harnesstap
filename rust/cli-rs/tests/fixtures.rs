@@ -1881,6 +1881,69 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// `init` reads `active-profile.json` as `JSON.parse` does: in an initialized library, a lone
+/// surrogate elsewhere in the file still names the active profile, which stays; a file nested too deep to read, or a name
+/// that may hold a lone surrogate, hands back before anything is written.
+#[test]
+fn init_reads_the_profile_pointer_like_json_parse() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+        .expect("fixtures/init-runs.json");
+    let deep = format!(
+        "{{\"name\":\"work\",\"x\":{}{}}}",
+        "[".repeat(200),
+        "]".repeat(200)
+    );
+    // pointer text, answered.
+    let cases: [(&str, bool); 4] = [
+        ("{\"name\":\"work\"}", true),
+        ("{\"name\":\"work\",\"x\":\"\\ud800\"}", true),
+        (&deep, false),
+        ("{\"name\":\"w\\ud800\"}", false),
+    ];
+    let base = "/tmp/ht-cli-init-pointer";
+    let _ = std::fs::remove_dir_all(base);
+    // An initialized library: `global default` exists, so an active pointer stays.
+    for state in ["empty/initialized", "claude/initialized"] {
+        let run = runs
+            .iter()
+            .find(|r| r.state == state && r.args == ["init"])
+            .unwrap();
+        for (i, (pointer, answered)) in cases.into_iter().enumerate() {
+            let home = format!("{base}/{i}");
+            std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+            rebuild(&home, &run.before);
+            let file = format!("{home}/.harnesstap/active-profile.json");
+            std::fs::write(&file, pointer).unwrap();
+            let before = harness_snapshot(&home);
+            let mut host = InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            };
+            let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+            assert_eq!(
+                !matches!(outcome, Outcome::Original),
+                answered,
+                "[{state}] {pointer:.40}"
+            );
+            if answered {
+                assert_eq!(
+                    std::fs::read_to_string(&file).unwrap(),
+                    pointer,
+                    "[{state}]"
+                );
+            } else {
+                assert_eq!(
+                    harness_snapshot(&home),
+                    before,
+                    "[{state}] {pointer:.40} wrote"
+                );
+            }
+            std::fs::remove_dir_all(&home).unwrap();
+        }
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
 #[derive(Deserialize)]
 struct PluginRun {
     state: String,

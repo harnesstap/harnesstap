@@ -422,7 +422,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 /// `readActiveEnvironmentName`: the file's string `name`, when it parses and is not empty.
 /// `None` holds: the file nests too deep to read.
-fn read_active_name(path: &str) -> Option<Option<String>> {
+pub(super) fn read_active_name(path: &str) -> Option<Option<String>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
     };
