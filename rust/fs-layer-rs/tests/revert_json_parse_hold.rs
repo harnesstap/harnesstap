@@ -5,6 +5,7 @@ use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::capture::{SerializedFile, as_restore_file};
 use fs_layer_rs::snapshot_revert::{RevertKind, RevertOptions, RevertPlan, execute_revert};
+use models_rs::apply_removal_backup::record_apply_removal_backup;
 use models_rs::{Clock, Ctx, Ids};
 use rusqlite::Connection;
 use std::collections::BTreeMap;
@@ -34,8 +35,25 @@ fn tree(dir: &str, out: &mut BTreeMap<String, Vec<u8>>) {
     }
 }
 
+/// Another file the revert reads: on disk, or in a backup a global revert puts back.
+enum Extra<'a> {
+    None,
+    Live(&'a str, &'a str),
+    Backup(&'a str, &'a str),
+}
+
 /// Runs a revert putting `snapshot` back over a live settings file holding `live`.
 fn revert(home: &str, snapshot: &str, live: &str) -> (Result<(), String>, bool) {
+    revert_with(home, snapshot, live, Extra::None, false)
+}
+
+fn revert_with(
+    home: &str,
+    snapshot: &str,
+    live: &str,
+    extra: Extra,
+    dry_run: bool,
+) -> (Result<(), String>, bool) {
     let _ = fs::remove_dir_all(home);
     let ht = format!("{home}/.ht");
     fs::create_dir_all(format!("{ht}/cache")).unwrap();
@@ -64,6 +82,16 @@ fn revert(home: &str, snapshot: &str, live: &str) -> (Result<(), String>, bool) 
         clock: &Fixed,
         ids: &Fixed,
     };
+    if let Extra::Live(path, text) = extra {
+        let full = format!("{home}/{path}");
+        fs::create_dir_all(std::path::Path::new(&full).parent().unwrap()).unwrap();
+        fs::write(full, text).unwrap();
+    }
+    let backup = matches!(extra, Extra::Backup(..));
+    if let Extra::Backup(path, text) = extra {
+        record_apply_removal_backup(&ctx, "a1", Some("s1"), path, text.as_bytes(), 0o100644)
+            .unwrap();
+    }
     let plan = RevertPlan {
         kind: RevertKind::Global,
         id: "s1".into(),
@@ -79,11 +107,19 @@ fn revert(home: &str, snapshot: &str, live: &str) -> (Result<(), String>, bool) 
         })],
         restore_links: Vec::new(),
         absent_paths: Vec::new(),
-        has_captured_state: true,
+        has_captured_state: !backup,
     };
     let mut before = BTreeMap::new();
     tree(home, &mut before);
-    let got = execute_revert(&ctx, &plan, &RevertOptions::default()).map(|_| ());
+    let got = execute_revert(
+        &ctx,
+        &plan,
+        &RevertOptions {
+            dry_run,
+            ..RevertOptions::default()
+        },
+    )
+    .map(|_| ());
     let mut after = BTreeMap::new();
     tree(home, &mut after);
     (got, before == after)
@@ -110,6 +146,18 @@ fn revert_holds_on_settings_only_json_parse_reads() {
             assert!(unchanged, "{odd}: the tree changed");
         }
     }
+    // The marketplace manifest the tree reconcile reads, and a backed-up registry.
+    let odd = r#"{"plugins":[],"x":1e400}"#;
+    let manifest = ".claude/plugins/marketplaces/m/.claude-plugin/marketplace.json";
+    let registry = ".claude/plugins/installed_plugins.json";
+    for extra in [Extra::Live(manifest, odd), Extra::Backup(registry, odd)] {
+        let (got, unchanged) = revert_with(&home, plain, plain, extra, false);
+        assert!(matches!(&got, Err(e) if e.starts_with("Held: ")), "{got:?}");
+        assert!(unchanged, "the tree changed");
+    }
+    // A dry run puts no backup back, so it reads none.
+    let (got, _) = revert_with(&home, plain, plain, Extra::Backup(registry, odd), true);
+    assert!(got.is_ok(), "{got:?}");
     // Text neither reads is not held.
     let (got, _) = revert(&home, plain, "{");
     assert!(got.is_ok(), "{got:?}");
