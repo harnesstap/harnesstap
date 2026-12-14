@@ -144,7 +144,9 @@ fn load() -> Fixtures {
 
 fn error_name(e: &LockError) -> &'static str {
     match e {
-        LockError::Invalid(_) | LockError::Io(_) | LockError::Model(_) => "Error",
+        LockError::Invalid(_) | LockError::Io(_) | LockError::Model(_) | LockError::Held(_) => {
+            "Error"
+        }
         LockError::Yaml(_) => "YAMLParseError",
         LockError::Integrity(_) => "LockIntegrityError",
         LockError::Type(_) => "TypeError",

@@ -80,3 +80,46 @@ fn codex_hooks_json_only_json_parse_reads_holds() {
 fn roo_mcp_json_only_json_parse_reads_holds() {
     check("roo", "roo", ".roo/mcp.json", false);
 }
+
+/// Gemini CLI `settings.json` is JSONC: a commented file the original reads differently (a
+/// lone surrogate escape, a number past `f64`, nesting past 128) holds both the MCP scan and
+/// the overlay write, and the file is left as it was.
+#[test]
+fn gemini_settings_jsonc_the_original_reads_differently_holds() {
+    let nest = format!("{}1{}", "[".repeat(129), "]".repeat(129));
+    let texts = [
+        "// c\n{\"mcpServers\":{\"a\":{\"command\":\"\\ud800\"}},}".to_owned(),
+        "// c\n{\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"n\":1e400}".to_owned(),
+        format!("// c\n{{\"mcpServers\":{{}},\"n\":{nest}}}"),
+    ];
+    let serializer = get_platform_serializer("gemini-cli").unwrap();
+    let server = serde_json::json!({
+        "id": "r4", "description": "", "source": "", "type": "mcp_server", "name": "keep",
+        "content": "", "metadata": {"transport": "http", "url": "https://h", "headers": {}}
+    });
+    for (i, text) in texts.iter().enumerate() {
+        let root = std::env::temp_dir().join(format!("ht-gemini-jsonc-{}-{i}", std::process::id()));
+        let file = root.join(".gemini/settings.json");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, text).unwrap();
+        let before = snapshot(&root);
+        let root_str = root.to_str().unwrap();
+        let scanned = serializer.scan(root_str).unwrap_err();
+        assert_eq!(scanned, config_edit_rs::HELD_JSONC, "scan {i}");
+        let options = serializers_rs::base::SerializeOptions {
+            target: Some(serializers_rs::base::SerializerTarget::Project),
+            project_root: Some(root_str),
+            skill_source_root: None,
+            merge_live_skill_markdown: None,
+            surface_warnings: None,
+            managed_entry_records: None,
+            skill_cursor_mode: None,
+        };
+        let written = serializer
+            .serialize(std::slice::from_ref(&server), root_str, &options)
+            .unwrap_err();
+        assert_eq!(written, config_edit_rs::HELD_JSONC, "serialize {i}");
+        assert_eq!(snapshot(&root), before, "{i}");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

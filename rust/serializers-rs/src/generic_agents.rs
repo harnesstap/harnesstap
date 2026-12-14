@@ -361,7 +361,7 @@ impl GenericAgentsSerializer {
         // the same through either parser, so the original's JSONC-first order is kept.
         let document = match parse_user_json(&content, full_path)? {
             Some(v) => v,
-            None => match parse_json_object(&content) {
+            None => match parse_json_object(&content)? {
                 Some(map) => Value::Object(map),
                 None => return Ok(Vec::new()),
             },

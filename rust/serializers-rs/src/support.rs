@@ -117,7 +117,7 @@ pub(crate) fn push_hooks_config_file(
         .and_then(Value::as_object)
         .unwrap_or(&empty);
     let (section, recorded) = merge_managed_lists(
-        live_json_section(existing, "hooks").as_ref(),
+        live_json_section(existing, "hooks")?.as_ref(),
         managed,
         options.managed_entry_record(path),
         "hooks",

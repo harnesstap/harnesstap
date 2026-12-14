@@ -332,7 +332,7 @@ impl MuseCodeSerializer {
         // because the overlay goes through JSON.
         let no_events = Map::new();
         let (events, mut events_recorded) = merge_managed_lists(
-            live_json_section(existing.as_deref(), "hooks").as_ref(),
+            live_json_section(existing.as_deref(), "hooks")?.as_ref(),
             overlay
                 .get("hooks")
                 .and_then(Value::as_object)

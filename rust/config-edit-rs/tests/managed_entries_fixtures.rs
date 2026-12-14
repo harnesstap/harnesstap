@@ -74,6 +74,7 @@ fn replays_recorded_managed_entries_calls() {
                 opt_str(&c["raw"]),
                 c["key"].as_str().unwrap(),
             )
+            .unwrap()
             .map_or_else(|| UNDEF_TEXT.to_owned(), |v| text(&v))),
             "liveTomlSection" => Ok(live_toml_section(
                 opt_str(&c["raw"]),

@@ -181,26 +181,28 @@ impl GeminiCliSerializer {
         resources.extend(b.scan_skills_dir(project_root, "skills")?);
         resources.extend(self.scan_commands_at(project_root, "commands"));
         if let Some(mcp) = b.platform.project_paths.mcp {
-            resources.extend(self.scan_gemini_mcp(&join(&[project_root, mcp]), mcp));
+            resources.extend(self.scan_gemini_mcp(&join(&[project_root, mcp]), mcp)?);
         }
         Ok(resources)
     }
 
-    /// `scanGeminiMcp`: `mcpServers` in a Gemini CLI `settings.json`.
-    fn scan_gemini_mcp(&self, file_path: &str, display_path: &str) -> Vec<Value> {
+    /// `scanGeminiMcp`: `mcpServers` in a Gemini CLI `settings.json`. Held where only the
+    /// original reads the file identically.
+    fn scan_gemini_mcp(&self, file_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let b = &self.base;
-        let Some(document) = b
-            .read_file(file_path)
-            .filter(|r| !r.is_empty())
-            .and_then(|raw| parse_json_object(&raw))
+        let raw = b.read_file(file_path).filter(|r| !r.is_empty());
+        let Some(document) = raw
+            .map(|raw| parse_json_object(&raw))
+            .transpose()?
+            .flatten()
         else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
         let mut wrapped = Map::new();
         if let Some(servers) = document.get("mcpServers") {
             wrapped.insert("mcpServers".into(), servers.clone());
         }
-        parse_mcp_servers_document(&Value::Object(wrapped))
+        Ok(parse_mcp_servers_document(&Value::Object(wrapped))
             .into_iter()
             .map(|(name, metadata)| {
                 b.make_resource(
@@ -212,7 +214,7 @@ impl GeminiCliSerializer {
                     "".into(),
                 )
             })
-            .collect()
+            .collect())
     }
 
     /// `scanGlobal`: global skills and the MCP servers in `~/.gemini/settings.json`.
@@ -226,7 +228,7 @@ impl GeminiCliSerializer {
         }
         if let Some(settings) = b.platform.global_paths.settings.filter(|s| !s.is_empty()) {
             resources
-                .extend(self.scan_gemini_mcp(&b.resolve_home_path(home_root, settings), settings));
+                .extend(self.scan_gemini_mcp(&b.resolve_home_path(home_root, settings), settings)?);
         }
         Ok(resources)
     }
