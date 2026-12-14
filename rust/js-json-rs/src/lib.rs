@@ -460,6 +460,13 @@ pub fn parse_bounded(text: &str) -> Option<Result<JsonValue, JsonSyntaxError>> {
     (!nested_too_deep(text.as_bytes())).then(|| parse(text))
 }
 
+/// Whether `serde_json` refuses `text` where `JSON.parse` reads it (a lone surrogate escape, a
+/// number past `f64`) or may (nesting past [`MAX_DEPTH`]). A reader that takes a throw as no
+/// file holds instead, so it does not read the user's file as absent.
+pub fn only_json_parse_reads(text: &str) -> bool {
+    serde_json::from_str::<Value>(text).is_err() && !matches!(parse_bounded(text), Some(Err(_)))
+}
+
 /// Whether `text` opens more than [`MAX_DEPTH`] arrays or objects at once, brackets inside
 /// strings aside.
 pub fn nested_too_deep(text: &[u8]) -> bool {
@@ -501,5 +508,17 @@ mod tests {
         let quoted = format!(r#"["\"{}\\"]"#, "[".repeat(200_000));
         assert!(parse_bounded(&quoted).unwrap().is_ok());
         assert!(parse_bounded("{").unwrap().is_err());
+    }
+
+    #[test]
+    fn only_json_parse_reads_what_serde_refuses() {
+        let nest = |n: usize| format!("{}1{}", "[".repeat(n), "]".repeat(n));
+        let big = format!("[{}]", "9".repeat(400));
+        for text in [r#"{"a":"\ud800"}"#, "[1e400]", &big, &nest(MAX_DEPTH + 1)] {
+            assert!(only_json_parse_reads(text), "{text}");
+        }
+        for text in ["{}", "{", "", "// c\n{}", r#"{"a":"😀"}"#] {
+            assert!(!only_json_parse_reads(text), "{text}");
+        }
     }
 }

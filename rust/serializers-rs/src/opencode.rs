@@ -12,7 +12,9 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget, same_value_zero};
 use crate::js::{JsResult, join};
 use crate::support::without_stale_server_fields;
-use crate::support::{file, key_count, push_shared_config_file, read, str_field, type_error};
+use crate::support::{
+    file, key_count, parse_user_json, push_shared_config_file, read, str_field, type_error,
+};
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
 use emit_rs::js::{ordered_entries, truthy};
@@ -50,11 +52,20 @@ fn entries(value: &Value) -> Vec<(String, &Value)> {
 
 /// The servers of a parsed `opencode.json` (`config.mcp`), as `scan` reads them. The
 /// original's `try` swallows a throw part way and keeps the servers read before it.
-fn push_config_servers(b: &BaseSerializer, content: &str, source: &str, out: &mut Vec<Value>) {
-    let Ok(config) = serde_json::from_str::<Value>(content) else {
-        return;
-    };
-    let Ok(Some(mcp)) = read(Some(&config), "mcp") else {
+fn push_config_servers(
+    b: &BaseSerializer,
+    content: &str,
+    source: &str,
+    out: &mut Vec<Value>,
+) -> JsResult<()> {
+    if let Some(config) = parse_user_json(content, source)? {
+        push_parsed_servers(b, &config, source, out);
+    }
+    Ok(())
+}
+
+fn push_parsed_servers(b: &BaseSerializer, config: &Value, source: &str, out: &mut Vec<Value>) {
+    let Ok(Some(mcp)) = read(Some(config), "mcp") else {
         return;
     };
     if !truthy(mcp) {
@@ -292,7 +303,7 @@ impl OpenCodeSerializer {
             .read_file(&join(&[project_root, "opencode.json"]))
             .filter(|c| !c.is_empty())
         {
-            push_config_servers(b, &content, "opencode.json", &mut resources);
+            push_config_servers(b, &content, "opencode.json", &mut resources)?;
         }
         Ok(resources)
     }
@@ -364,7 +375,7 @@ impl OpenCodeSerializer {
                 &content,
                 "~/.config/opencode/opencode.json",
                 &mut resources,
-            );
+            )?;
         }
         Ok(resources)
     }

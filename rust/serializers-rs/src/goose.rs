@@ -19,10 +19,10 @@ use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, relative};
 use crate::plugin_source::scan_plugin_source;
 use crate::support::{
-    HELD_PREFIX, file, hook_entries, hook_resource_json, push_shared_config_file, spread,
+    HELD_PREFIX, file, hook_entries, push_shared_config_file, scan_user_hooks_file, spread,
     str_field, type_error,
 };
-use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
+use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use config_edit_rs::UNPARSEABLE_YAML;
 use config_edit_rs::managed_entries::entry_hash;
 use emit_rs::js::{ordered_entries, truthy};
@@ -741,14 +741,10 @@ impl GooseSerializer {
             if imported.is_err() {
                 let hooks_path = join(&[&plugin_root, "hooks", "hooks.json"]);
                 if self.base.file_exists(&hooks_path) {
-                    resources.extend(
-                        scan_hooks_file(
-                            std::path::Path::new(&hooks_path),
-                            &format!("{display_prefix}{entry}/hooks/hooks.json"),
-                        )
-                        .into_iter()
-                        .map(hook_resource_json),
-                    );
+                    resources.extend(scan_user_hooks_file(
+                        &hooks_path,
+                        &format!("{display_prefix}{entry}/hooks/hooks.json"),
+                    )?);
                 }
             }
         }

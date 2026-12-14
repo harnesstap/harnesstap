@@ -11,10 +11,12 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string};
 use crate::kiro_hooks::{KIRO_HOOKS_PLATFORM_ID, emit_kiro_hook_files, scan_kiro_hooks_dir};
-use crate::support::{COMMAND_AND_ARGS, push_hooks_config_file, without_stale_server_fields};
 use crate::support::{
-    file, hook_entries, hook_resource_json, key_count, push_shared_config_file, str_field,
-    type_error,
+    COMMAND_AND_ARGS, parse_user_json, push_hooks_config_file, scan_user_hooks_file,
+    without_stale_server_fields,
+};
+use crate::support::{
+    file, hook_entries, key_count, push_shared_config_file, str_field, type_error,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json};
 use config_edit_rs::managed_entries::ConfigFormat;
@@ -345,26 +347,26 @@ impl GenericAgentsSerializer {
 
     /// `scanHooksAt` (`scanHooksFile`). No harness without a dedicated serializer has
     /// a hooks path other than Kiro's today, so the registry never reaches it.
-    fn scan_hooks_at(&self, full_path: &str, display_path: &str) -> Vec<Value> {
-        apm_rs::hook_serialization::scan_hooks_file(std::path::Path::new(full_path), display_path)
-            .into_iter()
-            .map(hook_resource_json)
-            .collect()
+    fn scan_hooks_at(&self, full_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
+        scan_user_hooks_file(full_path, display_path)
     }
 
-    fn scan_mcp_at(&self, full_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_mcp_at(&self, full_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let b = &self.base;
         let Some(content) = b.read_file(full_path).filter(|c| !c.is_empty()) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        let document = match parse_json_object(&content) {
-            Some(map) => Value::Object(map),
-            None => match serde_json::from_str::<Value>(&content) {
-                Ok(v) => v,
-                Err(_) => return Vec::new(),
+        // Plain JSON first, so a file only `JSON.parse` reads holds: the JSONC parser
+        // would read it with `\ud800` as U+FFFD and `1e400` as null. Valid JSON reads
+        // the same through either parser, so the original's JSONC-first order is kept.
+        let document = match parse_user_json(&content, full_path)? {
+            Some(v) => v,
+            None => match parse_json_object(&content) {
+                Some(map) => Value::Object(map),
+                None => return Ok(Vec::new()),
             },
         };
-        parse_mcp_servers_document(&document)
+        Ok(parse_mcp_servers_document(&document)
             .into_iter()
             .map(|(name, metadata)| {
                 b.make_resource(
@@ -376,7 +378,7 @@ impl GenericAgentsSerializer {
                     "".into(),
                 )
             })
-            .collect()
+            .collect())
     }
 
     fn scan_command_files(&self, dir: &str, display_prefix: &str) -> Vec<Value> {
@@ -401,7 +403,7 @@ impl GenericAgentsSerializer {
         resources
     }
 
-    fn scan_hooks(&self, full_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_hooks(&self, full_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         if self.id() == KIRO_HOOKS_PLATFORM_ID {
             scan_kiro_hooks_dir(full_path, display_path)
         } else {
@@ -476,16 +478,16 @@ impl GenericAgentsSerializer {
             );
         }
         if let Some(hooks) = paths.hooks.filter(|p| !p.is_empty()) {
-            resources.extend(self.scan_hooks(&join(&[project_root, hooks]), hooks));
+            resources.extend(self.scan_hooks(&join(&[project_root, hooks]), hooks)?);
         }
         if let Some(mcp) = paths.mcp.filter(|p| !p.is_empty()) {
-            resources.extend(self.scan_mcp_at(&join(&[project_root, mcp]), mcp));
+            resources.extend(self.scan_mcp_at(&join(&[project_root, mcp]), mcp)?);
         }
         for previous in previous_mcp_paths(self.id())
             .map(|p| p.0)
             .unwrap_or_default()
         {
-            let more = self.scan_mcp_at(&join(&[project_root, previous]), previous);
+            let more = self.scan_mcp_at(&join(&[project_root, previous]), previous)?;
             Self::push_unknown_names(&mut resources, "mcp_server", more);
         }
         Ok(resources)
@@ -554,16 +556,16 @@ impl GenericAgentsSerializer {
             ));
         }
         if let Some(hooks) = paths.hooks.filter(|p| !p.is_empty()) {
-            resources.extend(self.scan_hooks(&resolve_global_path(home_root, hooks), hooks));
+            resources.extend(self.scan_hooks(&resolve_global_path(home_root, hooks), hooks)?);
         }
         if let Some(mcp) = paths.mcp.or(paths.settings).filter(|p| !p.is_empty()) {
-            resources.extend(self.scan_mcp_at(&resolve_global_path(home_root, mcp), mcp));
+            resources.extend(self.scan_mcp_at(&resolve_global_path(home_root, mcp), mcp)?);
         }
         for previous in previous_mcp_paths(self.id())
             .map(|p| p.1)
             .unwrap_or_default()
         {
-            let more = self.scan_mcp_at(&resolve_global_path(home_root, previous), previous);
+            let more = self.scan_mcp_at(&resolve_global_path(home_root, previous), previous)?;
             Self::push_unknown_names(&mut resources, "mcp_server", more);
         }
         Ok(resources)

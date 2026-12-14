@@ -9,7 +9,9 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
 use crate::support::{COMMAND_AND_ARGS, without_stale_server_fields};
-use crate::support::{file, path_arg, push_shared_config_file, read, spread, str_field};
+use crate::support::{
+    file, parse_user_json, path_arg, push_shared_config_file, read, spread, str_field,
+};
 use config_edit_rs::managed_entries::ConfigFormat;
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format, parse_json_object};
 use emit_rs::js::{ordered_entries, truthy};
@@ -129,10 +131,11 @@ impl GeminiCliSerializer {
     pub fn scan(&self, project_root: &str) -> JsResult<Vec<Value>> {
         let b = &self.base;
         let mut resources = Vec::new();
-        let manifest: Option<Value> = b
-            .read_file(&join(&[project_root, "gemini-extension.json"]))
-            .filter(|c| !c.is_empty())
-            .and_then(|c| serde_json::from_str(&c).ok());
+        let manifest_path = join(&[project_root, "gemini-extension.json"]);
+        let manifest = match b.read_file(&manifest_path).filter(|c| !c.is_empty()) {
+            Some(content) => parse_user_json(&content, &manifest_path)?,
+            None => None,
+        };
         let mut imported = false;
         let context_file = manifest
             .as_ref()

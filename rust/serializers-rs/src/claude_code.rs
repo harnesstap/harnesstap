@@ -18,8 +18,8 @@
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, js_from_json, js_string, resolve};
 use crate::support::{
-    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, push_shared_config_file,
-    read, str_field, type_error, without_stale_server_fields,
+    COMMAND_AND_ARGS, file, hook_entries, hook_resource_json, key_count, parse_user_json,
+    push_shared_config_file, read, str_field, type_error, without_stale_server_fields,
 };
 use apm_rs::hook_serialization::{BuildHooksJsonOptions, build_hooks_json, scan_hooks_file};
 use config_edit_rs::managed_entries::ConfigFormat;
@@ -327,14 +327,14 @@ impl ClaudeCodeSerializer {
     }
 
     /// `scanMcpServersAt(configPath, displayPath)`.
-    fn scan_mcp_servers_at(&self, config_path: &str, display_path: &str) -> Vec<Value> {
+    fn scan_mcp_servers_at(&self, config_path: &str, display_path: &str) -> JsResult<Vec<Value>> {
         let Some(content) = self.base.read_file(config_path).filter(|c| !c.is_empty()) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        let Ok(document) = serde_json::from_str::<Value>(&content) else {
-            return Vec::new();
+        let Some(document) = parse_user_json(&content, config_path)? else {
+            return Ok(Vec::new());
         };
-        parse_mcp_servers_document(&document)
+        Ok(parse_mcp_servers_document(&document)
             .into_iter()
             .map(|(name, metadata)| {
                 self.base.make_resource(
@@ -346,7 +346,7 @@ impl ClaudeCodeSerializer {
                     "".into(),
                 )
             })
-            .collect()
+            .collect())
     }
 
     /// The local-scope servers of `~/.claude.json` at `user_json` (invalid JSON: none).
@@ -355,28 +355,32 @@ impl ClaudeCodeSerializer {
         user_json: Option<String>,
         project_root: Option<&str>,
         taken: &[Value],
-    ) -> Vec<Value> {
+    ) -> JsResult<Vec<Value>> {
         let Some(content) = user_json.filter(|c| !c.is_empty()) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        match serde_json::from_str::<Value>(&content) {
-            Ok(document) => local_mcp_create_inputs_from_document(&document, project_root, taken),
-            Err(_) => Vec::new(),
-        }
+        Ok(
+            match parse_user_json(&content, CLAUDE_USER_JSON_RELATIVE)? {
+                Some(document) => {
+                    local_mcp_create_inputs_from_document(&document, project_root, taken)
+                }
+                None => Vec::new(),
+            },
+        )
     }
 
     /// Permissions, the model, env vars and hooks of a `settings.json` (invalid JSON or a
     /// failure in between: none).
-    fn scan_settings_at(&self, settings_path: &str, source: &str) -> Vec<Value> {
+    fn scan_settings_at(&self, settings_path: &str, source: &str) -> JsResult<Vec<Value>> {
         let b = &self.base;
         let Some(content) = b.read_file(settings_path).filter(|c| !c.is_empty()) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        let Ok(settings) = serde_json::from_str::<Value>(&content) else {
-            return Vec::new();
+        let Some(settings) = parse_user_json(&content, settings_path)? else {
+            return Ok(Vec::new());
         };
         let Ok(mut resources) = claude_permission_inputs(&settings, source) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
         resources.extend(claude_model_config_input(&settings, source));
         let env = match optional(Some(&settings), "env") {
@@ -398,7 +402,7 @@ impl ClaudeCodeSerializer {
                 .into_iter()
                 .map(hook_resource_json),
         );
-        resources
+        Ok(resources)
     }
 
     /// The `.md` commands in `commands_dir`.
@@ -452,18 +456,18 @@ impl ClaudeCodeSerializer {
         );
         resources.extend(b.scan_skills_dir(project_root, ".claude/skills")?);
         let project_mcp =
-            self.scan_mcp_servers_at(&join(&[project_root, ".mcp.json"]), ".mcp.json");
+            self.scan_mcp_servers_at(&join(&[project_root, ".mcp.json"]), ".mcp.json")?;
         let taken: Vec<Value> = project_mcp.iter().map(|r| r["name"].clone()).collect();
         resources.extend(project_mcp);
         resources.extend(self.local_mcp(
             b.read_file(&join(&[&resolve_home_root(), CLAUDE_USER_JSON_RELATIVE])),
             Some(project_root),
             &taken,
-        ));
+        )?);
         resources.extend(self.scan_settings_at(
             &join(&[project_root, ".claude", "settings.json"]),
             ".claude/settings.json",
-        ));
+        )?);
         resources.extend(b.scan_agent_files_at(
             &join(&[project_root, ".claude", "agents"]),
             ".claude/agents/",
@@ -500,14 +504,14 @@ impl ClaudeCodeSerializer {
             b.scan_skills_dir_at(&join(&[home_root, ".claude", "skills"]), "~/.claude/skills")?,
         );
         let user_json = join(&[home_root, CLAUDE_USER_JSON_RELATIVE]);
-        let user_mcp = self.scan_mcp_servers_at(&user_json, "~/.claude.json");
+        let user_mcp = self.scan_mcp_servers_at(&user_json, "~/.claude.json")?;
         let taken: Vec<Value> = user_mcp.iter().map(|r| r["name"].clone()).collect();
         resources.extend(user_mcp);
-        resources.extend(self.local_mcp(b.read_file(&user_json), None, &taken));
+        resources.extend(self.local_mcp(b.read_file(&user_json), None, &taken)?);
         resources.extend(self.scan_settings_at(
             &join(&[home_root, ".claude", "settings.json"]),
             "~/.claude/settings.json",
-        ));
+        )?);
         resources.extend(b.scan_agent_files_at(
             &join(&[home_root, ".claude", "agents"]),
             "~/.claude/agents/",

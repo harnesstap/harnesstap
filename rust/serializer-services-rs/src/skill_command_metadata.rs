@@ -98,9 +98,14 @@ pub fn scan_skill_command_metadata_resources(
     let Some(raw) = read_text(&metadata_path).filter(|r| !r.is_empty()) else {
         return Ok(Vec::new());
     };
-    // `JSON.parse` takes a lone surrogate escape and out-of-range numbers, which serde_json
-    // refuses; such a file is reported malformed here.
     let Ok(Value::Object(metadata_file)) = serde_json::from_str::<Value>(&raw) else {
+        // `JSON.parse` reads a lone surrogate escape, a number past `f64` and deep nesting,
+        // which serde_json refuses: hold rather than report a file the original reads.
+        if js_json_rs::only_json_parse_reads(&raw) {
+            return Err(format!(
+                "Held: scan would read {metadata_path}, which only JSON.parse reads"
+            ));
+        }
         return Err(format!(
             "Error: Malformed skill command metadata: {metadata_path}"
         ));

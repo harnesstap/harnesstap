@@ -1159,6 +1159,7 @@ dependencies = [
  "emit-rs",
  "frontmatter-rs",
  "harness-scope-rs",
+ "js-json-rs",
  "platforms-rs",
  "serde_json",
 ]

@@ -7,13 +7,15 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join};
-use crate::support::{COMMAND_AND_ARGS, push_hooks_config_file, without_stale_server_fields};
 use crate::support::{
-    file, hook_entries, hook_resource_json, key_count, push_shared_config_file, push_unseen_skills,
-    read, str_field,
+    COMMAND_AND_ARGS, push_hooks_config_file, scan_user_hooks_file, without_stale_server_fields,
+};
+use crate::support::{
+    file, hook_entries, hook_resource_json, key_count, parse_user_json, push_shared_config_file,
+    push_unseen_skills, read, str_field,
 };
 use apm_rs::hook_serialization::{
-    BuildHooksJsonOptions, build_hooks_json, parse_hooks_json_content, scan_hooks_file,
+    BuildHooksJsonOptions, build_hooks_json, parse_hooks_json_content,
 };
 use config_edit_rs::managed_entries::{ConfigFormat, live_json_section, merge_managed_lists};
 use config_edit_rs::{managed_key_shape, overlay_json_preserving_format};
@@ -147,14 +149,10 @@ impl MuseCodeSerializer {
             push_unseen_skills(&mut resources, &mut seen, found);
         }
         let hooks_path = b.platform.project_paths.hooks.unwrap_or(".muse/hooks.json");
-        resources.extend(
-            scan_hooks_file(
-                std::path::Path::new(&join(&[project_root, hooks_path])),
-                hooks_path,
-            )
-            .into_iter()
-            .map(hook_resource_json),
-        );
+        resources.extend(scan_user_hooks_file(
+            &join(&[project_root, hooks_path]),
+            hooks_path,
+        )?);
         Ok(resources)
     }
 
@@ -173,7 +171,8 @@ impl MuseCodeSerializer {
         else {
             return Ok(resources);
         };
-        let parsed = serde_json::from_str::<Value>(&content).unwrap_or(Value::Null);
+        let settings_path = join(&[home_root, MUSE_SETTINGS_RELATIVE]);
+        let parsed = parse_user_json(&content, &settings_path)?.unwrap_or(Value::Null);
         let raw_servers = parsed.get("mcp_servers").and_then(Value::as_object);
         for (name, metadata) in parse_mcp_servers_document(&parsed) {
             let extras = muse_mcp_metadata(raw_servers.and_then(|m| m.get(&name)));

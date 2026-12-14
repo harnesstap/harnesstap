@@ -235,6 +235,29 @@ pub(crate) fn hook_resource_json(hook: apm_rs::hook_serialization::HookResource)
 /// drop or replace user data the original does not back up; same question as #703).
 pub const HELD_PREFIX: &str = "Held: ";
 
+/// `JSON.parse(text)` of a user's file where the original takes a throw as no file: `None`
+/// where it throws, held where only `JSON.parse` reads it (`serde_json` would read the file as
+/// absent and the scan would answer without its entries).
+pub(crate) fn parse_user_json(text: &str, path: &str) -> JsResult<Option<Value>> {
+    match serde_json::from_str(text) {
+        Ok(value) => Ok(Some(value)),
+        Err(_) if js_json_rs::only_json_parse_reads(text) => Err(format!(
+            "{HELD_PREFIX}scan would read {path}, which only JSON.parse reads"
+        )),
+        Err(_) => Ok(None),
+    }
+}
+
+/// `scanHooksFile(path, displayPath)` as hook resources, held as [`parse_user_json`] holds.
+pub(crate) fn scan_user_hooks_file(path: &str, display_path: &str) -> JsResult<Vec<Value>> {
+    if let Ok(bytes) = std::fs::read(path) {
+        parse_user_json(&String::from_utf8_lossy(&bytes), path)?;
+    }
+    let hooks =
+        apm_rs::hook_serialization::scan_hooks_file(std::path::Path::new(path), display_path);
+    Ok(hooks.into_iter().map(hook_resource_json).collect())
+}
+
 /// What Node throws for a failed file system call (`Error: CODE: text, syscall 'path'`), for the
 /// codes whose number and text are the same on Linux and macOS; any other is held.
 pub(crate) fn node_fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
