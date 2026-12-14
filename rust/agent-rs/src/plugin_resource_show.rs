@@ -444,9 +444,9 @@ fn git_ref_for_version(snapshot: Option<&Map<String, Value>>, version: &str) -> 
 }
 
 /// `readManifestVersion(path).version` unless `"unknown"`. `None`: a version that is not a
-/// string, which the original carries on as is.
+/// string, which the original carries on as is, or a manifest only `JSON.parse` reads.
 fn manifest_version(path: &str) -> Option<Option<String>> {
-    match read_manifest_version(path).version {
+    match read_manifest_version(path).ok()?.version {
         Value::String(version) if version == "unknown" => Some(None),
         Value::String(version) => Some(Some(version)),
         _ => None,

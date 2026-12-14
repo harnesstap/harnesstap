@@ -27,11 +27,12 @@ pub fn cursor_marketplaces_root(home_root: &str) -> String {
 
 type Manifest = Map<String, Value>;
 
-fn named_manifest(path: &str) -> Option<Manifest> {
-    match js::read_json(path)? {
-        Value::Object(manifest) if js::truthy(manifest.get("name")) => Some(manifest),
+fn named_manifest(path: &str) -> Result<Option<Manifest>, JsError> {
+    js::hold_on_only_json_parse_reads(path)?;
+    Ok(match js::read_json(path) {
+        Some(Value::Object(manifest)) if js::truthy(manifest.get("name")) => Some(manifest),
         _ => None,
-    }
+    })
 }
 
 fn is_agent_plugin_manifest(manifest: &Manifest, install_path: &str) -> bool {
@@ -42,13 +43,16 @@ fn is_agent_plugin_manifest(manifest: &Manifest, install_path: &str) -> bool {
 
 /// `.cursor-plugin/plugin.json`, then a root `plugin.json` that is an Agent
 /// Plugins manifest, then `.claude-plugin/plugin.json`.
-fn read_install_manifest(install_path: &str) -> Option<Manifest> {
-    named_manifest(&js::join(&[install_path, ".cursor-plugin", "plugin.json"]))
-        .or_else(|| {
-            named_manifest(&js::join(&[install_path, "plugin.json"]))
-                .filter(|m| is_agent_plugin_manifest(m, install_path))
-        })
-        .or_else(|| named_manifest(&js::join(&[install_path, ".claude-plugin", "plugin.json"])))
+fn read_install_manifest(install_path: &str) -> Result<Option<Manifest>, JsError> {
+    if let Some(m) = named_manifest(&js::join(&[install_path, ".cursor-plugin", "plugin.json"]))? {
+        return Ok(Some(m));
+    }
+    if let Some(m) = named_manifest(&js::join(&[install_path, "plugin.json"]))?
+        && is_agent_plugin_manifest(&m, install_path)
+    {
+        return Ok(Some(m));
+    }
+    named_manifest(&js::join(&[install_path, ".claude-plugin", "plugin.json"]))
 }
 
 struct InstallInput<'a> {
@@ -126,7 +130,7 @@ fn scan_cache_installs(home_root: &str) -> Result<Vec<PluginInstall>, JsError> {
             else {
                 continue;
             };
-            let Some(manifest) = read_install_manifest(&version_path) else {
+            let Some(manifest) = read_install_manifest(&version_path)? else {
                 continue;
             };
             installs.push(to_install(InstallInput {
@@ -153,7 +157,7 @@ fn scan_local_installs(home_root: &str) -> Result<Vec<PluginInstall>, JsError> {
             continue;
         }
         let install_path = js::join(&[&local_root, &entry.name]);
-        let Some(manifest) = read_install_manifest(&install_path) else {
+        let Some(manifest) = read_install_manifest(&install_path)? else {
             continue;
         };
         // The original also works out the sidecar's marketplace, which only
@@ -198,7 +202,7 @@ fn scan_marketplace_installs(
             else {
                 continue;
             };
-            let Some(manifest) = read_install_manifest(&version_path) else {
+            let Some(manifest) = read_install_manifest(&version_path)? else {
                 continue;
             };
             let name = js::to_string(manifest.get("name").unwrap_or(&Value::Null));

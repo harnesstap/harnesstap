@@ -1,6 +1,6 @@
 //! `src/plugins/host-plugin-manifest.ts`, uncached.
 
-use crate::js;
+use crate::js::{self, JsError};
 use crate::schema_registry::is_agent_plugins_schema_id;
 use serde_json::{Map, Value};
 
@@ -14,21 +14,25 @@ pub const HOST_PLUGIN_MANIFEST_RELATIVE_PATHS: [&str; 6] = [
     "plugin.json",
 ];
 
-/// `readJsonFile`: the parsed JSON, `None` when missing, unreadable or not JSON.
-pub fn read_json_file(path: &str) -> Option<Value> {
-    js::read_json(path)
+/// `readJsonFile`: the parsed JSON, `None` when missing, unreadable or not JSON. Held when
+/// only `JSON.parse` reads it.
+pub fn read_json_file(path: &str) -> Result<Option<Value>, JsError> {
+    js::hold_on_only_json_parse_reads(path)?;
+    Ok(js::read_json(path))
 }
 
 /// `readFirstHostPluginManifest`: the first manifest with a truthy `name`.
-pub fn read_first_host_plugin_manifest(install_path: &str) -> Option<Map<String, Value>> {
-    HOST_PLUGIN_MANIFEST_RELATIVE_PATHS
-        .iter()
-        .find_map(
-            |relative| match read_json_file(&js::join(&[install_path, relative]))? {
-                Value::Object(manifest) if js::truthy(manifest.get("name")) => Some(manifest),
-                _ => None,
-            },
-        )
+pub fn read_first_host_plugin_manifest(
+    install_path: &str,
+) -> Result<Option<Map<String, Value>>, JsError> {
+    for relative in HOST_PLUGIN_MANIFEST_RELATIVE_PATHS {
+        if let Some(Value::Object(manifest)) = read_json_file(&js::join(&[install_path, relative]))?
+            && js::truthy(manifest.get("name"))
+        {
+            return Ok(Some(manifest));
+        }
+    }
+    Ok(None)
 }
 
 /// `isAgentPluginsRootManifest`.

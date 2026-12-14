@@ -45,10 +45,15 @@ pub enum ApplyError {
 }
 
 impl ApplyError {
+    /// A plain `Error`, or a hold when the message is one (`Held: …`).
     fn error(message: impl Into<String>) -> Self {
+        let message = message.into();
+        if message.starts_with("Held: ") {
+            return ApplyError::Held(message);
+        }
         ApplyError::Thrown {
             name: "Error".into(),
-            message: message.into(),
+            message,
             hints: Vec::new(),
         }
     }
@@ -489,6 +494,16 @@ pub fn resolve_plugin_install_scope(project_root: &str, has_git_origin: bool) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_held_message_is_a_hold() {
+        let held = "Held: would read x, which only JSON.parse reads";
+        assert_eq!(ApplyError::error(held), ApplyError::Held(held.into()));
+        assert!(matches!(
+            ApplyError::error("boom"),
+            ApplyError::Thrown { .. }
+        ));
+    }
 
     #[test]
     fn conflict_policy_reads_the_flag_then_the_terminal() {

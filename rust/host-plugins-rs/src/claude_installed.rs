@@ -31,16 +31,16 @@ pub struct ManifestVersion {
 }
 
 /// `readManifestVersion`.
-pub fn read_manifest_version(install_path: &str) -> ManifestVersion {
-    let Some(manifest) = read_first_host_plugin_manifest(install_path) else {
-        return ManifestVersion {
+pub fn read_manifest_version(install_path: &str) -> Result<ManifestVersion, JsError> {
+    let Some(manifest) = read_first_host_plugin_manifest(install_path)? else {
+        return Ok(ManifestVersion {
             version: Value::from("unknown"),
             version_source: "unknown",
             metadata: None,
-        };
+        });
     };
     let metadata = Some(PluginMetadata::from_manifest(&manifest));
-    match manifest.get("version") {
+    Ok(match manifest.get("version") {
         Some(version) if emit_rs::js::truthy(version) => ManifestVersion {
             version: version.clone(),
             version_source: "manifest",
@@ -51,7 +51,7 @@ pub fn read_manifest_version(install_path: &str) -> ManifestVersion {
             version_source: "unknown",
             metadata,
         },
-    }
+    })
 }
 
 /// `resolveInstalledRecordPath` for a record's `installPath`: absolute as is,
@@ -70,7 +70,7 @@ pub fn resolve_installed_record_path(
 }
 
 /// `readInstalledPluginsFile`: the parsed file, whatever JSON it holds.
-pub fn read_installed_plugins_file(home_root: &str) -> Option<Value> {
+pub fn read_installed_plugins_file(home_root: &str) -> Result<Option<Value>, JsError> {
     read_json_file(&installed_file_path(home_root))
 }
 
@@ -99,7 +99,7 @@ pub fn get_installed_plugin_record(
     home_root: &str,
     reference: &str,
 ) -> Result<Option<Map<String, Value>>, JsError> {
-    let Some(file) = read_installed_plugins_file(home_root).filter(|f| !f.is_null()) else {
+    let Some(file) = read_installed_plugins_file(home_root)?.filter(|f| !f.is_null()) else {
         return Ok(None);
     };
     // `file?.plugins?.[ref]?.[0]`: a file without `plugins` has no record.
@@ -118,7 +118,7 @@ pub fn get_installed_plugin_install_path(
     reference: &str,
     candidate_refs: Option<&[String]>,
 ) -> Result<Option<String>, JsError> {
-    let Some(file) = read_installed_plugins_file(home_root) else {
+    let Some(file) = read_installed_plugins_file(home_root)? else {
         return Ok(None);
     };
     if !js::truthy(js::get(&file, "plugins").as_ref()) {
@@ -140,7 +140,7 @@ pub fn get_installed_plugin_install_path(
 
 /// `loadInstalled`: one row per record, versions read from the install's manifest.
 pub fn load_installed(home_root: &str) -> Result<Vec<PluginInstall>, JsError> {
-    let Some(file) = read_installed_plugins_file(home_root) else {
+    let Some(file) = read_installed_plugins_file(home_root)? else {
         return Ok(Vec::new());
     };
     let Some(plugins) = js::get(&file, "plugins").filter(emit_rs::js::truthy) else {
@@ -168,7 +168,7 @@ pub fn load_installed(home_root: &str) -> Result<Vec<PluginInstall>, JsError> {
             let resolved_path = resolve_installed_record_path(home_root, install_path.as_ref())?;
             let (version, from_record, version_source, metadata) =
                 if js::truthy(install_path.as_ref()) {
-                    let manifest = read_manifest_version(&resolved_path);
+                    let manifest = read_manifest_version(&resolved_path)?;
                     if manifest.version.as_str() == Some("unknown") {
                         (
                             record_version.clone(),
