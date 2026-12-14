@@ -201,6 +201,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         ("POST", "/v1/migrate/export") => migrate::handle_migrate_export(request, ctx)?,
+        ("POST", "/v1/migrate/import") => migrate::handle_migrate_import(request, ctx)?,
         ("POST", "/v1/migrate/detect-import-scope") => {
             migrate::handle_migrate_detect_import_scope(request, ctx)?
         }
