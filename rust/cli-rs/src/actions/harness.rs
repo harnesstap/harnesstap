@@ -188,6 +188,9 @@ pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option
         return Some(dim("No harness preference configured."));
     };
     let registered = preference.registered_harnesses.join(", ");
+    if settings_rs::settings_held(&harnesstap_dir(&env)) {
+        return None;
+    }
     let resources = settings_rs::load_settings(&harnesstap_dir(&env)).plugin_resources;
     Some(panel(
         &["HARNESS"],

@@ -30,6 +30,9 @@ pub fn catalog(
         return None;
     }
     // loadCatalogSettings falls back to its defaults when the file is missing or unreadable.
+    if settings_rs::settings_held(harnesstap_dir) {
+        return None;
+    }
     let config = std::fs::read_to_string(settings_rs::settings_path(harnesstap_dir))
         .ok()
         .and_then(|text| settings_rs::parse_jsonc(&text).ok());

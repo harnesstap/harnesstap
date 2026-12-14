@@ -14,17 +14,21 @@
 use db_rs::paths::{harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use serde_json::{Map, Value, json};
-use settings_rs::{PluginMarketplaceEntry, load_settings};
+use settings_rs::{PluginMarketplaceEntry, load_settings, settings_held};
 use ui_rs::{Column, TableOptions, render_table};
 
 use super::resource::wizard;
 use super::{Ctx, Format, Printed, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
-fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
+/// `None` holds: the settings file is one only the original reads.
+fn registered(ctx: &Ctx) -> Option<(String, Vec<PluginMarketplaceEntry>)> {
     let dir = harnesstap_dir(ctx);
+    if settings_held(&dir) {
+        return None;
+    }
     let marketplaces = load_settings(&dir).marketplaces;
-    (dir, marketplaces)
+    Some((dir, marketplaces))
 }
 
 /// `readStoredCatalog`, then `persistIndexedCatalog`'s check: `Some(None)` when there is no
@@ -106,7 +110,7 @@ fn count(n: usize, noun: &str) -> String {
 /// `marketplace list` (alias `ls`).
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(output_format(call).ok()?, Format::Json);
-    let (dir, marketplaces) = registered(ctx);
+    let (dir, marketplaces) = registered(ctx)?;
     let mut rows = Vec::new();
     for entry in &marketplaces {
         rows.push((entry, row_flavors(&dir, entry)?));
@@ -187,7 +191,7 @@ fn display_version(plugin: &Map<String, Value>) -> Option<String> {
 pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(output_format(call).ok()?, Format::Json);
     let name = call.args.first()?.as_str()?;
-    let (dir, marketplaces) = registered(ctx);
+    let (dir, marketplaces) = registered(ctx)?;
     // requireMarketplaceEntry throws past the action; --refresh runs git.
     if !marketplaces.iter().any(|e| e.name == name)
         || call.opts().get("refresh").is_some_and(truthy)

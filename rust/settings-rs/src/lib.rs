@@ -361,6 +361,25 @@ pub fn parse_jsonc(content: &str) -> Result<Value, String> {
     serde_json::from_str(&normalized).map_err(|e| e.to_string())
 }
 
+/// Whether `parseJsonc` may read the settings file where [`parse_jsonc`] cannot: it fails here
+/// and the text nests too deep or escapes a surrogate, which `JSON.parse` reads and `serde_json`
+/// refuses. The caller holds, so the original answers.
+pub fn settings_held(harnesstap_dir: &str) -> bool {
+    let Some(text) = read_text(&settings_path(harnesstap_dir)) else {
+        return false;
+    };
+    let Err(error) = parse_jsonc(&text) else {
+        return false;
+    };
+    let lower = text.to_ascii_lowercase();
+    error.starts_with("recursion limit exceeded")
+        || [
+            "\\ud8", "\\ud9", "\\uda", "\\udb", "\\udc", "\\udd", "\\ude", "\\udf",
+        ]
+        .iter()
+        .any(|s| lower.contains(s))
+}
+
 fn read_text(path: &str) -> Option<String> {
     std::fs::read(path)
         .ok()
