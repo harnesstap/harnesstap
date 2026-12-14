@@ -994,6 +994,20 @@ fn write_planned_files(
         }
         // The comparison below, after writes, holds here instead.
         semantically_matches_existing(&full_path, file)?;
+        // The enabled keys and marketplaces recorded after the write read the file as it was:
+        // one `JSON.parse` reads and `serde_json` refuses would record the user's keys as ours.
+        if is_claude_settings_path(path)
+            && let Ok(bytes) = fs::read(&full_path)
+        {
+            let before = utf8_lossy(&bytes);
+            if serde_json::from_str::<Value>(&before).is_err()
+                && !matches!(js_json_rs::parse_bounded(&before), Some(Err(_)))
+            {
+                return Err(held(format!(
+                    "materializeFiles would record the keys of {path}, which only JSON.parse reads"
+                )));
+            }
+        }
         full_paths.push(Some(full_path));
     }
     let undesired = prune_managed_cursor_local_plugins(root_path, files);

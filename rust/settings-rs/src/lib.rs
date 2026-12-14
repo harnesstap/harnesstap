@@ -362,8 +362,8 @@ pub fn parse_jsonc(content: &str) -> Result<Value, String> {
 }
 
 /// Whether `parseJsonc` may read the settings file where [`parse_jsonc`] cannot: it fails here
-/// and the text nests too deep or escapes a surrogate, which `JSON.parse` reads and `serde_json`
-/// refuses. The caller holds, so the original answers.
+/// and the text nests too deep, holds a number past `f64` or escapes a surrogate, which
+/// `JSON.parse` reads and `serde_json` refuses. The caller holds, so the original answers.
 pub fn settings_held(harnesstap_dir: &str) -> bool {
     let Some(text) = read_text(&settings_path(harnesstap_dir)) else {
         return false;
@@ -373,6 +373,7 @@ pub fn settings_held(harnesstap_dir: &str) -> bool {
     };
     let lower = text.to_ascii_lowercase();
     error.starts_with("recursion limit exceeded")
+        || error.starts_with("number out of range")
         || [
             "\\ud8", "\\ud9", "\\uda", "\\udb", "\\udc", "\\udd", "\\ude", "\\udf",
         ]

@@ -1944,6 +1944,31 @@ fn init_reads_the_profile_pointer_like_json_parse() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// A settings file only `JSON.parse` reads (a lone surrogate, a number past `f64`) hands every
+/// command back: the readers here would take the defaults.
+#[test]
+fn a_settings_file_only_json_parse_reads_hands_back() {
+    let home = "/tmp/ht-cli-settings-held";
+    let _ = std::fs::remove_dir_all(home);
+    std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
+    for (text, answered) in [
+        ("{}", true),
+        ("{\"x\":\"\\ud800\"}", false),
+        ("{\"x\":1e999}", false),
+    ] {
+        std::fs::write(format!("{home}/.harnesstap/config.jsonc"), text).unwrap();
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.to_owned(),
+        };
+        let args = ["marketplace".to_owned(), "list".to_owned()];
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{text}");
+    }
+    let _ = std::fs::remove_dir_all(home);
+}
+
 #[derive(Deserialize)]
 struct PluginRun {
     state: String,

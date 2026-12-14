@@ -149,6 +149,7 @@ fn settings_held_where_only_json_parse_reads() {
         ("// c\n{\"a\":1,}", false),
         ("{\"a\":\"\\ud800\"}", true),
         ("{\"a\":\"\\uDC00\"}", true),
+        ("{\"a\":1e999}", true),
         (deep.as_str(), true),
     ] {
         std::fs::write(settings_path(dir), text).unwrap();
