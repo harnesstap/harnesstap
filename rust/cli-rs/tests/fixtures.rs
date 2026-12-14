@@ -2689,6 +2689,79 @@ fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>
     (answered, failures)
 }
 
+/// `apply` into a project whose `.claude/settings.json` only `JSON.parse` reads (a lone surrogate,
+/// a number past `f64`): the keys recorded after the write would count the user's as ours, so the
+/// run hands back before writing anything. The plain file is written as the original does.
+#[test]
+fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+            .expect("fixtures/apply-local-runs.json");
+    let base = "/tmp/ht-cli-apply-settings-rs";
+    let _ = std::fs::remove_dir_all(base);
+    for (i, (settings, answered)) in [
+        ("{}\n", true),
+        ("{\"x\":\"\\ud800\"}\n", false),
+        ("{\"x\":1e400}\n", false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let run = runs
+            .iter()
+            .find(|r| r.state == "claude/full" && r.args == ["apply", "demo"])
+            .unwrap();
+        // A hook in the plugin, so the apply writes `.claude/settings.json`.
+        let mut state = run.before.clone();
+        let tables = &mut state["tables"];
+        let plugin_id = tables["plugin_resources"][0]["plugin_id"].clone();
+        let mut resource = tables["resources"][0].clone();
+        resource["id"] = json!("01M96FBF2DZZZZZZZZZZZZZENV");
+        resource["type"] = json!("hook");
+        resource["name"] = json!("MODE");
+        resource["content"] = json!("");
+        resource["metadata"] = json!("{\"event\":\"Stop\",\"command\":\"true\"}");
+        resource["source"] = json!(".claude/settings.json");
+        resource["content_hash"] = json!("");
+        resource["content_blob_ref"] = json!("");
+        tables["resources"].as_array_mut().unwrap().push(resource);
+        tables["plugin_resources"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "plugin_id": plugin_id,
+                "resource_id": "01M96FBF2DZZZZZZZZZZZZZENV",
+                "order": 99,
+                "harness_scope": "all",
+            }));
+        let home = format!("{base}/{i}");
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        rebuild(&home, &state);
+        std::fs::write(format!("{home}/proj/.claude/settings.json"), settings).unwrap();
+        let before = harness_snapshot(&home);
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.clone(),
+        };
+        let args = ["apply", "demo", "--on-conflict", "replace"].map(str::to_owned);
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(
+            !matches!(outcome, Outcome::Original),
+            answered,
+            "{settings}"
+        );
+        if answered {
+            let written =
+                std::fs::read_to_string(format!("{home}/proj/.claude/settings.json")).unwrap();
+            assert!(written.contains("\"Stop\""), "{written} {outcome:?}");
+        } else {
+            assert_eq!(harness_snapshot(&home), before, "{settings} wrote");
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// `tests/fixtures/apply-local-runs.json` (`make-apply-local-fixtures.mjs`): `apply <plugin>` of
 /// local library plugins (one resource or several, an MCP server, Unicode names, two plugins, a
 /// dependency, a stale file, an edited file) into bare, Claude, manifest and conflicting

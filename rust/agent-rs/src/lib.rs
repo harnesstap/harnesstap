@@ -174,6 +174,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     if js_json_rs::nested_too_deep(&request.body) {
         return None;
     }
+    // A settings file only `JSON.parse` reads: the routes' readers would take the defaults.
+    if settings_rs::settings_held(&db_rs::paths::harnesstap_dir(ctx.env)) {
+        return None;
+    }
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
@@ -366,4 +370,36 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         _ => return None,
     };
     Some(cors::with_cors(request, response))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Ctx, Request, handle};
+
+    /// A settings file only `JSON.parse` reads hands every route back.
+    #[test]
+    fn a_settings_file_only_json_parse_reads_hands_back() {
+        let home = std::env::temp_dir().join(format!("ht-agent-settings-{}", std::process::id()));
+        std::fs::create_dir_all(home.join(".harnesstap")).unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = move |name: &str| (name == "HOME").then(|| home_str.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 7474,
+            version: "0.0.0",
+            first_run: false,
+            env: &env,
+        };
+        let request = Request {
+            method: "GET".into(),
+            target: "/v1/health".into(),
+            headers: Vec::new(),
+            body: Vec::new(),
+        };
+        for (text, answered) in [("{}", true), ("{\"x\":\"\\ud800\"}", false)] {
+            std::fs::write(home.join(".harnesstap/config.jsonc"), text).unwrap();
+            assert_eq!(handle(&request, &ctx).is_some(), answered, "{text}");
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
 }

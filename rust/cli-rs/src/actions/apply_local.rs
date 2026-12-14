@@ -53,8 +53,8 @@ use serde_json::{Map, Value, json};
 use serializers_rs::applier::{ApplyResult, GenerateFilesOptions, generate_files};
 use serializers_rs::environment_cascade::resolve_environment_cascade_for_apply;
 use serializers_rs::materialize::{
-    ConflictPolicy, MaterializeOptions, materialize_files, plan_materialization_across_harnesses,
-    remove_stale_project_deployed_files,
+    ConflictPolicy, MaterializeOptions, claude_settings_only_json_parse_reads, materialize_files,
+    plan_materialization_across_harnesses, remove_stale_project_deployed_files,
 };
 use serializers_rs::shared_emit_paths::skill_placements_from_paths;
 
@@ -892,6 +892,14 @@ fn run(
             &["Use --on-conflict replace to replace it."],
             1,
         ));
+    }
+
+    // materializeFiles would hold on it after other platforms' files are written.
+    if generated
+        .iter()
+        .any(|r| claude_settings_only_json_parse_reads(root, &r.files))
+    {
+        return None;
     }
 
     // Writes from here on. Nothing hands back past this point: `library` would remove a database
