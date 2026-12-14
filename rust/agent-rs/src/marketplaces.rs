@@ -96,16 +96,21 @@ fn url_key(url: &str, home_root: &str) -> Option<String> {
     )?))
 }
 
-/// `readMarketplaceManifest`: the first manifest that exists, parsed, or `None`.
-fn read_marketplace_manifest(root: &str) -> Option<Value> {
-    let path = MANIFEST_PATHS
+/// `readMarketplaceManifest`: the first manifest that exists, parsed, or `None`. `Err(())`
+/// holds.
+fn read_marketplace_manifest(root: &str) -> Result<Option<Value>, ()> {
+    let Some(path) = MANIFEST_PATHS
         .iter()
         .map(|p| db_rs::paths::posix_join(&[root, p]))
-        .find(|p| Path::new(p).exists())?;
-    let bytes = std::fs::read(path).ok()?;
-    js_json_rs::parse(&String::from_utf8_lossy(&bytes))
-        .ok()?
-        .to_value()
+        .find(|p| Path::new(p).exists())
+    else {
+        return Ok(None);
+    };
+    let Ok(bytes) = std::fs::read(path) else {
+        return Ok(None);
+    };
+    let parsed = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)).ok_or(())?;
+    Ok(parsed.ok().and_then(|v| v.to_value()))
 }
 
 fn non_blank(value: Option<&Value>) -> Option<&str> {
@@ -116,7 +121,7 @@ fn non_blank(value: Option<&Value>) -> Option<&str> {
 
 /// `repositoryUrlFromManifest`. `Err(())` holds.
 fn repository_url_from_manifest(root: &str, home_root: &str) -> Result<Option<String>, ()> {
-    let Some(Value::Object(raw)) = read_marketplace_manifest(root) else {
+    let Some(Value::Object(raw)) = read_marketplace_manifest(root)? else {
         return Ok(None);
     };
     let repository = match raw.get("repository") {
@@ -135,7 +140,7 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(Vec::new());
     };
-    let Ok(parsed) = js_json_rs::parse(&String::from_utf8_lossy(&bytes)) else {
+    let Ok(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? else {
         return Some(Vec::new());
     };
     let Value::Object(known) = parsed.to_value()? else {
@@ -589,12 +594,13 @@ fn may_have_content_root(home_root: &str, name: &str) -> Option<bool> {
     if name == CURSOR_PUBLIC_MARKETPLACE && Path::new(&default_root).exists() {
         return Some(true);
     }
-    let known = std::fs::read(db_rs::paths::posix_join(&[
+    let known = match std::fs::read(db_rs::paths::posix_join(&[
         &plugins,
         "known_marketplaces.json",
-    ]))
-    .ok()
-    .and_then(|bytes| js_json_rs::parse(&String::from_utf8_lossy(&bytes)).ok());
+    ])) {
+        Ok(bytes) => crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))?.ok(),
+        Err(_) => None,
+    };
     let Some(JsonValue::Object(known)) = known else {
         return Some(false);
     };
@@ -643,7 +649,7 @@ fn fresh_catalog_plugins(harnesstap_dir: &str, name: &str, max_age_minutes: f64)
     {
         return None;
     }
-    let Value::Object(raw) = js_json_rs::parse(&text).ok()?.to_value()? else {
+    let Value::Object(raw) = crate::body::parse_file_json(&text)?.ok()?.to_value()? else {
         return None;
     };
     if raw.get("indexVersion").and_then(Value::as_f64) != Some(2.0) {
@@ -703,6 +709,81 @@ pub(crate) fn handle_marketplace_plugins_list(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A `known_marketplaces.json`, manifest or catalog nested deeper than the port reads
+    /// (its values drop recursively) holds instead of overflowing the stack.
+    #[test]
+    fn json_nested_too_deep_holds() {
+        let home = std::env::temp_dir().join(format!("agent-rs-mkt-deep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let junk = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        let known = home.join(".claude/plugins/known_marketplaces.json");
+        std::fs::create_dir_all(home.join(".claude/plugins")).unwrap();
+        std::fs::create_dir_all(home.join("root/.claude-plugin")).unwrap();
+        std::fs::create_dir_all(home.join(".harnesstap/cache/marketplaces/deep")).unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let get = |target: &str| {
+            crate::handle(
+                &Request {
+                    method: "GET".into(),
+                    target: target.into(),
+                    headers: vec![("Authorization".into(), "Bearer t".into())],
+                    body: Vec::new(),
+                },
+                &ctx,
+            )
+        };
+        let github = r#"{"x":{"source":{"source":"github","repo":"o/x"}}}"#;
+        std::fs::write(&known, github).unwrap();
+        assert_eq!(get("/v1/marketplaces").unwrap().status, 200);
+        assert_eq!(
+            get("/v1/discover/search?sources=mkt:x").unwrap().status,
+            200
+        );
+        std::fs::write(
+            &known,
+            format!(r#"{{"x":{{"source":{{"source":"github","repo":"o/x"}},"junk":{junk}}}}}"#),
+        )
+        .unwrap();
+        assert_eq!(get("/v1/discover/search?sources=mkt:x"), None);
+        assert_eq!(get("/v1/marketplaces"), None);
+        // The manifest under a directory marketplace's content root.
+        let root = home.join("root").to_string_lossy().into_owned();
+        std::fs::write(
+            &known,
+            format!(r#"{{"d":{{"source":{{"source":"directory","path":"{root}"}},"installLocation":"{root}"}}}}"#),
+        )
+        .unwrap();
+        std::fs::write(home.join("root/.claude-plugin/marketplace.json"), "{}").unwrap();
+        assert_eq!(get("/v1/marketplaces").unwrap().status, 200);
+        std::fs::write(home.join("root/.claude-plugin/marketplace.json"), &junk).unwrap();
+        assert_eq!(get("/v1/marketplaces"), None);
+        // A registered marketplace's fresh catalog.
+        std::fs::write(&known, "{}").unwrap();
+        std::fs::write(
+            home.join(".harnesstap/config.jsonc"),
+            r#"{"plugins":{"marketplaces":[{"name":"deep","url":"https://github.com/o/deep","platforms":["cursor"]}]}}"#,
+        )
+        .unwrap();
+        let catalog = home.join(".harnesstap/cache/marketplaces/deep/catalog.json");
+        std::fs::write(&catalog, r#"{"indexVersion":2,"plugins":[]}"#).unwrap();
+        assert_eq!(get("/v1/marketplaces/deep/plugins").unwrap().status, 200);
+        std::fs::write(
+            &catalog,
+            format!(r#"{{"indexVersion":2,"plugins":[],"x":{junk}}}"#),
+        )
+        .unwrap();
+        assert_eq!(get("/v1/marketplaces/deep/plugins"), None);
+        std::fs::remove_dir_all(&home).unwrap();
+    }
 
     #[test]
     fn urls_the_original_resolves_against_its_working_folder_are_held() {

@@ -1096,12 +1096,14 @@ fn is_third_party_settings_key(key: &str) -> bool {
             .any(|t| lower.contains(t))
 }
 
-/// `readJsonObject`: a file `JSON.parse` reads as an object.
-fn read_json_object(path: &str) -> Option<Vec<(String, js_json_rs::JsonValue)>> {
-    let bytes = fs::read(path).ok()?;
-    match js_json_rs::parse(&String::from_utf8_lossy(&bytes)).ok()? {
-        js_json_rs::JsonValue::Object(members) => Some(members),
-        _ => None,
+/// `readJsonObject`: a file `JSON.parse` reads as an object. `None` holds.
+fn read_json_object(path: &str) -> Option<Option<Vec<(String, js_json_rs::JsonValue)>>> {
+    let Ok(bytes) = fs::read(path) else {
+        return Some(None);
+    };
+    match crate::body::parse_file_json(&String::from_utf8_lossy(&bytes))? {
+        Ok(js_json_rs::JsonValue::Object(members)) => Some(Some(members)),
+        _ => Some(None),
     }
 }
 
@@ -1123,8 +1125,12 @@ fn cursor_user_data_dir(home_root: &str, env: &dyn db_rs::paths::Env) -> String 
 }
 
 /// `cursorLoadsForeignHarnessTrees(homeRoot)`: the first readable settings object decides; an
-/// explicit `false` under a third-party key wins, then a `true`, then the default (on).
-fn cursor_loads_foreign_harness_trees(home_root: &str, env: &dyn db_rs::paths::Env) -> bool {
+/// explicit `false` under a third-party key wins, then a `true`, then the default (on). `None`
+/// holds.
+fn cursor_loads_foreign_harness_trees(
+    home_root: &str,
+    env: &dyn db_rs::paths::Env,
+) -> Option<bool> {
     let candidates = [
         join(&[
             &cursor_user_data_dir(home_root, env),
@@ -1135,8 +1141,15 @@ fn cursor_loads_foreign_harness_trees(home_root: &str, env: &dyn db_rs::paths::E
         join(&[home_root, ".cursor", "mdm.json"]),
         join(&[home_root, ".cursor", "cli-config.json"]),
     ];
-    let Some(settings) = candidates.iter().find_map(|p| read_json_object(p)) else {
-        return true;
+    let mut settings = None;
+    for path in &candidates {
+        settings = read_json_object(path)?;
+        if settings.is_some() {
+            break;
+        }
+    }
+    let Some(settings) = settings else {
+        return Some(true);
     };
     let flags: Vec<bool> = settings
         .iter()
@@ -1146,7 +1159,7 @@ fn cursor_loads_foreign_harness_trees(home_root: &str, env: &dyn db_rs::paths::E
             _ => None,
         })
         .collect();
-    !flags.contains(&false)
+    Some(!flags.contains(&false))
 }
 
 /// `byName`.
@@ -1230,7 +1243,7 @@ fn harness_inventory(ctx: &Ctx) -> Option<Value> {
             continue;
         }
         let include_foreign =
-            platform.id != "cursor" || cursor_loads_foreign_harness_trees(&home_root, ctx.env);
+            platform.id != "cursor" || cursor_loads_foreign_harness_trees(&home_root, ctx.env)?;
         let grouped = inventory_locations(platform, global, project, &owners, include_foreign);
         let mut by_path: HashMap<&str, Vec<Value>> = HashMap::new();
         for (resource, translated) in home_rows.iter().zip(&translated) {

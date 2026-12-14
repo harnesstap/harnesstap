@@ -22,6 +22,12 @@ use host_plugins_rs::manifest::parse_plugin_ref;
 use models_rs::resource::Resource;
 use serde_json::{Map, Value, json};
 
+thread_local! {
+    /// Set by [`read_json_file`] on a file nested too deep to read; the extras then hold.
+    // ponytail: a flag, not a hold threaded through every reader where `None` means absent.
+    static NESTED_TOO_DEEP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
 const SNAPSHOT_FILE: &str = "host-plugin-source-versions.json";
 const MARKETPLACE_MANIFEST_RELATIVE_PATHS: [&str; 5] = [
@@ -157,6 +163,15 @@ pub(crate) fn plugin_resource_show_extras(
     resource: &Resource,
     roots: &Roots,
 ) -> Option<PluginExtras> {
+    NESTED_TOO_DEEP.set(false);
+    let extras = show_extras(mctx, resource, roots);
+    if NESTED_TOO_DEEP.take() {
+        return None;
+    }
+    extras
+}
+
+fn show_extras(mctx: &models_rs::Ctx, resource: &Resource, roots: &Roots) -> Option<PluginExtras> {
     let origin_ref = plugin_origin_ref(resource);
     let home = roots.home;
     let cursor_install =
@@ -746,15 +761,18 @@ fn array_index(key: &str) -> Option<usize> {
     (index.to_string() == key).then_some(index)
 }
 
-/// `readJsonFile`: `JSON.parse` behind `existsSync`, `None` on any failure.
+/// `readJsonFile`: `JSON.parse` behind `existsSync`, `None` on any failure. Sets
+/// [`NESTED_TOO_DEEP`] where the file nests too deep to read.
 fn read_json_file(path: &str) -> Option<Value> {
     if !exists(path) {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
-    js_json_rs::parse(&String::from_utf8_lossy(&bytes))
-        .ok()?
-        .to_value()
+    let Some(parsed) = crate::body::parse_file_json(&String::from_utf8_lossy(&bytes)) else {
+        NESTED_TOO_DEEP.set(true);
+        return None;
+    };
+    parsed.ok()?.to_value()
 }
 
 /// `readCachedMarketplaceJson`: a regular file's JSON, `None` on any failure.
@@ -863,6 +881,15 @@ mod tests {
             read_claude_known_marketplace(&format!("{home}/none"), "gh"),
             None
         );
+        assert!(!NESTED_TOO_DEEP.take());
+        // Nested too deep to read: flagged, so the extras hold.
+        std::fs::write(
+            format!("{plugins}/known_marketplaces.json"),
+            format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000)),
+        )
+        .unwrap();
+        assert_eq!(read("gh"), None);
+        assert!(NESTED_TOO_DEEP.take());
         std::fs::remove_dir_all(&home).unwrap();
     }
 
