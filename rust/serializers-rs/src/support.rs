@@ -263,9 +263,7 @@ pub(crate) fn scan_user_hooks_file(path: &str, display_path: &str) -> JsResult<V
 pub(crate) fn node_fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
     match e.raw_os_error() {
         Some(2 | 13 | 20 | 21) => format!("Error: {}", fs_layer_rs::node_error(e, syscall, path)),
-        _ => format!(
-            "{HELD_PREFIX}{syscall} '{path}' failed where this port may not word it as Node does ({e})"
-        ),
+        _ => format!("{HELD_PREFIX}{syscall} '{path}' failed ({e})"),
     }
 }
 

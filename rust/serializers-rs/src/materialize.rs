@@ -21,7 +21,9 @@
 use crate::HELD_PREFIX;
 use crate::applier::ApplyResult;
 use crate::js::{JsResult, basename, dirname, resolve};
-use crate::legacy_emit_repair::{execute_legacy_emit_repair, plan_legacy_emit_repair};
+use crate::legacy_emit_repair::{
+    LegacyEmitRepairPlan, execute_legacy_emit_repair, plan_legacy_emit_repair,
+};
 use crate::support::node_fs_error;
 use apm_rs::path_containment::has_parent_traversal_segment;
 use config_edit_rs::{parse_toml, toml_date};
@@ -790,9 +792,7 @@ fn layer_error(message: String) -> String {
     } else if KNOWN.iter().any(|k| message.starts_with(k)) {
         format!("Error: {message}")
     } else {
-        held(format!(
-            "a write failed where this port may not word the error as Node does ({message})"
-        ))
+        held(format!("a write failed ({message})"))
     }
 }
 
@@ -1035,10 +1035,33 @@ fn write_planned_files(
         return Err(e.clone());
     }
 
+    // The writes start here. Handing back now would have the original run over a half-written
+    // root, so a failure this port cannot word as Node does stays a failure.
+    write_checked_files(
+        ctx, files, root_path, plan, full_paths, &undesired, repair, stderr,
+    )
+    .map_err(|e| match e.strip_prefix(HELD_PREFIX) {
+        Some(message) => format!("Error: {message}"),
+        None => e,
+    })
+}
+
+/// The writes of [`write_planned_files`], every check behind them.
+#[allow(clippy::too_many_arguments)]
+fn write_checked_files(
+    ctx: &Ctx,
+    files: &[Value],
+    root_path: &str,
+    plan: Plan,
+    full_paths: Vec<Option<String>>,
+    undesired: &[String],
+    repair: Result<LegacyEmitRepairPlan, String>,
+    stderr: &mut Vec<String>,
+) -> JsResult<MaterializationResult> {
     let prune = execute_safe_file_removals(
         ctx,
         root_path,
-        &undesired,
+        undesired,
         &SafeFileRemovalOptions::default(),
     )
     .map_err(layer_error)?;
