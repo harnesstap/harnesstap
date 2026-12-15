@@ -6,9 +6,9 @@
 //! and only then reads the answer: a plugin that is not a profile is changed and answered
 //! `not_a_profile`, and `name@version` is changed but the answer reads the latest version.
 //!
-//! Held (`None`, nothing written): a name `decodeURIComponent` rejects (the original throws), an
-//! environment selector holding U+FFFD (it may be a lone surrogate), what `profile_detail`
-//! holds, and a library that cannot be read or written.
+//! Held (`None`, before any write or rolled back with it): a name `decodeURIComponent` rejects
+//! (the original throws), an environment selector holding U+FFFD (it may be a lone surrogate),
+//! what `profile_detail` holds, and a library that cannot be read or written.
 
 use js_json_rs::JsonValue;
 use models_rs::environment::{EnvironmentLookup, get_environment, resolve_environment_selector};
@@ -121,12 +121,16 @@ pub(crate) fn handle_default_environment(
         );
         return error(400, "edit_failed", &message);
     }
-    // Probe the answer before the first write, so a hold happens before anything is written.
-    read_default_environment(&mctx, ctx, &name)?;
+    // Both writes and the answer in one transaction: a hold drops it and rolls back. A refusal
+    // answered after the writes is committed, as in the original. `mark_plugin_dirty` takes a
+    // savepoint, which nests.
+    let tx = db.conn.unchecked_transaction().ok()?;
     plugin_model_rs::versioning::mark_plugin_dirty(&mctx, &plugin.id).ok()?;
     plugin_model_rs::set_plugin_default_environment(&mctx, &plugin.id, environment_id.as_deref())
         .ok()?;
-    read_default_environment(&mctx, ctx, &name)
+    let answer = read_default_environment(&mctx, ctx, &name)?;
+    tx.commit().ok()?;
+    Some(answer)
 }
 
 #[cfg(test)]
@@ -168,7 +172,8 @@ mod tests {
                INSERT INTO plugins (id, name, version, tags, created_at, updated_at)
                VALUES ('p1', 'work', '1.0.0', '["profile"]', '2026-01-01', '2026-01-01');"#,
         );
-        // The probe holds where the detail does: an active profile file nested too deep.
+        // The answer holds after both writes (an active profile file nested too deep), which are
+        // rolled back.
         let active = home.dot().join("active-profile.json");
         let deep = format!("{}1{}", "[".repeat(200), "]".repeat(200));
         std::fs::write(&active, deep).unwrap();
@@ -181,6 +186,15 @@ mod tests {
         // The other methods belong to the original's 404.
         assert_eq!(home.held("POST", path, set), None);
         std::fs::remove_file(&active).unwrap();
+        // The second write fails: the first one is rolled back too.
+        home.sql(
+            "CREATE TRIGGER refuse BEFORE UPDATE OF default_environment_id ON plugins
+             BEGIN SELECT RAISE(ABORT, 'refused'); END;",
+        );
+        assert_eq!(home.held("PATCH", path, set), None);
+        home.sql("DROP TRIGGER refuse;");
+        let before = home.rows();
         assert_eq!(home.call("PATCH", path, set), Some(200));
+        assert_ne!(home.rows(), before);
     }
 }

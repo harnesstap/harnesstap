@@ -84,7 +84,7 @@ impl Home {
     }
 
     /// The rows the routes under test write. `None` without a library.
-    fn rows(&self) -> Option<Vec<String>> {
+    pub fn rows(&self) -> Option<Vec<String>> {
         let library = self.library();
         if !library.exists() {
             return None;
