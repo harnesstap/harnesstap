@@ -1,0 +1,33 @@
+{"name": "profile-cloud-01-state-before", "method": "GET", "path": "/__replay/state?before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cloud-02-browse-no-token", "method": "GET", "path": "/v1/profiles/cloud"}
+{"name": "profile-cloud-03-browse-wrong-token", "method": "GET", "path": "/v1/profiles/cloud", "headers": {"Authorization": "Bearer nope"}}
+{"name": "profile-cloud-04-browse", "method": "GET", "path": "/v1/profiles/cloud", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cloud-05-browse-q", "method": "GET", "path": "/v1/profiles/cloud?q=%20work%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-cloud-06-pull-no-token", "method": "POST", "path": "/v1/profiles/cloud/pull", "body": "nope"}
+{"name": "profile-cloud-07-pull-wrong-token", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer nope"}, "body": "{}"}
+{"name": "profile-cloud-08-pull-not-json", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "profile-cloud-09-pull-empty", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "profile-cloud-10-pull-null", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "profile-cloud-11-pull-array", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[{\"selector\":\"o/c/p\"}]"}
+{"name": "profile-cloud-12-pull-string", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"o/c/p\""}
+{"name": "profile-cloud-13-pull-number", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "1e400"}
+{"name": "profile-cloud-14-pull-no-selector", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-cloud-15-pull-selector-null", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":null}"}
+{"name": "profile-cloud-16-pull-selector-number", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":1e400}"}
+{"name": "profile-cloud-17-pull-selector-blank", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\" \\t\\u00a0\\ufeff\\u2028\"}"}
+{"name": "profile-cloud-18-pull-selector-nel", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"\\u0085\"}"}
+{"name": "profile-cloud-19-pull-selector-surrogate", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"\\ud800\"}"}
+{"name": "profile-cloud-20-pull-selector-twice-bad-last", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"selector\":\"\"}"}
+{"name": "profile-cloud-21-pull-selector-twice-good-last", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"\",\"selector\":\"o/c/p\"}"}
+{"name": "profile-cloud-22-pull-selector-proto", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"__proto__\":{\"selector\":\"o/c/p\"}}"}
+{"name": "profile-cloud-23-pull-as-null", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"as\":null}"}
+{"name": "profile-cloud-24-pull-as-blank", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"as\":\" \"}"}
+{"name": "profile-cloud-25-pull-as-number", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"as\":1}"}
+{"name": "profile-cloud-26-pull-as-and-use-bad", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"as\":\"\",\"use\":\"yes\"}"}
+{"name": "profile-cloud-27-pull-use-null", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"use\":null}"}
+{"name": "profile-cloud-28-pull-use-string", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"use\":\"true\"}"}
+{"name": "profile-cloud-29-pull-use-number", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\",\"use\":1}"}
+{"name": "profile-cloud-30-pull-bom", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\ufeff{\"selector\":\"o/c/p\"}"}
+{"name": "profile-cloud-31-pull-valid", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"acme/internal/work@1.0.0\"}"}
+{"name": "profile-cloud-32-pull-valid-all", "method": "POST", "path": "/v1/profiles/cloud/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\" work \",\"as\":\" mine \",\"use\":true,\"x\":1e400}"}
+{"name": "profile-cloud-33-state-after", "method": "GET", "path": "/__replay/state?after", "headers": {"Authorization": "Bearer ht-replay-token"}}

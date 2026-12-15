@@ -1,0 +1,10 @@
+{
+  // Read before the sign-in check; none of it changes the answer.
+  "catalog": {
+    "cloudBaseUrl": "http://127.0.0.1:9/cloud/",
+    "connectedOrgs": ["Acme", 5],
+    "connectedPlugins": ["not-a-selector"],
+    "publicCatalog": false,
+    "registered": [{ "org": "acme", "catalog": "internal", "account": "work" }]
+  }
+}

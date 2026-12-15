@@ -37,6 +37,7 @@ mod plugin_resource_show;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
+mod profile_cloud;
 mod profile_create;
 mod profile_cut;
 mod profile_detail;
@@ -240,6 +241,8 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
         }
+        ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
+        ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
         ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
