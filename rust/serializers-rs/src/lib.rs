@@ -21,6 +21,7 @@ pub mod goose;
 pub mod grok_build;
 pub mod harness_sync_material;
 pub mod harness_union_sync;
+pub mod host_config_strip;
 pub mod host_plugin_extract;
 pub mod host_plugin_material;
 pub mod js;

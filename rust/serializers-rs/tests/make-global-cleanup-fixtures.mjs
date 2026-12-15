@@ -5,13 +5,14 @@
 // known_marketplaces.json (as HarnessTap wrote it, changed since, the user's), settings.json with
 // the key and marketplace records HarnessTap keeps, host plugin folders with their records
 // (created, adopted, version 1), user files and links in them, skills, MCP configs (owned, edited,
-// the user's) and the snapshots of several profiles. The prune runs dry, then for real: the files
-// it leaves and HarnessTap's records are compared too.
+// the user's) and the snapshots of several profiles. In half the homes the prune runs dry, then for
+// real; in the others `removeStaleGlobalProfileFiles` of src/services/profile-apply.ts (exported by
+// the load hook below) does, with the resources HarnessTap wrote into the shared configs. Every
+// file left, HarnessTap's records and the trash included, is compared too.
 // Run from the repo root under Node (linux, with node_modules):
 //   TZ=UTC node --experimental-transform-types --import ./rust/apm-rs/tests/ts-resolve.mjs rust/serializers-rs/tests/make-global-cleanup-fixtures.mjs
-import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import Module from "node:module";
+import Module, { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -51,6 +52,14 @@ Module._load = function (request, ...rest) {
   return request === "better-sqlite3" ? SqliteShim : load.call(this, request, ...rest);
 };
 
+registerHooks({
+  load(url, context, next) {
+    const loaded = next(url, context);
+    if (!url.endsWith("/src/services/profile-apply.ts")) return loaded;
+    return { ...loaded, source: `${loaded.source}\nexport { removeStaleGlobalProfileFiles };\n` };
+  },
+});
+
 const HOME = "/tmp/ht-global-cleanup-fixture";
 const HT = `${HOME}/.harnesstap`;
 process.env.HOME = HOME;
@@ -62,6 +71,8 @@ const cleanup = await import("../../../src/services/global-profile-cleanup.ts");
 const prune = await import("../../../src/services/claude-plugin-registration-prune.ts");
 const { claudeChangedMarketplaces } = await import("../../../src/services/claude-marketplace-registration.ts");
 const { recordedHostPluginViewPaths } = await import("../../../src/services/package-cache/host-plugin-views.ts");
+const { removeStaleGlobalProfileFiles } = await import("../../../src/services/profile-apply.ts");
+const { hashGeneratedContent } = await import("../../../src/services/materialization-ownership.ts");
 const { recordAddedEnabledKeys } = await import("../../../src/services/claude-enabled-plugin-keys.ts");
 const { recordAddedSettingsMarketplaces } = await import("../../../src/services/claude-settings-marketplaces.ts");
 
@@ -77,7 +88,7 @@ const pick = (xs) => xs[Math.floor(rand() * xs.length)];
 const int = (n) => Math.floor(rand() * n);
 const chance = (p) => rand() < p;
 const some = (xs, p) => xs.filter(() => chance(p));
-const sha = (text) => createHash("sha256").update(text).digest("hex");
+const sha = (text) => hashGeneratedContent(text);
 
 const PLUGINS = ["a@mp", "b@mp", "c@other", "d@10", "e@Émile", "bare", "@mp", "7"];
 const marketOf = (ref) => ref.slice(ref.lastIndexOf("@") + 1) || "none";
@@ -93,6 +104,16 @@ const PLAIN = [
   ".claude/agents/x.md", ".claude.json", ".claude/plugins/installed_plugins.json", ".claude/plugins/known_marketplaces.json", "",
 ];
 
+// Database rows, as the test inserts them: a table's statement and the values that vary.
+const INSERT = {
+  resource: "INSERT INTO resources (id, type, name, namespace, origin_ref, description, content, metadata, source, origin_kind, content_hash, content_blob_ref, created_at, updated_at) VALUES (?, ?, ?, ?, ?, '', '', '{}', '', 'manual', '', '', 't', 't')",
+  wrote: `INSERT INTO resource_materializations (id, resource_id, path, generated_hash, ownership_key, scope, root_path, platform_id, action, managed_container, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'global', '${HOME}', 'cursor', 'edit-file', 0, 't', 't')`,
+  preexisting: `INSERT OR IGNORE INTO preexisting_paths (id, path, root_path, content_hash, created_at) VALUES (?, ?, '${HOME}', '', 't')`,
+  snapshot: "INSERT INTO global_apply_snapshots (id, profile_name, created_at, plugin_ids) VALUES (?, ?, ?, '[]')",
+  install: "INSERT INTO global_apply_snapshot_installs (snapshot_id, platform_id, files, installed_at) VALUES (?, ?, ?, ?)",
+};
+const id = (n) => `01J${String(n).padStart(23, "0")}`;
+
 const write = (rel, text) => {
   mkdirSync(dirname(join(HOME, rel)), { recursive: true });
   writeFileSync(join(HOME, rel), text);
@@ -103,7 +124,7 @@ function tree() {
   const walk = (rel) => {
     for (const name of readdirSync(join(HOME, rel)).sort()) {
       const child = rel ? `${rel}/${name}` : name;
-      if (child.startsWith(".harnesstap/harnesstap.db") || child.startsWith(".harnesstap/backups") || child === ".harnesstap/cache/removed-ownership") continue;
+      if (child.startsWith(".harnesstap/harnesstap.db")) continue;
       const st = lstatSync(join(HOME, child));
       if (st.isSymbolicLink()) out.push({ path: child, link: readlinkSync(join(HOME, child)) });
       else if (st.isDirectory()) walk(child);
@@ -124,11 +145,13 @@ const ser = (v) => {
 };
 
 const cases = [];
-for (let i = 0; i < 360; i++) {
+for (let i = 0; i < 300; i++) {
   closeDb();
   rmSync(HOME, { recursive: true, force: true });
   mkdirSync(HT, { recursive: true });
-  const sql = ["PRAGMA foreign_keys=OFF"];
+  const rows = [];
+  let keys = 0;
+  const wrote = (resource, path, hash) => rows.push(["wrote", `w${keys}`, id(resource), path, hash, `k${keys++}`]);
 
   // Host plugin folders, their records and what is in them.
   const views = {};
@@ -205,9 +228,40 @@ for (let i = 0; i < 360; i++) {
     write(path, `{"mcpServers":{"${k}":{}}}`);
     if (chance(0.6)) {
       const hash = chance(0.8) ? sha(`{"mcpServers":{"${k}":{}}}`) : "edited";
-      sql.push(`INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) VALUES ('m${k}','r','global',NULL,'${HOME}','cursor','${path}','edit-file','k','${hash}',0,'t','t')`);
+      wrote(99, path, hash);
     }
-    if (chance(0.1)) sql.push(`INSERT INTO preexisting_paths (id, root_path, path, content_hash, created_at) VALUES ('p${k}','${HOME}','${path}','','t')`);
+    if (chance(0.1)) rows.push(["preexisting", `p${k}`, path]);
+  }
+
+  // The resources HarnessTap wrote into shared configs, and whole files it wrote.
+  const full = i % 2 === 1;
+  if (full) {
+    for (let k = 0; k < MCPS.length; k++) {
+      rows.push(["resource", id(k), "mcp_server", `${k}`, "", ""]);
+      for (const path of some(MCPS, 0.35)) wrote(k, path, "h");
+    }
+    for (const [k, ref] of ["a@mp", "b@mp", "c@other"].entries()) {
+      rows.push(["resource", id(10 + k), "plugin", nameOf(ref), chance(0.5) ? marketOf(ref) : "", ref]);
+      for (const path of some([prune.CLAUDE_SETTINGS_PATH, prune.CLAUDE_INSTALLED_PLUGINS_PATH], 0.6)) wrote(10 + k, path, "h");
+    }
+    rows.push(["resource", id(20), "env_var", "HT", "", ""]);
+    write(".codex/config.toml", pick(['model = "o3"\n\n[mcp_servers.0]\ncommand = "x"\n', '[mcp_servers.0]\ncommand = "x"\n', "not = [toml"]));
+    if (chance(0.7)) wrote(0, ".codex/config.toml", "h");
+    if (chance(0.1)) wrote(20, prune.CLAUDE_SETTINGS_PATH, "h");
+    for (const path of some([...PLAIN.slice(0, 4), ".cursor/skills-cursor/own/SKILL.md", ".claude/agents/x.md", "AGENTS.md"], 0.6)) {
+      write(path, path);
+      if (chance(0.7)) wrote(20, path, chance(0.8) ? sha(path) : "edited");
+      if (chance(0.1)) rows.push(["preexisting", `q${keys}`, path]);
+    }
+    for (const path of some([prune.CLAUDE_INSTALLED_PLUGINS_PATH, ".claude/plugins/known_marketplaces.json", ...MARKETS.map((m) => `${marketDir(m)}/.claude-plugin/marketplace.json`)], 0.6)) {
+      let text;
+      try {
+        text = readFileSync(join(HOME, path), "utf8");
+      } catch {
+        continue;
+      }
+      wrote(20, path, sha(text));
+    }
   }
 
   // Snapshots of three profiles.
@@ -215,10 +269,9 @@ for (let i = 0; i < 360; i++) {
   const POOL = [...PLAIN, ...MCPS, ...viewFiles, ...manifests, `${marketDir("mp")}/plugins/a/x.md`, ".claude/plugins/marketplaces/a/b/.claude-plugin/marketplace.json"];
   for (let s = int(5); s > 0; s--) {
     const profile = pick(["work", "home", "oss"]);
-    sql.push(`INSERT INTO global_apply_snapshots (id, profile_name, plugin_ids, created_at) VALUES ('s${s}','${profile}','[]','2026-01-0${1 + int(4)}')`);
+    rows.push(["snapshot", `s${s}`, profile, `2026-01-0${1 + int(4)}`]);
     for (const platform of some(["claude-code", "cursor"], 0.8)) {
-      const files = JSON.stringify(some(POOL, 0.3)).replaceAll("'", "''");
-      sql.push(`INSERT INTO global_apply_snapshot_installs (snapshot_id, platform_id, files, installed_at) VALUES ('s${s}','${platform}','${files}','2026-01-0${1 + int(3)}')`);
+      rows.push(["install", `s${s}`, platform, JSON.stringify(some(POOL, 0.12)), `2026-01-0${1 + int(3)}`]);
     }
   }
   const desired = some(POOL, pick([0, 0.1, 0.3]));
@@ -228,7 +281,8 @@ for (let i = 0; i < 360; i++) {
   const before = tree();
   const db = getDb();
   initializeSchema(db);
-  for (const statement of sql) db.exec(statement);
+  db.exec("PRAGMA foreign_keys=OFF");
+  for (const [kind, ...values] of rows) db.prepare(INSERT[kind]).run(...values);
 
   const out = {};
   out.tracked = cleanup.collectOtherProfilesSnapshotTrackedFiles("work");
@@ -255,21 +309,28 @@ for (let i = 0; i < 360; i++) {
   // Sometimes the removal already took a registry away.
   const gone = some([prune.CLAUDE_INSTALLED_PLUGINS_PATH, ".claude/plugins/known_marketplaces.json"], 0.15);
   for (const path of gone) rmSync(join(HOME, path), { force: true });
-  const run = (dryRun) => prune.pruneStaleClaudeRegistrationsOnDisk(HOME, stale, desired, { applyId: "apply", snapshotId: "snap", dryRun, changedMarketplaces: changed, leavingMarketplaces: leaving });
+  const options = { applyId: "apply", snapshotId: "snap", forceRemove: full && chance(0.2) };
+  const run = full
+    ? (dryRun) => removeStaleGlobalProfileFiles(HOME, desired, previous, harnesses, { ...options, dryRun })
+    : (dryRun) => prune.pruneStaleClaudeRegistrationsOnDisk(HOME, stale, desired, { applyId: "apply", snapshotId: "snap", dryRun, changedMarketplaces: changed, leavingMarketplaces: leaving });
   out.dry = run(true);
   out.real = run(false);
+  // Most dry runs say what the real one says.
+  if (JSON.stringify(out.dry) === JSON.stringify(out.real)) delete out.dry;
+  out.backups = db.prepare("SELECT apply_id, snapshot_id, relative_path, in_trash FROM apply_removal_backups ORDER BY rowid").all().map((r) => ({ ...r }));
   const was = new Map(before.map((e) => [e.path, JSON.stringify(e)]));
   const after = tree();
-  // What the real prune changed, HarnessTap's records included.
+  // What the real run changed, HarnessTap's records included.
   out.written = after.filter((e) => was.get(e.path) !== JSON.stringify(e));
-  cases.push({ sql, tree: before, desired, previous, harnesses, removed, skipped, gone, out });
+  out.deleted = before.map((e) => e.path).filter((path) => !gone.includes(path) && !after.some((e) => e.path === path)).sort();
+  cases.push({ full, forceRemove: options.forceRemove, rows, tree: before, desired, previous, harnesses, removed, skipped, gone, out });
 }
 closeDb();
 rmSync(HOME, { recursive: true, force: true });
-writeFileSync(new URL("./fixtures/global-cleanup.json", import.meta.url), `${JSON.stringify({ home: HOME, cases })}\n`);
+writeFileSync(new URL("./fixtures/global-cleanup.json", import.meta.url), `${JSON.stringify({ home: HOME, insert: INSERT, cases })}\n`);
 const n = (f) => cases.filter(f).length;
 const warned = (text) => n((c) => c.out.real.warnings.some((w) => w.includes(text)));
 console.log(JSON.stringify({
   cases: cases.length, stale: n((c) => c.out.stale.length), kept: n((c) => c.out.kept.length), records: n((c) => c.out.records.length), held: n((c) => c.out.heldFolders.length),
-  onlyOurs: n((c) => c.out.onlyOurs.some(Boolean)), rewritten: n((c) => c.out.real.rewritten.length), changed: warned("changed the entry"), user: warned("you installed"), clones: warned("cloned"), twoClones: warned("marketplaces Claude Code cloned"), mb: warned(" MB)"),
+  onlyOurs: n((c) => c.out.onlyOurs.some(Boolean)), rewritten: n((c) => c.out.real.rewritten?.length), removed: n((c) => c.out.real.removed?.length), skipped: n((c) => c.out.real.skipped?.length), emptied: n((c) => c.out.mergeable.some((p) => c.out.real.removed?.includes(p))), updated: warned("removed HarnessTap-managed keys"), keptFolder: warned("uses this folder"), changed: warned("changed the entry"), user: warned("you installed"), clones: warned("cloned"), twoClones: warned("marketplaces Claude Code cloned"), mb: warned(" MB)"),
 }));

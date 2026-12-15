@@ -1,12 +1,15 @@
 //! Replays `make-global-cleanup-fixtures.mjs`: what a global profile apply leaves behind, over
 //! random homes rebuilt at the recorded path. Every plan is compared with the original's, then
-//! the prune of Claude Code's registrations, dry (which must write nothing) and for real (every
-//! file it changed, HarnessTap's own records included).
+//! what takes it away (the prune of Claude Code's registrations alone, or the whole
+//! `removeStaleGlobalProfileFiles`), dry (which must write nothing) and for real: the result, every
+//! file changed or deleted (HarnessTap's own records and the trash included) and the backup rows.
 
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::host_plugin_views::recorded_host_plugin_view_paths;
-use fs_layer_rs::safe_removal::{SafeRemovalSkip, SkipReason};
+use fs_layer_rs::safe_removal::{
+    SafeFileRemovalOptions, SafeFileRemovalResult, SafeRemovalSkip, SkipReason,
+};
 use host_plugins_rs::claude_prune::{self as prune, PruneOnDiskOptions, PrunedOnDisk};
 use models_rs::{Clock, Ctx, Ids};
 use serde_json::{Value, json};
@@ -40,26 +43,24 @@ fn sorted(set: &HashSet<String>) -> Value {
 }
 
 fn text_of(entry: &Value) -> String {
-    match entry["xs"].as_u64() {
-        Some(n) => "x".repeat(n as usize),
-        None => entry["text"].as_str().unwrap().to_owned(),
+    match (entry["xs"].as_u64(), entry["link"].as_str()) {
+        (Some(n), _) => "x".repeat(n as usize),
+        (_, Some(target)) => format!("-> {target}"),
+        _ => entry["text"].as_str().unwrap().to_owned(),
     }
 }
 
-/// Every file under `dir` by path from `home`, but the trash and the saved ownership.
+/// Every file and link below `rel`, by path from `home`.
 fn files(home: &str, rel: &str, out: &mut BTreeMap<String, String>) {
     for entry in fs::read_dir(format!("{home}/{rel}")).unwrap().flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let child = format!("{rel}{name}");
-        if child.starts_with(".harnesstap/backups")
-            || child == ".harnesstap/cache/removed-ownership"
-        {
-            continue;
-        }
+        let child = format!("{rel}{}", entry.file_name().to_string_lossy());
         let kind = entry.file_type().unwrap();
         if kind.is_dir() {
             files(home, &format!("{child}/"), out);
-        } else if kind.is_file() {
+        } else if kind.is_symlink() {
+            let target = fs::read_link(entry.path()).unwrap();
+            out.insert(child, format!("-> {}", target.display()));
+        } else {
             out.insert(child, fs::read_to_string(entry.path()).unwrap());
         }
     }
@@ -75,6 +76,23 @@ fn on_disk_value(done: &PrunedOnDisk) -> Value {
     json!({ "rewritten": done.rewritten, "warnings": done.warnings })
 }
 
+fn removal_value(r: &SafeFileRemovalResult) -> Value {
+    let mut o = json!({
+        "applyId": r.apply_id,
+        "backupDir": r.backup_dir,
+        "removed": r.removed,
+        "skipped": r.skipped.iter().map(SafeRemovalSkip::to_value).collect::<Value>(),
+        "warnings": r.warnings,
+    });
+    if let Some(forced) = &r.forced {
+        o["forced"] = forced
+            .iter()
+            .map(|f| json!({ "path": f.path, "reason": f.reason.as_str() }))
+            .collect();
+    }
+    o
+}
+
 #[test]
 fn plans_what_the_original_plans() {
     let fixture: Value =
@@ -86,7 +104,7 @@ fn plans_what_the_original_plans() {
         _ => None,
     };
     let cases = fixture["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 360);
+    assert_eq!(cases.len(), 300);
     for (i, c) in cases.iter().enumerate() {
         let _ = fs::remove_dir_all(home);
         fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
@@ -100,8 +118,14 @@ fn plans_what_the_original_plans() {
         }
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
-        for statement in strings(&c["sql"]) {
-            conn.execute_batch(&statement).unwrap();
+        conn.execute_batch("PRAGMA foreign_keys=OFF").unwrap();
+        for row in c["rows"].as_array().unwrap() {
+            let row = strings(row);
+            conn.execute(
+                fixture["insert"][&row[0]].as_str().unwrap(),
+                rusqlite::params_from_iter(&row[1..]),
+            )
+            .unwrap();
         }
         let db = Db::from_connection(conn, ":memory:");
         let ctx = Ctx {
@@ -212,25 +236,47 @@ fn plans_what_the_original_plans() {
             let _ = fs::remove_file(format!("{home}/{path}"));
         }
         let run = |dry_run| {
-            prune::prune_stale_claude_registrations_on_disk(
-                &ctx,
-                home,
-                &stale,
-                &desired,
-                &PruneOnDiskOptions {
-                    apply_id: "apply",
-                    snapshot_id: Some("snap"),
-                    dry_run,
-                    changed_marketplaces: &changed,
-                    leaving_marketplaces: &leaving,
-                },
+            if c["full"] == true {
+                return removal_value(
+                    &cleanup::remove_stale_global_profile_files(
+                        &ctx,
+                        home,
+                        &desired,
+                        &previous,
+                        &harnesses,
+                        &SafeFileRemovalOptions {
+                            apply_id: Some("apply".to_owned()),
+                            snapshot_id: Some("snap".to_owned()),
+                            force_remove: c["forceRemove"] == true,
+                            dry_run,
+                            ..Default::default()
+                        },
+                    )
+                    .unwrap(),
+                );
+            }
+            on_disk_value(
+                &prune::prune_stale_claude_registrations_on_disk(
+                    &ctx,
+                    home,
+                    &stale,
+                    &desired,
+                    &PruneOnDiskOptions {
+                        apply_id: "apply",
+                        snapshot_id: Some("snap"),
+                        dry_run,
+                        changed_marketplaces: &changed,
+                        leaving_marketplaces: &leaving,
+                    },
+                )
+                .unwrap(),
             )
-            .unwrap()
         };
         let before = snapshot(home);
-        check("dry", on_disk_value(&run(true)));
+        let dry = want.get("dry").unwrap_or(&want["real"]);
+        assert_eq!(&run(true), dry, "case {i}: dry");
         assert_eq!(snapshot(home), before, "case {i}: a dry run wrote");
-        check("real", on_disk_value(&run(false)));
+        check("real", run(false));
         let written: BTreeMap<String, String> = want["written"]
             .as_array()
             .unwrap()
@@ -243,8 +289,35 @@ fn plans_what_the_original_plans() {
             .filter(|(path, text)| before.get(*path) != Some(text))
             .map(|(p, t)| (p.clone(), t.clone()))
             .collect();
-        assert_eq!(got, written, "case {i}: files after the prune");
-        assert!(before.keys().all(|p| after.contains_key(p)), "case {i}");
+        for path in got.keys().chain(written.keys()) {
+            assert_eq!(got.get(path), written.get(path), "case {i}: {path} after");
+        }
+        let mut deleted: Vec<String> = before
+            .keys()
+            .filter(|p| !after.contains_key(*p))
+            .cloned()
+            .collect();
+        deleted.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+        check("deleted", json!(deleted));
+        let mut query = db
+            .conn
+            .prepare(
+                "SELECT apply_id, snapshot_id, relative_path, in_trash FROM apply_removal_backups ORDER BY rowid",
+            )
+            .unwrap();
+        let backups: Vec<Value> = query
+            .query_map([], |r| {
+                Ok(json!({
+                    "apply_id": r.get::<_, String>(0)?,
+                    "snapshot_id": r.get::<_, Option<String>>(1)?,
+                    "relative_path": r.get::<_, String>(2)?,
+                    "in_trash": r.get::<_, i64>(3)?,
+                }))
+            })
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        check("backups", json!(backups));
     }
     let _ = fs::remove_dir_all(home);
 }

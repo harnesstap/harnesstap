@@ -20,7 +20,6 @@ mod environments;
 mod github_auth;
 mod harness;
 mod health;
-mod host_config_strip;
 mod inventory;
 mod library;
 mod library_inventory;

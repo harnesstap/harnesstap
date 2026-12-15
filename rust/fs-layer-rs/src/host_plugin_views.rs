@@ -349,6 +349,17 @@ pub fn prune_created_host_plugin_views(ctx: &Ctx, removed_files: &[String]) {
     write_records(ctx, &records);
 }
 
+/// `forgetHostPluginView`: the folder is the user's from now on.
+pub fn forget_host_plugin_view(ctx: &Ctx, host_view: &str) {
+    let mut records = read_host_plugin_view_records(ctx);
+    let view = resolve(&[host_view]);
+    let before = records.len();
+    records.retain(|(v, _)| *v != view);
+    if records.len() != before {
+        write_records(ctx, &records);
+    }
+}
+
 /// `isHostPluginCacheFilePath`: a file inside a host plugin cache folder.
 pub fn is_host_plugin_cache_file_path(path: &str) -> bool {
     let p = path.replace('\\', "/");

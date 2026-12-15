@@ -1,18 +1,37 @@
 //! The port of `src/services/global-profile-cleanup.ts`: which files a global profile apply
-//! leaves behind. Nothing is removed here; each candidate is still removed only while its
-//! bytes match what HarnessTap wrote. `collectOrphanSkillFilesOnDisk` has no caller in the
-//! original outside its tests and is not ported.
+//! leaves behind, and of `removeStaleGlobalProfileFiles` (`profile-apply.ts`), which takes them
+//! away: each only while its bytes match what HarnessTap wrote, backed up first.
+//! `collectOrphanSkillFilesOnDisk` has no caller in the original outside its tests and is not
+//! ported.
 
-use crate::materialize::is_cursor_host_managed_skills_path;
+use crate::host_config_strip::{RewriteOptions, rewrite_stale_mergeable_host_configs};
+use crate::js::JsResult;
+use crate::materialize::{is_cursor_host_managed_skills_path, remove_global_materialized_files};
+use fs_layer_rs::claude_marketplace_registration::{
+    HARNESSTAP_CLAUDE_MARKETPLACES_ROOT, harness_tap_claude_marketplace_manifest_path,
+};
 use fs_layer_rs::host_plugin_views::{
-    is_host_plugin_cache_file_path, recorded_host_plugin_view_paths,
+    forget_host_plugin_view, is_host_plugin_cache_file_path, recorded_host_plugin_view_paths,
+};
+use fs_layer_rs::marketplace_plugin_trees::{
+    PruneManifestOptions, prune_kept_marketplace_manifest,
 };
 use fs_layer_rs::merged_host_config::is_mergeable_host_config_path;
-use fs_layer_rs::safe_removal::{SafeRemovalSkip, SkipReason, is_harness_tap_owned_path};
+use fs_layer_rs::safe_removal::{
+    SafeFileRemovalOptions, SafeFileRemovalResult, SafeRemovalSkip, SkipReason,
+    is_harness_tap_owned_path,
+};
+use host_plugins_rs::claude_prune::{
+    PruneOnDiskOptions, claude_changed_marketplaces, holds_only_leaving_harness_tap_registrations,
+    is_claude_plugin_registry_path, plan_stale_claude_registrations,
+    prune_stale_claude_registrations_on_disk, user_held_claude_plugins,
+    written_harness_tap_marketplaces,
+};
 use models_rs::Ctx;
 use models_rs::global_apply_snapshot::{
     list_global_apply_snapshot_heads, list_global_apply_snapshot_installs,
 };
+use models_rs::preexisting_path::is_preexisting_path;
 use std::collections::HashSet;
 
 /// Paths in insertion order, each once: the original's `Set`.
@@ -291,4 +310,190 @@ pub fn kept_files_in_left_host_plugin_folders(
             forceable: Some(false),
         })
         .collect()
+}
+
+/// `removeStaleGlobalProfileFiles`: take away what the previous profiles left and this apply does
+/// not write. Plugins the user installed with Claude Code keep their folder, their marketplace and
+/// their `enabledPlugins` entry.
+///
+/// A real run goes through a dry one first, so whatever this port holds on (`Held:`) is found
+/// before anything is removed.
+pub fn remove_stale_global_profile_files(
+    ctx: &Ctx,
+    home_root: &str,
+    desired_files: &[String],
+    previous_tracked_files: &[String],
+    harnesses: &[String],
+    options: &SafeFileRemovalOptions,
+) -> JsResult<SafeFileRemovalResult> {
+    if !options.dry_run {
+        let dry = SafeFileRemovalOptions {
+            dry_run: true,
+            ..options.clone()
+        };
+        remove_stale(
+            ctx,
+            home_root,
+            desired_files,
+            previous_tracked_files,
+            harnesses,
+            &dry,
+        )?;
+    }
+    remove_stale(
+        ctx,
+        home_root,
+        desired_files,
+        previous_tracked_files,
+        harnesses,
+        options,
+    )
+}
+
+fn remove_stale(
+    ctx: &Ctx,
+    home_root: &str,
+    desired_files: &[String],
+    previous_tracked_files: &[String],
+    harnesses: &[String],
+    options: &SafeFileRemovalOptions,
+) -> JsResult<SafeFileRemovalResult> {
+    // Read before the removal deletes the plugin folder records and the marketplace folders.
+    let stale_records = plan_stale_claude_registrations(ctx, home_root, desired_files)?;
+    let changed_marketplaces = claude_changed_marketplaces(ctx, home_root)?;
+    let user_held = user_held_claude_plugins(ctx, home_root)?;
+    let planned = plan_stale_global_profile_files(
+        ctx,
+        home_root,
+        desired_files,
+        previous_tracked_files,
+        harnesses,
+    );
+    let leaving_marketplaces = written_harness_tap_marketplaces(&planned);
+    let mut held_folders = PathSet::default();
+    let mut stale_files = Vec::new();
+    for path in planned {
+        if let Some(held) = user_held.folder_of(&path) {
+            held_folders.add(held.folder.clone());
+            continue;
+        }
+        // A registry that HarnessTap merged into, that changed since, or that holds anyone
+        // else's entries loses only HarnessTap's keys (below), never the whole file.
+        if is_claude_plugin_registry_path(&path)
+            && (is_preexisting_path(ctx, home_root, &path)
+                || !is_harness_tap_owned_path(ctx, home_root, &path)
+                || !holds_only_leaving_harness_tap_registrations(
+                    ctx,
+                    home_root,
+                    &path,
+                    &stale_records,
+                )?)
+        {
+            continue;
+        }
+        stale_files.push(path);
+    }
+    let merge_files = plan_stale_mergeable_host_config_files(
+        ctx,
+        home_root,
+        desired_files,
+        previous_tracked_files,
+        harnesses,
+    );
+    let mut removed = remove_global_materialized_files(ctx, home_root, &stale_files, options)?;
+    let snapshot_id = options.snapshot_id.as_deref();
+    let rewritten = rewrite_stale_mergeable_host_configs(
+        ctx,
+        home_root,
+        &merge_files,
+        &RewriteOptions {
+            apply_id: &removed.apply_id,
+            snapshot_id,
+            dry_run: options.dry_run,
+            keep_plugin_refs: &user_held.refs,
+        },
+    )?;
+    let mut held_sorted = held_folders.paths.clone();
+    js_sort(&mut held_sorted);
+    let mut held_warnings = Vec::new();
+    for folder in &held_sorted {
+        let Some(held) = user_held
+            .folders
+            .iter()
+            .find(|f| f.folder == *folder && f.created)
+        else {
+            continue;
+        };
+        // Said once: from here on the folder is the user's like any other.
+        if !options.dry_run && folder.starts_with(".claude/plugins/cache/") {
+            forget_host_plugin_view(ctx, &format!("{home_root}/{folder}"));
+        }
+        let plugin_ref = &held.plugin_ref;
+        held_warnings.push(format!(
+            "Kept {folder}: you installed {plugin_ref} with Claude Code and it uses this folder. Run `claude plugin uninstall {plugin_ref}` if you no longer need it."
+        ));
+    }
+    // A marketplace folder kept for the user still lists the plugins just removed.
+    let mut updated: PathSet = rewritten.rewritten.into_iter().collect();
+    let mut pruned_manifests = Vec::new();
+    for folder in &held_folders.paths {
+        let marketplace = folder
+            .strip_prefix(HARNESSTAP_CLAUDE_MARKETPLACES_ROOT)
+            .and_then(|rest| rest.strip_prefix('/'))
+            .filter(|name| !name.is_empty() && !name.contains('/'));
+        let Some(marketplace) = marketplace else {
+            continue;
+        };
+        if prune_kept_marketplace_manifest(
+            ctx,
+            home_root,
+            marketplace,
+            &PruneManifestOptions {
+                apply_id: removed.apply_id.clone(),
+                snapshot_id: options.snapshot_id.clone(),
+                dry_run: options.dry_run,
+            },
+        )? {
+            pruned_manifests.push(harness_tap_claude_marketplace_manifest_path(marketplace));
+        }
+    }
+    let pruned_claude = prune_stale_claude_registrations_on_disk(
+        ctx,
+        home_root,
+        &stale_records,
+        desired_files,
+        &PruneOnDiskOptions {
+            apply_id: &removed.apply_id,
+            snapshot_id,
+            dry_run: options.dry_run,
+            changed_marketplaces: &changed_marketplaces,
+            leaving_marketplaces: &leaving_marketplaces,
+        },
+    )?;
+    let kept = kept_files_in_left_host_plugin_folders(
+        home_root,
+        desired_files,
+        &stale_files,
+        &removed.removed,
+        &removed.skipped,
+    );
+    pruned_claude
+        .rewritten
+        .into_iter()
+        .chain(pruned_manifests)
+        .for_each(|path| updated.add(path));
+    removed
+        .warnings
+        .extend(kept.iter().map(|skip| skip.message.clone()));
+    removed.warnings.extend(
+        updated
+            .paths
+            .iter()
+            .map(|path| format!("Updated {path} (removed HarnessTap-managed keys).")),
+    );
+    removed.warnings.extend(pruned_claude.warnings);
+    removed.warnings.extend(held_warnings);
+    removed.removed.extend(rewritten.removed);
+    removed.skipped.extend(kept);
+    Ok(removed)
 }
