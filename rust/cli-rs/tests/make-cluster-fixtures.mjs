@@ -50,12 +50,27 @@ const repos = {
   "acme/linked": { "skills/tools/a/SKILL.md": "---\nname: a\n---\n", "skills/alias": { $link: "tools" } },
   // No commit: the clone works, `rev-parse HEAD` does not.
   "acme/empty": null,
+  // Installs: a package every skill of which imports (companions, an integer-like category, a
+  // trimmed name), a name the import refuses, and a category named like an Object.prototype key.
+  "acme/clean": {
+    "skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+    "skills/tools/caveman/scripts/run.sh": "echo ugh\n",
+    "skills/tools/caveman/references/notes.md": "# Notes\n",
+    "skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n\nAsk hard questions.\n",
+    "skills/10/zed/SKILL.md": "---\nname: zed\n---\nZ\n",
+    "skills/10/beta/SKILL.md": "---\nname: beta\ndescription: 42\n---\nB\n",
+    ".agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\nA\n",
+  },
+  "acme/badname": { "skills/x/SKILL.md": "---\nname: a/b\n---\n" },
+  "acme/proto": { "skills/constructor/x/SKILL.md": "---\nname: x\n---\n" },
 };
+// Fixed commit dates, so the sha an install records is the same in the tests.
+const gitDates = { GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z" };
 function makeRepos() {
   rmSync(REPOS, { recursive: true, force: true });
   for (const [name, files] of Object.entries(repos)) {
     const dir = join(REPOS, `${name}.git`);
-    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-C", dir, ...args], { stdio: "ignore" });
+    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-C", dir, ...args], { stdio: "ignore", env: { ...process.env, ...gitDates } });
     mkdirSync(dir, { recursive: true });
     git("init", "-q", "-b", "main");
     if (!files) continue;
@@ -102,6 +117,17 @@ const states = {
   gitcreate: { files: gitconfig },
   gitcreatedb: { files: gitconfig, setup: [["plugin", "create", "solo"]] },
   gitcreatecache: { files: { ...gitconfig, ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n", ".harnesstap/cache/sources/acme/skills.incoming/stale.txt": "x\n" } },
+  // `add --global|--project` installs (states last, so the indices above stay put; `hashes`:
+  // content hashes and blob names carry the import time). No harness target, a global
+  // preference, a detected harness, an install to run again, a plugin to attach to, a folder
+  // or dangling link where a link goes, a linked harness folder.
+  gitnone: { files: gitconfig, hashes: true },
+  gitpref: { files: gitconfig, setup: [["harness", "set", "--harnesses", "claude-code,cursor"]], hashes: true },
+  gitdetect: { files: { ...gitconfig, ".claude/settings.json": "{}\n" }, hashes: true },
+  gitinstalled: { files: gitconfig, setup: [["harness", "set", "--harnesses", "claude-code"], ["add", "acme/clean", "--global", "--all", "-y"]], hashes: true },
+  gitsolo: { files: gitconfig, setup: [["harness", "set", "--harnesses", "claude-code"], ["plugin", "create", "solo"]], hashes: true },
+  gitclash: { files: { ...gitconfig, ".agents/skills/caveman/SKILL.md": "mine\n", ".claude/skills/zed": { $link: "/nowhere" } }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
+  gitlinkdir: { files: { ...gitconfig, "dots/claude/x": "x\n", ".claude": { $link: "dots/claude" } }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -182,6 +208,23 @@ const selectors = [
   sync("formatter@other"), sync("skill:formatter"), sync("formatter"), sync("plugin:"), sync("formatter@caf\u00e9"),
   sync("acme/tools"), sync("formatter@fatal: x"), ...colored(["resource", "sync", "formatter@m"]),
 ];
+const inst = (...rest) => add("acme/clean", ...rest);
+const installs = [
+  inst("--global", "--all", "-y"), inst("--global", "--skill", "caveman,grill-me", "-y", "--format", "json"),
+  inst("--project", "--all", "-y"), inst("--project", "sub", "--skill", "alpha", "-y"), inst("--global", "--all"),
+  inst("--global", "--all", "-y", "--dry-run"), inst("--global", "--skill", "caveman", "--dry-run", "--format", "json"),
+  inst("--global", "--all", "-y", "--create-plugin", "bundle"), inst("--global", "--all", "-y", "--create-plugin", "bundle", "--format", "json"),
+  inst("--global", "--all", "-y", "--plugin", "nope"), inst("--global", "--skill", "nope,caveman,x", "-y"), inst("--global", "-y"),
+  inst("--global", "--project", "--all", "-y"), inst("--global", "--all", "-y", "--harness", "codex,cursor"),
+  inst("--project", "--all", "-y", "--harness", "codex,codex"), inst("--global", "--all", "-y", "--harness", "nope"),
+  inst("--global", "--all", "-y", "--method", "copy"), add("acme/skills", "--global", "--all", "-y"),
+  add("acme/badname", "--global", "--all", "-y"), add("acme/proto", "--global", "--all", "-y"),
+  add("acme/linked", "--global", "--all", "-y"), add("acme/nope", "--global", "--all", "-y"),
+  c(["add", "acme/clean", "--global", "--all", "-y"], { LANG: "de_DE.UTF-8" }),
+  c(["add", "acme/clean", "--global", "--all", "-y", "--format", "json"], on("3")),
+  ...colored(["add", "acme/clean", "--global", "--all", "-y"]),
+  c(["add", "acme/clean", "--global", "--all"], { HARNESSTAP_FORCE_WIZARD: "1" }),
+];
 const argvs = {
   nodb: [...compiles, ...adds, ...migrates, ...mirrors, ...syncs, ...selectors],
   empty: [...compiles.slice(0, 4), ...migrates, ...mirrors, ...syncs, ...selectors],
@@ -206,6 +249,13 @@ const argvs = {
   gitcreate: gitCreates,
   gitcreatedb: [pc("acme/skills"), pc("acme/plain"), c(["plugin", "create", "solo", "--from", "acme/empty"])],
   gitcreatecache: [pc("acme/skills")],
+  gitnone: [inst("--global", "--all", "-y"), inst("--project", "--skill", "caveman", "-y", "--format", "json"), inst("--global", "--all", "-y", "--dry-run")],
+  gitpref: installs,
+  gitdetect: [inst("--global", "--all", "-y")],
+  gitinstalled: [inst("--global", "--all", "-y"), inst("--global", "--skill", "caveman", "-y", "--format", "json", "--create-plugin", "bundle")],
+  gitsolo: [inst("--global", "--all", "-y", "--plugin", "solo"), inst("--global", "--skill", "zed", "-y", "--plugin", "solo", "--format", "json")],
+  gitclash: [inst("--global", "--all", "-y"), inst("--global", "--skill", "grill-me", "-y"), inst("--global", "--skill", "zed", "-y")],
+  gitlinkdir: [inst("--global", "--all", "-y"), inst("--project", "--all", "-y")],
 };
 
 function normHome(text, home) {
@@ -246,6 +296,17 @@ function snapshot(home, norm) {
   }
   return JSON.parse(norm(JSON.stringify({ files: out, tables }), home));
 }
+// Content hashes (and so blob names) of imported skills carry the import time: blobs are keyed
+// by their content and every sha256 hex is `<hash>` (`without_hashes` in fixtures.rs).
+function withoutHashes(snap) {
+  const files = {};
+  for (const [path, content] of Object.entries(snap.files)) {
+    const blob = /^\.harnesstap\/blobs\/sha256\/[0-9a-f]{2}\/[0-9a-f]{64}$/.test(path);
+    const key = blob ? `.harnesstap/blobs/sha256/<blob ${JSON.stringify(content)}>` : path.replace(/^(\.harnesstap\/blobs\/sha256\/)[0-9a-f]{2}\/$/, "$1<h2>/");
+    files[key] = content;
+  }
+  return JSON.parse(JSON.stringify({ files, tables: snap.tables }).replace(/[0-9a-f]{64}/g, "<hash>").replace(/sha256\/[0-9a-f]{2}\/<hash>/g, "sha256/<h2>/<hash>"));
+}
 // run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.
 async function sandboxed(home, args, extra = {}) {
   const envArgs = Object.entries(extra).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
@@ -281,7 +342,8 @@ async function worker() {
     for (const [path, content] of Object.entries(def.files ?? {})) {
       const full = join(home, path);
       mkdirSync(resolve(full, ".."), { recursive: true });
-      writeFileSync(full, content);
+      if (typeof content === "string") writeFileSync(full, content);
+      else symlinkSync(content.$link, full);
     }
     for (const argv of def.setup ?? []) {
       const r = await sandboxed(home, argv);
@@ -294,9 +356,10 @@ async function worker() {
       db.close();
     }
     befores[state] ??= snapshot(home, normHome);
-    const unchanged = JSON.stringify(snapshot(home, normAll));
+    const shot = () => (def.hashes ? withoutHashes(snapshot(home, normAll)) : snapshot(home, normAll));
+    const unchanged = JSON.stringify(shot());
     const out = await sandboxed(home, args, extra);
-    const after = snapshot(home, normAll);
+    const after = shot();
     results[i] = { state, args, ...(extra ? { env: extra } : {}), stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
     if (JSON.stringify(after) !== unchanged) results[i].after = after;
     rmSync(home, { recursive: true, force: true });

@@ -4992,6 +4992,7 @@ fn cluster_runs_match_the_original() {
             env: &run.env,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let hashes = HASH_STATES.contains(&run.state.as_str());
         let after = without_clone_git(harness_snapshot(&home));
         let env = if run.env.is_empty() {
             String::new()
@@ -5018,6 +5019,11 @@ fn cluster_runs_match_the_original() {
                     ));
                 }
                 let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let (want, after) = if hashes {
+                    (without_hashes(&want), without_hashes(&after))
+                } else {
+                    (want, after)
+                };
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -5118,7 +5124,6 @@ fn cluster_runs_match_the_original() {
             "[legacymkt] resource sync formatter@m",
             "[plugin] resource sync formatter@m",
             "[git] add acme/linked --list",
-            "[git] add acme/skills --global --all -y",
             "[git] add acme/skills --harness cursor",
             "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
@@ -5151,8 +5156,49 @@ fn cluster_runs_match_the_original() {
             "[gitcreate] plugin create x --from acme/skills --on-conflict merge",
             "[gitcreate] plugin create x --from acme/skills --harness cursor",
             "[gitcreate] plugin create x --from acme/plain {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[gitpref] add acme/clean --global --all -y --method copy",
+            "[gitpref] add acme/proto --global --all -y",
+            "[gitpref] add acme/linked --global --all -y",
+            "[gitpref] add acme/clean --global --all -y {\"LANG\":\"de_DE.UTF-8\"}",
+            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[gitclash] add acme/clean --global --all -y",
+            "[gitclash] add acme/clean --global --skill zed -y",
+            "[gitlinkdir] add acme/clean --global --all -y",
         ]
     );
+}
+
+/// The `add --global|--project` states, whose content hashes carry the import time.
+const HASH_STATES: [&str; 7] = [
+    "gitnone",
+    "gitpref",
+    "gitdetect",
+    "gitinstalled",
+    "gitsolo",
+    "gitclash",
+    "gitlinkdir",
+];
+
+/// The recorder's `withoutHashes`: blobs keyed by their content, every sha256 hex `<hash>`.
+fn without_hashes(snapshot: &Value) -> Value {
+    let blob = regex::Regex::new(r"^\.harnesstap/blobs/sha256/[0-9a-f]{2}/[0-9a-f]{64}$").unwrap();
+    let dir = regex::Regex::new(r"^(\.harnesstap/blobs/sha256/)[0-9a-f]{2}/$").unwrap();
+    let mut files = Map::new();
+    for (path, content) in snapshot["files"].as_object().unwrap() {
+        let key = if blob.is_match(path) {
+            format!(".harnesstap/blobs/sha256/<blob {content}>")
+        } else {
+            dir.replace(path, "${1}<h2>/").into_owned()
+        };
+        files.insert(key, content.clone());
+    }
+    let text = json!({ "files": files, "tables": snapshot["tables"] }).to_string();
+    let hex = regex::Regex::new(r"[0-9a-f]{64}").unwrap();
+    let text = hex.replace_all(&text, "<hash>");
+    let blob_ref = regex::Regex::new(r"sha256/[0-9a-f]{2}/<hash>").unwrap();
+    sorted(serde_json::from_str(&blob_ref.replace_all(&text, "sha256/<h2>/<hash>")).unwrap())
 }
 
 /// Makes the recorder's git repositories under /tmp/ht-cli-add-repos.
@@ -5164,6 +5210,10 @@ fn make_repos(repos: &Map<String, Value>) {
         std::fs::create_dir_all(&dir).unwrap();
         let git = |args: &[&str]| {
             let status = std::process::Command::new("git")
+                .envs([
+                    ("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z"),
+                    ("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z"),
+                ])
                 .args(["-c", "user.name=t", "-c", "user.email=t@t"])
                 .args(["-c", "commit.gpgsign=false", "-C", &dir])
                 .args(args)

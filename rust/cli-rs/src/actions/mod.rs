@@ -15,6 +15,7 @@ use crate::Host;
 use crate::commander::ActionCall;
 
 mod add;
+mod add_install;
 mod apply;
 mod apply_local;
 mod audit;
