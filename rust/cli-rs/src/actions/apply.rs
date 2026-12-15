@@ -120,10 +120,7 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
             &[],
         )
     } else {
-        // `--explain` prints the resolution (not ported).
-        if flag(call, "explain") {
-            return None;
-        }
+        // `--explain` goes on: its errors before the resolution are the plain apply's.
         let selectors: Vec<String> = plugins.iter().map(|p| (*p).to_owned()).collect();
         return apply_local(
             ctx,

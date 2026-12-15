@@ -1,5 +1,5 @@
 // Records the catalog lookups of `apply <name>` (and of a published selector), `profile use`,
-// `profile switch`, `plugin pull`, `profile pull`, `mcp` and `auth` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
+// `profile switch`, `plugin pull`, `profile pull`, `mcp`, `auth` and `apply --explain` of dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
 // (`catalog_lookup_runs_match_the_original`), in the format of profile-runs.json: each case
 // gets its own HOME under a fixed folder, writes the state's files, makes the database with an
 // argv the original rejects when the state has `sql`, then runs the argv from HOME/proj with the
@@ -121,6 +121,17 @@ const argvs = {
   "other-config": [...main, c(["auth", "login"])],
   apm: [c(["mcp", "install", "x"])],
 };
+// Recorded after the runs above, so theirs keep their places.
+const tail = [
+  // `apply <name> --explain`: the errors before the resolution, then the explanation (handed back).
+  ...[
+    c(["apply", "my-setup", "--explain"]), c(["apply", "my-setup", "--explain", "--format", "json"]),
+    c(["apply", "acme/x", "--explain"]), c(["apply", "my-setup", "--explain"], noProxy),
+    c(["apply", "my-setup", "--explain"], { HARNESSTAP_CLOUD_URL: "http://127.0.0.1:8" }),
+    c(["apply", "my-setup", "--explain"], { HARNESSTAP_TELEMETRY: "1" }),
+  ].map((one) => ({ state: "nodb", ...one })),
+  { state: "lib", ...c(["apply", "work", "--explain"]) },
+];
 
 function normHome(text, home) {
   for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");
@@ -182,6 +193,7 @@ for (const key of Object.keys(process.env)) {
 }
 const cases = [];
 for (const [state, list] of Object.entries(argvs)) for (const one of list) cases.push({ state, ...one });
+cases.push(...tail);
 const results = new Array(cases.length);
 const befores = {};
 rmSync(BASE, { recursive: true, force: true });

@@ -5,11 +5,11 @@
 //!
 //! Every outcome is decided before the first write. Handed back before any write: a plugin with
 //! dependencies or pins (catalog installs, host plugin syncs), a Claude plugin config, the
-//! errors the original follows with a recovery prompt, `--explain`, telemetry on (the original
-//! reports the apply), a conflict policy that prompts, a project keyed by its git origin, and
-//! anything the ported services hold. Files are written through the ported materialization
-//! (which refuses links out of the root); the database rows go in one transaction committed
-//! once the output is built.
+//! errors the original follows with a recovery prompt, `--explain` once the roots resolve,
+//! telemetry on (the original reports the apply), a conflict policy that prompts, a project
+//! keyed by its git origin, and anything the ported services hold. Files are written through
+//! the ported materialization (which refuses links out of the root); the database rows go in
+//! one transaction committed once the output is built.
 
 use std::collections::HashSet;
 
@@ -85,6 +85,8 @@ pub(super) struct Opts<'a> {
     pub harness: Option<&'a str>,
     /// `--strict-plugin-versions` with `--ignore-plugin-versions`.
     pub both_version_flags: bool,
+    /// `--explain`: printed after the resolution (not ported).
+    pub explain: bool,
 }
 
 impl<'a> Opts<'a> {
@@ -108,6 +110,7 @@ impl<'a> Opts<'a> {
             all: flag("all"),
             harness: text("harness"),
             both_version_flags: flag("strictPluginVersions") && flag("ignorePluginVersions"),
+            explain: flag("explain"),
         }
     }
 }
@@ -388,7 +391,7 @@ pub(super) fn apply_local(
 ) -> Option<Printed> {
     let host = ctx.host;
     let json = matches!(opts.format, Format::Json);
-    // `--explain` (not ported) and a TTY or the wizard (prompts, spinners) go to the original.
+    // A TTY or the wizard (prompts, spinners) go to the original.
     if super::resource::wizard(ctx, json) || host.stdout_is_tty() {
         return None;
     }
@@ -517,6 +520,8 @@ fn run(
     let catalog = crate::catalog::catalog(&env, &db_rs::paths::harnesstap_dir(ctx), None);
     let roots =
         match resolve_apply_root_selectors(mctx, selectors, false, catalog.as_ref(), Some(cwd)) {
+            // The explanation (not ported) is printed once the roots resolve.
+            Ok(_) if opts.explain => return None,
             Ok(roots) => roots,
             Err(e) => return reported(out, e),
         };
