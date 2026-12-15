@@ -1,22 +1,28 @@
 //! `migrate export` and `migrate import` (`src/cli/commands/migrate.ts`,
 //! `services/migrate-scope.ts`) up to their refusals: the scope checks, "Plugin not found" for
-//! a plugin export, and the missing file of an import. A plugin the library holds, a resource
-//! or workspace scope, an import file that exists, the wizard and an invalid `--format`
-//! (thrown past the action) hand back.
+//! a plugin export, and the missing file of an import; and the workspace export of a library
+//! with no plugins and no environments (`apm_bundle_rs::migrate_export`, with or without
+//! `--include-plugins`). A plugin the library holds, a resource scope, a workspace export
+//! `migrate_export` holds (plugins or environments among them), an import file that exists, the
+//! wizard and an invalid `--format` (thrown past the action) hand back.
 
 use std::io::ErrorKind;
 
 use emit_rs::js::truthy;
 use plugin_model_rs::get_plugin;
 use serde_json::Value;
+use ui_rs::icons;
 
 use super::harness::ctx as model_ctx;
 use super::resource::wizard;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, reworded, thrown};
+use super::scan::library;
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, thrown};
 use crate::commander::ActionCall;
 
 const ENVIRONMENT_SCOPE: &str = "Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.";
 const EXCLUSIVE_SCOPE: &str = "Choose only one of --workspace, --plugin, or --resource.";
+const NO_SCOPE: &str =
+    "Specify export scope: --workspace, --plugin <name>, or --resource <selector>.";
 
 fn set(call: &ActionCall, key: &str) -> bool {
     call.opts().get(key).is_some_and(truthy)
@@ -67,9 +73,11 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let archive = call.opts().get("archive") == Some(&Value::Bool(true)) || zip;
         if call.opts().get("singleFile") == Some(&Value::Bool(true)) && archive {
             "Choose a package directory, a .zip, or a .ap.json envelope.".to_owned()
-        } else {
+        } else if let Some(plugin) = opt_str(call, "plugin") {
             // `resolvePluginOrThrow`: the first comma-separated name.
-            let plugin = opt_str(call, "plugin").filter(|p| !p.is_empty())?;
+            if plugin.is_empty() {
+                return None;
+            }
             let first = emit_rs::js::trim(plugin.split(',').next().unwrap_or(plugin));
             if first.is_empty() {
                 return None;
@@ -83,6 +91,22 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 return None;
             }
             return Some(fail(&format!("Plugin not found: {first}"), &[]));
+        } else if set(call, "resource") {
+            return None;
+        } else {
+            let workspace = set(call, "workspace");
+            match explicit {
+                Some(f) => {
+                    let output = ctx.resolve(f)?;
+                    if workspace || is_workspace_path(&output)? {
+                        return workspace_export(call, ctx, &output, json);
+                    }
+                    NO_SCOPE
+                }
+                None if workspace => "Output path is required for workspace export.",
+                None => NO_SCOPE,
+            }
+            .to_owned()
         }
     };
     if !ctx.answers(false) {
@@ -90,6 +114,61 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     open(ctx, true)?;
     Some(fail(&message, &[]))
+}
+
+/// The paths `resolveExportScope` exports the workspace to without `--workspace`: a `.tar.gz`,
+/// or a `.json` (`extname`, any case) that is not a `.ap.json` envelope. `None` holds a name
+/// starting with a dot, whose `extname` Rust does not work out.
+fn is_workspace_path(resolved: &str) -> Option<bool> {
+    let lower = resolved.to_lowercase();
+    let base = &lower[lower.rfind('/').map_or(0, |i| i + 1)..];
+    if base.starts_with('.') {
+        return None;
+    }
+    let json = base.rfind('.').is_some_and(|i| &base[i..] == ".json");
+    Some(lower.ends_with(".tar.gz") || (json && !apm_bundle_rs::is_ap_envelope_path(resolved)))
+}
+
+/// `exportMigrationState` to `output` (resolved), printed as `handleMigrateExportCommand` does.
+/// `library` removes a database this run made when the plan or the write hands back; a database
+/// older than v22, which only `allowLegacyRead` opens, hands back too.
+fn workspace_export(call: &ActionCall, ctx: &Ctx, output: &str, json: bool) -> Option<Printed> {
+    use apm_bundle_rs::migrate_export::{node_tmpdir, prepare};
+    let env = |name: &str| ctx.host.var(name);
+    let dir = db_rs::paths::harnesstap_dir(&env);
+    let prepared = prepare(output, &node_tmpdir(&env), &dir)?;
+    let printed = |manifest: &Value| -> Option<Printed> {
+        if json {
+            let mut result = manifest.as_object()?.clone();
+            result.insert("output".into(), Value::from(output));
+            result.insert("scope".into(), Value::from("workspace"));
+            return Some(print_json(&Value::Object(result)));
+        }
+        let count = |key: &str, noun: &str| {
+            super::audit::count(manifest[key].as_u64().unwrap_or(0) as usize, noun)
+        };
+        let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
+        let mut out = Printed::styled();
+        out.success(&format!(
+            "Exported migration archive {} {} {} {}, {}",
+            icons::HINT,
+            fs_layer_rs::safe_removal::shorten_home_path(output, &home),
+            icons::BULLET,
+            count("plugin_count", "plugin"),
+            count("environment_count", "environment"),
+        ));
+        Some(out)
+    };
+    if !ctx.answers(!json && super::uncolored()) {
+        return None;
+    }
+    library(ctx, |db| {
+        let include = set(call, "includePlugins") || set(call, "embedPlugins");
+        let export = prepared.plan(&model_ctx(db, &env), &dir, include)?;
+        let out = printed(&export.manifest)?;
+        export.write()?;
+        Some(out)
+    })
 }
 
 /// `migrate import [file]` (`handleMigrateImportCommand`): the missing path, the scope checks

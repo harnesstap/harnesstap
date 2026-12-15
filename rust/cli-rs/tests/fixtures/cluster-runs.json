@@ -1104,6 +1104,111 @@
      }
     ]
    }
+  },
+  "wsnodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "wsexists": {
+   "files": {
+    "proj/": true,
+    "proj/s.tar.gz": "old\n"
+   },
+   "tables": {}
+  },
+  "wsplugin": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01M9X54QK5QPGJ9FCQ0MYR8Z7X",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-12-15T15:29:08.197Z",
+      "updated_at": "2026-12-15T15:29:08.197Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "wsenv": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "wspref": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "harness_preferences": [
+     {
+      "scope": "default",
+      "registered_harnesses": "[\"cursor\"]",
+      "updated_at": "2026-12-15T15:29:08.263Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
   }
  },
  "runs": [
@@ -2181,7 +2286,14 @@
      ".harnesstap/": true,
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
-     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004\f\u000b��[o94R�V=4��\u0005��\r��6��*�^{��\u001b�i+�U��.\u00163�x��\u001f\b#ov�%'ĭq�\u001d�Oxq� 4OrJS\u001b�i�y~6�h��kÔ�{BV𫺗�0�~Ņ��\u001cl������q��i��\u0004�\u0011�5WR� �L����OҘ��� �J)j�\n�j)f��\tL����gqv�?YX����9�?�����\u0007�O@��ݥ\r(�\u0015�+��n\u0005��W.���c�e�\u001eLװ\u0012���W\\�\u0006\\)%�K]��ֆ\u001f��{~\u0006��\u0014�\\\u001b�����Ɩśۃ;�\u0004h�q\u0010�~��k�v��i�����>��)��k��\b�a�`5k4�6ﻊ��n��V]�JH��ᩓ}�o=�rp���f��l;\u0003մ���\u0016�/\b��\t^�6�\u0001^�����_�\u0014�\n6�_�.t\u001e��\u0003\u001e:���.�sc���^��E\u001c\"o���2ICB�`b䢔�pգu'?\u0015G�����v\u0013�l�\n��ЫӜ.X�<]X�ռ���^��\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010\u0004A\u0010d>~\u0000�8��\u0000(\u0000\u0000"
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
     },
     "tables": {
      "schema_version": [
@@ -5121,7 +5233,14 @@
      ".harnesstap/": true,
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
-     "proj/s.tar.gz": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003��n�0\u0010�9�)\u0010�\u0004lv�fo���HUZ��(B\u0016\f\u001b7`S۬���{m�첉�4��*�|\u0017kg��߿�0�f�X2B�J��`}ģɂ�Y��if�v!���?��u�0����%����\u001b%�ں[s�g<\u0007��I���S�H\u0016��1\b#\u0010\u001b��h@��\u000e�����1E��A\u0018\u0015RT|\u001d~�R̴�\u00138].�B������?�i�\u0003�s���~��\u0004\u0004+���\u0001\u0005�\u0002}{��߯�Bv�����m��\u0003�֬��i�%\u0017�\u0001W���.~}c�\u000f��=���\\�\u000b��T�\u0007�pc���xp˔\u0000�?��؏6>w\u0005�N56\rt��\\�\u0005�=\u00053|\u0003v\u001ea>�^�b����][�q�m�ƪ�Z\tix�?v����\u0003Q�.U2^�2��Mk��v>y��b�\u0005a�0�+�f�\u001b�%��Y���'\u0014�\f\u0006�oF\u0017:�\u000f���V*{�s��\u0018�$N�h|F�g�nE�Wq\u0016�4�\u001aL��\u0017�\u0013�z���Oœ�����\u0019\u0002\\\u0014uWB�\u001ezu��9+��sk��װs�[t\u001c� \b� \b� \b� \b� \b� \b���O\\�6\u0004\u0000(\u0000\u0000"
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
     },
     "tables": {
      "schema_version": [
@@ -26901,6 +27020,1111 @@
        "content_hash": "sha256:<hash>",
        "content_blob_ref": "blobs/sha256/<h2>/<hash>",
        "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz",
+    "--include-plugins"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "s.tar.gz",
+    "--embed-plugins",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false,\n  \"output\": \"$HOME/proj/s.tar.gz\",\n  \"scope\": \"workspace\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "S.TAR.GZ"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/S.TAR.GZ · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/S.TAR.GZ": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "state.json"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/state.json · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/state.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 0,\n    \"environment_count\": 0,\n    \"plugins\": [],\n    \"include_plugins\": false,\n    \"includes_active_profile\": false\n  },\n  \"harness\": null,\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": null,\n  \"plugins\": [],\n  \"environments\": []\n}"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "state.json",
+    "--include-plugins",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false,\n  \"output\": \"$HOME/proj/state.json\",\n  \"scope\": \"workspace\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/state.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 0,\n    \"environment_count\": 0,\n    \"plugins\": [],\n    \"include_plugins\": true,\n    \"includes_active_profile\": false\n  },\n  \"harness\": null,\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": null,\n  \"plugins\": [],\n  \"environments\": []\n}"
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "x.JSON"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/x.JSON · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/x.JSON": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "x.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify export scope: --workspace, --plugin <name>, or --resource <selector>.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "out",
+    "--workspace"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/out · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/out": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "--workspace"
+   ],
+   "stdout": "",
+   "stderr": "Error: Output path is required for workspace export.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "-o",
+    "sub/dir/s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/sub/dir/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/sub/": true,
+     "proj/sub/dir/": true,
+     "proj/sub/dir/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "x.zip",
+    "--workspace"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/x.zip · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/x.zip": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "x",
+    "--workspace",
+    "--single-file"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/x · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/x": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    ".json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Specify export scope: --workspace, --plugin <name>, or --resource <selector>.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "/s.tar.gz"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, mkdir ''.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "s.tar.gz",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "s.tar.gz",
+    "--plugin",
+    ""
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "~/s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/~/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/~/": true,
+     "proj/~/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "m",
+    "export",
+    "s.tar.gz",
+    "--include-plugins"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "c.tar.gz"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Exported migration archive → ~/proj/c.tar.gz · 0 plugins, 0 environments\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/c.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "c.tar.gz"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Exported migration archive → ~/proj/c.tar.gz · 0 plugins, 0 environments\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/c.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsnodb",
+   "args": [
+    "migrate",
+    "export",
+    "c.tar.gz"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "✓ Exported migration archive → ~/proj/c.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "(node:9392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/c.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsexists",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsexists",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false,\n  \"output\": \"$HOME/proj/s.tar.gz\",\n  \"scope\": \"workspace\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsplugin",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz",
+    "--include-plugins"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 1 plugin, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 1,\n  \"environment_count\": 0,\n  \"plugins\": [\n    \"mine\"\n  ],\n  \"include_plugins\": true,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true,
+       "plugins/mine/": true,
+       "plugins/mine/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"schema\": \"urn:harnesstap:ap-extension:v1\",\n      \"sourceName\": \"mine\",\n      \"profile\": false,\n      \"dependencies\": [],\n      \"overrides\": {\n        \"versions\": {},\n        \"resources\": {}\n      },\n      \"needs\": [],\n      \"components\": {}\n    }\n  }\n}"
+      }
+     }
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsplugin",
+   "args": [
+    "migrate",
+    "export",
+    "s.json"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.json · 1 plugin, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 1,\n    \"environment_count\": 0,\n    \"plugins\": [\n      \"mine\"\n    ],\n    \"include_plugins\": false,\n    \"includes_active_profile\": false\n  },\n  \"harness\": null,\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": null,\n  \"plugins\": [\n    {\n      \"schema\": \"urn:harnesstap:ap-package:v1\",\n      \"files\": {\n        \"plugin.json\": {\n          \"encoding\": \"utf8\",\n          \"content\": \"{\\n  \\\"$schema\\\": \\\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\\\",\\n  \\\"name\\\": \\\"mine\\\",\\n  \\\"version\\\": \\\"1.0.0\\\",\\n  \\\"extensions\\\": {\\n    \\\"com.harnesstap\\\": {\\n      \\\"schema\\\": \\\"urn:harnesstap:ap-extension:v1\\\",\\n      \\\"sourceName\\\": \\\"mine\\\",\\n      \\\"profile\\\": false,\\n      \\\"dependencies\\\": [],\\n      \\\"overrides\\\": {\\n        \\\"versions\\\": {},\\n        \\\"resources\\\": {}\\n      },\\n      \\\"needs\\\": [],\\n      \\\"components\\\": {}\\n    }\\n  }\\n}\"\n        }\n      }\n    }\n  ],\n  \"environments\": []\n}"
+    },
+    "tables": {
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "mine",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsenv",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 1 environment\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "environments/staging.toml": "name = \"staging\"\n\n[values]\n\n",
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 1,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": false\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wsenv",
+   "args": [
+    "migrate",
+    "export",
+    "s.json",
+    "--include-plugins"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.json · 0 plugins, 1 environment\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 0,\n    \"environment_count\": 1,\n    \"plugins\": [],\n    \"include_plugins\": true,\n    \"includes_active_profile\": false\n  },\n  \"harness\": null,\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": null,\n  \"plugins\": [],\n  \"environments\": [\n    \"name = \\\"staging\\\"\\n\\n[values]\\n\\n\"\n  ]\n}"
+    },
+    "tables": {
+     "environments": [
+      {
+       "id": "<id>",
+       "name": "staging",
+       "description": "",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wspref",
+   "args": [
+    "migrate",
+    "export",
+    "./s.tar.gz"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.tar.gz · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "harness.json": "{\n  \"registered_harnesses\": [\n    \"cursor\"\n  ],\n  \"updated_at\": \"<ts>\"\n}",
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": true\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wspref",
+   "args": [
+    "migrate",
+    "export",
+    "s.json"
+   ],
+   "stdout": "✓ Exported migration archive → ~/proj/s.json · 0 plugins, 0 environments\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 0,\n    \"environment_count\": 0,\n    \"plugins\": [],\n    \"include_plugins\": false,\n    \"includes_active_profile\": true\n  },\n  \"harness\": {\n    \"registered_harnesses\": [\n      \"cursor\"\n    ],\n    \"updated_at\": \"<ts>\"\n  },\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": {\n    \"name\": \"work\"\n  },\n  \"plugins\": [],\n  \"environments\": []\n}"
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wspref",
+   "args": [
+    "migrate",
+    "export",
+    "s.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": false,\n  \"includes_active_profile\": true,\n  \"output\": \"$HOME/proj/s.json\",\n  \"scope\": \"workspace\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.json": "{\n  \"manifest\": {\n    \"version\": 2,\n    \"exported_at\": \"<ts>\",\n    \"plugin_count\": 0,\n    \"environment_count\": 0,\n    \"plugins\": [],\n    \"include_plugins\": false,\n    \"includes_active_profile\": true\n  },\n  \"harness\": {\n    \"registered_harnesses\": [\n      \"cursor\"\n    ],\n    \"updated_at\": \"<ts>\"\n  },\n  \"config\": {\n    \"plugins\": {\n      \"refreshMaxAgeHours\": 24,\n      \"marketplaceRefreshMaxAgeMinutes\": 60,\n      \"marketplaces\": []\n    },\n    \"pluginVersionHistoryLimit\": 10,\n    \"harnessSync\": {\n      \"pluginResources\": \"symlink\",\n      \"nativeAgentPlugins\": false\n    },\n    \"updates\": {\n      \"mode\": \"notify\",\n      \"frequency\": \"daily\",\n      \"prompted\": false\n    }\n  },\n  \"active_profile\": {\n    \"name\": \"work\"\n  },\n  \"plugins\": [],\n  \"environments\": []\n}"
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "wspref",
+   "args": [
+    "migrate",
+    "export",
+    "s.tar.gz",
+    "--include-plugins",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": true,\n  \"output\": \"$HOME/proj/s.tar.gz\",\n  \"scope\": \"workspace\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/s.tar.gz": {
+      "$tar": {
+       "active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+       "config.json": "{\n  \"plugins\": {\n    \"refreshMaxAgeHours\": 24,\n    \"marketplaceRefreshMaxAgeMinutes\": 60,\n    \"marketplaces\": []\n  },\n  \"pluginVersionHistoryLimit\": 10,\n  \"harnessSync\": {\n    \"pluginResources\": \"symlink\",\n    \"nativeAgentPlugins\": false\n  },\n  \"updates\": {\n    \"mode\": \"notify\",\n    \"frequency\": \"daily\",\n    \"prompted\": false\n  }\n}",
+       "environments/": true,
+       "harness.json": "{\n  \"registered_harnesses\": [\n    \"cursor\"\n  ],\n  \"updated_at\": \"<ts>\"\n}",
+       "manifest.json": "{\n  \"version\": 2,\n  \"exported_at\": \"<ts>\",\n  \"plugin_count\": 0,\n  \"environment_count\": 0,\n  \"plugins\": [],\n  \"include_plugins\": true,\n  \"includes_active_profile\": true\n}",
+       "plugins/": true
+      }
+     }
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"cursor\"]",
        "updated_at": "<ts>"
       }
      ],
