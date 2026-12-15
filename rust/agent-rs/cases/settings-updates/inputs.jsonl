@@ -1,0 +1,47 @@
+{"name": "settings-updates-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-02-get-no-token", "method": "GET", "path": "/v1/settings/updates"}
+{"name": "settings-updates-03-get", "method": "GET", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "settings-updates-04-get-query", "method": "GET", "path": "/v1/settings/updates?x=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-05-put-no-token", "method": "PUT", "path": "/v1/settings/updates", "body": "{\"mode\":\"off\"}"}
+{"name": "settings-updates-06-post", "method": "POST", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "settings-updates-07-patch", "method": "PATCH", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "settings-updates-08-delete", "method": "DELETE", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-09-delete-no-token", "method": "DELETE", "path": "/v1/settings/updates"}
+{"name": "settings-updates-10-put-empty", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "settings-updates-11-put-not-json", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "settings-updates-12-put-null", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "settings-updates-13-put-array", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "settings-updates-14-put-string", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"off\""}
+{"name": "settings-updates-15-put-unknown", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"off\",\"x\":1}"}
+{"name": "settings-updates-16-put-unknown-index-first", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"z\":1,\"10\":1,\"2\":1}"}
+{"name": "settings-updates-17-put-unknown-blank", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"\":1}"}
+{"name": "settings-updates-18-put-unknown-proto", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"__proto__\":1}"}
+{"name": "settings-updates-19-put-unknown-unicode", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"é\\\"🎉\\n\":1}"}
+{"name": "settings-updates-20-put-unknown-case", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"Mode\":\"off\"}"}
+{"name": "settings-updates-21-put-mode-null", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":null}"}
+{"name": "settings-updates-22-put-mode-bad", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"auto\",\"frequency\":\"never\",\"prompted\":1}"}
+{"name": "settings-updates-23-put-mode-upper", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"OFF\"}"}
+{"name": "settings-updates-24-put-mode-surrogate", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"\\ud800\"}"}
+{"name": "settings-updates-25-put-frequency-bad", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"off\",\"frequency\":\"never\",\"prompted\":1}"}
+{"name": "settings-updates-26-put-frequency-number", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"frequency\":1}"}
+{"name": "settings-updates-27-put-prompted-bad", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"off\",\"prompted\":\"true\"}"}
+{"name": "settings-updates-28-put-prompted-null", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"prompted\":null}"}
+{"name": "settings-updates-29-state-no-write", "method": "GET", "path": "/__replay/state?at=state-no-write", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-30-put-mode", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"off\"}"}
+{"name": "settings-updates-31-get-after-mode", "method": "GET", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-32-state-after-mode", "method": "GET", "path": "/__replay/state?at=state-after-mode", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-33-put-frequency", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"frequency\":\"weekly\"}"}
+{"name": "settings-updates-34-get-after-frequency", "method": "GET", "path": "/v1/settings/updates?at=get-after-frequency", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-35-state-after-frequency", "method": "GET", "path": "/__replay/state?at=state-after-frequency", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-36-put-prompted", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"prompted\":true}"}
+{"name": "settings-updates-37-get-after-prompted", "method": "GET", "path": "/v1/settings/updates?at=get-after-prompted", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-38-state-after-prompted", "method": "GET", "path": "/__replay/state?at=state-after-prompted", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-39-put-nothing", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "settings-updates-40-get-after-nothing", "method": "GET", "path": "/v1/settings/updates?at=get-after-nothing", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-41-state-after-nothing", "method": "GET", "path": "/__replay/state?at=state-after-nothing", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-42-put-all-bom", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "﻿{\"prompted\":false,\"frequency\":\"hourly\",\"mode\":\"install\"}"}
+{"name": "settings-updates-43-get-after-all-bom", "method": "GET", "path": "/v1/settings/updates?at=get-after-all-bom", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-44-state-after-all-bom", "method": "GET", "path": "/__replay/state?at=state-after-all-bom", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-45-put-duplicate-last-wins", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"bad\",\"mode\":\"notify\"}"}
+{"name": "settings-updates-46-get-after-duplicate-last-wins", "method": "GET", "path": "/v1/settings/updates?at=get-after-duplicate-last-wins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-47-state-after-duplicate-last-wins", "method": "GET", "path": "/__replay/state?at=state-after-duplicate-last-wins", "headers": {"Authorization": "Bearer ht-replay-token"}}

@@ -1,0 +1,6 @@
+{"name": "settings-updates-fresh-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-fresh-02-get", "method": "GET", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-fresh-03-put-nothing", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "settings-updates-fresh-04-get-after", "method": "GET", "path": "/v1/settings/updates?at=get-after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "settings-updates-fresh-05-put-mode", "method": "PUT", "path": "/v1/settings/updates", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\":\"off\"}"}
+{"name": "settings-updates-fresh-06-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}

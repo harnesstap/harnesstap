@@ -1,0 +1,81 @@
+{"name": "notifications-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-02-list-no-token", "method": "GET", "path": "/v1/notifications"}
+{"name": "notifications-03-list-wrong-token", "method": "GET", "path": "/v1/notifications", "headers": {"Authorization": "Bearer no"}}
+{"name": "notifications-04-list", "method": "GET", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-05-list-origin", "method": "GET", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "notifications-06-list-all", "method": "GET", "path": "/v1/notifications?filter=all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-07-list-unread", "method": "GET", "path": "/v1/notifications?filter=unread", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-08-filter-empty", "method": "GET", "path": "/v1/notifications?filter=", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-09-filter-upper", "method": "GET", "path": "/v1/notifications?filter=ALL", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-10-filter-and-limit-bad", "method": "GET", "path": "/v1/notifications?limit=0&filter=x", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-11-filter-all-limit", "method": "GET", "path": "/v1/notifications?filter=all&limit=3", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-12-limit-empty", "method": "GET", "path": "/v1/notifications?limit=", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-13-limit-spaces", "method": "GET", "path": "/v1/notifications?limit=%205%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-14-limit-exponent", "method": "GET", "path": "/v1/notifications?limit=1e1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-15-limit-hex", "method": "GET", "path": "/v1/notifications?limit=0x2", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-16-limit-hex-upper", "method": "GET", "path": "/v1/notifications?limit=0X0A", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-17-limit-binary", "method": "GET", "path": "/v1/notifications?limit=0b11", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-18-limit-octal", "method": "GET", "path": "/v1/notifications?limit=0o7", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-19-limit-trailing-dot", "method": "GET", "path": "/v1/notifications?limit=2.", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-20-limit-plus", "method": "GET", "path": "/v1/notifications?limit=%2B2", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-21-limit-plus-as-space", "method": "GET", "path": "/v1/notifications?limit=+2", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-22-limit-nbsp", "method": "GET", "path": "/v1/notifications?limit=%C2%A02", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-23-limit-huge", "method": "GET", "path": "/v1/notifications?limit=1e300", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-24-limit-rounds-to-integer", "method": "GET", "path": "/v1/notifications?limit=4.9999999999999999999", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-25-limit-whole-fraction", "method": "GET", "path": "/v1/notifications?limit=0.5e1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-26-limit-zero", "method": "GET", "path": "/v1/notifications?limit=0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-27-limit-negative", "method": "GET", "path": "/v1/notifications?limit=-1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-28-limit-fraction", "method": "GET", "path": "/v1/notifications?limit=1.5", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-29-limit-below-one", "method": "GET", "path": "/v1/notifications?limit=1e-9", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-30-limit-text", "method": "GET", "path": "/v1/notifications?limit=abc", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-31-limit-suffix", "method": "GET", "path": "/v1/notifications?limit=5px", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-32-limit-infinity", "method": "GET", "path": "/v1/notifications?limit=Infinity", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-33-limit-overflow", "method": "GET", "path": "/v1/notifications?limit=1e999", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-34-limit-nan", "method": "GET", "path": "/v1/notifications?limit=NaN", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-35-limit-negative-hex", "method": "GET", "path": "/v1/notifications?limit=-0x1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-36-limit-underscore", "method": "GET", "path": "/v1/notifications?limit=1_0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-37-limit-bigint", "method": "GET", "path": "/v1/notifications?limit=5n", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-38-limit-comma", "method": "GET", "path": "/v1/notifications?limit=1,0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-39-limit-exponent-only", "method": "GET", "path": "/v1/notifications?limit=e1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-40-limit-first-of-two", "method": "GET", "path": "/v1/notifications?limit=1&limit=3", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-41-post-root", "method": "POST", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "notifications-42-put-root", "method": "PUT", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-43-patch-root", "method": "PATCH", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-44-delete-root", "method": "DELETE", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-45-post-root-no-token", "method": "POST", "path": "/v1/notifications"}
+{"name": "notifications-46-root-slash", "method": "GET", "path": "/v1/notifications/", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-47-root-slash-no-token", "method": "GET", "path": "/v1/notifications/"}
+{"name": "notifications-48-unknown-get", "method": "GET", "path": "/v1/notifications/n-old", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-49-unknown-delete", "method": "DELETE", "path": "/v1/notifications/n-old", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-50-unknown-post-no-token", "method": "POST", "path": "/v1/notifications/n-old"}
+{"name": "notifications-51-no-id", "method": "POST", "path": "/v1/notifications/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-52-blank-id", "method": "POST", "path": "/v1/notifications//read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-53-id-with-slash", "method": "POST", "path": "/v1/notifications/a/b/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-54-read-trailing-slash", "method": "POST", "path": "/v1/notifications/n-old/read/", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-55-other-prefix", "method": "GET", "path": "/v1/notifications/n-old/reads", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-56-read-get", "method": "GET", "path": "/v1/notifications/n-old/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-57-read-delete", "method": "DELETE", "path": "/v1/notifications/n-old/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-58-read-get-bad-escape", "method": "GET", "path": "/v1/notifications/%zz/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-59-read-no-token", "method": "POST", "path": "/v1/notifications/n-old/read"}
+{"name": "notifications-60-read-missing", "method": "POST", "path": "/v1/notifications/nope/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-61-read-all-get", "method": "GET", "path": "/v1/notifications/read-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-62-read-all-put", "method": "PUT", "path": "/v1/notifications/read-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-63-read-all-no-token", "method": "POST", "path": "/v1/notifications/read-all"}
+{"name": "notifications-64-state-no-write", "method": "GET", "path": "/__replay/state?at=state-no-write", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-65-read", "method": "POST", "path": "/v1/notifications/n-old/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-66-read-body-ignored", "method": "POST", "path": "/v1/notifications/n-json5/read", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "not json"}
+{"name": "notifications-67-read-again", "method": "POST", "path": "/v1/notifications/n-old/read?at=read-again", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-68-read-already", "method": "POST", "path": "/v1/notifications/n-read/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-69-read-slash-id", "method": "POST", "path": "/v1/notifications/a%2Fb/read?x=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-70-read-accent-id", "method": "POST", "path": "/v1/notifications/caf%C3%A9/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-71-read-id-read-all", "method": "POST", "path": "/v1/notifications/read-all/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-72-read-case-sensitive", "method": "POST", "path": "/v1/notifications/N-old/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-73-read-nul", "method": "POST", "path": "/v1/notifications/n-old%00/read", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-74-list-after-reads", "method": "GET", "path": "/v1/notifications?at=list-after-reads", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-75-list-all-after-reads", "method": "GET", "path": "/v1/notifications?filter=all&at=list-all-after-reads", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-76-state-after-reads", "method": "GET", "path": "/__replay/state?at=state-after-reads", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-77-read-all", "method": "POST", "path": "/v1/notifications/read-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-78-read-all-again", "method": "POST", "path": "/v1/notifications/read-all", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "notifications-79-list-after-read-all", "method": "GET", "path": "/v1/notifications?at=list-after-read-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-80-list-all-after-read-all", "method": "GET", "path": "/v1/notifications?filter=all&limit=2", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-81-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}

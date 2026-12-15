@@ -1,0 +1,12 @@
+[request]
+method = "PUT"
+path = "/v1/notifications"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 405
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,57 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [
+      "[\"a/b\",\"42\",\"7\",\"1.5\",\"number\",\"{\\\"version\\\":5}\",\"[TS]\",\"[TS]\"]",
+      "[\"café\",\"custom\",\"\",\"\",\"\",\"{}\",\"[TS]\",\"[TS]\"]",
+      "[\"n-array\",\"check_failed\",\"Array payload\",\"\",\"\",\"[1,2]\",\"b-1\",\"[TS]\"]",
+      "[\"n-json5\",\"check_failed\",\"Payload only SQLite reads\",\"\",\"\",\"{version:'x',}\",\"b-4\",\"[TS]\"]",
+      "[\"n-null\",\"check_failed\",\"Null payload\",\"\",\"\",\"null\",\"b-2\",\"[TS]\"]",
+      "[\"n-old\",\"update_available\",\"Old\",\"Body\",\"alpha\",\"{\\\"version\\\":\\\"1.0.0\\\"}\",\"a-1\",\"[TS]\"]",
+      "[\"n-read\",\"parent_published\",\"Read\",\"Done\",\"delta\",\"{\\\"version\\\":\\\"3.0.0\\\"}\",\"a-4\",\"earlier\"]",
+      "[\"n-string\",\"check_failed\",\"String payload\",\"\",\"\",\"\\\"text\\\"\",\"b-3\",\"[TS]\"]",
+      "[\"n-tie-0\",\"auto_installed\",\"Tie third\",\"\",\"gamma\",\"{\\\"__proto__\\\":{\\\"x\\\":1},\\\"constructor\\\":null,\\\"\\\":0}\",\"a-3\",\"[TS]\"]",
+      "[\"n-tie-1\",\"update_available\",\"Tie first\",\"\",\"beta\",\"{\\\"version\\\":\\\"2.0.0\\\",\\\"n\\\":1.0,\\\"big\\\":1e21,\\\"small\\\":1e-7,\\\"zero\\\":-0,\\\"f\\\":0.10,\\\"deep\\\":{\\\"a\\\":[null,true,{}]}}\",\"a-3\",\"[TS]\"]",
+      "[\"n-tie-2\",\"update_available\",\"Tie second\",\"\",\"gamma\",\"{\\\"b\\\":1,\\\"10\\\":\\\"ten\\\",\\\"2\\\":\\\"two\\\",\\\"a\\\":2,\\\"b\\\":3}\",\"a-3\",\"[TS]\"]",
+      "[\"n-unicode\",\"check_failed\",\"Quotes \\\" \\\\ and é 🎉\",\"line\\ntab\\tbell\\u0007sep \",\"café\",\"{\\\"t\\\":\\\"é🎉\\\\u0007\\\\/ 🎉\\\"}\",\"b-5\",\"[TS]\"]",
+      "[\"read-all\",\"custom\",\"Named like the route\",\"\",\"\",\"{}\",\"[TS]\",\"[TS]\"]"
+    ],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

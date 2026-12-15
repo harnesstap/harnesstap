@@ -1,0 +1,61 @@
+{"name": "profile-default-env-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-02-get-no-token", "method": "GET", "path": "/v1/profiles/work/default-environment"}
+{"name": "profile-default-env-03-patch-no-token", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-04-get", "method": "GET", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token", "Origin": "http://localhost:1420"}}
+{"name": "profile-default-env-05-get-set", "method": "GET", "path": "/v1/profiles/linked/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-06-get-frozen", "method": "GET", "path": "/v1/profiles/frozen/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-07-get-missing", "method": "GET", "path": "/v1/profiles/nope/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-08-get-not-a-profile", "method": "GET", "path": "/v1/profiles/notprof/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-09-get-empty", "method": "GET", "path": "/v1/profiles/empty/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-10-get-empty-padded", "method": "GET", "path": "/v1/profiles/%20empty%20/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-11-get-version", "method": "GET", "path": "/v1/profiles/work%401.0.0/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-12-get-missing-version", "method": "GET", "path": "/v1/profiles/work@9.9.9/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-13-get-id", "method": "GET", "path": "/v1/profiles/p-linked/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-14-get-default-alias", "method": "GET", "path": "/v1/profiles/default/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-15-get-accent", "method": "GET", "path": "/v1/profiles/caf%C3%A9/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-16-get-cloud", "method": "GET", "path": "/v1/profiles/cloud/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-17-patch-empty", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "profile-default-env-18-patch-not-json", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "profile-default-env-19-patch-null", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "profile-default-env-20-patch-array", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-default-env-21-patch-string", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"prod\""}
+{"name": "profile-default-env-22-patch-object", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-default-env-23-patch-other-key", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"environment\":\"prod\"}"}
+{"name": "profile-default-env-24-patch-blank", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"\"}"}
+{"name": "profile-default-env-25-patch-number", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": 5}"}
+{"name": "profile-default-env-26-patch-false", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": false}"}
+{"name": "profile-default-env-27-patch-list", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": [\"prod\"]}"}
+{"name": "profile-default-env-28-patch-duplicate-last-wins", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\":\"prod\",\"defaultEnvironment\":\"\"}"}
+{"name": "profile-default-env-29-patch-missing-bad-body", "method": "PATCH", "path": "/v1/profiles/nope/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "profile-default-env-30-patch-missing", "method": "PATCH", "path": "/v1/profiles/nope/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-31-patch-missing-both", "method": "PATCH", "path": "/v1/profiles/nope/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"nope\"}"}
+{"name": "profile-default-env-32-patch-missing-null", "method": "PATCH", "path": "/v1/profiles/nope/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": null}"}
+{"name": "profile-default-env-33-patch-missing-env", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"nope\"}"}
+{"name": "profile-default-env-34-patch-env-padded", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \" prod \"}"}
+{"name": "profile-default-env-35-patch-env-unicode", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"é\\\"🎉\\n\"}"}
+{"name": "profile-default-env-36-patch-ambiguous", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"env-\"}"}
+{"name": "profile-default-env-37-patch-frozen", "method": "PATCH", "path": "/v1/profiles/frozen/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-38-patch-frozen-null", "method": "PATCH", "path": "/v1/profiles/frozen/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": null}"}
+{"name": "profile-default-env-39-patch-frozen-missing-env", "method": "PATCH", "path": "/v1/profiles/frozen/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"nope\"}"}
+{"name": "profile-default-env-40-state-no-write", "method": "GET", "path": "/__replay/state?at=state-no-write", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-41-patch", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-42-get-after", "method": "GET", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-43-state-after-patch", "method": "GET", "path": "/__replay/state?at=state-after-patch", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-44-patch-again", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"two words\"}"}
+{"name": "profile-default-env-45-patch-env-id", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"env-prod\"}"}
+{"name": "profile-default-env-46-patch-env-prefix", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"ENV-T\"}"}
+{"name": "profile-default-env-47-patch-env-wildcard", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"env_pr%d\"}"}
+{"name": "profile-default-env-48-patch-env-ulid", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"01JDT0000000000000000000ZZ\"}"}
+{"name": "profile-default-env-49-state-after-selectors", "method": "GET", "path": "/__replay/state?at=state-after-selectors", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-50-patch-null", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": null}"}
+{"name": "profile-default-env-51-patch-null-again", "method": "PATCH", "path": "/v1/profiles/work/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "﻿{\"defaultEnvironment\":null,\"other\":1}"}
+{"name": "profile-default-env-52-patch-linked-null", "method": "PATCH", "path": "/v1/profiles/linked/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": null}"}
+{"name": "profile-default-env-53-state-after-null", "method": "GET", "path": "/__replay/state?at=state-after-null", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-54-patch-older-version", "method": "PATCH", "path": "/v1/profiles/work%401.0.0/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-55-get-after-older-version", "method": "GET", "path": "/v1/profiles/work/default-environment?at=get-after-older-version", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-default-env-56-patch-not-a-profile", "method": "PATCH", "path": "/v1/profiles/notprof/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-57-patch-empty-plugin", "method": "PATCH", "path": "/v1/profiles/empty/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-58-patch-id", "method": "PATCH", "path": "/v1/profiles/caf%C3%A9/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-59-patch-default-alias", "method": "PATCH", "path": "/v1/profiles/default/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"default\"}"}
+{"name": "profile-default-env-60-patch-parent-missing", "method": "PATCH", "path": "/v1/profiles/child/default-environment", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"defaultEnvironment\": \"prod\"}"}
+{"name": "profile-default-env-61-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}

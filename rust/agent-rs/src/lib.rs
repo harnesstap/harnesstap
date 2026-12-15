@@ -32,6 +32,7 @@ mod library_resources;
 mod marketplace_reachability;
 mod marketplaces;
 mod migrate;
+mod notifications;
 mod open_path;
 mod plugin_resource_show;
 mod profile_add_resource;
@@ -40,6 +41,7 @@ mod profile_attachments;
 mod profile_cloud;
 mod profile_create;
 mod profile_cut;
+mod profile_default_env;
 mod profile_detail;
 mod profile_discard;
 mod profile_file_diff;
@@ -52,10 +54,13 @@ mod profile_tag;
 mod profiles;
 mod recovery_run;
 mod resource_directories;
+mod settings_updates;
 mod stash;
 mod status;
 mod sync;
 mod telemetry;
+#[cfg(test)]
+mod test_support;
 
 use db_rs::paths::Env;
 use serde_json::Value;
@@ -152,6 +157,10 @@ impl Target {
             .map(|(_, value)| value.into_owned())
     }
 }
+
+/// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
+/// it is; HEAD (its body is dropped by the server) and any other method are handed back.
+const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
 /// `createAgentFetchHandler`'s dispatch, for the routes ported so far. `None`: the original
 /// answers this request.
@@ -371,6 +380,25 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx)?,
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
+        // `tryParityRoutes`: the original tries these once the routes above answered 404. A
+        // request without a token gets its 401 from either side.
+        ("GET" | "PATCH", path)
+            if profile_default_env::default_environment_segment(path).is_some() =>
+        {
+            profile_default_env::handle_default_environment(
+                request,
+                profile_default_env::default_environment_segment(path)?,
+                ctx,
+            )?
+        }
+        (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
+            settings_updates::handle_settings_updates(request, ctx)?
+        }
+        (_, path)
+            if notifications::owns(path) && PARITY_METHODS.contains(&request.method.as_str()) =>
+        {
+            notifications::handle_notifications(request, &target, ctx)?
+        }
         _ => return None,
     };
     Some(cors::with_cors(request, response))
