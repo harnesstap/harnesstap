@@ -16,6 +16,8 @@
 
 #![forbid(unsafe_code)]
 
+mod ap_mcp;
+pub mod ap_package;
 pub mod migrate_export;
 pub mod pack;
 
