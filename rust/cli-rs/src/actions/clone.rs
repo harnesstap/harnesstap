@@ -4,6 +4,8 @@
 //! failure (an exit code, a spawn error, the timeout, a stall, `rev-parse`) ends in
 //! `mapGitStderr(stderr, url)`, which is `Couldn't reach <url>.` for anything git prints.
 
+use std::env::VarError;
+use std::ffi::OsString;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -26,7 +28,7 @@ const CHILD_ENV: &[&str] = &[
     "GH_TOKEN",
     "GITHUB_TOKEN",
     "GIT_CONFIG_GLOBAL",
-    "GIT_CONFIG_COUNT",
+    "GIT_CONFIG_PARAMETERS",
     "http_proxy",
     "https_proxy",
     "all_proxy",
@@ -116,7 +118,9 @@ pub(super) fn refresh<T>(
         .last()
         .map(Path::to_path_buf);
     if staged.exists() {
-        let _ = fs::remove_dir_all(staged).or_else(|_| fs::remove_file(staged));
+        fs::remove_dir_all(staged)
+            .or_else(|_| fs::remove_file(staged))
+            .ok()?;
     }
     fs::create_dir_all(staged).ok()?;
     let limit = timeout(ctx);
@@ -125,7 +129,9 @@ pub(super) fn refresh<T>(
         Some(Refreshed::Failed(format!("Couldn't reach {url}.")))
     };
     let ok = |args: &[&str], limit| git(ctx, token, args, limit).is_some_and(|(ok, _)| ok);
-    // The sha goes to `importSkillPackage`, which no answered run reaches yet.
+    // `rev-parse` is no network call: its limit is the caller's 60 s, which
+    // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`,
+    // which no answered run reaches yet.
     if !ok(&["clone", "--depth", "1", url, &staging], limit)
         || !ok(
             &["-C", &staging, "rev-parse", "HEAD"],
@@ -135,7 +141,15 @@ pub(super) fn refresh<T>(
         return failed();
     }
     let Some(found) = inspect(&staging) else {
-        let _ = fs::remove_dir_all(made.as_deref().unwrap_or(staged));
+        // The staging folder, then each folder `mkdirSync` made, while it is empty.
+        let _ = fs::remove_dir_all(staged);
+        if let Some(made) = made.as_deref() {
+            for dir in staged.ancestors().skip(1) {
+                if !dir.starts_with(made) || fs::remove_dir(dir).is_err() {
+                    break;
+                }
+            }
+        }
         return None;
     };
     let backup = format!("{target}.previous");
@@ -150,7 +164,7 @@ pub(super) fn refresh<T>(
     let previous_catalog = backup.join("catalog.json");
     let next_catalog = target_path.join("catalog.json");
     if previous_catalog.exists() && !next_catalog.exists() {
-        let _ = fs::copy(&previous_catalog, &next_catalog);
+        fs::copy(&previous_catalog, &next_catalog).ok()?;
     }
     if backup.exists() {
         let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
@@ -195,23 +209,12 @@ fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option
     let mut command = child(ctx, "git");
     command.args(["-c", "protocol.file.allow=always"]);
     let token: String = token.unwrap_or("").replace(['\r', '\n'], "");
-    // The original passes these as `-c` arguments; through the environment the token stays
-    // out of the process list, and git reads the same configuration. They follow any entries
-    // the environment already counts; a count git cannot read fails the clone either way.
-    let count = ctx.host.var("GIT_CONFIG_COUNT");
-    let first = count
-        .as_deref()
-        .map_or(Some(0), |c| c.parse::<usize>().ok());
-    if let Some(first) = first.filter(|_| !token.is_empty()) {
-        let header = base64(format!("x-access-token:{token}").as_bytes());
-        let key = "http.https://github.com/.extraheader";
-        let values = [String::new(), format!("AUTHORIZATION: basic {header}")];
-        for (i, value) in values.iter().enumerate() {
-            command
-                .env(format!("GIT_CONFIG_KEY_{}", first + i), key)
-                .env(format!("GIT_CONFIG_VALUE_{}", first + i), value);
-        }
-        command.env("GIT_CONFIG_COUNT", (first + 2).to_string());
+    if !token.is_empty() {
+        let inherited = host_var(ctx, "GIT_CONFIG_PARAMETERS");
+        command.env(
+            "GIT_CONFIG_PARAMETERS",
+            config_parameters(inherited, &token),
+        );
     }
     command
         .args(args)
@@ -222,17 +225,62 @@ fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option
         ("GIT_HTTP_LOW_SPEED_LIMIT", "1000"),
         ("GIT_HTTP_LOW_SPEED_TIME", "30"),
     ] {
-        if ctx.host.var(name).is_none() {
+        if host_var(ctx, name).is_none() {
             command.env(name, default);
         }
     }
     wait(command.spawn().ok()?, limit)
 }
 
+/// The original's `-c` pairs for the token, appended to `GIT_CONFIG_PARAMETERS` as git itself
+/// appends each `-c` (`git_config_push_parameter`): the same order and meaning, with the
+/// token out of the process list. The empty value first clears an inherited header.
+fn config_parameters(inherited: Option<OsString>, token: &str) -> OsString {
+    let header = base64(format!("x-access-token:{token}").as_bytes());
+    let key = "http.https://github.com/.extraheader";
+    let mut out = inherited.filter(|v| !v.is_empty()).unwrap_or_default();
+    for value in [String::new(), format!("AUTHORIZATION: basic {header}")] {
+        if !out.is_empty() {
+            out.push(" ");
+        }
+        out.push(sq_quote(&format!("{key}={value}")));
+    }
+    out
+}
+
+/// git's `sq_quote_buf`: single quotes, with `'` and `!` written as `'\''` and `'\!'`.
+fn sq_quote(text: &str) -> String {
+    let mut out = String::from("'");
+    for c in text.chars() {
+        match c {
+            '\'' | '!' => {
+                out.push_str("'\\");
+                out.push(c);
+                out.push('\'');
+            }
+            _ => out.push(c),
+        }
+    }
+    out.push('\'');
+    out
+}
+
+/// A host variable, or the process's own when it is not UTF-8 (a real run's host cannot
+/// hand those over; the child keeps them as they are).
+fn host_var(ctx: &Ctx, name: &str) -> Option<OsString> {
+    match ctx.host.var(name) {
+        Some(value) => Some(value.into()),
+        None => match std::env::var(name) {
+            Err(VarError::NotUnicode(raw)) => Some(raw),
+            _ => None,
+        },
+    }
+}
+
 fn child(ctx: &Ctx, program: &str) -> Command {
     let mut command = Command::new(program);
     for name in CHILD_ENV {
-        match ctx.host.var(name) {
+        match host_var(ctx, name) {
             Some(value) => command.env(name, value),
             None => command.env_remove(name),
         };
@@ -269,7 +317,20 @@ fn wait(mut child: Child, limit: Duration) -> Option<(bool, String)> {
 
 #[cfg(test)]
 mod tests {
-    use super::base64;
+    use super::{base64, config_parameters, sq_quote};
+
+    #[test]
+    fn the_token_follows_inherited_parameters_like_dash_c() {
+        let key = "http.https://github.com/.extraheader";
+        let ours = format!("'{key}=' '{key}=AUTHORIZATION: basic eC1hY2Nlc3MtdG9rZW46dA=='");
+        assert_eq!(config_parameters(None, "t"), ours.as_str());
+        assert_eq!(config_parameters(Some("".into()), "t"), ours.as_str());
+        assert_eq!(
+            config_parameters(Some("'a.b=c'".into()), "t"),
+            format!("'a.b=c' {ours}").as_str()
+        );
+        assert_eq!(sq_quote("it's!"), "'it'\\''s'\\!''");
+    }
 
     #[test]
     fn base64_pads_like_buffer() {

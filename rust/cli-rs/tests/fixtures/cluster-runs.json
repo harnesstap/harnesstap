@@ -24,6 +24,12 @@
   "acme/rules": {
    ".cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n"
   },
+  "acme/linked": {
+   "skills/tools/a/SKILL.md": "---\nname: a\n---\n",
+   "skills/alias": {
+    "$link": "tools"
+   }
+  },
   "acme/empty": null
  },
  "states": {
@@ -7053,6 +7059,37 @@
    "state": "git",
    "args": [
     "add",
+    "acme/linked",
+    "--list"
+   ],
+   "stdout": "DISCOVERED SKILLS\n\n  a [tools]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/linked/": true,
+     ".harnesstap/cache/sources/acme/linked/.git/": true,
+     ".harnesstap/cache/sources/acme/linked/skills/": true,
+     ".harnesstap/cache/sources/acme/linked/skills/alias": {
+      "$link": "tools"
+     },
+     ".harnesstap/cache/sources/acme/linked/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/linked/skills/tools/a/": true,
+     ".harnesstap/cache/sources/acme/linked/skills/tools/a/SKILL.md": "---\nname: a\n---\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
     "acme/skills",
     "--global",
     "--all",
@@ -8284,7 +8321,7 @@
        "id": "<id>",
        "git_origin": "",
        "local_id": "path:$HOME",
-       "name": "337",
+       "name": "338",
        "local_path": "$HOME",
        "tracked_at": "",
        "created_at": "<ts>"

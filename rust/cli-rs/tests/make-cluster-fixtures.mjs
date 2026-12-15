@@ -15,7 +15,7 @@
 //   docker run --rm --network none --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-cluster-fixtures.mjs'
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, symlinkSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -46,6 +46,8 @@ const repos = {
   "acme/plugin": { ".claude-plugin/plugin.json": "{\"name\":\"p\"}\n" },
   "acme/apm": { "apm.yml": "name: x\nversion: 1.0.0\n" },
   "acme/rules": { ".cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n" },
+  // A link the original follows and Rust does not: handed back after the clone.
+  "acme/linked": { "skills/tools/a/SKILL.md": "---\nname: a\n---\n", "skills/alias": { $link: "tools" } },
   // No commit: the clone works, `rev-parse HEAD` does not.
   "acme/empty": null,
 };
@@ -59,7 +61,8 @@ function makeRepos() {
     if (!files) continue;
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(resolve(dir, path, ".."), { recursive: true });
-      writeFileSync(join(dir, path), content);
+      if (typeof content === "string") writeFileSync(join(dir, path), content);
+      else symlinkSync(content.$link, join(dir, path));
     }
     git("add", "-A");
     git("commit", "-q", "-m", "init");
@@ -119,7 +122,7 @@ const adds = [
 const gitAdds = [
   add("acme/skills", "--list"), add("acme/skills", "--list", "--format", "json"), add("acme/skills"),
   add("acme/skills", "--skill", "caveman", "-y"), add("acme/skills", "--format", "json"), add("acme/plain"),
-  add("acme/plugin", "--list"), add("acme/apm"), add("acme/rules", "--format", "json"), add("acme/empty"), add("acme/nope"),
+  add("acme/plugin", "--list"), add("acme/apm"), add("acme/rules", "--format", "json"), add("acme/empty"), add("acme/nope"), add("acme/linked", "--list"),
   add("acme/skills", "--global", "--all", "-y"), add("acme/skills", "--harness", "cursor"),
   c(["add", "acme/skills", "--list"], { GH_TOKEN: "t" }), ...colored(["add", "acme/skills", "--list"]),
 ];

@@ -3659,8 +3659,8 @@ struct ProfileRun {
 
 #[derive(Deserialize)]
 struct ProfileRuns {
-    /// The git repositories `add` clones (`make-cluster-fixtures.mjs`): files, or null for
-    /// one with no commit.
+    /// The git repositories `add` clones (`make-cluster-fixtures.mjs`): files (a link as
+    /// `{"$link": target}`), or null for one with no commit.
     #[serde(default)]
     repos: Map<String, Value>,
     /// Each state's files and rows before a run.
@@ -5037,7 +5037,7 @@ fn cluster_runs_match_the_original() {
     );
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
     // or workspace export, no scope), an existing source or import file, an `add` that would
-    // install (`--global`, `--harness`) or print in color, a message
+    // install (`--global`, `--harness`), print in color or meets a link, a message
     // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
     // a reference with resources, a plugin source, a library with resources or plugins, a
     // selector other than a marketplace dependency, a marketplace that resolves, and a colored
@@ -5111,6 +5111,7 @@ fn cluster_runs_match_the_original() {
             "[claudemkt] resource sync formatter@m",
             "[legacymkt] resource sync formatter@m",
             "[plugin] resource sync formatter@m",
+            "[git] add acme/linked --list",
             "[git] add acme/skills --global --all -y",
             "[git] add acme/skills --harness cursor",
             "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
@@ -5159,7 +5160,12 @@ fn make_repos(repos: &Map<String, Value>) {
         for (path, content) in files {
             let full = format!("{dir}/{path}");
             std::fs::create_dir_all(Path::new(&full).parent().unwrap()).unwrap();
-            std::fs::write(&full, content.as_str().unwrap()).unwrap();
+            match content.as_str() {
+                Some(text) => std::fs::write(&full, text).unwrap(),
+                None => {
+                    std::os::unix::fs::symlink(content["$link"].as_str().unwrap(), &full).unwrap()
+                }
+            }
         }
         git(&["add", "-A"]);
         git(&["commit", "-q", "-m", "init"]);

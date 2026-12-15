@@ -6,10 +6,11 @@
 //! Answered: a clone that fails, a repository that is not a skill package, `--list` (human or
 //! JSON) and a run with no scope that does not prompt ("Scope required"). The rest is decided
 //! from the options and handed back before anything is cloned: `--global` or `--project` (the
-//! install), `--harness`, a run that may prompt, and a human `--list` the original would print
-//! in color. Past the clone, Rust still hands back (and the original clones again) on a link in
-//! the checkout, a name that is not UTF-8 or reads as U+FFFD, a folder it cannot list, a failed
-//! rename and a database that does not open.
+//! install), `--harness`, a run that may prompt, a human `--list` the original would print in
+//! color and a `--list` under a locale other than C, POSIX or English. Past the clone, Rust
+//! still hands back (and the original clones again) on a link in the checkout, a name that is
+//! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
+//! or catalog copy and a database that does not open.
 
 use std::fs;
 
@@ -48,6 +49,18 @@ pub(super) fn from_github(
     let list = flag("list");
     if list {
         if !json && !ctx.answers(true) {
+            return None;
+        }
+        // The skills are sorted with `localeCompare`, which follows the locale; `collate_rs`
+        // has the root order (`C`, `POSIX`, English).
+        let root_order = |v: &str| {
+            v.is_empty() || v == "C" || v == "POSIX" || v.starts_with("C.") || v.starts_with("en")
+        };
+        let locale = ["LC_ALL", "LC_COLLATE", "LC_MESSAGES", "LANG"];
+        if locale
+            .iter()
+            .any(|n| ctx.host.var(n).is_some_and(|v| !root_order(&v)))
+        {
             return None;
         }
     } else if flag("global")
@@ -272,6 +285,8 @@ fn read_skill_md(dir: &str) -> Option<Option<(String, String)>> {
             };
             (field("name"), field("description"))
         }
+        // The `javascript` engine and what else the port does not reproduce.
+        Err(frontmatter_rs::FrontmatterError::Unsupported(_)) => return None,
         Err(_) => fallback(&raw)?,
     };
     // A lone surrogate reads as U+FFFD here; the original keeps it.
@@ -326,7 +341,18 @@ fn fallback(raw: &str) -> Option<(String, String)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{discover, fallback};
+    use super::{discover, fallback, read_skill_md};
+
+    #[test]
+    fn a_javascript_frontmatter_hands_back() {
+        let dir = std::env::temp_dir().join(format!("ht-add-js-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("SKILL.md"), "---js\n{ name: 'x' }\n---\n").unwrap();
+        assert!(read_skill_md(dir.to_str().unwrap()).is_none());
+        std::fs::write(dir.join("SKILL.md"), "---\nname: x\n---\n").unwrap();
+        assert!(read_skill_md(dir.to_str().unwrap()).is_some());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_link_in_the_checkout_hands_back_without_being_followed() {
