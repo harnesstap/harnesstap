@@ -3669,7 +3669,7 @@ struct ProfileRuns {
 }
 
 /// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show`,
-/// `status` and `stash` with no database, an empty one, a library of profiles (a project profile, a dirty
+/// `status`, `stash` and `preview` with no database, an empty one, a library of profiles (a project profile, a dirty
 /// one, frozen versions, one whose latest version lost the tag, shared catalog slugs, extends,
 /// a default environment, a bad date), the same with a non-ASCII name, and active profile
 /// pointers that are set, blank, `empty`, not a string, not JSON, dangling and not a profile,
@@ -3750,7 +3750,10 @@ fn profile_runs_match_the_original() {
     // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
     // Code or Cursor files in HOME, and the runs where Node warns that
     // `NO_COLOR` is ignored; `stash` with an invalid `--format` or `--on-conflict` (thrown past
-    // the action) or an active profile (the capture).
+    // the action) or an active profile (the capture); `preview` with a `--format` message
+    // `failCaught` rewords, of a tagged profile, of `empty`,
+    // of an untagged plugin in human output once harnesses are registered, and in the home scope
+    // with Cursor's own skills.
     assert_eq!(
         handed_back,
         [
@@ -3807,9 +3810,19 @@ fn profile_runs_match_the_original() {
             "[claude] profile status {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[claude] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[pv-nodb] profile preview work --format fatal: x",
+            "[pv-nodb] profile preview empty",
+            "[pv-nodb] profile preview  empty  --scope both",
+            "[pv-nodb] profile preview work --scope both {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[pv-lib] profile preview lapsed@1.0.0",
+            "[pv-lib] profile preview work",
+            "[pv-lib] profile preview plain --scope both {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[pv-registered] profile preview plain",
+            "[pv-cursor] profile preview nope",
+            "[pv-cursor] profile preview nope --scope both --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 125, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 171, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name

@@ -8098,6 +8098,2890 @@
      }
     ]
    }
+  },
+  "pv-nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "pv-lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "pv-ghost": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"ghost\"\n}\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "pv-plain": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"plain\"\n}\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "pv-registered": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "harness_preferences": [
+     {
+      "scope": "default",
+      "registered_harnesses": "[\"claude-code\",\"cursor\"]",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "pv-cursor": {
+   "files": {
+    ".cursor/": true,
+    ".cursor/skills-cursor/": true,
+    ".cursor/skills-cursor/x/": true,
+    ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n",
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_excludes": [
+     {
+      "plugin_id": "01J0000000000000000PROFKID",
+      "entry": "skill:lint",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFWRK",
+      "resource_id": "01J00000000000000000RESDTE",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PROFTEM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "A profile whose description is far longer than the fifty columns the profile table gives it",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFTEM",
+      "name": "team",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Project profile",
+      "tags": "[\"profile\",\"project\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFGDF",
+      "name": "global default",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Home defaults",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDRF",
+      "name": "drafty",
+      "version": "0.2.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST1",
+      "name": "stack",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Frozen",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFST2",
+      "name": "stack",
+      "version": "1.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Head",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFPLN",
+      "name": "plain",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Not a profile",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP1",
+      "name": "lapsed",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFLP2",
+      "name": "lapsed",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"core\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHP",
+      "name": "shared-profile",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFSHL",
+      "name": "shared-plugin",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/shared",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU1",
+      "name": "dup-a",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFDU2",
+      "name": "dup-b",
+      "version": "1.0.0",
+      "org_slug": "beta",
+      "catalog_slug": "public",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "beta/public/dup",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFKID",
+      "name": "kid",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-05-01T10:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "extends",
+      "upstream_ref": "work",
+      "upstream_version_at_link": "1.0.0",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PROFBAD",
+      "name": "baddate",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01 00:00:00",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDTE",
+      "type": "plugin",
+      "name": "team",
+      "description": "",
+      "content": "x",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
   }
  },
  "runs": [
@@ -10579,6 +13463,1105 @@
    },
    "stdout": "No active profile set.\n",
    "stderr": "(node:2710) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2710) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work"
+   ],
+   "stdout": "Profile work  scope=home  root=$HOME\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile work  scope=home  root=$HOME\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile work  scope=project  root=$HOME/proj\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"home\": {\n    \"profile\": \"work\",\n    \"scope\": \"home\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME\"\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"host_managed\": {\n      \"cursor\": {\n        \"skills\": [],\n        \"collisions\": []\n      }\n    },\n    \"warning\": \"missing plugin \\\"work\\\"\",\n    \"not_set_up\": true\n  },\n  \"project\": {\n    \"profile\": \"work\",\n    \"scope\": \"project\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME/proj\",\n      \"owned_resources\": []\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"warning\": \"missing plugin \\\"work\\\"\",\n    \"not_set_up\": true\n  }\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "project",
+    "--project",
+    "sub/../x"
+   ],
+   "stdout": "Profile work  scope=project  root=$HOME/proj/x\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    " work ",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"profile\": \"work\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"missing plugin \\\"work\\\"\",\n  \"not_set_up\": true\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--format",
+    "json",
+    "--harness",
+    "cursor"
+   ],
+   "stdout": "{\n  \"profile\": \"work\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"missing plugin \\\"work\\\"\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--format",
+    "json",
+    "--harness",
+    " "
+   ],
+   "stdout": "{\n  \"profile\": \"work\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"missing plugin \\\"work\\\"\",\n  \"not_set_up\": true\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "project",
+    "--project",
+    "/nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"profile\": \"work\",\n  \"scope\": \"project\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"/nope\",\n    \"owned_resources\": []\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"warning\": \"missing plugin \\\"work\\\"\",\n  \"not_set_up\": true\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work@1.0.0",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile work@1.0.0  scope=home  root=$HOME\n⚠ missing plugin \"work@1.0.0\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile work@1.0.0  scope=project  root=$HOME/proj\n⚠ missing plugin \"work@1.0.0\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--project",
+    ""
+   ],
+   "stdout": "Profile work  scope=home  root=$HOME\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "project",
+    "--project",
+    " "
+   ],
+   "stdout": "",
+   "stderr": "Error: projectPath is required for project scope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --scope value: bogus. Use home, project, or both.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --scope value: fatal: x. Use home, project, or both.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--format",
+    "fatal: x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\nRun ht profile preview --help to see the options.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\nRun ht profile preview --help to see the options.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\nRun ht profile preview --help to see the options.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "--scope",
+    "both",
+    "--project",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: projectPath is required for project scope.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "empty"
+   ],
+   "stdout": "Profile empty  scope=home  root=$HOME\n⚠ Not set up for any harness yet.\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    " empty ",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile empty  scope=home  root=$HOME\n⚠ Not set up for any harness yet.\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile empty  scope=project  root=$HOME/proj\n⚠ missing plugin \"empty\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "a",
+    "b"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'preview'. Expected 1 argument but got 2.\nRun ht profile preview --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1m\u001b[96mHome\u001b[39m\u001b[22m\n\u001b[34mProfile work  scope=home  root=$HOME\u001b[39m\n\u001b[93m⚠ missing plugin \"work\"\u001b[39m\n\u001b[34mContents\u001b[39m\n  \u001b[34m→ Add plugins or resources from your library.\u001b[39m\n\u001b[34mFiles\u001b[39m\n\u001b[34m0 would change · 0 managed\u001b[39m\n  \u001b[34m→ No file changes.\u001b[39m\n\u001b[1m\u001b[96mProject\u001b[39m\u001b[22m\n\u001b[34mProfile work  scope=project  root=$HOME/proj\u001b[39m\n\u001b[93m⚠ missing plugin \"work\"\u001b[39m\n\u001b[34mContents\u001b[39m\n  \u001b[34m→ Add plugins or resources from your library.\u001b[39m\n\u001b[34mFiles\u001b[39m\n\u001b[34m0 would change · 0 managed\u001b[39m\n  \u001b[34m→ No file changes.\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1m\u001b[38;2;59;130;246mHome\u001b[39m\u001b[22m\n\u001b[38;2;107;114;128mProfile work  scope=home  root=$HOME\u001b[39m\n\u001b[38;2;230;184;77m⚠ missing plugin \"work\"\u001b[39m\n\u001b[38;2;107;114;128mContents\u001b[39m\n  \u001b[38;2;107;114;128m→ Add plugins or resources from your library.\u001b[39m\n\u001b[38;2;107;114;128mFiles\u001b[39m\n\u001b[38;2;107;114;128m0 would change · 0 managed\u001b[39m\n  \u001b[38;2;107;114;128m→ No file changes.\u001b[39m\n\u001b[1m\u001b[38;2;59;130;246mProject\u001b[39m\u001b[22m\n\u001b[38;2;107;114;128mProfile work  scope=project  root=$HOME/proj\u001b[39m\n\u001b[38;2;230;184;77m⚠ missing plugin \"work\"\u001b[39m\n\u001b[38;2;107;114;128mContents\u001b[39m\n  \u001b[38;2;107;114;128m→ Add plugins or resources from your library.\u001b[39m\n\u001b[38;2;107;114;128mFiles\u001b[39m\n\u001b[38;2;107;114;128m0 would change · 0 managed\u001b[39m\n  \u001b[38;2;107;114;128m→ No file changes.\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "Home\nProfile work  scope=home  root=$HOME\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile work  scope=project  root=$HOME/proj\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-nodb",
+   "args": [
+    "profile",
+    "preview",
+    "work",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "Home\nProfile work  scope=home  root=$HOME\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile work  scope=project  root=$HOME/proj\n⚠ missing plugin \"work\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "(node:3288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain"
+   ],
+   "stdout": "Profile plain  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile plain  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile plain  scope=project  root=$HOME/proj\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"home\": {\n    \"profile\": \"plain\",\n    \"scope\": \"home\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME\"\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"host_managed\": {\n      \"cursor\": {\n        \"skills\": [],\n        \"collisions\": []\n      }\n    },\n    \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n    \"recovery_actions\": [\n      {\n        \"id\": \"tag-as-profile\",\n        \"label\": \"Tag plain as a profile\",\n        \"pluginName\": \"plain\"\n      }\n    ],\n    \"not_set_up\": true\n  },\n  \"project\": {\n    \"profile\": \"plain\",\n    \"scope\": \"project\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME/proj\",\n      \"owned_resources\": []\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n    \"recovery_actions\": [\n      {\n        \"id\": \"tag-as-profile\",\n        \"label\": \"Tag plain as a profile\",\n        \"pluginName\": \"plain\"\n      }\n    ],\n    \"not_set_up\": true\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "project"
+   ],
+   "stdout": "Profile plain  scope=project  root=$HOME/proj\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "lapsed",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile lapsed  scope=home  root=$HOME\n⚠ plugin \"lapsed\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag lapsed as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile lapsed  scope=project  root=$HOME/proj\n⚠ plugin \"lapsed\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag lapsed as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "lapsed@1.0.0"
+   ],
+   "stdout": "Profile lapsed@1.0.0  scope=home  root=$HOME\n⚠ Not set up for any harness yet.\nContents\nplugin lapsed@1.0.0\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "work"
+   ],
+   "stdout": "Profile work  scope=home  root=$HOME\n⚠ Not set up for any harness yet.\nContents\n1 skill, 1 rule\nplugin work@1.0.0\n  skill:lint  Applies to all your harnesses\n  rule:style  Applies to all your harnesses\nplugin team@1.0.0\n  rule:style  Applies to all your harnesses\npin team@^1.0.0\nFiles\n0 would change · 0 managed\n  → No file changes.\nplugin team not installed\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "nope",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile nope  scope=home  root=$HOME\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile nope  scope=project  root=$HOME/proj\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "dup"
+   ],
+   "stdout": "Profile dup  scope=home  root=$HOME\n⚠ missing plugin \"dup\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "shared"
+   ],
+   "stdout": "Profile shared  scope=home  root=$HOME\n⚠ missing plugin \"shared\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "01J0000000000000000PROFPLN",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile 01J0000000000000000PROFPLN  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile 01J0000000000000000PROFPLN  scope=project  root=$HOME/proj\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'name'.\nRun ht profile preview --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1m\u001b[96mHome\u001b[39m\u001b[22m\n\u001b[34mProfile plain  scope=home  root=$HOME\u001b[39m\n\u001b[93m⚠ plugin \"plain\" is not tagged as a profile\u001b[39m\n\u001b[34mContents\u001b[39m\n  \u001b[34m→ Add plugins or resources from your library.\u001b[39m\n\u001b[34mFiles\u001b[39m\n\u001b[34m0 would change · 0 managed\u001b[39m\n  \u001b[34m→ No file changes.\u001b[39m\n\u001b[34mRecovery\u001b[39m\n\u001b[93m⚠ tag-as-profile  Tag plain as a profile\u001b[39m\n  \u001b[34m→ Recovery stays interactive on apply; preview does not run these.\u001b[39m\n  \u001b[34m→ File adopt/restore is a separate command.\u001b[39m\n\u001b[1m\u001b[96mProject\u001b[39m\u001b[22m\n\u001b[34mProfile plain  scope=project  root=$HOME/proj\u001b[39m\n\u001b[93m⚠ plugin \"plain\" is not tagged as a profile\u001b[39m\n\u001b[34mContents\u001b[39m\n  \u001b[34m→ Add plugins or resources from your library.\u001b[39m\n\u001b[34mFiles\u001b[39m\n\u001b[34m0 would change · 0 managed\u001b[39m\n  \u001b[34m→ No file changes.\u001b[39m\n\u001b[34mRecovery\u001b[39m\n\u001b[93m⚠ tag-as-profile  Tag plain as a profile\u001b[39m\n  \u001b[34m→ Recovery stays interactive on apply; preview does not run these.\u001b[39m\n  \u001b[34m→ File adopt/restore is a separate command.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1m\u001b[38;2;59;130;246mHome\u001b[39m\u001b[22m\n\u001b[38;2;107;114;128mProfile plain  scope=home  root=$HOME\u001b[39m\n\u001b[38;2;230;184;77m⚠ plugin \"plain\" is not tagged as a profile\u001b[39m\n\u001b[38;2;107;114;128mContents\u001b[39m\n  \u001b[38;2;107;114;128m→ Add plugins or resources from your library.\u001b[39m\n\u001b[38;2;107;114;128mFiles\u001b[39m\n\u001b[38;2;107;114;128m0 would change · 0 managed\u001b[39m\n  \u001b[38;2;107;114;128m→ No file changes.\u001b[39m\n\u001b[38;2;107;114;128mRecovery\u001b[39m\n\u001b[38;2;230;184;77m⚠ tag-as-profile  Tag plain as a profile\u001b[39m\n  \u001b[38;2;107;114;128m→ Recovery stays interactive on apply; preview does not run these.\u001b[39m\n  \u001b[38;2;107;114;128m→ File adopt/restore is a separate command.\u001b[39m\n\u001b[1m\u001b[38;2;59;130;246mProject\u001b[39m\u001b[22m\n\u001b[38;2;107;114;128mProfile plain  scope=project  root=$HOME/proj\u001b[39m\n\u001b[38;2;230;184;77m⚠ plugin \"plain\" is not tagged as a profile\u001b[39m\n\u001b[38;2;107;114;128mContents\u001b[39m\n  \u001b[38;2;107;114;128m→ Add plugins or resources from your library.\u001b[39m\n\u001b[38;2;107;114;128mFiles\u001b[39m\n\u001b[38;2;107;114;128m0 would change · 0 managed\u001b[39m\n  \u001b[38;2;107;114;128m→ No file changes.\u001b[39m\n\u001b[38;2;107;114;128mRecovery\u001b[39m\n\u001b[38;2;230;184;77m⚠ tag-as-profile  Tag plain as a profile\u001b[39m\n  \u001b[38;2;107;114;128m→ Recovery stays interactive on apply; preview does not run these.\u001b[39m\n  \u001b[38;2;107;114;128m→ File adopt/restore is a separate command.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both",
+    "--no-color"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "Home\nProfile plain  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile plain  scope=project  root=$HOME/proj\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-lib",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "Home\nProfile plain  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile plain  scope=project  root=$HOME/proj\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "(node:3567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0
+  },
+  {
+   "state": "pv-ghost",
+   "args": [
+    "profile",
+    "preview"
+   ],
+   "stdout": "Profile ghost  scope=home  root=$HOME\nalready active\n⚠ missing plugin \"ghost\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-ghost",
+   "args": [
+    "profile",
+    "preview",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile ghost  scope=home  root=$HOME\nalready active\n⚠ missing plugin \"ghost\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile ghost  scope=project  root=$HOME/proj\nalready active\n⚠ missing plugin \"ghost\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-ghost",
+   "args": [
+    "profile",
+    "preview",
+    "ghost",
+    "--scope",
+    "both",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"home\": {\n    \"profile\": \"ghost\",\n    \"scope\": \"home\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME\"\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": true,\n    \"host_managed\": {\n      \"cursor\": {\n        \"skills\": [],\n        \"collisions\": []\n      }\n    },\n    \"warning\": \"missing plugin \\\"ghost\\\"\",\n    \"not_set_up\": true\n  },\n  \"project\": {\n    \"profile\": \"ghost\",\n    \"scope\": \"project\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME/proj\",\n      \"owned_resources\": []\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": true,\n    \"warning\": \"missing plugin \\\"ghost\\\"\",\n    \"not_set_up\": true\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-ghost",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"profile\": \"plain\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n  \"recovery_actions\": [\n    {\n      \"id\": \"tag-as-profile\",\n      \"label\": \"Tag plain as a profile\",\n      \"pluginName\": \"plain\"\n    }\n  ],\n  \"not_set_up\": true\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-plain",
+   "args": [
+    "profile",
+    "preview"
+   ],
+   "stdout": "Profile plain  scope=home  root=$HOME\nalready active\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-plain",
+   "args": [
+    "profile",
+    "preview",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"profile\": \"plain\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": true,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n  \"recovery_actions\": [\n    {\n      \"id\": \"tag-as-profile\",\n      \"label\": \"Tag plain as a profile\",\n      \"pluginName\": \"plain\"\n    }\n  ],\n  \"not_set_up\": true\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-plain",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile plain  scope=home  root=$HOME\nalready active\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\nProject\nProfile plain  scope=project  root=$HOME/proj\nalready active\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-registered",
+   "args": [
+    "profile",
+    "preview",
+    "nope",
+    "--scope",
+    "both"
+   ],
+   "stdout": "Home\nProfile nope  scope=home  root=$HOME\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nProject\nProfile nope  scope=project  root=$HOME/proj\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-registered",
+   "args": [
+    "profile",
+    "preview",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"profile\": \"nope\",\n  \"scope\": \"home\",\n  \"contents\": null,\n  \"not_staged\": [],\n  \"untracked_resources\": [],\n  \"files\": {\n    \"expected_count\": 0,\n    \"changes\": [],\n    \"root_path\": \"$HOME\"\n  },\n  \"removals\": {\n    \"owned_unmodified\": [],\n    \"owned_modified\": [],\n    \"unmanaged\": []\n  },\n  \"relative_to_active\": false,\n  \"host_managed\": {\n    \"cursor\": {\n      \"skills\": [],\n      \"collisions\": []\n    }\n  },\n  \"warning\": \"missing plugin \\\"nope\\\"\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-registered",
+   "args": [
+    "profile",
+    "preview",
+    "plain"
+   ],
+   "stdout": "Profile plain  scope=home  root=$HOME\n⚠ plugin \"plain\" is not tagged as a profile\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\nRecovery\n⚠ tag-as-profile  Tag plain as a profile\n  → Recovery stays interactive on apply; preview does not run these.\n  → File adopt/restore is a separate command.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-registered",
+   "args": [
+    "profile",
+    "preview",
+    "plain",
+    "--scope",
+    "both",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"home\": {\n    \"profile\": \"plain\",\n    \"scope\": \"home\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME\"\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"host_managed\": {\n      \"cursor\": {\n        \"skills\": [],\n        \"collisions\": []\n      }\n    },\n    \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n    \"recovery_actions\": [\n      {\n        \"id\": \"tag-as-profile\",\n        \"label\": \"Tag plain as a profile\",\n        \"pluginName\": \"plain\"\n      }\n    ]\n  },\n  \"project\": {\n    \"profile\": \"plain\",\n    \"scope\": \"project\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME/proj\",\n      \"owned_resources\": []\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"warning\": \"plugin \\\"plain\\\" is not tagged as a profile\",\n    \"recovery_actions\": [\n      {\n        \"id\": \"tag-as-profile\",\n        \"label\": \"Tag plain as a profile\",\n        \"pluginName\": \"plain\"\n      }\n    ]\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-cursor",
+   "args": [
+    "profile",
+    "preview",
+    "nope"
+   ],
+   "stdout": "Profile nope  scope=home  root=$HOME\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-cursor",
+   "args": [
+    "profile",
+    "preview",
+    "nope",
+    "--scope",
+    "project"
+   ],
+   "stdout": "Profile nope  scope=project  root=$HOME/proj\n⚠ missing plugin \"nope\"\nContents\n  → Add plugins or resources from your library.\nFiles\n0 would change · 0 managed\n  → No file changes.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "pv-cursor",
+   "args": [
+    "profile",
+    "preview",
+    "nope",
+    "--scope",
+    "both",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"home\": {\n    \"profile\": \"nope\",\n    \"scope\": \"home\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME\"\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"host_managed\": {\n      \"cursor\": {\n        \"skills\": [\n          {\n            \"name\": \"x\",\n            \"source\": \"~/.cursor/skills-cursor/x/SKILL.md\",\n            \"description\": \"\"\n          }\n        ],\n        \"collisions\": []\n      }\n    },\n    \"warning\": \"missing plugin \\\"nope\\\"\",\n    \"not_set_up\": true\n  },\n  \"project\": {\n    \"profile\": \"nope\",\n    \"scope\": \"project\",\n    \"contents\": null,\n    \"not_staged\": [],\n    \"untracked_resources\": [],\n    \"files\": {\n      \"expected_count\": 0,\n      \"changes\": [],\n      \"root_path\": \"$HOME/proj\",\n      \"owned_resources\": []\n    },\n    \"removals\": {\n      \"owned_unmodified\": [],\n      \"owned_modified\": [],\n      \"unmanaged\": []\n    },\n    \"relative_to_active\": false,\n    \"warning\": \"missing plugin \\\"nope\\\"\",\n    \"not_set_up\": true\n  }\n}\n",
+   "stderr": "",
    "code": 0
   }
  ]
