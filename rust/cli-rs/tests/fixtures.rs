@@ -3888,7 +3888,7 @@ fn catalog_lookup_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // git-like text failCaught rewrites, a published selector (install or download), `--explain`,
+    // git-like text failCaught rewrites, a published selector (install or download),
     // a request that would go out, an invalid `--format` or any `--on-conflict` thrown past
     // the action, the `empty` profile, the public catalog off where the original goes on with
     // `resolveRemotePluginSelector`, `--org`, a colored destination line, profiles the library
@@ -3911,7 +3911,6 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] auth status --format xml".to_owned(),
         "[nodb] profile use fatal: nope".to_owned(),
         "[nodb] apply team-base acme/internal/x".to_owned(),
-        "[nodb] apply team-base --explain".to_owned(),
         "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
         "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}".to_owned(),
         "[nodb] profile use work --base-url http://127.0.0.1:8".to_owned(),
@@ -3980,8 +3979,16 @@ fn catalog_lookup_runs_match_the_original() {
         }
     }
     expected.push("[apm] mcp install x".to_owned());
+    // `apply --explain`: a request that would go out, telemetry on, and roots that resolve (the
+    // explanation is not ported).
+    expected.extend([
+        "[nodb] apply my-setup --explain {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}"
+            .to_owned(),
+        "[nodb] apply my-setup --explain {\"HARNESSTAP_TELEMETRY\":\"1\"}".to_owned(),
+        "[lib] apply work --explain".to_owned(),
+    ]);
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 115, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 120, "answered");
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`
@@ -4601,20 +4608,18 @@ fn apply_export_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // `--explain` (not ported), the colored `→ project` line, and a `.zip` that is not a zip
-    // archive (the zip reader's errors are not checked against the original's).
+    // The colored `→ project` line, and a `.zip` that is not a zip archive (the zip reader's
+    // errors are not checked against the original's).
     assert_eq!(
         handed_back,
         [
-            "[nodb] apply ./dist/my-pkg-1.0.0.zip --explain",
             "[nodb] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] apply ./dist/my-pkg-1.0.0.zip --explain",
             "[lib] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[files] apply ./dist/not-a.zip",
             "[files] apply ./dist/not-a.zip --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 31, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 33, "answered");
 }
 
 /// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may

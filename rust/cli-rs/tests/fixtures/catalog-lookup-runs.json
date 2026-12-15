@@ -4127,6 +4127,183 @@
      ]
     }
    }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup",
+    "--explain",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "acme/x",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: acme/x.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/name\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup",
+    "--explain"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup",
+    "--explain"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:8"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:8/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "my-setup",
+    "--explain"
+   ],
+   "env": {
+    "HARNESSTAP_TELEMETRY": "1"
+   },
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=my-setup&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"1bcd974a-7748-4a1b-a287-5e01abfc917e\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "work",
+    "--explain"
+   ],
+   "stdout": "→ project $HOME/proj\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+   "stderr": "",
+   "code": 1
   }
  ]
 }
