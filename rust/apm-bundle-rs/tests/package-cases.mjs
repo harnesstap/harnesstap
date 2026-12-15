@@ -68,9 +68,9 @@ for (const e of [null, [], "x", 1, {}, { sourceName: "" }, { sourceName: 2, prof
 }
 const link = (kind, ref, at = "1.0.0") => ({ kind, ref, version_at_link: at });
 add("extends", ext({ upstream: link("extends", "acme/cat/base@^1.0.0"), exclude: ["skill:b", "rule:a", "skill:b", "bad", 1, "plugin:dep", "nope:x"] }));
-add("extends with no exclude", ext({ upstream: link("extends", "acme/cat/base"), exclude: [] }));
-add("fork ignores exclude", ext({ upstream: link("fork", "acme/cat/base"), exclude: ["skill:b"] }));
-for (const u of [link("mirror", "acme/cat/base"), link("extends", "base"), link("extends", "acme/cat/base", "one"), { kind: "extends" }, "x", null]) {
+add("extends with no exclude", ext({ upstream: link("extends", "acme/cat/base@^1.0.0"), exclude: [] }));
+add("fork ignores exclude", ext({ upstream: link("fork", "acme/cat/base@^1.0.0"), exclude: ["skill:b"] }));
+for (const u of [link("mirror", "acme/cat/base@1"), link("extends", "base"), link("extends", "acme/cat/base"), link("extends", "acme/cat/base@1", "one"), { kind: "extends" }, "x", null]) {
   add(`upstream ${JSON.stringify(u)}`, ext({ upstream: u, exclude: ["skill:b"] }));
 }
 add("foreign extensions", pkg({

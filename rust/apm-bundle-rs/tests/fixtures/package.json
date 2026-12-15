@@ -538,10 +538,10 @@
    [
     "plugin.json",
     "utf8",
-    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": []\n    }\n  }\n}"
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base@^1.0.0\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": []\n    }\n  }\n}"
    ]
   ],
-  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"upstream\":{\"kind\":\"extends\",\"ref\":\"acme/cat/base@^1.0.0\",\"version_at_link\":\"1.0.0\"},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
  },
  {
   "name": "fork ignores exclude",
@@ -549,18 +549,18 @@
    [
     "plugin.json",
     "utf8",
-    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"fork\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"fork\",\n        \"ref\": \"acme/cat/base@^1.0.0\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
    ]
   ],
-  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"upstream\":{\"kind\":\"fork\",\"ref\":\"acme/cat/base@^1.0.0\",\"version_at_link\":\"1.0.0\"},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
  },
  {
-  "name": "upstream {\"kind\":\"mirror\",\"ref\":\"acme/cat/base\",\"version_at_link\":\"1.0.0\"}",
+  "name": "upstream {\"kind\":\"mirror\",\"ref\":\"acme/cat/base@1\",\"version_at_link\":\"1.0.0\"}",
   "files": [
    [
     "plugin.json",
     "utf8",
-    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"mirror\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"mirror\",\n        \"ref\": \"acme/cat/base@1\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
    ]
   ],
   "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
@@ -577,12 +577,23 @@
   "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
  },
  {
-  "name": "upstream {\"kind\":\"extends\",\"ref\":\"acme/cat/base\",\"version_at_link\":\"one\"}",
+  "name": "upstream {\"kind\":\"extends\",\"ref\":\"acme/cat/base\",\"version_at_link\":\"1.0.0\"}",
   "files": [
    [
     "plugin.json",
     "utf8",
-    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"one\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"extends\",\"ref\":\"acme/cat/base@1\",\"version_at_link\":\"one\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base@1\",\n        \"version_at_link\": \"one\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
    ]
   ],
   "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"

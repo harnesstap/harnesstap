@@ -131,5 +131,5 @@ fn packages_parse_as_the_original() {
         failures.join("\n")
     );
     let count = |key: &str| cases.iter().filter(|c| c[key].is_string()).count();
-    assert_eq!((cases.len(), count("error"), count("held")), (112, 21, 25));
+    assert_eq!((cases.len(), count("error"), count("held")), (113, 21, 25));
 }
