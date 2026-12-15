@@ -362,3 +362,45 @@ pub fn is_host_plugin_cache_file_path(path: &str) -> bool {
             && !w[4].is_empty()
     })
 }
+
+/// `recordedHostPluginViewPaths`: every file the records say HarnessTap wrote into the host
+/// plugin folders holding any of `relative_paths`, links included, as paths under `root_path`.
+pub fn recorded_host_plugin_view_paths(
+    ctx: &Ctx,
+    root_path: &str,
+    relative_paths: &[String],
+) -> Vec<String> {
+    let mut cache_paths = relative_paths
+        .iter()
+        .filter(|p| is_host_plugin_cache_file_path(p))
+        .peekable();
+    if cache_paths.peek().is_none() {
+        return Vec::new();
+    }
+    let records = read_host_plugin_view_records(ctx);
+    let root = resolve(&[root_path]);
+    let mut views: Vec<String> = Vec::new();
+    for path in cache_paths {
+        if let Some(view) = view_containing(&records, &resolve(&[&root, path]))
+            && !views.contains(&view)
+        {
+            views.push(view);
+        }
+    }
+    let mut out: Vec<String> = Vec::new();
+    for view in &views {
+        let Some(record) = get(&records, view).filter(|r| !r.legacy) else {
+            continue;
+        };
+        let folder = relative(&root, view);
+        if folder.starts_with("..") {
+            continue;
+        }
+        for file in record.file_keys() {
+            out.push(format!("{folder}/{file}"));
+        }
+    }
+    let mut seen = std::collections::HashSet::new();
+    out.retain(|path| seen.insert(path.clone()));
+    out
+}

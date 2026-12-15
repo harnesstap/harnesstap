@@ -51,7 +51,7 @@ pub(crate) fn resolve(parts: &[&str]) -> String {
 }
 
 /// `path.relative(from, to)` on POSIX.
-pub(crate) fn relative(from: &str, to: &str) -> String {
+pub fn relative(from: &str, to: &str) -> String {
     apm_rs::path_containment::posix_relative(from, to)
 }
 

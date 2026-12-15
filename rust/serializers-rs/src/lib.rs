@@ -16,6 +16,7 @@ pub mod deepseek_harness;
 pub mod environment_cascade;
 pub mod gemini_cli;
 pub mod generic_agents;
+pub mod global_profile_cleanup;
 pub mod goose;
 pub mod grok_build;
 pub mod harness_sync_material;
