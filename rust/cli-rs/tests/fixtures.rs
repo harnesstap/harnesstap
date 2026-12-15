@@ -4358,7 +4358,7 @@ fn create_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // `--from` (a network checkout), `--on-conflict replace` of an existing plugin, the
+    // `profile create --from` (a network checkout), `--on-conflict replace` of an existing plugin, the
     // library sources (`--compose`, `--from-home`, `--from-project`), `--use`, `--harness`, a
     // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
     // action), Claude Code files in HOME and an active profile that is the one created or a
@@ -4367,7 +4367,6 @@ fn create_runs_match_the_original() {
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin create x --from ./nowhere",
             "[nodb] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile create fresh --harness claude-code",
             "[nodb] profile create fresh --compose",
@@ -4384,7 +4383,6 @@ fn create_runs_match_the_original() {
             "[nodb] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile delete nope --format xml",
             "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin create x --from ./nowhere",
             "[lib] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin create mine --on-conflict replace",
             "[lib] plugin create mine --on-conflict overwrite",
@@ -4422,7 +4420,7 @@ fn create_runs_match_the_original() {
             "[claude] profile create fresh -y",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 230, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 232, "answered");
 }
 
 /// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
@@ -4656,11 +4654,17 @@ fn profile_create_hands_back_where_it_may_prompt() {
         .expect("fixtures/create-runs.json");
     let base = "/tmp/ht-cli-create-tty-rs";
     let _ = std::fs::remove_dir_all(base);
-    let cases: [(&[&str], bool); 4] = [
+    // `plugin create --from` would prompt for its skills: it hands back before cloning.
+    let cases: [(&[&str], bool); 6] = [
         (&["profile", "create", "fresh"], false),
         (&["profile", "create", "fresh", "-y"], true),
         (&["profile", "create", "fresh", "--no-interactive"], true),
         (&["profile", "create", "fresh", "--format", "json"], true),
+        (&["plugin", "create", "x", "--from", "acme/skills"], false),
+        (
+            &["plugin", "create", "x", "--from", "acme/skills", "-y"],
+            true,
+        ),
     ];
     for (i, (args, answered)) in cases.into_iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
@@ -5037,7 +5041,9 @@ fn cluster_runs_match_the_original() {
     );
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
     // or workspace export, no scope), an existing source or import file, an `add` that would
-    // install (`--global`, `--harness`), print in color or meets a link, a message
+    // install (`--global`, `--harness`), print in color or meets a link, a `plugin create
+    // --from` that would import or may throw first (its install options, `--method`,
+    // `--on-conflict`, `--harness`) or meets a link, a path or a Git URL, a message
     // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
     // a reference with resources, a plugin source, a library with resources or plugins, a
     // selector other than a marketplace dependency, a marketplace that resolves, and a colored
@@ -5132,6 +5138,19 @@ fn cluster_runs_match_the_original() {
             "[agents] mirror . --from cursor --reference auto",
             "[pluginsrc] mirror . --from codex --reference plugin",
             "[pluginsrc] mirror . --from codex --reference auto",
+            "[gitcreate] plugin create x --from acme/linked",
+            "[gitcreate] plugin create x --from fatal: x",
+            "[gitcreate] plugin create x --from .",
+            "[gitcreate] plugin create x --from git@host:a/b",
+            "[gitcreate] plugin create x --from acme/skills --all",
+            "[gitcreate] plugin create x --from acme/skills --skill caveman --dry-run",
+            "[gitcreate] plugin create x --from acme/skills --install",
+            "[gitcreate] plugin create x --from acme/skills --global",
+            "[gitcreate] plugin create x --from acme/skills --project",
+            "[gitcreate] plugin create x --from acme/skills --method copy",
+            "[gitcreate] plugin create x --from acme/skills --on-conflict merge",
+            "[gitcreate] plugin create x --from acme/skills --harness cursor",
+            "[gitcreate] plugin create x --from acme/plain {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
 }

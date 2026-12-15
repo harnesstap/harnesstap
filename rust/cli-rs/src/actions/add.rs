@@ -11,6 +11,7 @@
 //! still hands back (and the original clones again) on a link in the checkout, a name that is
 //! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
 //! or catalog copy and a database that does not open.
+//! `plugin create --from` reuses the checkout (`plugin_create_from`).
 
 use std::fs;
 
@@ -70,24 +71,9 @@ pub(super) fn from_github(
     {
         return None;
     }
-    let token = github_token(ctx)?;
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    let target = format!("{dir}/cache/sources/{owner}/{repo}");
-    let url = format!("https://github.com/{owner}/{repo}.git");
-    let inspect = |root: &str| classify(root, repo);
-    let skills = match refresh(ctx, &url, &target, token.as_deref(), inspect)? {
-        Refreshed::Failed(message) => {
-            return Some(fail(
-                &message,
-                &["Check the URL, or sign in with ht github login if it's private."],
-            ));
-        }
-        Refreshed::Done(Err(primary)) => {
-            return Some(thrown(&format!(
-                "Source is not a skill package (detected: {primary}). Use a repo with skills/ or .agents/skills/ containing SKILL.md files."
-            )));
-        }
-        Refreshed::Done(Ok(skills)) => skills,
+    let skills = match checkout(ctx, owner, repo)? {
+        Ok(skills) => skills,
+        Err(out) => return Some(out),
     };
     let namespace = trim(source);
     if !list {
@@ -131,6 +117,72 @@ pub(super) fn from_github(
         }
     }
     Some(out)
+}
+
+/// `resolveSkillPackageCheckout` of a GitHub shorthand: the skills, or what it throws.
+fn checkout(ctx: &Ctx, owner: &str, repo: &str) -> Option<Result<Vec<Skill>, Printed>> {
+    let token = github_token(ctx)?;
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let target = format!("{dir}/cache/sources/{owner}/{repo}");
+    let url = format!("https://github.com/{owner}/{repo}.git");
+    let inspect = |root: &str| classify(root, repo);
+    Some(
+        match refresh(ctx, &url, &target, token.as_deref(), inspect)? {
+            Refreshed::Failed(message) => Err(fail(
+                &message,
+                &["Check the URL, or sign in with ht github login if it's private."],
+            )),
+            Refreshed::Done(Err(primary)) => Err(thrown(&format!(
+                "Source is not a skill package (detected: {primary}). Use a repo with skills/ or .agents/skills/ containing SKILL.md files."
+            ))),
+            Refreshed::Done(Ok(skills)) => Ok(skills),
+        },
+    )
+}
+
+/// `plugin create <name> --from <source>` (`handlePluginCreateCommand`) past the name checks,
+/// where it throws before anything is created: an unrecognized source, then (with no
+/// `--all` or `--skill`, and no prompt) a clone that fails, a repository that is not a skill
+/// package and "No skills selected". The database is opened first, as the original does, and
+/// removed by `scan::library` on a hand-back. Handed back before cloning: the install options,
+/// `--method`, `--on-conflict`, `--harness` (each may throw first), `--all` or `--skill` (the
+/// import is not ported, `--dry-run` included), a run that may prompt, a path and a Git URL.
+pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Option<Printed> {
+    let opt = |key: &str| call.opts().get(key).filter(|v| !v.is_null());
+    let flag = |key: &str| opt(key).is_some_and(truthy);
+    if [
+        "install",
+        "global",
+        "project",
+        "method",
+        "onConflict",
+        "harness",
+    ]
+    .iter()
+    .any(|key| opt(key).is_some())
+        || !ctx.answers(false)
+    {
+        return None;
+    }
+    let source = opt("from").and_then(Value::as_str)?;
+    // `parseCommaSeparatedList(opts.skill)`.
+    let skills = opt("skill")
+        .and_then(Value::as_str)
+        .is_some_and(|s| s.split(',').any(|e| !trim(e).is_empty()));
+    let clone = !flag("all") && !skills && (flag("yes") || !wizard(ctx, json));
+    super::scan::library(ctx, |_| {
+        let (owner, repo) = match super::init::github_source(ctx, source)? {
+            Ok(pair) => pair,
+            Err(out) => return (!super::reworded(&out.stderr)).then_some(out),
+        };
+        if !clone {
+            return None;
+        }
+        Some(match checkout(ctx, owner, repo)? {
+            Ok(_) => thrown("No skills selected. Pass --skill <names>, --all, or use the wizard."),
+            Err(out) => out,
+        })
+    })
 }
 
 /// `classifyRepo(root).primary` when it is not `skill-package` (`Err`), else the skills

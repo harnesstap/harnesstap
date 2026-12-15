@@ -396,6 +396,21 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Some(_) => return None,
     }
     let source = call.args.first().and_then(Value::as_str)?;
+    match github_source(ctx, source)? {
+        Ok((owner, repo)) => {
+            let json = matches!(format, Format::Json);
+            super::add::from_github(call, ctx, source, owner, repo, json)
+        }
+        Err(out) => Some(out),
+    }
+}
+
+/// `resolveRemoteSource` (`services/source-resolver.ts`): a GitHub shorthand's owner and repo,
+/// or the "Unrecognized source" it throws; `None` for a path that exists or a Git URL.
+pub(super) fn github_source<'a>(
+    ctx: &Ctx,
+    source: &'a str,
+) -> Option<Result<(&'a str, &'a str), Printed>> {
     let trimmed = trim(source);
     // `existsSync` walks `..` through links; a lexical resolve would not.
     if trimmed.split('/').any(|part| part == "..") {
@@ -413,8 +428,7 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         && part(owner)
         && part(repo)
     {
-        let json = matches!(format, Format::Json);
-        return super::add::from_github(call, ctx, source, owner, repo, json);
+        return Some(Ok((owner, repo)));
     }
     if ["git@", "http://", "https://"]
         .iter()
@@ -422,9 +436,9 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     {
         return None;
     }
-    Some(thrown(&format!(
+    Some(Err(thrown(&format!(
         "Unrecognized source \"{source}\". Use owner/repo, a Git URL, or a local path."
-    )))
+    ))))
 }
 
 #[cfg(test)]
