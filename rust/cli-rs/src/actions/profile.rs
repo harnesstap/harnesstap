@@ -12,6 +12,7 @@
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
 //! `use` and `switch` answer a profile the library does not hold when `--no-pull` or `--dry-run`
 //! stops them, or when the catalog lookup of a bare name is refused before any connection.
+//! `use --dry-run` answers a profile the library holds, unless it pins host plugins.
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
@@ -26,15 +27,19 @@ use apm_rs::project_config::find_project_config;
 use apm_rs::targets::unique_harness_targets;
 use db_rs::paths::{db_path, harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
+use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::profile::{
     active_profile_name, is_profile_plugin, list_profile_plugins, live_harness_files_in_home,
     status_warning_before_dry_run,
 };
 use serde_json::{Value, json};
+use serializers_rs::materialize::ConflictPolicy;
+use serializers_rs::profile_apply::{ProfileApplyError, ProfileApplyOptions, dry_run_profile};
 use serializers_rs::scanner::resolve_configured_path;
 
 use super::apply::on_conflict_error;
+use super::apply_local::apply_cancelled_message;
 use super::harness::{ctx as model_ctx, open};
 use super::plugin::{
     Local, filter_local, find_local, narrow, show_named, strict_format, version_label,
@@ -45,8 +50,10 @@ use super::{
     Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, thrown,
     uncolored,
 };
+use crate::apply_resolve::resolve_apply_conflict_policy;
+use crate::apply_summary::{ApplyPayload, HostPluginView, SkippedRemoval, apply_payload};
 use crate::commander::ActionCall;
-use ui_rs::{Token, render_header, render_subheader};
+use ui_rs::{Token, render_header, render_subheader, render_warn};
 
 /// `profile list` (alias `ls`) of local profiles.
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
@@ -442,9 +449,9 @@ fn pull_command(selector: &str) -> String {
 /// a profile the library does not hold, with `--no-pull` or `--dry-run`, or whose bare name's
 /// catalog lookup fails in a way `crate::catalog` answers. `use` reports it with `failCaught`
 /// (the lookup's hints, else one that names `ht profile pull`), `switch` with `fail` (no hint).
-/// Hands back a missing name, an invalid `--format` and any `--on-conflict` (both thrown past the action),
+/// Hands back a missing name, an invalid `--format` and an `--on-conflict` (both thrown past the action),
 /// the `empty` profile, a profile the library holds or that is ambiguous, and everything that
-/// would pull.
+/// would pull. `use --dry-run` of a profile the library holds goes to [`use_dry_run`].
 pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Option<Printed> {
     let name = call
         .args
@@ -452,13 +459,25 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         .and_then(Value::as_str)
         .filter(|n| !n.is_empty())?;
     strict_format(call)?;
-    if call.opts().get("onConflict").is_some_and(|v| !v.is_null()) || trim(name) == "empty" {
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let dry_run = !switch && flag("dryRun");
+    if (!dry_run && call.opts().get("onConflict").is_some_and(|v| !v.is_null()))
+        || trim(name) == "empty"
+    {
         return None;
     }
-    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let stopped = call.opts().get("pull") == Some(&Value::Bool(false)) || flag("dryRun");
     let host = ctx.host;
     let env = |n: &str| host.var(n);
+    // Thrown past the action when it is not valid.
+    let policy = resolve_apply_conflict_policy(
+        opt_str(call, "onConflict"),
+        matches!(output_format(call).ok()?, Format::Json),
+        &env,
+        host.stdin_is_tty(),
+        host.stdout_is_tty(),
+    )
+    .ok()?;
     let catalog = if stopped {
         None
     } else {
@@ -472,11 +491,13 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         return None;
     }
     super::scan::library(ctx, |db| {
-        if !matches!(
-            find_local(&model_ctx(db, &env), name, true)?,
-            Local::Missing
-        ) {
-            return None;
+        let mctx = model_ctx(db, &env);
+        match find_local(&mctx, name, true)? {
+            Local::Missing => {}
+            Local::Found(profile) if dry_run => {
+                return use_dry_run(call, ctx, &mctx, &profile.id, policy);
+            }
+            _ => return None,
         }
         let (message, mut hints) = match &catalog {
             None => (
@@ -503,6 +524,110 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
         Some(fail(&message, &hints))
     })
+}
+
+/// `profile use <name> --dry-run` of a profile the library holds: `useProfileCommand` under the
+/// apply lock, then its payload. Hands back a conflict policy that prompts and what
+/// [`dry_run_profile`] holds (host plugin pins, a dependency to pull).
+fn use_dry_run(
+    call: &ActionCall,
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    profile_id: &str,
+    policy: &str,
+) -> Option<Printed> {
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let refused = |mut out: Printed, message: &str, hints: &[String]| {
+        if reworded(message) {
+            return None;
+        }
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        let failed = fail(message, &hints);
+        out.stderr.push_str(&failed.stderr);
+        out.code = failed.code;
+        Some(out)
+    };
+    let options = ProfileApplyOptions {
+        harness: opt_str(call, "harness"),
+        conflict_policy: match policy {
+            "replace" => ConflictPolicy::Replace,
+            "skip" => ConflictPolicy::Skip,
+            "cancel" => ConflictPolicy::Cancel,
+            _ => return None,
+        },
+        pull: Some(call.opts().get("pull") != Some(&Value::Bool(false))),
+        any_plugin: false,
+        force_unicode: false,
+        force_remove: flag("forceRemove"),
+        pin_skill_emits: None,
+        merge_live_skill_markdown: None,
+        plan_plugin_folders: true,
+        cwd: &ctx.host.cwd()?,
+    };
+    let mut out = Printed::ui();
+    let _lock = match ProfileApplyLock::acquire(mctx.env) {
+        Ok(lock) => lock,
+        Err(LockRefused::Busy(message)) => return refused(out, &message, &[]),
+        Err(LockRefused::Io(_)) => return None,
+    };
+    let mut warnings = Vec::new();
+    let run = dry_run_profile(mctx, profile_id, &options, &mut warnings);
+    for warning in &warnings {
+        out.stderr.push_str(&format!("{warning}\n"));
+    }
+    let run = match run {
+        Ok(run) => run,
+        Err(ProfileApplyError::Held(_)) => return None,
+        Err(ProfileApplyError::Thrown { message, hints, .. }) => {
+            return refused(out, &message, &hints);
+        }
+    };
+    if run.cancelled {
+        out.code = 1;
+    }
+    if matches!(output_format(call).ok()?, Format::Json) {
+        out.stdout.push_str(&print_json(&run.to_value(true)).stdout);
+        return Some(out);
+    }
+    if run.cancelled {
+        // `reportApplyCancelled(conflicts, "profile")`.
+        let hint = if run.conflicts.len() > 1 {
+            "Use --on-conflict replace to replace them."
+        } else {
+            "Use --on-conflict replace to replace it."
+        };
+        let message = apply_cancelled_message("Profile apply cancelled.", &run.conflicts);
+        out.log(&render_warn(&theme(), &message, Some(hint)));
+        return Some(out);
+    }
+    if let Some(name) = &run.default_environment_name {
+        out.info(&format!("Default environment: {name}"));
+    }
+    let removal = run.removal.as_ref()?;
+    let payload = ApplyPayload {
+        profile_name: run.profile_name.clone(),
+        harness_count: run.harnesses.len(),
+        file_count: run.files.len(),
+        written_files: run.written_files.clone(),
+        removed_files: removal.removed_files.clone(),
+        skipped_removals: removal
+            .skipped_removals
+            .iter()
+            .map(|s| SkippedRemoval {
+                path: s.path.clone(),
+                reason: s.reason.as_str().to_owned(),
+                message: Some(s.message.clone()),
+                forceable: s.forceable,
+            })
+            .collect(),
+        snapshot_id: None,
+        dry_run: true,
+    };
+    super::apply_local::lines(
+        &mut out,
+        apply_payload(&payload, &HostPluginView::default()),
+    );
+    Some(out)
 }
 
 /// `profile stash` up to `resolveStashableActiveProfile`: the lock another apply holds

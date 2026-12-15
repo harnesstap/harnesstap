@@ -7,7 +7,6 @@
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::js_bytes::{from_base64, to_base64};
-use fs_layer_rs::safe_removal::SafeRemovalSkip;
 use models_rs::{Clock, Ctx, Ids};
 use rusqlite::types::Value as Sql;
 use serde_json::{Value, json};
@@ -211,64 +210,9 @@ fn error_value(name: &str, message: &str, hints: &[String]) -> Value {
 }
 
 fn run_value(run: &ProfileApply, dry_run: bool) -> Value {
-    let expected: Vec<Value> = run
-        .expected_files
-        .iter()
-        .map(|f| {
-            let mut o = json!({ "path": f["path"], "content": f["content"] });
-            if f["encoding"] == "base64" {
-                o["encoding"] = json!("base64");
-            }
-            o
-        })
-        .collect();
-    let mut o = json!({
-        "profile_name": run.profile_name,
-        "profile_plugin_id": run.profile_plugin_id,
-        "configured_plugin_ids": run.configured_plugin_ids,
-        "harnesses": run.harnesses,
-        "dry_run": dry_run,
-        "cancelled": run.cancelled,
-        "files": run.files,
-        "written_files": run.written_files,
-        "skipped_files": run.skipped_files,
-        "conflicts": run.conflicts,
-        "resolution": js_numbers(json!(run.resolution)),
-    });
-    if dry_run {
-        o["expected_files"] = json!(expected);
-    }
-    if let Some(id) = &run.snapshot_id {
-        o["snapshot_id"] = json!(id);
-    }
-    if let Some(name) = &run.default_environment_name {
-        o["default_environment_name"] = json!(name);
-    }
-    let Some(removal) = &run.removal else {
-        return o;
-    };
-    let removals = &removal.removals;
-    o["removals"] = json!({
-        "owned_unmodified": removals.owned_unmodified,
-        "owned_modified": removals.owned_modified,
-        "unmanaged": removals.unmanaged,
-    });
-    if !removal.removed_files.is_empty() {
-        o["removed_files"] = json!(removal.removed_files);
-    }
-    if !removal.skipped_removals.is_empty() {
-        o["skipped_removals"] = removal
-            .skipped_removals
-            .iter()
-            .map(SafeRemovalSkip::to_value)
-            .collect();
-    }
-    if let Some(backup) = &removal.removal_backup {
-        o["removal_backup"] = json!(if dry_run {
-            without_id(backup)
-        } else {
-            backup.clone()
-        });
+    let mut o = js_numbers(run.to_value(dry_run));
+    if dry_run && let Some(backup) = o["removal_backup"].as_str() {
+        o["removal_backup"] = json!(without_id(backup));
     }
     o
 }

@@ -159,6 +159,67 @@ pub struct ProfileApply {
     pub removal_notice: Option<String>,
 }
 
+impl ProfileApply {
+    /// The payload as the original builds it, key for key.
+    pub fn to_value(&self, dry_run: bool) -> Value {
+        let mut o = json!({
+            "profile_name": self.profile_name,
+            "profile_plugin_id": self.profile_plugin_id,
+            "configured_plugin_ids": self.configured_plugin_ids,
+            "harnesses": self.harnesses,
+            "dry_run": dry_run,
+        });
+        if let Some(id) = &self.snapshot_id {
+            o["snapshot_id"] = json!(id);
+        }
+        o["cancelled"] = json!(self.cancelled);
+        o["files"] = json!(self.files);
+        o["written_files"] = json!(self.written_files);
+        o["skipped_files"] = json!(self.skipped_files);
+        o["conflicts"] = json!(self.conflicts);
+        if dry_run {
+            o["expected_files"] = self
+                .expected_files
+                .iter()
+                .map(|f| {
+                    let mut file = json!({ "path": f["path"], "content": f["content"] });
+                    if f["encoding"] == "base64" {
+                        file["encoding"] = json!("base64");
+                    }
+                    file
+                })
+                .collect();
+        }
+        if let Some(name) = &self.default_environment_name {
+            o["default_environment_name"] = json!(name);
+        }
+        o["resolution"] = json!(self.resolution);
+        let Some(removal) = &self.removal else {
+            return o;
+        };
+        if !removal.removed_files.is_empty() {
+            o["removed_files"] = json!(removal.removed_files);
+        }
+        if !removal.skipped_removals.is_empty() {
+            o["skipped_removals"] = removal
+                .skipped_removals
+                .iter()
+                .map(SafeRemovalSkip::to_value)
+                .collect();
+        }
+        if let Some(backup) = &removal.removal_backup {
+            o["removal_backup"] = json!(backup);
+        }
+        let groups = &removal.removals;
+        o["removals"] = json!({
+            "owned_unmodified": groups.owned_unmodified,
+            "owned_modified": groups.owned_modified,
+            "unmanaged": groups.unmanaged,
+        });
+        o
+    }
+}
+
 /// `removalFields`. The original leaves out `removed_files`, `skipped_removals` and
 /// `removal_backup` when nothing is removed or skipped.
 #[derive(Debug, Clone, PartialEq)]
