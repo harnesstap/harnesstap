@@ -44,6 +44,8 @@ impl Host for Sandbox {
             "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
             // run-sandboxed.sh: a clone of github.com goes to a proxy nothing listens on.
             "HTTP_PROXY" | "HTTPS_PROXY" | "http_proxy" | "https_proxy" => "http://127.0.0.1:9",
+            // Without it `cloud_rs::get_json` would send the runs on other base URLs.
+            "NODE_USE_ENV_PROXY" => "1",
             // The recordings ran without gh; an installed gh keeps its state out of HOME.
             "XDG_STATE_HOME" => "/tmp/ht-cli-rs-sandbox/state",
             // Never the real home: the runs that reach a database (`resource list` with a
@@ -4042,6 +4044,252 @@ fn catalog_lookup_runs_match_the_original() {
     ]);
     assert_eq!(handed_back, expected);
     assert_eq!(fixtures.runs.len() - handed_back.len(), 134, "answered");
+}
+
+#[derive(Deserialize)]
+struct MockResponse {
+    head: String,
+    #[serde(default)]
+    body: String,
+    /// A body that is not text.
+    hex: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RegistryRun {
+    args: Vec<String>,
+    /// Changes to the sandbox's environment (null unsets); `{mock}` is the mock's address.
+    env: Map<String, Value>,
+    /// The mock's answers, one per connection.
+    responses: Vec<String>,
+    /// What the original sent: `{ line, headers }`.
+    requests: Vec<Value>,
+    stdout: String,
+    stderr: String,
+    code: u8,
+}
+
+#[derive(Deserialize)]
+struct RegistryRuns {
+    responses: BTreeMap<String, MockResponse>,
+    runs: Vec<RegistryRun>,
+}
+
+/// The recorder's mock: answers each connection on `listener` with the next of `responses`
+/// (the last one repeats) and sends what it was asked, as the recorder keeps it.
+fn serve_registry(
+    listener: std::net::TcpListener,
+    responses: Vec<Vec<u8>>,
+    requests: std::sync::mpsc::Sender<Value>,
+) {
+    use std::io::{Read, Write};
+    for (i, stream) in listener.incoming().enumerate() {
+        let mut stream = stream.unwrap();
+        let mut head = Vec::new();
+        while !head.ends_with(b"\r\n\r\n") {
+            let mut byte = [0];
+            if stream.read(&mut byte).unwrap_or(0) == 0 {
+                break;
+            }
+            head.push(byte[0]);
+        }
+        let head = String::from_utf8(head).unwrap();
+        let mut lines = head.trim_end().split("\r\n");
+        let line = lines.next().unwrap_or_default();
+        let headers: BTreeMap<String, &str> = lines
+            .filter_map(|l| l.split_once(':'))
+            .map(|(name, value)| (name.to_lowercase(), value.trim()))
+            .filter(|(name, _)| name != "connection" && name != "accept-encoding")
+            .collect();
+        let request = json!({ "line": line, "headers": headers });
+        if requests.send(request).is_err() {
+            return;
+        }
+        let _ = stream.write_all(&responses[i.min(responses.len() - 1)]);
+    }
+}
+
+/// `tests/fixtures/mcp-registry-runs.json` (`make-mcp-registry-fixtures.mjs`): `mcp search`,
+/// `list` and `show` against a mock MCP Registry on 127.0.0.1, served here from the recorded
+/// responses. An answered run must print what the original did after the same request; a run
+/// handed back must have sent nothing but the original's first request. No run writes a file.
+#[test]
+fn mcp_registry_runs_match_the_original() {
+    let fixtures: RegistryRuns =
+        serde_json::from_str(include_str!("fixtures/mcp-registry-runs.json"))
+            .expect("fixtures/mcp-registry-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-mcp-registry-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (i, run) in fixtures.runs.iter().enumerate() {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        let before = harness_snapshot(&home);
+        let responses = run.responses.iter().map(|name| {
+            let response = &fixtures.responses[name];
+            let body = response.hex.as_deref().map(from_hex);
+            let body = body.unwrap_or_else(|| response.body.clone().into_bytes());
+            [response.head.as_bytes(), &body].concat()
+        });
+        let responses = responses.collect();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mock = listener.local_addr().unwrap().to_string();
+        let (sent, requests) = std::sync::mpsc::channel();
+        std::thread::spawn(move || serve_registry(listener, responses, sent));
+        let with_mock = |text: &str| text.replace("{mock}", &mock);
+        let env = run.env.iter().map(|(name, value)| {
+            let value = value.as_str().map(with_mock);
+            (name.clone(), value.map_or(Value::Null, Value::from))
+        });
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &env.collect(),
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let requests: Vec<Value> = requests
+            .try_iter()
+            .map(|r| serde_json::from_str(&r.to_string().replace(&mock, "{mock}")).unwrap())
+            .collect();
+        let label = format!("{} <{}>", run.args.join(" "), run.responses.join(" "));
+        match outcome {
+            Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (stdout, stderr, code);
+                let want = (with_mock(&run.stdout), with_mock(&run.stderr), run.code);
+                if got != want {
+                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
+                }
+                if requests != run.requests {
+                    let want = &run.requests;
+                    failures.push(format!(
+                        "{label} sent\n  want {want:?}\n  got  {requests:?}"
+                    ));
+                }
+            }
+            Outcome::Answer { .. } => failures.push(format!("{label} answered before the action")),
+            Outcome::Original => {
+                if requests.len() > 1 || !run.requests.starts_with(&requests) {
+                    failures.push(format!("{label} handed back after {requests:?}"));
+                }
+                handed_back.push(format!("{label}: {} sent", requests.len()));
+            }
+        }
+        if harness_snapshot(&home) != before {
+            failures.push(format!("{label} wrote"));
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // Registry text with control or bidi characters in human output, a cursor a shell may
+    // expand, a lone surrogate or U+FFFD to print, a count that is not a safe integer, JSON only
+    // `JSON.parse` reads, a body that is not UTF-8 JSON or is cut short, another status, a
+    // redirect and an env var named `__proto__`. With `NODE_USE_ENV_PROXY` and a proxy, or
+    // `NODE_OPTIONS`, nothing is sent.
+    let human = |responses: &str, command: &str| -> Vec<String> {
+        let names = responses.split(' ');
+        names
+            .map(|name| format!("{command} <{name}>: 1 sent"))
+            .collect()
+    };
+    let both = |responses: &str, command: &str| -> Vec<String> {
+        let names = responses.split(' ');
+        names
+            .flat_map(|name| {
+                ["", " --format json"].map(|format| format!("{command}{format} <{name}>: 1 sent"))
+            })
+            .collect()
+    };
+    let (list, show) = ("mcp list", "mcp show io.example/tool");
+    let expected = [
+        human("next-quoted cut lines control", list),
+        both(
+            "count-float count-big replaced lone-surrogate deep bom",
+            list,
+        ),
+        both("not-utf8 html blank no-content truncated 404 500 429", list),
+        vec!["mcp list <redirect plain>: 1 sent".to_owned()],
+        human("control", list),
+        human("404", "mcp search x"),
+        human("show-text", show),
+        both("proto 404", show),
+        human("newline escape bell delete c1 bidi isolate", list),
+        human("dollar backtick bang backslash", list),
+        human(
+            "cursor-newline cursor-escape name-escape version-escape",
+            list,
+        ),
+        human("dollar", "mcp search x"),
+        both("nothing-escape", show),
+        human("args-escape url-bidi hint-bell title-newline", show),
+        vec!["mcp list <plain>: 0 sent".to_owned(); 2],
+    ]
+    .concat();
+    assert_eq!(handed_back, expected);
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 131, "answered");
+}
+
+/// On a terminal, a table (its width) and colors hand back before any request; `--format json`
+/// and an uncolored `show` are answered.
+#[test]
+fn mcp_on_a_terminal_hands_back_before_the_request() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url: &'static str = format!("http://{}", listener.local_addr().unwrap()).leak();
+    let body = r#"{"servers":[],"name":"x","remotes":[{"url":"u"}]}"#;
+    let response = format!(
+        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let (sent, requests) = std::sync::mpsc::channel();
+    std::thread::spawn(move || serve_registry(listener, vec![response.into_bytes()], sent));
+    let direct = [
+        ("NODE_USE_ENV_PROXY", None),
+        ("HARNESSTAP_MCP_REGISTRY_URL", Some(url)),
+    ];
+    let colored = [
+        direct[0],
+        direct[1],
+        ("NO_COLOR", None),
+        ("FORCE_COLOR", Some("1")),
+    ];
+    for (args, vars, answered) in [
+        (&["mcp", "list"][..], &direct[..], false),
+        (&["mcp", "search", "x"], &direct, false),
+        (&["mcp", "show", "x"], &colored, false),
+        (&["mcp", "show", "x"], &direct, true),
+        (&["mcp", "list", "--format", "json"], &colored, true),
+    ] {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let home = "/tmp/ht-cli-mcp-terminal-rs".to_owned();
+        let mut host = Tweaked {
+            inner: InHome {
+                cwd: home.clone(),
+                home,
+            },
+            vars: vars.to_vec().leak(),
+            tty: true,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(outcome != Outcome::Original, answered, "{args:?}");
+        assert_eq!(
+            requests.try_iter().count(),
+            usize::from(answered),
+            "{args:?}"
+        );
+    }
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`
