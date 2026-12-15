@@ -5,15 +5,16 @@
 //! Answered: every body check, a profile that is missing or not tagged `profile`, a project where
 //! no harness is detected (or `harness` filters them all out), which has no expected files (the
 //! `agent` live-file echo or `Path is not a managed file`), and a project where a harness is
-//! detected, without a `resource`: the files `generateFiles` would write for the profile stack
-//! (`mergePluginsForApply`), matched by path, or a stacked dependency that is missing.
+//! detected: the files `generateFiles` would write for the profile stack
+//! (`mergePluginsForApply`), matched by path, or by a `resource`'s identity
+//! (`resourceKeyFromManagedPath`), or a stacked dependency that is missing.
 //!
 //! Held (`None`, the original answers): the home scope for a profile and for `empty`
-//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a `resource` when a harness is
-//! detected (`resourceKeyFromManagedPath` and the MCP and host config scoping are not ported),
-//! what `generateFiles` holds or throws, a relative project path, a project folder with a git
-//! `origin` or a stored snapshot, a name `decodeURIComponent` rejects, a path or project path
-//! holding U+FFFD, and a library that cannot be read.
+//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a `resource` of a type the
+//! original scopes the file to (`mcp_server`, `permission`, `hook`, `env_var`) or whose name holds
+//! U+FFFD when a harness is detected, what `generateFiles` holds or throws, a relative project
+//! path, a project folder with a git `origin` or a stored snapshot, a name `decodeURIComponent`
+//! rejects, a path or project path holding U+FFFD, and a library that cannot be read.
 
 use emit_rs::js::trim;
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
@@ -142,18 +143,22 @@ pub(crate) fn handle_profile_file_diff(
         Ok(found) => found,
         Err(message) => return failed("file_diff_failed", message),
     };
-    // `findExpectedManagedFile` by identity is not ported.
-    if parsed.resource.is_some() && !expected.is_empty() {
+    let resource = parsed.resource.as_ref();
+    if let Some((kind, name)) = resource
+        && !expected.is_empty()
+        // `applyResourceScope` (`scopeMcpConfigToServer`, `scopeHostConfigToResource`) is not
+        // ported; a lone surrogate the original keeps would compare unlike U+FFFD.
+        && (SCOPED_DIFF_TYPES.contains(&kind.as_str()) || name.contains('\u{FFFD}'))
+    {
         return None;
     }
+    let one_to_one =
+        resource.is_some_and(|(kind, _)| ONE_TO_ONE_DIFF_TYPES.contains(&kind.as_str()));
     let live_absolute = resolve_live_absolute(&parsed.path, &root);
-    if let Some((path, content)) = expected
-        .iter()
-        .find(|(path, _)| paths_refer_to_same_managed_file(path, &parsed.path, &root))
-    {
-        // `resolveCurrentAbsolute` without a resource.
+    if let Some((path, content)) = find_expected_managed_file(&expected, &parsed, &root) {
+        // `resolveCurrentAbsolute`.
         let relative = normalize_managed_path(path, Some(&root));
-        let absolute = if std::path::Path::new(&live_absolute).exists() {
+        let absolute = if !one_to_one && std::path::Path::new(&live_absolute).exists() {
             live_absolute
         } else {
             serializers_rs::js::join(&[&root, &relative])
@@ -184,6 +189,138 @@ pub(crate) fn handle_profile_file_diff(
         ));
     }
     failed("file_diff_failed", not_managed(&parsed.path))
+}
+
+/// `ONE_TO_ONE_DIFF_TYPES`.
+const ONE_TO_ONE_DIFF_TYPES: [&str; 5] = ["skill", "agent", "command", "rule", "instruction"];
+/// `mcp_server` and `HOST_CONFIG_DIFF_TYPES`: the types `applyResourceScope` scopes.
+const SCOPED_DIFF_TYPES: [&str; 4] = ["mcp_server", "permission", "hook", "env_var"];
+
+/// `findExpectedManagedFile` for the types it does not scope.
+fn find_expected_managed_file<'a>(
+    expected: &'a [ExpectedFile],
+    parsed: &Parsed,
+    root: &str,
+) -> Option<&'a ExpectedFile> {
+    let by_path = expected
+        .iter()
+        .find(|(path, _)| paths_refer_to_same_managed_file(path, &parsed.path, root));
+    let Some((kind, name)) = &parsed.resource else {
+        return by_path;
+    };
+    let matches = |path: &str| {
+        resource_key_from_managed_path(path, root)
+            .is_some_and(|(k, n)| k == kind.as_str() && n.to_lowercase() == name.to_lowercase())
+    };
+    if ONE_TO_ONE_DIFF_TYPES.contains(&kind.as_str())
+        && let Some(file) = by_path
+        && matches(&file.0)
+    {
+        return Some(file);
+    }
+    expected.iter().find(|(path, _)| matches(path)).or(by_path)
+}
+
+#[derive(Clone, Copy)]
+enum ManagedDirKind {
+    Skills,
+    Agents,
+    Commands,
+    Rules,
+}
+
+/// `MANAGED_DIR_PREFIXES`: the registry's folder paths, longest first.
+fn managed_dir_prefixes() -> &'static [(String, ManagedDirKind)] {
+    static PREFIXES: std::sync::OnceLock<Vec<(String, ManagedDirKind)>> =
+        std::sync::OnceLock::new();
+    PREFIXES.get_or_init(|| {
+        let mut seen = std::collections::HashSet::new();
+        let mut entries = Vec::new();
+        let mut add = |raw: Option<&str>, kind: ManagedDirKind| {
+            // `toManagedDirPrefix`.
+            let Some(raw) = raw.filter(|r| !r.is_empty()) else {
+                return;
+            };
+            let prefix = raw.strip_prefix("~/").unwrap_or(raw);
+            if prefix.ends_with('/') && seen.insert((kind as u8, prefix.to_lowercase())) {
+                entries.push((prefix.to_owned(), kind));
+            }
+        };
+        for platform in platforms_rs::get_all_platforms() {
+            for paths in [&platform.project_paths, &platform.global_paths] {
+                add(paths.skills, ManagedDirKind::Skills);
+                add(paths.agents, ManagedDirKind::Agents);
+                add(paths.commands, ManagedDirKind::Commands);
+                add(paths.rules, ManagedDirKind::Rules);
+                let alternates = paths.path_alternates.as_ref();
+                for (list, kind) in [
+                    (alternates.and_then(|a| a.skills), ManagedDirKind::Skills),
+                    (
+                        alternates.and_then(|a| a.commands),
+                        ManagedDirKind::Commands,
+                    ),
+                    (alternates.and_then(|a| a.rules), ManagedDirKind::Rules),
+                ] {
+                    for raw in list.unwrap_or_default() {
+                        add(Some(raw), kind);
+                    }
+                }
+            }
+        }
+        // A stable sort, by UTF-16 length as `prefix.length`.
+        entries.sort_by_key(|(prefix, _)| std::cmp::Reverse(prefix.encode_utf16().count()));
+        entries
+    })
+}
+
+/// `remainderAfterManagedDir`: offsets found in the lowered text cut the original text, both in
+/// UTF-16 units as the original's `slice` does.
+fn remainder_after_managed_dir(normalized: &str, prefix: &str) -> Option<String> {
+    let units: Vec<u16> = normalized.encode_utf16().collect();
+    let lower: Vec<u16> = normalized.to_lowercase().encode_utf16().collect();
+    let prefix_lower: Vec<u16> = prefix.to_lowercase().encode_utf16().collect();
+    let start = if lower.starts_with(&prefix_lower) {
+        prefix.encode_utf16().count()
+    } else {
+        let embedded: Vec<u16> = std::iter::once(u16::from(b'/'))
+            .chain(prefix_lower.iter().copied())
+            .collect();
+        let index = lower.windows(embedded.len()).position(|w| w == embedded)?;
+        index + embedded.len()
+    };
+    Some(String::from_utf16_lossy(
+        units.get(start..).unwrap_or_default(),
+    ))
+}
+
+/// `resourceKeyFromDirRemainder`: `^([^/]+)<suffix>$`, the suffix without case (ASCII only, as
+/// a JS `i` regex without `u`).
+fn resource_key_from_dir_remainder(
+    kind: ManagedDirKind,
+    remainder: &str,
+) -> Option<(&'static str, String)> {
+    let (resource_type, suffixes): (&str, &[&str]) = match kind {
+        ManagedDirKind::Skills => ("skill", &["/SKILL.md"]),
+        ManagedDirKind::Agents => ("agent", &[".md", ".toml"]),
+        ManagedDirKind::Commands => ("command", &[".md"]),
+        ManagedDirKind::Rules => ("rule", &[".md", ".mdc"]),
+    };
+    suffixes.iter().find_map(|suffix| {
+        let cut = remainder.len().checked_sub(suffix.len())?;
+        let (name, tail) = (remainder.get(..cut)?, remainder.get(cut..)?);
+        (tail.eq_ignore_ascii_case(suffix) && !name.is_empty() && !name.contains('/'))
+            .then(|| (resource_type, name.to_owned()))
+    })
+}
+
+/// `resourceKeyFromManagedPath`: the material resource a managed path maps to one to one.
+fn resource_key_from_managed_path(path: &str, root: &str) -> Option<(&'static str, String)> {
+    let normalized = normalize_managed_path(path, Some(root));
+    managed_dir_prefixes().iter().find_map(|(prefix, kind)| {
+        let remainder =
+            remainder_after_managed_dir(&normalized, prefix).filter(|r| !r.is_empty())?;
+        resource_key_from_dir_remainder(*kind, &remainder)
+    })
 }
 
 /// `pathsReferToSameManagedFile`.
@@ -375,6 +512,106 @@ mod tests {
         assert_eq!(file_diff_segment("/v1/profiles//file-diff"), None);
         assert_eq!(file_diff_segment("/v1/profiles/a/b/file-diff"), None);
         assert_eq!(file_diff_segment("/v1/profiles/work"), None);
+    }
+
+    /// Expected values are the original's `resourceKeyFromManagedPath` on the same inputs.
+    #[test]
+    fn managed_paths_map_to_resource_keys() {
+        let cases = [
+            (".claude/skills/Review/skill.MD", Some(("skill", "Review"))),
+            ("/x/sub/.CLAUDE/agents/a.toml", Some(("agent", "a"))),
+            (".cursor/rules/k.mdc", Some(("rule", "k"))),
+            (".claude/skills/a/b/SKILL.md", None),
+            ("README.md", None),
+            ("/r/.clinerules/x.md", Some(("rule", "x"))),
+            ("~/.codex/prompts/p.md", Some(("command", "p"))),
+            ("deep/commands/c.md", Some(("command", "c"))),
+            (".kiro/steering/s.md", Some(("rule", "s"))),
+            (".github/instructions/i.md", Some(("rule", "i"))),
+            // Lowering İ adds a unit, so the cut lands before the folder.
+            ("a/\u{130}\u{130}/.claude/agents/z.md", None),
+            (".claude/agents/.md", None),
+            (".claude/skills/x/SKILL.md/extra", None),
+            (".opencode/agent/o.md", None),
+            (".gemini/config/workflows/w.md", Some(("command", "w"))),
+            ("\u{212A}/.claude/rules/r.md", Some(("rule", "r"))),
+            (".claude/agents/\u{C9}.md", Some(("agent", "\u{C9}"))),
+        ];
+        for (path, expected) in cases {
+            let mapped = resource_key_from_managed_path(path, "/r");
+            assert_eq!(
+                mapped.as_ref().map(|(k, n)| (*k, n.as_str())),
+                expected,
+                "{path}"
+            );
+        }
+    }
+
+    /// A resource the original scopes, or whose name holds U+FFFD, holds once a harness is
+    /// detected; other types are answered. Nothing on disk changes.
+    #[test]
+    fn scoped_resources_hold_when_a_harness_is_detected() {
+        let root = std::env::temp_dir().join(format!("agent-rs-file-diff-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let home = root.join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        let home_str = home.to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
+        crate::boot::boot(&env).unwrap();
+        let db = rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db")).unwrap();
+        db.execute_batch(
+            "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
+             tags, dirty, created_at, updated_at) VALUES ('01JDT000000000000000000001', 'work', \
+             '1.0.0', '', '', 'authored', '', '[\"profile\"]', 0, '', ''); \
+             INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
+             VALUES ('a', 'agent', 'helper', '{}', 'Help.', '', ''); \
+             INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
+             VALUES ('01JDT000000000000000000001', 'a', 0);",
+        )
+        .unwrap();
+        drop(db);
+        let project = root.join("claude");
+        std::fs::create_dir_all(project.join(".claude")).unwrap();
+        std::fs::write(project.join("CLAUDE.md"), "mine\n").unwrap();
+        let ctx = Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            env: &env,
+        };
+        let request = |kind: &str, name: &str| Request {
+            method: "POST".into(),
+            target: "/v1/profiles/work/file-diff".into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: serde_json::to_vec(&json!({
+                "scope": "project",
+                "projectPath": project.to_string_lossy(),
+                "path": ".claude/agents/helper.md",
+                "resource": {"type": kind, "name": name},
+            }))
+            .unwrap(),
+        };
+        for kind in SCOPED_DIFF_TYPES {
+            assert!(
+                crate::handle(&request(kind, "helper"), &ctx).is_none(),
+                "{kind}"
+            );
+        }
+        assert!(crate::handle(&request("agent", "h\u{FFFD}"), &ctx).is_none());
+        let answered = crate::handle(&request("agent", "HELPER"), &ctx).unwrap();
+        assert_eq!(answered.status, 200);
+        let listing = |dir: &std::path::Path| {
+            std::fs::read_dir(dir)
+                .unwrap()
+                .map(|e| e.unwrap().file_name())
+                .collect::<Vec<_>>()
+        };
+        let mut top = listing(&project);
+        top.sort();
+        assert_eq!(top, [".claude", "CLAUDE.md"]);
+        assert!(listing(&project.join(".claude")).is_empty());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
