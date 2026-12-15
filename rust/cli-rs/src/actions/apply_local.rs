@@ -547,8 +547,9 @@ fn run(
     {
         return None;
     }
-    // `preparePluginPinsForApply` registers the declared marketplaces and installs from them.
-    if bundle.claude.is_some() {
+    // `preparePluginPinsForApply` registers the marketplaces a Claude config declares
+    // (`Object.entries(config.marketplaces)`); with none declared it does nothing.
+    if bundle.claude.as_ref().is_some_and(declares_marketplaces) {
         return None;
     }
     for warning in &bundle.resolution.warnings {
@@ -585,6 +586,13 @@ fn run(
             }
             Err(ApplyError::Held(_)) => return None,
         };
+    // The rest of a Claude Code apply with a Claude config (the registration prune, the
+    // installs) is not ported.
+    if bundle.claude.as_ref().is_some_and(emit_rs::js::truthy)
+        && platforms.iter().any(|p| p == "claude-code")
+    {
+        return None;
+    }
     if platforms.is_empty() {
         out.warn("No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.");
         out.code = 1;
@@ -1055,4 +1063,15 @@ struct Written {
 /// The `warning: ...` lines the materialization printed to stderr.
 fn materialize_stderr(lines: &[String]) -> String {
     lines.iter().map(|l| format!("{l}\n")).collect()
+}
+
+/// Whether `Object.entries(config?.marketplaces ?? {})` has entries: a non-empty object, array
+/// or string. A config that is not an object holds no `marketplaces`.
+fn declares_marketplaces(config: &Value) -> bool {
+    match config.get("marketplaces") {
+        Some(Value::Object(m)) => !m.is_empty(),
+        Some(Value::Array(a)) => !a.is_empty(),
+        Some(Value::String(s)) => !s.is_empty(),
+        _ => false,
+    }
 }
