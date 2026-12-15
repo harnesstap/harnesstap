@@ -250,6 +250,10 @@ pub(crate) fn handle_profile_commit_resource(
     let path_alone = kind.is_empty() && name.is_empty();
     let (kind, name) = if path_alone {
         let (kind, name) = resource_key_from_managed_path(&path, "")?;
+        // A cut inside a surrogate pair: the original keeps the lone surrogate.
+        if name.contains('\u{FFFD}') {
+            return None;
+        }
         (kind.to_owned(), name)
     } else {
         (kind, name)
@@ -312,6 +316,10 @@ fn commit(
                 "Cannot map path to a single resource for commit: {path}"
             )));
         };
+        // A cut inside a surrogate pair: the original keeps the lone surrogate.
+        if name.contains('\u{FFFD}') {
+            return None;
+        }
         mapped = name;
         (kind, mapped.as_str())
     } else {
@@ -859,6 +867,17 @@ mod tests {
                 "work",
                 "commit-resource",
                 r#"{"scope":"home","path":".claude/skills/a\ud837\udf40/SKILL.md","resourceType":"skill"}"#,
+            ),
+            // `İ` lowers to two units, so the cut splits the emoji's surrogate pair.
+            post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":"\u0130/.claude/skills/\ud83d\ude00/SKILL.md"}"#,
+            ),
+            post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":"\u0130/.claude/skills/\ud83d\ude00/SKILL.md","resourceType":"skill"}"#,
             ),
         ];
         for (i, request) in held.iter().enumerate() {

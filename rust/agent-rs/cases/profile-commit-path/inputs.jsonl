@@ -16,3 +16,5 @@
 {"name": "profile-commit-path-16-state-after", "method": "GET", "path": "/__replay/state?at=state-after&projects", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "profile-commit-path-17-detail-withskill", "method": "GET", "path": "/v1/profiles/withskill", "headers": {"Authorization": "Bearer ht-replay-token"}}
 {"name": "profile-commit-path-18-detail-withagent", "method": "GET", "path": "/v1/profiles/withagent", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-commit-path-19-one-of-missing-profile", "method": "POST", "path": "/v1/profiles/nope/commit-resource", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"path\": \"x\", \"resourceName\": \"alpha\"}"}
+{"name": "profile-commit-path-20-one-of-untagged-profile", "method": "POST", "path": "/v1/profiles/plain/commit-resource", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"path\": \"x\", \"resourceType\": \"skill\"}"}
