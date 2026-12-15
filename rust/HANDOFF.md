@@ -52,10 +52,10 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   (partial), `GET /v1/status` (partial: a missing or untagged active profile) and the
   `POST /v1/open-path` refusals, `GET /v1/cloud/auth`, `GET /v1/github/auth` and their
   logouts, and the cloud profile browse and pull up to the 401 of a signed-out user. Of the 23
-  parity groups (`src/agent/parity-handlers/*.ts`, tried when the main chain answers 404), 3 are
-  ported: `notifications`, `settings-updates` and `profile-default-env`, plus
-  `GET /v1/environments`. The rest of `src/agent/routes.ts` and the other 20 groups still go to
-  the original. No Rust server binds yet.
+  parity groups (`src/agent/parity-handlers/*.ts`, tried when the main chain answers 404), 6 are
+  ported: `notifications`, `settings-updates`, `profile-default-env`, `approve` (with `deny`),
+  `marketplace-remove` and `profile-delete` (#919), plus `GET /v1/environments`. The rest of
+  `src/agent/routes.ts` and the other 17 groups still go to the original. No Rust server binds yet.
 - Wave 4 (cutover): not started; v2.0 only on Christophe's go.
   Gates: the switch registry (#846), and a Rust pending device login store with cloud and
   GitHub login, poll and cancel ported, before the auth status and logout routes (#883) serve
@@ -116,9 +116,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    track an MCP server, home and project profile create past
    the name checks, marketplace adds, detect, branches and plugins, harness sync, migrate
    export of a plugin, a resource or a library with plugins or environments, file diff,
-   restore file, stash writes, apply preview, `GET /v1/status`), then the 20 parity groups left,
-   the local ones first (`resolve-order`, `marketplace-remove`, `approve`, `profile-delete`,
-   `project-config`, `project-history`). The
+   restore file, stash writes, apply preview, `GET /v1/status`), then the 17 parity groups left,
+   the local ones first (`resolve-order`, `project-config`, `project-history`). The
    stash 409 "switch in progress" and `GET /v1/status`'s `switching` (with its yellow
    `switching` panel) read the switch registry the sidecar keeps in memory (#846): Rust answers
    status as if no switch ran, so the Rust server needs its own registry before the cutover.
