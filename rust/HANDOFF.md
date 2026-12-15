@@ -4,7 +4,7 @@ Start with `MAP.md` (goal, ADR index, units and their states, open questions), t
 this file. Load the `rust-anything` skill and its `whole-app.md`
 (https://github.com/erkamyaman/rust-anything, 5.0.1).
 
-## Where the port stands (2026-12-13)
+## Where the port stands (2026-12-15)
 
 - Wave 0 and wave 1 (core engine) are merged, the harness serializers included. Tracking
   issue: #697.
@@ -13,15 +13,18 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   `harness` (not `sync`), `targets`, `pack`, `approve`, `deny`, `policy explain`, `audit`,
   `resource list`/`show`/`delete`/`scope`, `scan`, `status` (untracked folders), `init`,
   the read-only `plugin` subcommands, `apply`/`install` up to plugin resolution, the local
-  refusals of the writing subcommands, `compile`, the refusals of `add`, `migrate export`/`import`
-  and `mirror`, `resource sync` on a library with no resources, `plugin create` without
-  `--from`, `profile create` without a source or `--use`, the refusals of `profile delete`,
+  refusals of the writing subcommands, `compile`, `add` of a GitHub source (`--list`, clone
+  failures, `--global`/`--project` installs with symlinks), the refusals of `migrate export`/`import`
+  and `mirror`, `resource sync` on a library with no resources, `plugin create` (with
+  `--from` a GitHub source: the clone, `--all`/`--skill`, `--dry-run`, the conflict policies and
+  `--install` with symlinks), `profile create` without a source or `--use`, the refusals of `profile delete`,
   `history` (not the human table of a project with snapshots) and `plugin from-project` of a
   new plugin, and `apply`/`install`/`compile` from an `apm.yml` with `.apm/` primitives and
   inline MCP servers, `apply` of a published selector out of the catalog scope or of a
   plugin export path it cannot read, `pack --verbose`, the `profile stash` refusals before
   its capture and `environment show` of a name it does not find.
-  Front-door replay: 564/564, fallback 3.9% (22/564).
+  `mcp` and `auth` network refusals (a bad port Node's fetch refuses, ADR-016).
+  Front-door replay: 564/564, fallback 1.1% (6/564).
 - Rust actions go in `cli-rs/src/actions/<group>.rs`. An action builds its whole output
   before any side effect; the front door then runs the ported telemetry prologue, prints
   and runs the ported update notice (ADR-019). Root help, commander help, `help` and the
@@ -87,22 +90,22 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
    runs on a terminal (recorded through util-linux `script`, as `make-fixtures.mjs
    --colored-only` does). Record each like `make-plugin-fixtures.mjs --colored-only` (or
    `make-fixtures.mjs --colored-projects-only` for project runs).
-2. The 22 cases still in the fallback (local replay on main b2069a67): `add` (6, a git
-   clone that fails), `plugin create --from` a GitHub repo (1, same), `mcp` (4) and `auth`
-   (4) (network refusals and no account, ADR-016), `apply` of a URL (1), `apply --explain`
-   of a catalog name (1), `apply` of an `apm.yml` that is not valid YAML (1, the js-yaml
-   message), `profile preview` (1), `profile pull` of a published selector (1) and
-   `migrate export --include-plugins` (1).
+2. The 6 cases still in the fallback (local replay on main bc56cfd7, listed by logging each
+   fallback): `apply my-setup --explain` (catalog search refused), `profile pull` of a
+   published selector (package download refused), `profile preview --scope both`,
+   `migrate export --include-plugins`, `apply` of a URL (refused through the sandbox proxy
+   only: answer it once `apply` fetches URLs, not from the proxy setting, see #892) and
+   `apply` of an `apm.yml` that is not valid YAML (the `yaml` package's message and code
+   frame, which `yaml-rs` does not reproduce).
 3. Then the hand-backs inside answered groups (`environment`, `profile`, `plugin` writes,
    `marketplace`, `harness sync`, `environment show --plugin`), one group per pull request.
-4. The remaining sidecar routes: `POST /v1/switch`
-   with its events and cancel, `POST /v1/recovery/run`, `POST /v1/open-path` past its refusals
-   (it starts the OS opener), migrate
-   import, `GET /v1/discover/search`, marketplace
-   reachability, cloud profiles and pull, the cloud and GitHub device logins (login, poll
-   and cancel, with the pending login the sidecar keeps in memory); then the
-   partial routes past their hand-backs (add, add-all and commit resource on profiles that
-   track an MCP server or stack a Claude plugin config, home and project profile create past
+4. The sidecar routes not ported at all: `POST /v1/switch` with its events and cancel,
+   cloud profiles and pull, the cloud and GitHub device logins (login, poll and cancel, with
+   the pending login the sidecar keeps in memory). Then the 17 partial routes past their
+   hand-backs (`POST /v1/recovery/run`, `POST /v1/open-path` past its refusals (it starts
+   the OS opener), migrate import, `GET /v1/discover/search` and marketplace plugins past
+   stored catalogs, marketplace reachability, add, add-all and commit resource on profiles that
+   track an MCP server, home and project profile create past
    the name checks, marketplace adds, detect, branches and plugins, harness sync, migrate
    export of a plugin, a resource or a library with plugins or environments, file diff,
    restore file, stash writes, apply preview, `GET /v1/status`), then the parity routes. The
