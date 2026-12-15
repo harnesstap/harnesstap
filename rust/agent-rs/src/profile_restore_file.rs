@@ -5,8 +5,9 @@
 //! Answered: the scopes `profile_file_diff` answers (a `resource` field is ignored): every body
 //! check, a profile that is missing or not tagged `profile`, a stacked dependency that is
 //! missing, a project with no expected files (`Path is not a managed file`, nothing written) and
-//! a project where a harness is detected: the matching expected file is written (its folders
-//! created) and its paths answered.
+//! a project where a harness is detected, MCP servers included (looked up from `process.cwd()`
+//! as `generateFiles` does): the matching expected file is written (its folders created) and
+//! its paths answered.
 //!
 //! Held (`None`, the original answers): the same branches as `profile_file_diff`, and a write
 //! that fails (the original's message is Node's); every hold comes before any write but the
@@ -37,7 +38,9 @@ pub(crate) fn handle_profile_restore_file(
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    let (root, expected) = match project_expected_files(&parsed, ctx, None)? {
+    // `process.cwd()` for the MCP server lookup in `generateFiles`, as `profile_file_diff` does.
+    let cwd = crate::library_resource_files::process_cwd();
+    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
         Ok(found) => found,
         Err(message) => return failed("restore_file_failed", message),
     };
@@ -107,11 +110,17 @@ mod tests {
              tags, dirty, created_at, updated_at) VALUES ('01JDT000000000000000000001', 'work', \
              '1.0.0', '', '', 'authored', '', '[\"profile\"]', 0, '', ''), \
              ('01JDT000000000000000000002', 'mcp', '1.0.0', '', '', 'authored', '', \
+             '[\"profile\"]', 0, '', ''), \
+             ('01JDT000000000000000000003', 'pkg', '1.0.0', '', '', 'authored', '', \
              '[\"profile\"]', 0, '', ''); \
              INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
-             VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''); \
+             VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''), \
+             ('k', 'mcp_server', 'kit', '{{\"command\":\"npx\"}}', '', '', ''); \
              INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
-             VALUES ('01JDT000000000000000000002', 'm', 0); \
+             VALUES ('01JDT000000000000000000002', 'm', 0), \
+             ('01JDT000000000000000000003', 'k', 0); \
+             INSERT INTO plugin_install_files (plugin_name, plugin_version, relative_path, \
+             content_hash) VALUES ('pkg', '1.0.0', 'x', ''); \
              INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, \
              created_at) VALUES ('p', '', 'path:{snap}', 'snap', '{snap}', '', ''); \
              INSERT INTO snapshots (id, project_id, created_at) VALUES ('s', 'p', '');"
@@ -148,8 +157,8 @@ mod tests {
         let held = [
             post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            // `generate_files` holds an MCP server attached to a plugin.
-            post("mcp", &in_project(&claude, ".mcp.json")),
+            // `generate_files` holds an MCP server whose plugin has a recorded install.
+            post("pkg", &in_project(&claude, ".mcp.json")),
             post("work", &in_project(&snap, "CLAUDE.md")),
             post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
@@ -172,6 +181,16 @@ mod tests {
         assert_eq!(
             std::fs::read_to_string(root.join("claude/CLAUDE.md")).unwrap(),
             "mine\n"
+        );
+        assert!(!root.join("claude/.mcp.json").exists());
+        // An MCP server no installed package can hold is written, through `process.cwd()`.
+        let answered =
+            crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
+        assert_eq!(answered.status, 200);
+        assert!(
+            std::fs::read_to_string(root.join("claude/.mcp.json"))
+                .unwrap()
+                .contains("\"db\"")
         );
         for dir in ["bare", "snap", "origin"] {
             assert!(!root.join(dir).join("CLAUDE.md").exists());
