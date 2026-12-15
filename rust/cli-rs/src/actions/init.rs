@@ -369,17 +369,18 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `add <source>` (`handleAddCommand`) up to `resolveRemoteSource`: its option checks and the
-/// "Unrecognized source" refusal, through `failCaught`. A source that resolves (a path that
-/// exists, a GitHub shorthand, a Git URL) is cloned or read, and hands back.
+/// "Unrecognized source" refusal, through `failCaught`, then a GitHub shorthand
+/// (`add::from_github`). A path that exists and a Git URL hand back.
 pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let out = add_refusal(call, ctx)?;
     (!super::reworded(&out.stderr)).then_some(out)
 }
 
 fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    if let Err(printed) = output_format(call) {
-        return Some(printed);
-    }
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => return Some(printed),
+    };
     let set = |key| call.opts().get(key).is_some_and(truthy);
     if set("plugin") && set("createPlugin") {
         return Some(thrown("Pass only one of --plugin or --create-plugin."));
@@ -403,18 +404,21 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !trimmed.is_empty() && Path::new(&ctx.resolve(trimmed)?).exists() {
         return None;
     }
-    let shorthand = trimmed.split_once('/').is_some_and(|(owner, repo)| {
-        let part = |s: &str| {
-            !s.is_empty()
-                && s.bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
-        };
-        part(owner) && part(repo)
-    });
-    if shorthand
-        || ["git@", "http://", "https://"]
-            .iter()
-            .any(|p| trimmed.starts_with(p))
+    let part = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+    };
+    if let Some((owner, repo)) = trimmed.split_once('/')
+        && part(owner)
+        && part(repo)
+    {
+        let json = matches!(format, Format::Json);
+        return super::add::from_github(call, ctx, source, owner, repo, json);
+    }
+    if ["git@", "http://", "https://"]
+        .iter()
+        .any(|p| trimmed.starts_with(p))
     {
         return None;
     }

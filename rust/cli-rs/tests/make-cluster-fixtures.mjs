@@ -6,13 +6,16 @@
 // unsets; the colored runs). It records the files under HOME and every database row before the
 // argv (paths as $HOME, once per state) and, when the argv changed them, after it, with stdout
 // and stderr (ULIDs as <id>, times as <ts>). Writes tests/fixtures/cluster-runs.json.
+// `add` clones from the git repositories in `repos`, made under /tmp/ht-cli-add-repos (the
+// tests make them again from the JSON): the `git` states' .gitconfig sends https://github.com/
+// there through file://. Only the folder of a clone's .git is recorded.
 // Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
 // and `HT_RELEASE=1 bun run build` in the container first, then restore
 // src/generated/scenarios.ts), with no network:
 //   docker run --rm --network none --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-cluster-fixtures.mjs'
-import { execFile } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, symlinkSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -25,6 +28,47 @@ const bin = join(repo, "dist", "bin.js");
 const BASE = "/tmp/ht-cli-clusters";
 
 
+const REPOS = "/tmp/ht-cli-add-repos";
+const repos = {
+  "acme/skills": {
+    "README.md": "# skills\n",
+    "skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+    "skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+    "skills/deep/a/b/SKILL.md": "---\nname: \u00c9mile\ndescription: Search in steps: search, timeline\n---\n",
+    "skills/zeta/SKILL.md": "# No frontmatter\n",
+    "skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+    "skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+    "skills/notes.txt": "x\n",
+    ".agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+    ".agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+  },
+  "acme/plain": { "README.md": "# plain\n" },
+  "acme/plugin": { ".claude-plugin/plugin.json": "{\"name\":\"p\"}\n" },
+  "acme/apm": { "apm.yml": "name: x\nversion: 1.0.0\n" },
+  "acme/rules": { ".cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n" },
+  // A link the original follows and Rust does not: handed back after the clone.
+  "acme/linked": { "skills/tools/a/SKILL.md": "---\nname: a\n---\n", "skills/alias": { $link: "tools" } },
+  // No commit: the clone works, `rev-parse HEAD` does not.
+  "acme/empty": null,
+};
+function makeRepos() {
+  rmSync(REPOS, { recursive: true, force: true });
+  for (const [name, files] of Object.entries(repos)) {
+    const dir = join(REPOS, `${name}.git`);
+    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-C", dir, ...args], { stdio: "ignore" });
+    mkdirSync(dir, { recursive: true });
+    git("init", "-q", "-b", "main");
+    if (!files) continue;
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(resolve(dir, path, ".."), { recursive: true });
+      if (typeof content === "string") writeFileSync(join(dir, path), content);
+      else symlinkSync(content.$link, join(dir, path));
+    }
+    git("add", "-A");
+    git("commit", "-q", "-m", "init");
+  }
+}
+const gitconfig = { ".gitconfig": `[url "file://${REPOS}/"]\n\tinsteadOf = https://github.com/\n` };
 const manifest = "name: proj\nversion: 1.0.0\n";
 const states = {
   nodb: {},
@@ -49,6 +93,10 @@ const states = {
   badconfig: { files: { ".harnesstap/config.jsonc": "{ plugins: [unclosed\n" } },
   claudemkt: { files: { ".claude/plugins/marketplaces/other/.claude-plugin/marketplace.json": "{\"name\":\"other\",\"plugins\":[]}\n" } },
   plugin: { setup: [["plugin", "create", "solo"]] },
+  // GitHub sources cloned from `repos`: a cache with a catalog and stale staging, a session.
+  git: { files: gitconfig },
+  gitcache: { files: { ...gitconfig, ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n", ".harnesstap/cache/sources/acme/skills/old.txt": "old\n", ".harnesstap/cache/sources/acme/skills.incoming/stale.txt": "x\n", ".harnesstap/cache/sources/acme/skills.previous/stale.txt": "x\n" } },
+  gitsession: { files: { ...gitconfig, ".harnesstap/github-session.json": "{\"clientId\":\"c\",\"accessToken\":\"tok\"}\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -70,6 +118,13 @@ const adds = [
   add("x", "--plugin", "a", "--create-plugin", "b"), add("x", "--method", "bad"), add("x", "--method", ""),
   add("x", "--method", "copy"), add("x", "--format", "xml"), add("x", "--format", "json"), add("x", "--list"),
   ...colored(["add", "x"]),
+];
+const gitAdds = [
+  add("acme/skills", "--list"), add("acme/skills", "--list", "--format", "json"), add("acme/skills"),
+  add("acme/skills", "--skill", "caveman", "-y"), add("acme/skills", "--format", "json"), add("acme/plain"),
+  add("acme/plugin", "--list"), add("acme/apm"), add("acme/rules", "--format", "json"), add("acme/empty"), add("acme/nope"), add("acme/linked", "--list"),
+  add("acme/skills", "--global", "--all", "-y"), add("acme/skills", "--harness", "cursor"),
+  c(["add", "acme/skills", "--list"], { GH_TOKEN: "t" }), ...colored(["add", "acme/skills", "--list"]),
 ];
 const exp = cmd(["migrate", "export"]);
 const imp = cmd(["migrate", "import"]);
@@ -119,6 +174,9 @@ const argvs = {
   legacymkt: [sync("formatter@m"), sync("formatter@n"), sync("formatter@n", "--format", "json")],
   badconfig: [sync("formatter@m"), sync("formatter@m", "--format", "json")],
   plugin: [sync("formatter@m"), sync()],
+  git: gitAdds,
+  gitcache: [add("acme/skills", "--list")],
+  gitsession: [add("acme/skills", "--list", "--format", "json")],
   apm: [...compiles, add("notes.txt"), imp("notes.txt"), imp("apm.yml")],
   apmdeps: [compile(), compile("--dry-run")],
   projset: mirrors,
@@ -147,7 +205,7 @@ function snapshot(home, norm) {
         out[r] = { $link: readlinkSync(full) };
       } else if (statSync(full).isDirectory()) {
         out[`${r}/`] = true;
-        walk(full, `${r}/`);
+        if (!/^\.harnesstap\/cache\/sources\/.*\/\.git$/.test(r)) walk(full, `${r}/`);
       } else {
         out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
       }
@@ -186,6 +244,7 @@ async function sandboxed(home, args, extra = {}) {
 for (const key of Object.keys(process.env)) {
   if (key.startsWith("HARNESSTAP_")) throw new Error(`unset ${key}`);
 }
+makeRepos();
 const cases = [];
 for (const [state, list] of Object.entries(argvs)) for (const one of list) cases.push({ state, ...one });
 const results = new Array(cases.length);
@@ -225,5 +284,5 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 rmSync(BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "cluster-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+writeFileSync(join(here, "fixtures", "cluster-runs.json"), `${JSON.stringify({ repos, states: befores, runs: results }, null, 1)}\n`);
 console.log(`${results.length} cluster runs`);

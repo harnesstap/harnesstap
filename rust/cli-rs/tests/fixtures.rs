@@ -42,6 +42,10 @@ impl Host for Sandbox {
             "TZ" => "UTC",
             "HARNESSTAP_CLOUD_URL" => "http://127.0.0.1:9",
             "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
+            // run-sandboxed.sh: a clone of github.com goes to a proxy nothing listens on.
+            "HTTP_PROXY" | "HTTPS_PROXY" | "http_proxy" | "https_proxy" => "http://127.0.0.1:9",
+            // The recordings ran without gh; an installed gh keeps its state out of HOME.
+            "XDG_STATE_HOME" => "/tmp/ht-cli-rs-sandbox/state",
             // Never the real home: the runs that reach a database (`resource list` with a
             // bad type opens it before the error, as the original does) make it here.
             "HOME" => "/tmp/ht-cli-rs-sandbox",
@@ -3655,6 +3659,10 @@ struct ProfileRun {
 
 #[derive(Deserialize)]
 struct ProfileRuns {
+    /// The git repositories `add` clones (`make-cluster-fixtures.mjs`): files (a link as
+    /// `{"$link": target}`), or null for one with no commit.
+    #[serde(default)]
+    repos: Map<String, Value>,
     /// Each state's files and rows before a run.
     states: Map<String, Value>,
     runs: Vec<ProfileRun>,
@@ -4965,6 +4973,7 @@ fn cluster_runs_match_the_original() {
     let version = package_version();
     let base = "/tmp/ht-cli-clusters-rs";
     let _ = std::fs::remove_dir_all(base);
+    make_repos(&fixtures.repos);
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
@@ -4979,7 +4988,7 @@ fn cluster_runs_match_the_original() {
             env: &run.env,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
-        let after = harness_snapshot(&home);
+        let after = without_clone_git(harness_snapshot(&home));
         let env = if run.env.is_empty() {
             String::new()
         } else {
@@ -5027,7 +5036,8 @@ fn cluster_runs_match_the_original() {
         failures.join("\n")
     );
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
-    // or workspace export, no scope), an existing source or import file, a clone, a message
+    // or workspace export, no scope), an existing source or import file, an `add` that would
+    // install (`--global`, `--harness`), print in color or meets a link, a message
     // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
     // a reference with resources, a plugin source, a library with resources or plugins, a
     // selector other than a marketplace dependency, a marketplace that resolves, and a colored
@@ -5038,8 +5048,6 @@ fn cluster_runs_match_the_original() {
             "[nodb] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] add .",
             "[nodb] add ../proj",
-            "[nodb] add owner/repo",
-            "[nodb] add ./x",
             "[nodb] add git@host:a/b",
             "[nodb] add fatal: x",
             "[nodb] add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5103,6 +5111,12 @@ fn cluster_runs_match_the_original() {
             "[claudemkt] resource sync formatter@m",
             "[legacymkt] resource sync formatter@m",
             "[plugin] resource sync formatter@m",
+            "[git] add acme/linked --list",
+            "[git] add acme/skills --global --all -y",
+            "[git] add acme/skills --harness cursor",
+            "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[git] add acme/skills --list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[apm] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[apm] add notes.txt",
             "[apm] migrate import notes.txt",
@@ -5120,6 +5134,51 @@ fn cluster_runs_match_the_original() {
             "[pluginsrc] mirror . --from codex --reference auto",
         ]
     );
+}
+
+/// Makes the recorder's git repositories under /tmp/ht-cli-add-repos.
+fn make_repos(repos: &Map<String, Value>) {
+    let root = "/tmp/ht-cli-add-repos";
+    let _ = std::fs::remove_dir_all(root);
+    for (name, files) in repos {
+        let dir = format!("{root}/{name}.git");
+        std::fs::create_dir_all(&dir).unwrap();
+        let git = |args: &[&str]| {
+            let status = std::process::Command::new("git")
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(["-c", "commit.gpgsign=false", "-C", &dir])
+                .args(args)
+                .stdout(std::process::Stdio::null())
+                .status()
+                .unwrap();
+            assert!(status.success(), "git {args:?}");
+        };
+        git(&["init", "-q", "-b", "main"]);
+        let Some(files) = files.as_object() else {
+            continue;
+        };
+        for (path, content) in files {
+            let full = format!("{dir}/{path}");
+            std::fs::create_dir_all(Path::new(&full).parent().unwrap()).unwrap();
+            match content.as_str() {
+                Some(text) => std::fs::write(&full, text).unwrap(),
+                None => {
+                    std::os::unix::fs::symlink(content["$link"].as_str().unwrap(), &full).unwrap()
+                }
+            }
+        }
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "init"]);
+    }
+}
+
+/// The recorder's snapshot keeps only the folder of a clone's `.git`.
+fn without_clone_git(mut snapshot: Value) -> Value {
+    let git = regex::Regex::new(r"^\.harnesstap/cache/sources/.*/\.git/.").unwrap();
+    if let Some(files) = snapshot["files"].as_object_mut() {
+        files.retain(|path, _| !git.is_match(path));
+    }
+    snapshot
 }
 
 /// A human `mirror` that is no dry run starts a spinner on a terminal: it hands back, and
