@@ -1,0 +1,68 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"scoped\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"seed-scoped-env\",\"env_var\",\"API_KEY\",\"\",\"\",\"{\\\"key\\\":\\\"API_KEY\\\",\\\"value\\\":\\\"abc\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-scoped-hook\",\"hook\",\"PreToolUse-Bash\",\"\",\"echo pre\",\"{\\\"event\\\":\\\"PreToolUse\\\",\\\"script\\\":\\\"echo pre\\\",\\\"matcher\\\":\\\"Bash\\\",\\\"timeout\\\":30}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-scoped-mcp\",\"mcp_server\",\"srv\",\"\",\"\",\"{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"node\\\",\\\"args\\\":[\\\"srv.js\\\"],\\\"env\\\":{\\\"B\\\":\\\"2\\\",\\\"1\\\":\\\"one\\\"}}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-scoped-perm\",\"permission\",\"allow-Bash(ls)\",\"\",\"\",\"{\\\"action\\\":\\\"allow\\\",\\\"pattern\\\":\\\"Bash(ls)\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d broken",
+    "d broken/.claude",
+    "d claude",
+    "d claude/.claude",
+    "d codex",
+    "d codex/.codex",
+    "d cursor",
+    "d cursor/.cursor",
+    "d missing",
+    "f broken/.claude/settings.json 644 175eb4d6f8e9762f2592a321cd476b0ed364359519d035a2b1e047499295e9e6",
+    "f broken/.mcp.json 644 ea77b7cfcfab274ce3efbc553341269b1cfdb953bda76de710f831c9b74e1bce",
+    "f claude/.claude/settings.json 644 074c500c13a01913fbc937c3f183479e44e2bf4b68465637ba7604998308870f",
+    "f claude/.mcp.json 644 34ff7761fe55525f5ca937f18c704ba17fa411ad7d97a9480a4b1ab246550c3e",
+    "f codex/.codex/config.toml 644 316e3633be185e0cf820f0b74b43da5505293ea02f77e60ffcc800860b451818",
+    "f cursor/.cursor/hooks.json 644 96d1fe41252ca0828a50320971921ea781c19f47dda3328085ca25424e5511e0",
+    "f cursor/.cursor/mcp.json 644 8e93801a45f361c0cfd51fa4cf4eed7743186e30ff51d0cb087da60a551bf7a1",
+    "f missing/CLAUDE.md 644 b399499f5bb9bb3d069f6b9f6c03df708df4648dcff3a45aaabd3f41b71fd85a"
+  ]
+}

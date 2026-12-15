@@ -1,0 +1,9 @@
+{
+  "model": "opus",
+  "permissions": { "allow": ["Bash(ls)", "Read"], "deny": ["Bash(rm)"], "defaultMode": "plan" },
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "echo live", "timeout": 5 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "echo stop" }] }]
+  },
+  "env": { "API_KEY": "live", "OTHER": "x", "3": "three" }
+}
