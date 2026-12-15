@@ -7,6 +7,8 @@
 //! as a profile), the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`),
 //! and the refusals of `stash` before its capture (`stashProfileCommand` in
 //! `services/profile-stash.ts`: a held lock, no active profile).
+//! `preview` (`handleProfilePreviewCommand` in `commands/profile-preview.ts`) answers a profile
+//! that is missing or not tagged as one, in the home and project scopes.
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
 //! `use` and `switch` answer a profile the library does not hold when `--no-pull` or `--dry-run`
 //! stops them, or when the catalog lookup of a bare name is refused before any connection.
@@ -16,11 +18,12 @@
 //! `status --format json` (the whole status payload), `status` for a profile it would dry-run,
 //! `--project`, an invalid `--format`, a full-depth `status` with Claude Code or Cursor files
 //! or user data in HOME (live harness reads), and `status --no-color` with `FORCE_COLOR` set (the status
-//! worker thread prints Node's `NO_COLOR` warning).
+//! worker thread prints Node's `NO_COLOR` warning), and what `preview` lists.
 
 use std::path::Path;
 
 use apm_rs::project_config::find_project_config;
+use apm_rs::targets::unique_harness_targets;
 use db_rs::paths::{db_path, harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::claude_pins::resolve_home_root;
@@ -29,6 +32,7 @@ use plugin_model_rs::profile::{
     status_warning_before_dry_run,
 };
 use serde_json::{Value, json};
+use serializers_rs::scanner::resolve_configured_path;
 
 use super::apply::on_conflict_error;
 use super::harness::{ctx as model_ctx, open};
@@ -38,10 +42,11 @@ use super::plugin::{
 use super::resource::wizard;
 use super::table::render_table;
 use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, uncolored,
+    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, thrown,
+    uncolored,
 };
 use crate::commander::ActionCall;
-use ui_rs::{Token, render_header};
+use ui_rs::{Token, render_header, render_subheader};
 
 /// `profile list` (alias `ls`) of local profiles.
 pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
@@ -121,12 +126,14 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `renderCliError(missingRequiredArg("name", "profile show"))`, after the database opens.
-fn missing_name(ctx: &Ctx) -> Option<Printed> {
+/// `renderCliError(missingRequiredArg("name", "profile <command>"))`, after the database opens.
+fn missing_name(ctx: &Ctx, command: &str) -> Option<Printed> {
     open(ctx.host)?;
     Some(fail(
         "missing required argument 'name'",
-        &["Run ht profile show --help to see the options."],
+        &[&format!(
+            "Run ht profile {command} --help to see the options."
+        )],
     ))
 }
 
@@ -136,7 +143,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let name = call.args.first().and_then(Value::as_str);
     // An empty name is not prompted for (`name ?? ...`), and nothing parses --format first.
     if name == Some("") {
-        return missing_name(ctx);
+        return missing_name(ctx, "show");
     }
     let json = matches!(strict_format(call)?, Format::Json);
     let Some(name) = name else {
@@ -144,7 +151,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if wizard(ctx, json) {
             return None;
         }
-        return missing_name(ctx);
+        return missing_name(ctx, "show");
     };
     // showProfileCommand throws past the action for a reserved name, and without a database
     // for any name.
@@ -259,6 +266,152 @@ pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> boo
         return false;
     }
     live_harness_files_in_home(&resolve_home_root(ctx))
+}
+
+/// `profile preview [name]` (`previewProfileApply`) for a profile the library does not hold, or
+/// holds without the `profile` tag: no contents, no expected files and nothing not staged, so
+/// each scope prints the warning (and, untagged, the recovery). Hands back a tagged profile
+/// (its contents, the not-staged scan and the apply dry run), `empty`
+/// (`clearGlobalProfileApply`), no name and no active profile when the original may prompt, the
+/// home scope with Cursor's own skills folder in HOME (`buildHostManagedStatus`), and the human
+/// output of an untagged plugin once harnesses are registered (`printPortableMcpTips` merges
+/// its stack).
+pub(super) fn preview(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let refuse = |printed: Printed| open(ctx.host).map(|_| printed);
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        // `failCaught`; the other refusals are `CliUsageError`s, which it does not reword.
+        Err(printed) if reworded(&printed.stderr) => return None,
+        Err(printed) => return refuse(printed),
+    };
+    let scopes: &[&str] = match opt_str(call, "scope").unwrap_or("home") {
+        "home" => &["home"],
+        "project" => &["project"],
+        "both" => &["home", "project"],
+        other => {
+            return refuse(thrown(&format!(
+                "Invalid --scope value: {other}. Use home, project, or both."
+            )));
+        }
+    };
+    let project = trim(opt_str(call, "project").unwrap_or("."));
+    if scopes.contains(&"project") && project.is_empty() {
+        return refuse(thrown("projectPath is required for project scope"));
+    }
+    let project = ctx.resolve(project)?;
+    let active = active_profile_name(ctx)?;
+    let name = call.args.first().and_then(Value::as_str).map(trim);
+    let Some(profile) = name.filter(|n| !n.is_empty()).or(active.as_deref()) else {
+        // `resolvePluginMutationTarget` may prompt for it.
+        return if wizard(ctx, json) {
+            None
+        } else {
+            missing_name(ctx, "preview")
+        };
+    };
+    let profile = trim(profile);
+    if profile == "empty" {
+        return None;
+    }
+    let home = resolve_home_root(ctx);
+    let cursor_skills = platforms_rs::get_platform("cursor")?
+        .host_managed_paths?
+        .skills?;
+    if scopes.contains(&"home")
+        && Path::new(&resolve_configured_path(&home, cursor_skills))
+            .symlink_metadata()
+            .is_ok()
+    {
+        return None;
+    }
+    let mut out = Printed::styled();
+    if !ctx.answers(!json && out.themed) {
+        return None;
+    }
+    // A database made here holds no plugin, so nothing below hands back after making one.
+    let db = open(ctx.host)?;
+    let env = |n: &str| ctx.host.var(n);
+    let model = model_ctx(&db, &env);
+    let plugin = plugin_model_rs::resolve_plugin_selector(&model, profile).ok()?;
+    let registered = models_rs::harness::get_harness_preference(&model)
+        .ok()?
+        .map(|pref| unique_harness_targets(&pref.registered_harnesses))
+        .unwrap_or_default();
+    if plugin
+        .as_ref()
+        .is_some_and(|p| is_profile_plugin(p) || (!json && !registered.is_empty()))
+    {
+        return None;
+    }
+    let untagged = plugin.as_ref().map(|p| p.name.as_str());
+    let warning = match untagged {
+        Some(name) => format!("plugin \"{name}\" is not tagged as a profile"),
+        None => format!("missing plugin \"{profile}\""),
+    };
+    let recovery = untagged.map(|name| format!("Tag {name} as a profile"));
+    let relative_to_active = active.as_deref() == Some(profile);
+    let root = |scope: &str| if scope == "home" { &home } else { &project };
+    if json {
+        let harness = opt_str(call, "harness").is_some_and(|h| !trim(h).is_empty());
+        let preview = |scope: &str| {
+            let mut files = json!({ "expected_count": 0, "changes": [], "root_path": root(scope) });
+            if scope == "project" {
+                files["owned_resources"] = json!([]);
+            }
+            let mut preview = json!({
+                "profile": profile,
+                "scope": scope,
+                "contents": null,
+                "not_staged": [],
+                "untracked_resources": [],
+                "files": files,
+                "removals": { "owned_unmodified": [], "owned_modified": [], "unmanaged": [] },
+                "relative_to_active": relative_to_active,
+            });
+            if scope == "home" {
+                preview["host_managed"] = json!({ "cursor": { "skills": [], "collisions": [] } });
+            }
+            preview["warning"] = json!(warning);
+            if let Some(label) = &recovery {
+                preview["recovery_actions"] =
+                    json!([{ "id": "tag-as-profile", "label": label, "pluginName": untagged }]);
+            }
+            if registered.is_empty() && !harness {
+                preview["not_set_up"] = json!(true);
+            }
+            preview
+        };
+        return Some(print_json(&match scopes {
+            [scope] => preview(scope),
+            _ => json!({ "home": preview("home"), "project": preview("project") }),
+        }));
+    }
+    for scope in scopes {
+        if scopes.len() > 1 {
+            let title = if *scope == "home" { "Home" } else { "Project" };
+            out.log(&render_header(&theme(), title));
+        }
+        out.info(&format!(
+            "Profile {profile}  scope={scope}  root={}",
+            root(scope)
+        ));
+        if relative_to_active {
+            out.info("already active");
+        }
+        out.warn(&warning);
+        out.log(&render_subheader(&theme(), "Contents"));
+        out.hint("Add plugins or resources from your library.");
+        out.log(&render_subheader(&theme(), "Files"));
+        out.info("0 would change \u{b7} 0 managed");
+        out.hint("No file changes.");
+        if let Some(label) = &recovery {
+            out.log(&render_subheader(&theme(), "Recovery"));
+            out.warn(&format!("tag-as-profile  {label}"));
+            out.hint("Recovery stays interactive on apply; preview does not run these.");
+            out.hint("File adopt/restore is a separate command.");
+        }
+    }
+    Some(out)
 }
 
 /// `profile publish <name>` (`handleProfilePublishCommand`) for a plugin not in the library.

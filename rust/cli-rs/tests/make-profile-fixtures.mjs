@@ -1,4 +1,4 @@
-// Records the read-only `profile` subcommands (`list`, `show`, `status`) and `stash` of dist/bin.js, built
+// Records the read-only `profile` subcommands (`list`, `show`, `status`, `preview`) and `stash` of dist/bin.js, built
 // with HT_RELEASE=1, for tests/fixtures.rs (`profile_runs_match_the_original`), in the format of
 // environment-runs.json: each case gets its own HOME under a fixed folder, writes the state's
 // files, makes the database with an argv the original rejects and runs the state's `sql` on it,
@@ -93,6 +93,15 @@ const states = {
   cursor: { sql: library, files: { ...pointer("ghost"), ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n" } },
   claude: { sql: library, files: { ".claude.json": "{}\n" } },
   locked: { sql: library, files: { ...pointer("work"), ".harnesstap/profile-apply.lock": "4242\n" } },
+  // `profile preview` (states last, so the indices above stay put): no database, the library
+  // with no pointer, pointers at a missing profile and at a plugin that is not one, registered
+  // harnesses, Cursor's own skills.
+  "pv-nodb": {},
+  "pv-lib": { sql: library },
+  "pv-ghost": { sql: library, files: pointer("ghost") },
+  "pv-plain": { sql: library, files: pointer("plain") },
+  "pv-registered": { sql: `${library}\nINSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '["claude-code","cursor"]', '${AT}');` },
+  "pv-cursor": { sql: library, files: { ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -111,6 +120,9 @@ const statusAll = [
   c([...status, "--depth", "bogus", "--check"]), c([...status, "--harness", "bogus"]), c([...status, "--project", "."]),
   c([...status, "--format", "xml"]),
 ];
+const pv = (...rest) => c(["profile", "preview", ...rest]);
+const both = ["--scope", "both"];
+const asJson = ["--format", "json"];
 const argvs = {
   nodb: [
     c(list), c([...list, "--format", "json"]), c([...list, "--format", "xml"]), c([...show, "x"]), c([...show, "x", "--format", "json"]),
@@ -150,6 +162,22 @@ const argvs = {
   lapsed: [c(status), c([...status, "--check"])],
   cursor: [c(status), c([...status, "--depth", "fast"]), c([...status, "--check", "--depth", "fast"])],
   claude: [c(status), c([...status, "--check"]), c([...status, "--depth", "fast"]), ...colored(status)],
+  "pv-nodb": [
+    pv("work"), pv("work", ...both), pv("work", ...both, ...asJson), pv("work", "--scope", "project", "--project", "sub/../x"),
+    pv(" work ", ...asJson), pv("work", ...asJson, "--harness", "cursor"), pv("work", ...asJson, "--harness", " "),
+    pv("work", "--scope", "project", "--project", "/nope", ...asJson), pv("work@1.0.0", ...both), pv("work", "--project", ""),
+    pv("work", "--scope", "project", "--project", " "), pv("work", "--scope", "bogus"), pv("work", "--format", "xml"),
+    pv("work", "--scope", "fatal: x"), pv("work", "--format", "fatal: x"),
+    pv(), pv(""), pv(...asJson), pv(...both, "--project", ""), pv("empty"), pv(" empty ", ...both), pv("a", "b"), ...colored(["profile", "preview", "work", ...both]),
+  ],
+  "pv-lib": [
+    pv("plain"), pv("plain", ...both), pv("plain", ...both, ...asJson), pv("plain", "--scope", "project"), pv("lapsed", ...both),
+    pv("lapsed@1.0.0"), pv("work"), pv("nope", ...both), pv("dup"), pv("shared"), pv(P("PLN"), ...both), pv(), ...colored(["profile", "preview", "plain", ...both]),
+  ],
+  "pv-ghost": [pv(), pv(...both), pv("ghost", ...both, ...asJson), pv("plain", ...asJson)],
+  "pv-plain": [pv(), pv(...asJson), pv("plain", ...both)],
+  "pv-registered": [pv("nope", ...both), pv("nope", ...asJson), pv("plain"), pv("plain", ...both, ...asJson)],
+  "pv-cursor": [pv("nope"), pv("nope", "--scope", "project"), pv("nope", ...both, ...asJson)],
 };
 
 function normHome(text, home) {
