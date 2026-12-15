@@ -61,7 +61,7 @@ pub(super) fn login(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if telemetry_rs::is_telemetry_enabled(&env, &dir) {
         return None;
     }
-    let catalog = crate::catalog::catalog(&env, &dir, opt_str(call, "baseUrl"))?;
+    let catalog = crate::catalog::catalog(ctx.host, &dir, opt_str(call, "baseUrl"))?;
     // fetch_refused waits out the retry delays: only for an output that is printed.
     if !ctx.answers(false) {
         return None;

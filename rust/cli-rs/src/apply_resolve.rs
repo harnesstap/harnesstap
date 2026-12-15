@@ -132,6 +132,10 @@ pub fn resolve_apply_root_selectors(
     let mut sources = Vec::new();
     let mut errors = Vec::new();
     for selector in plugin_names {
+        // After an error other than a refused lookup a second one is held, so another lookup
+        // is not sent.
+        let catalog =
+            catalog.filter(|_| errors.iter().all(|e| matches!(e, SourceError::Refused(_))));
         match resolve_apply_plugin_source(ctx, selector, can_prompt, catalog) {
             Ok(source) => sources.push(source),
             Err(SourceError::Held(message)) => return Err(ApplyError::Held(message)),

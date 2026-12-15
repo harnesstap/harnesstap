@@ -517,7 +517,7 @@ fn run(
         .map(|l| locked_versions_from(l).into_iter().collect());
 
     // `apply` has no `--account` or `--base-url`.
-    let catalog = crate::catalog::catalog(&env, &db_rs::paths::harnesstap_dir(ctx), None);
+    let catalog = crate::catalog::catalog(host, &db_rs::paths::harnesstap_dir(ctx), None);
     let roots =
         match resolve_apply_root_selectors(mctx, selectors, false, catalog.as_ref(), Some(cwd)) {
             // The explanation (not ported) is printed once the roots resolve.

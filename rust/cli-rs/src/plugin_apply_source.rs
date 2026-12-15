@@ -1,6 +1,6 @@
 //! The port of `src/services/plugin-apply-source.ts`, local half: which plugin an apply
 //! selector names, from the local library or a plugin export path, and a bare name's catalog
-//! lookup (`resolveBareNameFromCatalog`) when it is refused before any connection, and a published
+//! lookup (`resolveBareNameFromCatalog`) when `crate::catalog` answers it, and a published
 //! selector whose org is out of the catalog scope (refused by `downloadCatalogPackage` before
 //! any request). What reaches the network (a plugin URL, a catalog lookup or install) or would
 //! prompt is held.
@@ -189,13 +189,13 @@ fn resolve_bare(
         ));
     }
     Err(catalog
-        .bare_name_lookup(&name)
-        .map_or_else(lookup, SourceError::Refused))
+        .bare_name_lookup(selector, &name)
+        .unwrap_or_else(lookup))
 }
 
 /// `resolveApplyPluginSource`. `can_prompt` is `shouldUseWizard({ interactive: options.interactive
 /// ?? true, noInteractive, format, missingRequiredArgs: false })`, asked only when two installed
-/// published plugins match a bare name. `catalog` answers a bare name's refused catalog lookup;
+/// published plugins match a bare name. `catalog` answers a bare name's catalog lookup;
 /// without it the lookup is held.
 pub fn resolve_apply_plugin_source(
     ctx: &Ctx,
