@@ -1,8 +1,8 @@
 //! The catalog and cloud HTTP client as the CLI's catalog lookups use it: `fetchWithTimeout`
 //! (`src/utils/fetch-with-timeout.ts`) with its retry loop and error texts, `resolveCloudBaseUrl`
-//! (`src/config/catalog.ts`) and the public catalog's list URL (`buildSearchParams` and
-//! `listPlugins` in `src/services/public-catalog-client.ts`), and the MCP Registry URLs of
-//! `src/services/mcp-registry.ts`.
+//! (`src/config/catalog.ts`), the public catalog's list and package URLs (`buildSearchParams`,
+//! `listPlugins` and `downloadPackage` in `src/services/public-catalog-client.ts`), and the MCP
+//! Registry URLs of `src/services/mcp-registry.ts`.
 //!
 //! Only the requests Node's fetch (undici) refuses before any connection are answered: an
 //! `http:` or `https:` URL on a WHATWG "bad port", which is what `rust/run-sandboxed.sh` points
@@ -104,6 +104,25 @@ pub fn public_plugins_url(base_url: &str, options: &ListOptions) -> String {
         "{}/api/public/plugins?{}",
         strip_trailing_slashes(base_url),
         search_params(options)
+    )
+}
+
+/// The URL `createPublicCatalogClient(base_url).downloadPackage(org, name, version, catalog)`
+/// fetches.
+pub fn public_package_url(
+    base_url: &str,
+    org: &str,
+    catalog: &str,
+    name: &str,
+    version: &str,
+) -> String {
+    format!(
+        "{}/api/public/{}/{}/{}/versions/{}/package",
+        strip_trailing_slashes(base_url),
+        encode_uri_component(org),
+        encode_uri_component(catalog),
+        encode_uri_component(name),
+        encode_uri_component(version)
     )
 }
 
@@ -297,6 +316,20 @@ mod tests {
                 format!("{base}/v0.1/servers/{tail}")
             );
         }
+    }
+
+    #[test]
+    fn builds_public_package_urls() {
+        assert_eq!(
+            public_package_url(
+                "http://127.0.0.1:9/",
+                "harnesstap-cloud",
+                "default",
+                "caf\u{e9} x",
+                "^1.0.0"
+            ),
+            "http://127.0.0.1:9/api/public/harnesstap-cloud/default/caf%C3%A9%20x/versions/%5E1.0.0/package"
+        );
     }
 
     #[test]

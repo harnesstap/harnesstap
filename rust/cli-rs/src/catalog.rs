@@ -84,6 +84,27 @@ impl Catalog {
             "Plugin {selector} is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin {selector}"
         ))
     }
+
+    /// `downloadCatalogPackage` with no account: the scope check's error, else the public
+    /// client's `downloadPackage` when it is refused before any connection. `None` when the
+    /// download would go out.
+    pub fn download_refused(
+        &self,
+        org: &str,
+        catalog: &str,
+        name: &str,
+        version: Option<&str>,
+    ) -> Option<String> {
+        self.out_of_scope(org, catalog, name).or_else(|| {
+            cloud_rs::fetch_refused(&cloud_rs::public_package_url(
+                &self.base_url,
+                org,
+                catalog,
+                name,
+                version.unwrap_or("latest"),
+            ))
+        })
+    }
 }
 
 /// `isBareInstallSelector` (`src/services/plugin-bare-name-resolve.ts`).

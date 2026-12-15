@@ -4304,6 +4304,499 @@
    "stdout": "→ project $HOME/proj\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
    "stderr": "",
    "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "HARNESSTAP-CLOUD/internal/café x@^1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/HARNESSTAP-CLOUD/internal/caf%C3%A9%20x/versions/%5E1.0.0/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnessdeck-cloud/default/x@1.0.0",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnessdeck-cloud/default/x/versions/1.0.0/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work",
+    "--as",
+    "mine"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work",
+    "--account",
+    "x"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work",
+    "--base-url",
+    "http://127.0.0.1:7/"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:7/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null
+   },
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "env": {
+    "HARNESSTAP_PUBLIC_CATALOG": "0"
+   },
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "acme/internal/x@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/internal/x is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/internal/x\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work",
+    "--version",
+    "1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/1.0.0/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": "http://127.0.0.1:8"
+   },
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:8/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "env": {
+    "HARNESSTAP_CLOUD_URL": null
+   },
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): https://harnesstap.com/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin name already exists: work (published as work). Use --as to install under a different name.\n",
+   "code": 1
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "no-public",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/work"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/work/versions/latest/package\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"publicCatalog\":false}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "pull",
+    "harnesstap-cloud/default/other"
+   ],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/harnesstap-cloud/default/other/versions/latest/package\n",
+   "code": 1
   }
  ]
 }
