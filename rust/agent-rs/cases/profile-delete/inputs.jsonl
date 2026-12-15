@@ -1,0 +1,27 @@
+{"name": "profile-delete-01-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-02-no-token", "method": "DELETE", "path": "/v1/profiles/work"}
+{"name": "profile-delete-03-not-json", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "profile-delete-04-null", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "profile-delete-05-array", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-delete-06-flag-null", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":null}"}
+{"name": "profile-delete-07-flag-string", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":\"yes\"}"}
+{"name": "profile-delete-08-bad-body-unknown", "method": "DELETE", "path": "/v1/profiles/nope", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "profile-delete-09-reserved", "method": "DELETE", "path": "/v1/profiles/empty", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-10-reserved-padded", "method": "DELETE", "path": "/v1/profiles/%20empty%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-11-unknown", "method": "DELETE", "path": "/v1/profiles/nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-12-unknown-version", "method": "DELETE", "path": "/v1/profiles/work@9.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-13-not-a-profile", "method": "DELETE", "path": "/v1/profiles/plain", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":true}"}
+{"name": "profile-delete-14-state-no-write", "method": "GET", "path": "/__replay/state?at=no-write", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-15-demote", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-16-demote-again", "method": "DELETE", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": " \n"}
+{"name": "profile-delete-17-state-after-demote", "method": "GET", "path": "/__replay/state?at=demoted", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-18-active", "method": "DELETE", "path": "/v1/profiles/global%20default", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":false,\"x\":1}"}
+{"name": "profile-delete-19-state-after-active", "method": "GET", "path": "/__replay/state?at=active", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-20-delete-slash", "method": "DELETE", "path": "/v1/profiles/a%2Fb", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":true}"}
+{"name": "profile-delete-21-delete-accent-bom", "method": "DELETE", "path": "/v1/profiles/%C3%A9t%C3%A9", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "﻿{\"deletePlugin\":true}"}
+{"name": "profile-delete-22-delete-version", "method": "DELETE", "path": "/v1/profiles/old@1.0.0", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":false,\"deletePlugin\":true}"}
+{"name": "profile-delete-23-delete-id", "method": "DELETE", "path": "/v1/profiles/01HZZZZZZZZZZZZZZZZZZZZZA6", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":true}"}
+{"name": "profile-delete-24-delete-parent", "method": "DELETE", "path": "/v1/profiles/parent", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"deletePlugin\":true}"}
+{"name": "profile-delete-25-named-stash", "method": "DELETE", "path": "/v1/profiles/stash", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-26-list-after", "method": "GET", "path": "/v1/profiles", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-delete-27-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}

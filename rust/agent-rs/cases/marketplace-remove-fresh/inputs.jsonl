@@ -1,0 +1,3 @@
+{"name": "marketplace-remove-fresh-01-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-fresh-02-unknown", "method": "DELETE", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-fresh-03-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}

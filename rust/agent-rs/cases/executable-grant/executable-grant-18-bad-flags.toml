@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/approve"
+body = '{"projectPath": "/tmp/ht-agent-projects/executable-grant/bad-flags", "refs": ["a/b"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

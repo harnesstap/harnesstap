@@ -1,0 +1,13 @@
+[request]
+method = "DELETE"
+path = "/v1/marketplaces/%20with%20space%20"
+body = "ignored"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

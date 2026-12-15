@@ -1,0 +1,13 @@
+[request]
+method = "DELETE"
+path = "/v1/profiles/global%20default"
+body = '{"deletePlugin":false,"x":1}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

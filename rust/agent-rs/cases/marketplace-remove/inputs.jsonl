@@ -1,0 +1,21 @@
+{"name": "marketplace-remove-01-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-02-no-token", "method": "DELETE", "path": "/v1/marketplaces/one"}
+{"name": "marketplace-remove-03-unknown", "method": "DELETE", "path": "/v1/marketplaces/nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-04-unknown-detect", "method": "DELETE", "path": "/v1/marketplaces/detect", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-05-unknown-branches", "method": "DELETE", "path": "/v1/marketplaces/branches", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-06-builtin", "method": "DELETE", "path": "/v1/marketplaces/cursor-public", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-07-case", "method": "DELETE", "path": "/v1/marketplaces/ONE", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-08-blank", "method": "DELETE", "path": "/v1/marketplaces/%20%09", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-09-bad-escape", "method": "DELETE", "path": "/v1/marketplaces/%zz", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-10-not-utf8", "method": "DELETE", "path": "/v1/marketplaces/%ff", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-11-surrogate-bytes", "method": "DELETE", "path": "/v1/marketplaces/%ED%A0%80", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-12-state-no-write", "method": "GET", "path": "/__replay/state?at=no-write", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-13-remove", "method": "DELETE", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-14-list-after", "method": "GET", "path": "/v1/marketplaces", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-15-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-16-again", "method": "DELETE", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-17-padded", "method": "DELETE", "path": "/v1/marketplaces/%20with%20space%20", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "ignored"}
+{"name": "marketplace-remove-18-slash", "method": "DELETE", "path": "/v1/marketplaces/a%2Fb?x=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-19-accent", "method": "DELETE", "path": "/v1/marketplaces/%C3%A9t%C3%A9", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-20-duplicate", "method": "DELETE", "path": "/v1/marketplaces/twice", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-remove-21-state-last", "method": "GET", "path": "/__replay/state?at=last", "headers": {"Authorization": "Bearer ht-replay-token"}}
