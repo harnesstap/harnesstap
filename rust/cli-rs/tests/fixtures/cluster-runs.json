@@ -1,4 +1,31 @@
 {
+ "repos": {
+  "acme/skills": {
+   "README.md": "# skills\n",
+   "skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+   "skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+   "skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+   "skills/zeta/SKILL.md": "# No frontmatter\n",
+   "skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+   "skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+   "skills/notes.txt": "x\n",
+   ".agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+   ".agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n"
+  },
+  "acme/plain": {
+   "README.md": "# plain\n"
+  },
+  "acme/plugin": {
+   ".claude-plugin/plugin.json": "{\"name\":\"p\"}\n"
+  },
+  "acme/apm": {
+   "apm.yml": "name: x\nversion: 1.0.0\n"
+  },
+  "acme/rules": {
+   ".cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n"
+  },
+  "acme/empty": null
+ },
  "states": {
   "nodb": {
    "files": {
@@ -137,11 +164,10 @@
    },
    "tables": {}
   },
-  "apm": {
+  "git": {
    "files": {
-    "proj/": true,
-    "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
-    "proj/notes.txt": "x\n"
+    ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+    "proj/": true
    },
    "tables": {}
   },
@@ -191,6 +217,41 @@
      }
     ]
    }
+  },
+  "gitcache": {
+   "files": {
+    ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+    ".harnesstap/": true,
+    ".harnesstap/cache/": true,
+    ".harnesstap/cache/sources/": true,
+    ".harnesstap/cache/sources/acme/": true,
+    ".harnesstap/cache/sources/acme/skills/": true,
+    ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n",
+    ".harnesstap/cache/sources/acme/skills/old.txt": "old\n",
+    ".harnesstap/cache/sources/acme/skills.incoming/": true,
+    ".harnesstap/cache/sources/acme/skills.incoming/stale.txt": "x\n",
+    ".harnesstap/cache/sources/acme/skills.previous/": true,
+    ".harnesstap/cache/sources/acme/skills.previous/stale.txt": "x\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "gitsession": {
+   "files": {
+    ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+    ".harnesstap/": true,
+    ".harnesstap/github-session.json": "{\"clientId\":\"c\",\"accessToken\":\"tok\"}\n",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "apm": {
+   "files": {
+    "proj/": true,
+    "proj/apm.yml": "name: proj\nversion: 1.0.0\n",
+    "proj/notes.txt": "x\n"
+   },
+   "tables": {}
   },
   "apmdeps": {
    "files": {
@@ -6580,6 +6641,835 @@
    "code": 0
   },
   {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "stdout": "DISCOVERED SKILLS\n\n  Alpha [general]\n  beta [general]\n  caveman [general]\n    The later one wins.\n  Émile [deep]\n    Search in steps: search, timeline\n  grill-me [general]\n    Grill the plan.\n  zeta [general]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"source\": \"acme/skills\",\n  \"namespace\": \"acme/skills\",\n  \"primary\": \"skill-package\",\n  \"skills\": [\n    {\n      \"name\": \"Alpha\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \".agents/skills/alpha\",\n      \"skillMdRelative\": \".agents/skills/alpha/SKILL.md\"\n    },\n    {\n      \"name\": \"beta\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/upper\",\n      \"skillMdRelative\": \"skills/upper/SKILL.md\"\n    },\n    {\n      \"name\": \"caveman\",\n      \"description\": \"The later one wins.\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \".agents/skills/caveman\",\n      \"skillMdRelative\": \".agents/skills/caveman/SKILL.md\"\n    },\n    {\n      \"name\": \"Émile\",\n      \"description\": \"Search in steps: search, timeline\",\n      \"category\": \"deep\",\n      \"skillDirRelative\": \"skills/deep/a/b\",\n      \"skillMdRelative\": \"skills/deep/a/b/SKILL.md\"\n    },\n    {\n      \"name\": \"grill-me\",\n      \"description\": \"Grill the plan.\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/grill-me\",\n      \"skillMdRelative\": \"skills/grill-me/SKILL.md\"\n    },\n    {\n      \"name\": \"zeta\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/zeta\",\n      \"skillMdRelative\": \"skills/zeta/SKILL.md\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills"
+   ],
+   "stdout": "",
+   "stderr": "Error: Scope required. Pass --global or --project.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--skill",
+    "caveman",
+    "-y"
+   ],
+   "stdout": "",
+   "stderr": "Error: Scope required. Pass --global or --project.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Scope required. Pass --global or --project.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/plain"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: unknown). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/plain/": true,
+     ".harnesstap/cache/sources/acme/plain/.git/": true,
+     ".harnesstap/cache/sources/acme/plain/README.md": "# plain\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/plugin",
+    "--list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: plugin-source). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/plugin/": true,
+     ".harnesstap/cache/sources/acme/plugin/.claude-plugin/": true,
+     ".harnesstap/cache/sources/acme/plugin/.claude-plugin/plugin.json": "{\"name\":\"p\"}\n",
+     ".harnesstap/cache/sources/acme/plugin/.git/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/apm"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: project-config). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/apm/": true,
+     ".harnesstap/cache/sources/acme/apm/.git/": true,
+     ".harnesstap/cache/sources/acme/apm/apm.yml": "name: x\nversion: 1.0.0\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/rules",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Source is not a skill package (detected: harness-project). Use a repo with skills/ or .agents/skills/ containing SKILL.md files.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/rules/": true,
+     ".harnesstap/cache/sources/acme/rules/.cursor/": true,
+     ".harnesstap/cache/sources/acme/rules/.cursor/rules/": true,
+     ".harnesstap/cache/sources/acme/rules/.cursor/rules/a.mdc": "---\ndescription: a\n---\nBe brief.\n",
+     ".harnesstap/cache/sources/acme/rules/.git/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/empty"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/acme/empty.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach https://github.com/acme/nope.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--global",
+    "--all",
+    "-y"
+   ],
+   "stdout": "",
+   "stderr": "Error: Malformed resource frontmatter: $HOME/.harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--harness",
+    "cursor"
+   ],
+   "stdout": "",
+   "stderr": "Error: Scope required. Pass --global or --project.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "env": {
+    "GH_TOKEN": "t"
+   },
+   "stdout": "DISCOVERED SKILLS\n\n  Alpha [general]\n  beta [general]\n  caveman [general]\n    The later one wins.\n  Émile [deep]\n    Search in steps: search, timeline\n  grill-me [general]\n    Grill the plan.\n  zeta [general]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[34mDISCOVERED SKILLS\u001b[39m\n\n  \u001b[96mAlpha\u001b[39m \u001b[34m[general]\u001b[39m\n  \u001b[96mbeta\u001b[39m \u001b[34m[general]\u001b[39m\n  \u001b[96mcaveman\u001b[39m \u001b[34m[general]\u001b[39m\n\u001b[34m    The later one wins.\u001b[39m\n  \u001b[96mÉmile\u001b[39m \u001b[34m[deep]\u001b[39m\n\u001b[34m    Search in steps: search, timeline\u001b[39m\n  \u001b[96mgrill-me\u001b[39m \u001b[34m[general]\u001b[39m\n\u001b[34m    Grill the plan.\u001b[39m\n  \u001b[96mzeta\u001b[39m \u001b[34m[general]\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;107;114;128mDISCOVERED SKILLS\u001b[39m\n\n  \u001b[38;2;59;130;246mAlpha\u001b[39m \u001b[38;2;107;114;128m[general]\u001b[39m\n  \u001b[38;2;59;130;246mbeta\u001b[39m \u001b[38;2;107;114;128m[general]\u001b[39m\n  \u001b[38;2;59;130;246mcaveman\u001b[39m \u001b[38;2;107;114;128m[general]\u001b[39m\n\u001b[38;2;107;114;128m    The later one wins.\u001b[39m\n  \u001b[38;2;59;130;246mÉmile\u001b[39m \u001b[38;2;107;114;128m[deep]\u001b[39m\n\u001b[38;2;107;114;128m    Search in steps: search, timeline\u001b[39m\n  \u001b[38;2;59;130;246mgrill-me\u001b[39m \u001b[38;2;107;114;128m[general]\u001b[39m\n\u001b[38;2;107;114;128m    Grill the plan.\u001b[39m\n  \u001b[38;2;59;130;246mzeta\u001b[39m \u001b[38;2;107;114;128m[general]\u001b[39m\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "git",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "DISCOVERED SKILLS\n\n  Alpha [general]\n  beta [general]\n  caveman [general]\n    The later one wins.\n  Émile [deep]\n    Search in steps: search, timeline\n  grill-me [general]\n    Grill the plan.\n  zeta [general]\n",
+   "stderr": "(node:4018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "gitcache",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list"
+   ],
+   "stdout": "DISCOVERED SKILLS\n\n  Alpha [general]\n  beta [general]\n  caveman [general]\n    The later one wins.\n  Émile [deep]\n    Search in steps: search, timeline\n  grill-me [general]\n    Grill the plan.\n  zeta [general]\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "gitsession",
+   "args": [
+    "add",
+    "acme/skills",
+    "--list",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"source\": \"acme/skills\",\n  \"namespace\": \"acme/skills\",\n  \"primary\": \"skill-package\",\n  \"skills\": [\n    {\n      \"name\": \"Alpha\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \".agents/skills/alpha\",\n      \"skillMdRelative\": \".agents/skills/alpha/SKILL.md\"\n    },\n    {\n      \"name\": \"beta\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/upper\",\n      \"skillMdRelative\": \"skills/upper/SKILL.md\"\n    },\n    {\n      \"name\": \"caveman\",\n      \"description\": \"The later one wins.\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \".agents/skills/caveman\",\n      \"skillMdRelative\": \".agents/skills/caveman/SKILL.md\"\n    },\n    {\n      \"name\": \"Émile\",\n      \"description\": \"Search in steps: search, timeline\",\n      \"category\": \"deep\",\n      \"skillDirRelative\": \"skills/deep/a/b\",\n      \"skillMdRelative\": \"skills/deep/a/b/SKILL.md\"\n    },\n    {\n      \"name\": \"grill-me\",\n      \"description\": \"Grill the plan.\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/grill-me\",\n      \"skillMdRelative\": \"skills/grill-me/SKILL.md\"\n    },\n    {\n      \"name\": \"zeta\",\n      \"description\": \"\",\n      \"category\": \"general\",\n      \"skillDirRelative\": \"skills/zeta\",\n      \"skillMdRelative\": \"skills/zeta/SKILL.md\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/.agents/skills/caveman/SKILL.md": "---\nname: caveman\ndescription: The later one wins.\n---\n",
+     ".harnesstap/cache/sources/acme/skills/.git/": true,
+     ".harnesstap/cache/sources/acme/skills/README.md": "# skills\n",
+     ".harnesstap/cache/sources/acme/skills/skills/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/.hidden/SKILL.md": "---\nname: hidden\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/deep/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/deep/a/b/SKILL.md": "---\nname: Émile\ndescription: Search in steps: search, timeline\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/notes.txt": "x\n",
+     ".harnesstap/cache/sources/acme/skills/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/skills/skills/upper/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/upper/SKILL.md": "---\nname: beta\ndescription: 42\n---\n",
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/": true,
+     ".harnesstap/cache/sources/acme/skills/skills/zeta/SKILL.md": "# No frontmatter\n",
+     ".harnesstap/github-session.json": "{\"clientId\":\"c\",\"accessToken\":\"tok\"}\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
    "state": "apm",
    "args": [
     "compile"
@@ -7394,7 +8284,7 @@
        "id": "<id>",
        "git_origin": "",
        "local_id": "path:$HOME",
-       "name": "318",
+       "name": "337",
        "local_path": "$HOME",
        "tracked_at": "",
        "created_at": "<ts>"

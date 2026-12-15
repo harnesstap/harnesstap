@@ -14,10 +14,12 @@ use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success,
 use crate::Host;
 use crate::commander::ActionCall;
 
+mod add;
 mod apply;
 mod apply_local;
 mod audit;
 mod auth;
+mod clone;
 mod config;
 mod create;
 mod environment;

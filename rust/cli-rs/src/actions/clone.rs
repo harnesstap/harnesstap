@@ -1,0 +1,280 @@
+//! `refreshGitSource` (`src/plugins/refresh.ts`) without a ref, as `resolveSkillPackageCheckout`
+//! runs it: git through `spawnCommand` (`gitCommandEnv`, `resolveCommandTimeoutMs`) with the
+//! GitHub token `resolveGithubAccessToken` finds (`src/services/github-credentials.ts`). Every
+//! failure (an exit code, a spawn error, the timeout, a stall, `rev-parse`) ends in
+//! `mapGitStderr(stderr, url)`, which is `Couldn't reach <url>.` for anything git prints.
+
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::thread::sleep;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use emit_rs::js::trim;
+use js_json_rs::JsonValue;
+
+use super::Ctx;
+
+/// What a child sees from the host: the front door's own environment in a real run, so this
+/// only changes anything for the tests' hosts.
+const CHILD_ENV: &[&str] = &[
+    "HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_STATE_HOME",
+    "GH_CONFIG_DIR",
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GIT_CONFIG_GLOBAL",
+    "GIT_CONFIG_COUNT",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "no_proxy",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "GIT_HTTP_LOW_SPEED_LIMIT",
+    "GIT_HTTP_LOW_SPEED_TIME",
+];
+
+/// `resolveGithubAccessToken().token`: the environment, a usable `github-session.json`, then
+/// `gh auth token`. `None` hands back (a session file `JSON.parse` reads differently).
+pub(super) fn github_token(ctx: &Ctx) -> Option<Option<String>> {
+    for name in ["HARNESSTAP_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"] {
+        if let Some(value) = ctx.host.var(name) {
+            let value = trim(&value);
+            if !value.is_empty() {
+                return Some(Some(value.to_owned()));
+            }
+        }
+    }
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let path = db_rs::paths::posix_join(&[&dir, "github-session.json"]);
+    if let Ok(bytes) = fs::read(&path) {
+        let text = String::from_utf8_lossy(&bytes);
+        if let Ok(session) = js_json_rs::parse_bounded(&text)? {
+            // `isSession`, then `sessionTokenUsable`.
+            let token = match (session.get("clientId"), session.get("accessToken")) {
+                (Some(JsonValue::String(_)), Some(JsonValue::String(t))) if !t.is_empty() => {
+                    Some(t)
+                }
+                _ => None,
+            };
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs() as f64;
+            let expired = matches!(session.get("accessTokenExpiresAt"), Some(JsonValue::Number(at)) if *at <= now + 30.0);
+            if let Some(token) = token.filter(|_| !expired) {
+                return Some(Some(token.clone()));
+            }
+        }
+    }
+    Some(gh_token(ctx))
+}
+
+/// `readGhCliToken`: `gh auth token` within 3 s.
+fn gh_token(ctx: &Ctx) -> Option<String> {
+    let child = child(ctx, "gh")
+        .args(["auth", "token"])
+        .stdout(Stdio::piped())
+        .spawn()
+        .ok()?;
+    let (ok, stdout) = wait(child, Duration::from_secs(3))?;
+    let token = trim(&stdout);
+    (ok && !token.is_empty()).then(|| token.to_owned())
+}
+
+/// What a clone gave: the inspection of the checkout, or the error message.
+pub(super) enum Refreshed<T> {
+    Done(T),
+    Failed(String),
+}
+
+/// `refreshGitSource({ url, targetDir })`. `inspect` reads the staged checkout before it
+/// replaces `target` (what the original reads at `target` once it has); its `None` removes
+/// what this run made and hands back, leaving `target` as it was. `None` also when the staging
+/// folder cannot be made.
+pub(super) fn refresh<T>(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+    inspect: impl FnOnce(&str) -> Option<T>,
+) -> Option<Refreshed<T>> {
+    let staging = format!("{target}.incoming");
+    let staged = Path::new(&staging);
+    if !staged.is_absolute() {
+        return None;
+    }
+    // The first folder `mkdirSync` makes: what a hand-back removes.
+    let made: Option<PathBuf> = staged
+        .ancestors()
+        .take_while(|p| fs::symlink_metadata(p).is_err())
+        .last()
+        .map(Path::to_path_buf);
+    if staged.exists() {
+        let _ = fs::remove_dir_all(staged).or_else(|_| fs::remove_file(staged));
+    }
+    fs::create_dir_all(staged).ok()?;
+    let limit = timeout(ctx);
+    let failed = || {
+        let _ = fs::remove_dir_all(staged);
+        Some(Refreshed::Failed(format!("Couldn't reach {url}.")))
+    };
+    let ok = |args: &[&str], limit| git(ctx, token, args, limit).is_some_and(|(ok, _)| ok);
+    // The sha goes to `importSkillPackage`, which no answered run reaches yet.
+    if !ok(&["clone", "--depth", "1", url, &staging], limit)
+        || !ok(
+            &["-C", &staging, "rev-parse", "HEAD"],
+            Duration::from_secs(60),
+        )
+    {
+        return failed();
+    }
+    let Some(found) = inspect(&staging) else {
+        let _ = fs::remove_dir_all(made.as_deref().unwrap_or(staged));
+        return None;
+    };
+    let backup = format!("{target}.previous");
+    let (backup, target_path) = (Path::new(&backup), Path::new(target));
+    if backup.exists() {
+        let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
+    }
+    if target_path.exists() {
+        fs::rename(target_path, backup).ok()?;
+    }
+    fs::rename(staged, target_path).ok()?;
+    let previous_catalog = backup.join("catalog.json");
+    let next_catalog = target_path.join("catalog.json");
+    if previous_catalog.exists() && !next_catalog.exists() {
+        let _ = fs::copy(&previous_catalog, &next_catalog);
+    }
+    if backup.exists() {
+        let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
+    }
+    Some(Refreshed::Done(found))
+}
+
+/// `resolveCommandTimeoutMs` of a git network call: `HARNESSTAP_GIT_TIMEOUT_SECONDS`, else 60 s.
+fn timeout(ctx: &Ctx) -> Duration {
+    ctx.host
+        .var("HARNESSTAP_GIT_TIMEOUT_SECONDS")
+        .and_then(|raw| trim(&raw).parse::<f64>().ok())
+        .filter(|s| s.is_finite() && *s > 0.0)
+        .map_or(Duration::from_secs(60), |s| {
+            Duration::from_millis((s * 1000.0).round() as u64)
+        })
+}
+
+/// `githubGitHttpAuthorizationHeader`'s base64.
+fn base64(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |n, (i, b)| n | u32::from(*b) << (16 - 8 * i));
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(char::from(ALPHABET[(n >> (18 - 6 * i) & 63) as usize]));
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// git with `githubGitConfigArgs(token)` and `gitCommandEnv()`: whether it exited 0, `None`
+/// when it could not start or was stopped at `limit`.
+fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option<(bool, String)> {
+    let mut command = child(ctx, "git");
+    command.args(["-c", "protocol.file.allow=always"]);
+    let token: String = token.unwrap_or("").replace(['\r', '\n'], "");
+    // The original passes these as `-c` arguments; through the environment the token stays
+    // out of the process list, and git reads the same configuration. They follow any entries
+    // the environment already counts; a count git cannot read fails the clone either way.
+    let count = ctx.host.var("GIT_CONFIG_COUNT");
+    let first = count
+        .as_deref()
+        .map_or(Some(0), |c| c.parse::<usize>().ok());
+    if let Some(first) = first.filter(|_| !token.is_empty()) {
+        let header = base64(format!("x-access-token:{token}").as_bytes());
+        let key = "http.https://github.com/.extraheader";
+        let values = [String::new(), format!("AUTHORIZATION: basic {header}")];
+        for (i, value) in values.iter().enumerate() {
+            command
+                .env(format!("GIT_CONFIG_KEY_{}", first + i), key)
+                .env(format!("GIT_CONFIG_VALUE_{}", first + i), value);
+        }
+        command.env("GIT_CONFIG_COUNT", (first + 2).to_string());
+    }
+    command
+        .args(args)
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GCM_INTERACTIVE", "never")
+        .stdout(Stdio::null());
+    for (name, default) in [
+        ("GIT_HTTP_LOW_SPEED_LIMIT", "1000"),
+        ("GIT_HTTP_LOW_SPEED_TIME", "30"),
+    ] {
+        if ctx.host.var(name).is_none() {
+            command.env(name, default);
+        }
+    }
+    wait(command.spawn().ok()?, limit)
+}
+
+fn child(ctx: &Ctx, program: &str) -> Command {
+    let mut command = Command::new(program);
+    for name in CHILD_ENV {
+        match ctx.host.var(name) {
+            Some(value) => command.env(name, value),
+            None => command.env_remove(name),
+        };
+    }
+    command.stdin(Stdio::null()).stderr(Stdio::null());
+    command
+}
+
+/// Waits for `child` up to `limit`, reading its stdout as it goes; kills it at the limit.
+fn wait(mut child: Child, limit: Duration) -> Option<(bool, String)> {
+    let reader = child.stdout.take().map(|mut out| {
+        std::thread::spawn(move || {
+            let mut text = String::new();
+            let _ = out.read_to_string(&mut text);
+            text
+        })
+    });
+    let start = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                let stdout = reader.and_then(|r| r.join().ok()).unwrap_or_default();
+                return Some((status.success(), stdout));
+            }
+            Ok(None) if start.elapsed() < limit => sleep(Duration::from_millis(10)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::base64;
+
+    #[test]
+    fn base64_pads_like_buffer() {
+        assert_eq!(base64(b"x-access-token:t"), "eC1hY2Nlc3MtdG9rZW46dA==");
+        assert_eq!(base64(b"ab"), "YWI=");
+        assert_eq!(base64(b"abc"), "YWJj");
+    }
+}

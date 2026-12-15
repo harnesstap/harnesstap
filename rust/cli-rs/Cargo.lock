@@ -145,6 +145,7 @@ dependencies = [
  "collate-rs",
  "db-rs",
  "emit-rs",
+ "frontmatter-rs",
  "fs-layer-rs",
  "harness-rs",
  "harness-scope-rs",
