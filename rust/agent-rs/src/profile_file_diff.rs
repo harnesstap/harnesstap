@@ -533,8 +533,8 @@ fn apply_resource_scope(
     current: Option<String>,
 ) -> Option<(String, Option<String>)> {
     let mcp = kind == "mcp_server" && is_mcp_config_path(relative, root);
-    if !mcp && !(HOST_CONFIG_DIFF_TYPES.contains(&kind) && is_mergeable_host_config_path(relative))
-    {
+    let host = HOST_CONFIG_DIFF_TYPES.contains(&kind) && is_mergeable_host_config_path(relative);
+    if !mcp && !host {
         return Some((expected.to_owned(), current));
     }
     let scope = |content: &str| match kind {
