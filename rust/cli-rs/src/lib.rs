@@ -12,6 +12,7 @@ pub mod apply_summary;
 pub mod catalog;
 pub mod commander;
 pub mod host_plugin_view_policy;
+mod mcp_registry;
 pub mod plugin_apply_source;
 pub mod tree;
 

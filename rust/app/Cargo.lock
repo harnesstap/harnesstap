@@ -267,6 +267,8 @@ name = "cloud-rs"
 version = "0.1.0"
 dependencies = [
  "emit-rs",
+ "serde_json",
+ "ureq",
  "url",
 ]
 
