@@ -6,6 +6,8 @@
 // unsets; the colored runs). It records the files under HOME and every database row before the
 // argv (paths as $HOME, once per state) and, when the argv changed them, after it, with stdout
 // and stderr (ULIDs as <id>, times as <ts>). Writes tests/fixtures/cluster-runs.json.
+// A gzip file (a workspace archive, whatever its name) that `tar -xzf` reads is recorded as its
+// members (`$tar`: folders and contents), since its bytes hold member times.
 // `add` clones from the git repositories in `repos`, made under /tmp/ht-cli-add-repos (the
 // tests make them again from the JSON): the `git` states' .gitconfig sends https://github.com/
 // there through file://. Only the folder of a clone's .git is recorded.
@@ -15,7 +17,8 @@
 //   docker run --rm --network none --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-cluster-fixtures.mjs'
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, symlinkSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -139,6 +142,13 @@ const states = {
     hashes: true,
   },
   gitpcclash: { files: { ...gitconfig, ".agents/skills/caveman/SKILL.md": "mine\n" }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
+  // Workspace exports (states last, so the indices above stay put): no database, an output that
+  // exists, a plugin, an environment, a harness preference with an active profile pointer.
+  wsnodb: {},
+  wsexists: { files: { "proj/s.tar.gz": "old\n" } },
+  wsplugin: { setup: [["plugin", "create", "mine"]] },
+  wsenv: { sql: "INSERT INTO environments (id, name, created_at, updated_at) VALUES ('01J0000000000000000000ENV1', 'staging', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');" },
+  wspref: { files: { ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n" }, setup: [["harness", "set", "--harnesses", "cursor"]] },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -301,6 +311,18 @@ const argvs = {
     pcc("--all", "--version", "2.0.0", "--on-conflict", "merge"),
   ],
   gitpcclash: [pcc("--all", "--install", "--global"), pcc("--all")],
+  wsnodb: [
+    exp("./s.tar.gz", "--include-plugins"), exp("s.tar.gz", "--embed-plugins", "--format", "json"), exp("S.TAR.GZ"),
+    exp("state.json"), exp("state.json", "--include-plugins", "--format", "json"), exp("x.JSON"), exp("x.ap.json"),
+    exp("out", "--workspace"), exp("--workspace"), exp("-o", "sub/dir/s.tar.gz"), exp("x.zip", "--workspace"),
+    exp("x", "--workspace", "--single-file"), exp(".json"), exp("/s.tar.gz"), exp("s.tar.gz", "--format", "xml"),
+    exp("s.tar.gz", "--plugin", ""), exp("~/s.tar.gz"), c(["m", "export", "s.tar.gz", "--include-plugins"]),
+    ...colored(["migrate", "export", "c.tar.gz"]),
+  ],
+  wsexists: [exp("./s.tar.gz"), exp("./s.tar.gz", "--format", "json")],
+  wsplugin: [exp("./s.tar.gz", "--include-plugins"), exp("s.json")],
+  wsenv: [exp("./s.tar.gz"), exp("s.json", "--include-plugins")],
+  wspref: [exp("./s.tar.gz"), exp("s.json"), exp("s.json", "--format", "json"), exp("s.tar.gz", "--include-plugins", "--format", "json")],
 };
 
 function normHome(text, home) {
@@ -310,6 +332,29 @@ function normHome(text, home) {
 const normAll = (text, home) => normHome(text, home)
   .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
   .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
+// The members of a gzipped tar (folders as `true`, files as text), or null when `tar` cannot read it.
+function untar(file) {
+  const dir = mkdtempSync(join(tmpdir(), "ht-untar-"));
+  try {
+    execFileSync("tar", ["-xzf", file, "-C", dir], { stdio: "ignore" });
+    const out = {};
+    const walk = (d, rel) => {
+      for (const name of readdirSync(d).sort()) {
+        const full = join(d, name);
+        if (statSync(full).isDirectory()) {
+          out[`${rel}${name}/`] = true;
+          walk(full, `${rel}${name}/`);
+        } else out[`${rel}${name}`] = readFileSync(full, "utf8");
+      }
+    };
+    walk(dir, "");
+    return out;
+  } catch {
+    return null;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 function snapshot(home, norm) {
   const out = {};
   const walk = (dir, rel) => {
@@ -322,7 +367,10 @@ function snapshot(home, norm) {
         out[`${r}/`] = true;
         if (!/^\.harnesstap\/cache\/sources\/.*\/\.git$/.test(r)) walk(full, `${r}/`);
       } else {
-        out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
+        const head = readFileSync(full).subarray(0, 2);
+        const members = head[0] === 0x1f && head[1] === 0x8b ? untar(full) : null;
+        if (members) out[r] = { $tar: members };
+        else out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
       }
     }
   };

@@ -800,6 +800,13 @@ fn harness_snapshot(home: &str) -> Value {
                 .any(|x| name.ends_with(x))
             {
                 files.insert(path, json!("<db>"));
+            } else if let Some(members) = std::fs::read(e.path())
+                .unwrap()
+                .starts_with(&[0x1f, 0x8b])
+                .then(|| untar(&e.path()))
+                .flatten()
+            {
+                files.insert(path, json!({ "$tar": members }));
             } else {
                 let bytes = std::fs::read(e.path()).unwrap();
                 let content = match String::from_utf8(bytes) {
@@ -811,6 +818,28 @@ fn harness_snapshot(home: &str) -> Value {
                 files.insert(path, content);
             }
         }
+    }
+    /// The members of a gzipped tar (`untar` in `make-cluster-fixtures.mjs`), or `None` when `tar`
+    /// cannot read it.
+    fn untar(file: &std::path::Path) -> Option<serde_json::Map<String, Value>> {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("ht-untar-rs-{}-{n}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ok = std::process::Command::new("tar")
+            .arg("-xzf")
+            .arg(file)
+            .arg("-C")
+            .arg(&dir)
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success());
+        let mut members = serde_json::Map::new();
+        if ok {
+            walk(&dir, "", &mut members);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+        ok.then_some(members)
     }
     let mut files = serde_json::Map::new();
     walk(std::path::Path::new(home), "", &mut files);
@@ -4972,8 +5001,9 @@ fn refusal_runs_match_the_original() {
 /// `migrate export`, `migrate import`, `mirror` and `resource sync`, with no database, an empty
 /// one, a library (a plugin and a scanned resource), an `apm.yml` with and without
 /// dependencies, project harnesses (an empty list too), a global preference, detected harnesses
-/// with and without resources and a plugin source, under colors. An answered run must print and
-/// leave what the original did (the project row and harnesses `mirror` records included); a run
+/// with and without resources, a plugin source, and workspace exports (a fresh library, a
+/// plugin, an environment, an output that exists, a harness preference with an active profile
+/// pointer), under colors. An answered run must print and leave what the original did (the project row and harnesses `mirror` records included); a run
 /// handed back must leave every file and row untouched.
 #[test]
 fn cluster_runs_match_the_original() {
@@ -5056,7 +5086,8 @@ fn cluster_runs_match_the_original() {
         failures.join("\n")
     );
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
-    // or workspace export, no scope), an existing source or import file, an `add` that would
+    // export, a workspace export of a library with plugins or environments, to an existing
+    // output, a name starting with a dot or a path under `/`), an existing source or import file, an `add` that would
     // install (`--global`, `--harness`), print in color or meets a link, a `plugin create
     // --from` with `--exclude-category`, `--install --method copy`, another locale, color, a
     // category it does not read, a link in the checkout or where a link goes, a path or a Git
@@ -5075,8 +5106,6 @@ fn cluster_runs_match_the_original() {
             "[nodb] add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] migrate export --plugin ,",
             "[nodb] migrate export x --resource skill:a",
-            "[nodb] migrate export ./s.tar.gz",
-            "[nodb] migrate export",
             "[nodb] migrate export x --plugin nope --format xml",
             "[nodb] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] migrate import .",
@@ -5100,8 +5129,6 @@ fn cluster_runs_match_the_original() {
             "[nodb] resource sync formatter@m {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] migrate export --plugin ,",
             "[empty] migrate export x --resource skill:a",
-            "[empty] migrate export ./s.tar.gz",
-            "[empty] migrate export",
             "[empty] migrate export x --plugin nope --format xml",
             "[empty] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] migrate import .",
@@ -5178,6 +5205,17 @@ fn cluster_runs_match_the_original() {
             "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[gitpcclash] plugin create x --from acme/clean --all --install --global",
+            "[wsnodb] migrate export .json",
+            "[wsnodb] migrate export /s.tar.gz",
+            "[wsnodb] migrate export s.tar.gz --format xml",
+            "[wsnodb] migrate export s.tar.gz --plugin ",
+            "[wsnodb] migrate export c.tar.gz {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[wsexists] migrate export ./s.tar.gz",
+            "[wsexists] migrate export ./s.tar.gz --format json",
+            "[wsplugin] migrate export ./s.tar.gz --include-plugins",
+            "[wsplugin] migrate export s.json",
+            "[wsenv] migrate export ./s.tar.gz",
+            "[wsenv] migrate export s.json --include-plugins",
         ]
     );
 }
