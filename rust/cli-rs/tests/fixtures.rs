@@ -3881,7 +3881,7 @@ fn profile_runs_match_the_original() {
             "[pv-cursor] profile preview nope --scope both --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 278, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 288, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -5330,6 +5330,186 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
         }
     }
     let _ = std::fs::remove_dir_all(base);
+}
+
+/// A host for `profile use`: which streams are terminals, and changes to the environment.
+struct UseHost<'a> {
+    in_home: InHome,
+    tty: [bool; 3],
+    env: &'a [(&'a str, Option<&'a str>)],
+}
+
+impl Host for UseHost<'_> {
+    fn var(&self, name: &str) -> Option<String> {
+        match self.env.iter().find(|(key, _)| *key == name) {
+            Some((_, value)) => value.map(str::to_string),
+            None => self.in_home.var(name),
+        }
+    }
+    fn stdout_is_tty(&self) -> bool {
+        self.tty[0]
+    }
+    fn stderr_is_tty(&self) -> bool {
+        self.tty[1]
+    }
+    fn stdin_is_tty(&self) -> bool {
+        self.tty[2]
+    }
+    fn cwd(&self) -> Option<String> {
+        self.in_home.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+/// `profile use` writes the user's harness files: in every output mode, a run handed back to
+/// the original leaves each file and row as it was.
+#[test]
+fn profile_use_hands_back_before_its_first_write() {
+    const COLOR: &[(&str, Option<&str>)] = &[("NO_COLOR", None), ("FORCE_COLOR", Some("1"))];
+    const TTY: &[(&str, Option<&str>)] = &[
+        ("NO_COLOR", None),
+        ("FORCE_COLOR", None),
+        ("TERM", Some("xterm-256color")),
+        ("CI", None),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const PLAIN_TTY: &[(&str, Option<&str>)] = &[
+        ("NO_COLOR", Some("1")),
+        ("FORCE_COLOR", None),
+        ("TERM", Some("xterm-256color")),
+        ("CI", None),
+        ("HARNESSTAP_NO_INTERACTIVE", None),
+    ];
+    const TELEMETRY: &[(&str, Option<&str>)] = &[("HARNESSTAP_TELEMETRY", Some("1"))];
+    type Mode<'a> = (
+        &'a str,
+        [bool; 3],
+        &'a [(&'a str, Option<&'a str>)],
+        &'a [&'a str],
+    );
+    let modes: [Mode; 9] = [
+        ("piped", [false; 3], &[], &[]),
+        ("color", [false; 3], COLOR, &[]),
+        ("color json", [false; 3], COLOR, &["--format", "json"]),
+        ("color off by flag", [false; 3], COLOR, &["--no-color"]),
+        ("tty", [true; 3], TTY, &[]),
+        ("tty json", [true; 3], TTY, &["--format", "json"]),
+        ("plain tty", [true; 3], PLAIN_TTY, &[]),
+        ("stdin tty", [false, false, true], TTY, &[]),
+        ("telemetry", [false; 3], TELEMETRY, &[]),
+    ];
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+        .expect("fixtures/profile-runs.json");
+    let base = "/tmp/ht-cli-use-modes-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let mut failures = Vec::new();
+    // Per mode: handed back, answered, answered after writing.
+    let mut counts = Vec::new();
+    for (m, (mode, tty, env, extra)) in modes.into_iter().enumerate() {
+        let mut count = [0; 3];
+        for (i, run) in fixtures.runs.iter().enumerate() {
+            if !run.state.starts_with("go") || !run.env.is_empty() {
+                continue;
+            }
+            let mut args = run.args.clone();
+            if !args.iter().any(|a| a == "--format") || extra != ["--format", "json"] {
+                args.extend(extra.iter().map(|a| a.to_string()));
+            }
+            std::fs::create_dir_all(format!("{base}/{m}-{i}/proj")).unwrap();
+            let home = real(&format!("{base}/{m}-{i}"));
+            rebuild(&home, &fixtures.states[&run.state]);
+            let before = harness_snapshot(&home);
+            let mut host = UseHost {
+                in_home: InHome {
+                    cwd: real(&format!("{home}/proj")),
+                    home: home.clone(),
+                },
+                tty,
+                env,
+            };
+            let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+            let wrote = harness_snapshot(&home) != before;
+            match outcome {
+                Outcome::Original => {
+                    count[0] += 1;
+                    if wrote {
+                        failures.push(format!("{mode}: [{}] {args:?}", run.state));
+                    }
+                }
+                _ => {
+                    count[1] += 1;
+                    count[2] += usize::from(wrote);
+                }
+            }
+        }
+        counts.push((mode, count));
+    }
+    assert!(
+        failures.is_empty(),
+        "handed back after a write: {failures:#?}"
+    );
+    let wrote = |mode: &str| counts.iter().find(|(m, _)| *m == mode).unwrap().1[2];
+    // The modes that answer do write, so the check above covers real applies.
+    for mode in ["piped", "plain tty", "stdin tty", "telemetry"] {
+        assert!(wrote(mode) > 10, "{mode}: {counts:?}");
+    }
+    assert_eq!(wrote("color"), 0, "{counts:?}");
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// A write that fails once others are on disk (a rule name longer than a file name may be) is
+/// answered as a failure: handing it back would run the original over a half-written HOME.
+#[test]
+fn profile_use_that_fails_midway_is_not_handed_back() {
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+        .expect("fixtures/profile-runs.json");
+    let mut state = fixtures.states["go"].clone();
+    let resource = state["tables"]["resources"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["id"] == "01J00000000000000000RESSTY")
+        .unwrap();
+    resource["name"] = json!("x".repeat(300));
+    for format in [None, Some("json")] {
+        let base = format!("/tmp/ht-cli-use-midway-rs-{}", format.unwrap_or("text"));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+        let home = real(&base);
+        rebuild(&home, &state);
+        let before = harness_snapshot(&home);
+        let mut host = UseHost {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            tty: [false; 3],
+            env: &[],
+        };
+        let mut args: Vec<String> = ["profile", "use", "work"].map(String::from).to_vec();
+        args.extend(
+            format
+                .iter()
+                .flat_map(|f| ["--format".into(), f.to_string()]),
+        );
+        match cli_rs::run(&mut host, "dist/bin.js", &args, &package_version()) {
+            Outcome::Original => panic!("{args:?} handed back"),
+            outcome => {
+                let shown = format!("{outcome:?}");
+                assert!(shown.contains("code: 1"), "{shown}");
+                assert!(shown.contains("File name too long"), "{shown}");
+            }
+        }
+        assert_ne!(
+            harness_snapshot(&home),
+            before,
+            "{args:?} failed before writing"
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }
 
 /// `tests/fixtures/refusal-runs.json` (`make-refusal-fixtures.mjs`): the refusals of

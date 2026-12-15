@@ -134,6 +134,9 @@ const states = {
   "go-broken": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/plugins/installed_plugins.json": "{ broken", ".cursor/mcp.json": "{ broken" } },
   "go-odd": { sql: usable, files: { ...pointer("work"), ".claude/plugins/installed_plugins.json": "{\"version\":2,\"plugins\":{\"a@b\":5}}" } },
   "use-locked": { sql: usable, files: { ".harnesstap/profile-apply.lock": "4242\n" } },
+  // Signed in, and with a registered catalog: nothing changes for a profile the library holds.
+  "go-signed": { sql: usable, files: { ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}" } },
+  "go-registered": { sql: usable, files: { ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -242,6 +245,8 @@ const argvs = {
   "go-odd": [go("servers"), go("work")],
   "use-locked": [go("work"), go("work", ...asJson), use("work"), use("work", ...asJson), use("nope")],
   "pv-cursor": [pv("nope"), pv("nope", "--scope", "project"), pv("nope", ...both, ...asJson)],
+  "go-signed": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
+  "go-registered": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
 };
 
 function normHome(text, home) {
