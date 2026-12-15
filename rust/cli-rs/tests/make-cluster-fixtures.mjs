@@ -300,15 +300,18 @@ function snapshot(home, norm) {
   }
   return JSON.parse(norm(JSON.stringify({ files: out, tables }), home));
 }
-// Content hashes (and so blob names) of imported skills carry the import time: blobs are keyed
-// by their content and every sha256 hex is `<hash>` (`without_hashes` in fixtures.rs).
+// Content hashes (and so blob names) of imported skills carry the import time: the blobs are
+// one sorted list of their contents (so their count is kept) and every sha256 hex is `<hash>`
+// (`without_hashes` in fixtures.rs, which also checks each blob against its row).
+const BLOBS = ".harnesstap/blobs/sha256/<blobs>";
 function withoutHashes(snap) {
   const files = {};
+  const blobs = [];
   for (const [path, content] of Object.entries(snap.files)) {
-    const blob = /^\.harnesstap\/blobs\/sha256\/[0-9a-f]{2}\/[0-9a-f]{64}$/.test(path);
-    const key = blob ? `.harnesstap/blobs/sha256/<blob ${JSON.stringify(content)}>` : path.replace(/^(\.harnesstap\/blobs\/sha256\/)[0-9a-f]{2}\/$/, "$1<h2>/");
-    files[key] = content;
+    if (/^\.harnesstap\/blobs\/sha256\/[0-9a-f]{2}\/[0-9a-f]{64}$/.test(path)) blobs.push(content);
+    else files[path.replace(/^(\.harnesstap\/blobs\/sha256\/)[0-9a-f]{2}\/$/, "$1<h2>/")] = content;
   }
+  if (blobs.length) files[BLOBS] = blobs.sort();
   return JSON.parse(JSON.stringify({ files, tables: snap.tables }).replace(/[0-9a-f]{64}/g, "<hash>").replace(/sha256\/[0-9a-f]{2}\/<hash>/g, "sha256/<h2>/<hash>"));
 }
 // run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.

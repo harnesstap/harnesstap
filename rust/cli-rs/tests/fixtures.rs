@@ -5027,6 +5027,11 @@ fn cluster_runs_match_the_original() {
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
+                if hashes {
+                    for problem in blob_invariants(&home) {
+                        failures.push(format!("{label}: {problem}"));
+                    }
+                }
             }
             Outcome::Original => {
                 if after != before {
@@ -5182,24 +5187,83 @@ const HASH_STATES: [&str; 7] = [
     "gitlinkdir",
 ];
 
-/// The recorder's `withoutHashes`: blobs keyed by their content, every sha256 hex `<hash>`.
+/// The recorder's `withoutHashes`: the blobs as one sorted list of their contents, every sha256
+/// hex `<hash>`. Idempotent, so it also takes the recorded `after`.
 fn without_hashes(snapshot: &Value) -> Value {
+    const BLOBS: &str = ".harnesstap/blobs/sha256/<blobs>";
     let blob = regex::Regex::new(r"^\.harnesstap/blobs/sha256/[0-9a-f]{2}/[0-9a-f]{64}$").unwrap();
     let dir = regex::Regex::new(r"^(\.harnesstap/blobs/sha256/)[0-9a-f]{2}/$").unwrap();
     let mut files = Map::new();
+    let mut blobs: Vec<Value> = Vec::new();
     for (path, content) in snapshot["files"].as_object().unwrap() {
-        let key = if blob.is_match(path) {
-            format!(".harnesstap/blobs/sha256/<blob {content}>")
+        if blob.is_match(path) {
+            blobs.push(content.clone());
+        } else if path == BLOBS {
+            blobs.extend(content.as_array().unwrap().iter().cloned());
         } else {
-            dir.replace(path, "${1}<h2>/").into_owned()
-        };
-        files.insert(key, content.clone());
+            files.insert(dir.replace(path, "${1}<h2>/").into_owned(), content.clone());
+        }
+    }
+    if !blobs.is_empty() {
+        blobs.sort_by_key(|a| a.to_string());
+        files.insert(BLOBS.to_owned(), Value::Array(blobs));
     }
     let text = json!({ "files": files, "tables": snapshot["tables"] }).to_string();
     let hex = regex::Regex::new(r"[0-9a-f]{64}").unwrap();
     let text = hex.replace_all(&text, "<hash>");
     let blob_ref = regex::Regex::new(r"sha256/[0-9a-f]{2}/<hash>").unwrap();
     sorted(serde_json::from_str(&blob_ref.replace_all(&text, "sha256/<h2>/<hash>")).unwrap())
+}
+
+/// What `without_hashes` cannot compare, checked on the run's own library: each resource's
+/// `content_blob_ref` names a blob that exists, whose file name is its `content_hash` hex, whose
+/// body is its content, and whose hash is `hashResourceBody` of the row.
+fn blob_invariants(home: &str) -> Vec<String> {
+    let db_path = format!("{home}/.harnesstap/harnesstap.db");
+    if !Path::new(&db_path).exists() {
+        return Vec::new();
+    }
+    let conn = rusqlite::Connection::open(&db_path).unwrap();
+    let mut stmt = conn
+        .prepare(
+            "SELECT name, type, content, metadata, content_hash, content_blob_ref FROM resources",
+        )
+        .unwrap();
+    let rows: Vec<(String, String, String, String, String, String)> = stmt
+        .query_map([], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+            ))
+        })
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let mut problems = Vec::new();
+    for (name, kind, content, metadata, hash, blob_ref) in rows {
+        let hex = hash.strip_prefix("sha256:").unwrap_or(&hash);
+        if blob_ref.rsplit('/').next() != Some(hex) {
+            problems.push(format!("{name}: blob {blob_ref} is not named {hash}"));
+        }
+        match std::fs::read_to_string(format!("{home}/.harnesstap/{blob_ref}")) {
+            Ok(body) if body == content => {}
+            Ok(_) => problems.push(format!("{name}: blob {blob_ref} is not its content")),
+            Err(_) => problems.push(format!("{name}: blob {blob_ref} is missing")),
+        }
+        let metadata: Value = serde_json::from_str(&metadata).unwrap();
+        let want =
+            models_rs::services::resource_hash::hash_resource_body(&kind, &content, &metadata);
+        if want != hash {
+            problems.push(format!(
+                "{name}: content_hash {hash}, hashResourceBody {want}"
+            ));
+        }
+    }
+    problems
 }
 
 /// Makes the recorder's git repositories under /tmp/ht-cli-add-repos.

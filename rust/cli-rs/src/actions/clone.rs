@@ -195,7 +195,9 @@ impl Staged {
         }
     }
 
-    /// The checkout replaces `target` through `.previous`, keeping the old `catalog.json`.
+    /// The checkout replaces `target` through `.previous`, keeping the old `catalog.json`. The
+    /// catalog is copied into the staged checkout first, so nothing can fail once `target` has
+    /// moved but its rename back.
     pub(super) fn swap(&self) -> Option<()> {
         let (staged, target) = (Path::new(&self.staging), Path::new(&self.target));
         let backup = format!("{}.previous", self.target);
@@ -203,14 +205,20 @@ impl Staged {
         if backup.exists() {
             let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
         }
-        if target.exists() {
-            fs::rename(target, backup).ok()?;
-        }
-        fs::rename(staged, target).ok()?;
-        let previous_catalog = backup.join("catalog.json");
-        let next_catalog = target.join("catalog.json");
+        let previous_catalog = target.join("catalog.json");
+        let next_catalog = staged.join("catalog.json");
         if previous_catalog.exists() && !next_catalog.exists() {
             fs::copy(&previous_catalog, &next_catalog).ok()?;
+        }
+        let moved = target.exists();
+        if moved {
+            fs::rename(target, backup).ok()?;
+        }
+        if fs::rename(staged, target).is_err() {
+            if moved {
+                let _ = fs::rename(backup, target);
+            }
+            return None;
         }
         if backup.exists() {
             let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));

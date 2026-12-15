@@ -11062,11 +11062,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -11092,7 +11087,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "imported_snapshots": [
@@ -11219,11 +11221,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -11249,7 +11246,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "imported_snapshots": [
@@ -11477,11 +11481,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -11507,7 +11506,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -11673,11 +11679,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -11703,7 +11704,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -11842,11 +11850,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -11906,7 +11909,14 @@
      },
      "proj/.claude/skills/zed": {
       "$link": "$HOME/proj/.agents/skills/zed"
-     }
+     },
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -12156,11 +12166,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -12186,7 +12191,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -12500,11 +12512,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -12530,7 +12537,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -12797,11 +12811,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -12827,7 +12836,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -13092,11 +13108,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -13122,7 +13133,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -13475,11 +13493,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -13505,7 +13518,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -13646,11 +13666,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -13693,7 +13708,14 @@
      },
      "proj/.agents/skills/zed": {
       "$link": "$HOME/.harnesstap/cache/sources/acme/clean/skills/10/zed"
-     }
+     },
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -13943,11 +13965,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -13973,7 +13990,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -14219,7 +14243,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"\">": "",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -14230,7 +14253,10 @@
      ".harnesstap/cache/sources/acme/proto/skills/constructor/x/": true,
      ".harnesstap/cache/sources/acme/proto/skills/constructor/x/SKILL.md": "---\nname: x\n---\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      ""
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -14300,7 +14326,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"\">": "",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -14314,7 +14339,10 @@
      ".harnesstap/cache/sources/acme/linked/skills/tools/a/": true,
      ".harnesstap/cache/sources/acme/linked/skills/tools/a/SKILL.md": "---\nname: a\n---\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      ""
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -14481,11 +14509,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -14511,7 +14534,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -14707,11 +14737,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -14737,7 +14762,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -14931,11 +14963,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -14961,7 +14988,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -15155,11 +15189,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -15185,7 +15214,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -15319,7 +15355,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Installed 5 skills from acme/clean\n\n  Skills                Alpha, beta, caveman, grill-me, zed\n  Scope                 global\n  Snapshot              <id>\n",
-   "stderr": "(node:6711) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:6738) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -15379,11 +15415,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -15409,7 +15440,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -15601,11 +15639,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -15631,7 +15664,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -15772,11 +15812,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -15813,7 +15848,14 @@
      "proj/sub/.claude/skills/": true,
      "proj/sub/.claude/skills/Alpha": {
       "$link": "$HOME/proj/sub/.agents/skills/Alpha"
-     }
+     },
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -15987,11 +16029,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -16017,7 +16054,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "imported_snapshot_installs": [
@@ -16183,11 +16227,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -16213,7 +16252,19 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "A",
+      "Ask hard questions.",
+      "Ask hard questions.",
+      "B",
+      "B",
+      "Ugh.",
+      "Ugh.",
+      "Z",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -16407,11 +16458,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -16437,7 +16483,19 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "A",
+      "Ask hard questions.",
+      "Ask hard questions.",
+      "B",
+      "B",
+      "Ugh.",
+      "Ugh.",
+      "Z",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -16677,11 +16735,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -16707,7 +16760,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -16934,11 +16994,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -16964,7 +17019,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -17188,11 +17250,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -17218,7 +17275,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -17424,11 +17488,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -17454,7 +17513,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -17601,11 +17667,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -17631,7 +17692,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -17783,11 +17851,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -17813,7 +17876,14 @@
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
      ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
      ".harnesstap/harnesstap.db": "<db>",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -17964,11 +18034,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -18013,7 +18078,14 @@
       "$link": "$HOME/.agents/skills/zed"
      },
      "dots/claude/x": "x\n",
-     "proj/": true
+     "proj/": true,
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [
@@ -18155,11 +18227,6 @@
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
      ".harnesstap/blobs/sha256/<h2>/": true,
-     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
-     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
-     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
-     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
-     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
      ".harnesstap/cache/": true,
      ".harnesstap/cache/sources/": true,
      ".harnesstap/cache/sources/acme/": true,
@@ -18222,7 +18289,14 @@
      },
      "proj/.claude/skills/zed": {
       "$link": "$HOME/proj/.agents/skills/zed"
-     }
+     },
+     ".harnesstap/blobs/sha256/<blobs>": [
+      "A",
+      "Ask hard questions.",
+      "B",
+      "Ugh.",
+      "Z"
+     ]
     },
     "tables": {
      "harness_preferences": [

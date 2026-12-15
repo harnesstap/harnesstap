@@ -261,7 +261,6 @@ pub(super) fn install(
             tx.commit().ok()?;
             return Some(thrown(&error?));
         };
-        let made = make_links(&plan.links)?;
         let attached = (|| {
             let platform = if global { "hub" } else { "project" };
             record_imported_snapshot_install(&model, &snapshot.id, platform, &json!(plan.files))
@@ -294,13 +293,15 @@ pub(super) fn install(
             }
             Some(Some(target.name))
         })();
-        let attached = match attached {
-            Some(attached) if staged.swap().is_some() && tx.commit().is_ok() => attached,
-            _ => {
-                made.undo();
-                return None;
-            }
-        };
+        // Swapped first: a link that fails after it hands back with the same checkout in place
+        // as the original's run will leave.
+        let attached = attached?;
+        staged.swap()?;
+        let made = make_links(&plan.links)?;
+        if tx.commit().is_err() {
+            made.undo();
+            return None;
+        }
         if let Some(message) = error {
             return Some(thrown(&message));
         }
@@ -528,6 +529,16 @@ fn link_plan(
             links.push((target, hub.clone()));
         }
     }
+    // Two paths one case-insensitive file system would take for one.
+    let mut folded: Vec<(String, &str)> = Vec::new();
+    for (path, _) in &links {
+        let lower = path.to_lowercase();
+        match folded.iter().find(|(l, _)| *l == lower) {
+            Some((_, seen)) if seen != path => return None,
+            Some(_) => {}
+            None => folded.push((lower, path)),
+        }
+    }
     for (path, target) in &links {
         for dir in Path::new(path).ancestors().skip(1) {
             if dir == Path::new(base) || !dir.starts_with(base) {
@@ -576,10 +587,18 @@ impl Made {
 fn make_links(links: &[(String, String)]) -> Option<Made> {
     let mut made = Made::default();
     for (path, target) in links {
+        // Only the planned link (this run's, or one already there) counts as made.
         if fs::symlink_metadata(path).is_ok() {
-            continue;
+            if fs::read_link(path).is_ok_and(|t| t == Path::new(target)) {
+                continue;
+            }
+            made.undo();
+            return None;
         }
-        let parent = Path::new(path).parent()?;
+        let Some(parent) = Path::new(path).parent() else {
+            made.undo();
+            return None;
+        };
         let mut missing: Vec<PathBuf> = parent
             .ancestors()
             .take_while(|p| fs::symlink_metadata(p).is_err())
@@ -622,6 +641,19 @@ mod tests {
         );
         made.undo();
         assert!(!root.join("a").exists());
+        // A path that is there but not the planned link (another case of the same name on a
+        // case-insensitive file system, or one made meanwhile) is not taken as made.
+        std::os::unix::fs::symlink("/elsewhere", root.join("other")).unwrap();
+        let links = [
+            (at("a/x"), "/target".to_owned()),
+            (at("other"), "/target".to_owned()),
+        ];
+        assert!(make_links(&links).is_none());
+        assert!(!root.join("a").exists());
+        assert_eq!(
+            std::fs::read_link(root.join("other")).unwrap().to_str(),
+            Some("/elsewhere")
+        );
         std::fs::remove_dir_all(&root).unwrap();
     }
 }
