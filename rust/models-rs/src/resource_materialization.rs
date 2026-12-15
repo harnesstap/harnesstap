@@ -149,7 +149,8 @@ fn js_order(a: &str, b: &str) -> std::cmp::Ordering {
 /// `parseRecord`: the record in a `managed_entries` cell, or none when it is
 /// empty, not JSON, or not an object. A value that is not a list is left out,
 /// and a list keeps only its strings. `Err` where `JSON.parse` may read what
-/// `serde_json` refuses (a lone surrogate escape, a number past `f64`).
+/// `serde_json` refuses (a lone surrogate escape, a number past `f64`, nesting past
+/// its recursion limit).
 fn parse_record(raw: Option<&str>) -> Result<Option<KeyedHashes>> {
     let Some(raw) = raw.filter(|r| !r.is_empty()) else {
         return Ok(None);
@@ -157,7 +158,7 @@ fn parse_record(raw: Option<&str>) -> Result<Option<KeyedHashes>> {
     let parsed: serde_json::Value = match serde_json::from_str(raw) {
         Ok(parsed) => parsed,
         Err(e)
-            if ["surrogate", "hex escape", "out of range"]
+            if ["surrogate", "hex escape", "out of range", "recursion limit"]
                 .iter()
                 .any(|m| e.to_string().contains(m)) =>
         {
