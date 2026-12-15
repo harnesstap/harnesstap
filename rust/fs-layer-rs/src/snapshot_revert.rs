@@ -18,6 +18,9 @@ use crate::capture::{
     text_restore_file,
 };
 use crate::claude_enabled_keys::{is_claude_settings_path, restore_forgotten_enabled_keys};
+use crate::claude_marketplace_registration::{
+    HARNESSTAP_CLAUDE_MARKETPLACES_ROOT, harness_tap_claude_marketplace_manifest_path,
+};
 use crate::claude_marketplaces::restore_forgotten_settings_marketplaces;
 use crate::hash::hash_generated_content;
 use crate::marketplace_plugin_trees::{TreeReconcileOptions, reconcile_marketplace_plugin_trees};
@@ -37,6 +40,7 @@ use crate::safe_removal::{
 };
 use crate::{dirname, node_error, resolve};
 use models_rs::Ctx;
+use models_rs::apply_removal_backup::list_apply_removal_backups;
 use models_rs::global_apply_snapshot::{get_global_apply_snapshot, list_global_apply_snapshots};
 use models_rs::project::get_project;
 use models_rs::resource_materialization::clear_managed_entries_at;
@@ -373,6 +377,58 @@ fn unique(list: &[String]) -> Vec<String> {
     out
 }
 
+/// The files a revert reads as JSON: the plugin registries, the settings whose
+/// `enabledPlugins` and marketplaces it merges and records, and the marketplace manifests the
+/// tree reconcile reads.
+fn read_as_json(path: &str) -> bool {
+    path.ends_with("/settings.json")
+        || path.ends_with("/plugins/installed_plugins.json")
+        || path.ends_with("/plugins/known_marketplaces.json")
+        || path.ends_with("/.claude-plugin/marketplace.json")
+}
+
+/// Holds when a file the revert reads, as the snapshot has it, as it is on disk or as a backup
+/// would put it back, is one `serde_json` refuses and `JSON.parse` reads: the revert would read
+/// it as absent and write or record otherwise than the original. Runs before any write.
+fn hold_on_only_json_parse_reads(
+    ctx: &Ctx,
+    plan: &RevertPlan,
+    root: &str,
+    dry_run: bool,
+) -> Result<()> {
+    let held = |path: &str| format!("Held: revert would read {path}, which only JSON.parse reads");
+    let odd = |text: Option<String>| text.is_some_and(|t| js_json_rs::only_json_parse_reads(&t));
+    for file in plan.restore_files.iter().filter(|f| read_as_json(&f.path)) {
+        if odd(Some(file.content(ctx)?)) || odd(read_live(root, &file.path)) {
+            return Err(held(&file.path));
+        }
+    }
+    // The manifests of the marketplace folders on disk, which the tree reconcile reads.
+    for marketplace in crate::read_dir_names(&resolve(&[root, HARNESSTAP_CLAUDE_MARKETPLACES_ROOT]))
+        .unwrap_or_default()
+    {
+        let path = harness_tap_claude_marketplace_manifest_path(&marketplace);
+        if odd(read_live(root, &path)) {
+            return Err(held(&path));
+        }
+    }
+    // What `restore_safe_removal_backup` would put back, on a run that writes.
+    if !dry_run && !plan.has_captured_state && plan.kind == RevertKind::Global {
+        for backup in list_apply_removal_backups(ctx, None, Some(&plan.id))? {
+            let path = &backup.relative_path;
+            if (read_as_json(path) || is_claude_settings_path(path))
+                && odd(backup
+                    .content(ctx)
+                    .ok()
+                    .map(|b| String::from_utf8_lossy(&b).into_owned()))
+            {
+                return Err(held(path));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// `executeRevert`.
 pub fn execute_revert(
     ctx: &Ctx,
@@ -383,6 +439,7 @@ pub fn execute_revert(
     let mut skipped: Vec<SafeRemovalSkip> = Vec::new();
     let apply_id = options.apply_id.clone().unwrap_or_else(|| plan.id.clone());
     let root = plan.root_path.as_str();
+    hold_on_only_json_parse_reads(ctx, plan, root, options.dry_run)?;
 
     if !plan.has_captured_state && plan.kind == RevertKind::Global && !options.dry_run {
         let mut on_skip = |skip: SafeRemovalSkip| skipped.push(skip);
