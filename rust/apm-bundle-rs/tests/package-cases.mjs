@@ -1,5 +1,5 @@
 // The Agent Plugins packages make-package-fixtures.mjs records. `held` names the reason the
-// Rust port hands a package back instead of reading it.
+// Rust port refuses a package the original may read (ADR-021).
 const AP = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const MCP = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
 const HT = "com.harnesstap";

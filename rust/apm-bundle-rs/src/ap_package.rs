@@ -2,7 +2,17 @@
 //! (`spec-load.ts`) and `collectOpaquePackage` (`opaque.ts`): what an Agent Plugins package
 //! holds, as the import writes it. Pure: nothing is read from disk or written.
 //!
-//! Errors are the original's, by message. Held ([`BundleError::Held`]):
+//! Errors are the original's, by message, but for what the original lets through unchecked
+//! (ADR-021). A package is untrusted input, so nothing is handed back: the original would import
+//! it without these checks. Refused whole, with a message that starts with [`REFUSED`]:
+//! - a resource or plugin name that could lead a file out of its folder ([`name_problem`]);
+//! - whatever this port does not read as the original does, listed below.
+//!
+//! Every MCP server is checked as the spec asks, also one from an `mcp.json` without the current
+//! `$schema` and one `com.harnesstap/mcp.toml` adds to or declares. One that fails is skipped
+//! and reported, and sets [`ParsedApPackage::stricter`].
+//!
+//! Not read as the original reads it, so refused:
 //! - U+FFFD in a path or in text that is parsed: it may stand for a lone surrogate, which the
 //!   original keeps and hashes differently;
 //! - JSON nested past [`js_json_rs::MAX_DEPTH`] or with a number that is not finite;
@@ -15,7 +25,7 @@
 //!
 //! The options' `root` (read by `plugin doctor` only) is not ported.
 
-use crate::ap_mcp::{SpecMcp, merge_extra, parse_spec_mcp_json};
+use crate::ap_mcp::{SpecMcp, URL_NOT_ASCII, merge_extra, metadata_problem, parse_spec_mcp_json};
 use crate::{
     ApEncoding, ApPackageFile, ApPackageFiles, BundleError, OBJECT_PROTOTYPE_KEYS, R, js_key_order,
     js_set, sha256_hex, utf16_cmp,
@@ -107,8 +117,38 @@ pub struct ParsedApPackage {
     pub license: Option<String>,
     pub opaque_extensions: Map<String, Value>,
     pub opaque_files: ApPackageFiles,
+    /// The original would import a server this port skips: never hand this package back to it.
+    pub stricter: bool,
     /// The line the original writes to stderr under `--verbose` (`withDefaultedApSchema`).
     pub schema_notice: Option<String>,
+}
+
+/// How the message of a package this port refuses and the original may take starts.
+pub const REFUSED: &str = "Package refused: ";
+
+/// Resource types whose name is a file or folder name in a harness.
+const FILE_NAMED: [&str; 5] = ["skill", "agent", "command", "rule", "instruction"];
+
+/// Why `name`, which a package chose, could lead a file out of its folder. A name that becomes a
+/// file name is one path segment. Another (an MCP server `io.github.a/b`, a permission
+/// `Read(src/**)`) may hold slashes, but no segment that goes up and no leading slash.
+pub fn name_problem(resource_type: &str, name: &str) -> Option<&'static str> {
+    if name.trim().is_empty() {
+        return Some("is empty");
+    }
+    if name.chars().any(char::is_control) {
+        return Some("holds a control character");
+    }
+    if FILE_NAMED.contains(&resource_type) && name.contains(['/', '\\']) {
+        return Some("holds a path separator");
+    }
+    if name.starts_with(['/', '\\']) {
+        return Some("is an absolute path");
+    }
+    // Windows drops trailing dots and spaces, so `.. ` goes up too.
+    name.split(['/', '\\'])
+        .any(|segment| !segment.is_empty() && segment.trim_matches(['.', ' ']).is_empty())
+        .then_some("holds a \".\" or \"..\" path segment")
 }
 
 fn held(message: impl Into<String>) -> BundleError {
@@ -404,6 +444,7 @@ fn load_skills(
 }
 
 struct LoadedMcp {
+    stricter: bool,
     resources: Vec<UpsertResourceInput>,
     skipped: Vec<ApLoadSkipped>,
     disabled: Option<String>,
@@ -411,6 +452,7 @@ struct LoadedMcp {
 
 fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
     let mut loaded = LoadedMcp {
+        stricter: false,
         resources: Vec::new(),
         skipped: Vec::new(),
         disabled: None,
@@ -432,29 +474,36 @@ fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
         _ => Vec::new(),
     };
 
+    let mut skip = |name: String, reason: String| {
+        loaded.skipped.push(ApLoadSkipped {
+            component: "mcp",
+            name,
+            path: "mcp.json".into(),
+            reason,
+        });
+    };
     let mut servers;
+    // The servers no check has seen yet: the original imports them as they are.
+    let mut unchecked: Vec<String> = Vec::new();
     match document.as_object() {
         Some(spec) if host_plugins_rs::spec_mcp::is_spec_mcp_document(&document) => {
-            let parsed = match parse_spec_mcp_json(spec)? {
+            let skipped;
+            (servers, skipped) = match parse_spec_mcp_json(spec) {
                 SpecMcp::Disabled(reason) => {
                     loaded.disabled = Some(reason);
                     return Ok(loaded);
                 }
                 SpecMcp::Servers { servers, skipped } => (servers, skipped),
             };
-            servers = parsed.0;
-            for (name, reason) in parsed.1 {
-                loaded.skipped.push(ApLoadSkipped {
-                    component: "mcp",
-                    name,
-                    path: "mcp.json".into(),
-                    reason,
-                });
-            }
             for (name, extra) in extras {
-                if !loaded.skipped.iter().any(|s| s.name == *name) {
+                if !skipped.iter().any(|(s, _)| s == name) && extra.is_object() {
                     merge_extra(&mut servers, name, extra);
+                    unchecked.push(name.clone());
                 }
+            }
+            for (name, reason) in skipped {
+                loaded.stricter |= reason == URL_NOT_ASCII;
+                skip(name, reason);
             }
         }
         _ => {
@@ -463,6 +512,18 @@ fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
             for (name, extra) in extras {
                 merge_extra(&mut servers, name, extra);
             }
+            unchecked.extend(servers.keys().cloned());
+        }
+    }
+    for name in unchecked {
+        if let Some(reason) = servers
+            .get(&name)
+            .and_then(Value::as_object)
+            .and_then(metadata_problem)
+        {
+            servers.shift_remove(&name);
+            loaded.stricter = true;
+            skip(name, reason);
         }
     }
     let mut servers: Vec<(String, Value)> = servers.into_iter().collect();
@@ -824,8 +885,27 @@ fn spec_author(value: Option<&Value>) -> Option<Value> {
     (!author.is_empty()).then_some(Value::Object(author))
 }
 
-/// `parseApPackageFiles(files)`.
+/// `parseApPackageFiles(files)`, with the checks of ADR-021. Never [`BundleError::Held`].
 pub fn parse_ap_package_files(files: &ApPackageFiles) -> R<ParsedApPackage> {
+    let refused = |reason: String| BundleError::Error(format!("{REFUSED}{reason}"));
+    let parsed = parse(files).map_err(|e| match e {
+        BundleError::Held(reason) => refused(reason),
+        e => e,
+    })?;
+    let names = parsed
+        .resources
+        .iter()
+        .map(|r| (r.resource_type.as_str(), r.name.as_str()))
+        .chain([("plugin", parsed.source_name.as_str())]);
+    for (kind, name) in names {
+        if let Some(problem) = name_problem(kind, name) {
+            return Err(refused(format!("the {kind} name {name:?} {problem}")));
+        }
+    }
+    Ok(parsed)
+}
+
+fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
     if let Some((path, _)) = files
         .iter()
         .find(|(p, _)| p == "__proto__" || p.contains('\u{FFFD}'))
@@ -935,6 +1015,7 @@ pub fn parse_ap_package_files(files: &ApPackageFiles) -> R<ParsedApPackage> {
         license: text("license"),
         opaque_extensions,
         opaque_files,
+        stricter: mcp.stricter,
         schema_notice: defaulted.notice,
         name,
         version,

@@ -3,7 +3,6 @@
 //! `readApMcpServers` in `spec-mcp.ts`). Pure. The checks that follow symlinks under a package
 //! root are not ported: no import passes a root.
 
-use crate::{BundleError, R};
 use emit_rs::js::{is_space, ordered_entries};
 use serde_json::{Map, Value, json};
 
@@ -117,29 +116,28 @@ fn is_loopback(url: &url::Url) -> bool {
     }
 }
 
-/// `urlProblem`. Held on a URL with non-ASCII text, whose host goes through IDNA tables that
-/// may not be the same version as Node's.
-fn url_problem(raw: &str) -> R<Option<&'static str>> {
+/// A URL the original takes: its host goes through IDNA tables that may not be the same version
+/// as Node's, so what it reaches is not known here.
+pub(crate) const URL_NOT_ASCII: &str = "url must be ASCII; write the host in punycode";
+
+/// `urlProblem`, and [`URL_NOT_ASCII`].
+fn url_problem(raw: &str) -> Option<&'static str> {
     if !raw.is_ascii() {
-        return Err(BundleError::Held(format!(
-            "an MCP url with non-ASCII text: {raw}"
-        )));
+        return Some(URL_NOT_ASCII);
     }
     let url = match url::Url::parse(raw) {
         Ok(url) if matches!(url.scheme(), "http" | "https") => url,
-        _ => return Ok(Some("url must be an absolute http or https URL")),
+        _ => return Some("url must be an absolute http or https URL"),
     };
-    Ok(
-        if !url.username().is_empty() || url.password().is_some_and(|p| !p.is_empty()) {
-            Some("url must not contain user info")
-        } else if url.fragment().is_some_and(|f| !f.is_empty()) {
-            Some("url must not contain a fragment")
-        } else if url.scheme() == "http" && !is_loopback(&url) {
-            Some("non-loopback url must use https")
-        } else {
-            None
-        },
-    )
+    if !url.username().is_empty() || url.password().is_some_and(|p| !p.is_empty()) {
+        Some("url must not contain user info")
+    } else if url.fragment().is_some_and(|f| !f.is_empty()) {
+        Some("url must not contain a fragment")
+    } else if url.scheme() == "http" && !is_loopback(&url) {
+        Some("non-loopback url must use https")
+    } else {
+        None
+    }
 }
 
 fn unknown_field(entry: &Map<String, Value>, allowed: &[&str]) -> Option<String> {
@@ -154,35 +152,35 @@ fn non_empty_object(value: Option<&Value>) -> Option<&Value> {
 }
 
 /// `parseServer`: the metadata, or why the server is skipped.
-fn parse_server(entry: &Value) -> R<Result<Value, String>> {
+fn parse_server(entry: &Value) -> Result<Value, String> {
     let Value::Object(entry) = entry else {
-        return Ok(Err("server entry must be an object".into()));
+        return Err("server entry must be an object".into());
     };
     let kind = match entry.get("type").and_then(Value::as_str) {
         Some(kind @ ("stdio" | "streamable-http" | "sse")) => kind,
         _ => {
-            return Ok(Err("type must be stdio, streamable-http, or sse".into()));
+            return Err("type must be stdio, streamable-http, or sse".into());
         }
     };
     if kind == "stdio" {
-        return Ok(parse_stdio(entry));
+        return parse_stdio(entry);
     }
     if let Some(reason) = unknown_field(entry, &["type", "url", "headers"]) {
-        return Ok(Err(reason));
+        return Err(reason);
     }
     let Some(url) = entry
         .get("url")
         .and_then(Value::as_str)
         .filter(|u| !u.is_empty())
     else {
-        return Ok(Err("url is required".into()));
+        return Err("url is required".into());
     };
-    if let Some(reason) = url_problem(url)? {
-        return Ok(Err(reason.into()));
+    if let Some(reason) = url_problem(url) {
+        return Err(reason.into());
     }
     let headers = entry.get("headers");
     if let Some(reason) = headers.and_then(header_problem) {
-        return Ok(Err(reason));
+        return Err(reason);
     }
     let mut metadata = Map::new();
     metadata.insert("transport".into(), json!("http"));
@@ -194,7 +192,47 @@ fn parse_server(entry: &Value) -> R<Result<Value, String>> {
     if kind == "sse" {
         metadata.insert("connection_type".into(), json!("sse"));
     }
-    Ok(Ok(Value::Object(metadata)))
+    Ok(Value::Object(metadata))
+}
+
+fn args_problem(args: &Value) -> Option<String> {
+    args.as_array()
+        .is_none_or(|items| !items.iter().all(Value::is_string))
+        .then(|| "args must be an array of strings".into())
+}
+
+fn env_problem(env: &Value) -> Option<String> {
+    let Some(vars) = env.as_object().filter(|v| v.values().all(Value::is_string)) else {
+        return Some("env must be an object of strings".into());
+    };
+    ordered_entries(vars)
+        .into_iter()
+        .find(|(k, _)| matches!(k.as_str(), "PLUGIN_ROOT" | "PLUGIN_DATA"))
+        .map(|(key, _)| format!("env must not set reserved name {key}"))
+}
+
+/// Why a server no spec check has seen (from an `mcp.json` without the current `$schema`, or with
+/// the fields of `com.harnesstap/mcp.toml` over it) is not imported: the checks of
+/// [`parse_server`] on its metadata. The original imports it.
+pub(crate) fn metadata_problem(metadata: &Map<String, Value>) -> Option<String> {
+    let text = |key: &str, check: &dyn Fn(&str) -> Option<String>| match metadata.get(key) {
+        None => None,
+        Some(Value::String(text)) => check(text),
+        Some(_) => Some(format!("{key} must be a string")),
+    };
+    let required = match metadata.get("transport").and_then(Value::as_str) {
+        Some("http") => "url",
+        _ => "command",
+    };
+    if metadata.get(required).is_none() {
+        return Some(format!("{required} is required"));
+    }
+    text("command", &command_problem)
+        .or_else(|| text("url", &|url| url_problem(url).map(str::to_owned)))
+        .or_else(|| text("cwd", &cwd_problem))
+        .or_else(|| metadata.get("args").and_then(args_problem))
+        .or_else(|| metadata.get("env").and_then(env_problem))
+        .or_else(|| metadata.get("headers").and_then(header_problem))
 }
 
 fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
@@ -210,29 +248,19 @@ fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
     let mut metadata = Map::new();
     metadata.insert("transport".into(), json!("stdio"));
     metadata.insert("command".into(), json!(command));
-    if let Some(args) = entry.get("args") {
-        let items = args
-            .as_array()
-            .filter(|items| items.iter().all(Value::is_string))
-            .ok_or("args must be an array of strings")?;
-        if !items.is_empty() {
-            metadata.insert("args".into(), args.clone());
-        }
+    let args = entry.get("args");
+    let env = entry.get("env");
+    if let Some(reason) = args
+        .and_then(args_problem)
+        .or_else(|| env.and_then(env_problem))
+    {
+        return Err(reason);
     }
-    if let Some(env) = entry.get("env") {
-        let vars = env
-            .as_object()
-            .filter(|vars| vars.values().all(Value::is_string))
-            .ok_or("env must be an object of strings")?;
-        if let Some((key, _)) = ordered_entries(vars)
-            .into_iter()
-            .find(|(k, _)| matches!(k.as_str(), "PLUGIN_ROOT" | "PLUGIN_DATA"))
-        {
-            return Err(format!("env must not set reserved name {key}"));
-        }
-        if !vars.is_empty() {
-            metadata.insert("env".into(), env.clone());
-        }
+    if let Some(args) = args.filter(|a| a.as_array().is_some_and(|a| !a.is_empty())) {
+        metadata.insert("args".into(), args.clone());
+    }
+    if let Some(env) = non_empty_object(env) {
+        metadata.insert("env".into(), env.clone());
     }
     if let Some(cwd) = entry.get("cwd") {
         let text = cwd.as_str().ok_or("cwd must be a string")?;
@@ -245,31 +273,27 @@ fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
 }
 
 /// `parseSpecMcpJson(document)` for an object whose `$schema` is the current one.
-pub(crate) fn parse_spec_mcp_json(document: &Map<String, Value>) -> R<SpecMcp> {
+pub(crate) fn parse_spec_mcp_json(document: &Map<String, Value>) -> SpecMcp {
     if let Some((key, _)) = ordered_entries(document)
         .into_iter()
         .find(|(k, _)| !matches!(k.as_str(), "$schema" | "mcpServers"))
     {
-        return Ok(SpecMcp::Disabled(format!(
-            "mcp.json has unknown top-level field \"{key}\""
-        )));
+        return SpecMcp::Disabled(format!("mcp.json has unknown top-level field \"{key}\""));
     }
     let Some(Value::Object(entries)) = document.get("mcpServers") else {
-        return Ok(SpecMcp::Disabled(
-            "mcp.json mcpServers must be an object".into(),
-        ));
+        return SpecMcp::Disabled("mcp.json mcpServers must be an object".into());
     };
     let mut servers = Map::new();
     let mut skipped = Vec::new();
     for (name, entry) in ordered_entries(entries) {
-        match parse_server(entry)? {
+        match parse_server(entry) {
             Ok(metadata) => {
                 servers.insert(name.clone(), metadata);
             }
             Err(reason) => skipped.push((name.clone(), reason)),
         }
     }
-    Ok(SpecMcp::Servers { servers, skipped })
+    SpecMcp::Servers { servers, skipped }
 }
 
 /// `mergeExtra`: the server with the extension's fields over it (`env` and `headers` key by

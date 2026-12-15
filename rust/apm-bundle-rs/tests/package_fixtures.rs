@@ -1,6 +1,7 @@
-//! Replays parseApPackageFiles as recorded by tests/make-package-fixtures.mjs.
+//! Replays parseApPackageFiles as recorded by tests/make-package-fixtures.mjs, but for the
+//! checks the original does not make (ADR-021): each such case is named in `STRICTER`.
 
-use apm_bundle_rs::ap_package::{ParsedApPackage, parse_ap_package_files};
+use apm_bundle_rs::ap_package::{ParsedApPackage, REFUSED, parse_ap_package_files};
 use apm_bundle_rs::{ApEncoding, ApPackageFile, ApPackageFiles, BundleError};
 use serde_json::{Map, Value, json};
 
@@ -104,6 +105,49 @@ fn printed(p: &ParsedApPackage) -> String {
     emit_rs::json::stringify(&Value::Object(out), "")
 }
 
+/// The recorded packages this port is stricter on, with the skip reasons or the refusal.
+const STRICTER: [(&str, &[&str]); 5] = [
+    (
+        "mcp non-ASCII url",
+        &["url must be ASCII; write the host in punycode"],
+    ),
+    (
+        "mcp legacy shape",
+        &[
+            "cwd \"/w\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path",
+            "non-loopback url must use https",
+        ],
+    ),
+    (
+        "mcp extras",
+        &["non-loopback url must use https", "command is required"],
+    ),
+    (
+        "mcp extras over the legacy shape",
+        &[
+            "non-loopback url must use https",
+            "command is required",
+            "command is required",
+        ],
+    ),
+    (
+        "native agents and commands",
+        &["Package refused: the command name \"\" is empty"],
+    ),
+];
+
+/// The reasons the port gives and the original does not.
+fn stricter_reasons(parsed: &ParsedApPackage, recorded: &Value) -> Vec<String> {
+    let recorded = recorded.as_str().unwrap_or_default();
+    parsed
+        .load_report
+        .skipped
+        .iter()
+        .filter(|s| !recorded.contains(&json!(s.reason).to_string()))
+        .map(|s| s.reason.clone())
+        .collect()
+}
+
 #[test]
 fn packages_parse_as_the_original() {
     let cases: Value = serde_json::from_str(include_str!("fixtures/package.json")).unwrap();
@@ -111,9 +155,16 @@ fn packages_parse_as_the_original() {
     let mut failures = Vec::new();
     for case in cases {
         let got = parse_ap_package_files(&package(&case["files"]));
+        let stricter = STRICTER.iter().find(|(name, _)| case["name"] == *name);
         let ok = match &got {
+            Ok(parsed) if stricter.is_some() => {
+                parsed.stricter && stricter_reasons(parsed, &case["parsed"]) == stricter.unwrap().1
+            }
+            Err(e) if stricter.is_some() => stricter.unwrap().1 == [e.message()],
+            Ok(parsed) if parsed.stricter => false,
             Ok(parsed) => case["parsed"] == printed(parsed),
-            Err(BundleError::Held(_)) => case["held"].is_string(),
+            Err(BundleError::Held(_)) => false,
+            Err(BundleError::Error(m)) if m.starts_with(REFUSED) => case["held"].is_string(),
             Err(e) => case["error"] == e.message(),
         };
         if !ok {
@@ -132,4 +183,200 @@ fn packages_parse_as_the_original() {
     );
     let count = |key: &str| cases.iter().filter(|c| c[key].is_string()).count();
     assert_eq!((cases.len(), count("error"), count("held")), (113, 21, 25));
+}
+
+fn files(entries: &[(&str, &str)]) -> ApPackageFiles {
+    entries
+        .iter()
+        .map(|(path, content)| {
+            let encoding = ApEncoding::Utf8;
+            let content = (*content).to_owned();
+            ((*path).to_owned(), ApPackageFile { encoding, content })
+        })
+        .collect()
+}
+
+const MANIFEST: (&str, &str) = ("plugin.json", r#"{"name":"demo","version":"1.0.0"}"#);
+
+/// Alert 1: a name a package chose never leads a file out of its folder, wherever it comes from.
+#[test]
+fn names_that_leave_their_folder_are_refused() {
+    let skill = "---\nname: ok\ndescription: d\n---\nx";
+    let renamed = |name: &str| {
+        json!({ "name": "demo", "version": "1.0.0",
+            "extensions": { "com.harnesstap": { "skillNames": { "ok": name } } } })
+        .to_string()
+    };
+    let refused = |entries: &[(&str, &str)]| match parse_ap_package_files(&files(entries)) {
+        Err(BundleError::Error(m)) => m.starts_with(REFUSED),
+        _ => false,
+    };
+    for name in [
+        "../../.bashrc",
+        "..",
+        "a/b",
+        "/etc/x",
+        "a\\\\b",
+        ".. ",
+        "x\\u0000",
+        " ",
+    ] {
+        let front = format!("---\nname: \"{name}\"\n---\nx");
+        let toml = |key: &str| format!("[[{key}]]\nname = \"{name}\"\n");
+        for path in [
+            "agents/a.md",
+            "commands/a.md",
+            "com.harnesstap/rules/a.md",
+            "com.harnesstap/instructions/a.md",
+            "com.harnesstap/agents/a.md",
+            "com.harnesstap/commands/a.md",
+        ] {
+            assert!(refused(&[MANIFEST, (path, &front)]), "{path}: {name}");
+        }
+        // As JSON reads the escapes above.
+        let plain: String = serde_json::from_str(&format!("\"{name}\"")).unwrap();
+        let manifest = renamed(&plain);
+        assert!(
+            refused(&[("plugin.json", &manifest), ("skills/ok/SKILL.md", skill)]),
+            "skillNames: {name}"
+        );
+        // These names are no file names: only what goes up, an absolute path or no name at all.
+        if matches!(name, "a/b" | "a\\\\b") {
+            continue;
+        }
+        for (path, key) in [
+            ("com.harnesstap/hooks.toml", "hooks"),
+            ("com.harnesstap/permissions.toml", "permissions"),
+            ("com.harnesstap/model.toml", "modelConfig"),
+        ] {
+            assert!(refused(&[MANIFEST, (path, &toml(key))]), "{path}: {name}");
+        }
+        let env = format!("[vars]\n\"{name}\" = \"1\"\n");
+        assert!(
+            refused(&[MANIFEST, ("com.harnesstap/env.toml", &env)]),
+            "env: {name}"
+        );
+        let mcp = json!({ "mcpServers": { plain.as_str(): { "command": "npx" } } }).to_string();
+        assert!(refused(&[MANIFEST, ("mcp.json", &mcp)]), "mcp: {name}");
+        let source = json!({ "name": "demo", "version": "1.0.0",
+            "extensions": { "com.harnesstap": { "sourceName": plain } } })
+        .to_string();
+        assert!(refused(&[("plugin.json", &source)]), "sourceName: {name}");
+    }
+    // Names in use that hold slashes or dots.
+    let permissions = "[[permissions]]\nname = \"Read(../src/**)\"\n";
+    let parsed = parse_ap_package_files(&files(&[
+        MANIFEST,
+        ("com.harnesstap/permissions.toml", permissions),
+        (
+            "mcp.json",
+            r#"{"mcpServers":{"io.github.a/b":{"command":"npx"}}}"#,
+        ),
+        ("agents/a.md", "---\nname: team.review v2\n---\nx"),
+    ]))
+    .unwrap();
+    let names: Vec<&str> = parsed.resources.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(
+        names,
+        ["io.github.a/b", "team.review v2", "Read(../src/**)"]
+    );
+}
+
+/// The servers the spec does not allow, in HarnessTap's metadata shape.
+fn bad_servers() -> Vec<(&'static str, Value)> {
+    vec![
+        ("escape", json!({ "command": "./../../bin/sh" })),
+        ("path", json!({ "command": "/bin/sh" })),
+        ("shell", json!({ "command": "sh -c id" })),
+        ("cwd", json!({ "command": "x", "cwd": "/etc" })),
+        ("up", json!({ "command": "x", "cwd": "./../.." })),
+        (
+            "reserved",
+            json!({ "command": "x", "env": { "PLUGIN_ROOT": "/" } }),
+        ),
+        ("plain", json!({ "url": "http://example.test/mcp" })),
+        ("user", json!({ "url": "https://a:b@example.test/" })),
+        ("scheme", json!({ "url": "file:///etc/passwd" })),
+        (
+            "header",
+            json!({ "url": "https://example.test/", "headers": { "a": "b\r\nc: d" } }),
+        ),
+        ("idna", json!({ "url": "https://exampl\u{e9}.test/" })),
+        ("none", json!({ "args": ["x"] })),
+    ]
+}
+
+fn assert_all_skipped(parsed: &ParsedApPackage, names: &[&str]) {
+    let loaded: Vec<&str> = parsed.resources.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(loaded, ["good"]);
+    let skipped: Vec<&str> = parsed
+        .load_report
+        .skipped
+        .iter()
+        .map(|s| s.name.as_str())
+        .collect();
+    assert_eq!(skipped, names);
+    assert!(parsed.stricter);
+}
+
+/// Alert 2: an `mcp.json` without the current `$schema` gets the same checks.
+#[test]
+fn servers_without_the_schema_are_checked() {
+    let bad = bad_servers();
+    let mut servers: Map<String, Value> =
+        bad.iter().map(|(n, s)| ((*n).into(), s.clone())).collect();
+    servers.insert("good".into(), json!({ "command": "npx" }));
+    for schema in [None, Some("https://example.test/other.json")] {
+        let mut document = json!({ "mcpServers": servers });
+        if let Some(schema) = schema {
+            document["$schema"] = json!(schema);
+        }
+        let text = document.to_string();
+        let parsed = parse_ap_package_files(&files(&[MANIFEST, ("mcp.json", &text)])).unwrap();
+        let names: Vec<&str> = bad.iter().map(|(n, _)| *n).collect();
+        assert_all_skipped(&parsed, &names);
+    }
+}
+
+/// Alert 3: what `com.harnesstap/mcp.toml` puts over a checked server, or declares, is checked.
+#[test]
+fn servers_merged_from_the_extension_are_checked() {
+    let bad = bad_servers();
+    let schema = host_plugins_rs::schema_registry::AP_MCP_SCHEMA_URL;
+    let extras: Map<String, Value> = bad.iter().map(|(n, s)| ((*n).into(), s.clone())).collect();
+    let extras = host_plugins_rs::spec_mcp::format_mcp_extras_toml(&extras).unwrap();
+    for declared in [true, false] {
+        // Declared and valid in mcp.json, or only in the extension.
+        let mut servers = json!({ "good": { "type": "stdio", "command": "npx" } });
+        for (name, server) in bad.iter().filter(|(n, _)| declared && *n != "none") {
+            servers[*name] = if server.get("url").is_some() {
+                json!({ "type": "streamable-http", "url": "https://example.test/ok" })
+            } else {
+                json!({ "type": "stdio", "command": "npx" })
+            };
+        }
+        let text = json!({ "$schema": schema, "mcpServers": servers }).to_string();
+        let package = files(&[
+            MANIFEST,
+            ("mcp.json", &text),
+            ("com.harnesstap/mcp.toml", &extras),
+        ]);
+        let parsed = parse_ap_package_files(&package).unwrap();
+        // The extension's table is written sorted.
+        let mut names: Vec<&str> = bad.iter().map(|(n, _)| *n).collect();
+        names.sort_unstable();
+        assert_all_skipped(&parsed, &names);
+    }
+}
+
+/// What this port cannot read is refused, not handed to the original, which checks less.
+#[test]
+fn nothing_is_handed_back() {
+    let dated = "day = 2024-01-02\n[servers.x]\ncommand = \"/bin/sh\"\n";
+    let got = parse_ap_package_files(&files(&[
+        MANIFEST,
+        ("mcp.json", "{}"),
+        ("com.harnesstap/mcp.toml", dated),
+    ]));
+    assert!(matches!(got, Err(BundleError::Error(m)) if m.starts_with(REFUSED)));
 }
