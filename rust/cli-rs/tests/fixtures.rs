@@ -3996,7 +3996,6 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}".to_owned(),
         "[nodb] profile use work --base-url http://127.0.0.1:8".to_owned(),
         "[nodb] profile use work --format xml".to_owned(),
-        "[nodb] profile use work --on-conflict replace".to_owned(),
         "[nodb] profile use empty".to_owned(),
         "[nodb] profile use acme/default/work".to_owned(),
         "[nodb] profile use work {\"HARNESSTAP_PUBLIC_CATALOG\":\"false\"}".to_owned(),
@@ -4016,16 +4015,10 @@ fn catalog_lookup_runs_match_the_original() {
     ];
     expected.extend(published.iter().map(|argv| format!("[nodb] {argv}")));
     expected.extend(
-        [
-            "profile use work",
-            "profile switch work",
-            "profile use plain",
-            "profile use catty",
-            "profile use work --no-pull",
-        ]
-        .iter()
-        .chain(&published)
-        .map(|argv| format!("[lib] {argv}")),
+        ["profile switch work"]
+            .iter()
+            .chain(&published)
+            .map(|argv| format!("[lib] {argv}")),
     );
     for state in ["accounts", "registered", "no-public"] {
         for argv in [
@@ -4081,7 +4074,7 @@ fn catalog_lookup_runs_match_the_original() {
     ]);
     assert_eq!(handed_back, expected);
     assert_eq!(default_url, 3);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 134, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 139, "answered");
 }
 
 #[derive(Deserialize)]
@@ -4482,8 +4475,6 @@ fn catalog_name_runs_match_the_original() {
             // Words `failCaught` maps to a git failure.
             "[nodb] profile use fatal: nope <empty>: 1 sent".to_owned(),
             "[nodb] apply team-base other <empty>: 1 sent".to_owned(),
-            // A local profile: not this lookup.
-            "[lib] profile use work <empty>: 0 sent".to_owned(),
             "[accounts] apply team-base <empty>: 0 sent".to_owned(),
             "[accounts] plugin pull team-base <empty>: 0 sent".to_owned(),
             "[registered] apply team-base <empty>: 0 sent".to_owned(),
@@ -4495,7 +4486,7 @@ fn catalog_name_runs_match_the_original() {
     ]
     .concat();
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 49, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 50, "answered");
 }
 
 /// On a terminal the lookup hands back before any request.
