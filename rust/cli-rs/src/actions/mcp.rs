@@ -75,7 +75,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// Whether registry text holds a control character (C0, DEL, C1), a bidi control or mark, or a
 /// Unicode line or paragraph separator, which the original prints raw. The registry is not
 /// trusted: Rust never prints those in human output.
-fn drives_terminal(text: &str) -> bool {
+pub(crate) fn drives_terminal(text: &str) -> bool {
     text.chars().any(|c| {
         c.is_control()
             || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}')

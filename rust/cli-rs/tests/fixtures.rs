@@ -3872,7 +3872,7 @@ fn catalog_lookup_runs_match_the_original() {
     let base = "/tmp/ht-cli-catalog-lookup-rs";
     let _ = std::fs::remove_dir_all(base);
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
-    let mut default_registry = 0;
+    let mut default_url = 0;
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
@@ -3885,10 +3885,13 @@ fn catalog_lookup_runs_match_the_original() {
             },
             env: &run.env,
         };
-        // Runs on the default registry: nothing but this keeps them off the real one.
-        if run.env.get("HARNESSTAP_MCP_REGISTRY_URL") == Some(&Value::Null) {
+        // Runs on the default registry or catalog: nothing but this keeps them off the real one.
+        if ["HARNESSTAP_MCP_REGISTRY_URL", "HARNESSTAP_CLOUD_URL"]
+            .iter()
+            .any(|name| run.env.get(*name) == Some(&Value::Null))
+        {
             assert!(cloud_rs::node_fetch_differs(&|name| host.var(name)));
-            default_registry += 1;
+            default_url += 1;
         }
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
@@ -4049,7 +4052,7 @@ fn catalog_lookup_runs_match_the_original() {
         format!("[no-public] {work}"),
     ]);
     assert_eq!(handed_back, expected);
-    assert_eq!(default_registry, 1);
+    assert_eq!(default_url, 3);
     assert_eq!(fixtures.runs.len() - handed_back.len(), 134, "answered");
 }
 
@@ -4300,6 +4303,213 @@ fn mcp_on_a_terminal_hands_back_before_the_request() {
             "{args:?}"
         );
     }
+}
+
+#[derive(Deserialize)]
+struct NameRun {
+    /// The mock's answer to every request.
+    response: String,
+    /// What the original sent: `{ line, headers }`.
+    requests: Vec<Value>,
+    #[serde(flatten)]
+    run: ProfileRun,
+}
+
+#[derive(Deserialize)]
+struct NameRuns {
+    responses: BTreeMap<String, MockResponse>,
+    states: Map<String, Value>,
+    runs: Vec<NameRun>,
+}
+
+/// `tests/fixtures/catalog-name-runs.json` (`make-catalog-name-fixtures.mjs`): the bare-name
+/// catalog lookup of `apply`, `plugin pull`, `profile pull`, `profile use` and `profile switch`
+/// against a mock catalog on 127.0.0.1, served here from the recorded responses. An answered run
+/// must print and leave what the original did after the same requests; a run handed back must
+/// have sent at most the original's first request, and leave every file and row untouched.
+#[test]
+fn catalog_name_runs_match_the_original() {
+    let fixtures: NameRuns = serde_json::from_str(include_str!("fixtures/catalog-name-runs.json"))
+        .expect("fixtures/catalog-name-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-catalog-name-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    for (
+        i,
+        NameRun {
+            response,
+            requests: sent_by_original,
+            run,
+        },
+    ) in fixtures.runs.iter().enumerate()
+    {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let served = &fixtures.responses[response];
+        let served = [served.head.as_bytes(), served.body.as_bytes()].concat();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mock = listener.local_addr().unwrap().to_string();
+        let (sent, requests) = std::sync::mpsc::channel();
+        std::thread::spawn(move || serve_registry(listener, vec![served], sent));
+        let with_mock = |text: &str| text.replace("{mock}", &mock);
+        let env = run.env.iter().map(|(name, value)| {
+            let value = value.as_str().map(with_mock);
+            (name.clone(), value.map_or(Value::Null, Value::from))
+        });
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &env.collect(),
+        };
+        let args: Vec<String> = run.args.iter().map(|a| with_mock(a)).collect();
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &version);
+        let requests: Vec<Value> = requests
+            .try_iter()
+            .map(|r| serde_json::from_str(&r.to_string().replace(&mock, "{mock}")).unwrap())
+            .collect();
+        let after = harness_snapshot(&home);
+        let label = format!("[{}] {} <{response}>", run.state, run.args.join(" "));
+        match outcome {
+            Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+            } => {
+                let got = (
+                    norm(&stdout, &home, false),
+                    norm(&stderr, &home, false),
+                    code,
+                );
+                let want = (run.stdout.clone(), run.stderr.clone(), run.code);
+                if got != want {
+                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
+                }
+                if requests != *sent_by_original {
+                    failures.push(format!(
+                        "{label} sent\n  want {sent_by_original:?}\n  got  {requests:?}"
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Answer { .. } => failures.push(format!("{label} answered before the action")),
+            Outcome::Original => {
+                if requests.len() > 1 || !sent_by_original.starts_with(&requests) {
+                    failures.push(format!("{label} handed back after {requests:?}"));
+                }
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                handed_back.push(format!("{label}: {} sent", requests.len()));
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let pull = |responses: &str| -> Vec<String> {
+        let names = responses.split(' ');
+        names
+            .map(|name| format!("[nodb] plugin pull team-base <{name}>: 1 sent"))
+            .collect()
+    };
+    let expected = [
+        // One match: the original downloads it.
+        [
+            "apply",
+            "plugin pull",
+            "profile pull",
+            "profile use",
+            "profile switch",
+        ]
+        .iter()
+        .flat_map(|command| {
+            ["", " --format json"]
+                .map(|format| format!("[nodb] {command} team-base{format} <one>: 1 sent"))
+        })
+        .collect(),
+        // Colored `apply` output.
+        ["others", "two"]
+            .map(|name| format!("[nodb] apply team-base@^1.0.0 <{name}>: 0 sent"))
+            .to_vec(),
+        pull("404 tied-slugs repeated-one joined-key yanked-one over bad-date offset-date"),
+        pull("no-org number-version number-summary text-tags"),
+        pull("number-tag other-visibility null-row no-plugins"),
+        pull("proto escape newline bidi separator replaced redirect"),
+        vec![
+            "[nodb] plugin pull a\u{1b}[2Jb <empty>: 0 sent".to_owned(),
+            // Words `failCaught` maps to a git failure.
+            "[nodb] profile use fatal: nope <empty>: 1 sent".to_owned(),
+            "[nodb] apply team-base other <empty>: 1 sent".to_owned(),
+            // A local profile: not this lookup.
+            "[lib] profile use work <empty>: 0 sent".to_owned(),
+            "[accounts] apply team-base <empty>: 0 sent".to_owned(),
+            "[accounts] plugin pull team-base <empty>: 0 sent".to_owned(),
+            "[registered] apply team-base <empty>: 0 sent".to_owned(),
+            "[registered] plugin pull team-base <empty>: 0 sent".to_owned(),
+            "[nodb] plugin pull team-base --org acme <empty>: 0 sent".to_owned(),
+        ],
+        // The public catalog off, a forced wizard, a proxy and NODE_OPTIONS.
+        vec!["[nodb] plugin pull team-base <empty>: 0 sent".to_owned(); 4],
+    ]
+    .concat();
+    assert_eq!(handed_back, expected);
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 49, "answered");
+}
+
+/// On a terminal the lookup hands back before any request.
+#[test]
+fn a_catalog_name_on_a_terminal_hands_back_before_the_request() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url: &'static str = format!("http://{}", listener.local_addr().unwrap()).leak();
+    let body = r#"{"plugins":[]}"#;
+    let response = format!(
+        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let (sent, requests) = std::sync::mpsc::channel();
+    std::thread::spawn(move || serve_registry(listener, vec![response.into_bytes()], sent));
+    let vars = vec![
+        ("NODE_USE_ENV_PROXY", None),
+        ("HARNESSTAP_CLOUD_URL", Some(url)),
+    ]
+    .leak();
+    let home = "/tmp/ht-cli-catalog-name-terminal-rs".to_owned();
+    for (command, tty) in [
+        ("apply", true),
+        ("plugin pull", true),
+        ("profile use", true),
+        ("apply", false),
+    ] {
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).unwrap();
+        let args: Vec<String> = command.split(' ').chain(["x"]).map(str::to_owned).collect();
+        let mut host = Tweaked {
+            inner: InHome {
+                cwd: home.clone(),
+                home: home.clone(),
+            },
+            vars,
+            tty,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
+        assert_eq!(outcome == Outcome::Original, tty, "{args:?}");
+        assert_eq!(requests.try_iter().count(), usize::from(!tty), "{args:?}");
+    }
+    let _ = std::fs::remove_dir_all(&home);
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`

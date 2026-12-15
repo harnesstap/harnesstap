@@ -440,9 +440,9 @@ fn pull_command(selector: &str) -> String {
 
 /// `profile use <name>` and `profile switch <name>` up to `resolveProfileUseTarget`'s refusal:
 /// a profile the library does not hold, with `--no-pull` or `--dry-run`, or whose bare name's
-/// catalog lookup is refused before any connection (`crate::catalog`). `use` reports it with
-/// `failCaught` (the hint names `ht profile pull`), `switch` with `fail` (no hint). Hands back a
-/// missing name, an invalid `--format` and any `--on-conflict` (both thrown past the action),
+/// catalog lookup fails in a way `crate::catalog` answers. `use` reports it with `failCaught`
+/// (the lookup's hints, else one that names `ht profile pull`), `switch` with `fail` (no hint).
+/// Hands back a missing name, an invalid `--format` and any `--on-conflict` (both thrown past the action),
 /// the `empty` profile, a profile the library holds or that is ambiguous, and everything that
 /// would pull.
 pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Option<Printed> {
@@ -463,7 +463,7 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         None
     } else {
         Some(crate::catalog::catalog(
-            &env,
+            host,
             &db_rs::paths::harnesstap_dir(ctx),
             opt_str(call, "baseUrl"),
         )?)
@@ -478,12 +478,18 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         ) {
             return None;
         }
-        let message = match &catalog {
-            None => format!("Profile {name} is not installed locally."),
-            Some(catalog) => format!(
-                "Profile {name} is not installed locally, and the catalog lookup failed: {}",
-                crate::catalog::install_selector_refused(catalog, name)?
+        let (message, mut hints) = match &catalog {
+            None => (
+                format!("Profile {name} is not installed locally."),
+                Vec::new(),
             ),
+            Some(catalog) => {
+                let (reason, hints) = crate::catalog::install_selector_error(catalog, name)?;
+                let message = format!(
+                    "Profile {name} is not installed locally, and the catalog lookup failed: {reason}"
+                );
+                (message, hints)
+            }
         };
         if switch {
             return Some(fail(&message, &[]));
@@ -491,10 +497,11 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         if reworded(&message) {
             return None;
         }
-        Some(fail(
-            &message,
-            &[&format!("Pull it first: {}", pull_command(name))],
-        ))
+        if hints.is_empty() {
+            hints.push(format!("Pull it first: {}", pull_command(name)));
+        }
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        Some(fail(&message, &hints))
     })
 }
 

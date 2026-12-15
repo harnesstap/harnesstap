@@ -555,7 +555,7 @@ fn list_namespace(resource: &Resource) -> String {
 }
 
 /// `Date.parse` of `toISOString`'s form (`YYYY-MM-DDTHH:MM:SS[.sss]Z`), in milliseconds.
-pub(super) fn parse_iso_ms(value: &str) -> Option<i64> {
+pub(crate) fn parse_iso_ms(value: &str) -> Option<i64> {
     let b = value.as_bytes();
     let digits = |range: std::ops::Range<usize>| -> Option<i64> {
         let part = value.get(range)?;

@@ -1,0 +1,4940 @@
+{
+ "responses": {
+  "404": {
+   "head": "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n",
+   "body": "{}"
+  },
+  "empty": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 32\r\n\r\n",
+   "body": "{\"plugins\":[],\"nextCursor\":null}"
+  },
+  "others": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 867\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-extra\",\"name\":\"team-base-extra\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"my-team-base\",\"name\":\"my-team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"x\",\"name\":\"Team Base\",\"summary\":\"team-base\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"team-base\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"y\",\"name\":\"team-base \",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "one": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 471\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"harnesstap-cloud\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-extra\",\"name\":\"team-base-extra\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "two": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 513\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"2.1.0-rc.1\",\"updatedAt\":\"2026-02-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\",\"version\":\"x\",\"pluginId\":\"p\",\"orgId\":\"o\",\"manageable\":true}],\"nextCursor\":null}"
+  },
+  "ranked": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 1658\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"zeta\",\"name\":\"Team-Base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-02-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-pro\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-x\",\"name\":\"team-base-x\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-02-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":null,\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"TEAM-BASE\",\"name\":\"TEAM-BASE\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-02-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"initech\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"hooli\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.001Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"umbrella\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "tied": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 658\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"internal\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "tied-slugs": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 449\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"Team-Base\",\"name\":\"Team-Base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "repeated": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 1083\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"shared\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"2.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"organization\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"3.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"4.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"shared\"}],\"nextCursor\":null}"
+  },
+  "repeated-one": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 447\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"2.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "joined-key": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 433\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"a/b\",\"catalogSlug\":\"c\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"a\",\"catalogSlug\":\"b/c\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "yanked": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 441\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":null,\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "yanked-one": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 446\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":null,\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "sparse": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 331\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"slug\":\"team-base\",\"latestVersion\":\"1.0.0\"},{\"orgSlug\":\"globex\",\"slug\":\"team-base\",\"latestVersion\":\"1.0.0\",\"catalogSlug\":null,\"name\":null,\"summary\":null,\"updatedAt\":null,\"tags\":null,\"visibility\":null},{\"orgSlug\":\"\",\"slug\":\"\",\"catalogSlug\":\"\",\"name\":\"team-base\",\"latestVersion\":\"1\"}],\"nextCursor\":null}"
+  },
+  "folded": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 673\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"οδος i̇\",\"name\":\"οδος i̇\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"ΟΔΟΣ İ\",\"name\":\"ΟΔΟΣ İ\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-02-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"οδοσ i̇\",\"name\":\"οδοσ i̇\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "full": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 21411\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-0\",\"name\":\"team-base-0\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-1\",\"name\":\"team-base-1\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-2\",\"name\":\"team-base-2\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-3\",\"name\":\"team-base-3\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-4\",\"name\":\"team-base-4\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-5\",\"name\":\"team-base-5\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-6\",\"name\":\"team-base-6\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-7\",\"name\":\"team-base-7\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-8\",\"name\":\"team-base-8\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-9\",\"name\":\"team-base-9\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-10\",\"name\":\"team-base-10\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-11\",\"name\":\"team-base-11\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-12\",\"name\":\"team-base-12\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-13\",\"name\":\"team-base-13\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-14\",\"name\":\"team-base-14\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-15\",\"name\":\"team-base-15\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-16\",\"name\":\"team-base-16\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-17\",\"name\":\"team-base-17\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-18\",\"name\":\"team-base-18\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-19\",\"name\":\"team-base-19\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-20\",\"name\":\"team-base-20\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-21\",\"name\":\"team-base-21\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-22\",\"name\":\"team-base-22\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-23\",\"name\":\"team-base-23\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-24\",\"name\":\"team-base-24\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-25\",\"name\":\"team-base-25\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-26\",\"name\":\"team-base-26\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-27\",\"name\":\"team-base-27\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-28\",\"name\":\"team-base-28\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-29\",\"name\":\"team-base-29\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-30\",\"name\":\"team-base-30\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-31\",\"name\":\"team-base-31\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-32\",\"name\":\"team-base-32\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-33\",\"name\":\"team-base-33\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-34\",\"name\":\"team-base-34\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-35\",\"name\":\"team-base-35\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-36\",\"name\":\"team-base-36\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-37\",\"name\":\"team-base-37\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-38\",\"name\":\"team-base-38\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-39\",\"name\":\"team-base-39\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-40\",\"name\":\"team-base-40\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-41\",\"name\":\"team-base-41\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-42\",\"name\":\"team-base-42\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-43\",\"name\":\"team-base-43\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-44\",\"name\":\"team-base-44\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-45\",\"name\":\"team-base-45\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-46\",\"name\":\"team-base-46\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-47\",\"name\":\"team-base-47\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-48\",\"name\":\"team-base-48\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-49\",\"name\":\"team-base-49\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-50\",\"name\":\"team-base-50\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-51\",\"name\":\"team-base-51\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-52\",\"name\":\"team-base-52\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-53\",\"name\":\"team-base-53\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-54\",\"name\":\"team-base-54\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-55\",\"name\":\"team-base-55\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-56\",\"name\":\"team-base-56\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-57\",\"name\":\"team-base-57\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-58\",\"name\":\"team-base-58\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-59\",\"name\":\"team-base-59\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-60\",\"name\":\"team-base-60\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-61\",\"name\":\"team-base-61\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-62\",\"name\":\"team-base-62\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-63\",\"name\":\"team-base-63\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-64\",\"name\":\"team-base-64\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-65\",\"name\":\"team-base-65\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-66\",\"name\":\"team-base-66\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-67\",\"name\":\"team-base-67\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-68\",\"name\":\"team-base-68\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-69\",\"name\":\"team-base-69\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-70\",\"name\":\"team-base-70\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-71\",\"name\":\"team-base-71\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-72\",\"name\":\"team-base-72\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-73\",\"name\":\"team-base-73\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-74\",\"name\":\"team-base-74\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-75\",\"name\":\"team-base-75\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-76\",\"name\":\"team-base-76\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-77\",\"name\":\"team-base-77\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-78\",\"name\":\"team-base-78\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-79\",\"name\":\"team-base-79\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-80\",\"name\":\"team-base-80\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-81\",\"name\":\"team-base-81\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-82\",\"name\":\"team-base-82\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-83\",\"name\":\"team-base-83\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-84\",\"name\":\"team-base-84\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-85\",\"name\":\"team-base-85\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-86\",\"name\":\"team-base-86\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-87\",\"name\":\"team-base-87\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-88\",\"name\":\"team-base-88\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-89\",\"name\":\"team-base-89\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-90\",\"name\":\"team-base-90\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-91\",\"name\":\"team-base-91\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-92\",\"name\":\"team-base-92\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-93\",\"name\":\"team-base-93\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-94\",\"name\":\"team-base-94\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-95\",\"name\":\"team-base-95\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-96\",\"name\":\"team-base-96\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-97\",\"name\":\"team-base-97\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-98\",\"name\":\"team-base-98\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-99\",\"name\":\"team-base-99\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "over": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 21627\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-0\",\"name\":\"team-base-0\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-1\",\"name\":\"team-base-1\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-2\",\"name\":\"team-base-2\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-3\",\"name\":\"team-base-3\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-4\",\"name\":\"team-base-4\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-5\",\"name\":\"team-base-5\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-6\",\"name\":\"team-base-6\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-7\",\"name\":\"team-base-7\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-8\",\"name\":\"team-base-8\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-9\",\"name\":\"team-base-9\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-10\",\"name\":\"team-base-10\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-11\",\"name\":\"team-base-11\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-12\",\"name\":\"team-base-12\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-13\",\"name\":\"team-base-13\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-14\",\"name\":\"team-base-14\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-15\",\"name\":\"team-base-15\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-16\",\"name\":\"team-base-16\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-17\",\"name\":\"team-base-17\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-18\",\"name\":\"team-base-18\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-19\",\"name\":\"team-base-19\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-20\",\"name\":\"team-base-20\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-21\",\"name\":\"team-base-21\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-22\",\"name\":\"team-base-22\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-23\",\"name\":\"team-base-23\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-24\",\"name\":\"team-base-24\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-25\",\"name\":\"team-base-25\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-26\",\"name\":\"team-base-26\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-27\",\"name\":\"team-base-27\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-28\",\"name\":\"team-base-28\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-29\",\"name\":\"team-base-29\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-30\",\"name\":\"team-base-30\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-31\",\"name\":\"team-base-31\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-32\",\"name\":\"team-base-32\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-33\",\"name\":\"team-base-33\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-34\",\"name\":\"team-base-34\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-35\",\"name\":\"team-base-35\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-36\",\"name\":\"team-base-36\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-37\",\"name\":\"team-base-37\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-38\",\"name\":\"team-base-38\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-39\",\"name\":\"team-base-39\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-40\",\"name\":\"team-base-40\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-41\",\"name\":\"team-base-41\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-42\",\"name\":\"team-base-42\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-43\",\"name\":\"team-base-43\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-44\",\"name\":\"team-base-44\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-45\",\"name\":\"team-base-45\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-46\",\"name\":\"team-base-46\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-47\",\"name\":\"team-base-47\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-48\",\"name\":\"team-base-48\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-49\",\"name\":\"team-base-49\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-50\",\"name\":\"team-base-50\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-51\",\"name\":\"team-base-51\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-52\",\"name\":\"team-base-52\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-53\",\"name\":\"team-base-53\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-54\",\"name\":\"team-base-54\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-55\",\"name\":\"team-base-55\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-56\",\"name\":\"team-base-56\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-57\",\"name\":\"team-base-57\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-58\",\"name\":\"team-base-58\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-59\",\"name\":\"team-base-59\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-60\",\"name\":\"team-base-60\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-61\",\"name\":\"team-base-61\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-62\",\"name\":\"team-base-62\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-63\",\"name\":\"team-base-63\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-64\",\"name\":\"team-base-64\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-65\",\"name\":\"team-base-65\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-66\",\"name\":\"team-base-66\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-67\",\"name\":\"team-base-67\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-68\",\"name\":\"team-base-68\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-69\",\"name\":\"team-base-69\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-70\",\"name\":\"team-base-70\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-71\",\"name\":\"team-base-71\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-72\",\"name\":\"team-base-72\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-73\",\"name\":\"team-base-73\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-74\",\"name\":\"team-base-74\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-75\",\"name\":\"team-base-75\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-76\",\"name\":\"team-base-76\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-77\",\"name\":\"team-base-77\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-78\",\"name\":\"team-base-78\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-79\",\"name\":\"team-base-79\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-80\",\"name\":\"team-base-80\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-81\",\"name\":\"team-base-81\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-82\",\"name\":\"team-base-82\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-83\",\"name\":\"team-base-83\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-84\",\"name\":\"team-base-84\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-85\",\"name\":\"team-base-85\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-86\",\"name\":\"team-base-86\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-87\",\"name\":\"team-base-87\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-88\",\"name\":\"team-base-88\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-89\",\"name\":\"team-base-89\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-90\",\"name\":\"team-base-90\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-91\",\"name\":\"team-base-91\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-92\",\"name\":\"team-base-92\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-93\",\"name\":\"team-base-93\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-94\",\"name\":\"team-base-94\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-95\",\"name\":\"team-base-95\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-96\",\"name\":\"team-base-96\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-97\",\"name\":\"team-base-97\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-98\",\"name\":\"team-base-98\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-99\",\"name\":\"team-base-99\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base-100\",\"name\":\"team-base-100\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "bad-date": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 434\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"yesterday\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "offset-date": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 450\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00+02:00\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "bad-date-aside": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 208\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"x\",\"name\":\"x\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"yesterday\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "no-org": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 432\r\n\r\n",
+   "body": "{\"plugins\":[{\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "number-version": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 443\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":2,\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "number-summary": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 435\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":1,\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "text-tags": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 444\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":\"x\",\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "number-tag": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 444\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[1],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "other-visibility": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 450\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"private\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "null-row": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 36\r\n\r\n",
+   "body": "{\"plugins\":[null],\"nextCursor\":null}"
+  },
+  "no-plugins": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n",
+   "body": "{}"
+  },
+  "proto": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 76\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"slug\":\"x\",\"__proto__\":{\"name\":\"team-base\"}}]}"
+  },
+  "escape": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 458\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"ac\\u001b[2Jme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "newline": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 448\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1\\n2\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "bidi": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 447\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"a‮b\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "separator": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 447\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"a b\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "replaced": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 452\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"ac�me\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"},{\"orgSlug\":\"globex\",\"catalogSlug\":\"default\",\"slug\":\"team-base\",\"name\":\"team-base\",\"summary\":\"A fake plugin\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "escape-aside": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 221\r\n\r\n",
+   "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"x\",\"name\":\"x\",\"summary\":\"a\\u001b[2Jb\",\"latestVersion\":\"1.0.0\",\"updatedAt\":\"2026-01-01T00:00:00.000Z\",\"tags\":[\"fake\"],\"visibility\":\"public\"}],\"nextCursor\":null}"
+  },
+  "redirect": {
+   "head": "HTTP/1.1 302 Found\r\nContent-Type: application/json\r\nLocation: /moved\r\nContent-Length: 0\r\n\r\n",
+   "body": ""
+  }
+ },
+ "states": {
+  "nodb": {
+   "files": {
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "lib": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "plugins": [
+     {
+      "id": "01J0000000000000000PROFWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "accounts": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+    "proj/": true
+   },
+   "tables": {}
+  },
+  "registered": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+    "proj/": true
+   },
+   "tables": {}
+  }
+ },
+ "runs": [
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Plugin not found: team-base.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Plugin not found: team-base.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and pulling harnesstap-cloud/default/team-base@1.0.0 failed: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\nPull it first: ht profile pull harnesstap-cloud/default/team-base@1.0.0\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and pulling harnesstap-cloud/default/team-base@1.0.0 failed: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\nPull it first: ht profile pull harnesstap-cloud/default/team-base@1.0.0\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and pulling harnesstap-cloud/default/team-base@1.0.0 failed: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package HTTP/1.1",
+     "headers": {
+      "accept": "application/vnd.harnesstap.ap-package+json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally, and pulling harnesstap-cloud/default/team-base@1.0.0 failed: http://{mock}/api/public/harnesstap-cloud/default/team-base/versions/1.0.0/package declares schema undefined; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Plugin not found: team-base@^1.0.0.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: team-base@^1.0.0\u001b[39m\n  \u001b[34m→ ht plugin list --search <query> --remote-only\u001b[39m\n  \u001b[34m→ ht plugin pull org/catalog/slug\u001b[39m\n  \u001b[34m→ ht plugin list\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: team-base@^1.0.0\u001b[39m\n  \u001b[34m→ ht plugin list --search <query> --remote-only\u001b[39m\n  \u001b[34m→ ht plugin pull org/catalog/slug\u001b[39m\n  \u001b[34m→ ht plugin list\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base@^1.0.0 is not installed locally, and the catalog lookup failed: Plugin not found: team-base@^1.0.0.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "others",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base@^1.0.0 is not installed locally, and the catalog lookup failed: Plugin not found: team-base@^1.0.0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "\u001b[34m→ project $HOME/proj\u001b[39m\n",
+   "stderr": "Error: Ambiguous plugin name: team-base@^1.0.0\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Ambiguous plugin name: team-base@^1.0.0\u001b[39m\n\u001b[91m  globex/default/team-base@2.1.0-rc.1\u001b[39m\n\u001b[91m  acme/default/team-base@1.0.0\u001b[39m\n  \u001b[34m→ Use a fully qualified selector: org/catalog/slug@version\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "pull",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Ambiguous plugin name: team-base@^1.0.0\u001b[39m\n\u001b[91m  globex/default/team-base@2.1.0-rc.1\u001b[39m\n\u001b[91m  acme/default/team-base@1.0.0\u001b[39m\n  \u001b[34m→ Use a fully qualified selector: org/catalog/slug@version\u001b[39m\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base@^1.0.0 is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base@^1.0.0\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\nUse a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "switch",
+    "team-base@^1.0.0"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile team-base@^1.0.0 is not installed locally, and the catalog lookup failed: Ambiguous plugin name: team-base@^1.0.0\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "404",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Failed to list public plugins: 404\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "ranked",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/TEAM-BASE@1.0.0\n  hooli/default/team-base@1.0.0\n  initech/default/team-base@1.0.0\n  acme/default/team-base@1.0.0\n  umbrella/default/team-base@1.0.0\n  acme/default/team-base-pro@1.0.0\n  acme/default/zeta@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "tied",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@1.0.0\n  acme/default/team-base@1.0.0\n  acme/internal/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "tied-slugs",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@1.0.0\n  acme/default/Team-Base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "repeated",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@2.0.0\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "repeated-one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "joined-key",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "yanked",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "yanked-one",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "sparse",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  //@1\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "full",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "over",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "bad-date",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "offset-date",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@1.0.0\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "bad-date-aside",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "no-org",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  undefined/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "number-version",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@2\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "number-summary",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ plugin.summary.toLowerCase is not a function\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "text-tags",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ plugin.tags.map is not a function\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "number-tag",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ tag.toLowerCase is not a function\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "other-visibility",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "null-row",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Cannot read properties of null (reading 'orgSlug')\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "no-plugins",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Cannot read properties of undefined (reading 'map')\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "proto",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "escape",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  ac\u001b[2Jme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "newline",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1\n2\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "bidi",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/a‮b/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "separator",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  acme/a b/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "replaced",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: team-base\n  ac�me/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "escape-aside",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "redirect",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /moved HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    " ΟΔΟΣ İ "
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "folded",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=%CE%9F%CE%94%CE%9F%CE%A3+%C4%B0&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name:  ΟΔΟΣ İ \n  globex/default/ΟΔΟΣ İ@1.0.0\n  acme/default/οδος i̇@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "café a&b=c+d"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=caf%C3%A9+a%26b%3Dc%2Bd&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: café a&b=c+d\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "TEAM-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "two",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=TEAM-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Ambiguous plugin name: TEAM-base\n  globex/default/team-base@2.1.0-rc.1\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "a\u001b[2Jb"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=a%1B%5B2Jb&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a\u001b[2Jb\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "fatal: nope"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=fatal%3A+nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "my profile"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=my+profile&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "Error: Profile my profile is not installed locally, and the catalog lookup failed: Plugin not found: my profile.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "lib",
+   "args": [
+    "apply",
+    "work",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "other"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    },
+    {
+     "line": "GET /api/public/plugins?q=other&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--explain"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "apply",
+    "team-base",
+    "--dry-run"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "install",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "others",
+   "requests": [],
+   "stdout": "",
+   "stderr": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "profile",
+    "use",
+    "work"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [],
+   "stdout": "",
+   "stderr": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "plugin",
+    "pull",
+    "work"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: work\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "profile",
+    "use",
+    "team-base",
+    "--no-pull"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [],
+   "stdout": "",
+   "stderr": "Error: Profile team-base is not installed locally.\nPull it first: ht profile pull team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "accounts",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "apply",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "→ project $HOME/proj\n",
+   "stderr": "Error: Plugin not found: team-base.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "registered",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--base-url",
+    "http://{mock}/base//"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /base/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--org",
+    "acme"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [],
+   "stdout": "",
+   "stderr": "✗ Plugin acme/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin acme/team-base\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base",
+    "--as",
+    "mine"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "HARNESSTAP_PUBLIC_CATALOG": "0"
+   },
+   "response": "empty",
+   "requests": [],
+   "stdout": "",
+   "stderr": "✗ org is required. Provide it in the selector as org/catalog/plugin or use --org <slug>\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "HARNESSTAP_FORCE_WIZARD": "1"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://127.0.0.1:9",
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": "1",
+    "HARNESSTAP_CLOUD_URL": "http://{mock}"
+   },
+   "response": "empty",
+   "requests": [],
+   "stdout": "",
+   "stderr": "✗ Connection refused (3 attempts): http://{mock}/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "pull",
+    "team-base"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_CLOUD_URL": "http://{mock}",
+    "NODE_OPTIONS": "--no-warnings"
+   },
+   "response": "empty",
+   "requests": [
+    {
+     "line": "GET /api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud HTTP/1.1",
+     "headers": {
+      "accept": "*/*",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "node",
+      "x-harnesstap-api-version": "1",
+      "x-harnesstap-cli-version": "1.6.3"
+     }
+    }
+   ],
+   "stdout": "",
+   "stderr": "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

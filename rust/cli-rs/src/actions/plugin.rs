@@ -138,9 +138,8 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
     if searched && wizard(ctx, json) {
         return None;
     }
-    let env = |name: &str| host.var(name);
     let catalog = crate::catalog::catalog(
-        &env,
+        host,
         &db_rs::paths::harnesstap_dir(ctx),
         opt_str(call, "baseUrl"),
     )?;
@@ -1087,11 +1086,12 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup
-/// (`resolveInstallSelector`) or a published selector's download (`installPluginFromCatalog`) is
-/// refused before any connection, or the selector is out of the catalog scope (`crate::catalog`):
-/// the `ui.danger` line, exit code 1 (`handleProfilePullCommand` stops there too). Hands back
-/// `--org`, `--catalog` or `--version`, a published selector whose name the library holds
-/// (`assertInstallPluginNameAvailable`), and everything that would go out.
+/// (`resolveInstallSelector`) fails in a way `crate::catalog` answers, a published selector's
+/// download (`installPluginFromCatalog`) is refused before any connection, or the selector is
+/// out of the catalog scope: the `ui.danger` line and its hints, exit code 1
+/// (`handleProfilePullCommand` stops there too). Hands back `--org`, `--catalog` or `--version`,
+/// a published selector whose name the library holds (`assertInstallPluginNameAvailable`), and
+/// everything else.
 fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed> {
     let opts = call.opts();
     if ["org", "catalog", "version"]
@@ -1103,16 +1103,18 @@ fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed>
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     let catalog = crate::catalog::catalog(
-        &env,
+        host,
         &db_rs::paths::harnesstap_dir(ctx),
         opt_str(call, "baseUrl"),
     )?;
     if !ctx.answers(uncolored()) {
         return None;
     }
-    let refused = |error: &str| {
+    let refused = |error: &str, hints: &[String]| {
         let mut out = Printed::styled();
-        out.danger(error);
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        let line = render_danger(&theme(), error, None, Some(&hints));
+        out.stderr.push_str(&format!("{line}\n"));
         out.code = 1;
         out
     };
@@ -1128,10 +1130,10 @@ fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed>
                 return None;
             }
             let error = catalog.download_refused(&org, &slug, &name, version.as_deref())?;
-            Some(refused(&error))
+            Some(refused(&error, &[]))
         });
     }
-    let error = crate::catalog::install_selector_refused(&catalog, selector)?;
+    let (error, hints) = crate::catalog::install_selector_error(&catalog, selector)?;
     open(host)?;
-    Some(refused(&error))
+    Some(refused(&error, &hints))
 }
