@@ -12,7 +12,7 @@
 //! still hands back (and the original clones again) on a link in the checkout, a name that is
 //! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
 //! or catalog copy and a database that does not open.
-//! `plugin create --from` reuses the checkout (`plugin_create_from`).
+//! `plugin create --from` reuses the checkout (`plugin_create_from`, `plugin_from_source`).
 
 use std::fs;
 
@@ -186,28 +186,16 @@ pub(super) fn staged_checkout(
     }
 }
 
-/// `plugin create <name> --from <source>` (`handlePluginCreateCommand`) past the name checks,
-/// where it throws before anything is created: an unrecognized source, then (with no
-/// `--all` or `--skill`, and no prompt) a clone that fails, a repository that is not a skill
-/// package and "No skills selected". The database is opened first, as the original does, and
-/// removed by `scan::library` on a hand-back. Handed back before cloning: the install options,
-/// `--method`, `--on-conflict`, `--harness` (each may throw first), `--all` or `--skill` (the
-/// import is not ported, `--dry-run` included), a run that may prompt, a path and a Git URL.
+/// `plugin create <name> --from <source>` (`handlePluginCreateCommand`) past the name checks.
+/// The database is opened first, as the original does, and removed by `scan::library` on a
+/// hand-back. Then the option checks (`plugin_from_source::options`), an unrecognized source,
+/// and with `--all` or `--skill` the import (`plugin_from_source::create`); without them and
+/// no prompt, a clone that fails, a repository that is not a skill package and "No skills
+/// selected". Handed back: a run that may prompt for the skills, a path and a Git URL.
 pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Option<Printed> {
     let opt = |key: &str| call.opts().get(key).filter(|v| !v.is_null());
     let flag = |key: &str| opt(key).is_some_and(truthy);
-    if [
-        "install",
-        "global",
-        "project",
-        "method",
-        "onConflict",
-        "harness",
-    ]
-    .iter()
-    .any(|key| opt(key).is_some())
-        || !ctx.answers(false)
-    {
+    if !ctx.answers(false) {
         return None;
     }
     let source = opt("from").and_then(Value::as_str)?;
@@ -215,12 +203,21 @@ pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Op
     let skills = opt("skill")
         .and_then(Value::as_str)
         .is_some_and(|s| s.split(',').any(|e| !trim(e).is_empty()));
-    let clone = !flag("all") && !skills && (flag("yes") || !wizard(ctx, json));
-    super::scan::library(ctx, |_| {
+    let import = flag("all") || skills;
+    let clone = import || flag("yes") || !wizard(ctx, json);
+    super::scan::library(ctx, |db| {
+        let options = match super::plugin_from_source::options(call)? {
+            Ok(options) => options,
+            Err(message) => return (!super::reworded(&message)).then(|| thrown(&message)),
+        };
         let (owner, repo) = match super::init::github_source(ctx, source)? {
             Ok(pair) => pair,
             Err(out) => return (!super::reworded(&out.stderr)).then_some(out),
         };
+        if import {
+            let source = (source, owner, repo);
+            return super::plugin_from_source::create(call, ctx, db, json, source, &options);
+        }
         if !clone {
             return None;
         }
