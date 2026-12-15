@@ -5045,6 +5045,10 @@ fn history_runs_match_the_original() {
             "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[origin] history",
             "[origin] history . --format json",
+            "[origin] harness project status",
+            "[origin] harness project status --format json",
+            "[origin] harness project set --harnesses cursor,claude-code",
+            "[origin] harness project set --harnesses bogus",
             "[originSnaps] history",
             "[files] plugin from-project x --harness bogus",
             "[files] plugin from-project mine",
@@ -5053,7 +5057,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 100, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 111, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin

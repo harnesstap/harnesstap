@@ -162,20 +162,20 @@ pub fn resolve_project_identity(cwd: &str, project_root: &str) -> Identity {
     }
 }
 
-/// Whether `migratePathProjectToOrigin` would move a path-keyed project.
-fn move_pending(ctx: &Ctx, local_id: &str) -> Result<bool> {
-    Ok(get_project_by_local_id(ctx, local_id)?.is_some())
+/// Whether `migratePathProjectToOrigin` would move a path-keyed project: the lookups below then
+/// answer `None`. For callers that write something else first.
+pub fn move_pending(ctx: &Ctx, identity: &Identity) -> Result<bool> {
+    match identity {
+        Identity::Path { .. } => Ok(false),
+        Identity::Origin { local_id, .. } => Ok(get_project_by_local_id(ctx, local_id)?.is_some()),
+    }
 }
 
 /// `findProjectForRoot`. `None` where a path-keyed project is to be moved to its origin.
 pub fn find_project_for_root(ctx: &Ctx, identity: &Identity) -> Option<Result<Option<Project>>> {
     match identity {
         Identity::Path { local_id, .. } => Some(get_project_by_local_id(ctx, local_id)),
-        Identity::Origin {
-            git_origin,
-            local_id,
-            ..
-        } => match move_pending(ctx, local_id) {
+        Identity::Origin { git_origin, .. } => match move_pending(ctx, identity) {
             Ok(true) => None,
             Ok(false) => Some(get_project_by_origin(ctx, git_origin)),
             Err(e) => Some(Err(e)),
@@ -194,9 +194,9 @@ pub fn ensure_project_for_root(ctx: &Ctx, identity: &Identity) -> Option<Result<
         Identity::Origin {
             root,
             git_origin,
-            local_id,
             name,
-        } => match move_pending(ctx, local_id) {
+            ..
+        } => match move_pending(ctx, identity) {
             Ok(true) => None,
             Ok(false) => Some(upsert_project(ctx, git_origin, name, root)),
             Err(e) => Some(Err(e)),

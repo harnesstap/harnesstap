@@ -108,15 +108,20 @@ const fromProject = [
   f("x", "--format", "json"), f("x", "--harness", "claude-code"), f("x", "--harness", "bogus"), f("x", "--harness", ""), f("x", "--interactive"), f("caf\u00e9"),
   f("a/b"), f("mine"), f("mine", "--project", "sub"), ...colored(["plugin", "from-project", "x"]),
 ];
+// The harness commands find or make the project too, on folders with a git remote.
+const harness = [
+  c(["harness", "project", "status"]), c(["harness", "project", "status", "--format", "json"]), c(["harness", "project", "set", "--harnesses", "cursor,claude-code"]),
+  c(["harness", "project", "set", "--harnesses", "bogus"]), c(["harness", "project", "set", "--project", "sub", "--harnesses", "cursor", "--materialization-strategy", "copy"]),
+];
 const argvs = {
   nodb: [...history, ...fromProject],
   empty: [h(), h(".", "--format", "json"), f("x")],
   lib: [f("mine"), f("mine", "--format", "json"), f("x"), h()],
   tracked: [...history, f("x")],
   snaps: [...history, h("--format", "json", "--show-id")],
-  origin: [h(), h(".", "--format", "json"), f("x")],
-  originNone: [h(), h(".", "--format", "json"), h("sub", "--format", "json")],
-  originSnaps: [h(), h(".", "--format", "json"), h("sub", "--format", "json")],
+  origin: [h(), h(".", "--format", "json"), f("x"), ...harness],
+  originNone: [h(), h(".", "--format", "json"), h("sub", "--format", "json"), ...harness],
+  originSnaps: [h(), h(".", "--format", "json"), h("sub", "--format", "json"), ...harness],
   files: [...fromProject, h()],
   source: [f("x"), f("x", "--harness", "claude-code"), ...colored(["plugin", "from-project", "x"])],
   scanned: [f("x"), f("x", "--harness", "claude-code"), f("x", "--project", "sub"), h(), ...colored(["plugin", "from-project", "x"])],

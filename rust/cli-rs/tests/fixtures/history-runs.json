@@ -352,18 +352,18 @@
    "tables": {
     "projects": [
      {
-      "id": "01M9XNR34HCF5VQBDJZQVTPYDG",
+      "id": "01M9XP0R4J3HCZ5G31TKJ7BRYQ",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-12-15T20:19:19.825Z"
+      "created_at": "2026-12-15T20:24:03.474Z"
      }
     ],
     "resources": [
      {
-      "id": "01M9XNR348RZV1KYT55GHQKJSB",
+      "id": "01M9XP0R4CXF0JJFR1W4G54VTZ",
       "type": "instruction",
       "name": "agents-instructions",
       "description": "",
@@ -375,11 +375,11 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
-      "created_at": "2026-12-15T20:19:19.816Z",
-      "updated_at": "2026-12-15T20:19:19.816Z"
+      "created_at": "2026-12-15T20:24:03.468Z",
+      "updated_at": "2026-12-15T20:24:03.468Z"
      },
      {
-      "id": "01M9XNR34BB8NTVKD9EMNDWMX1",
+      "id": "01M9XP0R4FJ5VJX6F48B1EWVVY",
       "type": "command",
       "name": "hello",
       "description": "",
@@ -391,11 +391,11 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
-      "created_at": "2026-12-15T20:19:19.819Z",
-      "updated_at": "2026-12-15T20:19:19.819Z"
+      "created_at": "2026-12-15T20:24:03.471Z",
+      "updated_at": "2026-12-15T20:24:03.471Z"
      },
      {
-      "id": "01M9XNR34BZXTC60TH0CTWG0K5",
+      "id": "01M9XP0R4F76F1BRR66DD8DZRR",
       "type": "instruction",
       "name": "style",
       "description": "Style",
@@ -407,8 +407,8 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
-      "created_at": "2026-12-15T20:19:19.819Z",
-      "updated_at": "2026-12-15T20:19:19.819Z"
+      "created_at": "2026-12-15T20:24:03.471Z",
+      "updated_at": "2026-12-15T20:24:03.471Z"
      }
     ],
     "schema_version": [
@@ -784,7 +784,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "⚠ No project record found. Run `ht scan` first.\n",
-   "stderr": "(node:183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:129) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -1971,7 +1971,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 0 resources\n",
-   "stderr": "(node:410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:361) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -2384,7 +2384,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "No snapshots found.\n",
-   "stderr": "(node:861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:814) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2614,7 +2614,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       |                                                    |\n+------------------+----------------------------------------------------+\n| 2024-02-01       | third \"q\"                                          |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n3 snapshots\n",
-   "stderr": "(node:1164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2641,7 +2641,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261215T201918Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -2689,7 +2689,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261215T201918Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -2801,6 +2801,278 @@
    }
   },
   {
+   "state": "origin",
+   "args": [
+    "harness",
+    "project",
+    "status"
+   ],
+   "stdout": "No project harness preference configured.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/backups/": true,
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "origin",
+   "args": [
+    "harness",
+    "project",
+    "status",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/backups/": true,
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "origin",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "cursor,claude-code"
+   ],
+   "stdout": "✓ Set project harness preference → cursor, claude-code\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/backups/": true,
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "01J0000000000000000PROJ001",
+       "registered_harnesses": "[\"cursor\",\"claude-code\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "origin",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unsupported harness: bogus.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/backups/": true,
+     ".harnesstap/backups/harnesstap-20261215T202401Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "origin",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--project",
+    "sub",
+    "--harnesses",
+    "cursor",
+    "--materialization-strategy",
+    "copy"
+   ],
+   "stdout": "✓ Set project harness preference → cursor\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "copy",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "",
+       "local_id": "path:$HOME/proj",
+       "name": "proj",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj/sub",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "originNone",
    "args": [
     "history"
@@ -2834,6 +3106,193 @@
    "code": 0
   },
   {
+   "state": "originNone",
+   "args": [
+    "harness",
+    "project",
+    "status"
+   ],
+   "stdout": "No project harness preference configured.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "harness",
+    "project",
+    "status",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "cursor,claude-code"
+   ],
+   "stdout": "✓ Set project harness preference → cursor, claude-code\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\",\"claude-code\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unsupported harness: bogus.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--project",
+    "sub",
+    "--harnesses",
+    "cursor",
+    "--materialization-strategy",
+    "copy"
+   ],
+   "stdout": "✓ Set project harness preference → cursor\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "<id>",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "copy",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "<id>",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj/sub",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "originSnaps",
    "args": [
     "history"
@@ -2865,6 +3324,241 @@
    "stdout": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
    "stderr": "",
    "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "harness",
+    "project",
+    "status"
+   ],
+   "stdout": "No project harness preference configured.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "harness",
+    "project",
+    "status",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "cursor,claude-code"
+   ],
+   "stdout": "✓ Set project harness preference → cursor, claude-code\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "01J0000000000000000PROJ001",
+       "registered_harnesses": "[\"cursor\",\"claude-code\"]",
+       "materialization_strategy": "symlink-preferred",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "first",
+       "state": "{}",
+       "created_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "second",
+       "state": "{}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--harnesses",
+    "bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unsupported harness: bogus.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "first",
+       "state": "{}",
+       "created_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "second",
+       "state": "{}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "harness",
+    "project",
+    "set",
+    "--project",
+    "sub",
+    "--harnesses",
+    "cursor",
+    "--materialization-strategy",
+    "copy"
+   ],
+   "stdout": "✓ Set project harness preference → cursor\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/.git/": true,
+     "proj/.git/HEAD": "ref: refs/heads/main\n",
+     "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+     "proj/.git/objects/": true,
+     "proj/.git/objects/.keep": "",
+     "proj/.git/refs/": true,
+     "proj/.git/refs/.keep": "",
+     "proj/sub/": true,
+     "proj/sub/notes.txt": "not a harness file\n"
+    },
+    "tables": {
+     "project_harnesses": [
+      {
+       "project_id": "01J0000000000000000PROJ001",
+       "registered_harnesses": "[\"cursor\"]",
+       "materialization_strategy": "copy",
+       "updated_at": "<ts>",
+       "cursor_skill_mode": null
+      }
+     ],
+     "projects": [
+      {
+       "id": "01J0000000000000000PROJ001",
+       "git_origin": "https://example.com/acme/web",
+       "local_id": "",
+       "name": "acme/web",
+       "local_path": "$HOME/proj/sub",
+       "tracked_at": "",
+       "created_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ],
+     "snapshots": [
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "first",
+       "state": "{}",
+       "created_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "project_id": "01J0000000000000000PROJ001",
+       "label": "second",
+       "state": "{}",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   }
   },
   {
    "state": "files",
@@ -5338,7 +6032,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 3 resources\n",
-   "stderr": "(node:1770) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:2008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -5530,8 +6224,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/50/": true,
-     ".harnesstap/blobs/sha256/50/50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6": "Greet the user.",
+     ".harnesstap/blobs/sha256/7b/": true,
+     ".harnesstap/blobs/sha256/7b/7ba077fd15e6ff7aba8eb8a09a4c0749373e6dd24cd6c2e6f96cf26a171e1c20": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5608,8 +6302,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6",
-       "content_blob_ref": "blobs/sha256/50/50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6",
+       "content_hash": "sha256:7ba077fd15e6ff7aba8eb8a09a4c0749373e6dd24cd6c2e6f96cf26a171e1c20",
+       "content_blob_ref": "blobs/sha256/7b/7ba077fd15e6ff7aba8eb8a09a4c0749373e6dd24cd6c2e6f96cf26a171e1c20",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5639,8 +6333,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/fe/": true,
-     ".harnesstap/blobs/sha256/fe/fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95": "Greet the user.",
+     ".harnesstap/blobs/sha256/1d/": true,
+     ".harnesstap/blobs/sha256/1d/1d755bafc083be9ad510319451736077e4299bac68a56691b0af7607d948cab9": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5717,8 +6411,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95",
-       "content_blob_ref": "blobs/sha256/fe/fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95",
+       "content_hash": "sha256:1d755bafc083be9ad510319451736077e4299bac68a56691b0af7607d948cab9",
+       "content_blob_ref": "blobs/sha256/1d/1d755bafc083be9ad510319451736077e4299bac68a56691b0af7607d948cab9",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5750,8 +6444,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/a2/": true,
-     ".harnesstap/blobs/sha256/a2/a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d": "Greet the user.",
+     ".harnesstap/blobs/sha256/db/": true,
+     ".harnesstap/blobs/sha256/db/db481f68b502d651b62fe5d997735b7f01ba046e72a523f4803250e17de5bdfb": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5828,8 +6522,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d",
-       "content_blob_ref": "blobs/sha256/a2/a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d",
+       "content_hash": "sha256:db481f68b502d651b62fe5d997735b7f01ba046e72a523f4803250e17de5bdfb",
+       "content_blob_ref": "blobs/sha256/db/db481f68b502d651b62fe5d997735b7f01ba046e72a523f4803250e17de5bdfb",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5861,8 +6555,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/4d/": true,
-     ".harnesstap/blobs/sha256/4d/4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c": "Greet the user.",
+     ".harnesstap/blobs/sha256/6d/": true,
+     ".harnesstap/blobs/sha256/6d/6d19658957f1aabbf3decf6d04f7432826c4ea2e6140761e81f3e743dccd270d": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5939,8 +6633,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c",
-       "content_blob_ref": "blobs/sha256/4d/4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c",
+       "content_hash": "sha256:6d19658957f1aabbf3decf6d04f7432826c4ea2e6140761e81f3e743dccd270d",
+       "content_blob_ref": "blobs/sha256/6d/6d19658957f1aabbf3decf6d04f7432826c4ea2e6140761e81f3e743dccd270d",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5965,15 +6659,15 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 1 resource\n",
-   "stderr": "(node:1789) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:2033) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/1f/": true,
-     ".harnesstap/blobs/sha256/1f/1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9": "Greet the user.",
+     ".harnesstap/blobs/sha256/97/": true,
+     ".harnesstap/blobs/sha256/97/97aeb044de96a97381edfcc39a8b39f4cfff879f5cac8810b2a0bcc4b24dcda5": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -6050,8 +6744,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9",
-       "content_blob_ref": "blobs/sha256/1f/1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9",
+       "content_hash": "sha256:97aeb044de96a97381edfcc39a8b39f4cfff879f5cac8810b2a0bcc4b24dcda5",
+       "content_blob_ref": "blobs/sha256/97/97aeb044de96a97381edfcc39a8b39f4cfff879f5cac8810b2a0bcc4b24dcda5",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -6813,7 +7507,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 3 resources\n",
-   "stderr": "(node:1994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:2229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
