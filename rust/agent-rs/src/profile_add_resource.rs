@@ -24,6 +24,7 @@ use emit_rs::js::trim;
 use models_rs::resource::{AttachedResource, ConflictPolicy, Resource};
 use serde_json::{Value, json};
 use serializers_rs::base::SerializerTarget;
+use serializers_rs::managed_paths::resource_key_from_managed_path;
 use serializers_rs::profile_owned_paths::{normalize_managed_path, profile_owned_paths};
 use serializers_rs::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
 use serializers_rs::scanner::ScanResult;
@@ -32,7 +33,6 @@ use crate::boot::{model, open_library};
 use crate::profile_discard::{
     Input, bad_request, is_material, is_merged_container, parse_request, text, trimmed_field,
 };
-use crate::profile_file_diff::resource_key_from_managed_path;
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/add-resource$`: the still-encoded name.
