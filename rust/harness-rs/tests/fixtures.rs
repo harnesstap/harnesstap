@@ -200,6 +200,7 @@ fn matches_the_original() {
                 git_origin,
                 local_id,
                 name,
+                ..
             } => {
                 json!({ "kind": "origin", "root": root, "gitOrigin": git_origin, "localId": local_id, "name": name })
             }

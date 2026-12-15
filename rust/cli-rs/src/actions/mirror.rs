@@ -3,14 +3,14 @@
 //! `--reference`, "No harnesses configured" and a reference with no resources. Before the last
 //! two the original records the project (`ensureProjectForRoot`) and, with `--from`, its
 //! harnesses; Rust makes the same writes in one transaction once the outcome is known. A
-//! reference with resources (the rematerialization), a git-origin project, a scan error and an
+//! reference with resources (the rematerialization), a project to move to its git origin, a scan error and an
 //! invalid `--format` (thrown past the action) hand back.
 
 use std::path::Path;
 
 use emit_rs::js::truthy;
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+    ensure_project_for_root, find_project_for_root, resolve_project_identity,
 };
 use harness_rs::scanner::detect_platforms;
 use models_rs::harness::{
@@ -121,9 +121,6 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // `opts.from ?? opts.forceShiftReference`: an empty one is kept, and refused.
     let from = opt_str(call, "from").or_else(|| opt_str(call, "forceShiftReference"));
     let identity = resolve_project_identity(&cwd, &root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
     if !ctx.answers(false) {
         return None;
     }

@@ -4,8 +4,8 @@
 //! `projectStatusPayloadToJson` (`src/ui/project-status-render.ts`), and `--check`.
 //!
 //! Only reads (besides creating the database, as `getDb` does). Handed back to the original:
-//! a tracked project (drift, applied plugins and the resolved stack are not ported), a git
-//! origin key, an active profile or environment file, a lockfile, pending upstream updates,
+//! a tracked project (drift, applied plugins and the resolved stack are not ported), a project to
+//! move to its git origin, an active profile or environment file, a lockfile, pending upstream updates,
 //! a scanned resource the original would show with a missing or non-string field, and a held
 //! plugin source scan.
 
@@ -216,7 +216,7 @@ fn panel(out: &mut Printed, title: &str, rows: &[(&str, &str)]) {
 }
 
 /// `renderProjectStatusHuman`.
-fn human(root: &str, scan: &ScanStatus) -> Printed {
+fn human(root: &str, git_origin: Option<&str>, scan: &ScanStatus) -> Printed {
     let mut out = Printed::styled();
     let platforms = scan.platforms.join(", ");
     let platforms = if platforms.is_empty() {
@@ -229,7 +229,7 @@ fn human(root: &str, scan: &ScanStatus) -> Printed {
         "PROJECT",
         &[
             ("Root", root),
-            ("Git origin", "(none)"),
+            ("Git origin", git_origin.unwrap_or("(none)")),
             ("Platforms", platforms),
             ("Drift", "(not tracked)"),
         ],
@@ -290,11 +290,11 @@ fn human(root: &str, scan: &ScanStatus) -> Printed {
     out
 }
 
-fn json(root: &str, scan: &ScanStatus) -> Option<Printed> {
+fn json(root: &str, git_origin: Option<&str>, scan: &ScanStatus) -> Option<Printed> {
     let platforms = json!(scan.platforms);
     Some(print_json(&json!({
         "project_root": root,
-        "git_origin": null,
+        "git_origin": git_origin,
         "platforms": platforms,
         "environment_cascade": {
             "global_environment": null,
@@ -350,11 +350,15 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         open(host)?;
         return Some(fail(&format!("Directory not found: {arg}."), &[]));
     }
-    // A git origin key is not ported.
     let identity = resolve_project_identity(&cwd, &root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
+    let (git_origin, git_origin_raw) = match &identity {
+        Identity::Origin {
+            git_origin,
+            git_origin_raw,
+            ..
+        } => (Some(git_origin.as_str()), Some(git_origin_raw.as_str())),
+        Identity::Path { .. } => (None, None),
+    };
     let check = call.opts().get("check").is_some_and(emit_rs::js::truthy);
     let json_out = matches!(format, Format::Json);
     if !check {
@@ -414,9 +418,9 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         let scan = assess(&model, &root)?;
         if json_out {
-            json(&root, &scan)
+            json(&root, git_origin, &scan)
         } else {
-            Some(human(&root, &scan))
+            Some(human(&root, git_origin_raw, &scan))
         }
     })
 }

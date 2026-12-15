@@ -5,8 +5,7 @@
 //! Every database write runs in one transaction, committed only once the output is built: a
 //! hold or any error the port does not word rolls it back and hands the run back. Handed back
 //! as well: a TTY (spinner, conflict prompt), `--global` installs of a plugin
-//! source, and a project keyed by its git origin (`resolveProjectIdentity` is ported for path
-//! keys only).
+//! source, and a project to move from its path to its git origin (`migratePathProjectToOrigin`).
 
 use std::collections::HashSet;
 use std::fs;
@@ -16,7 +15,7 @@ use db_rs::connection::Db;
 
 use emit_rs::js::truthy;
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+    ensure_project_for_root, find_project_for_root, move_pending, resolve_project_identity,
 };
 use harness_rs::scanner::detect_platforms;
 use models_rs::SystemClock;
@@ -164,11 +163,8 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.hint("If you need to scan your global harness configuration, use `ht init`.");
         return Some(out);
     }
-    // JSON returns before the project link; a git origin key is not ported.
+    // JSON returns before the project link.
     let identity = (!dry_run && !json).then(|| resolve_project_identity(&cwd, &root));
-    if matches!(identity, Some(Identity::Origin { .. })) {
-        return None;
-    }
     let namespace = opt_str(call, "namespace").unwrap_or("project");
     library(ctx, |db| {
         let model = model_ctx(db, &env);
@@ -193,6 +189,12 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         } else {
             ConflictPolicy::Fail
         };
+        // Before the scan, whose content blobs a rollback would leave on disk.
+        if let Some(identity) = &identity
+            && move_pending(&model, identity).ok()?
+        {
+            return None;
+        }
         // Rolled back when dropped: on a hold, an error or a hand-back.
         let tx = db.conn.unchecked_transaction().ok()?;
         let merged = persist_merged_project_scan(
