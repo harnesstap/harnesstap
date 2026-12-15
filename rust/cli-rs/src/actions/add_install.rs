@@ -575,6 +575,12 @@ fn link_plan(
 ) -> Option<Plan> {
     let (mut links, mut files) = (Vec::new(), Vec::new());
     for skill in skills {
+        // The import already refused these names (`assertSafeResourceName`); checked again so
+        // a link can never land outside its folder.
+        let name = skill.name.as_str();
+        if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\', '\0']) {
+            return None;
+        }
         let hub = posix_join(&[base, ".agents/skills", &skill.name]);
         links.push((hub.clone(), posix_join(&[checkout, &skill.dir])));
         files.push(posix_join(&[".agents/skills", &skill.name]));
