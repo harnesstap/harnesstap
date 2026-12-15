@@ -336,10 +336,10 @@ fn prune_claude_registrations(
         .iter()
         .map(|(r, _)| r.as_str())
         .filter(|r| {
-            !plugins
+            plugins
                 .get(*r)
                 .and_then(Value::as_array)
-                .is_some_and(|rows| !rows.is_empty())
+                .is_none_or(Vec::is_empty)
         })
         .collect();
 

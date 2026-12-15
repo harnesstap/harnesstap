@@ -99,7 +99,7 @@ const MARKETS = ["mp", "other", "10", "Émile"];
 const HARNESSES = ["claude-code", "cursor", "copilot-cli", "codex", "gemini-cli", "windsurf", "no-such"];
 const MCPS = [".cursor/mcp.json", ".copilot/mcp-config.json", ".codeium/windsurf/mcp_config.json", ".mcp.json", "x/MCP.json"];
 const PLAIN = [
-  ".claude/skills/review/SKILL.md", ".cursor/skills/review/SKILL.md", ".agents/skills/review/SKILL.md", ".claude/Skills/Deploy/skill.MD",
+  ".claude/skills/review/SKILL.md", ".cursor/skills/review/SKILL.md", ".agents/skills/review/SKILL.md", ".codex/Skills/Deploy/skill.MD",
   "skills//SKILL.md", ".cursor/skills-cursor/own/SKILL.md", ".claude/settings.json", ".codex/config.toml", "AGENTS.md", ".claude/CLAUDE.md",
   ".claude/agents/x.md", ".claude.json", ".claude/plugins/installed_plugins.json", ".claude/plugins/known_marketplaces.json", "",
 ];
@@ -201,7 +201,7 @@ for (let i = 0; i < 300; i++) {
     const clone = chance(0.25);
     known[mp] = { source: source(mp), installLocation: clone ? `${HOME}/clones/${mp}` : `${HOME}/${marketDir(mp)}`, lastUpdated: "2025-05-05T00:00:00.000Z", autoUpdate: chance(0.15) };
     if (clone && chance(0.8)) {
-      write(`clones/${mp}/a.txt`, "x".repeat(pick([1, 1535, 1536, 1400000, 1600000].slice(0, i % 6 === 0 ? 5 : 3))));
+      write(`clones/${mp}/a.txt`, "x".repeat(pick([1, 1535, 1536, 1400000, 1600000].slice(0, i % 2 === 0 ? 5 : 3))));
       write(`clones/${mp}/sub/b.txt`, "y".repeat(int(700)));
     }
     if (chance(0.05)) known[mp] = pick([null, "x", []]);
