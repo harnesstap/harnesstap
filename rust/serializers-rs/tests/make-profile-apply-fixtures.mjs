@@ -3,7 +3,8 @@
 // libraries (three profiles, a plugin that is none, dependencies between them, environments) and
 // homes: none to three real applies by the original first, then edits by hand (files changed,
 // deleted, added), another active profile, and changes to the library. The files of the home, every
-// database row and the dry run's result or error and stderr lines are recorded. Then the same
+// database row, the drift of the active profile, and the dry run's result or error and stderr
+// lines are recorded. Then the same
 // profile is applied for real at a pinned time: what it returns and prints, and every file and
 // row it added, changed or deleted. Ids it drew are numbered in the order they appear, the rows
 // first: they keep the order they were drawn in.
@@ -68,6 +69,7 @@ const { setHarnessPreference } = await import("../../../src/models/harness.ts");
 const { addDependency } = await import("../../../src/services/plugin-dependency.ts");
 const { setActiveProfileName } = await import("../../../src/services/active-profile.ts");
 const { hashGeneratedContent } = await import("../../../src/services/materialization-ownership.ts");
+const { loadGlobalProfileStatusSnapshot } = await import("../../../src/services/global-profile-drift.ts");
 const { applyProfilePlugin } = await import("../../../src/services/profile-apply.ts");
 
 let seed = 0xd4a;
@@ -274,9 +276,16 @@ for (let i = 0; i < 110; i++) {
   // A dependency to pull goes to the network, which the port holds before.
   const pulls = options.pull === undefined && Object.values(before.rows.resources ?? []).some((r) => r.type === "plugin" && r.name.includes("pub"));
   if (pulls) options.pull = false;
+  // The drift of the active profile, as the status reads it before its live harness rows.
+  const drift = await capture(async () => {
+    const { value } = await loadGlobalProfileStatusSnapshot({ depth: "fast", harness: options.harness });
+    const { active_profile, profile_exists, applied, snapshot_id, snapshot_at, stack_in_sync, has_drift, changes, warning } = value;
+    return { active_profile, profile_exists, applied, snapshot_id, snapshot_at, stack_in_sync, has_drift, warning, changes: changes.map(({ affected_resources, ...change }) => change) };
+  });
   const out = await capture(() => applyProfilePlugin(selector, { ...options, dryRun: true }));
   if (JSON.stringify(tree()) !== JSON.stringify(before.tree)) throw new Error(`case ${i}: the dry run wrote`);
   delete out.stdout;
+  delete drift.stdout;
   // For real. The trash of the applies before is left out.
   rmSync(join(HT, "trash"), { recursive: true, force: true });
   const ran = await pinned(() => capture(() => applyProfilePlugin(selector, options)));
@@ -285,7 +294,7 @@ for (let i = 0; i < 110; i++) {
   const real = numbered({
     ...ran, rows: minus(rows[0], rows[1]), goneRows: minus(rows[1], rows[0]), added: minus(files[0], files[1]), gone: minus(files[1], files[0]),
   }, JSON.stringify(before));
-  cases.push({ selector, options, applied, ...before, out, real });
+  cases.push({ selector, options, applied, ...before, drift, out, real });
 }
 closeDb();
 rmSync(HOME, { recursive: true, force: true });
@@ -295,5 +304,5 @@ const errors = {};
 for (const c of cases) if (c.out.error) errors[c.out.error.message.slice(0, 60)] = (errors[c.out.error.message.slice(0, 60)] ?? 0) + 1;
 console.log(JSON.stringify({
   cases: cases.length, ok: n((c) => c.out.ok), applied: n((c) => c.applied.length), removed: n((c) => c.out.ok?.removed_files?.length), skippedRemovals: n((c) => c.out.ok?.skipped_removals?.length),
-  conflicts: n((c) => c.out.ok?.conflicts.length), skipped: n((c) => c.out.ok?.skipped_files.length), realOk: n((c) => c.real.ok), snapshots: n((c) => c.real.ok?.snapshot_id), cancelled: n((c) => c.real.ok?.cancelled), realRemoved: n((c) => c.real.ok?.removed_files?.length), noticed: n((c) => c.real.stdout.length), realErrors: [...new Set(cases.map((c) => c.real.error?.message.slice(0, 50)))].length, env: n((c) => c.out.ok?.default_environment_name), stderr: n((c) => c.out.stderr.length), errors,
+  conflicts: n((c) => c.out.ok?.conflicts.length), skipped: n((c) => c.out.ok?.skipped_files.length), drift: n((c) => c.drift.ok?.changes.length), deleted: n((c) => c.drift.ok?.changes.some((x) => x.type === "deleted")), keptDrift: n((c) => c.drift.ok?.changes.some((x) => x.removal_group)), driftWarned: n((c) => c.drift.ok?.warning), driftStderr: n((c) => c.drift.stderr.length), driftErrors: n((c) => c.drift.error), realOk: n((c) => c.real.ok), snapshots: n((c) => c.real.ok?.snapshot_id), cancelled: n((c) => c.real.ok?.cancelled), realRemoved: n((c) => c.real.ok?.removed_files?.length), noticed: n((c) => c.real.stdout.length), realErrors: [...new Set(cases.map((c) => c.real.error?.message.slice(0, 50)))].length, env: n((c) => c.out.ok?.default_environment_name), stderr: n((c) => c.out.stderr.length), errors,
 }));

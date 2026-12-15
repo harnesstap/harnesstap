@@ -10,6 +10,7 @@ use fs_layer_rs::js_bytes::{from_base64, to_base64};
 use models_rs::{Clock, Ctx, Ids};
 use rusqlite::types::Value as Sql;
 use serde_json::{Value, json};
+use serializers_rs::global_profile_drift::{DriftChange, load_global_drift};
 use serializers_rs::materialize::ConflictPolicy;
 use serializers_rs::profile_apply::{
     ProfileApply, ProfileApplyError, ProfileApplyOptions, apply_profile, dry_run_profile,
@@ -272,6 +273,35 @@ fn plans_and_applies_as_the_original() {
         };
         let before = tree(home);
         let mut warnings = Vec::new();
+        let want = &c["drift"];
+        match load_global_drift(&ctx, options.harness, "/tmp", &mut warnings) {
+            Err(ProfileApplyError::Held(why)) => {
+                *counts.entry(format!("drift held: {why}")).or_insert(0) += 1;
+            }
+            Err(ProfileApplyError::Thrown { message, .. }) => {
+                assert_eq!(json!(message), want["error"]["message"], "case {i} drift");
+                *counts.entry("drift thrown".to_owned()).or_insert(0) += 1;
+            }
+            Ok(drift) => {
+                let mut got = json!({
+                    "active_profile": drift.active_profile,
+                    "profile_exists": drift.profile_exists,
+                    "applied": drift.applied,
+                    "snapshot_id": drift.snapshot_id,
+                    "snapshot_at": drift.snapshot_at,
+                    "stack_in_sync": drift.stack_in_sync,
+                    "has_drift": drift.has_drift,
+                    "changes": drift.changes.iter().map(DriftChange::to_value).collect::<Vec<_>>(),
+                });
+                if let Some(warning) = &drift.warning {
+                    got["warning"] = json!(warning);
+                }
+                assert_eq!(got, want["ok"], "case {i} drift ({})", want["error"]);
+                assert_eq!(json!(warnings), want["stderr"], "case {i} drift stderr");
+                *counts.entry("drift".to_owned()).or_insert(0) += 1;
+            }
+        }
+        let mut warnings = Vec::new();
         let got = dry_run_profile(
             &ctx,
             c["selector"].as_str().unwrap(),
@@ -379,6 +409,7 @@ fn plans_and_applies_as_the_original() {
     assert_eq!(
         counts.into_iter().collect::<Vec<_>>(),
         [
+            ("drift".to_owned(), 110),
             (
                 "held: applying a profile that pins host plugins".to_owned(),
                 2
