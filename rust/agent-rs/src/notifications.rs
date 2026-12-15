@@ -101,13 +101,6 @@ fn unread_count(db: &Db) -> i64 {
         .unwrap_or(0)
 }
 
-/// A 200 printed as JavaScript prints it: payload numbers and key order included.
-fn ok(body: &Value) -> Response {
-    let mut response = Response::json(200, &Value::Null);
-    response.body = emit_rs::json::stringify(body, "").into_bytes();
-    response
-}
-
 fn invalid(error: &str, message: &str) -> Option<Response> {
     Some(Response::json(
         400,
@@ -133,7 +126,7 @@ fn list(target: &Target, ctx: &Ctx) -> Option<Response> {
         limit.min(500.0)
     );
     let items = items(&db, &clause, &filter)?;
-    Some(ok(
+    Some(Response::js(
         &json!({ "items": items, "unread_count": unread_count(&db) }),
     ))
 }
@@ -146,7 +139,7 @@ fn read_all(ctx: &Ctx) -> Option<Response> {
             [SystemClock.now_iso()],
         )
         .ok()?;
-    Some(ok(
+    Some(Response::js(
         &json!({ "marked": marked, "unread_count": unread_count(&db) }),
     ))
 }
@@ -163,7 +156,7 @@ fn read_one(segment: &str, ctx: &Ctx) -> Option<Response> {
         (SystemClock.now_iso(), &id),
     )
     .ok()?;
-    Some(ok(
+    Some(Response::js(
         &json!({ "item": item(&db, &id)?, "unread_count": unread_count(&db) }),
     ))
 }
@@ -214,7 +207,7 @@ mod tests {
     /// The replay compares bodies as trees, so the bytes are checked here.
     #[test]
     fn payloads_print_as_javascript_prints_them() {
-        let body = ok(&payload(r#"{"b":1.0,"10":1e21,"2":-0,"b":0.10}"#).unwrap()).body;
+        let body = Response::js(&payload(r#"{"b":1.0,"10":1e21,"2":-0,"b":0.10}"#).unwrap()).body;
         assert_eq!(body, br#"{"2":0,"10":1e+21,"b":0.1}"#);
         for text in ["[1]", "null", "{version:'x'}"] {
             assert_eq!(payload(text), Some(json!({})), "{text}");

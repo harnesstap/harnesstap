@@ -1,0 +1,1 @@
+{"error":"invalid_config","message":"apm.yml failed validation","validation":{"valid":false,"errors":["default_profile references unknown profile: gone","Profile p references unknown environment: gone","Profile p with inline source references unknown plugin: nope"]}}

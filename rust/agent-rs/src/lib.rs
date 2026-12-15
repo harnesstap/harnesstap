@@ -55,6 +55,8 @@ mod profile_rename;
 mod profile_restore_file;
 mod profile_tag;
 mod profiles;
+mod project_config;
+mod project_history;
 mod recovery_run;
 mod resource_directories;
 mod settings_updates;
@@ -108,6 +110,13 @@ impl Response {
             )],
             body: body.to_string().into_bytes(),
         }
+    }
+
+    /// A 200 printed as `JSON.stringify` prints it: key order and numbers included.
+    pub(crate) fn js(body: &Value) -> Response {
+        let mut response = Response::json(200, &Value::Null);
+        response.body = emit_rs::json::stringify(body, "").into_bytes();
+        response
     }
 
     /// `new Response(null, { status })`.
@@ -165,6 +174,13 @@ impl Target {
 /// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
 /// it is; HEAD (its body is dropped by the server) and any other method are handed back.
 const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+
+/// Whether `path` is absolute and `join` and `resolve` leave it as it is, a trailing slash aside.
+pub(crate) fn is_normalized(path: &str) -> bool {
+    path.starts_with('/')
+        && !path.contains("//")
+        && !path.split('/').any(|part| matches!(part, "." | ".."))
+}
 
 /// Whether `profile-apply.lock` exists: a switch or an apply may be running, which the original
 /// also knows from its memory (#846).
@@ -427,6 +443,18 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 profile_detail::detail_segment(path)?,
                 ctx,
             )?
+        }
+        ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
+        ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
+        ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx)?,
+        ("GET", "/v1/project/history") if request.method == "GET" => {
+            project_history::handle_history(&target, ctx)?
+        }
+        ("POST", "/v1/project/revert") if request.method == "POST" => {
+            project_history::handle_project_revert(request, ctx)?
+        }
+        ("POST", "/v1/revert") if request.method == "POST" => {
+            project_history::handle_revert(request, ctx)?
         }
         (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
             settings_updates::handle_settings_updates(request, ctx)?

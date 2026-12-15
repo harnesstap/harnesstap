@@ -1,0 +1,5 @@
+name: loc
+version: 1.0.0
+profiles:
+  - name: dev
+    source: local

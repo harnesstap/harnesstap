@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/config/raw"
+body = '{"projectPath": "/tmp/ht-agent-projects/project-config/minimal", "contents": "version: 1.0.0\n"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,33 @@
+name: demo
+version: 1.2.3
+description: A demo
+targets: [claude, nope]
+workspaces: [a]
+dependencies:
+  apm:
+    - acme/repo#v1
+    - {git: https://github.com/o/r.git, path: sub/x, ref: main}
+  mcp:
+    - io.github/x
+default_profile: work
+profiles:
+  - name: work
+    source: local
+  - name: cat
+    source: catalog
+    selector: "@acme/thing@^1.0.0"
+    environment: prod
+  - name: inl
+    source: inline
+    plugin: mine
+environments:
+  default: prod
+  prod:
+    values: {B: 1, "2": two, A: true}
+    secret_refs:
+      K: {provider: file, ref: x}
+      E: {}
+  dev: {}
+plugins:
+  - name: mine
+    x: 1

@@ -1,0 +1,5 @@
+name: bad
+version: 1.0.0
+profiles:
+  - name: p
+    source: remote

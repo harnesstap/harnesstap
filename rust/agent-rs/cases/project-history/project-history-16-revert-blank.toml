@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/project/revert"
+body = '{"snapshotId": " ", "projectPath": "/no-such-folder/app"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

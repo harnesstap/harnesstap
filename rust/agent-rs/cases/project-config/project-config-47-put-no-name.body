@@ -1,0 +1,1 @@
+{"error":"invalid_config","message":"apm.yml failed validation","validation":{"valid":false,"errors":["/tmp/ht-agent-projects/project-config/minimal/apm.yml is missing required field name"]}}
