@@ -139,6 +139,18 @@ fn accounts_path(ctx: &Ctx) -> String {
     db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"])
 }
 
+/// Whether the store holds no account at all, where `ensureCloudAccountAccess` is `null`
+/// whatever `default_account` says. `false` also where the store is held.
+pub(crate) fn no_accounts(ctx: &Ctx) -> bool {
+    match load_store(&accounts_path(ctx)) {
+        Ok(None) => true,
+        Ok(Some(store)) => {
+            !matches!(store.get("accounts"), Some(JsonValue::Object(a)) if !a.is_empty())
+        }
+        Err(()) => false,
+    }
+}
+
 /// `handleStatus`.
 pub(crate) fn handle_cloud_auth_status(request: &Request, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/cloud/pull"
+body = '{"selector":" \t\u00a0\ufeff\u2028"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
