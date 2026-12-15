@@ -29,7 +29,8 @@ use emit_rs::js::{trim, truthy};
 use frontmatter_rs::{FrontmatterError, JsValue};
 use models_rs::harness::{get_harness_preference, normalize_registered_harnesses};
 use models_rs::imported_snapshot::{
-    NewImportedSnapshot, create_imported_snapshot, record_imported_snapshot_install,
+    ImportedSnapshot, NewImportedSnapshot, create_imported_snapshot,
+    record_imported_snapshot_install,
 };
 use models_rs::resource::{
     ConflictPolicy, Resource, UpsertResourceInput, UpsertResult, upsert_resource,
@@ -40,6 +41,7 @@ use plugin_model_rs::{CreatePluginInput, create_plugin, get_plugin};
 use serde_json::{Map, Value, json};
 
 use super::add::{Skill, root_locale, staged_checkout};
+use super::clone::Staged;
 use super::resource::wizard;
 use super::{Ctx, Printed, print_json, reworded, thrown};
 use crate::commander::ActionCall;
@@ -61,7 +63,7 @@ const PROTO: [&str; 12] = [
 ];
 
 /// What an error thrown here prints, or a hand-back when `failCaught` would reword it.
-fn raise(message: &str) -> Option<Printed> {
+pub(super) fn raise(message: &str) -> Option<Printed> {
     (!reworded(message)).then(|| thrown(message))
 }
 
@@ -117,7 +119,6 @@ pub(super) fn install(
         Ok(found) => found,
         Err(out) => return Some(out),
     };
-    let sha = staged.sha.clone();
     // What the run prints once the checkout is in place, as the original's is by then.
     let done = |out: Printed| staged.swap().map(|()| out);
     let printed = super::scan::library(ctx, |db| {
@@ -154,66 +155,21 @@ pub(super) fn install(
             return done(out);
         }
 
-        // `importSkillPackage`, read before anything is written.
-        let dir = db_rs::paths::harnesstap_dir(ctx);
-        let root = posix_join(&[&dir, "cache", "sources", owner, repo]);
-        let plugin_display = match namespace.rsplit('/').next().map(trim) {
-            Some(segment) if !segment.is_empty() => segment,
-            _ => namespace,
+        let import = match read_import(ctx, &staged, &skills, namespace, (owner, repo))? {
+            Ok(import) => import,
+            Err(message) => return raise(&message).and_then(done),
         };
-        let imported_at = SystemClock.now_iso();
-        let mut inputs = Vec::new();
-        for skill in &skills {
-            let read = (staged.root(), root.as_str());
-            match skill_resource(read, skill, namespace, plugin_display, &imported_at)? {
-                Ok(mut input) => {
-                    input.origin_ref = format!("{namespace}@{sha}");
-                    inputs.push(input);
-                }
-                Err(message) => return raise(&message).and_then(done),
-            }
-        }
-        let mut categories = Map::new();
-        for skill in &skills {
-            if PROTO.contains(&skill.category.as_str()) {
-                return None;
-            }
-            categories
-                .entry(skill.category.clone())
-                .or_insert_with(|| json!([]))
-                .as_array_mut()?
-                .push(json!(skill.name));
-        }
-        for names in categories.values_mut() {
-            names
-                .as_array_mut()?
-                .sort_by(|a, b| locale_compare(a.as_str().unwrap_or(""), b.as_str().unwrap_or("")));
-        }
-        let mut metadata = json!({
-            "git_url": format!("https://github.com/{owner}/{repo}.git"),
-            "git_sha": sha,
-            "categories": categories,
-        });
 
         // The harness targets, the links and the plugin, then what the run ends with.
         let model = super::harness::ctx(db, ctx);
-        let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
-        let targets = match &harnesses {
-            Some(h) => Ok(h.clone()),
-            None => global_targets(&model, &home)?,
-        };
-        let base = match project_root {
-            Some(p) => ctx.resolve(p)?,
-            None => home.clone(),
-        };
-        // `resolve()` of a link target reads the working folder for a relative path.
-        if !base.starts_with('/') || !root.starts_with('/') {
-            return None;
-        }
-        let plan = match &targets {
-            Ok(targets) => Some(link_plan(&base, &root, &selected, targets, global)?),
-            Err(_) => None,
-        };
+        let (plan, base) = plan_install(
+            ctx,
+            &model,
+            harnesses.as_deref(),
+            project_root,
+            &import.root,
+            &selected,
+        )?;
         // `options.createPlugin ?? options.plugin`: `createPlugin` when `--create-plugin` names
         // one, else `getPlugin`.
         let plugin_name = if create.is_some() { create } else { plugin }.filter(|n| !n.is_empty());
@@ -221,7 +177,7 @@ pub(super) fn install(
             Some(name) if create.is_none() => Some(get_plugin(&model, name).ok()?),
             _ => None,
         };
-        let error = match (&targets, &existing) {
+        let error = match (&plan, &existing) {
             (Err(message), _) => Some(message.clone()),
             (_, Some(None)) => Some(format!("Plugin not found: {}", plugin.unwrap_or(""))),
             _ => None,
@@ -231,47 +187,16 @@ pub(super) fn install(
         }
 
         let tx = db.conn.unchecked_transaction().ok()?;
-        let mut ids = Vec::new();
-        for input in &inputs {
-            let saved: Resource =
-                match upsert_resource(&model, input, Some(ConflictPolicy::Overwrite), None).ok()? {
-                    UpsertResult::Skipped { existing } => existing,
-                    UpsertResult::Created { resource }
-                    | UpsertResult::Unchanged { resource }
-                    | UpsertResult::Updated { resource } => resource,
-                };
-            ids.push(json!(saved.id));
-        }
-        let snapshot = create_imported_snapshot(
-            &model,
-            &NewImportedSnapshot {
-                source_kind: "skill-package",
-                source_label: namespace,
-                plugin_name: plugin_display,
-                plugin_version: None,
-                resource_ids: &json!(ids),
-                metadata: &metadata,
-            },
-        )
-        .ok()?;
+        let snapshot = import.write(&model)?;
         // The checkout replaces the cache folder only once the run answers, right before the
         // commit: a hand-back up to there leaves it as it was.
-        let Some(plan) = plan else {
+        let Ok(plan) = plan else {
             staged.swap()?;
             tx.commit().ok()?;
             return Some(thrown(&error?));
         };
         let attached = (|| {
-            let platform = if global { "hub" } else { "project" };
-            record_imported_snapshot_install(&model, &snapshot.id, platform, &json!(plan.files))
-                .ok()?;
-            metadata["installed_skill_names"] = json!(installed);
-            let text = emit_rs::json::stringify(&metadata, "");
-            db.run(
-                "UPDATE imported_snapshots SET metadata = ? WHERE id = ?",
-                [text.as_str(), snapshot.id.as_str()],
-            )
-            .ok()?;
+            record_install(&model, &snapshot, global, &plan.files, &installed)?;
             let target = match (plugin_name, existing.clone()) {
                 (Some(name), None) => {
                     let input = CreatePluginInput {
@@ -333,7 +258,7 @@ pub(super) fn install(
 }
 
 /// `addPluginAttachment` of a skill selector never reaches the host; any call hands back.
-struct Held;
+pub(super) struct Held;
 
 impl CompositionHost for Held {
     fn marketplace_catalog_warnings(&self, _: &str, _: &str) -> Result<Vec<String>, String> {
@@ -351,7 +276,7 @@ impl CompositionHost for Held {
 }
 
 /// `resolveSelectedSkills` with no category exclusions: what it selects or throws.
-fn select<'a>(
+pub(super) fn select<'a>(
     skills: &'a [Skill],
     names: Option<&[String]>,
     all: bool,
@@ -396,6 +321,164 @@ fn global_targets(model: &models_rs::Ctx, home: &str) -> Option<Result<Vec<Strin
         ));
     }
     Some(Ok(detected))
+}
+
+/// `importSkillPackage`, read before anything is written.
+pub(super) struct Import<'a> {
+    /// The cache folder the original reads the checkout from: named in messages and links.
+    pub(super) root: String,
+    namespace: &'a str,
+    plugin_display: &'a str,
+    inputs: Vec<UpsertResourceInput>,
+    /// The snapshot's `git_url`, `git_sha` and `categories`.
+    metadata: Value,
+}
+
+/// `importSkillPackage` of the staged checkout: what it writes, what it throws, or `None` for
+/// what the port does not read (a frontmatter or file it cannot read, a category named like an
+/// `Object.prototype` key, which crashes the original after its upserts).
+pub(super) fn read_import<'a>(
+    ctx: &Ctx,
+    staged: &Staged,
+    skills: &[Skill],
+    namespace: &'a str,
+    (owner, repo): (&str, &str),
+) -> Option<Result<Import<'a>, String>> {
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let root = posix_join(&[&dir, "cache", "sources", owner, repo]);
+    let plugin_display = match namespace.rsplit('/').next().map(trim) {
+        Some(segment) if !segment.is_empty() => segment,
+        _ => namespace,
+    };
+    let imported_at = SystemClock.now_iso();
+    let mut inputs = Vec::new();
+    for skill in skills {
+        let read = (staged.root(), root.as_str());
+        match skill_resource(read, skill, namespace, plugin_display, &imported_at)? {
+            Ok(mut input) => {
+                input.origin_ref = format!("{namespace}@{}", staged.sha);
+                inputs.push(input);
+            }
+            Err(message) => return Some(Err(message)),
+        }
+    }
+    let mut categories = Map::new();
+    for skill in skills {
+        if PROTO.contains(&skill.category.as_str()) {
+            return None;
+        }
+        categories
+            .entry(skill.category.clone())
+            .or_insert_with(|| json!([]))
+            .as_array_mut()?
+            .push(json!(skill.name));
+    }
+    for names in categories.values_mut() {
+        names
+            .as_array_mut()?
+            .sort_by(|a, b| locale_compare(a.as_str().unwrap_or(""), b.as_str().unwrap_or("")));
+    }
+    let metadata = json!({
+        "git_url": format!("https://github.com/{owner}/{repo}.git"),
+        "git_sha": staged.sha,
+        "categories": categories,
+    });
+    Some(Ok(Import {
+        root,
+        namespace,
+        plugin_display,
+        inputs,
+        metadata,
+    }))
+}
+
+impl Import<'_> {
+    /// The resource upserts and the imported snapshot.
+    pub(super) fn write(&self, model: &models_rs::Ctx) -> Option<ImportedSnapshot> {
+        let mut ids = Vec::new();
+        for input in &self.inputs {
+            let saved: Resource =
+                match upsert_resource(model, input, Some(ConflictPolicy::Overwrite), None).ok()? {
+                    UpsertResult::Skipped { existing } => existing,
+                    UpsertResult::Created { resource }
+                    | UpsertResult::Unchanged { resource }
+                    | UpsertResult::Updated { resource } => resource,
+                };
+            ids.push(json!(saved.id));
+        }
+        create_imported_snapshot(
+            model,
+            &NewImportedSnapshot {
+                source_kind: "skill-package",
+                source_label: self.namespace,
+                plugin_name: self.plugin_display,
+                plugin_version: None,
+                resource_ids: &json!(ids),
+                metadata: &self.metadata,
+            },
+        )
+        .ok()
+    }
+}
+
+/// The harness targets (`--harness`, else `resolveScanGlobalHarnessTargets`) and the links of
+/// `installSkillsToGlobal` (no `project`) or `installSkillsToProject`: the plan or what the
+/// targets throw, and the folder installed into. `None` hands back (see [`link_plan`]).
+pub(super) fn plan_install(
+    ctx: &Ctx,
+    model: &models_rs::Ctx,
+    harnesses: Option<&[String]>,
+    project: Option<&str>,
+    root: &str,
+    selected: &[&Skill],
+) -> Option<(Result<Plan, String>, String)> {
+    let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
+    let targets = match harnesses {
+        Some(h) => Ok(h.to_vec()),
+        None => global_targets(model, &home)?,
+    };
+    let base = match project {
+        Some(p) => ctx.resolve(p)?,
+        None => home,
+    };
+    // `resolve()` of a link target reads the working folder for a relative path.
+    if !base.starts_with('/') || !root.starts_with('/') {
+        return None;
+    }
+    let plan = match targets {
+        Ok(targets) => Ok(link_plan(
+            &base,
+            root,
+            selected,
+            &targets,
+            project.is_none(),
+        )?),
+        Err(message) => Err(message),
+    };
+    Some((plan, base))
+}
+
+/// `recordImportedSnapshotInstall`, then the snapshot's `installed_skill_names`.
+pub(super) fn record_install(
+    model: &models_rs::Ctx,
+    snapshot: &ImportedSnapshot,
+    global: bool,
+    files: &[String],
+    installed: &[&str],
+) -> Option<()> {
+    let platform = if global { "hub" } else { "project" };
+    record_imported_snapshot_install(model, &snapshot.id, platform, &json!(files)).ok()?;
+    let mut metadata = snapshot.metadata.clone();
+    metadata["installed_skill_names"] = json!(installed);
+    let text = emit_rs::json::stringify(&metadata, "");
+    model
+        .db
+        .run(
+            "UPDATE imported_snapshots SET metadata = ? WHERE id = ?",
+            [text.as_str(), snapshot.id.as_str()],
+        )
+        .ok()?;
+    Some(())
 }
 
 /// `buildSkillResource` (without its `origin_ref`): the input, what it throws, or `None` for
@@ -474,9 +557,9 @@ fn skill_resource(
 
 /// What `installSkillsTo*` makes: each link and what it points at, in order, and the `files`
 /// it records.
-struct Plan {
-    links: Vec<(String, String)>,
-    files: Vec<String>,
+pub(super) struct Plan {
+    pub(super) links: Vec<(String, String)>,
+    pub(super) files: Vec<String>,
 }
 
 /// `installSkillsToGlobal` or `installSkillsToProject` with symlinks, planned; `None` hands
@@ -565,13 +648,13 @@ fn link_plan(
 
 /// The links and folders a run made, removed again on a hand-back.
 #[derive(Default)]
-struct Made {
+pub(super) struct Made {
     links: Vec<String>,
     dirs: Vec<PathBuf>,
 }
 
 impl Made {
-    fn undo(self) {
+    pub(super) fn undo(self) {
         for link in self.links.iter().rev() {
             let _ = fs::remove_file(link);
         }
@@ -583,7 +666,7 @@ impl Made {
 
 /// Makes the planned links that are not there yet (one already in place points where the
 /// plan does), with their folders; `None` after undoing them when one fails.
-fn make_links(links: &[(String, String)]) -> Option<Made> {
+pub(super) fn make_links(links: &[(String, String)]) -> Option<Made> {
     let mut made = Made::default();
     for (path, target) in links {
         // Only the planned link (this run's, or one already there) counts as made.

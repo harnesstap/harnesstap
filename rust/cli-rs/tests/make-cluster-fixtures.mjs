@@ -128,6 +128,17 @@ const states = {
   gitsolo: { files: gitconfig, setup: [["harness", "set", "--harnesses", "claude-code"], ["plugin", "create", "solo"]], hashes: true },
   gitclash: { files: { ...gitconfig, ".agents/skills/caveman/SKILL.md": "mine\n", ".claude/skills/zed": { $link: "/nowhere" } }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
   gitlinkdir: { files: { ...gitconfig, "dots/claude/x": "x\n", ".claude": { $link: "dots/claude" } }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
+  // `plugin create --from` with `--all` or `--skill` (states last; `hashes` as above): no harness
+  // target, a global preference, an existing `x` with one skill attached and a later version
+  // of it, a folder where a link goes.
+  gitpcnone: { files: gitconfig, hashes: true },
+  gitpcpref: { files: gitconfig, setup: [["harness", "set", "--harnesses", "claude-code,cursor"]], hashes: true },
+  gitpcx: {
+    files: gitconfig,
+    setup: [["harness", "set", "--harnesses", "claude-code"], ["plugin", "create", "x", "--from", "acme/clean", "--skill", "caveman", "--tags", "old", "-d", "Old."], ["plugin", "create", "x", "--version", "2.0.0"]],
+    hashes: true,
+  },
+  gitpcclash: { files: { ...gitconfig, ".agents/skills/caveman/SKILL.md": "mine\n" }, setup: [["harness", "set", "--harnesses", "claude-code"]], hashes: true },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -226,6 +237,20 @@ const installs = [
   c(["add", "acme/clean", "--global", "--all"], { HARNESSTAP_FORCE_WIZARD: "1" }),
   inst("--project", "sub", "--skill", "Alpha", "-y"),
 ];
+const pcc = (...rest) => pc("acme/clean", ...rest);
+const pccArgs = ["plugin", "create", "x", "--from", "acme/clean", "--all"];
+const pcImports = [
+  pcc("--all"), pcc("--skill", "caveman,zed", "--format", "json"), pcc("--all", "--dry-run"),
+  pcc("--skill", "zed", "--dry-run", "--install", "--global", "--format", "json"), pcc("--all", "--install", "--global"),
+  pcc("--all", "--tags", " a, ,b", "--profile", "-d", "Desc.", "--version", "2.0.0", "--format", "json"),
+  pcc("--skill", "nope,caveman,y"), pcc("--all", "--exclude-category", "tools"), pcc("--all", "--method", "bad"),
+  pcc("--all", "--method", "copy"), pcc("--all", "--install", "--global", "--method", "copy"), pcc("--all", "--on-conflict", "bogus"),
+  pcc("--all", "--harness", "nope"), pcc("--all", "--install"), pcc("--all", "--global", "--project"),
+  pc("acme/badname", "--all"), pc("acme/proto", "--all"), pc("acme/linked", "--all"), pc("acme/nope", "--all"), pc("acme/plain", "--all"),
+  c(pccArgs, { LANG: "de_DE.UTF-8" }), c([...pccArgs, "--format", "json"], on("3")), ...colored(pccArgs),
+  c([...pccArgs, "--interactive"], { HARNESSTAP_FORCE_WIZARD: "1" }), pcc("--all", "--version", ""),
+  pcc("--all", "--on-conflict", "merge"), pcc("--all", "--install", "--project", "sub", "--harness", "codex"),
+];
 const argvs = {
   nodb: [...compiles, ...adds, ...migrates, ...mirrors, ...syncs, ...selectors],
   empty: [...compiles.slice(0, 4), ...migrates, ...mirrors, ...syncs, ...selectors],
@@ -260,6 +285,22 @@ const argvs = {
   ],
   gitclash: [inst("--global", "--all", "-y"), inst("--global", "--skill", "grill-me", "-y"), inst("--global", "--skill", "zed", "-y")],
   gitlinkdir: [inst("--global", "--all", "-y"), inst("--project", "--all", "-y")],
+  gitpcnone: pcImports,
+  gitpcpref: [
+    pcc("--all", "--install", "--global"), pcc("--skill", "caveman", "--install", "--project", "--format", "json"),
+    pcc("--all", "--install", "--global", "--method", "symlink", "--harness", "codex,cursor", "--format", "json"),
+    pcc("--all", "--install", "--global", "--dry-run"),
+  ],
+  gitpcx: [
+    pcc("--all"), pcc("--all", "--on-conflict", "skip"), pcc("--all", "--on-conflict", "merge"),
+    pcc("--skill", "caveman", "--on-conflict", "merge", "--format", "json"), pcc("--skill", "caveman", "--on-conflict", "merge"),
+    pcc("--all", "--on-conflict", "replace", "--format", "json"), pcc("--all", "--on-conflict", "overwrite", "-d", "New.", "--tags", "t"),
+    pcc("--all", "--dry-run"), pcc("--all", "--dry-run", "--on-conflict", "merge"),
+    pcc("--all", "--dry-run", "--on-conflict", "replace", "--format", "json"), pcc("--all", "--on-conflict", "merge", "--install", "--global"),
+    c([...pccArgs, "--interactive", "-y", "--on-conflict", "merge"], { HARNESSTAP_FORCE_WIZARD: "1" }),
+    pcc("--all", "--version", "2.0.0", "--on-conflict", "merge"),
+  ],
+  gitpcclash: [pcc("--all", "--install", "--global"), pcc("--all")],
 };
 
 function normHome(text, home) {

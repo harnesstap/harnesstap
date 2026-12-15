@@ -5053,12 +5053,12 @@ fn cluster_runs_match_the_original() {
     // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
     // or workspace export, no scope), an existing source or import file, an `add` that would
     // install (`--global`, `--harness`), print in color or meets a link, a `plugin create
-    // --from` that would import or may throw first (its install options, `--method`,
-    // `--on-conflict`, `--harness`) or meets a link, a path or a Git URL, a message
-    // `failCaught` rewords, an invalid `--format` thrown past the action, an unknown harness,
-    // a reference with resources, a plugin source, a library with resources or plugins, a
-    // selector other than a marketplace dependency, a marketplace that resolves, and a colored
-    // run with a selector (its deprecation notices are themed).
+    // --from` with `--exclude-category`, `--install --method copy`, another locale, color, a
+    // category it does not read, a link in the checkout or where a link goes, a path or a Git
+    // URL, a message `failCaught` rewords, an invalid `--format` thrown past the action, an
+    // unknown harness, a reference with resources, a plugin source, a library with resources or
+    // plugins, a selector other than a marketplace dependency, a marketplace that resolves, and
+    // a colored run with a selector (its deprecation notices are themed).
     assert_eq!(
         handed_back,
         [
@@ -5152,14 +5152,6 @@ fn cluster_runs_match_the_original() {
             "[gitcreate] plugin create x --from fatal: x",
             "[gitcreate] plugin create x --from .",
             "[gitcreate] plugin create x --from git@host:a/b",
-            "[gitcreate] plugin create x --from acme/skills --all",
-            "[gitcreate] plugin create x --from acme/skills --skill caveman --dry-run",
-            "[gitcreate] plugin create x --from acme/skills --install",
-            "[gitcreate] plugin create x --from acme/skills --global",
-            "[gitcreate] plugin create x --from acme/skills --project",
-            "[gitcreate] plugin create x --from acme/skills --method copy",
-            "[gitcreate] plugin create x --from acme/skills --on-conflict merge",
-            "[gitcreate] plugin create x --from acme/skills --harness cursor",
             "[gitcreate] plugin create x --from acme/plain {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[gitpref] add acme/clean --global --all -y --method copy",
             "[gitpref] add acme/proto --global --all -y",
@@ -5172,12 +5164,22 @@ fn cluster_runs_match_the_original() {
             "[gitclash] add acme/clean --global --all -y",
             "[gitclash] add acme/clean --global --skill zed -y",
             "[gitlinkdir] add acme/clean --global --all -y",
+            "[gitpcnone] plugin create x --from acme/clean --all --exclude-category tools",
+            "[gitpcnone] plugin create x --from acme/clean --all --install --global --method copy",
+            "[gitpcnone] plugin create x --from acme/proto --all",
+            "[gitpcnone] plugin create x --from acme/linked --all",
+            "[gitpcnone] plugin create x --from acme/clean --all {\"LANG\":\"de_DE.UTF-8\"}",
+            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[gitpcclash] plugin create x --from acme/clean --all --install --global",
         ]
     );
 }
 
-/// The `add --global|--project` states, whose content hashes carry the import time.
-const HASH_STATES: [&str; 7] = [
+/// The `add --global|--project` and `plugin create --from` import states, whose content hashes
+/// carry the import time.
+const HASH_STATES: [&str; 11] = [
     "gitnone",
     "gitpref",
     "gitdetect",
@@ -5185,6 +5187,10 @@ const HASH_STATES: [&str; 7] = [
     "gitsolo",
     "gitclash",
     "gitlinkdir",
+    "gitpcnone",
+    "gitpcpref",
+    "gitpcx",
+    "gitpcclash",
 ];
 
 /// The recorder's `withoutHashes`: the blobs as one sorted list of their contents, every sha256

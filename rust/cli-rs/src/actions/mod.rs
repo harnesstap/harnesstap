@@ -35,6 +35,7 @@ mod migrate;
 mod mirror;
 mod pack;
 mod plugin;
+mod plugin_from_source;
 mod profile;
 mod resource;
 mod resource_show;
