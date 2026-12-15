@@ -38,7 +38,7 @@ use serde_json::{Value, json};
 use serializers_rs::global_profile_drift::load_global_drift;
 use serializers_rs::materialize::ConflictPolicy;
 use serializers_rs::profile_apply::{
-    ProfileApplyError, ProfileApplyOptions, apply_profile, dry_run_profile,
+    ProfileApply, ProfileApplyError, ProfileApplyOptions, apply_profile, dry_run_profile,
 };
 use serializers_rs::scanner::resolve_configured_path;
 
@@ -482,15 +482,6 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         host.stdout_is_tty(),
     )
     .ok()?;
-    let catalog = if stopped {
-        None
-    } else {
-        Some(crate::catalog::catalog(
-            host,
-            &db_rs::paths::harnesstap_dir(ctx),
-            opt_str(call, "baseUrl"),
-        )?)
-    };
     if !ctx.answers(false) {
         return None;
     }
@@ -503,18 +494,18 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
             }
             _ => return None,
         }
-        let (message, mut hints) = match &catalog {
-            None => (
-                format!("Profile {name} is not installed locally."),
-                Vec::new(),
-            ),
-            Some(catalog) => {
-                let (reason, hints) = crate::catalog::install_selector_error(catalog, name)?;
-                let message = format!(
-                    "Profile {name} is not installed locally, and the catalog lookup failed: {reason}"
-                );
-                (message, hints)
-            }
+        let (message, mut hints) = if stopped {
+            let message = format!("Profile {name} is not installed locally.");
+            (message, Vec::new())
+        } else {
+            // Read only here: an account or catalog settings change nothing for a local profile.
+            let dir = db_rs::paths::harnesstap_dir(ctx);
+            let catalog = crate::catalog::catalog(host, &dir, opt_str(call, "baseUrl"))?;
+            let (reason, hints) = crate::catalog::install_selector_error(&catalog, name)?;
+            let message = format!(
+                "Profile {name} is not installed locally, and the catalog lookup failed: {reason}"
+            );
+            (message, hints)
         };
         if switch {
             return Some(fail(&message, &[]));
@@ -673,14 +664,44 @@ fn use_local(
     } else {
         apply_profile(mctx, &profile.id, &options, &mut warnings)
     };
+    // The only ways back to the original: nothing is written by a held apply or a dry run.
+    let run = match run {
+        Err(ProfileApplyError::Held(_)) => return None,
+        Err(ProfileApplyError::Thrown { message, .. }) if dry_run && reworded(&message) => {
+            return None;
+        }
+        run => run,
+    };
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
+    let printed = report_use(ctx, out, run, &options, dry_run, json);
+    drop(lock);
+    Some(printed)
+}
+
+/// What `profile use` prints once its apply ran, the active profile recorded first. Files may be
+/// written by now, so this always answers: it has no way to hand back.
+fn report_use(
+    ctx: &Ctx,
+    mut out: Printed,
+    run: Result<ProfileApply, ProfileApplyError>,
+    options: &ProfileApplyOptions,
+    dry_run: bool,
+    json: bool,
+) -> Printed {
+    let failed = |mut out: Printed, message: &str, hints: &[String]| {
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        let failed = fail(message, &hints);
+        out.stderr.push_str(&failed.stderr);
+        out.code = failed.code;
+        out
+    };
     let run = match run {
         Ok(run) => run,
-        Err(ProfileApplyError::Held(_)) => return None,
+        Err(ProfileApplyError::Held(message)) => return failed(out, &message, &[]),
         Err(ProfileApplyError::Thrown { message, hints, .. }) => {
-            return refused(out, &message, &hints);
+            return failed(out, &message, &hints);
         }
     };
     if let Some(notice) = &run.removal_notice {
@@ -694,16 +715,15 @@ fn use_local(
             &run.profile_name,
         )
     {
-        return refused(out, &e.to_string(), &[]);
+        return failed(out, &e.to_string(), &[]);
     }
-    drop(lock);
     if run.cancelled {
         out.code = 1;
     }
     if json {
         out.stdout
             .push_str(&print_json(&run.to_value(dry_run)).stdout);
-        return Some(out);
+        return out;
     }
     if run.cancelled {
         // `reportApplyCancelled(conflicts, "profile")`.
@@ -714,7 +734,7 @@ fn use_local(
         };
         let message = apply_cancelled_message("Profile apply cancelled.", &run.conflicts);
         out.log(&render_warn(&theme(), &message, Some(hint)));
-        return Some(out);
+        return out;
     }
     if let Some(name) = &run.default_environment_name {
         out.info(&format!("Default environment: {name}"));
@@ -748,7 +768,7 @@ fn use_local(
         ..HostPluginView::default()
     };
     super::apply_local::lines(&mut out, apply_payload(&payload, &view));
-    Some(out)
+    out
 }
 
 /// `profile stash` up to `resolveStashableActiveProfile`: the lock another apply holds
