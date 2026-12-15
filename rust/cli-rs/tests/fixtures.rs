@@ -3930,7 +3930,7 @@ fn catalog_lookup_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // git-like text failCaught rewrites, a published selector (install or download),
+    // git-like text failCaught rewrites, a published selector `apply` installs,
     // a request that would go out, an invalid `--format` or any `--on-conflict` thrown past
     // the action, the `empty` profile, the public catalog off where the original goes on with
     // `resolveRemotePluginSelector`, `--org`, a colored destination line, profiles the library
@@ -3963,10 +3963,8 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] profile use work {\"HARNESSTAP_PUBLIC_CATALOG\":\"false\"}".to_owned(),
         "[nodb] plugin pull team-base --format xml".to_owned(),
         "[nodb] plugin pull team-base --org acme".to_owned(),
-        "[nodb] plugin pull acme/internal/x".to_owned(),
         "[nodb] plugin pull x.ap.json".to_owned(),
         "[nodb] plugin pull team-base {\"HARNESSTAP_PUBLIC_CATALOG\":\"no\"}".to_owned(),
-        "[nodb] profile pull harnesstap-cloud/default/work@1.0.0".to_owned(),
         "[nodb] apply team-base {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}".to_owned(),
     ];
     // A published selector of an open catalog org (the download goes out), two failing
@@ -4029,8 +4027,21 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] apply my-setup --explain {\"HARNESSTAP_TELEMETRY\":\"1\"}".to_owned(),
         "[lib] apply work --explain".to_owned(),
     ]);
+    // Pulls of a published selector: `--version`, an invalid `--format`, a download that would
+    // go out, a name the library holds, an accounts file and catalog settings.
+    let work = "profile pull harnesstap-cloud/default/work";
+    expected.extend([
+        format!("[nodb] {work} --version 1.0.0"),
+        format!("[nodb] {work} --format xml"),
+        format!("[nodb] {work} {{\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}}"),
+        format!("[nodb] {work} {{\"HARNESSTAP_CLOUD_URL\":null}}"),
+        format!("[lib] {work}"),
+        format!("[accounts] {work}"),
+        format!("[registered] {work}"),
+        format!("[no-public] {work}"),
+    ]);
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 120, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 134, "answered");
 }
 
 /// `tests/fixtures/catalog-runs.json` (`make-catalog-fixtures.mjs`): `plugin list --remote-only`
@@ -4918,8 +4929,6 @@ fn refusal_runs_match_the_original() {
             "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] plugin pull acme/default/ok",
-            "[nodb] profile pull acme/default/ok",
             "[nodb] plugin pull acme/library --format xml",
             "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5007,7 +5016,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 254, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 256, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,

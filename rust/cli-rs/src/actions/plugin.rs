@@ -1086,10 +1086,12 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
 
-/// `plugin pull` and `profile pull` of a selector that parses, when `resolveInstallSelector`
-/// ends in a bare name's catalog lookup refused before any connection (`crate::catalog`): the
-/// `ui.danger` line, exit code 1 (`handleProfilePullCommand` stops there too). Hands back
-/// `--org`, `--catalog` or `--version`, a published selector, and everything that would go out.
+/// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup
+/// (`resolveInstallSelector`) or a published selector's download (`installPluginFromCatalog`) is
+/// refused before any connection, or the selector is out of the catalog scope (`crate::catalog`):
+/// the `ui.danger` line, exit code 1 (`handleProfilePullCommand` stops there too). Hands back
+/// `--org`, `--catalog` or `--version`, a published selector whose name the library holds
+/// (`assertInstallPluginNameAvailable`), and everything that would go out.
 fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed> {
     let opts = call.opts();
     if ["org", "catalog", "version"]
@@ -1105,16 +1107,31 @@ fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed>
         &db_rs::paths::harnesstap_dir(ctx),
         opt_str(call, "baseUrl"),
     )?;
-    if !crate::catalog::is_bare_install_selector(selector)
-        || !catalog.public
-        || !ctx.answers(uncolored())
-    {
+    if !ctx.answers(uncolored()) {
         return None;
+    }
+    let refused = |error: &str| {
+        let mut out = Printed::styled();
+        out.danger(error);
+        out.code = 1;
+        out
+    };
+    if let ParsedPluginSelector::Published {
+        org,
+        catalog: slug,
+        name,
+        version,
+    } = parse_plugin_selector(selector).ok()?
+    {
+        return super::scan::library(ctx, |db| {
+            if get_plugin(&model_ctx(db, &env), &name).ok()?.is_some() {
+                return None;
+            }
+            let error = catalog.download_refused(&org, &slug, &name, version.as_deref())?;
+            Some(refused(&error))
+        });
     }
     let error = crate::catalog::install_selector_refused(&catalog, selector)?;
     open(host)?;
-    let mut out = Printed::styled();
-    out.danger(&error);
-    out.code = 1;
-    Some(out)
+    Some(refused(&error))
 }

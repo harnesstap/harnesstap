@@ -121,6 +121,8 @@ const argvs = {
   "other-config": [...main, c(["auth", "login"])],
   apm: [c(["mcp", "install", "x"])],
 };
+const pull = (...args) => ["profile", "pull", ...args];
+const work = "harnesstap-cloud/default/work";
 // Recorded after the runs above, so theirs keep their places.
 const tail = [
   // `apply <name> --explain`: the errors before the resolution, then the explanation (handed back).
@@ -131,6 +133,16 @@ const tail = [
     c(["apply", "my-setup", "--explain"], { HARNESSTAP_TELEMETRY: "1" }),
   ].map((one) => ({ state: "nodb", ...one })),
   { state: "lib", ...c(["apply", "work", "--explain"]) },
+  // Pulls of a published selector.
+  ...[
+    c(pull(work)), c(["plugin", "pull", "HARNESSTAP-CLOUD/internal/caf\u00e9 x@^1.0.0"]), c(pull("harnessdeck-cloud/default/x@1.0.0", "--format", "json")),
+    c(pull(work, "--as", "mine")), c(pull(work, "--account", "x")), c(pull(work, "--base-url", "http://127.0.0.1:7/")),
+    c(pull(work), noProxy), c(pull(work), { HARNESSTAP_PUBLIC_CATALOG: "0" }), c(pull("acme/internal/x@1.0.0")),
+    c(pull(work), color), c(pull(work, "--version", "1.0.0")), c(pull(work, "--format", "xml")),
+    c(pull(work), { HARNESSTAP_CLOUD_URL: "http://127.0.0.1:8" }), c(pull(work), { HARNESSTAP_CLOUD_URL: null }),
+  ].map((one) => ({ state: "nodb", ...one })),
+  ...["empty", "lib", "accounts", "registered", "no-public"].map((state) => ({ state, ...c(pull(work)) })),
+  { state: "lib", ...c(pull("harnesstap-cloud/default/other")) },
 ];
 
 function normHome(text, home) {
