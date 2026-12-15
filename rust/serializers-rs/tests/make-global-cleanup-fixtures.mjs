@@ -306,6 +306,14 @@ for (let i = 0; i < 300; i++) {
   out.registries = PLAIN.filter(prune.isClaudePluginRegistryPath);
   out.onlyOurs = [prune.CLAUDE_INSTALLED_PLUGINS_PATH, ".claude/plugins/known_marketplaces.json", "AGENTS.md"]
     .map((path) => prune.holdsOnlyLeavingHarnessTapRegistrations(HOME, path, stale));
+  // The emit of an apply: some registries pending, some of the plugin folders written.
+  const emitted = some([prune.CLAUDE_INSTALLED_PLUGINS_PATH, prune.CLAUDE_SETTINGS_PATH, ".claude/plugins/known_marketplaces.json"], 0.7).map((path) => {
+    const entry = before.find((e) => e.path === path);
+    return { path, content: entry && chance(0.8) ? entry.text : pick(["{}\n", '{"version":2,"plugins":{}}']) };
+  });
+  const emit = [...emitted, ...some([...viewFiles, ...manifests], 0.2).map((path) => ({ path, content: "x" }))];
+  const config = pick([undefined, { plugins: [{ id: "a@mp" }, { id: "bare" }] }, { marketplaces: { other: {}, 10: {} } }]);
+  out.leavingEmit = prune.pruneLeavingClaudeRegistrations(emit, HOME, prune.declaredClaudeMarketplaces(config)).slice(0, emitted.length);
   // Sometimes the removal already took a registry away.
   const gone = some([prune.CLAUDE_INSTALLED_PLUGINS_PATH, ".claude/plugins/known_marketplaces.json"], 0.15);
   for (const path of gone) rmSync(join(HOME, path), { force: true });
@@ -323,7 +331,7 @@ for (let i = 0; i < 300; i++) {
   // What the real run changed, HarnessTap's records included.
   out.written = after.filter((e) => was.get(e.path) !== JSON.stringify(e));
   out.deleted = before.map((e) => e.path).filter((path) => !gone.includes(path) && !after.some((e) => e.path === path)).sort();
-  cases.push({ full, forceRemove: options.forceRemove, rows, tree: before, desired, previous, harnesses, removed, skipped, gone, out });
+  cases.push({ full, forceRemove: options.forceRemove, rows, tree: before, desired, previous, harnesses, removed, skipped, gone, emit, ...(config ? { config } : {}), out });
 }
 closeDb();
 rmSync(HOME, { recursive: true, force: true });
@@ -332,5 +340,5 @@ const n = (f) => cases.filter(f).length;
 const warned = (text) => n((c) => c.out.real.warnings.some((w) => w.includes(text)));
 console.log(JSON.stringify({
   cases: cases.length, stale: n((c) => c.out.stale.length), kept: n((c) => c.out.kept.length), records: n((c) => c.out.records.length), held: n((c) => c.out.heldFolders.length),
-  onlyOurs: n((c) => c.out.onlyOurs.some(Boolean)), rewritten: n((c) => c.out.real.rewritten?.length), removed: n((c) => c.out.real.removed?.length), skipped: n((c) => c.out.real.skipped?.length), emptied: n((c) => c.out.mergeable.some((p) => c.out.real.removed?.includes(p))), updated: warned("removed HarnessTap-managed keys"), keptFolder: warned("uses this folder"), changed: warned("changed the entry"), user: warned("you installed"), clones: warned("cloned"), twoClones: warned("marketplaces Claude Code cloned"), mb: warned(" MB)"),
+  onlyOurs: n((c) => c.out.onlyOurs.some(Boolean)), rewritten: n((c) => c.out.real.rewritten?.length), removed: n((c) => c.out.real.removed?.length), skipped: n((c) => c.out.real.skipped?.length), emptied: n((c) => c.out.mergeable.some((p) => c.out.real.removed?.includes(p))), updated: warned("removed HarnessTap-managed keys"), keptFolder: warned("uses this folder"), emitPruned: n((c) => JSON.stringify(c.out.leavingEmit) !== JSON.stringify(c.emit.slice(0, c.out.leavingEmit.length))), changed: warned("changed the entry"), user: warned("you installed"), clones: warned("cloned"), twoClones: warned("marketplaces Claude Code cloned"), mb: warned(" MB)"),
 }));
