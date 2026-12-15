@@ -37,7 +37,7 @@ pub(crate) fn handle_profile_restore_file(
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    let (root, expected) = match project_expected_files(&parsed, ctx)? {
+    let (root, expected) = match project_expected_files(&parsed, ctx, None)? {
         Ok(found) => found,
         Err(message) => return failed("restore_file_failed", message),
     };

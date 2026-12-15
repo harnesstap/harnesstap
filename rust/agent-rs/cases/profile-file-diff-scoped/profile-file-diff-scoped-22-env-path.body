@@ -1,0 +1,1 @@
+{"path":".claude/settings.json","absolute_path":"/tmp/ht-agent-projects/profile-file-diff-scoped/claude/.claude/settings.json","expected":"{\n  \"env\": {\n    \"API_KEY\": \"abc\"\n  }\n}\n","current":"{\n  \"env\": {\n    \"API_KEY\": \"live\"\n  }\n}\n"}

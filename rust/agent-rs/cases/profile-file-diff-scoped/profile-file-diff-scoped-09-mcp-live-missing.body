@@ -1,0 +1,1 @@
+{"path":".mcp.json","absolute_path":"/tmp/ht-agent-projects/profile-file-diff-scoped/missing/.mcp.json","expected":"{\n  \"mcpServers\": {\n    \"srv\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"1\": \"one\",\n        \"B\": \"2\"\n      }\n    }\n  }\n}\n","current":null}

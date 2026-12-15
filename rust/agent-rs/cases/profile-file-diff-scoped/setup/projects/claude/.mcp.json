@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "other": { "command": "x" },
+    "srv": { "command": "old", "args": ["a"], "timeout": 1e21, "neg": -0, "ratio": 1.50, "9": "nine", "big": 12345678901234567890 },
+    "2": { "command": "two" }
+  }
+}
