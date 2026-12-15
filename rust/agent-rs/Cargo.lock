@@ -471,6 +471,7 @@ dependencies = [
  "serde_json",
  "serializer-services-rs",
  "sha2",
+ "url",
 ]
 
 [[package]]

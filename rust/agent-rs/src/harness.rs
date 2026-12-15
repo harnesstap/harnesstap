@@ -82,7 +82,7 @@ fn path_identity(project_path: &str) -> Option<Identity> {
     }
     match resolve_project_identity("/", project_path) {
         identity @ Identity::Path { .. } => Some(identity),
-        Identity::Origin => None,
+        Identity::Origin { .. } => None,
     }
 }
 

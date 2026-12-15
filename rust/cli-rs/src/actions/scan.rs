@@ -166,7 +166,7 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     // JSON returns before the project link; a git origin key is not ported.
     let identity = (!dry_run && !json).then(|| resolve_project_identity(&cwd, &root));
-    if identity == Some(Identity::Origin) {
+    if matches!(identity, Some(Identity::Origin { .. })) {
         return None;
     }
     let namespace = opt_str(call, "namespace").unwrap_or("project");

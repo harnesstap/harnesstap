@@ -444,7 +444,7 @@ pub(crate) fn project_expected_files(
     let root = root?;
     // `snapshotPreviousPaths` runs on every project branch and can throw; a stored snapshot holds.
     let identity = resolve_project_identity("/", &root);
-    if identity == Identity::Origin {
+    if matches!(identity, Identity::Origin { .. }) {
         return None;
     }
     let project = match find_project_for_root(&mctx, &identity)?.ok()? {

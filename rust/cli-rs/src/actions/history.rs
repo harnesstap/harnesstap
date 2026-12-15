@@ -1,11 +1,11 @@
 //! `history [path]` (`handleHistoryCommand` in `src/cli/commands/project.ts`). Like the
-//! original it opens the database first (which creates it). Hands back: a git-origin project
-//! (`migratePathProjectToOrigin` is not ported) and the human table of a project with
+//! original it opens the database first (which creates it). Hands back: a project to move from its
+//! path to its git origin (`migratePathProjectToOrigin` is not ported) and the human table of a project with
 //! snapshots (`formatRelativeTime` reads the clock).
 
 use std::path::Path;
 
-use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
+use harness_rs::project_identity::{find_project_for_root, resolve_project_identity};
 use models_rs::snapshot::list_snapshots;
 use serde_json::{Value, json};
 
@@ -35,9 +35,6 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&format!("Directory not found: {arg}."), &[]));
     }
     let identity = resolve_project_identity(&cwd, &root);
-    if identity == Identity::Origin {
-        return None;
-    }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
         let project = find_project_for_root(&model, &identity)?.ok()?;

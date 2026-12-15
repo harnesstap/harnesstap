@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 publish = false
-description = "What `ht harness` reaches: the non-interactive harness selection (src/services/harness-config.ts, harness-targets.ts), scanner detection (detectPlatforms) and path-keyed project identity"
+description = "What `ht harness` reaches: the non-interactive harness selection (src/services/harness-config.ts, harness-targets.ts), scanner detection (detectPlatforms) and project identity"
 
 [dependencies]
 db-rs = { path = "../db-rs" }
@@ -14,6 +14,7 @@ platforms-rs = { path = "../platforms-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serializer-services-rs = { path = "../serializer-services-rs" }
 sha2 = "0.10"
+url = "2"
 
 [dev-dependencies]
 regex = "1"

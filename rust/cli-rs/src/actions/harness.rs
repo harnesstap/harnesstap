@@ -207,7 +207,7 @@ fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Ident
     let cwd = host.cwd()?;
     let root = posix_resolve(&cwd, opt(call.opts(), "project").unwrap_or("."));
     match resolve_project_identity(&cwd, &root) {
-        Identity::Origin => None,
+        Identity::Origin { .. } => None,
         identity => Some((root, identity)),
     }
 }

@@ -13,6 +13,7 @@ import { getDb } from "../../../src/db/connection.ts";
 import { getAllPlatforms } from "../../../src/platforms/registry.ts";
 import { resolveHarnessSelection } from "../../../src/services/harness-config.ts";
 import { parseHarnessList } from "../../../src/cli/handlers/parse-flags.ts";
+import { normalizeGitUrl, projectNameFromUrl } from "../../../src/services/git.ts";
 import { detectPlatforms } from "../../../src/services/scanner.ts";
 import {
   ensureProjectForRoot,
@@ -129,24 +130,30 @@ build(idRoot, [
   { path: "link", kind: "symlink", target: "proj" },
   { path: "dangling", kind: "symlink", target: "nowhere" },
   { path: "repo-origin", kind: "dir" },
+  { path: "repo-ssh", kind: "dir" },
+  { path: "repo-clone", kind: "dir" },
   { path: "repo-none", kind: "dir" },
   { path: "repo-blank", kind: "dir" },
 ]);
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd: join(idRoot, cwd), stdio: "ignore" });
 git("repo-origin", "init", "-q");
 git("repo-origin", "remote", "add", "origin", "https://github.com/org/repo.git");
+git("repo-ssh", "init", "-q");
+git("repo-ssh", "remote", "add", "origin", "git@github.com:org/other.git");
+git("repo-clone", "init", "-q");
+git("repo-clone", "remote", "add", "origin", "https://github.com/org/repo");
 git("repo-none", "init", "-q");
 git("repo-blank", "init", "-q");
 git("repo-blank", "config", "remote.origin.url", " ");
 process.chdir(idRoot);
-const idPaths = [".", "", "proj", "proj/", "./proj//", "Mixed Case", "Mixed Case/inner/..", "file.txt", "link", "dangling", "missing/sub", "..", "/", "repo-origin", "repo-none", "repo-blank", "repo-origin/sub"];
+const idPaths = [".", "", "proj", "proj/", "./proj//", "Mixed Case", "Mixed Case/inner/..", "file.txt", "link", "dangling", "missing/sub", "..", "/", "repo-origin", "repo-ssh", "repo-none", "repo-blank", "repo-origin/sub"];
 const identity = idPaths.map((path) => {
   const id = resolveProjectIdentity(path);
   return norm({
     path,
     normalized: normalizeProjectPath(path),
     pathId: pathProjectId(path),
-    identity: id.kind === "path" ? { kind: "path", root: id.root, localId: id.localId, name: id.name } : { kind: "origin" },
+    identity: id.kind === "path" ? { kind: "path", root: id.root, localId: id.localId, name: id.name } : { kind: "origin", root: id.root, gitOrigin: id.gitOrigin, localId: id.localId, name: id.name },
   });
 });
 
@@ -157,6 +164,8 @@ const projects: unknown[] = [];
 for (const [op, path] of [
   ["find", "proj"], ["ensure", "proj"], ["find", "proj/"], ["ensure", "link"], ["ensure", "missing/sub"],
   ["find", "missing/sub"], ["ensure", "/"], ["find", "repo-none"], ["ensure", "repo-none"], ["find", "repo-none"],
+  ["find", "repo-origin"], ["ensure", "repo-origin"], ["find", "repo-clone"], ["ensure", "repo-clone"], ["find", "repo-origin"],
+  ["ensure", "repo-ssh"], ["find", "repo-ssh"],
 ] as const) {
   const id = resolveProjectIdentity(path);
   const out = op === "find" ? findProjectForRoot(path, id) : ensureProjectForRoot(path, id);
@@ -164,10 +173,19 @@ for (const [op, path] of [
 }
 closeDb();
 
+// 6. Remote URLs: the key and the name they give
+const remotes = [
+  "git@github.com:org/repo.git", "git@github.com:org/repo", " git@host:a/b.git ", "git@host:repo.git", "git@host:a/b/c.git", "git@host:/srv/x.git",
+  "https://github.com/org/repo.git", "https://github.com/org/repo", "https://github.com/org/repo/", "https://github.com/org/repo.git/", "https://github.com", "https://github.com/",
+  "https://user:secret@github.com/org/repo.git", "https://user:secret@github.com/repo.git", "https://host:8443/org/repo.git", "https://host:8443/repo.git", "HTTPS://GitHub.com/Org/Repo.git",
+  "ssh://git@host:22/org/repo.git", "ssh://git@host/org/repo.git", "git://host/org/repo.git", "file:///srv/git/repo.git", "/srv/git/repo.git", "/srv/git/repo/", "../repo.git", "repo.git", ".git", "a:b/.git", "a:b/c.git.git",
+  "https://host/a b/é.git", "https://host/a/../b.git", "https://host/org/repo.git?x=1#y", "https://", "C:\\repos\\x.git", "host:x/y\nz",
+].map((url) => [url, normalizeGitUrl(url), projectNameFromUrl(url)]);
+
 const platform = process.platform;
 writeFileSync(
   join(here, "fixtures", "harness.json"),
-  `${JSON.stringify({ platform, selection, lists, detect, identity, projects }, null, 1)}\n`,
+  `${JSON.stringify({ platform, selection, lists, detect, identity, projects, remotes }, null, 1)}\n`,
 );
 rmSync(BASE, { recursive: true, force: true });
 console.log(`${selection.length} selections, ${lists.length} lists, ${detect.length} trees, ${identity.length} identities, ${projects.length} project calls`);

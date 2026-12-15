@@ -352,7 +352,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     // A git origin key is not ported.
     let identity = resolve_project_identity(&cwd, &root);
-    if identity == Identity::Origin {
+    if matches!(identity, Identity::Origin { .. }) {
         return None;
     }
     let check = call.opts().get("check").is_some_and(emit_rs::js::truthy);

@@ -5025,7 +5025,7 @@ fn history_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A git-origin project (`migratePathProjectToOrigin`), the human table of a project with
+    // A project to move to its git origin (`migratePathProjectToOrigin`), the human table of a project with
     // snapshots (`formatRelativeTime`), a scan the port does not take (`--harness bogus`), an
     // existing plugin with resources to import (the conflict preview), and the runs where Node
     // warns that `NO_COLOR` is ignored.
@@ -5045,6 +5045,7 @@ fn history_runs_match_the_original() {
             "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[origin] history",
             "[origin] history . --format json",
+            "[originSnaps] history",
             "[files] plugin from-project x --harness bogus",
             "[files] plugin from-project mine",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5052,7 +5053,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 95, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 100, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin

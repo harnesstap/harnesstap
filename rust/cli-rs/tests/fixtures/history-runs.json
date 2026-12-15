@@ -184,6 +184,79 @@
     ]
    }
   },
+  "originNone": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
+  "originSnaps": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "/elsewhere",
+      "tracked_at": "",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ],
+    "snapshots": [
+     {
+      "id": "01J0000000000000000SNAP001",
+      "project_id": "01J0000000000000000PROJ001",
+      "label": "first",
+      "state": "{}",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J0000000000000000SNAP002",
+      "project_id": "01J0000000000000000PROJ001",
+      "label": "second",
+      "state": "{}",
+      "created_at": "2024-03-01T00:00:00.000Z"
+     }
+    ]
+   }
+  },
   "files": {
    "files": {
     ".harnesstap/": true,
@@ -279,18 +352,18 @@
    "tables": {
     "projects": [
      {
-      "id": "01M9PDJ9PCCAMSFJ4XW7Y76VZM",
+      "id": "01M9XNR34HCF5VQBDJZQVTPYDG",
       "git_origin": "",
       "local_id": "path:$HOME/proj",
       "name": "proj",
       "local_path": "$HOME/proj",
       "tracked_at": "",
-      "created_at": "2026-12-13T00:41:40.300Z"
+      "created_at": "2026-12-15T20:19:19.825Z"
      }
     ],
     "resources": [
      {
-      "id": "01M9PDJ9P53V00ZZER3X5T7GSW",
+      "id": "01M9XNR348RZV1KYT55GHQKJSB",
       "type": "instruction",
       "name": "agents-instructions",
       "description": "",
@@ -302,11 +375,11 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
       "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
-      "created_at": "2026-12-13T00:41:40.293Z",
-      "updated_at": "2026-12-13T00:41:40.293Z"
+      "created_at": "2026-12-15T20:19:19.816Z",
+      "updated_at": "2026-12-15T20:19:19.816Z"
      },
      {
-      "id": "01M9PDJ9P83J3M9EWDSB7SXWBV",
+      "id": "01M9XNR34BB8NTVKD9EMNDWMX1",
       "type": "command",
       "name": "hello",
       "description": "",
@@ -318,11 +391,11 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
       "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
-      "created_at": "2026-12-13T00:41:40.296Z",
-      "updated_at": "2026-12-13T00:41:40.296Z"
+      "created_at": "2026-12-15T20:19:19.819Z",
+      "updated_at": "2026-12-15T20:19:19.819Z"
      },
      {
-      "id": "01M9PDJ9P80Q9PGNKFRNXJ4Q51",
+      "id": "01M9XNR34BZXTC60TH0CTWG0K5",
       "type": "instruction",
       "name": "style",
       "description": "Style",
@@ -334,8 +407,8 @@
       "origin_ref": "$HOME/proj",
       "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
       "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
-      "created_at": "2026-12-13T00:41:40.296Z",
-      "updated_at": "2026-12-13T00:41:40.296Z"
+      "created_at": "2026-12-15T20:19:19.819Z",
+      "updated_at": "2026-12-15T20:19:19.819Z"
      }
     ],
     "schema_version": [
@@ -711,7 +784,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "⚠ No project record found. Run `ht scan` first.\n",
-   "stderr": "(node:129) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -1898,7 +1971,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 0 resources\n",
-   "stderr": "(node:351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -2311,7 +2384,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "No snapshots found.\n",
-   "stderr": "(node:826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2541,7 +2614,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       |                                                    |\n+------------------+----------------------------------------------------+\n| 2024-02-01       | third \"q\"                                          |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n3 snapshots\n",
-   "stderr": "(node:1098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0
   },
   {
@@ -2568,7 +2641,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261213T004138Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261215T201918Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -2616,7 +2689,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/backups/": true,
-     ".harnesstap/backups/harnesstap-20261213T004138Z-<id>-before-project-origin.db": "<db>",
+     ".harnesstap/backups/harnesstap-20261215T201918Z-<id>-before-project-origin.db": "<db>",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.git/": true,
@@ -2726,6 +2799,72 @@
      ]
     }
    }
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "history"
+   ],
+   "stdout": "⚠ No project record found. Run `ht scan` first.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "history",
+    ".",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"snapshots\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originNone",
+   "args": [
+    "history",
+    "sub",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"snapshots\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "history"
+   ],
+   "stdout": "+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       | second                                             |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n2 snapshots\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "history",
+    ".",
+    "--format",
+    "json"
+   ],
+   "stdout": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "originSnaps",
+   "args": [
+    "history",
+    "sub",
+    "--format",
+    "json"
+   ],
+   "stdout": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+   "stderr": "",
+   "code": 0
   },
   {
    "state": "files",
@@ -5199,7 +5338,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 3 resources\n",
-   "stderr": "(node:1587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1770) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
@@ -5391,8 +5530,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/55/": true,
-     ".harnesstap/blobs/sha256/55/553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398": "Greet the user.",
+     ".harnesstap/blobs/sha256/50/": true,
+     ".harnesstap/blobs/sha256/50/50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5469,8 +5608,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398",
-       "content_blob_ref": "blobs/sha256/55/553a7b89db9178abdb871306bf6fc1b0359de39831cd2ca718e11525ca4c8398",
+       "content_hash": "sha256:50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6",
+       "content_blob_ref": "blobs/sha256/50/50852866217c7fb37f78e8d35217cabd66f3ad1d8358539de891201ec72b62a6",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5500,8 +5639,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/f7/": true,
-     ".harnesstap/blobs/sha256/f7/f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5": "Greet the user.",
+     ".harnesstap/blobs/sha256/fe/": true,
+     ".harnesstap/blobs/sha256/fe/fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5578,8 +5717,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5",
-       "content_blob_ref": "blobs/sha256/f7/f772763b78e3ddb3049666c44c42d01d7c95c50b745eed6f443c6e18acdf19a5",
+       "content_hash": "sha256:fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95",
+       "content_blob_ref": "blobs/sha256/fe/fe0c9281030dc6e0dbd14740ec84cc77fed89354006fdd3a745b5db62e4f4e95",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5611,8 +5750,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/c0/": true,
-     ".harnesstap/blobs/sha256/c0/c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54": "Greet the user.",
+     ".harnesstap/blobs/sha256/a2/": true,
+     ".harnesstap/blobs/sha256/a2/a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5689,8 +5828,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54",
-       "content_blob_ref": "blobs/sha256/c0/c0e6437a7844c1d385df94434d81c4274cddde726a9c145aea3ae71019c4ac54",
+       "content_hash": "sha256:a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d",
+       "content_blob_ref": "blobs/sha256/a2/a28a4fbf41c74237f785eb8faaedeef1f9704065ff5e862d41d974e68f77729d",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5722,8 +5861,8 @@
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/78/": true,
-     ".harnesstap/blobs/sha256/78/784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c": "Greet the user.",
+     ".harnesstap/blobs/sha256/4d/": true,
+     ".harnesstap/blobs/sha256/4d/4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5800,8 +5939,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c",
-       "content_blob_ref": "blobs/sha256/78/784a3dcb8c8ccc59b78b601b5adc6fbb7c87dbb72066647ea28e709eb501217c",
+       "content_hash": "sha256:4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c",
+       "content_blob_ref": "blobs/sha256/4d/4d6ed5fef5b82aefc3131a3f541c98043c1ed3abc359d053f26a44a5e49b902c",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -5826,15 +5965,15 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 1 resource\n",
-   "stderr": "(node:1613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1789) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {
      ".harnesstap/": true,
      ".harnesstap/blobs/": true,
      ".harnesstap/blobs/sha256/": true,
-     ".harnesstap/blobs/sha256/6e/": true,
-     ".harnesstap/blobs/sha256/6e/6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2": "Greet the user.",
+     ".harnesstap/blobs/sha256/1f/": true,
+     ".harnesstap/blobs/sha256/1f/1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9": "Greet the user.",
      ".harnesstap/harnesstap.db": "<db>",
      "proj/": true,
      "proj/.claude-plugin/": true,
@@ -5911,8 +6050,8 @@
        "namespace": "src-plugin",
        "origin_kind": "marketplace_link",
        "origin_ref": "src-plugin@src-plugin",
-       "content_hash": "sha256:6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2",
-       "content_blob_ref": "blobs/sha256/6e/6e27c7a6878e839f249c8be8359dc6e5e4de02ce4a642192349ae6baa36219c2",
+       "content_hash": "sha256:1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9",
+       "content_blob_ref": "blobs/sha256/1f/1f18cd1c039fb1c464562de863c807c47b74857d825baab5fbbe2b0b59011da9",
        "created_at": "<ts>",
        "updated_at": "<ts>"
       }
@@ -6674,7 +6813,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "✓ Created plugin x · 3 resources\n",
-   "stderr": "(node:1819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+   "stderr": "(node:1994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
    "code": 0,
    "after": {
     "files": {

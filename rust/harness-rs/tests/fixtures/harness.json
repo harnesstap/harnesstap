@@ -44285,7 +44285,23 @@
    "normalized": "$BASE/id/repo-origin",
    "pathId": "path:$BASE/id/repo-origin",
    "identity": {
-    "kind": "origin"
+    "kind": "origin",
+    "root": "$BASE/id/repo-origin",
+    "gitOrigin": "https://github.com/org/repo",
+    "localId": "path:$BASE/id/repo-origin",
+    "name": "org/repo"
+   }
+  },
+  {
+   "path": "repo-ssh",
+   "normalized": "$BASE/id/repo-ssh",
+   "pathId": "path:$BASE/id/repo-ssh",
+   "identity": {
+    "kind": "origin",
+    "root": "$BASE/id/repo-ssh",
+    "gitOrigin": "git@github.com:org/other.git",
+    "localId": "path:$BASE/id/repo-ssh",
+    "name": "org/other"
    }
   },
   {
@@ -44432,6 +44448,259 @@
     "tracked_at": "",
     "created_at": "<ts>"
    }
+  },
+  {
+   "op": "find",
+   "path": "repo-origin",
+   "out": null
+  },
+  {
+   "op": "ensure",
+   "path": "repo-origin",
+   "out": {
+    "id": "<id>",
+    "git_origin": "https://github.com/org/repo",
+    "name": "org/repo",
+    "local_path": "$BASE/id/repo-origin",
+    "local_id": "",
+    "created_at": "<ts>"
+   }
+  },
+  {
+   "op": "find",
+   "path": "repo-clone",
+   "out": {
+    "id": "<id>",
+    "git_origin": "https://github.com/org/repo",
+    "local_id": "",
+    "name": "org/repo",
+    "local_path": "$BASE/id/repo-origin",
+    "tracked_at": "",
+    "created_at": "<ts>"
+   }
+  },
+  {
+   "op": "ensure",
+   "path": "repo-clone",
+   "out": {
+    "id": "<id>",
+    "git_origin": "https://github.com/org/repo",
+    "local_id": "",
+    "name": "org/repo",
+    "local_path": "$BASE/id/repo-clone",
+    "tracked_at": "",
+    "created_at": "<ts>"
+   }
+  },
+  {
+   "op": "find",
+   "path": "repo-origin",
+   "out": {
+    "id": "<id>",
+    "git_origin": "https://github.com/org/repo",
+    "local_id": "",
+    "name": "org/repo",
+    "local_path": "$BASE/id/repo-clone",
+    "tracked_at": "",
+    "created_at": "<ts>"
+   }
+  },
+  {
+   "op": "ensure",
+   "path": "repo-ssh",
+   "out": {
+    "id": "<id>",
+    "git_origin": "git@github.com:org/other.git",
+    "name": "org/other",
+    "local_path": "$BASE/id/repo-ssh",
+    "local_id": "",
+    "created_at": "<ts>"
+   }
+  },
+  {
+   "op": "find",
+   "path": "repo-ssh",
+   "out": {
+    "id": "<id>",
+    "git_origin": "git@github.com:org/other.git",
+    "local_id": "",
+    "name": "org/other",
+    "local_path": "$BASE/id/repo-ssh",
+    "tracked_at": "",
+    "created_at": "<ts>"
+   }
   }
+ ],
+ "remotes": [
+  [
+   "git@github.com:org/repo.git",
+   "git@github.com:org/repo.git",
+   "org/repo"
+  ],
+  [
+   "git@github.com:org/repo",
+   "git@github.com:org/repo",
+   "org/repo"
+  ],
+  [
+   " git@host:a/b.git ",
+   "git@host:a/b.git",
+   "a/b.git "
+  ],
+  [
+   "git@host:repo.git",
+   "git@host:repo.git",
+   "git@host:repo"
+  ],
+  [
+   "git@host:a/b/c.git",
+   "git@host:a/b/c.git",
+   "c"
+  ],
+  [
+   "git@host:/srv/x.git",
+   "git@host:/srv/x.git",
+   "x"
+  ],
+  [
+   "https://github.com/org/repo.git",
+   "https://github.com/org/repo",
+   "org/repo"
+  ],
+  [
+   "https://github.com/org/repo",
+   "https://github.com/org/repo",
+   "org/repo"
+  ],
+  [
+   "https://github.com/org/repo/",
+   "https://github.com/org/repo/",
+   "org/repo/"
+  ],
+  [
+   "https://github.com/org/repo.git/",
+   "https://github.com/org/repo.git/",
+   "org/repo.git/"
+  ],
+  [
+   "https://github.com",
+   "https://github.com",
+   "github.com"
+  ],
+  [
+   "https://github.com/",
+   "https://github.com/",
+   "github.com"
+  ],
+  [
+   "https://user:secret@github.com/org/repo.git",
+   "https://user:secret@github.com/org/repo",
+   "org/repo"
+  ],
+  [
+   "https://user:secret@github.com/repo.git",
+   "https://user:secret@github.com/repo",
+   "secret@github.com/repo"
+  ],
+  [
+   "https://host:8443/org/repo.git",
+   "https://host:8443/org/repo",
+   "org/repo"
+  ],
+  [
+   "https://host:8443/repo.git",
+   "https://host:8443/repo",
+   "8443/repo"
+  ],
+  [
+   "HTTPS://GitHub.com/Org/Repo.git",
+   "HTTPS://GitHub.com/Org/Repo",
+   "Org/Repo"
+  ],
+  [
+   "ssh://git@host:22/org/repo.git",
+   "ssh://git@host:22/org/repo",
+   "org/repo"
+  ],
+  [
+   "ssh://git@host/org/repo.git",
+   "ssh://git@host/org/repo",
+   "org/repo"
+  ],
+  [
+   "git://host/org/repo.git",
+   "git://host/org/repo",
+   "org/repo"
+  ],
+  [
+   "file:///srv/git/repo.git",
+   "file:///srv/git/repo",
+   "srv/git/repo"
+  ],
+  [
+   "/srv/git/repo.git",
+   "/srv/git/repo",
+   "repo"
+  ],
+  [
+   "/srv/git/repo/",
+   "/srv/git/repo/",
+   "repo"
+  ],
+  [
+   "../repo.git",
+   "../repo",
+   "repo"
+  ],
+  [
+   "repo.git",
+   "repo",
+   "repo"
+  ],
+  [
+   ".git",
+   "",
+   ""
+  ],
+  [
+   "a:b/.git",
+   "a:b/",
+   "b/.git"
+  ],
+  [
+   "a:b/c.git.git",
+   "a:b/c.git",
+   "b/c.git"
+  ],
+  [
+   "https://host/a b/é.git",
+   "https://host/a b/é",
+   "a%20b/%C3%A9"
+  ],
+  [
+   "https://host/a/../b.git",
+   "https://host/a/../b",
+   "b"
+  ],
+  [
+   "https://host/org/repo.git?x=1#y",
+   "https://host/org/repo.git?x=1#y",
+   "org/repo"
+  ],
+  [
+   "https://",
+   "https://",
+   "https:"
+  ],
+  [
+   "C:\\repos\\x.git",
+   "C:\\repos\\x",
+   "\\repos\\x"
+  ],
+  [
+   "host:x/y\nz",
+   "host:x/y\nz",
+   "x/y\nz"
+  ]
  ]
 }
