@@ -1,0 +1,75 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"hostcfg\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{\\\"marketplaces\\\":{\\\"mkt\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"o/mkt\\\"}},\\\"9\\\":{\\\"source\\\":{\\\"source\\\":\\\"git\\\",\\\"url\\\":\\\"https://example.invalid/nine.git\\\"}}},\\\"plugins\\\":[{\\\"id\\\":\\\"demo@mkt\\\"},{\\\"id\\\":\\\"off@mkt\\\",\\\"enabled\\\":false},{\\\"id\\\":\\\"gone@mkt\\\"}]}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"hostrules\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{\\\"marketplaces\\\":{\\\"mkt\\\":{\\\"source\\\":{\\\"source\\\":\\\"github\\\",\\\"repo\\\":\\\"o/mkt\\\"}}},\\\"plugins\\\":[{\\\"id\\\":\\\"demo@mkt\\\",\\\"enabled\\\":true},{\\\"id\\\":\\\"off@mkt\\\"}]}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"stack\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"stack-rules\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"seed-hostcfg-perm\",\"permission\",\"allow-Bash(ls)\",\"\",\"\",\"{\\\"action\\\":\\\"allow\\\",\\\"pattern\\\":\\\"Bash(ls)\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-hostrules-rule\",\"rule\",\"style\",\"\",\"Use tabs.\\n\",\"{\\\"globs\\\":[],\\\"always_apply\\\":true}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-hostcfg\",\"plugin\",\"hostcfg\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"latest\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-ref-hostrules\",\"plugin\",\"hostrules\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"latest\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d bare",
+    "d bare/.claude",
+    "d installed",
+    "d installed/.claude",
+    "d installed/.claude/plugins",
+    "d registered",
+    "d registered/.claude",
+    "d registered/.claude/plugins",
+    "d registered/.claude/plugins/marketplaces",
+    "d registered/.claude/plugins/marketplaces/mkt",
+    "d registered/.claude/plugins/marketplaces/mkt/.claude-plugin",
+    "f bare/.claude/settings.json 644 e347aa775f4e025a74fb65a1a01b99bcf359b263d976d3daa4fc09a54250a772",
+    "f bare/CLAUDE.md 644 35506b9c15d670f2569bf0a3223d47690db138549a4330be9736039202572649",
+    "f installed/.claude/plugins/installed_plugins.json 644 584e2751af9edfb4654e28703a7468e4f8dca9fd916b1579583bd799266e4e31",
+    "f installed/.claude/settings.json 644 b75733462dfce3ebf161e771909c14bb686572b9416167cdccb9464585bd22f5",
+    "f installed/CLAUDE.md 644 deb772266c5d7ef5a5070c03872408fdbf4ff9b149db655c51945f1e7c5d30b3",
+    "f registered/.claude/plugins/installed_plugins.json 644 daf424b50123d9220a36d86444d845b5b8ef741631e3d74a85c2f7ad40b0d844",
+    "f registered/.claude/plugins/known_marketplaces.json 644 dbfdbe578376652c1ef061672026fede9d7db08581c2211d27fb6378df620d27",
+    "f registered/.claude/plugins/marketplaces/mkt/.claude-plugin/marketplace.json 644 4167786da7998f99b973856b2585f49ffc640b3dcd00ec97e1a832575bcc9124",
+    "f registered/.claude/settings.json 644 a0d1ccbdb7e63cd8eacd9cc3c4bb3ed888c17684b3eab6270f5a9107532863cd",
+    "f registered/CLAUDE.md 644 0e572b77ab46ae43bb2a5a325b0bdb2d9892c8ac5d7e52ce0c02d38e2db01531"
+  ]
+}

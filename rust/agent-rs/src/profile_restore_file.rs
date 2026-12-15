@@ -99,11 +99,12 @@ mod tests {
         crate::boot::boot(&env).unwrap();
         let db = rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db")).unwrap();
         let project = |name: &str| root.join(name).to_string_lossy().into_owned();
-        let (claude, snap, origin, bare) = (
+        let (claude, snap, origin, bare, blob) = (
             project("claude"),
             project("snap"),
             project("origin"),
             project("bare"),
+            project("blob"),
         );
         db.execute_batch(&format!(
             "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
@@ -117,6 +118,8 @@ mod tests {
              '[\"profile\"]', 0, '', ''), \
              ('01JDT000000000000000000005', 'tl', '1.0.0', '', '', 'authored', '', '[]', 0, \
              '', ''); \
+             UPDATE plugins SET claude_config = '{{\"plugins\":[{{\"id\":\"__proto__\"}}]}}' \
+             WHERE name = 'tl'; \
              INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
              VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''), \
              ('k', 'mcp_server', 'kit', '{{\"command\":\"npx\"}}', '', '', ''), \
@@ -129,7 +132,11 @@ mod tests {
              content_hash) VALUES ('pkg', '1.0.0', 'x', ''); \
              INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, \
              created_at) VALUES ('p', '', 'path:{snap}', 'snap', '{snap}', '', ''); \
-             INSERT INTO snapshots (id, project_id, created_at) VALUES ('s', 'p', '');"
+             INSERT INTO snapshots (id, project_id, created_at) VALUES ('s', 'p', ''); \
+             INSERT INTO resource_materializations (id, resource_id, scope, root_path, \
+             platform_id, path, action, ownership_key, generated_hash, created_at, updated_at, \
+             managed_entries) VALUES ('rm', 'm', 'project', '{blob}', 'claude-code', '.mcp.json', \
+             'edit-file', 'k', 'h', '', '', X'7B7D');"
         ))
         .unwrap();
         drop(db);
@@ -149,6 +156,8 @@ mod tests {
             assert!(status.success());
         }
         std::fs::create_dir_all(root.join("bare")).unwrap();
+        std::fs::create_dir_all(root.join("blob/.claude")).unwrap();
+        std::fs::write(root.join("blob/CLAUDE.md"), "mine\n").unwrap();
         // A live server holding a lone surrogate, which the original would write back as is.
         let surrogate = r#"{"mcpServers":{"x":{"command":"\ud800"}}}"#;
         std::fs::create_dir_all(root.join("lone/.claude")).unwrap();
@@ -171,8 +180,10 @@ mod tests {
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             // `generate_files` holds an MCP server whose plugin has a recorded install.
             post("pkg", &in_project(&claude, ".mcp.json")),
-            // A stacked plugin gives Claude Code a plugin config, which `generate_files` holds.
+            // A stacked plugin's Claude Code plugin config with a `__proto__` plugin id.
             post("stk", &in_project(&claude, ".mcp.json")),
+            // Managed entry records rusqlite cannot read (a blob cell).
+            post("mcp", &in_project(&blob, ".mcp.json")),
             post("mcp", &in_project(&lone, ".mcp.json")),
             post("work", &in_project(&snap, "CLAUDE.md")),
             post("work", &in_project(&origin, "CLAUDE.md")),
@@ -198,6 +209,7 @@ mod tests {
             "mine\n"
         );
         assert!(!root.join("claude/.mcp.json").exists());
+        assert!(!root.join("blob/.mcp.json").exists());
         assert_eq!(
             std::fs::read_to_string(root.join("lone/.mcp.json")).unwrap(),
             surrogate

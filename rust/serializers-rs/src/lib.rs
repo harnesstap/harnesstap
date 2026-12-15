@@ -8,6 +8,7 @@
 pub mod applier;
 pub mod base;
 pub mod claude_code;
+pub mod claude_plugin_extensions;
 pub mod codex;
 pub mod copilot;
 pub mod cursor;

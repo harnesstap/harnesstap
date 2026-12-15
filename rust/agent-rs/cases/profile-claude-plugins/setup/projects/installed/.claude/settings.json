@@ -1,0 +1,7 @@
+{
+  "model": "x",
+  "enabledPlugins": {
+    "off@mkt": true,
+    "user@else": false
+  }
+}
