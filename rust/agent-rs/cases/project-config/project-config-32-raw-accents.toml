@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/v1/config/raw?projectPath=/tmp/ht-agent-projects/project-config/%C3%A9t%C3%A9"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

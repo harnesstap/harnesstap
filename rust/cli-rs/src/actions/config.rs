@@ -5,12 +5,12 @@
 
 use std::path::Path;
 
-use apm_rs::manifest::ManifestError;
+pub(crate) use apm_rs::project_config::faithful;
 use apm_rs::project_config::{
     ProfileSource, ProjectConfig, ProjectProfileEntry, ResolvedProjectConfig, find_project_config,
-    resolve_profile_environment, validate_project_config,
+    resolve_profile_environment, summary_json, validate_project_config,
 };
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 use super::table::{printable, render_table};
 use super::{Ctx, Format, Printed, opt_str, output_format, print_json, uncolored};
@@ -41,153 +41,8 @@ fn find(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Found> {
     }
 }
 
-/// Whether a `findProjectConfig` error reads as the original's: YAML, TOML and file system
-/// messages are worded differently here.
-pub(crate) fn faithful(e: &ManifestError) -> bool {
-    matches!(
-        e.name.as_str(),
-        "Error" | "PolicyError" | "BundleSymlinkError"
-    ) && !e.message.starts_with("Invalid YAML in ")
-        && !e
-            .message
-            .starts_with("Invalid project local overrides TOML: ")
-        && !e.message.contains("(os error ")
-}
-
 fn path_str(path: &Path) -> String {
     path.to_string_lossy().into_owned()
-}
-
-fn profile_json(entry: &ProjectProfileEntry) -> Value {
-    let mut out = Map::new();
-    out.insert("name".into(), json!(entry.name));
-    out.insert("source".into(), json!(entry.source.as_str()));
-    if let Some(s) = &entry.selector {
-        out.insert("selector".into(), json!(s));
-    }
-    if let Some(p) = &entry.plugin {
-        out.insert("plugin".into(), json!(p));
-    }
-    if let Some(e) = &entry.environment {
-        out.insert("environment".into(), json!(e));
-    }
-    Value::Object(out)
-}
-
-/// `summarizeConfigForJson`.
-fn summary_json(resolved: &ResolvedProjectConfig) -> Value {
-    let config = &resolved.config;
-    let mut out = Map::new();
-    let mut put = |k: &str, v: Value| {
-        out.insert(k.to_owned(), v);
-    };
-    put("root_path", json!(path_str(&resolved.root_path)));
-    put("config_path", json!(path_str(&resolved.config_path)));
-    put("name", json!(config.apm_name));
-    put("version", json!(config.apm_version));
-    if let Some(p) = &config.default_profile {
-        put("default_profile", json!(p));
-    }
-    if let Some(e) = &config.default_environment {
-        put("default_environment", json!(e));
-    }
-    put("targets", json!(resolved.harness_targets));
-    put("skipped_targets", json!(resolved.skipped_targets));
-    put(
-        "profiles",
-        Value::Array(config.profiles.iter().map(profile_json).collect()),
-    );
-    put(
-        "environments",
-        Value::Array(
-            config
-                .environments
-                .iter()
-                .map(|env| {
-                    let mut e = Map::new();
-                    e.insert("name".into(), json!(env.name));
-                    e.insert(
-                        "values".into(),
-                        Value::Object(
-                            env.values
-                                .iter()
-                                .map(|(k, v)| (k.clone(), json!(v)))
-                                .collect(),
-                        ),
-                    );
-                    if let Some(refs) = &env.secret_refs {
-                        e.insert(
-                            "secret_refs".into(),
-                            Value::Object(
-                                refs.iter()
-                                    .map(|(k, r)| {
-                                        (
-                                            k.clone(),
-                                            json!({ "provider": r.provider, "ref": r.reference }),
-                                        )
-                                    })
-                                    .collect(),
-                            ),
-                        );
-                    }
-                    Value::Object(e)
-                })
-                .collect(),
-        ),
-    );
-    put(
-        "plugins",
-        Value::Array(
-            config
-                .plugins
-                .iter()
-                .map(|p| json!({ "name": p.get("name") }))
-                .collect(),
-        ),
-    );
-    put("environment_count", json!(config.environments.len()));
-    put("plugin_count", json!(config.plugins.len()));
-    put(
-        "apm_dependencies",
-        Value::Array(
-            resolved
-                .apm_dependencies
-                .iter()
-                .map(|d| {
-                    let mut o = Map::new();
-                    o.insert("name".into(), json!(d.name));
-                    o.insert("source".into(), json!(d.source_kind));
-                    o.insert("selector".into(), json!(d.apply_selector));
-                    if let Some(r) = d.git_ref.as_deref().filter(|r| !r.is_empty()) {
-                        o.insert("ref".into(), json!(r));
-                    }
-                    if let Some(p) = d.path.as_deref().filter(|p| !p.is_empty()) {
-                        o.insert("path".into(), json!(p));
-                    }
-                    Value::Object(o)
-                })
-                .collect(),
-        ),
-    );
-    put(
-        "mcp_dependencies",
-        Value::Array(
-            resolved
-                .mcp_dependencies
-                .iter()
-                .map(|d| {
-                    let mut o = Map::new();
-                    o.insert("name".into(), json!(d.name));
-                    if let Some(id) = d.registry_id.as_deref().filter(|id| !id.is_empty()) {
-                        o.insert("registry_id".into(), json!(id));
-                    }
-                    Value::Object(o)
-                })
-                .collect(),
-        ),
-    );
-    put("warnings", json!(resolved.warnings));
-    Value::Object(out)
 }
 
 fn json_error(value: Value) -> Printed {

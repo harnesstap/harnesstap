@@ -1,0 +1,10 @@
+[request]
+method = "POST"
+path = "/v1/project/revert"
+body = '{"snapshotId": "snap-app-one", "projectPath": "/no-such-folder/app"}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

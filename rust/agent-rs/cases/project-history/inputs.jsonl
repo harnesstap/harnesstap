@@ -1,0 +1,31 @@
+{"name": "project-history-01-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-02-no-path", "method": "GET", "path": "/v1/project/history", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-03-blank-path", "method": "GET", "path": "/v1/project/history?projectPath=%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-04-no-token", "method": "GET", "path": "/v1/project/history?projectPath=/no-such-folder/app"}
+{"name": "project-history-05-history", "method": "GET", "path": "/v1/project/history?projectPath=/no-such-folder/app", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-06-padded", "method": "GET", "path": "/v1/project/history?projectPath=%20/no-such-folder/app/%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-07-no-snapshots", "method": "GET", "path": "/v1/project/history?projectPath=/no-such-folder/bare", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-08-unknown", "method": "GET", "path": "/v1/project/history?projectPath=/no-such-folder/other", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "project-history-09-revert-no-token", "method": "POST", "path": "/v1/project/revert", "body": "{\"snapshotId\": \"snap-app-one\", \"projectPath\": \"/no-such-folder/app\"}"}
+{"name": "project-history-10-revert-not-json", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "project-history-11-revert-null", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "project-history-12-revert-array", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "project-history-13-revert-no-id", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"projectPath\": \"/x\"}"}
+{"name": "project-history-14-revert-no-path", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"x\"}"}
+{"name": "project-history-15-revert-id-number", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": 1, \"projectPath\": \"/x\"}"}
+{"name": "project-history-16-revert-blank", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \" \", \"projectPath\": \"/no-such-folder/app\"}"}
+{"name": "project-history-17-revert-unknown", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \" nope \", \"projectPath\": \"/no-such-folder/app\"}"}
+{"name": "project-history-18-revert-prefix", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"snap-app-o\", \"projectPath\": \"/no-such-folder/app\"}"}
+{"name": "project-history-19-revert-other-project", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"snap-app-one\", \"projectPath\": \"/no-such-folder/bare\"}"}
+{"name": "project-history-20-revert-unknown-project", "method": "POST", "path": "/v1/project/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"snap-app-one\", \"projectPath\": \"/no-such-folder/other\"}"}
+{"name": "project-history-21-any-no-token", "method": "POST", "path": "/v1/revert", "body": "{\"snapshotId\": \"x\"}"}
+{"name": "project-history-22-any-not-json", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "project-history-23-any-null", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "project-history-24-any-string", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "project-history-25-any-no-id", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "project-history-26-any-id-null", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\":null}"}
+{"name": "project-history-27-any-blank", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\":\"\\t\"}"}
+{"name": "project-history-28-any-unknown", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \" missing-snapshot \"}"}
+{"name": "project-history-29-any-ambiguous-prefix", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"snap-app-t\"}"}
+{"name": "project-history-30-any-short-prefix", "method": "POST", "path": "/v1/revert", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"snapshotId\": \"snap-ap\"}"}
+{"name": "project-history-31-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}

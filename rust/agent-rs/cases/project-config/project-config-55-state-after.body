@@ -1,0 +1,68 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ],
+  "projects": [
+    "d bad-source",
+    "d empty",
+    "d full",
+    "d full/a",
+    "d full/a/b",
+    "d invalid",
+    "d list",
+    "d local",
+    "d local/.harnesstap",
+    "d minimal",
+    "d none",
+    "d été",
+    "f bad-source/apm.yml 644 b0c5a690aa6599443d63edaa4d96d50236a7530ff76b97dbf89be485526eff8e",
+    "f empty/apm.yml 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f full/a/b/.keep 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f full/apm.yml 644 f10c3dcd9d2e62944236860fc11e98807fed65453919e13e8bcfc6e391b12df0",
+    "f invalid/apm.yml 644 4301771e6c473b8e2a8effc2121f1d254805a35bc58ab649ef26bc3ca3456471",
+    "f list/apm.yml 644 24f157beb3bb6981726ef92d104c4aa1e7e0e34bb1e84a3b233a020a963dfd53",
+    "f local/.harnesstap/local.toml 644 ff9bc5f3f44063ff82dcaddc3e204e5d2a6550fcdbfc92fc551727addb4494f4",
+    "f local/apm.yml 644 a775f56fc905b77bebee8d0a0fb930b0c4de674bbb83b51dc4eb3688ef9e4fe7",
+    "f minimal/apm.yml 644 a775f56fc905b77bebee8d0a0fb930b0c4de674bbb83b51dc4eb3688ef9e4fe7",
+    "f none/.keep 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f été/apm.yml 644 cf3933005a27ccd8fdd8e372e27e18ab23dc30bfdda4442cbd265ecebe2fdcae"
+  ]
+}

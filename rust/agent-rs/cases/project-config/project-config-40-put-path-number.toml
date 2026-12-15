@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/config/raw"
+body = '{"projectPath": 1, "contents": "name: new\nversion: 2.0.0\ndefault_profile: p\nprofiles:\n  - name: p\n    source: local\n# kept: é\n"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

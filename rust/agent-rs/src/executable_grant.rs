@@ -51,13 +51,6 @@ fn parse_body(body: &JsonValue) -> Result<(&str, Vec<String>), Response> {
     Ok((project, refs))
 }
 
-/// Whether `path` is what `join` reads it as, a trailing slash aside.
-fn is_normalized(path: &str) -> bool {
-    path.starts_with('/')
-        && !path.contains("//")
-        && !path.split('/').any(|part| matches!(part, "." | ".."))
-}
-
 /// `tryHandle`.
 pub(crate) fn handle_grant(request: &Request, side: GrantSide, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
@@ -72,7 +65,7 @@ pub(crate) fn handle_grant(request: &Request, side: GrantSide, ctx: &Ctx) -> Opt
     };
     let lossy = |s: &str| s.contains('\u{fffd}');
     if crate::apply_lock_held(ctx)
-        || !is_normalized(project)
+        || !crate::is_normalized(project)
         || lossy(project)
         || refs.iter().any(|r| lossy(r))
     {

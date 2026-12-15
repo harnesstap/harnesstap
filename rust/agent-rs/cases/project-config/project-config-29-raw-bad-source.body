@@ -1,0 +1,1 @@
+{"path":"/tmp/ht-agent-projects/project-config/bad-source/apm.yml","contents":"name: bad\nversion: 1.0.0\nprofiles:\n  - name: p\n    source: remote\n","validation":{"valid":false,"errors":["Unknown profile source for p: remote"]}}
