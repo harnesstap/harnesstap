@@ -70,11 +70,7 @@ pub(crate) fn handle_pull(request: &Request, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    let dir = db_rs::paths::harnesstap_dir(ctx.env);
-    if std::path::Path::new(&dir)
-        .join("profile-apply.lock")
-        .exists()
-    {
+    if crate::apply_lock_held(ctx) {
         return None;
     }
     invalid_input(request).or_else(|| auth_required(ctx))

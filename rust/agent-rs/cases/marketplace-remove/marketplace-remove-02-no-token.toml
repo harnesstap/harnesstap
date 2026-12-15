@@ -1,0 +1,9 @@
+[request]
+method = "DELETE"
+path = "/v1/marketplaces/one"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

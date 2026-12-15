@@ -17,6 +17,7 @@ mod cloud_auth;
 pub mod cors;
 mod discover_search;
 mod environments;
+mod executable_grant;
 mod github_auth;
 mod harness;
 mod health;
@@ -30,6 +31,7 @@ mod library_resource_detail;
 mod library_resource_files;
 mod library_resources;
 mod marketplace_reachability;
+mod marketplace_remove;
 mod marketplaces;
 mod migrate;
 mod notifications;
@@ -42,6 +44,7 @@ mod profile_cloud;
 mod profile_create;
 mod profile_cut;
 mod profile_default_env;
+mod profile_delete;
 mod profile_detail;
 mod profile_discard;
 mod profile_file_diff;
@@ -62,6 +65,7 @@ mod telemetry;
 #[cfg(test)]
 mod test_support;
 
+use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
 use serde_json::Value;
 
@@ -161,6 +165,14 @@ impl Target {
 /// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
 /// it is; HEAD (its body is dropped by the server) and any other method are handed back.
 const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+
+/// Whether `profile-apply.lock` exists: a switch or an apply may be running, which the original
+/// also knows from its memory (#846).
+pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
+    std::path::Path::new(&db_rs::paths::harnesstap_dir(ctx.env))
+        .join("profile-apply.lock")
+        .exists()
+}
 
 /// `createAgentFetchHandler`'s dispatch, for the routes ported so far. `None`: the original
 /// answers this request.
@@ -388,6 +400,31 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             profile_default_env::handle_default_environment(
                 request,
                 profile_default_env::default_environment_segment(path)?,
+                ctx,
+            )?
+        }
+        // These compare `request.method` as it is: another case is handed back.
+        ("POST", "/v1/approve") if request.method == "POST" => {
+            executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
+        }
+        ("POST", "/v1/deny") if request.method == "POST" => {
+            executable_grant::handle_grant(request, GrantSide::Deny, ctx)?
+        }
+        ("DELETE", path)
+            if request.method == "DELETE" && marketplace_remove::name_segment(path).is_some() =>
+        {
+            marketplace_remove::handle_marketplace_remove(
+                request,
+                marketplace_remove::name_segment(path)?,
+                ctx,
+            )?
+        }
+        ("DELETE", path)
+            if request.method == "DELETE" && profile_detail::detail_segment(path).is_some() =>
+        {
+            profile_delete::handle_profile_delete(
+                request,
+                profile_detail::detail_segment(path)?,
                 ctx,
             )?
         }

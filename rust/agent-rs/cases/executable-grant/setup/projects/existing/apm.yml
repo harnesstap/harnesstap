@@ -1,0 +1,12 @@
+name: existing
+version: 2.0.0
+dependencies:
+  apm:
+    - kept/one
+executables:
+  allow:
+    kept/one:
+      hooks: false
+  deny:
+    gone/ref:
+      mcp: true

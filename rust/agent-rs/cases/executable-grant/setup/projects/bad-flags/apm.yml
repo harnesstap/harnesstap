@@ -1,0 +1,6 @@
+name: bad
+version: 1.0.0
+executables:
+  allow:
+    a/b:
+      typo: true

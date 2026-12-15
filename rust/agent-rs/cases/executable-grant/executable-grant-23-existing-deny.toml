@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/deny"
+body = '{"projectPath": "/tmp/ht-agent-projects/executable-grant/existing", "refs": ["kept/one"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

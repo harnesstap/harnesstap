@@ -14,7 +14,7 @@ use crate::{Ctx, Request, Response};
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
 const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
 /// `PROFILE_PLUGIN_TAG`.
-const PROFILE_PLUGIN_TAG: &str = "profile";
+pub(crate) const PROFILE_PLUGIN_TAG: &str = "profile";
 
 /// `^/v1/profiles/([^/]+)/tag$`: the still-encoded name.
 pub(crate) fn tag_segment(pathname: &str) -> Option<&str> {
@@ -47,7 +47,7 @@ pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) ->
 
 /// `isEmptyBuiltinProfile`: the `ProfileReservedNameError` message, checked before the library
 /// opens.
-fn reserved_name_error(name: &str) -> Option<String> {
+pub(crate) fn reserved_name_error(name: &str) -> Option<String> {
     (emit_rs::js::trim(name) == CLEARED_GLOBAL_PROFILE_NAME).then(|| {
         format!(
             "\"{CLEARED_GLOBAL_PROFILE_NAME}\" is a reserved profile name and cannot be created, renamed to, or deleted"
