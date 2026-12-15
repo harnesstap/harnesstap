@@ -49,7 +49,17 @@ fn cwd_suffix(cwd: &str) -> Option<&str> {
     }
 }
 
+/// A path the original takes: on Windows `\` separates folders too, so `./a\..\..\b` leaves
+/// the root there.
+pub(crate) const BACKSLASH: &str = "paths must use forward slashes";
+
+/// The reasons for which this port skips a server of the current `$schema` the original imports.
+pub(crate) const STRICTER: [&str; 2] = [URL_NOT_ASCII, BACKSLASH];
+
 fn cwd_problem(cwd: &str) -> Option<String> {
+    if cwd.contains('\\') && cwd_suffix(cwd).is_some() {
+        return Some(BACKSLASH.into());
+    }
     match cwd_suffix(cwd) {
         None => Some(format!(
             "cwd \"{cwd}\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path"
@@ -66,6 +76,9 @@ fn command_problem(command: &str) -> Option<String> {
         return Some("command must be a single executable token".into());
     }
     if let Some(relative) = command.strip_prefix("./") {
+        if relative.contains('\\') {
+            return Some(BACKSLASH.into());
+        }
         return (relative.is_empty() || !lexical_inside(relative))
             .then(|| format!("command \"{command}\" escapes the plugin root"));
     }
@@ -195,12 +208,6 @@ fn parse_server(entry: &Value) -> Result<Value, String> {
     Ok(Value::Object(metadata))
 }
 
-fn args_problem(args: &Value) -> Option<String> {
-    args.as_array()
-        .is_none_or(|items| !items.iter().all(Value::is_string))
-        .then(|| "args must be an array of strings".into())
-}
-
 fn env_problem(env: &Value) -> Option<String> {
     let Some(vars) = env.as_object().filter(|v| v.values().all(Value::is_string)) else {
         return Some("env must be an object of strings".into());
@@ -211,15 +218,28 @@ fn env_problem(env: &Value) -> Option<String> {
         .map(|(key, _)| format!("env must not set reserved name {key}"))
 }
 
+/// A file inside the plugin: as a `cwd`, or a relative path with no `./`.
+fn env_file_problem(path: &str) -> Option<String> {
+    let inside = match cwd_suffix(path) {
+        Some(suffix) => lexical_inside(suffix),
+        None => !path.starts_with(['/', '~', '$']) && !path.contains(':') && lexical_inside(path),
+    };
+    (path.is_empty() || path.contains(['\\', '\0']) || !inside)
+        .then(|| format!("env_file \"{path}\" is not a file inside the plugin"))
+}
+
+fn strings_problem(key: &str, value: &Value) -> Option<String> {
+    value
+        .as_array()
+        .is_none_or(|items| !items.iter().all(Value::is_string))
+        .then(|| format!("{key} must be an array of strings"))
+}
+
 /// Why a server no spec check has seen (from an `mcp.json` without the current `$schema`, or with
 /// the fields of `com.harnesstap/mcp.toml` over it) is not imported: the checks of
-/// [`parse_server`] on its metadata. The original imports it.
+/// [`parse_server`] on its metadata, and nothing but the fields HarnessTap exports. The original
+/// imports it.
 pub(crate) fn metadata_problem(metadata: &Map<String, Value>) -> Option<String> {
-    let text = |key: &str, check: &dyn Fn(&str) -> Option<String>| match metadata.get(key) {
-        None => None,
-        Some(Value::String(text)) => check(text),
-        Some(_) => Some(format!("{key} must be a string")),
-    };
     let required = match metadata.get("transport").and_then(Value::as_str) {
         Some("http") => "url",
         _ => "command",
@@ -227,12 +247,44 @@ pub(crate) fn metadata_problem(metadata: &Map<String, Value>) -> Option<String> 
     if metadata.get(required).is_none() {
         return Some(format!("{required} is required"));
     }
-    text("command", &command_problem)
-        .or_else(|| text("url", &|url| url_problem(url).map(str::to_owned)))
-        .or_else(|| text("cwd", &cwd_problem))
-        .or_else(|| metadata.get("args").and_then(args_problem))
-        .or_else(|| metadata.get("env").and_then(env_problem))
-        .or_else(|| metadata.get("headers").and_then(header_problem))
+    ordered_entries(metadata)
+        .into_iter()
+        .find_map(|(key, value)| field_problem(key, value))
+}
+
+fn field_problem(key: &str, value: &Value) -> Option<String> {
+    let text = |check: &dyn Fn(&str) -> Option<String>| match value {
+        Value::String(text) => check(text),
+        _ => Some(format!("{key} must be a string")),
+    };
+    match key {
+        "command" => text(&command_problem),
+        "url" => text(&|url| url_problem(url).map(str::to_owned)),
+        "cwd" => text(&cwd_problem),
+        "env_file" => text(&env_file_problem),
+        "transport" | "http_transport" | "connection_type" | "mode" | "framing" => text(&|_| None),
+        "args" | "enabled_tools" | "disabled_tools" => strings_problem(key, value),
+        "env" => env_problem(value),
+        "headers" => header_problem(value),
+        "enabled" => (!value.is_boolean()).then(|| "enabled must be a boolean".into()),
+        "auth" => auth_problem(value),
+        _ => Some(format!("unknown field \"{key}\"")),
+    }
+}
+
+fn auth_problem(auth: &Value) -> Option<String> {
+    let Value::Object(auth) = auth else {
+        return Some("auth must be an object".into());
+    };
+    ordered_entries(auth)
+        .into_iter()
+        .find_map(|(key, value)| match key.as_str() {
+            "CLIENT_ID" | "CLIENT_SECRET" => {
+                (!value.is_string()).then(|| format!("auth {key} must be a string"))
+            }
+            "scopes" => strings_problem("auth scopes", value),
+            _ => Some(format!("unknown auth field \"{key}\"")),
+        })
 }
 
 fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
@@ -251,7 +303,7 @@ fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
     let args = entry.get("args");
     let env = entry.get("env");
     if let Some(reason) = args
-        .and_then(args_problem)
+        .and_then(|args| strings_problem("args", args))
         .or_else(|| env.and_then(env_problem))
     {
         return Err(reason);

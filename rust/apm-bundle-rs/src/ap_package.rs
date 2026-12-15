@@ -25,7 +25,7 @@
 //!
 //! The options' `root` (read by `plugin doctor` only) is not ported.
 
-use crate::ap_mcp::{SpecMcp, URL_NOT_ASCII, merge_extra, metadata_problem, parse_spec_mcp_json};
+use crate::ap_mcp::{STRICTER, SpecMcp, merge_extra, metadata_problem, parse_spec_mcp_json};
 use crate::{
     ApEncoding, ApPackageFile, ApPackageFiles, BundleError, OBJECT_PROTOTYPE_KEYS, R, js_key_order,
     js_set, sha256_hex, utf16_cmp,
@@ -502,7 +502,7 @@ fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
                 }
             }
             for (name, reason) in skipped {
-                loaded.stricter |= reason == URL_NOT_ASCII;
+                loaded.stricter |= STRICTER.contains(&reason.as_str());
                 skip(name, reason);
             }
         }

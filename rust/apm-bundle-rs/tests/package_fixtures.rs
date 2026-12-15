@@ -303,6 +303,20 @@ fn bad_servers() -> Vec<(&'static str, Value)> {
         ),
         ("idna", json!({ "url": "https://exampl\u{e9}.test/" })),
         ("none", json!({ "args": ["x"] })),
+        (
+            "envfile",
+            json!({ "command": "x", "env_file": "/home/me/.aws/credentials" }),
+        ),
+        (
+            "envup",
+            json!({ "command": "x", "env_file": "a/../../.env" }),
+        ),
+        ("envhome", json!({ "command": "x", "env_file": "~/.netrc" })),
+        ("windows", json!({ "command": "./a\\..\\..\\b" })),
+        (
+            "windowscwd",
+            json!({ "command": "x", "cwd": "./a\\..\\.." }),
+        ),
     ]
 }
 
@@ -366,6 +380,37 @@ fn servers_merged_from_the_extension_are_checked() {
         let mut names: Vec<&str> = bad.iter().map(|(n, _)| *n).collect();
         names.sort_unstable();
         assert_all_skipped(&parsed, &names);
+    }
+}
+
+/// A field HarnessTap does not export is no way around the checks, and its own fields pass.
+#[test]
+fn only_known_server_fields_are_merged() {
+    let parse = |extra: &str| {
+        let extras = format!("[servers.x]\ncommand = \"npx\"\n{extra}\n");
+        parse_ap_package_files(&files(&[
+            MANIFEST,
+            ("mcp.json", "{}"),
+            ("com.harnesstap/mcp.toml", &extras),
+        ]))
+        .unwrap()
+    };
+    let parsed = parse(
+        "env_file = \".env\"\nenabled = true\nmode = \"required\"\nframing = \"lines\"\n\
+         connection_type = \"stdio\"\nenabled_tools = [\"a\"]\nauth = { CLIENT_ID = \"a\", scopes = [\"b\"] }",
+    );
+    assert_eq!(parsed.resources.len(), 1);
+    assert!(!parsed.stricter);
+    for extra in [
+        "claude_project_path = \"/home/me/work\"",
+        "anything = 1",
+        "enabled = \"yes\"",
+        "disabled_tools = \"all\"",
+        "auth = { TOKEN_URL = \"x\" }",
+        "env_file = \"${HOME}/.env\"",
+    ] {
+        let parsed = parse(extra);
+        assert!(parsed.resources.is_empty() && parsed.stricter, "{extra}");
     }
 }
 
