@@ -349,7 +349,10 @@ fn resource_key_from_dir_remainder(
 }
 
 /// `resourceKeyFromManagedPath`: the material resource a managed path maps to one to one.
-fn resource_key_from_managed_path(path: &str, root: &str) -> Option<(&'static str, String)> {
+pub(crate) fn resource_key_from_managed_path(
+    path: &str,
+    root: &str,
+) -> Option<(&'static str, String)> {
     let normalized = normalize_managed_path(path, Some(root));
     managed_dir_prefixes().iter().find_map(|(prefix, kind)| {
         let remainder =

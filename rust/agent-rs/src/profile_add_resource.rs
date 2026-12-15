@@ -11,8 +11,9 @@
 //! skill mirror of a commit).
 //!
 //! Held (`None`, the original answers), all before the first write or inside a transaction that a
-//! hold rolls back: a commit by `path` alone or with only one of `resourceType` and
-//! `resourceName` (`resourceKeyFromManagedPath` is not ported), a commit whose scan finds nothing
+//! hold rolls back: a skill mirror file that does not open for writing, a commit by `path` alone that `resourceKeyFromManagedPath` does not map (the
+//! aggregate config commit is not ported), a `path` the map would lower with a code point whose
+//! lowercase may differ from the original's, a commit whose scan finds nothing
 //! for an instruction named by `path` (the file fallback), a stack or composition that fails
 //! other than a missing local dependency, a relative project path or HOME, a name
 //! `decodeURIComponent` rejects, U+FFFD in a string the request sends or the scan finds, a scan,
@@ -31,6 +32,7 @@ use crate::boot::{model, open_library};
 use crate::profile_discard::{
     Input, bad_request, is_material, is_merged_container, parse_request, text, trimmed_field,
 };
+use crate::profile_file_diff::resource_key_from_managed_path;
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/add-resource$`: the still-encoded name.
@@ -60,6 +62,16 @@ fn has_fffd<'a>(strings: impl IntoIterator<Item = Option<&'a str>>) -> bool {
         .into_iter()
         .flatten()
         .any(|s| s.contains('\u{FFFD}'))
+}
+
+/// Code points Rust's `to_lowercase` may lower unlike the original's runtime.
+fn lowercase_may_differ(s: &str) -> bool {
+    s.chars().any(|c| {
+        matches!(
+            c,
+            '\u{A7DD}' | '\u{A7E2}' | '\u{AB6C}' | '\u{AB6D}' | '\u{1DF40}'..='\u{1DF7E}'
+        )
+    })
 }
 
 /// A failure the original throws: its message, answered 400 under the route's error code.
@@ -223,11 +235,6 @@ pub(crate) fn handle_profile_commit_resource(
             Some("path or resourceType+resourceName is required"),
         ));
     }
-    // `commitManagedPathFromLive` maps the path (`resourceKeyFromManagedPath`, not ported)
-    // before anything else.
-    if !path.is_empty() && kind.is_empty() && name.is_empty() {
-        return None;
-    }
     if has_fffd([
         Some(path.as_str()),
         Some(kind.as_str()),
@@ -235,20 +242,51 @@ pub(crate) fn handle_profile_commit_resource(
     ]) {
         return None;
     }
+    if (kind.is_empty() || name.is_empty()) && lowercase_may_differ(&path) {
+        return None;
+    }
+    // `commitManagedPathFromLive` maps the path before anything else; an unmapped one goes to
+    // the aggregate config commit or its refusal (not ported).
+    let path_alone = kind.is_empty() && name.is_empty();
+    let (kind, name) = if path_alone {
+        let (kind, name) = resource_key_from_managed_path(&path, "")?;
+        // A cut inside a surrogate pair: the original keeps the lone surrogate.
+        if name.contains('\u{FFFD}') {
+            return None;
+        }
+        (kind.to_owned(), name)
+    } else {
+        (kind, name)
+    };
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
     let tx = db.conn.unchecked_transaction().ok()?;
     let outcome = commit(&input, ctx, &mctx, &kind, &name, &path)?;
+    // `mirrorCommittedSkillContent` rewrites only files that exist, after the rows are in. Each
+    // must open for writing before the commit: one that does not holds, and the transaction
+    // rolls back.
+    if let Ok((_, mirror)) = &outcome {
+        for (target, _) in mirror {
+            std::fs::OpenOptions::new().write(true).open(target).ok()?;
+        }
+    }
     tx.commit().ok()?;
     match outcome {
         Ok((resource, mirror)) => {
-            // `mirrorCommittedSkillContent`: the file writes go last, once the rows are in.
-            // ponytail: a write that fails here answers None after the commit; the original
-            // would answer 400 with Node's error text.
-            for (path, content) in mirror {
-                std::fs::write(path, content).ok()?;
+            // A write that still fails answers as the original's catch does, with Node's text.
+            // ponytail: an errno `node_error` does not know prints as EIO.
+            for (target, content) in mirror {
+                if let Err(e) = std::fs::write(&target, content) {
+                    let message = fs_layer_rs::node_error(&e, "open", &target);
+                    return Some(bad_request("commit_resource_failed", Some(&message)));
+                }
             }
-            Some(Response::json(200, &json!({ "resource": resource })))
+            let body = if path_alone {
+                json!({ "resource": resource, "resources": [resource] })
+            } else {
+                json!({ "resource": resource })
+            };
+            Some(Response::json(200, &body))
         }
         Err(message) => Some(bad_request("commit_resource_failed", Some(&message))),
     }
@@ -270,10 +308,23 @@ fn commit(
         Ok(profile) => profile,
         Err(message) => return Some(Err(message)),
     };
-    // Only one of the two with a `path`: `resourceKeyFromManagedPath` (not ported).
-    if kind.is_empty() || name.is_empty() {
-        return None;
-    }
+    // Only one of the two with a `path`: `resourceKeyFromManagedPath(path)`, no root.
+    let mapped;
+    let (kind, name) = if kind.is_empty() || name.is_empty() {
+        let Some((kind, name)) = resource_key_from_managed_path(path, "") else {
+            return Some(Err(format!(
+                "Cannot map path to a single resource for commit: {path}"
+            )));
+        };
+        // A cut inside a surrogate pair: the original keeps the lone surrogate.
+        if name.contains('\u{FFFD}') {
+            return None;
+        }
+        mapped = name;
+        (kind, mapped.as_str())
+    } else {
+        (kind, name)
+    };
     let stack = match stack_resources(mctx, &profile)? {
         Ok(stack) => stack,
         Err(message) => return Some(Err(message)),
@@ -799,15 +850,34 @@ mod tests {
                 "add-all-resources",
                 r#"{"scope":"project","projectPath":"rel"}"#,
             ),
+            // Unmapped: the aggregate config commit or its refusal.
             post(
                 "work",
                 "commit-resource",
-                r#"{"scope":"home","path":".claude/skills/alpha/SKILL.md"}"#,
+                r#"{"scope":"home","path":"~/.claude/CLAUDE.md"}"#,
+            ),
+            post("work", "commit-resource", r#"{"scope":"home","path":"x"}"#),
+            // Lowercase the original may compute otherwise.
+            post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":".claude/skills/\ua7dd/SKILL.md"}"#,
             ),
             post(
                 "work",
                 "commit-resource",
-                r#"{"scope":"home","path":"x","resourceType":"skill"}"#,
+                r#"{"scope":"home","path":".claude/skills/a\ud837\udf40/SKILL.md","resourceType":"skill"}"#,
+            ),
+            // `İ` lowers to two units, so the cut splits the emoji's surrogate pair.
+            post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":"\u0130/.claude/skills/\ud83d\ude00/SKILL.md"}"#,
+            ),
+            post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":"\u0130/.claude/skills/\ud83d\ude00/SKILL.md","resourceType":"skill"}"#,
             ),
         ];
         for (i, request) in held.iter().enumerate() {
@@ -826,6 +896,62 @@ mod tests {
         assert_eq!(added.status, 200);
         // The boot already imported the skill: the add attaches it.
         assert_eq!(rows(&db), (before.0, before.1 + 1));
+        // A mirror target that cannot be written holds before the commit: no row changes.
+        let mirror = home.join(".agents/skills/alpha/SKILL.md");
+        std::fs::create_dir_all(mirror.parent().unwrap()).unwrap();
+        std::fs::write(&mirror, "old").unwrap();
+        db.execute_batch(&format!(
+            "INSERT INTO resource_materializations (id, resource_id, scope, root_path, \
+             platform_id, path, action, ownership_key, generated_hash, created_at, updated_at) \
+             SELECT 'm1', id, 'global', '{home_str}', 'codex', '.agents/skills/alpha/SKILL.md', \
+             'delete-file', 'skill:alpha', 'h', '', '' FROM resources \
+             WHERE type = 'skill' AND name = 'alpha'",
+        ))
+        .unwrap();
+        std::fs::write(&skill, "---\nname: alpha\n---\n\nB.\n").unwrap();
+        let library = |db: &rusqlite::Connection| -> String {
+            db.query_row(
+                "SELECT (SELECT group_concat(content || updated_at) FROM resources) || \
+                 (SELECT group_concat(dirty) FROM plugins)",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap()
+        };
+        let snapshot = library(&db);
+        let set_mode = |mode: u32| {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&mirror, std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        let commit_alpha = || {
+            crate::handle(
+                &post(
+                    "work",
+                    "commit-resource",
+                    r#"{"scope":"home","path":"~/.claude/skills/alpha/SKILL.md"}"#,
+                ),
+                &ctx,
+            )
+        };
+        set_mode(0o444);
+        assert!(commit_alpha().is_none());
+        assert_eq!(library(&db), snapshot);
+        assert_eq!(std::fs::read_to_string(&mirror).unwrap(), "old");
+        set_mode(0o644);
+        let committed = crate::handle(
+            &post(
+                "work",
+                "commit-resource",
+                r#"{"scope":"home","path":"~/.claude/skills/alpha/SKILL.md"}"#,
+            ),
+            &ctx,
+        )
+        .unwrap();
+        assert_eq!(committed.status, 200);
+        let body: Value = serde_json::from_slice(&committed.body).unwrap();
+        assert_eq!(body["resources"][0], body["resource"]);
+        assert_ne!(library(&db), snapshot);
+        assert!(std::fs::read_to_string(&mirror).unwrap().contains("B."));
         let _ = std::fs::remove_dir_all(&root);
     }
 }

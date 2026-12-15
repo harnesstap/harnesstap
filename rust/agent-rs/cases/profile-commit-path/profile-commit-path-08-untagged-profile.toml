@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/profiles/plain/commit-resource"
+body = '{"scope": "home", "path": "~/.claude/skills/alpha/SKILL.md"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
