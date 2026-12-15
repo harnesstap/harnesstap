@@ -160,7 +160,7 @@ fn get<'a>(files: &'a ApPackageFiles, path: &str) -> Option<&'a ApPackageFile> {
 }
 
 /// `Object.keys(files).sort()`, with the entries.
-fn sorted(files: &ApPackageFiles) -> Vec<(&str, &ApPackageFile)> {
+pub(crate) fn sorted(files: &ApPackageFiles) -> Vec<(&str, &ApPackageFile)> {
     let mut out: Vec<_> = files.iter().map(|(p, f)| (p.as_str(), f)).collect();
     out.sort_by(|a, b| utf16_cmp(a.0, b.0));
     out

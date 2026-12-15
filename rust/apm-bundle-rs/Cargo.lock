@@ -28,6 +28,7 @@ dependencies = [
  "models-rs",
  "node-semver-rs",
  "plugin-model-rs",
+ "rusqlite",
  "ryu-js",
  "serde_json",
  "serializer-services-rs",
