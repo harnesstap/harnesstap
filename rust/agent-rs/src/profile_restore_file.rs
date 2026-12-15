@@ -112,13 +112,19 @@ mod tests {
              ('01JDT000000000000000000002', 'mcp', '1.0.0', '', '', 'authored', '', \
              '[\"profile\"]', 0, '', ''), \
              ('01JDT000000000000000000003', 'pkg', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''); \
+             '[\"profile\"]', 0, '', ''), \
+             ('01JDT000000000000000000004', 'stk', '1.0.0', '', '', 'authored', '', \
+             '[\"profile\"]', 0, '', ''), \
+             ('01JDT000000000000000000005', 'tl', '1.0.0', '', '', 'authored', '', '[]', 0, \
+             '', ''); \
              INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
              VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''), \
-             ('k', 'mcp_server', 'kit', '{{\"command\":\"npx\"}}', '', '', ''); \
+             ('k', 'mcp_server', 'kit', '{{\"command\":\"npx\"}}', '', '', ''), \
+             ('r', 'plugin', 'tl', '{{\"source_kind\":\"local\"}}', '', '', ''); \
              INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
              VALUES ('01JDT000000000000000000002', 'm', 0), \
-             ('01JDT000000000000000000003', 'k', 0); \
+             ('01JDT000000000000000000003', 'k', 0), ('01JDT000000000000000000004', 'r', 0), \
+             ('01JDT000000000000000000005', 'm', 0); \
              INSERT INTO plugin_install_files (plugin_name, plugin_version, relative_path, \
              content_hash) VALUES ('pkg', '1.0.0', 'x', ''); \
              INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, \
@@ -143,6 +149,12 @@ mod tests {
             assert!(status.success());
         }
         std::fs::create_dir_all(root.join("bare")).unwrap();
+        // A live server holding a lone surrogate, which the original would write back as is.
+        let surrogate = r#"{"mcpServers":{"x":{"command":"\ud800"}}}"#;
+        std::fs::create_dir_all(root.join("lone/.claude")).unwrap();
+        std::fs::write(root.join("lone/.mcp.json"), surrogate).unwrap();
+        std::fs::write(root.join("lone/CLAUDE.md"), "mine\n").unwrap();
+        let lone = project("lone");
 
         let ctx = Ctx {
             token: "t",
@@ -159,6 +171,9 @@ mod tests {
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             // `generate_files` holds an MCP server whose plugin has a recorded install.
             post("pkg", &in_project(&claude, ".mcp.json")),
+            // A stacked plugin gives Claude Code a plugin config, which `generate_files` holds.
+            post("stk", &in_project(&claude, ".mcp.json")),
+            post("mcp", &in_project(&lone, ".mcp.json")),
             post("work", &in_project(&snap, "CLAUDE.md")),
             post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
@@ -183,6 +198,10 @@ mod tests {
             "mine\n"
         );
         assert!(!root.join("claude/.mcp.json").exists());
+        assert_eq!(
+            std::fs::read_to_string(root.join("lone/.mcp.json")).unwrap(),
+            surrogate
+        );
         // An MCP server no installed package can hold is written, through `process.cwd()`.
         let answered =
             crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
