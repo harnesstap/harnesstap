@@ -3,7 +3,7 @@
 //! (`cloud_rs::fetch_refused`, the action's `fail`), and `install`'s `apm.yml` check. An empty
 //! query or identity, a `--limit` that is not a plain integer, every other outcome of the
 //! request, a table on a terminal, output holding U+FFFD and registry text that could drive the
-//! terminal or a shell ([`drives_terminal`], [`drives_shell`]) hand back.
+//! terminal or a shell ([`drives_terminal`], [`shell_safe`]) hand back.
 
 use emit_rs::js::trim;
 use serde_json::{Map, Value, json};
@@ -72,17 +72,23 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     })
 }
 
-/// Whether registry text holds a control character (C0, DEL, C1) or a bidi control, which the
-/// original prints raw. The registry is not trusted: Rust never prints those.
+/// Whether registry text holds a control character (C0, DEL, C1), a bidi control or mark, or a
+/// Unicode line or paragraph separator, which the original prints raw. The registry is not
+/// trusted: Rust never prints those in human output.
 fn drives_terminal(text: &str) -> bool {
-    text.chars()
-        .any(|c| c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'))
+    text.chars().any(|c| {
+        c.is_control()
+            || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}')
+            || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+    })
 }
 
-/// Whether registry text is not safe in a command to paste: `shellQuote` leaves `$`, a backtick
-/// and `!` as they are inside double quotes.
-fn drives_shell(text: &str) -> bool {
-    drives_terminal(text) || text.contains(['$', '`', '!', '\\'])
+/// Whether registry text can go in a command to paste, in any shell: only characters that need
+/// no quotes. What `shellQuote` quotes is not safe everywhere (`$`, a backtick and `!` in a POSIX
+/// shell, `%` in cmd, `\"` and smart quotes in PowerShell).
+fn shell_safe(text: &str) -> bool {
+    text.bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"_./:@+=,-".contains(&b))
 }
 
 /// The `ui.kvBlock` of `mcp show`.
@@ -140,7 +146,7 @@ fn server_list(payload: &Value, format: Result<Format, Printed>, next: &[&str]) 
         "No MCP registry servers matched.",
     ));
     if let Some(cursor) = result.get("nextCursor").and_then(Value::as_str) {
-        if drives_shell(cursor) {
+        if !shell_safe(cursor) {
             return None;
         }
         let args = [next, &["--cursor", cursor]].concat();
@@ -220,4 +226,19 @@ fn request(
     let out = answer(&payload, format)?;
     let replaced = |text: &str| text.contains('\u{fffd}');
     (!replaced(&out.stdout) && !replaced(&out.stderr)).then_some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shell_safe;
+
+    #[test]
+    fn only_unquoted_ascii_is_shell_safe() {
+        assert!(shell_safe("io.example/Alpha:1.0.0"));
+        assert!(shell_safe("azAZ09_./:@+=,-"));
+        for c in " \"'$`!\\%^&|;<>()*?~#{}[]\n\u{1b}\u{201c}\u{201d}\u{2019}\u{e9}\u{202e}".chars()
+        {
+            assert!(!shell_safe(&format!("a{c}b")), "{c:?}");
+        }
+    }
 }

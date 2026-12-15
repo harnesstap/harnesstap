@@ -37,13 +37,14 @@ const npm = (rest) => doc({ packages: [{ registryType: "npm", identifier: "@exam
 const plain = [hit("io.example/alpha", "First server"), hit("com.example/beta", "Second server", "2.0.0-rc.1"), hit("io.example/Alpha", "")];
 // Registry text Rust does not print: it could drive the terminal, or the shell the "Next page"
 // command is pasted in.
-const terminal = { newline: "a\nb", escape: "a\u001b[2Jb", bell: "a\u0007b", delete: "a\u007fb", c1: "a\u009b2Jb", bidi: "a\u202eb", isolate: "a\u2066b" };
-const shell = { dollar: "a$(id)", backtick: "a`id`", bang: "a!b", backslash: "a\\b", "cursor-newline": "a\nb", "cursor-escape": "a\u001b[2J" };
+const terminal = { newline: "a\nb", escape: "a\u001b[2Jb", bell: "a\u0007b", delete: "a\u007fb", c1: "a\u009b2Jb", bidi: "a\u202eb", isolate: "a\u2066b", alm: "a\u061cb", lrm: "a\u200eb", rlm: "a\u200fb", "line-separator": "a\u2028b", "paragraph-separator": "a\u2029b" };
+const shell = { dollar: "a$(id)", quote: "a\"b", percent: "a%PATH%b", "smart-quote": "a\u201db", space: "a b", backtick: "a`id`", bang: "a!b", backslash: "a\\b", "cursor-newline": "a\nb", "cursor-escape": "a\u001b[2J" };
 const responses = {
   plain: page(plain, { count: 3 }),
   next: page(plain, { nextCursor: "io.example/Alpha:1.0.0", count: 3 }),
   "next-quoted": page(plain, { nextCursor: "a b\"c\\d$(x)", count: 3 }),
-  "next-spaced": page(plain, { nextCursor: "a b\"c'd;e&f|g\u00e9" }),
+  "next-safe": page(plain, { nextCursor: "azAZ09_./:@+=,-" }),
+  "next-spaced": page(plain, { nextCursor: "a b'c'd;e&f|g\u00e9" }),
   ...Object.fromEntries(Object.entries(terminal).map(([name, text]) => [name, page([hit("io.example/x", text)])])),
   ...Object.fromEntries(Object.entries(shell).map(([name, nextCursor]) => [name, page([], { nextCursor })])),
   "name-escape": page([hit(terminal.escape, "x")]), "version-escape": page([hit("io.example/x", "x", terminal.escape)]),
@@ -146,7 +147,7 @@ const cases = [
   ...both(show, ["remote", "flat", "npm", "npm-unscoped", "npm-hint", "npm-args", "npm-remote", "npm-remote-no-url", "oci", "oci-flags", "oci-podman", "pypi", "nuget", "other-hint", "other-no-hint", "nothing", "no-version", "show-text", "proto", "json-null", "empty", "404"]),
   show("npm-args", [], color), show("npm", ["--format", "xml"]), show("nothing", ["--format", "xml"]),
   { args: ["mcp", "show", " io.example/t\u00e9 (x)@1.0/2 "], response: "npm", env: {} }, { args: ["mcp", "show", "a/b@1.0+build"], response: "json-string", env: {} },
-  list("next-spaced"), ...both(list, [...Object.keys(terminal), ...Object.keys(shell), "name-escape", "version-escape"]), search("dollar", ["x"]),
+  list("next-safe"), list("next-spaced"), ...both(list, [...Object.keys(terminal), ...Object.keys(shell), "name-escape", "version-escape"]), search("dollar", ["x"]),
   // The user's own query is not the registry's.
   search("next", ["$HOME `x`!"]),
   ...both(show, ["nothing-escape", "args-escape", "url-bidi", "hint-bell", "title-newline", "header-escape"]),

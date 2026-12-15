@@ -31,6 +31,8 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// The largest body [`get_json`] reads, once decoded. The original sets no limit.
 const MAX_BODY_BYTES: u64 = 10 * 1024 * 1024;
+/// Node's `--max-http-header-size` default.
+const MAX_HEADER_BYTES: usize = 16 * 1024;
 
 /// The ports undici's fetch blocks before any connection (`fetch failed`, cause `bad port`).
 /// Listed by fetching every port 1 to 65535 of `http:` and `https:` with the `node:24` image
@@ -231,13 +233,15 @@ pub fn fetch_refused(url: &str) -> Option<String> {
 }
 
 /// Whether the environment may make Node's fetch connect or check TLS in a way [`get_json`]
-/// does not: a proxy (`NODE_USE_ENV_PROXY`), Node options, other CAs or no TLS check.
-fn node_fetch_differs(env: &dyn Fn(&str) -> Option<String>) -> bool {
+/// does not: a proxy (`NODE_USE_ENV_PROXY`), Node options, other CAs or no TLS check; or print
+/// what it does (`NODE_DEBUG`).
+pub fn node_fetch_differs(env: &dyn Fn(&str) -> Option<String>) -> bool {
     let any = |names: &[&str]| names.iter().any(|name| env(name).is_some());
     any(&[
         "NODE_OPTIONS",
         "NODE_EXTRA_CA_CERTS",
         "NODE_TLS_REJECT_UNAUTHORIZED",
+        "NODE_DEBUG",
     ]) || (any(&["NODE_USE_ENV_PROXY"])
         && any(&["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]))
 }
@@ -246,7 +250,7 @@ fn node_fetch_differs(env: &dyn Fn(&str) -> Option<String>) -> bool {
 /// the original sends it again when this returns `None`. That is every outcome but a 2xx answer
 /// with a JSON body both read the same: a transport error, a timeout, another status (redirects
 /// are not followed), a body past [`MAX_BODY_BYTES`], not UTF-8, with a BOM or not JSON for
-/// `serde_json`. Nothing is sent when `env` changes how Node's fetch connects.
+/// `serde_json`, and a response undici refuses ([`undici_reads`]). Nothing is sent when `env` changes how Node's fetch connects.
 pub fn get_json(
     url: &str,
     headers: &[(&str, &str)],
@@ -276,7 +280,7 @@ fn get_json_within(url: &str, headers: &[(&str, &str)], timeout: Duration) -> Op
         request = request.header(*name, *value);
     }
     let mut response = request.call().ok()?;
-    if !response.status().is_success() {
+    if !undici_reads(&response) {
         return None;
     }
     let body = response
@@ -288,11 +292,32 @@ fn get_json_within(url: &str, headers: &[(&str, &str)], timeout: Duration) -> Op
     serde_json::from_slice(&body).ok()
 }
 
+/// Whether `response` is a 2xx with a body whose framing and encoding undici takes too. ureq
+/// removes `content-encoding` and `content-length` from a body it decodes (gzip), so their
+/// repeats are not seen there (ADR-020).
+fn undici_reads(response: &ureq::http::Response<ureq::Body>) -> bool {
+    let status = response.status().as_u16();
+    let values = |name: &str| -> Vec<&[u8]> {
+        let values = response.headers().get_all(name).iter();
+        values.map(|value| value.as_bytes()).collect()
+    };
+    let lengths = values("content-length");
+    let transfers = values("transfer-encoding");
+    matches!(status, 200..=299)
+        // Statuses with a null body in the Fetch standard.
+        && !matches!(status, 204 | 205)
+        && values("content-encoding").iter().all(|v| *v == b"identity")
+        && lengths.len() + transfers.len() <= 1
+        && lengths.iter().all(|v| v.iter().all(u8::is_ascii_digit))
+        && transfers.iter().all(|v| v.eq_ignore_ascii_case(b"chunked"))
+}
+
 fn agent(timeout: Duration) -> ureq::Agent {
     ureq::Agent::config_builder()
         // ureq reads the proxy variables by default; Node's fetch does not.
         .proxy(None)
         .max_redirects(0)
+        .max_response_header_size(MAX_HEADER_BYTES)
         .http_status_as_error(false)
         .timeout_global(Some(timeout))
         .timeout_connect(Some(CONNECT_TIMEOUT))
@@ -341,8 +366,20 @@ mod tests {
 
     fn get(addr: SocketAddr) -> Option<Value> {
         let url = format!("http://{addr}/v0.1/servers?q=a+b#frag");
-        let timeout = Duration::from_millis(500);
-        get_json_within(&url, &[("User-Agent", "harnesstap")], timeout)
+        get_json_within(&url, &[("User-Agent", "harnesstap")], DEFAULT_TIMEOUT)
+    }
+
+    fn gzip(body: &[u8]) -> Vec<u8> {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), Default::default());
+        encoder.write_all(body).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    const CHUNKED: &[u8] = b"2\r\n{}\r\n0\r\n\r\n";
+
+    fn chunked(extra: &str) -> Vec<u8> {
+        let head = format!("HTTP/1.1 200 OK\r\n{extra}\r\n\r\n");
+        [head.as_bytes(), CHUNKED].concat()
     }
 
     #[test]
@@ -363,6 +400,56 @@ mod tests {
             let value = get(addr).unwrap();
             assert_eq!(value.to_string(), "{\"b\":1,\"a\":2}");
         }
+        let zipped = gzip(b"{}");
+        let mut full = vec![b' '; MAX_BODY_BYTES as usize - 1];
+        full.push(b'1');
+        for (name, response) in [
+            (
+                "gzip",
+                http(
+                    "200 OK",
+                    "Content-Encoding: gzip\r\n",
+                    zipped.len(),
+                    &zipped,
+                ),
+            ),
+            (
+                "identity",
+                http("200 OK", "Content-Encoding: identity\r\n", 2, b"{}"),
+            ),
+            ("chunked", chunked("Transfer-Encoding: Chunked")),
+            ("at the size limit", http("200 OK", "", full.len(), &full)),
+            // Node's fetch refuses these two. ureq does not show them: accepted (ADR-020).
+            (
+                "100 Continue",
+                [
+                    b"HTTP/1.1 100 Continue\r\n\r\n",
+                    &*http("200 OK", "", 2, b"{}"),
+                ]
+                .concat(),
+            ),
+            (
+                "bare LF",
+                b"HTTP/1.1 200 OK\nContent-Length: 2\n\n{}".to_vec(),
+            ),
+        ] {
+            assert!(get(serve(Some(response)).0).is_some(), "{name}");
+        }
+    }
+
+    /// `JSON.parse` rounds correctly; `serde_json` does only with `float_roundtrip`.
+    #[test]
+    fn reads_long_decimals_like_json_parse() {
+        for number in [
+            "927.31285092534963243",
+            "105.13833818393328094",
+            "295.31924344364899904",
+        ] {
+            let body = number.as_bytes();
+            let (addr, _requests) = serve(Some(http("200 OK", "", body.len(), body)));
+            let want: f64 = number.parse().unwrap();
+            assert_eq!(get(addr).unwrap().as_f64(), Some(want), "{number}");
+        }
     }
 
     #[test]
@@ -372,6 +459,9 @@ mod tests {
         // JSON too, so that only its size hands it back.
         let mut big = vec![b' '; MAX_BODY_BYTES as usize];
         big.push(b'1');
+        let zipped = gzip(&big);
+        assert!(zipped.len() < 100_000);
+        let long_header = format!("X: {}\r\n", "a".repeat(MAX_HEADER_BYTES));
         for (name, response) in [
             ("404", http("404 Not Found", "", 2, b"{}")),
             ("500", http("500 Internal Server Error", "", 2, b"{}")),
@@ -380,16 +470,61 @@ mod tests {
             ("truncated", http("200 OK", "", 100, b"{}")),
             ("empty", http("200 OK", "", 0, b"")),
             ("too large", http("200 OK", "", big.len(), &big)),
+            (
+                "gzip past the limit",
+                http(
+                    "200 OK",
+                    "Content-Encoding: gzip\r\n",
+                    zipped.len(),
+                    &zipped,
+                ),
+            ),
+            ("large headers", http("200 OK", &long_header, 2, b"{}")),
+            ("204 with a body", http("204 No Content", "", 2, b"{}")),
+            ("205", http("205 Reset Content", "", 2, b"{}")),
+            (
+                "deflate",
+                http("200 OK", "Content-Encoding: deflate\r\n", 2, b"{}"),
+            ),
+            (
+                "GZIP",
+                http("200 OK", "Content-Encoding: GZIP\r\n", 2, b"{}"),
+            ),
+            (
+                "unknown encoding",
+                http("200 OK", "Content-Encoding: identity, foo\r\n", 2, b"{}"),
+            ),
+            (
+                "two lengths",
+                http("200 OK", "Content-Length: 2\r\n", 2, b"{}"),
+            ),
+            (
+                "length list",
+                b"HTTP/1.1 200 OK\r\nContent-Length: 2, 2\r\n\r\n{}".to_vec(),
+            ),
+            (
+                "length and chunked",
+                chunked("Content-Length: 12\r\nTransfer-Encoding: chunked"),
+            ),
+            (
+                "two transfer encodings",
+                chunked("Transfer-Encoding: chunked, gzip"),
+            ),
             ("not UTF-8", http("200 OK", "", 3, b"\"\xff\"")),
             ("BOM", http("200 OK", "", 5, b"\xef\xbb\xbf{}")),
             ("lone surrogate", http("200 OK", "", 8, b"\"\\ud800\"")),
             ("number past f64", http("200 OK", "", 5, b"1e999")),
             ("not HTTP", b"nope\r\n\r\n".to_vec()),
         ] {
+            let started = std::time::Instant::now();
             assert_eq!(get(serve(Some(response)).0), None, "{name}");
+            assert!(started.elapsed() < DEFAULT_TIMEOUT / 2, "{name} timed out");
         }
         assert!(followed.try_recv().is_err(), "the redirect was followed");
-        assert_eq!(get(serve(None).0), None, "timeout");
+        let (silent, _requests) = serve(None);
+        let timeout = Duration::from_millis(200);
+        let url = format!("http://{silent}/");
+        assert_eq!(get_json_within(&url, &[], timeout), None, "timeout");
         let closed = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = closed.local_addr().unwrap();
         drop(closed);
@@ -423,6 +558,7 @@ mod tests {
             &["NODE_OPTIONS"],
             &["NODE_EXTRA_CA_CERTS"],
             &["NODE_TLS_REJECT_UNAUTHORIZED"],
+            &["NODE_DEBUG"],
         ] {
             assert_eq!(get(set), None, "{set:?}");
         }

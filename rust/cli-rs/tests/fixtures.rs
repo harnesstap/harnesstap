@@ -3872,6 +3872,7 @@ fn catalog_lookup_runs_match_the_original() {
     let base = "/tmp/ht-cli-catalog-lookup-rs";
     let _ = std::fs::remove_dir_all(base);
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    let mut default_registry = 0;
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
@@ -3884,6 +3885,11 @@ fn catalog_lookup_runs_match_the_original() {
             },
             env: &run.env,
         };
+        // Runs on the default registry: nothing but this keeps them off the real one.
+        if run.env.get("HARNESSTAP_MCP_REGISTRY_URL") == Some(&Value::Null) {
+            assert!(cloud_rs::node_fetch_differs(&|name| host.var(name)));
+            default_registry += 1;
+        }
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
         let env = if run.env.is_empty() {
@@ -4043,6 +4049,7 @@ fn catalog_lookup_runs_match_the_original() {
         format!("[no-public] {work}"),
     ]);
     assert_eq!(handed_back, expected);
+    assert_eq!(default_registry, 1);
     assert_eq!(fixtures.runs.len() - handed_back.len(), 134, "answered");
 }
 
@@ -4194,8 +4201,8 @@ fn mcp_registry_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Registry text with control or bidi characters in human output, a cursor a shell may
-    // expand, a lone surrogate or U+FFFD to print, a count that is not a safe integer, JSON only
+    // Registry text with control or bidi characters in human output, a cursor that is
+    // not plain ASCII, a lone surrogate or U+FFFD to print, a count that is not a safe integer, JSON only
     // `JSON.parse` reads, a body that is not UTF-8 JSON or is cut short, another status, a
     // redirect and an env var named `__proto__`. With `NODE_USE_ENV_PROXY` and a proxy, or
     // `NODE_OPTIONS`, nothing is sent.
@@ -4226,8 +4233,11 @@ fn mcp_registry_runs_match_the_original() {
         human("404", "mcp search x"),
         human("show-text", show),
         both("proto 404", show),
+        human("next-spaced", list),
         human("newline escape bell delete c1 bidi isolate", list),
-        human("dollar backtick bang backslash", list),
+        human("alm lrm rlm line-separator paragraph-separator", list),
+        human("dollar quote percent smart-quote space", list),
+        human("backtick bang backslash", list),
         human(
             "cursor-newline cursor-escape name-escape version-escape",
             list,
@@ -4239,7 +4249,7 @@ fn mcp_registry_runs_match_the_original() {
     ]
     .concat();
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 131, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
 }
 
 /// On a terminal, a table (its width) and colors hand back before any request; `--format json`

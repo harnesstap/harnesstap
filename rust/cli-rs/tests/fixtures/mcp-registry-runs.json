@@ -24,9 +24,13 @@
    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 440\r\n\r\n",
    "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/alpha\",\"description\":\"First server\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"com.example/beta\",\"description\":\"Second server\",\"version\":\"2.0.0-rc.1\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"io.example/Alpha\",\"description\":\"\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}],\"metadata\":{\"nextCursor\":\"a b\\\"c\\\\d$(x)\",\"count\":3}}"
   },
+  "next-safe": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 432\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/alpha\",\"description\":\"First server\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"com.example/beta\",\"description\":\"Second server\",\"version\":\"2.0.0-rc.1\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"io.example/Alpha\",\"description\":\"\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}],\"metadata\":{\"nextCursor\":\"azAZ09_./:@+=,-\"}}"
+  },
   "next-spaced": {
-   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 433\r\n\r\n",
-   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/alpha\",\"description\":\"First server\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"com.example/beta\",\"description\":\"Second server\",\"version\":\"2.0.0-rc.1\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"io.example/Alpha\",\"description\":\"\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}],\"metadata\":{\"nextCursor\":\"a b\\\"c'd;e&f|gé\"}}"
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 432\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/alpha\",\"description\":\"First server\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"com.example/beta\",\"description\":\"Second server\",\"version\":\"2.0.0-rc.1\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}},{\"server\":{\"name\":\"io.example/Alpha\",\"description\":\"\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}],\"metadata\":{\"nextCursor\":\"a b'c'd;e&f|gé\"}}"
   },
   "newline": {
    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 128\r\n\r\n",
@@ -56,9 +60,45 @@
    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 129\r\n\r\n",
    "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a⁦b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
   },
+  "alm": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 128\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a؜b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
+  },
+  "lrm": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 129\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a‎b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
+  },
+  "rlm": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 129\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a‏b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
+  },
+  "line-separator": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 129\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
+  },
+  "paragraph-separator": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 129\r\n\r\n",
+   "body": "{\"servers\":[{\"server\":{\"name\":\"io.example/x\",\"description\":\"a b\",\"version\":\"1.0.0\"},\"_meta\":{\"x/official\":{\"isLatest\":true}}}]}"
+  },
   "dollar": {
    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 49\r\n\r\n",
    "body": "{\"servers\":[],\"metadata\":{\"nextCursor\":\"a$(id)\"}}"
+  },
+  "quote": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 47\r\n\r\n",
+   "body": "{\"servers\":[],\"metadata\":{\"nextCursor\":\"a\\\"b\"}}"
+  },
+  "percent": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 51\r\n\r\n",
+   "body": "{\"servers\":[],\"metadata\":{\"nextCursor\":\"a%PATH%b\"}}"
+  },
+  "smart-quote": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 48\r\n\r\n",
+   "body": "{\"servers\":[],\"metadata\":{\"nextCursor\":\"a”b\"}}"
+  },
+  "space": {
+   "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 46\r\n\r\n",
+   "body": "{\"servers\":[],\"metadata\":{\"nextCursor\":\"a b\"}}"
   },
   "backtick": {
    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 48\r\n\r\n",
@@ -5232,6 +5272,38 @@
     "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
    },
    "responses": [
+    "next-safe"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/alpha                         | 1.0.0      | First server                             |\n+------------------------------------------+------------+------------------------------------------+\n| com.example/beta                         | 2.0.0-rc.1 | Second server                            |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/Alpha                         | 1.0.0      |                                          |\n+------------------------------------------+------------+------------------------------------------+\nNext page: ht mcp list --cursor azAZ09_./:@+=,-\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
     "next-spaced"
    ],
    "requests": [
@@ -5246,7 +5318,7 @@
      }
     }
    ],
-   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/alpha                         | 1.0.0      | First server                             |\n+------------------------------------------+------------+------------------------------------------+\n| com.example/beta                         | 2.0.0-rc.1 | Second server                            |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/Alpha                         | 1.0.0      |                                          |\n+------------------------------------------+------------+------------------------------------------+\nNext page: ht mcp list --cursor \"a b\\\"c'd;e&f|gé\"\n",
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/alpha                         | 1.0.0      | First server                             |\n+------------------------------------------+------------+------------------------------------------+\n| com.example/beta                         | 2.0.0-rc.1 | Second server                            |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/Alpha                         | 1.0.0      |                                          |\n+------------------------------------------+------------+------------------------------------------+\nNext page: ht mcp list --cursor \"a b'c'd;e&f|gé\"\n",
    "stderr": "",
    "code": 0
   },
@@ -5726,6 +5798,336 @@
     "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
    },
    "responses": [
+    "alm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/x                             | 1.0.0      | a؜b                                      |\n+------------------------------------------+------------+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "alm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [\n    {\n      \"server\": {\n        \"name\": \"io.example/x\",\n        \"description\": \"a؜b\",\n        \"version\": \"1.0.0\"\n      }\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "lrm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/x                             | 1.0.0      | a‎b                                      |\n+------------------------------------------+------------+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "lrm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [\n    {\n      \"server\": {\n        \"name\": \"io.example/x\",\n        \"description\": \"a‎b\",\n        \"version\": \"1.0.0\"\n      }\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "rlm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/x                             | 1.0.0      | a‏b                                      |\n+------------------------------------------+------------+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "rlm"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [\n    {\n      \"server\": {\n        \"name\": \"io.example/x\",\n        \"description\": \"a‏b\",\n        \"version\": \"1.0.0\"\n      }\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "line-separator"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/x                             | 1.0.0      | a b                                      |\n+------------------------------------------+------------+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "line-separator"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [\n    {\n      \"server\": {\n        \"name\": \"io.example/x\",\n        \"description\": \"a b\",\n        \"version\": \"1.0.0\"\n      }\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "paragraph-separator"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "+------------------------------------------+------------+------------------------------------------+\n| NAME                                     | VERSION    | DESCRIPTION                              |\n+------------------------------------------+------------+------------------------------------------+\n| io.example/x                             | 1.0.0      | a b                                      |\n+------------------------------------------+------------+------------------------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "paragraph-separator"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [\n    {\n      \"server\": {\n        \"name\": \"io.example/x\",\n        \"description\": \"a b\",\n        \"version\": \"1.0.0\"\n      }\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
     "dollar"
    ],
    "requests": [
@@ -5775,6 +6177,270 @@
     }
    ],
    "stdout": "{\n  \"servers\": [],\n  \"nextCursor\": \"a$(id)\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "quote"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "No MCP registry servers matched.\nNext page: ht mcp list --cursor \"a\\\"b\"\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "quote"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [],\n  \"nextCursor\": \"a\\\"b\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "percent"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "No MCP registry servers matched.\nNext page: ht mcp list --cursor \"a%PATH%b\"\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "percent"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [],\n  \"nextCursor\": \"a%PATH%b\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "smart-quote"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "No MCP registry servers matched.\nNext page: ht mcp list --cursor \"a”b\"\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "smart-quote"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [],\n  \"nextCursor\": \"a”b\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "space"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "No MCP registry servers matched.\nNext page: ht mcp list --cursor \"a b\"\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "args": [
+    "mcp",
+    "list",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "HTTP_PROXY": null,
+    "HTTPS_PROXY": null,
+    "http_proxy": null,
+    "https_proxy": null,
+    "NODE_USE_ENV_PROXY": null,
+    "HARNESSTAP_MCP_REGISTRY_URL": "http://{mock}"
+   },
+   "responses": [
+    "space"
+   ],
+   "requests": [
+    {
+     "line": "GET /v0.1/servers?version=latest&limit=20 HTTP/1.1",
+     "headers": {
+      "accept": "application/json",
+      "accept-language": "*",
+      "host": "{mock}",
+      "sec-fetch-mode": "cors",
+      "user-agent": "harnesstap"
+     }
+    }
+   ],
+   "stdout": "{\n  \"servers\": [],\n  \"nextCursor\": \"a b\"\n}\n",
    "stderr": "",
    "code": 0
   },
