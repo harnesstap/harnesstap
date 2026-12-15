@@ -97,6 +97,11 @@ const states = {
   git: { files: gitconfig },
   gitcache: { files: { ...gitconfig, ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n", ".harnesstap/cache/sources/acme/skills/old.txt": "old\n", ".harnesstap/cache/sources/acme/skills.incoming/stale.txt": "x\n", ".harnesstap/cache/sources/acme/skills.previous/stale.txt": "x\n" } },
   gitsession: { files: { ...gitconfig, ".harnesstap/github-session.json": "{\"clientId\":\"c\",\"accessToken\":\"tok\"}\n" } },
+  // `plugin create --from`: its database opens before the clone (states last, so the indices
+  // of the runs above stay put).
+  gitcreate: { files: gitconfig },
+  gitcreatedb: { files: gitconfig, setup: [["plugin", "create", "solo"]] },
+  gitcreatecache: { files: { ...gitconfig, ".harnesstap/cache/sources/acme/skills/catalog.json": "{}\n", ".harnesstap/cache/sources/acme/skills.incoming/stale.txt": "x\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -125,6 +130,18 @@ const gitAdds = [
   add("acme/plugin", "--list"), add("acme/apm"), add("acme/rules", "--format", "json"), add("acme/empty"), add("acme/nope"), add("acme/linked", "--list"),
   add("acme/skills", "--global", "--all", "-y"), add("acme/skills", "--harness", "cursor"),
   c(["add", "acme/skills", "--list"], { GH_TOKEN: "t" }), ...colored(["add", "acme/skills", "--list"]),
+];
+const pc = (from, ...rest) => c(["plugin", "create", "x", "--from", from, ...rest]);
+const gitCreates = [
+  pc("acme/skills"), pc("acme/skills", "--format", "json"), pc("acme/skills", "--dry-run", "--exclude-category", "a"),
+  pc("acme/skills", "--skill", " , "), pc("acme/plain"), pc("acme/plugin", "--format", "json"), pc("acme/empty"), pc("acme/nope"),
+  pc("acme/linked"), pc("x"), pc("fatal: x"), pc("."), pc("git@host:a/b"), pc("acme/skills", "--all"),
+  pc("acme/skills", "--skill", "caveman", "--dry-run"), pc("acme/skills", "--install"), pc("acme/skills", "--global"),
+  pc("acme/skills", "--project"), pc("acme/skills", "--method", "copy"), pc("acme/skills", "--on-conflict", "merge"),
+  pc("acme/skills", "--harness", "cursor"), c(["plugin", "create", "a/b", "--from", "acme/skills"]),
+  c(["plugin", "create", "x", "--from", "acme/plain"], { GH_TOKEN: "t" }),
+  c(["plugin", "create", "x", "--from", "acme/skills", "-y"], { HARNESSTAP_FORCE_WIZARD: "1" }),
+  ...colored(["plugin", "create", "x", "--from", "acme/plain"]),
 ];
 const exp = cmd(["migrate", "export"]);
 const imp = cmd(["migrate", "import"]);
@@ -186,6 +203,9 @@ const argvs = {
   claude: [mirror("."), mirror(".", "--reference", "auto"), mirror(".", "--from", "codex")],
   agents: [mirror("."), mirror(".", "--reference", "agents"), mirror(".", "--from", "cursor", "--reference", "auto")],
   pluginsrc: [mirror(".", "--from", "codex", "--reference", "plugin"), mirror(".", "--from", "codex", "--reference", "auto")],
+  gitcreate: gitCreates,
+  gitcreatedb: [pc("acme/skills"), pc("acme/plain"), c(["plugin", "create", "solo", "--from", "acme/empty"])],
+  gitcreatecache: [pc("acme/skills")],
 };
 
 function normHome(text, home) {

@@ -4,7 +4,7 @@
 //! in `services/profile-commands.ts`, then the hint of `maybePromptProfileEnable`) and the
 //! refusals of `profile delete` (`deleteProfileCommand`). The writes run in one transaction on
 //! the library `scan::library` opens, committed only when Rust prints the outcome.
-//! Hands back: `--from`, `--compose`, `--from-home`, `--from-project` and `--use`,
+//! `--from` goes to `add::plugin_create_from`. Hands back: `--compose`, `--from-home`, `--from-project` and `--use`,
 //! `plugin create --on-conflict replace` of an existing plugin, a `profile create` that may
 //! prompt, has `--harness`, reads what `profile status` does not port, or whose active
 //! profile after the write is this one or a profile the status would dry-run, and `profile delete` of a profile it finds or with an
@@ -66,7 +66,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let from = flag(call, "from");
     let version = opt_str(call, "version")?;
     if from && !name.is_empty() && valid_plugin_name(name) {
-        return None;
+        return super::add::plugin_create_from(call, ctx, matches!(format, Format::Json));
     }
     let host = ctx.host;
     let env = |n: &str| host.var(n);
