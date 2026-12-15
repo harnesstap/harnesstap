@@ -1,0 +1,9 @@
+{
+  // Comments and trailing commas are dropped by the first write.
+  "z": { "2": "two", "1": "one", "big": 12345678901234567890, "f": 1.50, "e": 1e21, "neg": -0 },
+  "updates": { "frequency": "hourly", "mode": "nope", "prompted": "yes", "extra": true, },
+  /* kept */ "plugins": { "marketplaces": [], "url": "https://example.com/a,]//b" },
+  "é": "\u00e9 \ud83c\udf89 \/ \u0007",
+  "7": [],
+  "plugins": { "last": "wins" },
+}

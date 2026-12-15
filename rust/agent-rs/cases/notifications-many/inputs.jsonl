@@ -1,0 +1,3 @@
+{"name": "notifications-many-01-default-limit", "method": "GET", "path": "/v1/notifications", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-many-02-clamped-limit", "method": "GET", "path": "/v1/notifications?limit=501&filter=all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "notifications-many-03-read-all", "method": "POST", "path": "/v1/notifications/read-all", "headers": {"Authorization": "Bearer ht-replay-token"}}

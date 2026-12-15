@@ -1,0 +1,12 @@
+[request]
+method = "POST"
+path = "/v1/notifications/a%2Fb/read?x=1"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
