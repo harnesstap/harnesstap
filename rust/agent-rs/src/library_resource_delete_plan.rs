@@ -15,11 +15,11 @@ use serializers_rs::materialize::is_cursor_host_managed_skills_path;
 use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
-use crate::host_config_strip::{UNIDENTIFIED, is_portable, try_edit_aggregate_content};
 use crate::library_resource_files::{
     decode_uri_component, invalid_selector, lookup, not_found, parse_untracked_selector,
 };
 use crate::{Ctx, Request, Response};
+use serializers_rs::host_config_strip::{UNIDENTIFIED, is_portable, try_edit_aggregate_content};
 
 const HASH_MISMATCH: &str = "Modified file is protected";
 const ESCAPES_ROOT: &str = "Path escapes declared root";
@@ -455,7 +455,7 @@ impl Location {
 /// The edit check of a shared config, `None` where the port cannot answer as the original.
 fn aggregate_edit(content: &str, resource: &Resource) -> Option<Result<(), &'static str>> {
     is_portable(content, resource)
-        .then(|| try_edit_aggregate_content(content, resource).map(|_| ()))
+        .then(|| try_edit_aggregate_content(content, resource, &|_| true).map(|_| ()))
 }
 
 /// `evaluateCandidate`. `None` hands back.
