@@ -15752,6 +15752,188 @@
    }
   },
   {
+   "state": "gitpref",
+   "args": [
+    "add",
+    "acme/clean",
+    "--project",
+    "sub",
+    "--skill",
+    "Alpha",
+    "-y"
+   ],
+   "stdout": "✓ Installed 1 skill from acme/clean\n\n  Skills                Alpha\n  Scope                 project\n  Project               $HOME/proj/sub\n  Snapshot              <id>\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/<h2>/": true,
+     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
+     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
+     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
+     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
+     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/clean/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\nA\n",
+     ".harnesstap/cache/sources/acme/clean/.git/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/beta/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/beta/SKILL.md": "---\nname: beta\ndescription: 42\n---\nB\n",
+     ".harnesstap/cache/sources/acme/clean/skills/10/zed/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/zed/SKILL.md": "---\nname: zed\n---\nZ\n",
+     ".harnesstap/cache/sources/acme/clean/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n\nAsk hard questions.\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/references/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/references/notes.md": "# Notes\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true,
+     "proj/sub/": true,
+     "proj/sub/.agents/": true,
+     "proj/sub/.agents/skills/": true,
+     "proj/sub/.agents/skills/Alpha": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/.agents/skills/alpha"
+     },
+     "proj/sub/.claude/": true,
+     "proj/sub/.claude/skills/": true,
+     "proj/sub/.claude/skills/Alpha": {
+      "$link": "$HOME/proj/sub/.agents/skills/Alpha"
+     }
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"claude-code\",\"cursor\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "imported_snapshot_installs": [
+      {
+       "snapshot_id": "<id>",
+       "platform_id": "project",
+       "files": "[\".agents/skills/Alpha\",\".claude/skills/Alpha\"]",
+       "installed_at": "<ts>"
+      }
+     ],
+     "imported_snapshots": [
+      {
+       "id": "<id>",
+       "source_kind": "skill-package",
+       "source_label": "acme/clean",
+       "plugin_name": "clean",
+       "plugin_version": null,
+       "resource_ids": "[\"<id>\",\"<id>\",\"<id>\",\"<id>\",\"<id>\"]",
+       "metadata": "{\"git_url\":\"https://github.com/acme/clean.git\",\"git_sha\":\"77eac3fab61c0d893fee190ae3692144e0f8e084\",\"categories\":{\"10\":[\"beta\",\"zed\"],\"general\":[\"Alpha\",\"grill-me\"],\"tools\":[\"caveman\"]},\"installed_skill_names\":[\"Alpha\"]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "Alpha",
+       "description": "",
+       "content": "A",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\".agents/skills/alpha/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": ".agents/skills/alpha/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "beta",
+       "description": "",
+       "content": "B",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/10/beta/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/10/beta/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "caveman",
+       "description": "Talk like a caveman.",
+       "content": "Ugh.",
+       "metadata": "{\"scripts\":[\"run.sh\"],\"references\":[\"notes.md\"],\"companions\":[\"references/notes.md\",\"scripts/run.sh\"],\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/tools/caveman/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/tools/caveman/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "grill-me",
+       "description": "  Grill the plan.  ",
+       "content": "Ask hard questions.",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/grill-me/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/grill-me/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "zed",
+       "description": "",
+       "content": "Z",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/10/zed/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/10/zed/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
    "state": "gitdetect",
    "args": [
     "add",
@@ -16843,6 +17025,244 @@
        "created_at": "<ts>",
        "updated_at": "<ts>",
        "dirty": 1,
+       "frozen_at": null,
+       "overrides": "{}",
+       "origin": "authored",
+       "ap_name": "",
+       "origin_locator": "",
+       "origin_fingerprint": "",
+       "origin_fingerprint_kind": "",
+       "author_json": "",
+       "homepage": "",
+       "repository": "",
+       "license": "",
+       "opaque_extensions": "",
+       "upstream_kind": "",
+       "upstream_ref": "",
+       "upstream_version_at_link": "",
+       "upstream_plugin_id": ""
+      }
+     ],
+     "resources": [
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "Alpha",
+       "description": "",
+       "content": "A",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\".agents/skills/alpha/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": ".agents/skills/alpha/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "beta",
+       "description": "",
+       "content": "B",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/10/beta/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/10/beta/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "caveman",
+       "description": "Talk like a caveman.",
+       "content": "Ugh.",
+       "metadata": "{\"scripts\":[\"run.sh\"],\"references\":[\"notes.md\"],\"companions\":[\"references/notes.md\",\"scripts/run.sh\"],\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/tools/caveman/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/tools/caveman/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "grill-me",
+       "description": "  Grill the plan.  ",
+       "content": "Ask hard questions.",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/grill-me/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/grill-me/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      },
+      {
+       "id": "<id>",
+       "type": "skill",
+       "name": "zed",
+       "description": "",
+       "content": "Z",
+       "metadata": "{\"imported_from\":{\"source_kind\":\"skill-package\",\"source_label\":\"acme/clean\",\"plugin_name\":\"clean\",\"source_plugin_kind\":\"skill-package\",\"relative_path\":\"skills/10/zed/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+       "source": "skills/10/zed/SKILL.md",
+       "namespace": "acme/clean",
+       "origin_kind": "local_snapshot",
+       "origin_ref": "acme/clean@77eac3fab61c0d893fee190ae3692144e0f8e084",
+       "content_hash": "sha256:<hash>",
+       "content_blob_ref": "blobs/sha256/<h2>/<hash>",
+       "created_at": "<ts>",
+       "updated_at": "<ts>"
+      }
+     ],
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "gitsolo",
+   "args": [
+    "add",
+    "acme/clean",
+    "--global",
+    "--all",
+    "-y",
+    "--create-plugin",
+    "solo"
+   ],
+   "stdout": "",
+   "stderr": "Error: A plugin with that name already exists.\nUse --on-conflict replace to replace it.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".agents/": true,
+     ".agents/skills/": true,
+     ".agents/skills/Alpha": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/.agents/skills/alpha"
+     },
+     ".agents/skills/beta": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/skills/10/beta"
+     },
+     ".agents/skills/caveman": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/skills/tools/caveman"
+     },
+     ".agents/skills/grill-me": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/skills/grill-me"
+     },
+     ".agents/skills/zed": {
+      "$link": "$HOME/.harnesstap/cache/sources/acme/clean/skills/10/zed"
+     },
+     ".claude/": true,
+     ".claude/skills/": true,
+     ".claude/skills/Alpha": {
+      "$link": "$HOME/.agents/skills/Alpha"
+     },
+     ".claude/skills/beta": {
+      "$link": "$HOME/.agents/skills/beta"
+     },
+     ".claude/skills/caveman": {
+      "$link": "$HOME/.agents/skills/caveman"
+     },
+     ".claude/skills/grill-me": {
+      "$link": "$HOME/.agents/skills/grill-me"
+     },
+     ".claude/skills/zed": {
+      "$link": "$HOME/.agents/skills/zed"
+     },
+     ".gitconfig": "[url \"file:///tmp/ht-cli-add-repos/\"]\n\tinsteadOf = https://github.com/\n",
+     ".harnesstap/": true,
+     ".harnesstap/blobs/": true,
+     ".harnesstap/blobs/sha256/": true,
+     ".harnesstap/blobs/sha256/<h2>/": true,
+     ".harnesstap/blobs/sha256/<blob \"B\">": "B",
+     ".harnesstap/blobs/sha256/<blob \"A\">": "A",
+     ".harnesstap/blobs/sha256/<blob \"Z\">": "Z",
+     ".harnesstap/blobs/sha256/<blob \"Ugh.\">": "Ugh.",
+     ".harnesstap/blobs/sha256/<blob \"Ask hard questions.\">": "Ask hard questions.",
+     ".harnesstap/cache/": true,
+     ".harnesstap/cache/sources/": true,
+     ".harnesstap/cache/sources/acme/": true,
+     ".harnesstap/cache/sources/acme/clean/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/alpha/": true,
+     ".harnesstap/cache/sources/acme/clean/.agents/skills/alpha/SKILL.md": "---\nname: \"  Alpha  \"\n---\nA\n",
+     ".harnesstap/cache/sources/acme/clean/.git/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/beta/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/beta/SKILL.md": "---\nname: beta\ndescription: 42\n---\nB\n",
+     ".harnesstap/cache/sources/acme/clean/skills/10/zed/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/10/zed/SKILL.md": "---\nname: zed\n---\nZ\n",
+     ".harnesstap/cache/sources/acme/clean/skills/grill-me/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/grill-me/SKILL.md": "---\ndescription: '  Grill the plan.  '\n---\n\nAsk hard questions.\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/SKILL.md": "---\nname: caveman\ndescription: Talk like a caveman.\n---\nUgh.\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/references/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/references/notes.md": "# Notes\n",
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/": true,
+     ".harnesstap/cache/sources/acme/clean/skills/tools/caveman/scripts/run.sh": "echo ugh\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "harness_preferences": [
+      {
+       "scope": "default",
+       "registered_harnesses": "[\"claude-code\"]",
+       "updated_at": "<ts>"
+      }
+     ],
+     "imported_snapshot_installs": [
+      {
+       "snapshot_id": "<id>",
+       "platform_id": "hub",
+       "files": "[\".agents/skills/Alpha\",\".claude/skills/Alpha\",\".agents/skills/beta\",\".claude/skills/beta\",\".agents/skills/caveman\",\".claude/skills/caveman\",\".agents/skills/grill-me\",\".claude/skills/grill-me\",\".agents/skills/zed\",\".claude/skills/zed\"]",
+       "installed_at": "<ts>"
+      }
+     ],
+     "imported_snapshots": [
+      {
+       "id": "<id>",
+       "source_kind": "skill-package",
+       "source_label": "acme/clean",
+       "plugin_name": "clean",
+       "plugin_version": null,
+       "resource_ids": "[\"<id>\",\"<id>\",\"<id>\",\"<id>\",\"<id>\"]",
+       "metadata": "{\"git_url\":\"https://github.com/acme/clean.git\",\"git_sha\":\"77eac3fab61c0d893fee190ae3692144e0f8e084\",\"categories\":{\"10\":[\"beta\",\"zed\"],\"general\":[\"Alpha\",\"grill-me\"],\"tools\":[\"caveman\"]},\"installed_skill_names\":[\"Alpha\",\"beta\",\"caveman\",\"grill-me\",\"zed\"]}",
+       "created_at": "<ts>"
+      }
+     ],
+     "plugins": [
+      {
+       "id": "<id>",
+       "name": "solo",
+       "version": "1.0.0",
+       "org_slug": "",
+       "catalog_slug": "",
+       "description": "",
+       "tags": "[]",
+       "claude_config": "{}",
+       "needs_config": "[]",
+       "default_environment_id": null,
+       "created_at": "<ts>",
+       "updated_at": "<ts>",
+       "dirty": 0,
        "frozen_at": null,
        "overrides": "{}",
        "origin": "authored",

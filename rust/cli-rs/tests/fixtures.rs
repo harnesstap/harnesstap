@@ -5163,6 +5163,7 @@ fn cluster_runs_match_the_original() {
             "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[gitsolo] add acme/clean --global --all -y --create-plugin solo",
             "[gitclash] add acme/clean --global --all -y",
             "[gitclash] add acme/clean --global --skill zed -y",
             "[gitlinkdir] add acme/clean --global --all -y",

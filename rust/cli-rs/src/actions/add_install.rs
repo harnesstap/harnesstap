@@ -230,7 +230,6 @@ pub(super) fn install(
             return None;
         }
 
-        staged.swap()?;
         let tx = db.conn.unchecked_transaction().ok()?;
         let mut ids = Vec::new();
         for input in &inputs {
@@ -255,7 +254,10 @@ pub(super) fn install(
             },
         )
         .ok()?;
+        // The checkout replaces the cache folder only once the run answers, right before the
+        // commit: a hand-back up to there leaves it as it was.
         let Some(plan) = plan else {
+            staged.swap()?;
             tx.commit().ok()?;
             return Some(thrown(&error?));
         };
@@ -293,7 +295,7 @@ pub(super) fn install(
             Some(Some(target.name))
         })();
         let attached = match attached {
-            Some(attached) if tx.commit().is_ok() => attached,
+            Some(attached) if staged.swap().is_some() && tx.commit().is_ok() => attached,
             _ => {
                 made.undo();
                 return None;

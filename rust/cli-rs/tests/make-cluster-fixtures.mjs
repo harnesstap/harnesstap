@@ -224,6 +224,7 @@ const installs = [
   c(["add", "acme/clean", "--global", "--all", "-y", "--format", "json"], on("3")),
   ...colored(["add", "acme/clean", "--global", "--all", "-y"]),
   c(["add", "acme/clean", "--global", "--all"], { HARNESSTAP_FORCE_WIZARD: "1" }),
+  inst("--project", "sub", "--skill", "Alpha", "-y"),
 ];
 const argvs = {
   nodb: [...compiles, ...adds, ...migrates, ...mirrors, ...syncs, ...selectors],
@@ -253,7 +254,10 @@ const argvs = {
   gitpref: installs,
   gitdetect: [inst("--global", "--all", "-y")],
   gitinstalled: [inst("--global", "--all", "-y"), inst("--global", "--skill", "caveman", "-y", "--format", "json", "--create-plugin", "bundle")],
-  gitsolo: [inst("--global", "--all", "-y", "--plugin", "solo"), inst("--global", "--skill", "zed", "-y", "--plugin", "solo", "--format", "json")],
+  gitsolo: [
+    inst("--global", "--all", "-y", "--plugin", "solo"), inst("--global", "--skill", "zed", "-y", "--plugin", "solo", "--format", "json"),
+    inst("--global", "--all", "-y", "--create-plugin", "solo"),
+  ],
   gitclash: [inst("--global", "--all", "-y"), inst("--global", "--skill", "grill-me", "-y"), inst("--global", "--skill", "zed", "-y")],
   gitlinkdir: [inst("--global", "--all", "-y"), inst("--project", "--all", "-y")],
 };
