@@ -42,10 +42,13 @@ fn replays_the_recorded_copilot_plugin_calls() {
         for c in scenario["calls"].as_array().unwrap() {
             let (got, want) = match c["fn"].as_str().unwrap() {
                 "installPath" => (
-                    Ok(Value::from(get_installed_copilot_plugin_install_path(
-                        home,
-                        c["args"][1].as_str().unwrap(),
-                    ))),
+                    Ok(Value::from(
+                        get_installed_copilot_plugin_install_path(
+                            home,
+                            c["args"][1].as_str().unwrap(),
+                        )
+                        .expect("no hold in the recorded calls"),
+                    )),
                     Ok(c["result"].clone()),
                 ),
                 "installs" => (

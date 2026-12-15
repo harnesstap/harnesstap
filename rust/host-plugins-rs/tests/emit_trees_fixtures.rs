@@ -248,7 +248,11 @@ fn holds_where_the_original_may_differ() {
 
     let installed = format!("{home}/.claude/plugins/installed_plugins.json");
     fs::write(&installed, r#"{"plugins":{"x":"\ud800"}}"#).unwrap();
-    assert!(is_held(run(&[pin(version.clone())], Vec::new())));
+    // The record lookup reads the file first and holds there.
+    assert!(
+        run(&[pin(version.clone())], Vec::new()).is_err_and(|e| e.starts_with("Held: would read ")
+            && e.ends_with("installed_plugins.json, which only JSON.parse reads"))
+    );
     fs::remove_file(&installed).unwrap();
 
     // A name that is not a string but whose `String()` is a well-known marketplace: the

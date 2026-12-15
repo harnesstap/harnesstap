@@ -26,7 +26,7 @@ pub trait ClaudeHost {
         &self,
         home_root: &str,
         marketplace: &str,
-    ) -> Option<HashSet<String>>;
+    ) -> Result<Option<HashSet<String>>>;
 }
 
 /// `CATALOG_AUTHOR_MARKETPLACES`.
@@ -143,7 +143,7 @@ pub fn resolve_claude_install_ref_candidates(
     }
     for local in host.configured_marketplace_names(home_root)? {
         if host
-            .marketplace_plugin_names(home_root, &local)
+            .marketplace_plugin_names(home_root, &local)?
             .is_some_and(|names| names.contains(name))
         {
             add_candidate(&mut ordered, format!("{name}@{local}"));
@@ -229,10 +229,20 @@ pub fn claude_config_from_plugin_pins(
 /// Reads Claude's files under the home root.
 pub struct FsClaudeHost;
 
-/// `readJsonFile`: `None` when missing, unreadable or not JSON.
-fn read_json_file(path: &Path) -> Option<Value> {
-    let bytes = std::fs::read(path).ok()?;
-    serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
+/// `readJsonFile`: `None` when missing, unreadable or not JSON. Held when only `JSON.parse`
+/// reads it: the original would read the installs where this would see none.
+fn read_json_file(path: &Path) -> Result<Option<Value>> {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Ok(None);
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    if js_json_rs::only_json_parse_reads(&text) {
+        return Err(format!(
+            "Held: would read {}, which only JSON.parse reads",
+            path.display()
+        ));
+    }
+    Ok(serde_json::from_str(&text).ok())
 }
 
 fn type_error(value: &Value) -> String {
@@ -245,7 +255,7 @@ fn type_error(value: &Value) -> String {
 impl ClaudeHost for FsClaudeHost {
     fn installed_ref_scopes(&self, home_root: &str) -> Result<Vec<(String, Option<Value>)>> {
         let path = claude_plugins_dir(home_root).join("installed_plugins.json");
-        let Some(file) = read_json_file(&path) else {
+        let Some(file) = read_json_file(&path)? else {
             return Ok(Vec::new());
         };
         let entries: Vec<(String, Value)> = match file.get("plugins") {
@@ -302,18 +312,20 @@ impl ClaudeHost for FsClaudeHost {
         &self,
         home_root: &str,
         marketplace: &str,
-    ) -> Option<HashSet<String>> {
+    ) -> Result<Option<HashSet<String>>> {
         let path = claude_plugins_dir(home_root)
             .join("marketplaces")
             .join(marketplace)
             .join(".claude-plugin")
             .join("marketplace.json");
         if !std::fs::metadata(&path).is_ok_and(|m| m.is_file()) {
-            return None;
+            return Ok(None);
         }
-        let parsed = read_json_file(&path)?;
+        let Some(parsed) = read_json_file(&path)? else {
+            return Ok(None);
+        };
         if !emit_rs::js::truthy(&parsed) {
-            return None;
+            return Ok(None);
         }
         let mut names = HashSet::new();
         if let Some(Value::Array(plugins)) = parsed.get("plugins") {
@@ -327,6 +339,6 @@ impl ClaudeHost for FsClaudeHost {
                 }
             }
         }
-        Some(names)
+        Ok(Some(names))
     }
 }

@@ -107,7 +107,9 @@ fn call(home: &str, f: &str, args: &[Value]) -> Value {
         "listInstalledPluginPinCreateInputs" => {
             outcome(claude::list_installed_plugin_pin_create_inputs(home).map(Value::from))
         }
-        "readInstalledPluginsFile" => r(opt(claude::read_installed_plugins_file(home))),
+        "readInstalledPluginsFile" => r(opt(
+            claude::read_installed_plugins_file(home).expect("no hold in the recorded calls")
+        )),
         "getInstalledPluginRecord" => {
             outcome(claude::get_installed_plugin_record(home, s(&args[0])).map(opt))
         }
@@ -149,6 +151,7 @@ fn call(home: &str, f: &str, args: &[Value]) -> Value {
                 s(&args[0]),
                 &cached,
             )
+            .expect("no hold in the recorded calls")
             .map(|p| json!({ "name": p.name, "ref": p.reference }))))
         }
         "pluginNameFromMcpFolder" => r(opt(enablement::plugin_name_from_mcp_folder(s(&args[0])))),

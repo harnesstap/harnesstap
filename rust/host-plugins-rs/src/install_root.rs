@@ -296,7 +296,8 @@ fn resolve_install_root_candidates(
     )
     .map_err(|e| format!("{}: {}", e.name, e.message))?;
     let copilot =
-        crate::copilot_installed::get_installed_copilot_plugin_install_path(home_root, origin_ref);
+        crate::copilot_installed::get_installed_copilot_plugin_install_path(home_root, origin_ref)
+            .map_err(|e| format!("{}: {}", e.name, e.message))?;
     let cursor =
         crate::cursor_installed::get_installed_cursor_plugin_install_path(home_root, origin_ref)
             .map_err(|e| format!("{}: {}", e.name, e.message))?;

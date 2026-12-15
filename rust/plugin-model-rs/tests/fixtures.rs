@@ -626,7 +626,7 @@ fn call(ctx: &Ctx, home: &str, f: &str, a: &[Value]) -> Result<Value> {
         "listConfiguredMarketplaceNames" => json!(FsClaudeHost.configured_marketplace_names(home)?),
         "marketplaceHasPlugin" => json!(
             FsClaudeHost
-                .marketplace_plugin_names(home, s(0))
+                .marketplace_plugin_names(home, s(0))?
                 .is_some_and(|n| n.contains(s(1)))
         ),
         "__throws" => json!(call(ctx, home, s(0), &a[1..]).is_err()),

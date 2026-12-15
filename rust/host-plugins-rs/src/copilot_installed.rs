@@ -29,8 +29,8 @@ fn list_dir_names(dir: &str) -> Vec<String> {
 }
 
 /// `readEnabledPlugins`: the boolean entries of `settings.json` `enabledPlugins`.
-fn read_enabled_plugins(home_root: &str) -> HashMap<String, bool> {
-    let settings = read_json_file(&js::join(&[home_root, ".copilot", "settings.json"]));
+fn read_enabled_plugins(home_root: &str) -> Result<HashMap<String, bool>, JsError> {
+    let settings = read_json_file(&js::join(&[home_root, ".copilot", "settings.json"]))?;
     let mut enabled = HashMap::new();
     if let Some(Value::Object(raw)) = settings
         .as_ref()
@@ -43,7 +43,7 @@ fn read_enabled_plugins(home_root: &str) -> HashMap<String, bool> {
             }
         }
     }
-    enabled
+    Ok(enabled)
 }
 
 /// `getInstalledCopilotPluginInstallPath`: the install folder of `name@marketplace`
@@ -51,27 +51,29 @@ fn read_enabled_plugins(home_root: &str) -> HashMap<String, bool> {
 pub fn get_installed_copilot_plugin_install_path(
     home_root: &str,
     reference: &str,
-) -> Option<String> {
+) -> Result<Option<String>, JsError> {
     let (name, marketplace) = parse_plugin_ref(reference);
     if marketplace.is_empty() {
-        return None;
+        return Ok(None);
     }
     let install_path = js::join(&[&copilot_installed_plugins_dir(home_root), marketplace, name]);
-    (js::exists(&install_path) && read_first_host_plugin_manifest(&install_path).is_some())
-        .then_some(install_path)
+    Ok(
+        (js::exists(&install_path) && read_first_host_plugin_manifest(&install_path)?.is_some())
+            .then_some(install_path),
+    )
 }
 
 /// `loadInstalledCopilotPlugins`: one row per install folder with a manifest,
 /// sorted by `localeCompare` of the refs.
 pub fn load_installed_copilot_plugins(home_root: &str) -> Result<Vec<PluginInstall>, JsError> {
     let root = copilot_installed_plugins_dir(home_root);
-    let enabled = read_enabled_plugins(home_root);
+    let enabled = read_enabled_plugins(home_root)?;
     let mut installs = Vec::new();
     for marketplace in list_dir_names(&root) {
         let marketplace_dir = js::join(&[&root, &marketplace]);
         for name in list_dir_names(&marketplace_dir) {
             let install_path = js::join(&[&marketplace_dir, &name]);
-            let Some(manifest) = read_first_host_plugin_manifest(&install_path) else {
+            let Some(manifest) = read_first_host_plugin_manifest(&install_path)? else {
                 continue;
             };
             let reference = format!("{name}@{marketplace}");

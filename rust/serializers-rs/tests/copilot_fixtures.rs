@@ -45,7 +45,8 @@ fn call(
                 host_plugins_rs::copilot_installed::get_installed_copilot_plugin_install_path(
                     root,
                     a[1].as_str().unwrap(),
-                ),
+                )
+                .expect("no hold in the recorded calls"),
             ));
         }
         "serialize" => {

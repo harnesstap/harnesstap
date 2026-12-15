@@ -1,6 +1,6 @@
 //! The MCP folder resolution of `src/plugins/cursor-enablement.ts`.
 
-use crate::js;
+use crate::js::{self, JsError};
 use crate::manifest::parse_plugin_ref;
 use serde_json::Value;
 
@@ -90,33 +90,38 @@ fn string_field<'a>(record: &'a serde_json::Map<String, Value>, key: &str) -> Op
     (!trimmed.is_empty()).then_some(trimmed)
 }
 
-fn manifest_plugin_ref(folder_path: &str) -> Option<CursorMcpFolderPlugin> {
+fn manifest_plugin_ref(folder_path: &str) -> Result<Option<CursorMcpFolderPlugin>, JsError> {
     for relative in MCP_FOLDER_MANIFESTS {
-        let Some(parsed) = js::read_json_object(&js::join(&[folder_path, relative])) else {
+        let path = js::join(&[folder_path, relative]);
+        js::hold_on_only_json_parse_reads(&path)?;
+        let Some(parsed) = js::read_json_object(&path) else {
             continue;
         };
         for key in ["pluginPath", "installPath", "path", "serverPath"] {
             if let Some(found) = string_field(&parsed, key).and_then(plugin_ref_from_cache_layout) {
-                return Some(found);
+                return Ok(Some(found));
             }
         }
         for key in ["pluginRef", "ref", "pluginId"] {
             let Some(raw) = string_field(&parsed, key).filter(|r| r.contains('@')) else {
                 continue;
             };
-            return Some(CursorMcpFolderPlugin::named(
+            return Ok(Some(CursorMcpFolderPlugin::named(
                 parse_plugin_ref(raw).0,
                 raw.to_owned(),
-            ));
+            )));
         }
         for key in ["pluginName", "plugin", "name"] {
             let Some(raw) = string_field(&parsed, key).filter(|r| !r.starts_with("plugin-")) else {
                 continue;
             };
-            return Some(CursorMcpFolderPlugin::named(raw, format!("{raw}@cursor")));
+            return Ok(Some(CursorMcpFolderPlugin::named(
+                raw,
+                format!("{raw}@cursor"),
+            )));
         }
     }
-    None
+    Ok(None)
 }
 
 fn cache_match_score(folder_name: &str, plugin_name: &Value, marketplace: &str) -> u8 {
@@ -143,13 +148,13 @@ pub fn resolve_cursor_mcp_folder_plugin(
     home_root: &str,
     folder_name: &str,
     cached: &[(Value, String)],
-) -> Option<CursorMcpFolderPlugin> {
+) -> Result<Option<CursorMcpFolderPlugin>, JsError> {
     if !folder_name.starts_with("plugin-") {
-        return None;
+        return Ok(None);
     }
     let folder_path = js::join(&[&cursor_projects_mcps_root(home_root), folder_name]);
-    if let Some(found) = manifest_plugin_ref(&folder_path) {
-        return Some(found);
+    if let Some(found) = manifest_plugin_ref(&folder_path)? {
+        return Ok(Some(found));
     }
     let mut best: Option<(&(Value, String), u8)> = None;
     for row in cached {
@@ -159,12 +164,14 @@ pub fn resolve_cursor_mcp_folder_plugin(
         }
     }
     if let Some(((name, reference), _)) = best {
-        return Some(CursorMcpFolderPlugin {
+        return Ok(Some(CursorMcpFolderPlugin {
             name: name.clone(),
             reference: reference.clone(),
-        });
+        }));
     }
-    let name = plugin_name_from_mcp_folder(folder_name)?;
+    let Some(name) = plugin_name_from_mcp_folder(folder_name) else {
+        return Ok(None);
+    };
     let reference = format!("{name}@cursor");
-    Some(CursorMcpFolderPlugin::named(&name, reference))
+    Ok(Some(CursorMcpFolderPlugin::named(&name, reference)))
 }
