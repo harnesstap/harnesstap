@@ -1,0 +1,1949 @@
+[
+ {
+  "name": "minimal",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "no manifest",
+  "files": [
+   [
+    "README.md",
+    "utf8",
+    "x"
+   ]
+  ],
+  "error": "Missing plugin.json: not an Agent Plugins package"
+ },
+ {
+  "name": "empty package",
+  "files": [],
+  "error": "Missing plugin.json: not an Agent Plugins package"
+ },
+ {
+  "name": "manifest \"\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    ""
+   ]
+  ],
+  "error": "Invalid plugin.json: expected JSON"
+ },
+ {
+  "name": "manifest \"{\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{"
+   ]
+  ],
+  "error": "Invalid plugin.json: expected JSON"
+ },
+ {
+  "name": "manifest \"[]\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "[]"
+   ]
+  ],
+  "error": "manifest must be a JSON object"
+ },
+ {
+  "name": "manifest \"null\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "null"
+   ]
+  ],
+  "error": "manifest must be a JSON object"
+ },
+ {
+  "name": "manifest \"1\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "1"
+   ]
+  ],
+  "error": "manifest must be a JSON object"
+ },
+ {
+  "name": "manifest \"﻿{}\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "﻿{}"
+   ]
+  ],
+  "error": "Invalid plugin.json: expected JSON"
+ },
+ {
+  "name": "manifest \"{}\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{}"
+   ]
+  ],
+  "error": "name is required and must be a string"
+ },
+ {
+  "name": "manifest \"{\\\"name\\\":\\\"x\\\",}\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"x\",}"
+   ]
+  ],
+  "error": "Invalid plugin.json: expected JSON"
+ },
+ {
+  "name": "manifest as base64",
+  "files": [
+   [
+    "plugin.json",
+    "base64",
+    "ewogICIkc2NoZW1hIjogImh0dHBzOi8vYWdlbnQtcGx1Z2lucy5vcmcvc2NoZW1hcy8xLjAuMC9wbHVnaW4uc2NoZW1hLmpzb24iLAogICJuYW1lIjogImRlbW8iLAogICJ2ZXJzaW9uIjogIjEuMi4zIgp9"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "manifest with invalid bytes",
+  "files": [
+   [
+    "plugin.json",
+    "base64",
+    "e/99"
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "manifest lone surrogate",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"demo\",\"description\":\"\\ud800\"}"
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "manifest __proto__",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"demo\",\"extensions\":{\"com.harnesstap\":{\"overrides\":{\"versions\":{\"__proto__\":\"1\"}}}}}"
+   ]
+  ],
+  "held": "__proto__"
+ },
+ {
+  "name": "manifest too deep",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"demo\",\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}"
+   ]
+  ],
+  "held": "depth"
+ },
+ {
+  "name": "manifest number out of range",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"demo\",\"x\":1e999}"
+   ]
+  ],
+  "held": "not finite"
+ },
+ {
+  "name": "every field",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"description\": \"All é 😀\",\n  \"author\": {\n    \"name\": \"A\",\n    \"email\": \"a@example.test\",\n    \"url\": \"https://example.test\"\n  },\n  \"homepage\": \"https://example.test/h\",\n  \"repository\": \"r\",\n  \"license\": \"MIT\",\n  \"keywords\": [\n    \"b\",\n    \"a\",\n    \"b\"\n  ]\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"All é 😀\",\"keywords\":[\"b\",\"a\",\"b\"],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]},\"author\":{\"name\":\"A\",\"email\":\"a@example.test\",\"url\":\"https://example.test\"},\"homepage\":\"https://example.test/h\",\"repository\":\"r\",\"license\":\"MIT\"}"
+ },
+ {
+  "name": "empty fields",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"description\": \"\",\n  \"author\": {},\n  \"homepage\": \"\",\n  \"repository\": \"\",\n  \"license\": \"\",\n  \"keywords\": []\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]},\"homepage\":\"\",\"repository\":\"\",\"license\":\"\"}"
+ },
+ {
+  "name": "bad fields",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"Bad Name\",\n  \"version\": \"1.2.3\",\n  \"description\": 1,\n  \"author\": \"A\",\n  \"homepage\": null,\n  \"keywords\": [\n    1\n  ]\n}"
+   ]
+  ],
+  "error": "name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..); description must be a string; homepage must be a string; keywords must be an array of strings; author must be an object with optional name, email, and url strings"
+ },
+ {
+  "name": "bad author",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"author\": {\n    \"name\": 1,\n    \"x\": \"y\"\n  }\n}"
+   ]
+  ],
+  "error": "author.name must be a string; author.x is not allowed"
+ },
+ {
+  "name": "unknown fields",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"10\": 4,\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"zed\": 1,\n  \"qu\\\"ote\": 2,\n  \"\": 3,\n  \"extensionsX\": 5\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"10\",\"message\":\"unknown top-level field \\\"10\\\" reported and ignored\"},{\"field\":\"zed\",\"message\":\"unknown top-level field \\\"zed\\\" reported and ignored\"},{\"field\":\"qu\",\"message\":\"unknown top-level field \\\"qu\\\"ote\\\" reported and ignored\"},{\"field\":\"plugin.json\",\"message\":\"unknown top-level field \\\"\\\" reported and ignored\"},{\"field\":\"extensionsX\",\"message\":\"unknown top-level field \\\"extensionsX\\\" reported and ignored\"}]}}"
+ },
+ {
+  "name": "extensions not an object",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":[1]}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"extensions\",\"message\":\"extensions is not an object; reported and ignored\"}]}}"
+ },
+ {
+  "name": "schema undefined",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "schema \"\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"\",\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "schema null",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":null,\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "error": "$schema is required and must be a string"
+ },
+ {
+  "name": "schema 3",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":3,\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "error": "$schema is required and must be a string"
+ },
+ {
+  "name": "schema \"https://example.test/x.json\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://example.test/x.json\",\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "error": "$schema \"https://example.test/x.json\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)"
+ },
+ {
+  "name": "schema \"https://agent-plugins.org/schemas/9.0.0/plugin.schema.json\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/9.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "error": "unsupported Agent Plugins version: $schema \"https://agent-plugins.org/schemas/9.0.0/plugin.schema.json\" (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)"
+ },
+ {
+  "name": "schema \"https://agentplugins.org/schemas/v1/plugin.json\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agentplugins.org/schemas/v1/plugin.json\",\"name\":\"demo\",\"version\":\"1.0.0\"}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version undefined",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"0.0.0+ap.f1e0ad184e73\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"0.0.0+ap.f1e0ad184e73\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \"\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"0.0.0+ap.6411f1714c63\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"0.0.0+ap.6411f1714c63\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \"1.0\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.0\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"0.0.0+ap.78c57000f78b\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"0.0.0+ap.78c57000f78b\",\"declaredVersion\":\"1.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \"v1.2.3\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"v1.2.3\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"v1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"v1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \" 1.2.3 \"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \" 1.2.3 \"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\" 1.2.3 \",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\" 1.2.3 \",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \"1.2.3-rc.1+b\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3-rc.1+b\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3-rc.1+b\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3-rc.1+b\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version \"latest\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"latest\"\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"0.0.0+ap.145e63276d76\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"0.0.0+ap.145e63276d76\",\"declaredVersion\":\"latest\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "version 2",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": 2\n}"
+   ]
+  ],
+  "error": "version is required and must be a string"
+ },
+ {
+  "name": "version null",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": null\n}"
+   ]
+  ],
+  "error": "version is required and must be a string"
+ },
+ {
+  "name": "extension full",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"sourceName\": \"My Demo!\",\n      \"profile\": true,\n      \"needs\": [\n        \"git\",\n        1,\n        \"node\"\n      ],\n      \"defaultEnvironment\": \"Work\",\n      \"dependencies\": [\n        {\n          \"name\": \"a\"\n        },\n        {\n          \"name\": \"b@market\",\n          \"constraint\": \"^1.0.0\",\n          \"source\": \"marketplace\"\n        },\n        {\n          \"name\": \"acme/cat/c\",\n          \"constraint\": \"~2\",\n          \"source\": \"catalog\"\n        },\n        {\n          \"name\": \"https://example.test/o/r.git\",\n          \"constraint\": \"main\",\n          \"source\": \"git\"\n        },\n        {\n          \"name\": \"d\",\n          \"source\": \"npm\",\n          \"constraint\": 3\n        },\n        {\n          \"constraint\": \"1\"\n        },\n        null,\n        \"e\",\n        [\n          1\n        ],\n        {\n          \"name\": \"\"\n        }\n      ],\n      \"overrides\": {\n        \"versions\": {\n          \"1\": \"y\",\n          \"2\": \"x\",\n          \"b\": \"1.0.0\",\n          \"c\": 3\n        },\n        \"resources\": {\n          \"skill:x\": \"a\",\n          \"rule:y\": null\n        }\n      },\n      \"harnessScopes\": {\n        \"skill:a\": [\n          \"cursor\",\n          \"claude-code\",\n          \"cursor\",\n          \"\",\n          3\n        ],\n        \"rule:b\": \"all\",\n        \"rule:c\": [],\n        \"rule:d\": \"[\\\"codex\\\"]\",\n        \"rule:e\": {\n          \"a\": 1\n        },\n        \"rule:f\": null\n      }\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"My Demo!\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":true,\"dependencies\":[{\"name\":\"a\",\"constraint\":\"*\",\"source\":\"local\"},{\"name\":\"b@market\",\"constraint\":\"^1.0.0\",\"source\":\"marketplace\"},{\"name\":\"acme/cat/c\",\"constraint\":\"~2\",\"source\":\"catalog\"},{\"name\":\"https://example.test/o/r.git\",\"constraint\":\"main\",\"source\":\"git\"},{\"name\":\"d\",\"constraint\":\"*\",\"source\":\"local\"},{\"name\":\"\",\"constraint\":\"*\",\"source\":\"local\"}],\"overrides\":{\"versions\":{\"1\":\"y\",\"2\":\"x\",\"b\":\"1.0.0\"},\"resources\":{\"skill:x\":\"a\"}},\"needs\":[\"git\",\"node\"],\"defaultEnvironment\":\"Work\",\"resources\":[],\"harnessScopes\":{\"skill:a\":[\"claude-code\",\"cursor\"],\"rule:d\":[\"codex\"]},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension null",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":null}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension []",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":[]}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension \"x\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":\"x\"}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension 1",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":1}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension {}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":{}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension {\"sourceName\":\"\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":{\"sourceName\":\"\"}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension {\"sourceName\":2,\"profile\":\"true\",\"needs\":\"x\",\"dependencies\":{},\"overrides\":[],\"harnessScopes\":[]}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":{\"sourceName\":2,\"profile\":\"true\",\"needs\":\"x\",\"dependencies\":{},\"overrides\":[],\"harnessScopes\":[]}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extension {\"overrides\":{\"versions\":[],\"resources\":\"x\"}}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"demo\",\"version\":\"1.0.0\",\"extensions\":{\"com.harnesstap\":{\"overrides\":{\"versions\":[],\"resources\":\"x\"}}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.0.0\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.0.0\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extends",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base@^1.0.0\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\",\n        \"rule:a\",\n        \"skill:b\",\n        \"bad\",\n        1,\n        \"plugin:dep\",\n        \"nope:x\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"upstream\":{\"kind\":\"extends\",\"ref\":\"acme/cat/base@^1.0.0\",\"version_at_link\":\"1.0.0\"},\"exclude\":[\"plugin:dep\",\"rule:a\",\"skill:b\"],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "extends with no exclude",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base@^1.0.0\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": []\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"upstream\":{\"kind\":\"extends\",\"ref\":\"acme/cat/base@^1.0.0\",\"version_at_link\":\"1.0.0\"},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "fork ignores exclude",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"fork\",\n        \"ref\": \"acme/cat/base@^1.0.0\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"upstream\":{\"kind\":\"fork\",\"ref\":\"acme/cat/base@^1.0.0\",\"version_at_link\":\"1.0.0\"},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"mirror\",\"ref\":\"acme/cat/base@1\",\"version_at_link\":\"1.0.0\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"mirror\",\n        \"ref\": \"acme/cat/base@1\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"extends\",\"ref\":\"base\",\"version_at_link\":\"1.0.0\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"extends\",\"ref\":\"acme/cat/base\",\"version_at_link\":\"1.0.0\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base\",\n        \"version_at_link\": \"1.0.0\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"extends\",\"ref\":\"acme/cat/base@1\",\"version_at_link\":\"one\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\",\n        \"ref\": \"acme/cat/base@1\",\n        \"version_at_link\": \"one\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream {\"kind\":\"extends\"}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": {\n        \"kind\": \"extends\"\n      },\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream \"x\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": \"x\",\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "upstream null",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"upstream\": null,\n      \"exclude\": [\n        \"skill:b\"\n      ]\n    }\n  }\n}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "foreign extensions",
+  "files": [
+   [
+    "10",
+    "utf8",
+    "index"
+   ],
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.other\": {\n      \"3\": \"t\",\n      \"z\": 1,\n      \"a\": [\n        1,\n        {\n          \"b\": null\n        }\n      ]\n    },\n    \"vendor\": {},\n    \"org.empty\": \"not an object\",\n    \"org.list\": [\n      1\n    ]\n  }\n}"
+   ],
+   [
+    "com.other/a.txt",
+    "utf8",
+    "a"
+   ],
+   [
+    "com.other/b/c.bin",
+    "base64",
+    "AAEC/w=="
+   ],
+   [
+    "org.empty/x",
+    "utf8",
+    "x"
+   ],
+   [
+    "README.md",
+    "utf8",
+    "readme"
+   ],
+   [
+    ".hidden/x",
+    "utf8",
+    "h"
+   ],
+   [
+    "docs/x.md",
+    "utf8",
+    "not kept"
+   ],
+   [
+    "vendor/y",
+    "utf8",
+    "kept by key"
+   ],
+   [
+    "9.txt",
+    "utf8",
+    "n"
+   ],
+   [
+    "bin/tool",
+    "utf8",
+    "#!/bin/sh\n"
+   ],
+   [
+    "com.harnesstap/note.txt",
+    "utf8",
+    "ours"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]},\"opaqueExtensions\":{\"com.other\":{\"3\":\"t\",\"z\":1,\"a\":[1,{\"b\":null}]},\"vendor\":{}},\"opaqueFiles\":{\"com.other/a.txt\":{\"encoding\":\"utf8\",\"content\":\"a\"},\"com.other/b/c.bin\":{\"encoding\":\"base64\",\"content\":\"AAEC/w==\"},\"org.empty/x\":{\"encoding\":\"utf8\",\"content\":\"x\"},\"README.md\":{\"encoding\":\"utf8\",\"content\":\"readme\"},\".hidden/x\":{\"encoding\":\"utf8\",\"content\":\"h\"},\"vendor/y\":{\"encoding\":\"utf8\",\"content\":\"kept by key\"},\"9.txt\":{\"encoding\":\"utf8\",\"content\":\"n\"}}}"
+ },
+ {
+  "name": "skills",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "skills/alpha/SKILL.md",
+    "utf8",
+    "---\nname: alpha\ndescription: About alpha\n---\n# Alpha\n\ntext\n"
+   ],
+   [
+    "skills/alpha/scripts/run.sh",
+    "utf8",
+    "#!/bin/sh\n"
+   ],
+   [
+    "skills/alpha/scripts/deep/x.sh",
+    "utf8",
+    "x"
+   ],
+   [
+    "skills/alpha/reference/b.md",
+    "utf8",
+    "b"
+   ],
+   [
+    "skills/alpha/references/a.md",
+    "utf8",
+    "a"
+   ],
+   [
+    "skills/alpha/references/b.md",
+    "utf8",
+    "b2"
+   ],
+   [
+    "skills/alpha/.hidden",
+    "utf8",
+    "h"
+   ],
+   [
+    "skills/alpha/assets/.x/y",
+    "utf8",
+    "h"
+   ],
+   [
+    "skills/alpha/assets/logo.png",
+    "base64",
+    "iVBORwA="
+   ],
+   [
+    "skills/beta/SKILL.md",
+    "utf8",
+    "﻿---  \r\nname: beta\r\ndescription: \"Beta: two\"\r\nmetadata:\r\n  a: 1\r\n---\r\nCRLF body\r\n"
+   ],
+   [
+    "skills/loose.md",
+    "utf8",
+    "x"
+   ],
+   [
+    "skills/deep/er/SKILL.md",
+    "utf8",
+    "---\nname: er\ndescription: About er\n---\nBody\n"
+   ],
+   [
+    "skills/nofile/notes.md",
+    "utf8",
+    "x"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"skill\",\"name\":\"alpha\",\"description\":\"About alpha\",\"content\":\"# Alpha\\n\\ntext\\n\",\"metadata\":{\"scripts\":[\"run.sh\"],\"references\":[\"a.md\",\"b.md\"],\"companions\":[\"assets/logo.png\",\"reference/b.md\",\"references/a.md\",\"references/b.md\",\"scripts/deep/x.sh\",\"scripts/run.sh\"]},\"source\":\"ap-package\"},{\"type\":\"skill\",\"name\":\"beta\",\"description\":\"Beta: two\",\"content\":\"CRLF body\\r\\n\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[\"alpha\",\"beta\"],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "renamed skills",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"skillNames\": {\n        \"my-skill\": \"My Skill\",\n        \"other\": \"\",\n        \"third\": 3\n      }\n    }\n  }\n}"
+   ],
+   [
+    "skills/my-skill/SKILL.md",
+    "utf8",
+    "---\nname: my-skill\ndescription: About my-skill\n---\nBody\n"
+   ],
+   [
+    "skills/other/SKILL.md",
+    "utf8",
+    "---\nname: other\ndescription: About other\n---\nBody\n"
+   ],
+   [
+    "skills/third/SKILL.md",
+    "utf8",
+    "---\nname: third\ndescription: About third\n---\nBody\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"skill\",\"name\":\"My Skill\",\"description\":\"About my-skill\",\"content\":\"Body\\n\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"skill\",\"name\":\"other\",\"description\":\"About other\",\"content\":\"Body\\n\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"skill\",\"name\":\"third\",\"description\":\"About third\",\"content\":\"Body\\n\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[\"My Skill\",\"other\",\"third\"],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "skipped skills",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "skills/binary/SKILL.md",
+    "base64",
+    "AAEC"
+   ],
+   [
+    "skills/plain/SKILL.md",
+    "utf8",
+    "no frontmatter"
+   ],
+   [
+    "skills/unclosed/SKILL.md",
+    "utf8",
+    "---\nname: unclosed\ndescription: d\n"
+   ],
+   [
+    "skills/colon/SKILL.md",
+    "utf8",
+    "---\nname: colon\ndescription: Steps: one, two\n---\nx"
+   ],
+   [
+    "skills/tabs/SKILL.md",
+    "utf8",
+    "---\nname: tabs\n\tdescription: x\n---\nx"
+   ],
+   [
+    "skills/dup/SKILL.md",
+    "utf8",
+    "---\nname: dup\nname: dup\ndescription: x\n---\n"
+   ],
+   [
+    "skills/list/SKILL.md",
+    "utf8",
+    "---\n- a\n---\n"
+   ],
+   [
+    "skills/text/SKILL.md",
+    "utf8",
+    "---\njust text\n---\n"
+   ],
+   [
+    "skills/badflow/SKILL.md",
+    "utf8",
+    "---\nname: [a\n---\n"
+   ],
+   [
+    "skills/unkquote/SKILL.md",
+    "utf8",
+    "---\nname: \"a\n---\n"
+   ],
+   [
+    "skills/tag/SKILL.md",
+    "utf8",
+    "---\nname: !foo bar\n---\n"
+   ],
+   [
+    "skills/noname/SKILL.md",
+    "utf8",
+    "---\ndescription: d\n---\n"
+   ],
+   [
+    "skills/numname/SKILL.md",
+    "utf8",
+    "---\nname: 12\ndescription: d\n---\n"
+   ],
+   [
+    "skills/mismatch/SKILL.md",
+    "utf8",
+    "---\nname: other\ndescription: About other\n---\nBody\n"
+   ],
+   [
+    "skills/Upper/SKILL.md",
+    "utf8",
+    "---\nname: Upper\ndescription: About Upper\n---\nBody\n"
+   ],
+   [
+    "skills/nodesc/SKILL.md",
+    "utf8",
+    "---\nname: nodesc\n---\n"
+   ],
+   [
+    "skills/datedesc/SKILL.md",
+    "utf8",
+    "---\nname: datedesc\ndescription: 2024-01-02\n---\n"
+   ],
+   [
+    "skills/long/SKILL.md",
+    "utf8",
+    "---\nname: long\ndescription: ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\n---\n"
+   ],
+   [
+    "skills/empty/SKILL.md",
+    "utf8",
+    ""
+   ],
+   [
+    "skills/blank/SKILL.md",
+    "utf8",
+    "---\n---\nbody"
+   ],
+   [
+    "skills/comment/SKILL.md",
+    "utf8",
+    "---\n# only\n---\nbody"
+   ],
+   [
+    "skills/dashes/SKILL.md",
+    "utf8",
+    "----\nname: dashes\n----\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"skill\",\"name\":\"tabs\",\"description\":\"x\",\"content\":\"x\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"skill\",\"name\":\"unclosed\",\"description\":\"d\",\"content\":\"\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[\"tabs\",\"unclosed\"],\"mcpServers\":[]},\"skipped\":[{\"component\":\"skill\",\"name\":\"Upper\",\"path\":\"skills/Upper/SKILL.md\",\"reason\":\"skill name \\\"Upper\\\" must match the directory and Agent Skills name rules\"},{\"component\":\"skill\",\"name\":\"badflow\",\"path\":\"skills/badflow/SKILL.md\",\"reason\":\"SKILL.md frontmatter is not valid YAML at line 3, column 1: unexpected end of the stream within a flow collection\"},{\"component\":\"skill\",\"name\":\"binary\",\"path\":\"skills/binary/SKILL.md\",\"reason\":\"SKILL.md is not UTF-8 text\"},{\"component\":\"skill\",\"name\":\"blank\",\"path\":\"skills/blank/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"colon\",\"path\":\"skills/colon/SKILL.md\",\"reason\":\"SKILL.md frontmatter is not valid YAML at line 3, column 19: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"},{\"component\":\"skill\",\"name\":\"comment\",\"path\":\"skills/comment/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"dashes\",\"path\":\"skills/dashes/SKILL.md\",\"reason\":\"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"},{\"component\":\"skill\",\"name\":\"datedesc\",\"path\":\"skills/datedesc/SKILL.md\",\"reason\":\"skill description must be 1 to 1024 characters\"},{\"component\":\"skill\",\"name\":\"dup\",\"path\":\"skills/dup/SKILL.md\",\"reason\":\"SKILL.md frontmatter is not valid YAML at line 3, column 1: duplicated mapping key\"},{\"component\":\"skill\",\"name\":\"empty\",\"path\":\"skills/empty/SKILL.md\",\"reason\":\"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"},{\"component\":\"skill\",\"name\":\"list\",\"path\":\"skills/list/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"long\",\"path\":\"skills/long/SKILL.md\",\"reason\":\"skill description must be 1 to 1024 characters\"},{\"component\":\"skill\",\"name\":\"mismatch\",\"path\":\"skills/mismatch/SKILL.md\",\"reason\":\"skill name \\\"other\\\" must match the directory and Agent Skills name rules\"},{\"component\":\"skill\",\"name\":\"nodesc\",\"path\":\"skills/nodesc/SKILL.md\",\"reason\":\"skill description must be 1 to 1024 characters\"},{\"component\":\"skill\",\"name\":\"noname\",\"path\":\"skills/noname/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"numname\",\"path\":\"skills/numname/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"plain\",\"path\":\"skills/plain/SKILL.md\",\"reason\":\"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"},{\"component\":\"skill\",\"name\":\"tag\",\"path\":\"skills/tag/SKILL.md\",\"reason\":\"SKILL.md frontmatter is not valid YAML at line 2, column 15: unknown tag !<!foo>\"},{\"component\":\"skill\",\"name\":\"text\",\"path\":\"skills/text/SKILL.md\",\"reason\":\"SKILL.md frontmatter has no name; it must match the directory\"},{\"component\":\"skill\",\"name\":\"unkquote\",\"path\":\"skills/unkquote/SKILL.md\",\"reason\":\"SKILL.md frontmatter is not valid YAML at line 3, column 1: unexpected end of the stream within a double quoted scalar\"}],\"reported\":[]}}"
+ },
+ {
+  "name": "skill description at the limit",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "skills/long/SKILL.md",
+    "utf8",
+    "---\nname: long\ndescription: éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\n---\n"
+   ],
+   [
+    "skills/wide/SKILL.md",
+    "utf8",
+    "---\nname: wide\ndescription: 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n---\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"skill\",\"name\":\"long\",\"description\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"content\":\"\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[\"long\"],\"mcpServers\":[]},\"skipped\":[{\"component\":\"skill\",\"name\":\"wide\",\"path\":\"skills/wide/SKILL.md\",\"reason\":\"skill description must be 1 to 1024 characters\"}],\"reported\":[]}}"
+ },
+ {
+  "name": "skill named constructor",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "skills/constructor/SKILL.md",
+    "utf8",
+    "---\nname: constructor\ndescription: About constructor\n---\nBody\n"
+   ]
+  ],
+  "held": "Object.prototype"
+ },
+ {
+  "name": "skill named constructor, renamed",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\",\n  \"extensions\": {\n    \"com.harnesstap\": {\n      \"skillNames\": {\n        \"constructor\": \"Ctor\"\n      }\n    }\n  }\n}"
+   ],
+   [
+    "skills/constructor/SKILL.md",
+    "utf8",
+    "---\nname: constructor\ndescription: About constructor\n---\nBody\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"skill\",\"name\":\"Ctor\",\"description\":\"About constructor\",\"content\":\"Body\\n\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[\"Ctor\"],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "skill with a lone surrogate",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "skills/a/SKILL.md",
+    "utf8",
+    "---\nname: a\ndescription: \"\\ud800\"\n---\n"
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "unsupported roots",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "rules/a.md",
+    "utf8",
+    "a"
+   ],
+   [
+    "rules/sub/b.MDC",
+    "utf8",
+    "b"
+   ],
+   [
+    "rules/.x",
+    "utf8",
+    "x"
+   ],
+   [
+    "instructions/c.txt",
+    "utf8",
+    "c"
+   ],
+   [
+    "mcp-servers/d.json",
+    "utf8",
+    "{}"
+   ],
+   [
+    "mcp_servers/e.json",
+    "utf8",
+    "{}"
+   ],
+   [
+    "rules",
+    "utf8",
+    "a file"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[{\"component\":\"instruction\",\"name\":\"c.txt\",\"path\":\"instructions/c.txt\",\"reason\":\"root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\"},{\"component\":\"mcp\",\"name\":\"d\",\"path\":\"mcp-servers/d.json\",\"reason\":\"root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\"},{\"component\":\"mcp\",\"name\":\"e\",\"path\":\"mcp_servers/e.json\",\"reason\":\"root mcp_servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\"},{\"component\":\"rule\",\"name\":\"a\",\"path\":\"rules/a.md\",\"reason\":\"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"},{\"component\":\"rule\",\"name\":\"b\",\"path\":\"rules/sub/b.MDC\",\"reason\":\"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"}],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp spec",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"zed\":{\"type\":\"stdio\",\"command\":\"node\",\"args\":[\"-e\",\"1\"],\"env\":{\"B\":\"2\",\"A\":\"${X}\"},\"cwd\":\"./srv\"},\"web\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":{\"X-A\":\"1\",\"Accept\":\"b\"}},\"old\":{\"type\":\"sse\",\"url\":\"https://example.test/mcp\"},\"bare\":{\"type\":\"stdio\",\"command\":\"node\",\"args\":[],\"env\":{}},\"local\":{\"type\":\"streamable-http\",\"url\":\"http://127.1:80/x\"},\"six\":{\"type\":\"streamable-http\",\"url\":\"http://[::1]/\"},\"host\":{\"type\":\"streamable-http\",\"url\":\"http://LOCALHOST/\"},\"hash\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/#\"},\"noauth\":{\"type\":\"streamable-http\",\"url\":\"https://:@example.test/\"},\"root\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":\"${PLUGIN_ROOT}\"},\"data\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":\"${PLUGIN_DATA}/a/../b\"},\"rel\":{\"type\":\"stdio\",\"command\":\"./bin/../x\"}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"mcp_server\",\"name\":\"bare\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"node\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"data\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"node\",\"cwd\":\"${PLUGIN_DATA}/a/../b\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"hash\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://example.test/#\",\"http_transport\":\"streamable-http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"host\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"http://LOCALHOST/\",\"http_transport\":\"streamable-http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"local\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"http://127.1:80/x\",\"http_transport\":\"streamable-http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"noauth\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://:@example.test/\",\"http_transport\":\"streamable-http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"old\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://example.test/mcp\",\"http_transport\":\"sse\",\"connection_type\":\"sse\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"rel\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"./bin/../x\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"root\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"node\",\"cwd\":\"${PLUGIN_ROOT}\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"six\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"http://[::1]/\",\"http_transport\":\"streamable-http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"web\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://example.test/mcp\",\"http_transport\":\"streamable-http\",\"headers\":{\"X-A\":\"1\",\"Accept\":\"b\"}},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"zed\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"node\",\"args\":[\"-e\",\"1\"],\"env\":{\"B\":\"2\",\"A\":\"${X}\"},\"cwd\":\"./srv\"},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[\"bare\",\"data\",\"hash\",\"host\",\"local\",\"noauth\",\"old\",\"rel\",\"root\",\"six\",\"web\",\"zed\"]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp skipped",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"a\":1,\"b\":{},\"c\":{\"type\":\"http\"},\"d\":{\"type\":\"stdio\",\"command\":\"node\",\"x\":1},\"e\":{\"type\":\"stdio\"},\"f\":{\"type\":\"stdio\",\"command\":\"\"},\"g\":{\"type\":\"stdio\",\"command\":\"a b\"},\"h\":{\"type\":\"stdio\",\"command\":\"/bin/x\"},\"i\":{\"type\":\"stdio\",\"command\":\"./../x\"},\"j\":{\"type\":\"stdio\",\"command\":\"./\"},\"k\":{\"type\":\"stdio\",\"command\":\"..\"},\"l\":{\"type\":\"stdio\",\"command\":\"a\\\\b\"},\"m\":{\"type\":\"stdio\",\"command\":\"a\\nb\"},\"n\":{\"type\":\"stdio\",\"command\":\"node\",\"args\":\"x\"},\"o\":{\"type\":\"stdio\",\"command\":\"node\",\"args\":[1]},\"p\":{\"type\":\"stdio\",\"command\":\"node\",\"env\":[]},\"q\":{\"type\":\"stdio\",\"command\":\"node\",\"env\":{\"A\":1}},\"r\":{\"type\":\"stdio\",\"command\":\"node\",\"env\":{\"PLUGIN_ROOT\":\"x\"}},\"s\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":1},\"t\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":\"/x\"},\"u\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":\"./a/../../b\"},\"v\":{\"type\":\"stdio\",\"command\":\"node\",\"cwd\":\"${PLUGIN_ROOT}x\"},\"w\":{\"type\":\"stdio\",\"command\":\"node\",\"args\":null},\"aa\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"command\":\"x\"},\"bb\":{\"type\":\"streamable-http\",\"url\":\"\"},\"cc\":{\"type\":\"streamable-http\",\"url\":\"x\"},\"dd\":{\"type\":\"streamable-http\",\"url\":\"ftp://example.test/\"},\"ee\":{\"type\":\"streamable-http\",\"url\":\"https://u:p@example.test/\"},\"ff\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/#a\"},\"gg\":{\"type\":\"streamable-http\",\"url\":\"http://example.test/\"},\"hh\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":[]},\"ii\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":{\"a b\":\"1\"}},\"jj\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":{\"a\":1}},\"kk\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":{\"a\":\"x\\ny\"}},\"ll\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":{\"Ab\":\"1\",\"aB\":\"2\"}},\"mm\":{\"type\":\"streamable-http\",\"url\":\"http://128.0.0.1/\"},\"nn\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\",\"headers\":null},\"oo\":{\"type\":\"stdio\",\"command\":\"a b\"}}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[{\"component\":\"mcp\",\"name\":\"a\",\"path\":\"mcp.json\",\"reason\":\"server entry must be an object\"},{\"component\":\"mcp\",\"name\":\"b\",\"path\":\"mcp.json\",\"reason\":\"type must be stdio, streamable-http, or sse\"},{\"component\":\"mcp\",\"name\":\"c\",\"path\":\"mcp.json\",\"reason\":\"type must be stdio, streamable-http, or sse\"},{\"component\":\"mcp\",\"name\":\"d\",\"path\":\"mcp.json\",\"reason\":\"unknown field \\\"x\\\"\"},{\"component\":\"mcp\",\"name\":\"e\",\"path\":\"mcp.json\",\"reason\":\"stdio command is required\"},{\"component\":\"mcp\",\"name\":\"f\",\"path\":\"mcp.json\",\"reason\":\"command must be a single executable token\"},{\"component\":\"mcp\",\"name\":\"g\",\"path\":\"mcp.json\",\"reason\":\"command \\\"a b\\\" must be a bare name or a plugin-relative path starting with ./\"},{\"component\":\"mcp\",\"name\":\"h\",\"path\":\"mcp.json\",\"reason\":\"command \\\"/bin/x\\\" must be a bare name or a plugin-relative path starting with ./\"},{\"component\":\"mcp\",\"name\":\"i\",\"path\":\"mcp.json\",\"reason\":\"command \\\"./../x\\\" escapes the plugin root\"},{\"component\":\"mcp\",\"name\":\"j\",\"path\":\"mcp.json\",\"reason\":\"command \\\"./\\\" escapes the plugin root\"},{\"component\":\"mcp\",\"name\":\"k\",\"path\":\"mcp.json\",\"reason\":\"command \\\"..\\\" must be a bare name or a plugin-relative path starting with ./\"},{\"component\":\"mcp\",\"name\":\"l\",\"path\":\"mcp.json\",\"reason\":\"command \\\"a\\\\b\\\" must be a bare name or a plugin-relative path starting with ./\"},{\"component\":\"mcp\",\"name\":\"m\",\"path\":\"mcp.json\",\"reason\":\"command must be a single executable token\"},{\"component\":\"mcp\",\"name\":\"n\",\"path\":\"mcp.json\",\"reason\":\"args must be an array of strings\"},{\"component\":\"mcp\",\"name\":\"o\",\"path\":\"mcp.json\",\"reason\":\"args must be an array of strings\"},{\"component\":\"mcp\",\"name\":\"p\",\"path\":\"mcp.json\",\"reason\":\"env must be an object of strings\"},{\"component\":\"mcp\",\"name\":\"q\",\"path\":\"mcp.json\",\"reason\":\"env must be an object of strings\"},{\"component\":\"mcp\",\"name\":\"r\",\"path\":\"mcp.json\",\"reason\":\"env must not set reserved name PLUGIN_ROOT\"},{\"component\":\"mcp\",\"name\":\"s\",\"path\":\"mcp.json\",\"reason\":\"cwd must be a string\"},{\"component\":\"mcp\",\"name\":\"t\",\"path\":\"mcp.json\",\"reason\":\"cwd \\\"/x\\\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\"},{\"component\":\"mcp\",\"name\":\"u\",\"path\":\"mcp.json\",\"reason\":\"cwd \\\"./a/../../b\\\" resolves outside its root\"},{\"component\":\"mcp\",\"name\":\"v\",\"path\":\"mcp.json\",\"reason\":\"cwd \\\"${PLUGIN_ROOT}x\\\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\"},{\"component\":\"mcp\",\"name\":\"w\",\"path\":\"mcp.json\",\"reason\":\"args must be an array of strings\"},{\"component\":\"mcp\",\"name\":\"aa\",\"path\":\"mcp.json\",\"reason\":\"unknown field \\\"command\\\"\"},{\"component\":\"mcp\",\"name\":\"bb\",\"path\":\"mcp.json\",\"reason\":\"url is required\"},{\"component\":\"mcp\",\"name\":\"cc\",\"path\":\"mcp.json\",\"reason\":\"url must be an absolute http or https URL\"},{\"component\":\"mcp\",\"name\":\"dd\",\"path\":\"mcp.json\",\"reason\":\"url must be an absolute http or https URL\"},{\"component\":\"mcp\",\"name\":\"ee\",\"path\":\"mcp.json\",\"reason\":\"url must not contain user info\"},{\"component\":\"mcp\",\"name\":\"ff\",\"path\":\"mcp.json\",\"reason\":\"url must not contain a fragment\"},{\"component\":\"mcp\",\"name\":\"gg\",\"path\":\"mcp.json\",\"reason\":\"non-loopback url must use https\"},{\"component\":\"mcp\",\"name\":\"hh\",\"path\":\"mcp.json\",\"reason\":\"headers must be an object of strings\"},{\"component\":\"mcp\",\"name\":\"ii\",\"path\":\"mcp.json\",\"reason\":\"header name \\\"a b\\\" is not a valid HTTP header name\"},{\"component\":\"mcp\",\"name\":\"jj\",\"path\":\"mcp.json\",\"reason\":\"header \\\"a\\\" has an invalid value\"},{\"component\":\"mcp\",\"name\":\"kk\",\"path\":\"mcp.json\",\"reason\":\"header \\\"a\\\" has an invalid value\"},{\"component\":\"mcp\",\"name\":\"ll\",\"path\":\"mcp.json\",\"reason\":\"header \\\"aB\\\" is repeated under a different casing\"},{\"component\":\"mcp\",\"name\":\"mm\",\"path\":\"mcp.json\",\"reason\":\"non-loopback url must use https\"},{\"component\":\"mcp\",\"name\":\"nn\",\"path\":\"mcp.json\",\"reason\":\"headers must be an object of strings\"},{\"component\":\"mcp\",\"name\":\"oo\",\"path\":\"mcp.json\",\"reason\":\"command \\\"a b\\\" must be a bare name or a plugin-relative path starting with ./\"}],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp non-ASCII url",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"a\":{\"type\":\"streamable-http\",\"url\":\"https://exämple.test/\"}}}"
+   ]
+  ],
+  "held": "IDNA"
+ },
+ {
+  "name": "mcp not JSON",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"mcp.json\",\"message\":\"mcp.json is not valid JSON\"}],\"mcpDisabled\":\"mcp.json is not valid JSON\"}}"
+ },
+ {
+  "name": "mcp extra field",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"a\":{\"type\":\"stdio\",\"command\":\"node\"}},\"other\":1}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"mcp.json\",\"message\":\"mcp.json has unknown top-level field \\\"other\\\"\"}],\"mcpDisabled\":\"mcp.json has unknown top-level field \\\"other\\\"\"}}"
+ },
+ {
+  "name": "mcp no servers",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\"}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"mcp.json\",\"message\":\"mcp.json mcpServers must be an object\"}],\"mcpDisabled\":\"mcp.json mcpServers must be an object\"}}"
+ },
+ {
+  "name": "mcp document []",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "[]"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp document null",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "null"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp document \"x\"",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "\"x\""
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp document {}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp document {\"mcpServers\":{}}",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"mcpServers\":{}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp legacy shape",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"mcpServers\":{\"7\":{\"command\":\"seven\"},\"a\":{\"command\":\"x\",\"args\":[\"1\",2],\"env\":{\"A\":\"1\",\"B\":2},\"cwd\":\"/w\"},\"b\":{\"url\":\"http://h/x\",\"type\":\"sse\",\"headers\":{\"a\":\"b\"}},\"c\":{\"command\":[\"npx\",\"-y\",\"p\"]},\"d\":1}}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"mcp_server\",\"name\":\"7\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"seven\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"a\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"x\",\"args\":[\"1\"],\"env\":{\"A\":\"1\"},\"cwd\":\"/w\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"b\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"http://h/x\",\"headers\":{\"a\":\"b\"},\"http_transport\":\"sse\",\"connection_type\":\"sse\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"c\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"npx\",\"args\":[\"-y\",\"p\"]},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[\"7\",\"a\",\"b\",\"c\"]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp extras",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"a\":{\"type\":\"stdio\",\"command\":\"node\",\"env\":{\"X\":\"1\"}},\"b\":{\"type\":\"streamable-http\",\"url\":\"https://example.test/mcp\"},\"bad\":{\"type\":\"no\"}}}"
+   ],
+   [
+    "com.harnesstap/mcp.toml",
+    "utf8",
+    "schema = \"x\"\n[servers.a.env]\nTOKEN = \"t\"\n[servers.b]\nconnection_type = \"ws\"\n[servers.b.headers]\nauthorization = \"z\"\n[servers.c]\nurl = \"http://only.extra\"\nenabled_tools = [\"x\"]\n[servers.d]\ntransport = \"other\"\nn = 1.0\n[servers.bad]\nx = 1\n[servers]\ntext = \"not a table\"\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"mcp_server\",\"name\":\"a\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"node\",\"env\":{\"X\":\"1\",\"TOKEN\":\"t\"}},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"b\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://example.test/mcp\",\"http_transport\":\"streamable-http\",\"connection_type\":\"ws\",\"headers\":{\"authorization\":\"z\"}},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"c\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"url\":\"http://only.extra\",\"enabled_tools\":[\"x\"],\"transport\":\"http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"d\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"n\":1},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[\"a\",\"b\",\"c\",\"d\"]},\"skipped\":[{\"component\":\"mcp\",\"name\":\"bad\",\"path\":\"mcp.json\",\"reason\":\"type must be stdio, streamable-http, or sse\"}],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp extras over the legacy shape",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"mcpServers\":{\"a\":{\"command\":\"x\"},\"b\":{\"url\":\"https://h\"},\"bad\":1}}"
+   ],
+   [
+    "com.harnesstap/mcp.toml",
+    "utf8",
+    "schema = \"x\"\n[servers.a.env]\nTOKEN = \"t\"\n[servers.b]\nconnection_type = \"ws\"\n[servers.b.headers]\nauthorization = \"z\"\n[servers.c]\nurl = \"http://only.extra\"\nenabled_tools = [\"x\"]\n[servers.d]\ntransport = \"other\"\nn = 1.0\n[servers.bad]\nx = 1\n[servers]\ntext = \"not a table\"\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"mcp_server\",\"name\":\"a\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"command\":\"x\",\"env\":{\"TOKEN\":\"t\"}},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"b\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"http\",\"url\":\"https://h\",\"connection_type\":\"ws\",\"headers\":{\"authorization\":\"z\"}},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"bad\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"x\":1,\"transport\":\"stdio\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"c\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"url\":\"http://only.extra\",\"enabled_tools\":[\"x\"],\"transport\":\"http\"},\"source\":\"ap-package\"},{\"type\":\"mcp_server\",\"name\":\"d\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"transport\":\"stdio\",\"n\":1},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[\"a\",\"b\",\"bad\",\"c\",\"d\"]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp extras without mcp.json",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/mcp.toml",
+    "utf8",
+    "schema = \"x\"\n[servers.a.env]\nTOKEN = \"t\"\n[servers.b]\nconnection_type = \"ws\"\n[servers.b.headers]\nauthorization = \"z\"\n[servers.c]\nurl = \"http://only.extra\"\nenabled_tools = [\"x\"]\n[servers.d]\ntransport = \"other\"\nn = 1.0\n[servers.bad]\nx = 1\n[servers]\ntext = \"not a table\"\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "mcp extras that do not parse",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"a\":{\"type\":\"stdio\",\"command\":\"node\"}}}"
+   ],
+   [
+    "com.harnesstap/mcp.toml",
+    "utf8",
+    "x = "
+   ]
+  ],
+  "held": "TOML"
+ },
+ {
+  "name": "mcp extras beside a disabled mcp.json",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "mcp.json",
+    "utf8",
+    "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":[]}"
+   ],
+   [
+    "com.harnesstap/mcp.toml",
+    "utf8",
+    "schema = \"x\"\n[servers.a.env]\nTOKEN = \"t\"\n[servers.b]\nconnection_type = \"ws\"\n[servers.b.headers]\nauthorization = \"z\"\n[servers.c]\nurl = \"http://only.extra\"\nenabled_tools = [\"x\"]\n[servers.d]\ntransport = \"other\"\nn = 1.0\n[servers.bad]\nx = 1\n[servers]\ntext = \"not a table\"\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[{\"field\":\"mcp.json\",\"message\":\"mcp.json mcpServers must be an object\"}],\"mcpDisabled\":\"mcp.json mcpServers must be an object\"}}"
+ },
+ {
+  "name": "native agents and commands",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/review.agent.md",
+    "utf8",
+    "---\nname: Rev\ndescription: Reviews\nmodel: opus\ntools: [Read, Grep]\n10: ten\n2: two\nwhen: 2024-01-02\nnested: {b: 1, a: ~}\n---\nBe careful.\n"
+   ],
+   [
+    "agents/plain.md",
+    "utf8",
+    "No frontmatter\n"
+   ],
+   [
+    "agents/sub/Deep.PROMPT.MD.md",
+    "utf8",
+    "x"
+   ],
+   [
+    "agents/x.txt",
+    "utf8",
+    "x"
+   ],
+   [
+    "agents/numbered.md",
+    "utf8",
+    "---\nname: 3\ndescription: [a]\n---\n"
+   ],
+   [
+    "commands/go.prompt.md",
+    "utf8",
+    "---\ndescription: Go\nargument-hint: \"[x]\"\n---\nRun $1\n"
+   ],
+   [
+    "commands/a/b.instructions.md",
+    "utf8",
+    "b"
+   ],
+   [
+    "commands/.md",
+    "utf8",
+    "dot"
+   ],
+   [
+    "agents/list.md",
+    "utf8",
+    "---\n- a\n---\nlist\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"agent\",\"name\":\"list\",\"description\":\"\",\"content\":\"list\\n\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"numbered\",\"description\":\"\",\"content\":\"\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"plain\",\"description\":\"\",\"content\":\"No frontmatter\\n\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"Rev\",\"description\":\"Reviews\",\"content\":\"Be careful.\\n\",\"metadata\":{\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"tools\":[\"Read\",\"Grep\"],\"when\":\"2024-01-02T00:00:00.000Z\",\"nested\":{\"b\":1,\"a\":null}},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"Deep.PROMPT.MD\",\"description\":\"\",\"content\":\"x\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"command\",\"name\":\"\",\"description\":\"\",\"content\":\"dot\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"command\",\"name\":\"b\",\"description\":\"\",\"content\":\"b\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"command\",\"name\":\"go\",\"description\":\"Go\",\"content\":\"Run $1\\n\",\"metadata\":{\"argument-hint\":\"[x]\"},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "native agent with broken YAML",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "---\na: b: c\n---\n"
+   ]
+  ],
+  "error": "incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line at line 2, column 5:\n    a: b: c\n        ^"
+ },
+ {
+  "name": "native agent in an unknown language",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "---toml\na = 1\n---\n"
+   ]
+  ],
+  "error": "gray-matter engine \"toml\" is not registered"
+ },
+ {
+  "name": "native agent as JSON",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "---json\n{\"name\":\"j\",\"k\":1}\n---\nx"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"agent\",\"name\":\"j\",\"description\":\"\",\"content\":\"x\",\"metadata\":{\"k\":1},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "native agent as broken JSON",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "---json\n{\n---\nx"
+   ]
+  ],
+  "held": "JSON error text"
+ },
+ {
+  "name": "native agent as JavaScript",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "---js\n({})\n---\nx"
+   ]
+  ],
+  "held": "engine"
+ },
+ {
+  "name": "native agent with invalid bytes",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/a.md",
+    "base64",
+    "Yf8="
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "native hooks",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "hooks.json",
+    "utf8",
+    "{\"hooks\":{\"1\":[{\"command\":\"n\"}],\"PreToolUse\":[{\"matcher\":\"Bash|Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"./hooks/x.sh\",\"timeout\":5,\"statusMessage\":\"Checking\"},{\"type\":\"prompt\"}]}],\"Stop\":[{\"command\":\"echo 1\",\"commandWindows\":\"echo w\"},{\"command\":\"echo 2\"}],\"Bad\":{}}}"
+   ],
+   [
+    "hooks/hooks.json",
+    "utf8",
+    "{\"hooks\":{\"1\":[{\"command\":\"n\"}],\"PreToolUse\":[{\"matcher\":\"Bash|Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"./hooks/x.sh\",\"timeout\":5,\"statusMessage\":\"Checking\"},{\"type\":\"prompt\"}]}],\"Stop\":[{\"command\":\"echo 1\",\"commandWindows\":\"echo w\"},{\"command\":\"echo 2\"}],\"Bad\":{}}}"
+   ],
+   [
+    "hooks/sub/more.json",
+    "utf8",
+    "{\"hooks\":{}}"
+   ],
+   [
+    "hooks/broken.json",
+    "utf8",
+    "{"
+   ],
+   [
+    "hooks/x.sh",
+    "utf8",
+    "#!/bin/sh\n"
+   ],
+   [
+    "hooks/.json",
+    "utf8",
+    "{}"
+   ],
+   [
+    "hooks/Up.JSON",
+    "utf8",
+    "{}"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"hook\",\"name\":\"1-1\",\"description\":\"\",\"content\":\"n\",\"metadata\":{\"event\":\"1\",\"script\":\"n\",\"hook_entry\":{\"command\":\"n\"}},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"PreToolUse-Bash-Edit\",\"description\":\"Checking\",\"content\":\"./hooks/x.sh\",\"metadata\":{\"event\":\"PreToolUse\",\"script\":\"./hooks/x.sh\",\"hook_entry\":{\"type\":\"command\",\"command\":\"./hooks/x.sh\",\"timeout\":5,\"statusMessage\":\"Checking\"},\"timeout\":5,\"matcher\":\"Bash|Edit\"},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"Stop-1\",\"description\":\"\",\"content\":\"echo 1\",\"metadata\":{\"event\":\"Stop\",\"script\":\"echo 1\",\"hook_entry\":{\"command\":\"echo 1\",\"commandWindows\":\"echo w\"},\"commandWindows\":\"echo w\"},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"Stop-2\",\"description\":\"\",\"content\":\"echo 2\",\"metadata\":{\"event\":\"Stop\",\"script\":\"echo 2\",\"hook_entry\":{\"command\":\"echo 2\"}},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"broken\",\"description\":\"\",\"content\":\"{\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"1-1\",\"description\":\"\",\"content\":\"n\",\"metadata\":{\"event\":\"1\",\"script\":\"n\",\"hook_entry\":{\"command\":\"n\"}},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"PreToolUse-Bash-Edit\",\"description\":\"Checking\",\"content\":\"./hooks/x.sh\",\"metadata\":{\"event\":\"PreToolUse\",\"script\":\"./hooks/x.sh\",\"hook_entry\":{\"type\":\"command\",\"command\":\"./hooks/x.sh\",\"timeout\":5,\"statusMessage\":\"Checking\"},\"timeout\":5,\"matcher\":\"Bash|Edit\"},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"Stop-1\",\"description\":\"\",\"content\":\"echo 1\",\"metadata\":{\"event\":\"Stop\",\"script\":\"echo 1\",\"hook_entry\":{\"command\":\"echo 1\",\"commandWindows\":\"echo w\"},\"commandWindows\":\"echo w\"},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"Stop-2\",\"description\":\"\",\"content\":\"echo 2\",\"metadata\":{\"event\":\"Stop\",\"script\":\"echo 2\",\"hook_entry\":{\"command\":\"echo 2\"}},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"sub-more\",\"description\":\"\",\"content\":\"{\\\"hooks\\\":{}}\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "native hooks with a lone surrogate",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "hooks.json",
+    "utf8",
+    "{\"hooks\":{\"Stop\":[{\"command\":\"\\ud800\"}]}}"
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "markdown components",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/instructions/main.md",
+    "utf8",
+    "---\nname: Main\ndescription: d\npaths:\n  - a\n---\nInstructions\n"
+   ],
+   [
+    "com.harnesstap/instructions/sub/no.md",
+    "utf8",
+    "x"
+   ],
+   [
+    "com.harnesstap/rules/r.md",
+    "utf8",
+    "Rule\n"
+   ],
+   [
+    "com.harnesstap/rules/.md",
+    "utf8",
+    "x"
+   ],
+   [
+    "com.harnesstap/rules/z.mdc",
+    "utf8",
+    "x"
+   ],
+   [
+    "com.harnesstap/agents/a.md",
+    "utf8",
+    "---\nname: Rev\ndescription: Reviews\nmodel: opus\ntools: [Read, Grep]\n10: ten\n2: two\nwhen: 2024-01-02\nnested: {b: 1, a: ~}\n---\nBe careful.\n"
+   ],
+   [
+    "com.harnesstap/commands/c.md",
+    "utf8",
+    "c"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"instruction\",\"name\":\"Main\",\"description\":\"d\",\"content\":\"Instructions\\n\",\"metadata\":{\"paths\":[\"a\"]},\"source\":\"ap-package\"},{\"type\":\"rule\",\"name\":\"r\",\"description\":\"\",\"content\":\"Rule\\n\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"Rev\",\"description\":\"Reviews\",\"content\":\"Be careful.\\n\",\"metadata\":{\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"tools\":[\"Read\",\"Grep\"],\"when\":\"2024-01-02T00:00:00.000Z\",\"nested\":{\"b\":1,\"a\":null}},\"source\":\"ap-package\"},{\"type\":\"command\",\"name\":\"c\",\"description\":\"\",\"content\":\"c\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "markdown component with broken YAML",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/rules/r.md",
+    "utf8",
+    "---\na: [\n---\n"
+   ]
+  ],
+  "error": "unexpected end of the stream within a flow collection at line 3, column 1:\n    \n    ^"
+ },
+ {
+  "name": "TOML components",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/hooks.toml",
+    "utf8",
+    "[[hooks]]\nname = \"h\"\ncontent = \"echo\"\nevent = \"Stop\"\ntimeout = 5\nratio = 1.5\n[hooks.hook_entry]\ncommand = \"echo\"\n[[hooks]]\nevent = \"no name\"\n[[hooks]]\nname = \"typed\"\ndescription = 3\ncontent = true\n"
+   ],
+   [
+    "com.harnesstap/permissions.toml",
+    "utf8",
+    "[[permissions]]\nname = \"p\"\ndescription = \"d\"\nallow = [\"Read\", \"Bash(ls)\"]\n10 = 1\n2 = 2\nnan = nan\n"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "[vars]\nB = \"2\"\nA = \"\"\nN = 1.0\nF = 1.25\nZ = -0.0\nT = true\na = \"low\"\n"
+   ],
+   [
+    "com.harnesstap/model.toml",
+    "utf8",
+    "modelConfig = [{ name = \"m\", model = \"x\" }, 3, { name = 4 }]\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"hook\",\"name\":\"h\",\"description\":\"\",\"content\":\"echo\",\"metadata\":{\"event\":\"Stop\",\"timeout\":5,\"ratio\":1.5,\"hook_entry\":{\"command\":\"echo\"}},\"source\":\"ap-package\"},{\"type\":\"hook\",\"name\":\"typed\",\"description\":\"\",\"content\":\"\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"permission\",\"name\":\"p\",\"description\":\"d\",\"content\":\"\",\"metadata\":{\"2\":2,\"10\":1,\"allow\":[\"Read\",\"Bash(ls)\"],\"nan\":null},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"A\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"A\",\"value\":\"\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"B\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"B\",\"value\":\"2\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"F\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"F\",\"value\":\"1.25\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"N\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"N\",\"value\":\"1\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"T\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"T\",\"value\":\"true\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"Z\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"Z\",\"value\":\"0\"},\"source\":\"ap-package\"},{\"type\":\"env_var\",\"name\":\"a\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"key\":\"a\",\"value\":\"low\"},\"source\":\"ap-package\"},{\"type\":\"model_config\",\"name\":\"m\",\"description\":\"\",\"content\":\"\",\"metadata\":{\"model\":\"x\"},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "TOML components of the wrong type",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/hooks.toml",
+    "utf8",
+    "hooks = 1\n"
+   ],
+   [
+    "com.harnesstap/permissions.toml",
+    "utf8",
+    "permissions = \"x\"\n"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "vars = [1]\n"
+   ],
+   [
+    "com.harnesstap/model.toml",
+    "utf8",
+    ""
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "TOML error",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/hooks.toml",
+    "utf8",
+    "[[hooks]\n"
+   ]
+  ],
+  "held": "TOML"
+ },
+ {
+  "name": "TOML byte order mark",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "﻿[vars]\nA = \"1\"\n"
+   ]
+  ],
+  "held": "TOML"
+ },
+ {
+  "name": "TOML unsafe integer",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/hooks.toml",
+    "utf8",
+    "x = 9007199254740993\n"
+   ]
+  ],
+  "held": "TOML"
+ },
+ {
+  "name": "TOML date",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/hooks.toml",
+    "utf8",
+    "[[hooks]]\nname = \"h\"\nat = 2024-01-02\n"
+   ]
+  ],
+  "held": "date"
+ },
+ {
+  "name": "TOML __proto__",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/permissions.toml",
+    "utf8",
+    "[[permissions]]\nname = \"p\"\n\"__proto__\" = 1\n"
+   ]
+  ],
+  "held": "__proto__"
+ },
+ {
+  "name": "env value nan",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "[vars]\nA = nan\n"
+   ]
+  ],
+  "held": "env value"
+ },
+ {
+  "name": "env value inf",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "[vars]\nA = inf\n"
+   ]
+  ],
+  "held": "env value"
+ },
+ {
+  "name": "env value [1]",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "[vars]\nA = [1]\n"
+   ]
+  ],
+  "held": "env value"
+ },
+ {
+  "name": "env value { a = 1 }",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/env.toml",
+    "utf8",
+    "[vars]\nA = { a = 1 }\n"
+   ]
+  ],
+  "held": "env value"
+ },
+ {
+  "name": "claude config",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/claude.toml",
+    "utf8",
+    "schema = \"s\"\n[marketplaces.acme]\nsource = \"github\"\nrepo = \"a/b\"\n[[plugins]]\nid = \"x@acme\"\nenabled = true\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"claude\":{\"marketplaces\":{\"acme\":{\"source\":\"github\",\"repo\":\"a/b\"}},\"plugins\":[{\"id\":\"x@acme\",\"enabled\":true}]},\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "claude config with a schema only",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/claude.toml",
+    "utf8",
+    "schema = \"s\"\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "claude config that does not parse",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/claude.toml",
+    "utf8",
+    "="
+   ]
+  ],
+  "held": "TOML"
+ },
+ {
+  "name": "__proto__ path",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "__proto__",
+    "utf8",
+    "x"
+   ]
+  ],
+  "held": "__proto__"
+ },
+ {
+  "name": "U+FFFD path",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "a�.txt",
+    "utf8",
+    "x"
+   ]
+  ],
+  "held": "U+FFFD"
+ },
+ {
+  "name": "sorted by UTF-16",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "agents/￮.md",
+    "utf8",
+    "a"
+   ],
+   [
+    "agents/😀.md",
+    "utf8",
+    "b"
+   ],
+   [
+    "agents/Z.md",
+    "utf8",
+    "c"
+   ],
+   [
+    "agents/a.md",
+    "utf8",
+    "d"
+   ],
+   [
+    "agents/é.md",
+    "utf8",
+    "e"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[{\"type\":\"agent\",\"name\":\"Z\",\"description\":\"\",\"content\":\"c\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"a\",\"description\":\"\",\"content\":\"d\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"é\",\"description\":\"\",\"content\":\"e\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"😀\",\"description\":\"\",\"content\":\"b\",\"metadata\":{},\"source\":\"ap-package\"},{\"type\":\"agent\",\"name\":\"￮\",\"description\":\"\",\"content\":\"a\",\"metadata\":{},\"source\":\"ap-package\"}],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ },
+ {
+  "name": "embedded packages are not read",
+  "files": [
+   [
+    "plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/embedded/child/plugin.json",
+    "utf8",
+    "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"demo\",\n  \"version\": \"1.2.3\"\n}"
+   ],
+   [
+    "com.harnesstap/embedded/child/skills/a/SKILL.md",
+    "utf8",
+    "---\nname: a\ndescription: About a\n---\nBody\n"
+   ]
+  ],
+  "parsed": "{\"name\":\"demo\",\"sourceName\":\"demo\",\"version\":\"1.2.3\",\"description\":\"\",\"keywords\":[],\"profile\":false,\"dependencies\":[],\"overrides\":{\"versions\":{},\"resources\":{}},\"needs\":[],\"resources\":[],\"loadReport\":{\"spec\":\"1.0.0\",\"ok\":true,\"name\":\"demo\",\"version\":\"1.2.3\",\"loaded\":{\"skills\":[],\"mcpServers\":[]},\"skipped\":[],\"reported\":[]}}"
+ }
+]
