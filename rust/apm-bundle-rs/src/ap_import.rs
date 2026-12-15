@@ -10,16 +10,22 @@
 //! answered, with its message. A hold can leave content-addressed blobs in `blobs/`, which the
 //! original writes again.
 //!
-//! Held before any write, besides what [`crate::ap_package`] holds:
-//! - an embedded package that is refused;
-//! - an owned install file the original would back up, then replace or remove;
+//! Held before any write: an owned install file the original would back up, then replace or
+//! remove.
+//!
+//! Refused before any write, where the original goes on (ADR-021):
+//! - an embedded package that is refused, or embedded more than [`MAX_DEPTH`] deep;
 //! - a symlink or a file in the place of a folder under the install root, and a dangling
-//!   symlink: the original writes through those links, out of the install root.
+//!   symlink: the original writes through those links, out of the install root;
+//! - what is held above or fails later, once a package of the import has lost an MCP server to
+//!   the checks of [`crate::ap_package`]: the original would import that server.
 //!
 //! The install warnings are dropped, as the original drops them, and so is the `--verbose`
 //! line about `$schema`: a caller holds on `--verbose`, or prints `schema_notice` itself.
 
-use crate::ap_package::{HT_EXTENSION_NAMESPACE, ParsedApPackage, parse_ap_package_files, sorted};
+use crate::ap_package::{
+    HT_EXTENSION_NAMESPACE, ParsedApPackage, REFUSED, parse_ap_package_files, sorted,
+};
 use crate::{
     ApEncoding, ApPackageFile, ApPackageFiles, BundleError, R, js_key_order, js_set, sha256_hex,
     utf16_cmp,
@@ -124,17 +130,62 @@ struct InstallPlan {
     stale_rows: Vec<String>,
 }
 
+/// How deep packages may embed packages.
+const MAX_DEPTH: usize = 8;
+
 /// A package to import, read and checked, with the packages embedded in it.
 struct Package {
     name: String,
+    files: ApPackageFiles,
     parsed: ParsedApPackage,
     install: InstallPlan,
     /// By folder name under `com.harnesstap/embedded/`.
     embedded: Vec<(String, Package)>,
 }
 
+impl Package {
+    /// The original would import an MCP server this port skipped, here or in an embedded package.
+    fn stricter(&self) -> bool {
+        self.parsed.stricter || self.embedded.iter().any(|(_, child)| child.stricter())
+    }
+
+    /// Refuses a link in the way of any install of this import. Before [`Self::plan_installs`],
+    /// so a hold there cannot hide one from the caller.
+    fn check_links(&self, ctx: &Ctx) -> R<()> {
+        for (_, child) in &self.embedded {
+            child.check_links(ctx)?;
+        }
+        let (name, version) = (&self.name, &self.parsed.version);
+        let root = plugin_install_root_path(ctx, name, version);
+        if !std::fs::symlink_metadata(&root).is_ok_and(|meta| meta.is_dir()) {
+            return on_disk(&root).map(|_| ());
+        }
+        let owned = install_rows(ctx, name, version).map_err(held)?;
+        let owned = owned.iter().map(|(path, _)| path);
+        self.files
+            .iter()
+            .map(|(path, _)| path)
+            .chain(owned)
+            .filter(|path| is_contained(path))
+            .try_for_each(|path| in_install_root(&root, path).map(|_| ()))
+    }
+
+    /// Plans the install of this package, after those of the packages embedded in it.
+    fn plan_installs(&mut self, ctx: &Ctx) -> R<()> {
+        for (_, child) in &mut self.embedded {
+            child.plan_installs(ctx)?;
+        }
+        self.install = plan_install(ctx, &self.name, &self.parsed.version, &self.files)?;
+        Ok(())
+    }
+}
+
 fn held(message: impl Into<String>) -> BundleError {
     BundleError::Held(message.into())
+}
+
+fn refused(reason: impl std::fmt::Display) -> BundleError {
+    BundleError::Error(format!("{REFUSED}{reason}"))
 }
 
 // --- install-root.ts ---
@@ -180,9 +231,10 @@ pub fn plugin_install_root_path(ctx: &Ctx, name: &str, version: &str) -> String 
 
 /// `containedDest(root, path) !== undefined`.
 fn is_contained(path: &str) -> bool {
-    !path.contains('\0')
-        && !path.starts_with("..")
-        && !path.split('/').any(|part| matches!(part, "" | "." | ".."))
+    !(path.contains('\0')
+        || path.starts_with("..")
+        || path.split('/').any(|part| matches!(part, "" | "." | ".."))
+        || cfg!(windows) && path.contains('\\'))
 }
 
 enum OnDisk {
@@ -191,12 +243,12 @@ enum OnDisk {
     Other,
 }
 
-/// What is at `path`, holding on a symlink whose target is missing.
+/// What is at `path`, refusing a symlink whose target is missing.
 fn on_disk(path: &str) -> R<OnDisk> {
     match std::fs::symlink_metadata(path) {
         Ok(meta) if meta.is_file() => Ok(OnDisk::File),
         Ok(meta) if meta.is_symlink() && std::fs::metadata(path).is_err() => {
-            Err(held(format!("{path} is a symlink to nothing")))
+            Err(refused(format!("{path} is a symlink to nothing")))
         }
         Ok(_) => Ok(OnDisk::Other),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(OnDisk::Missing),
@@ -204,13 +256,13 @@ fn on_disk(path: &str) -> R<OnDisk> {
     }
 }
 
-/// What is at `relative` under `root`, holding where a folder on the way is something else.
+/// What is at `relative` under `root`, refusing where a folder on the way is something else.
 fn in_install_root(root: &str, relative: &str) -> R<OnDisk> {
     for (at, _) in relative.match_indices('/') {
         let folder = format!("{root}/{}", &relative[..at]);
         match std::fs::symlink_metadata(&folder) {
             Ok(meta) if meta.is_dir() => {}
-            Ok(_) => return Err(held(format!("{folder} is not a folder"))),
+            Ok(_) => return Err(refused(format!("{folder} is not a folder"))),
             Err(e) if e.kind() == ErrorKind::NotFound => return Ok(OnDisk::Missing),
             Err(e) => return Err(held(format!("{folder}: {e}"))),
         }
@@ -337,30 +389,28 @@ fn embedded_packages(files: &ApPackageFiles) -> R<Vec<(String, ApPackageFiles)>>
         .collect())
 }
 
-/// Reads a package and those embedded in it, and plans their installs. Writes nothing.
-fn read_package(
-    ctx: &Ctx,
-    files: &ApPackageFiles,
-    rename: Option<&str>,
-    skip_install: bool,
-) -> R<Package> {
+/// Reads a package and those embedded in it.
+fn read_package(files: &ApPackageFiles, rename: Option<&str>, depth: usize) -> R<Package> {
+    if depth > MAX_DEPTH {
+        return Err(refused(format!(
+            "packages are embedded more than {MAX_DEPTH} deep"
+        )));
+    }
     let parsed = parse_ap_package_files(files)?;
     let mut embedded = Vec::new();
     for (name, files) in embedded_packages(files)? {
-        let package = read_package(ctx, &files, None, skip_install)
-            .map_err(|e| held(format!("embedded package {name}: {e}")))?;
+        let package = read_package(&files, None, depth + 1).map_err(|e| {
+            let reason = e.message();
+            let reason = reason.strip_prefix(REFUSED).unwrap_or(&reason);
+            refused(format!("embedded package {name}: {reason}"))
+        })?;
         embedded.push((name, package));
     }
-    let name = rename.unwrap_or(&parsed.source_name).to_owned();
-    let install = if skip_install {
-        InstallPlan::default()
-    } else {
-        plan_install(ctx, &name, &parsed.version, files)?
-    };
     Ok(Package {
-        name,
+        name: rename.unwrap_or(&parsed.source_name).to_owned(),
+        files: files.clone(),
         parsed,
-        install,
+        install: InstallPlan::default(),
         embedded,
     })
 }
@@ -528,13 +578,35 @@ pub fn import_ap_package_files(
     files: &ApPackageFiles,
     options: &ImportApPackageOptions,
 ) -> R<ImportedPackage> {
-    let package = read_package(ctx, files, options.rename, options.skip_install)?;
+    // Nothing is checked yet where reading fails: never a hold.
+    let mut package = read_package(files, options.rename, 0).map_err(|e| match e {
+        BundleError::Held(reason) => refused(reason),
+        e => e,
+    })?;
+    let stricter = package.stricter();
+    write_package(ctx, &mut package, options).map_err(|e| match e {
+        BundleError::Held(reason) if stricter => refused(reason),
+        e => e,
+    })
+}
+
+/// The import of a package that is read. A failure leaves the library and the files as they were.
+fn write_package(
+    ctx: &Ctx,
+    package: &mut Package,
+    options: &ImportApPackageOptions,
+) -> R<ImportedPackage> {
+    if !options.skip_install {
+        package.check_links(ctx)?;
+        package.plan_installs(ctx)?;
+    }
+    let package = &*package;
     let origin = options.origin.unwrap_or("authored");
     let mut created = CreatedFiles::default();
     ctx.db.exec("SAVEPOINT ht_package_import").map_err(held)?;
-    let result = create(ctx, &package, origin).and_then(|plugin| {
-        fill(ctx, &plugin, &package, origin, false)
-            .and_then(|()| write_installs(&package, &mut created))
+    let result = create(ctx, package, origin).and_then(|plugin| {
+        fill(ctx, &plugin, package, origin, false)
+            .and_then(|()| write_installs(package, &mut created))
             .and_then(|()| ctx.db.exec("RELEASE ht_package_import"))
             .map_err(held)?;
         Ok(plugin)
