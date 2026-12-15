@@ -146,12 +146,9 @@ pub(crate) fn handle_profile_file_diff(
         Err(response) => return Some(response),
     };
     // `process.cwd()`, for `installedPackageForResource` on the MCP servers the profile links.
-    let cwd = std::env::current_dir()
-        .ok()?
-        .into_os_string()
-        .into_string()
-        .ok()?;
-    let (root, expected) = match project_expected_files(&parsed, ctx, Some(&cwd))? {
+    // Without a readable UTF-8 cwd those servers hold, as before; the rest still answers.
+    let cwd = crate::library_resource_files::process_cwd();
+    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
         Ok(found) => found,
         Err(message) => return failed("file_diff_failed", message),
     };
@@ -632,6 +629,9 @@ fn scope_to_hook(content: &str, name: &str) -> Option<String> {
     let mut hooks = parse_hooks_json_content(content, "");
     if hooks.is_empty() {
         let wrapped = emit_rs::json::stringify(&json!({"hooks": document}), "");
+        // The wrap adds a level: hold where `serde_json` now refuses the nesting, instead of
+        // reading it as no hooks.
+        serde_json::from_str::<Value>(&wrapped).ok()?;
         hooks = parse_hooks_json_content(&wrapped, "");
     }
     let needle = name.to_ascii_lowercase();
@@ -788,6 +788,13 @@ mod tests {
     /// text that is not a JSON object comes back unchanged.
     #[test]
     fn scoping_holds_what_it_cannot_match() {
+        // Top-level hook events nested 127 deep: the `{hooks: doc}` wrap reaches 128.
+        let wrapped_deep = format!(
+            "{{\"E\":[{{\"command\":\"a\",\"d\":{}{}}}]}}",
+            "[".repeat(124),
+            "]".repeat(124)
+        );
+        assert_eq!(scope_to_hook(&wrapped_deep, "E-1"), None);
         let deep = format!(
             "{{\"mcpServers\":{{\"srv\":{}{}}}}}",
             "[".repeat(130),
