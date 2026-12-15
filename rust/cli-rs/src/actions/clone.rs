@@ -274,8 +274,14 @@ fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option
     command
         .args(args)
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("GCM_INTERACTIVE", "never")
-        .stdout(Stdio::piped());
+        .env("GCM_INTERACTIVE", "never");
+    // Only `rev-parse` output is read: a helper a clone leaves running with its stdout would
+    // keep the reader waiting past `limit`.
+    if args.contains(&"rev-parse") {
+        command.stdout(Stdio::piped());
+    } else {
+        command.stdout(Stdio::null());
+    }
     for (name, default) in [
         ("GIT_HTTP_LOW_SPEED_LIMIT", "1000"),
         ("GIT_HTTP_LOW_SPEED_TIME", "30"),

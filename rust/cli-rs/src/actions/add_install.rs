@@ -293,12 +293,11 @@ pub(super) fn install(
             }
             Some(Some(target.name))
         })();
-        // Swapped first: a link that fails after it hands back with the same checkout in place
-        // as the original's run will leave.
+        // Links first, then the swap and the commit: a link that fails hands back with the cache
+        // folder untouched, and a failed swap or commit undoes the links.
         let attached = attached?;
-        staged.swap()?;
         let made = make_links(&plan.links)?;
-        if tx.commit().is_err() {
+        if staged.swap().is_none() || tx.commit().is_err() {
             made.undo();
             return None;
         }
