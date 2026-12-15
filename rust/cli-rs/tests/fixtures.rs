@@ -3700,7 +3700,7 @@ struct ProfileRuns {
 }
 
 /// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show`,
-/// `status`, `stash`, `preview` and `use --dry-run` with no database, an empty one, a library of profiles (a project profile, a dirty
+/// `status`, `stash`, `preview` and `use` with no database, an empty one, a library of profiles (a project profile, a dirty
 /// one, frozen versions, one whose latest version lost the tag, shared catalog slugs, extends,
 /// a default environment, a bad date), the same with a non-ASCII name, and active profile
 /// pointers that are set, blank, `empty`, not a string, not JSON, dangling and not a profile,
@@ -3784,8 +3784,9 @@ fn profile_runs_match_the_original() {
     // the action) or an active profile (the capture); `preview` with a `--format` message
     // `failCaught` rewords, of a tagged profile, of `empty`,
     // of an untagged plugin in human output once harnesses are registered, and in the home scope
-    // with Cursor's own skills; `use --dry-run` of an ambiguous name, of `empty`, of a profile that
-    // pins a host plugin, with an option thrown past the action, a policy that prompts, or colors.
+    // with Cursor's own skills; `use` (and `--dry-run`) of an ambiguous name, of `empty`, of a profile
+    // that pins a host plugin, with an option thrown past the action, a policy that prompts, or
+    // colors; a real `use` with `--changes save` or `stash`, and where the status read fails.
     assert_eq!(
         handed_back,
         [
@@ -3860,11 +3861,27 @@ fn profile_runs_match_the_original() {
             "[use] profile use work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[use-mine] profile use servers --dry-run --on-conflict prompt",
             "[use-mine] profile use servers --dry-run --on-conflict prompt --format json",
+            "[go] profile use pinned",
+            "[go] profile use work --on-conflict bogus",
+            "[go] profile use work --on-conflict prompt",
+            "[go] profile use work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[go] profile use work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[go] profile use work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[go] profile use work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[go-edited] profile use team --changes save",
+            "[go-edited] profile use team --changes stash",
+            "[go-missing] profile use work",
+            "[go-missing] profile use missing-dep",
+            "[go-broken] profile use servers",
+            "[go-broken] profile use team",
+            "[go-broken] profile use team --changes discard",
+            "[go-odd] profile use servers",
+            "[go-odd] profile use work",
             "[pv-cursor] profile preview nope",
             "[pv-cursor] profile preview nope --scope both --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 225, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 278, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -5481,7 +5498,6 @@ fn refusal_runs_match_the_original() {
             "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  --project ~",
             "[lib] profile use  --project  .",
-            "[lib] profile use café --no-pull",
             "[lib] profile use empty --dry-run",
             "[lib] profile use nope --dry-run --format xml",
             "[lib] profile use fatal: x --dry-run",
@@ -5500,7 +5516,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 264, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 265, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
