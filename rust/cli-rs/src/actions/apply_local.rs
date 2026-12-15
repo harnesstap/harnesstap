@@ -547,6 +547,10 @@ fn run(
     {
         return None;
     }
+    // `preparePluginPinsForApply` registers the declared marketplaces and installs from them.
+    if bundle.claude.is_some() {
+        return None;
+    }
     for warning in &bundle.resolution.warnings {
         out.warn(warning);
     }

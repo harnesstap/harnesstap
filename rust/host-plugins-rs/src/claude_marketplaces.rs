@@ -237,6 +237,33 @@ pub fn claude_marketplace_entry_owner(
     Ok(Owner::HarnessTap)
 }
 
+/// `harnessTapRegisteredSources(homeRoot, knownRaw)`: the `source` of each entry of
+/// `knownRaw` (`known_marketplaces.json` text) that HarnessTap wrote and nothing changed since.
+/// Text that does not parse, or is not an object, has none.
+pub fn harness_tap_registered_sources(
+    env: &dyn db_rs::paths::Env,
+    home_root: &str,
+    known_raw: Option<&str>,
+) -> Result<Map<String, Value>, String> {
+    let mut sources = Map::new();
+    let Some(text) = known_raw.filter(|t| !t.is_empty()) else {
+        return Ok(sources);
+    };
+    let Some(Value::Object(known)) = parse_json(CLAUDE_KNOWN_MARKETPLACES_PATH, text)? else {
+        return Ok(sources);
+    };
+    for (marketplace, entry) in &known {
+        if !entry.get("source").is_some_and(Value::is_object) {
+            continue;
+        }
+        if claude_marketplace_entry_owner(env, home_root, marketplace, entry)? == Owner::HarnessTap
+        {
+            sources.insert(marketplace.clone(), entry["source"].clone());
+        }
+    }
+    Ok(sources)
+}
+
 fn warning(path: &str, category: &str, message: String) -> Value {
     json!({
         "harness": "claude-code",

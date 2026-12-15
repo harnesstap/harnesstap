@@ -148,12 +148,29 @@ fn js_order(a: &str, b: &str) -> std::cmp::Ordering {
 
 /// `parseRecord`: the record in a `managed_entries` cell, or none when it is
 /// empty, not JSON, or not an object. A value that is not a list is left out,
-/// and a list keeps only its strings.
-fn parse_record(raw: Option<&str>) -> Option<KeyedHashes> {
-    let raw = raw.filter(|r| !r.is_empty())?;
-    let parsed: serde_json::Value = serde_json::from_str(raw).ok()?;
-    let object = parsed.as_object()?;
-    Some(
+/// and a list keeps only its strings. `Err` where `JSON.parse` may read what
+/// `serde_json` refuses (a lone surrogate escape, a number past `f64`).
+fn parse_record(raw: Option<&str>) -> Result<Option<KeyedHashes>> {
+    let Some(raw) = raw.filter(|r| !r.is_empty()) else {
+        return Ok(None);
+    };
+    let parsed: serde_json::Value = match serde_json::from_str(raw) {
+        Ok(parsed) => parsed,
+        Err(e)
+            if ["surrogate", "hex escape", "out of range"]
+                .iter()
+                .any(|m| e.to_string().contains(m)) =>
+        {
+            return Err(format!(
+                "managed_entries that only JSON.parse may read ({e})"
+            ));
+        }
+        Err(_) => return Ok(None),
+    };
+    let Some(object) = parsed.as_object() else {
+        return Ok(None);
+    };
+    Ok(Some(
         object
             .iter()
             .filter_map(|(key, hashes)| {
@@ -166,28 +183,29 @@ fn parse_record(raw: Option<&str>) -> Option<KeyedHashes> {
                 ))
             })
             .collect(),
-    )
+    ))
 }
 
 /// `managedEntryRecordsAt`: per path under `root_path`, the entries HarnessTap
 /// recorded for `platform_id` the last time it wrote there (the union over the
 /// path's ownership rows). A path whose rows hold no record is left out, so
-/// its live entries are all kept.
+/// its live entries are all kept. `Err` when the rows cannot be read: the
+/// original reads none after a query error, but rusqlite also fails on a cell
+/// better-sqlite3 reads (a blob), so the caller holds rather than drop records.
 pub fn managed_entry_records_at(
     ctx: &Ctx,
     root_path: &str,
     platform_id: &str,
-) -> serde_json::Map<String, serde_json::Value> {
+) -> Result<serde_json::Map<String, serde_json::Value>> {
     let rows: Vec<(String, Option<String>)> = all(
         ctx.db,
         "SELECT path, managed_entries FROM resource_materializations\n     WHERE root_path = ? AND platform_id = ? AND managed_entries IS NOT NULL\n     ORDER BY path, id",
         [root_path, platform_id],
         |row| Ok((row.get(0)?, row.get(1)?)),
-    )
-    .unwrap_or_default();
+    )?;
     let mut paths: Vec<(String, KeyedHashes)> = Vec::new();
     for (path, raw) in rows {
-        let Some(record) = parse_record(raw.as_deref()) else {
+        let Some(record) = parse_record(raw.as_deref())? else {
             continue;
         };
         if paths.last().is_none_or(|(p, _)| *p != path) {
@@ -224,7 +242,7 @@ pub fn managed_entry_records_at(
         }
         records.insert(path, serde_json::Value::Object(record));
     }
-    records
+    Ok(records)
 }
 
 /// `setManagedEntriesAt`: save `record` on every ownership row of `path` (what
@@ -401,4 +419,39 @@ pub fn replace_materializations_for_platform(
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn managed_entry_records_fail_where_rows_cannot_be_read() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        let db = db_rs::connection::Db::from_connection(conn, ":memory:");
+        let env = |_: &str| None;
+        let ctx = Ctx {
+            db: &db,
+            env: &env,
+            clock: &crate::SystemClock,
+            ids: &crate::UlidIds,
+        };
+        // No table: the original reads no rows; the caller holds.
+        assert!(managed_entry_records_at(&ctx, "/r", "claude-code").is_err());
+        db.exec(
+            "CREATE TABLE resource_materializations (id TEXT, root_path TEXT, platform_id TEXT, path TEXT, managed_entries TEXT);
+             INSERT INTO resource_materializations VALUES ('1', '/r', 'claude-code', 'a.json', '{\"k\":[\"h\"]}')",
+        )
+        .unwrap();
+        let ok = managed_entry_records_at(&ctx, "/r", "claude-code").unwrap();
+        assert_eq!(ok["a.json"], serde_json::json!({ "k": ["h"] }));
+        // A lone surrogate escape only JSON.parse reads.
+        db.exec(r#"INSERT INTO resource_materializations VALUES ('2', '/r', 'claude-code', 'b.json', '{"k":["\ud800"]}')"#)
+            .unwrap();
+        assert!(managed_entry_records_at(&ctx, "/r", "claude-code").is_err());
+        // A blob better-sqlite3 hands over as a Buffer, which rusqlite will not read as text.
+        db.exec("DELETE FROM resource_materializations WHERE id = '2'; INSERT INTO resource_materializations VALUES ('3', '/r', 'claude-code', 'c.json', X'7B7D')")
+            .unwrap();
+        assert!(managed_entry_records_at(&ctx, "/r", "claude-code").is_err());
+    }
 }

@@ -332,7 +332,7 @@ fn call(ctx: &Ctx, home: &str, cwd: &str, f: &str, a: &[Value]) -> Result<Value>
             resource_materialization::list_materializations_for_root(ctx, &str_arg(0)),
         ),
         "managedEntryRecordsAt" => Value::Object(
-            resource_materialization::managed_entry_records_at(ctx, &str_arg(0), &str_arg(1)),
+            resource_materialization::managed_entry_records_at(ctx, &str_arg(0), &str_arg(1))?,
         ),
         "setManagedEntriesAt" => {
             resource_materialization::set_managed_entries_at(

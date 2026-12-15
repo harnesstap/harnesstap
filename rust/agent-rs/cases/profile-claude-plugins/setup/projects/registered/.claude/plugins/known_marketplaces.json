@@ -1,0 +1,10 @@
+{
+  "mkt": {
+    "source": {
+      "source": "directory",
+      "path": "/tmp/ht-agent-projects/profile-claude-plugins/registered/.claude/plugins/marketplaces/mkt"
+    },
+    "installLocation": "/tmp/ht-agent-projects/profile-claude-plugins/registered/.claude/plugins/marketplaces/mkt",
+    "lastUpdated": "2026-01-01T00:00:00.000Z"
+  }
+}

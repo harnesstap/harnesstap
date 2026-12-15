@@ -3,8 +3,10 @@
 //! settings and the live files the serializers merge into).
 //!
 //! Held (an error with `HELD_PREFIX`; nothing here writes, so a hold changes nothing):
-//! - a Claude Code `claudeConfig` (`applyClaudePluginExtensions`) and the global registration
-//!   prune (`pruneLeavingClaudeRegistrations`);
+//! - the global Claude Code registration prune (`pruneLeavingClaudeRegistrations`), and what
+//!   `claude_plugin_extensions` holds of a Claude Code `claudeConfig`;
+//! - managed entry records the database cannot read (the original reads none there, but a
+//!   rusqlite type error may also be a row it reads);
 //! - native agent plugins turned on for Codex or Copilot CLI (`native-agent-plugins.ts`);
 //! - a Claude Code or Cursor global resource that may be bundled in an installed host plugin
 //!   (`hostPluginPinIsInstalled` reads host plugin installs, not ported);
@@ -16,6 +18,7 @@
 
 use crate::HELD_PREFIX;
 use crate::base::{SerializeOptions, SerializerTarget};
+use crate::claude_plugin_extensions::apply_claude_plugin_extensions;
 use crate::environment_cascade::merge_resolved_environment_into_resources;
 use crate::js::JsResult;
 use crate::platform_serializers::{ResourcePaths, get_platform_serializer};
@@ -523,7 +526,8 @@ pub fn generate_files(
         let emit = resolve_installed_mcp_resources(ctx, emit, options.cwd)?;
         // The original passes the records only when there are some; the serializers look a
         // path up in them, so an empty map reads the same.
-        let records = managed_entry_records_at(ctx, project_root, pid);
+        let records = managed_entry_records_at(ctx, project_root, pid)
+            .map_err(|e| held(format!("reading the managed entry records failed ({e})")))?;
         let surface = RefCell::new(warnings);
         let files = serializer.serialize(
             &emit,
@@ -538,11 +542,12 @@ pub fn generate_files(
                 skill_cursor_mode: options.skill_cursor_mode,
             },
         )?;
-        if pid == "claude-code" && truthy(options.claude_config) {
-            return Err(held(
-                "with a Claude Code plugin config (claude-plugin-extensions.ts is not ported)",
-            ));
-        }
+        let files = match options.claude_config {
+            Some(config) if pid == "claude-code" && truthy(Some(config)) => {
+                apply_claude_plugin_extensions(ctx.env, files, config, project_root)?
+            }
+            _ => files,
+        };
         if pid == "claude-code"
             && target == SerializerTarget::Global
             && options.replaces_harnesstap_registrations == Some(true)
