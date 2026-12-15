@@ -4,10 +4,11 @@
 //! `discoverSkillPackage` (`src/services/skill-discovery.ts`).
 //!
 //! Answered: a clone that fails, a repository that is not a skill package, `--list` (human or
-//! JSON) and a run with no scope that does not prompt ("Scope required"). The rest is decided
-//! from the options and handed back before anything is cloned: `--global` or `--project` (the
-//! install), `--harness`, a run that may prompt, a human `--list` the original would print in
-//! color and a `--list` under a locale other than C, POSIX or English. Past the clone, Rust
+//! JSON) and a run with no scope that does not prompt ("Scope required"). `--global` or
+//! `--project` go to the install (`add_install`). The rest is decided from the options and
+//! handed back before anything is cloned: `--harness` with no scope, a run that may prompt, a
+//! human `--list` the original would print in color and a `--list` under a locale other than C,
+//! POSIX or English. Past the clone, Rust
 //! still hands back (and the original clones again) on a link in the checkout, a name that is
 //! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
 //! or catalog copy and a database that does not open.
@@ -20,7 +21,7 @@ use emit_rs::js::{trim, truthy};
 use serde_json::{Value, json};
 use ui_rs::{Token, render_subheader};
 
-use super::clone::{Refreshed, github_token, refresh};
+use super::clone::{Refreshed, Staged, github_token, refresh, stage};
 use super::resource::wizard;
 use super::{Ctx, Printed, fail, print_json, theme, thrown};
 use crate::commander::ActionCall;
@@ -29,11 +30,12 @@ use crate::commander::ActionCall;
 const SKILL_ROOTS: [&str; 2] = ["skills", ".agents/skills"];
 
 /// `DiscoveredSkill`.
-struct Skill {
-    name: String,
+pub(super) struct Skill {
+    pub(super) name: String,
     description: String,
-    category: String,
-    dir: String,
+    pub(super) category: String,
+    /// `skillDirRelative`.
+    pub(super) dir: String,
 }
 
 /// The GitHub shorthand `owner/repo` (a source that is not a path on disk).
@@ -49,26 +51,12 @@ pub(super) fn from_github(
     let flag = |key| opt(key).is_some_and(truthy);
     let list = flag("list");
     if list {
-        if !json && !ctx.answers(true) {
+        if (!json && !ctx.answers(true)) || !root_locale(ctx) {
             return None;
         }
-        // The skills are sorted with `localeCompare`, which follows the locale; `collate_rs`
-        // has the root order (`C`, `POSIX`, English).
-        let root_order = |v: &str| {
-            v.is_empty() || v == "C" || v == "POSIX" || v.starts_with("C.") || v.starts_with("en")
-        };
-        let locale = ["LC_ALL", "LC_COLLATE", "LC_MESSAGES", "LANG"];
-        if locale
-            .iter()
-            .any(|n| ctx.host.var(n).is_some_and(|v| !root_order(&v)))
-        {
-            return None;
-        }
-    } else if flag("global")
-        || opt("project").is_some()
-        || opt("harness").is_some()
-        || (!flag("yes") && wizard(ctx, json))
-    {
+    } else if flag("global") || opt("project").is_some() {
+        return super::add_install::install(call, ctx, source, owner, repo, json);
+    } else if opt("harness").is_some() || (!flag("yes") && wizard(ctx, json)) {
         return None;
     }
     let skills = match checkout(ctx, owner, repo)? {
@@ -119,25 +107,83 @@ pub(super) fn from_github(
     Some(out)
 }
 
+/// Whether `localeCompare` sorts in the root order `collate_rs` has (`C`, `POSIX`, English):
+/// it follows the locale.
+pub(super) fn root_locale(ctx: &Ctx) -> bool {
+    let root_order = |v: &str| {
+        v.is_empty() || v == "C" || v == "POSIX" || v.starts_with("C.") || v.starts_with("en")
+    };
+    ["LC_ALL", "LC_COLLATE", "LC_MESSAGES", "LANG"]
+        .iter()
+        .all(|n| ctx.host.var(n).is_none_or(|v| root_order(&v)))
+}
+
 /// `resolveSkillPackageCheckout` of a GitHub shorthand: the skills, or what it throws.
 fn checkout(ctx: &Ctx, owner: &str, repo: &str) -> Option<Result<Vec<Skill>, Printed>> {
     let token = github_token(ctx)?;
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    let target = format!("{dir}/cache/sources/{owner}/{repo}");
-    let url = format!("https://github.com/{owner}/{repo}.git");
+    let (url, target) = source_paths(ctx, owner, repo);
     let inspect = |root: &str| classify(root, repo);
     Some(
         match refresh(ctx, &url, &target, token.as_deref(), inspect)? {
-            Refreshed::Failed(message) => Err(fail(
-                &message,
-                &["Check the URL, or sign in with ht github login if it's private."],
-            )),
-            Refreshed::Done(Err(primary)) => Err(thrown(&format!(
-                "Source is not a skill package (detected: {primary}). Use a repo with skills/ or .agents/skills/ containing SKILL.md files."
-            ))),
+            Refreshed::Failed(message) => Err(unreachable(&message)),
+            Refreshed::Done(Err(primary)) => Err(not_a_package(primary)),
             Refreshed::Done(Ok(skills)) => Ok(skills),
         },
     )
+}
+
+/// The clone URL and the cache folder of `owner/repo`.
+fn source_paths(ctx: &Ctx, owner: &str, repo: &str) -> (String, String) {
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    (
+        format!("https://github.com/{owner}/{repo}.git"),
+        format!("{dir}/cache/sources/{owner}/{repo}"),
+    )
+}
+
+/// A clone that fails.
+fn unreachable(message: &str) -> Printed {
+    fail(
+        message,
+        &["Check the URL, or sign in with ht github login if it's private."],
+    )
+}
+
+fn not_a_package(primary: &str) -> Printed {
+    thrown(&format!(
+        "Source is not a skill package (detected: {primary}). Use a repo with skills/ or .agents/skills/ containing SKILL.md files."
+    ))
+}
+
+/// [`checkout`] for a run that decides more before the checkout replaces the cache folder:
+/// the staged checkout and its skills, or what the original throws (after the swap, as there).
+/// Hands back on any link in the checkout (but its `.git`): such a run reads every skill folder.
+pub(super) fn staged_checkout(
+    ctx: &Ctx,
+    owner: &str,
+    repo: &str,
+) -> Option<Result<(Staged, Vec<Skill>), Printed>> {
+    let token = github_token(ctx)?;
+    let (url, target) = source_paths(ctx, owner, repo);
+    let staged = match stage(ctx, &url, &target, token.as_deref())? {
+        Ok(staged) => staged,
+        Err(message) => return Some(Err(unreachable(&message))),
+    };
+    let found = match has_link(staged.root(), 0) {
+        Some(false) => classify(staged.root(), repo),
+        _ => None,
+    };
+    match found {
+        None => {
+            staged.discard();
+            None
+        }
+        Some(Err(primary)) => {
+            staged.swap()?;
+            Some(Err(not_a_package(primary)))
+        }
+        Some(Ok(skills)) => Some(Ok((staged, skills))),
+    }
 }
 
 /// `plugin create <name> --from <source>` (`handlePluginCreateCommand`) past the name checks,

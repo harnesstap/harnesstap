@@ -106,12 +106,41 @@ pub(super) fn refresh<T>(
     token: Option<&str>,
     inspect: impl FnOnce(&str) -> Option<T>,
 ) -> Option<Refreshed<T>> {
+    let staged = match stage(ctx, url, target, token)? {
+        Ok(staged) => staged,
+        Err(message) => return Some(Refreshed::Failed(message)),
+    };
+    let Some(found) = inspect(staged.root()) else {
+        staged.discard();
+        return None;
+    };
+    staged.swap()?;
+    Some(Refreshed::Done(found))
+}
+
+/// A checkout cloned to `<target>.incoming`, not in place yet.
+pub(super) struct Staged {
+    staging: String,
+    target: String,
+    /// The first folder `mkdirSync` made: what [`Staged::discard`] removes.
+    made: Option<PathBuf>,
+    /// `rev-parse HEAD`.
+    pub(super) sha: String,
+}
+
+/// The clone and `rev-parse` of `refreshGitSource`: the staged checkout, or the error message.
+/// `None` when the staging folder cannot be made.
+pub(super) fn stage(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+) -> Option<Result<Staged, String>> {
     let staging = format!("{target}.incoming");
     let staged = Path::new(&staging);
     if !staged.is_absolute() {
         return None;
     }
-    // The first folder `mkdirSync` makes: what a hand-back removes.
     let made: Option<PathBuf> = staged
         .ancestors()
         .take_while(|p| fs::symlink_metadata(p).is_err())
@@ -124,52 +153,78 @@ pub(super) fn refresh<T>(
     }
     fs::create_dir_all(staged).ok()?;
     let limit = timeout(ctx);
-    let failed = || {
-        let _ = fs::remove_dir_all(staged);
-        Some(Refreshed::Failed(format!("Couldn't reach {url}.")))
-    };
-    let ok = |args: &[&str], limit| git(ctx, token, args, limit).is_some_and(|(ok, _)| ok);
+    let run = |args: &[&str], limit| git(ctx, token, args, limit).filter(|(ok, _)| *ok);
     // `rev-parse` is no network call: its limit is the caller's 60 s, which
-    // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`,
-    // which no answered run reaches yet.
-    if !ok(&["clone", "--depth", "1", url, &staging], limit)
-        || !ok(
+    // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`.
+    let sha = match run(&["clone", "--depth", "1", url, &staging], limit).and_then(|_| {
+        run(
             &["-C", &staging, "rev-parse", "HEAD"],
             Duration::from_secs(60),
         )
-    {
-        return failed();
+    }) {
+        Some((_, stdout)) => trim(&stdout).to_owned(),
+        None => {
+            let _ = fs::remove_dir_all(staged);
+            return Some(Err(format!("Couldn't reach {url}.")));
+        }
+    };
+    Some(Ok(Staged {
+        target: target.to_owned(),
+        staging,
+        made,
+        sha,
+    }))
+}
+
+impl Staged {
+    /// Where the checkout is until [`Staged::swap`].
+    pub(super) fn root(&self) -> &str {
+        &self.staging
     }
-    let Some(found) = inspect(&staging) else {
-        // The staging folder, then each folder `mkdirSync` made, while it is empty.
+
+    /// A hand-back: the staging folder, then each folder `mkdirSync` made, while it is empty.
+    pub(super) fn discard(&self) {
+        let staged = Path::new(&self.staging);
         let _ = fs::remove_dir_all(staged);
-        if let Some(made) = made.as_deref() {
+        if let Some(made) = self.made.as_deref() {
             for dir in staged.ancestors().skip(1) {
                 if !dir.starts_with(made) || fs::remove_dir(dir).is_err() {
                     break;
                 }
             }
         }
-        return None;
-    };
-    let backup = format!("{target}.previous");
-    let (backup, target_path) = (Path::new(&backup), Path::new(target));
-    if backup.exists() {
-        let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
     }
-    if target_path.exists() {
-        fs::rename(target_path, backup).ok()?;
+
+    /// The checkout replaces `target` through `.previous`, keeping the old `catalog.json`. The
+    /// catalog is copied into the staged checkout first, so nothing can fail once `target` has
+    /// moved but its rename back.
+    pub(super) fn swap(&self) -> Option<()> {
+        let (staged, target) = (Path::new(&self.staging), Path::new(&self.target));
+        let backup = format!("{}.previous", self.target);
+        let backup = Path::new(&backup);
+        if backup.exists() {
+            let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
+        }
+        let previous_catalog = target.join("catalog.json");
+        let next_catalog = staged.join("catalog.json");
+        if previous_catalog.exists() && !next_catalog.exists() {
+            fs::copy(&previous_catalog, &next_catalog).ok()?;
+        }
+        let moved = target.exists();
+        if moved {
+            fs::rename(target, backup).ok()?;
+        }
+        if fs::rename(staged, target).is_err() {
+            if moved {
+                let _ = fs::rename(backup, target);
+            }
+            return None;
+        }
+        if backup.exists() {
+            let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
+        }
+        Some(())
     }
-    fs::rename(staged, target_path).ok()?;
-    let previous_catalog = backup.join("catalog.json");
-    let next_catalog = target_path.join("catalog.json");
-    if previous_catalog.exists() && !next_catalog.exists() {
-        fs::copy(&previous_catalog, &next_catalog).ok()?;
-    }
-    if backup.exists() {
-        let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
-    }
-    Some(Refreshed::Done(found))
 }
 
 /// `resolveCommandTimeoutMs` of a git network call: `HARNESSTAP_GIT_TIMEOUT_SECONDS`, else 60 s.
@@ -219,8 +274,14 @@ fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option
     command
         .args(args)
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("GCM_INTERACTIVE", "never")
-        .stdout(Stdio::null());
+        .env("GCM_INTERACTIVE", "never");
+    // Only `rev-parse` output is read: a helper a clone leaves running with its stdout would
+    // keep the reader waiting past `limit`.
+    if args.contains(&"rev-parse") {
+        command.stdout(Stdio::piped());
+    } else {
+        command.stdout(Stdio::null());
+    }
     for (name, default) in [
         ("GIT_HTTP_LOW_SPEED_LIMIT", "1000"),
         ("GIT_HTTP_LOW_SPEED_TIME", "30"),
