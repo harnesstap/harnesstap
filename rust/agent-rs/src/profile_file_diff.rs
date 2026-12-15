@@ -19,6 +19,7 @@
 //! path, a project folder with a git `origin` or a stored snapshot, a name `decodeURIComponent`
 //! rejects, a path or project path holding U+FFFD, and a library that cannot be read.
 
+use apm_rs::hook_serialization::parse_hooks_json_content;
 use emit_rs::js::trim;
 use fs_layer_rs::merged_host_config::is_mergeable_host_config_path;
 use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
@@ -617,7 +618,6 @@ fn scope_to_permission(content: &str, name: &str) -> Option<String> {
 
 /// `scopeToHook` (`host-config-resource-detail.ts`), on `hookResourcesFromContent`.
 fn scope_to_hook(content: &str, name: &str) -> Option<String> {
-    use apm_rs::hook_serialization::parse_hooks_json_content;
     if parse_json_object(content)?.is_none() {
         return Some(content.to_owned());
     }
