@@ -76,6 +76,7 @@ const unicode = [
 
 // `profile use --dry-run`: the library above with harnesses registered, a profile that pins a
 // marketplace plugin, one whose dependency is missing, one with an MCP server.
+const servers = ["profile", "use", "servers", "--on-conflict", "replace"];
 const usable = [
   library,
   `INSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '["claude-code","cursor","codex"]', '${AT}');`,
@@ -137,6 +138,17 @@ const states = {
   // Signed in, and with a registered catalog: nothing changes for a profile the library holds.
   "go-signed": { sql: usable, files: { ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}" } },
   "go-registered": { sql: usable, files: { ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n" } },
+  // `profile status` of a tagged profile: never applied, applied, its files or servers changed
+  // since, files it does not own, a stack that changed, and Cursor's own skills.
+  "st-none": { sql: usable, files: pointer("work") },
+  "st-space": { sql: usable, files: pointer("global default") },
+  "st-applied": { sql: usable, applied: [servers] },
+  "st-edited": { sql: usable, applied: [servers], edits: { ".claude/skills/lint/SKILL.md": "edited\n", ".cursor/skills/lint/SKILL.md": "edited\n" } },
+  "st-mcp": { sql: usable, applied: [servers], edits: { ".cursor/mcp.json": "{\"mcpServers\":{\"files\":{\"command\":\"other\"},\"mine\":{\"command\":\"x\"}}}\n", ".claude.json": "{}\n" } },
+  "st-mine": { sql: usable, files: { ".claude/skills/lint/SKILL.md": "mine\n" }, applied: [["profile", "use", "servers", "--on-conflict", "skip"]] },
+  "st-stack": { sql: usable, applied: [["profile", "use", "work"]], then: `DELETE FROM plugin_resources WHERE resource_id = '${R("DTE")}';` },
+  "st-work": { sql: usable, applied: [["profile", "use", "work"]] },
+  "st-host": { sql: usable, applied: [servers], edits: { ".cursor/skills-cursor/lint/SKILL.md": "---\nname: lint\n---\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -155,6 +167,7 @@ const statusAll = [
   c([...status, "--depth", "bogus", "--check"]), c([...status, "--harness", "bogus"]), c([...status, "--project", "."]),
   c([...status, "--format", "xml"]),
 ];
+const statusSome = [c(status), c([...status, "--check"]), c([...status, "--depth", "fast"]), c([...status, "--depth", "fast", "--check"])];
 const pv = (...rest) => c(["profile", "preview", ...rest]);
 const use = (name, ...rest) => c(["profile", "use", name, "--dry-run", ...rest]);
 const go = (name, ...rest) => c(["profile", "use", name, ...rest]);
@@ -247,6 +260,15 @@ const argvs = {
   "pv-cursor": [pv("nope"), pv("nope", "--scope", "project"), pv("nope", ...both, ...asJson)],
   "go-signed": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
   "go-registered": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
+  "st-none": statusSome,
+  "st-space": [c(status)],
+  "st-applied": [...statusSome, c([...status, "--harness", "cursor"]), c([...status, "--harness", "codex", "--check"]), ...colored(status)],
+  "st-edited": [...statusSome, c([...status, "--harness", "cursor"])],
+  "st-mcp": [...statusSome, c([...status, "--harness", "claude-code"])],
+  "st-mine": statusSome,
+  "st-stack": statusSome,
+  "st-work": [...statusSome, c([...status, "--harness", "cursor"])],
+  "st-host": statusSome,
 };
 
 function normHome(text, home) {
@@ -358,6 +380,7 @@ async function worker() {
       // order the files differently.
       const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
       db.exec("UPDATE global_apply_snapshot_installs SET installed_at = '2024-06-01T00:00:00.' || printf('%03d', rowid) || 'Z'");
+      db.exec(def.then ?? "");
       db.close();
     }
     for (const [path, content] of Object.entries(def.edits ?? {})) {

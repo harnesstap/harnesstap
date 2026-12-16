@@ -262,7 +262,7 @@ fn write_scan_inputs(
 }
 
 /// `isLiveLibraryRef`; `None` where the original would read a property of `null` and throw.
-fn is_live_library_ref(resource: &Resource) -> Option<bool> {
+pub(crate) fn is_live_library_ref(resource: &Resource) -> Option<bool> {
     match &resource.metadata {
         Value::Null => None,
         m => Some(m.get("content_status") == Some(&Value::from("live"))),
