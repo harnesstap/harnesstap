@@ -16,10 +16,11 @@
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
-//! `status --format json` (the whole status payload), `status` for a profile it would dry-run,
+//! `status --format json` (the whole status payload),
 //! `--project`, an invalid `--format`, a full-depth `status` with Claude Code or Cursor plugins
-//! or user data in HOME, or that would record what it finds there, and `status --no-color` with `FORCE_COLOR` set (the status
-//! worker thread prints Node's `NO_COLOR` warning), and what `preview` lists.
+//! or user data in HOME, or that would record what it finds there, `status --no-color` with
+//! `FORCE_COLOR` set (the status worker thread prints Node's `NO_COLOR` warning), and what
+//! `preview` lists.
 
 use std::path::Path;
 

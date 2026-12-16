@@ -135,3 +135,9 @@ Decision: Rust is stricter than the original here, on purpose.
 - No hand-back: a package this port cannot read as the original does (the list is at the top of `apm-bundle-rs/src/ap_package.rs`) is refused with `Package refused: <reason>`. Code that wires the import must not turn that error, or a package with `ParsedApPackage::stricter`, into a hand-back.
 - The import itself (`ap_import.rs`): an embedded package that is refused, or embedded more than 8 deep, refuses the whole import. So does a symlink, or a file in the place of a folder, under the install root: the original writes through it, out of the root. The holds that remain (an owned install file to replace or remove, a library that fails) become refusals once a package of the import lost a server to the checks.
 Consequences: Some packages the original imports are refused or lose a server: an `mcp.json` without `$schema` with an absolute `command` or `cwd` or a plain `http` URL, an `env_file` outside the plugin (`${workspaceFolder}/.env` included), an extension that sets `PLUGIN_ROOT` or `PLUGIN_DATA` (HarnessTap's own export moves those there), a command file named `.md`. The message says why. The copy in `cache/agent-plugins/` keeps the package's own `mcp.json`, skipped servers included, as the original's does: a harness that loads that folder itself makes its own checks. The original keeps its behaviour until v2.0. `tests/package_fixtures.rs` names each recorded package that differs.
+
+## ADR-022: Names in suggested commands are quoted literally
+Status: in force (2026-12-16)
+Context: Messages suggest commands to paste (`Run ht profile use "<name>"`), and a name can hold any character.
+Decision: `shell_quote` puts a name that holds `$`, a backtick or `!` in single quotes. Any other name keeps double quotes.
+Consequences: Recordings with such a name are compared with the single quotes Rust prints.
