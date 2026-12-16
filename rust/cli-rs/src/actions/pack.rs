@@ -27,6 +27,10 @@ pub(super) fn shell_quote(value: &str) -> String {
     if value.chars().all(safe) {
         return value.into();
     }
+    // Stricter than the original (ADR-022): a shell still expands these inside double quotes.
+    if value.contains(['$', '`', '!']) {
+        return format!("'{}'", value.replace('\'', "'\\''"));
+    }
     format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
@@ -157,5 +161,17 @@ mod tests {
         assert_eq!(shell_quote("a b"), "\"a b\"");
         assert_eq!(shell_quote("x\"y\\z"), "\"x\\\"y\\\\z\"");
         assert_eq!(shell_quote("é"), "\"é\"");
+    }
+
+    #[test]
+    fn shell_quote_leaves_nothing_for_the_shell_to_expand() {
+        for value in ["$(id)", "`id`", "a!b", "it's $HOME", "'; id; '$x"] {
+            let quoted = shell_quote(value);
+            let shown = std::process::Command::new("bash")
+                .args(["-c", &format!("printf %s {quoted}")])
+                .output()
+                .unwrap();
+            assert_eq!(String::from_utf8(shown.stdout).unwrap(), value, "{quoted}");
+        }
     }
 }
