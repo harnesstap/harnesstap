@@ -3778,8 +3778,8 @@ fn profile_runs_match_the_original() {
     // What `show` throws past the action (no database, a reserved, unknown, ambiguous or
     // untagged name, an invalid `--format`), `--remote`, a date not in `toISOString`'s
     // form, table text whose width is not measured, `status --format json`, `--project` and an
-    // invalid `--format`, `status` of a tagged profile (the dry run), a full status with Claude
-    // Code or Cursor files in HOME, and the runs where Node warns that
+    // invalid `--format`, a full status that records what it finds in HOME or with Cursor's own
+    // skills there, and the runs where Node warns that
     // `NO_COLOR` is ignored; `stash` with an invalid `--format` or `--on-conflict` (thrown past
     // the action) or an active profile (the capture); `preview` with a `--format` message
     // `failCaught` rewords, of a tagged profile, of `empty`,
@@ -3816,10 +3816,7 @@ fn profile_runs_match_the_original() {
             "[lib] profile status --format xml",
             "[uni] profile list",
             "[uni] profile list -s caf\u{e9}",
-            "[uni] profile status",
-            "[work] profile status",
             "[work] profile status --format json",
-            "[work] profile status --check",
             "[work] profile stash",
             "[work] profile stash --dry-run --format json",
             "[blank] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
@@ -3837,10 +3834,6 @@ fn profile_runs_match_the_original() {
             "[plain] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[plain] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[cursor] profile status",
-            "[claude] profile status",
-            "[claude] profile status --check",
-            "[claude] profile status {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[claude] profile status {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[claude] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pv-nodb] profile preview work --format fatal: x",
@@ -3879,9 +3872,17 @@ fn profile_runs_match_the_original() {
             "[go-odd] profile use work",
             "[pv-cursor] profile preview nope",
             "[pv-cursor] profile preview nope --scope both --format json",
+            "[st-applied] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[st-applied] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[st-mcp] profile status",
+            "[st-mcp] profile status --check",
+            "[st-mcp] profile status --harness claude-code",
+            "[st-work] profile status --harness cursor",
+            "[st-host] profile status",
+            "[st-host] profile status --check",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 288, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 329, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -4909,7 +4910,7 @@ fn create_runs_match_the_original() {
     // library sources (`--compose`, `--from-home`, `--from-project`), `--use`, `--harness`, a
     // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
     // action), Claude Code files in HOME and an active profile that is the one created or a
-    // profile (the status reads live harness files or dry-runs it), and the runs where Node
+    // profile (the status dry-runs it), and the runs where Node
     // warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
@@ -4961,13 +4962,9 @@ fn create_runs_match_the_original() {
             "[dangling] profile create fresh",
             "[dangling] profile create fresh -y",
             "[untagged] profile create mine",
-            "[claude] profile create fresh",
-            "[claude] profile create work",
-            "[claude] profile create mine",
-            "[claude] profile create fresh -y",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 232, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 236, "answered");
 }
 
 /// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
