@@ -131,6 +131,7 @@ pub enum Identity {
         root: String,
         /// The normalized remote URL, the project's key.
         git_origin: String,
+        git_origin_raw: String,
         local_id: String,
         name: String,
     },
@@ -146,6 +147,7 @@ pub fn resolve_project_identity(cwd: &str, project_root: &str) -> Identity {
             git_origin: normalize_git_url(&url).to_owned(),
             local_id,
             name: project_name_from_url(&url),
+            git_origin_raw: url,
         };
     }
     let real = real_or_resolved(cwd, &root);
