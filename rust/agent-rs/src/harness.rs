@@ -3,12 +3,12 @@
 //!
 //! Held (`None`, the original answers): a library that cannot be read or written, a project
 //! path that is not absolute (the original resolves it against its own working folder), a
-//! project folder with a git `origin` (the original keys it by origin and may move path-keyed
-//! rows), and a harness name or project path holding U+FFFD (it may come from a lone surrogate, which the
+//! project to move from its path to its git origin (`migratePathProjectToOrigin`), and a harness name or project path holding U+FFFD (it may come from a lone surrogate, which the
 //! original writes back as an escape).
 
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+    Identity, ensure_project_for_root, find_project_for_root, move_pending,
+    resolve_project_identity,
 };
 use harness_rs::registered_from_legacy_parts;
 use js_json_rs::JsonValue;
@@ -75,15 +75,11 @@ pub(crate) fn catalog() -> Vec<Value> {
         .collect()
 }
 
-/// The path identity of an absolute project folder; `None` holds.
-fn path_identity(project_path: &str) -> Option<Identity> {
-    if !project_path.starts_with('/') {
-        return None;
-    }
-    match resolve_project_identity("/", project_path) {
-        identity @ Identity::Path { .. } => Some(identity),
-        Identity::Origin => None,
-    }
+/// The identity of an absolute project folder; `None` holds.
+fn identity_of(project_path: &str) -> Option<Identity> {
+    project_path
+        .starts_with('/')
+        .then(|| resolve_project_identity("/", project_path))
 }
 
 /// A project block with its stored config (`registeredHarnessesOf` of a list the model has
@@ -115,7 +111,7 @@ pub(crate) fn handle_harness_get(
         .or_else(|| target.param("projectPath"))
         .filter(|p| !p.is_empty());
     let identity = match &project {
-        Some(path) => Some(path_identity(path)?),
+        Some(path) => Some(identity_of(path)?),
         None => None,
     };
     let db = open_library(ctx.env).ok()?;
@@ -343,11 +339,16 @@ pub(crate) fn handle_harness_put(request: &Request, ctx: &Ctx) -> Option<Respons
         }
     }
     let identity = match &project {
-        Some(p) => Some(path_identity(&p.path)?),
+        Some(p) => Some(identity_of(&p.path)?),
         None => None,
     };
     let db = open_library(ctx.env).ok()?;
     let model = model(&db, ctx.env);
+    if let Some(identity) = &identity
+        && move_pending(&model, identity).ok()?
+    {
+        return None;
+    }
     let saved = set_harness_preference(&model, &global).ok()?;
     let mut result = Map::new();
     result.insert(
@@ -384,6 +385,61 @@ pub(crate) fn handle_harness_put(request: &Request, ctx: &Ctx) -> Option<Respons
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::Home;
+
+    /// A folder with a git remote is keyed by it, unless a path-keyed project is to be moved
+    /// there: held before the global preference is written.
+    #[test]
+    fn origin_projects_answer_until_one_is_to_be_moved() {
+        let home = Home::new("harness-origin");
+        let project = home.dot().join("repo");
+        std::fs::create_dir(&project).unwrap();
+        for args in [
+            vec!["init", "-q"],
+            vec![
+                "remote",
+                "add",
+                "origin",
+                "https://example.com/org/repo.git",
+            ],
+        ] {
+            let git = std::process::Command::new("git")
+                .args(args)
+                .current_dir(&project)
+                .status();
+            assert!(git.unwrap().success());
+        }
+        let dir = project.to_string_lossy().into_owned();
+        let get = format!("/v1/harness?projectPath={dir}");
+        let put = format!(
+            r#"{{"global":{{"registered_harnesses":["cursor"]}},"project":{{"path":"{dir}","override":true,"registered_harnesses":["codex"]}}}}"#
+        );
+        home.sql("");
+        assert_eq!(home.call("GET", &get, ""), Some(200));
+        assert_eq!(home.call("PUT", "/v1/harness", &put), Some(200));
+        let db = rusqlite::Connection::open(home.library()).unwrap();
+        let count = |sql: &str| db.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+        let keyed =
+            "SELECT COUNT(*) FROM projects p JOIN project_harnesses h ON h.project_id = p.id
+                     WHERE p.git_origin = 'https://example.com/org/repo' AND p.local_id = ''
+                       AND p.name = 'org/repo'";
+        assert_eq!(count(keyed), 1);
+
+        home.sql(&format!(
+            "DELETE FROM projects;
+             DELETE FROM harness_preferences;
+             INSERT INTO projects (id, local_id, name, local_path, created_at)
+             VALUES ('p2', '{}', 'repo', '{dir}', '2026-01-01');",
+            harness_rs::project_identity::path_project_id("/", &dir)
+        ));
+        assert_eq!(home.call("GET", &get, ""), None);
+        assert_eq!(home.call("PUT", "/v1/harness", &put), None);
+        assert_eq!(count("SELECT COUNT(*) FROM harness_preferences"), 0);
+        assert_eq!(
+            count("SELECT COUNT(*) FROM projects WHERE git_origin = ''"),
+            1
+        );
+    }
 
     fn parse(text: &str) -> JsonValue {
         js_json_rs::parse(text).unwrap()

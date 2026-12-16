@@ -696,7 +696,7 @@ pub fn sync(
         SerializerTarget::Global => None,
         SerializerTarget::Project => {
             let identity = resolve_project_identity("/", root_path);
-            if identity == Identity::Origin {
+            if matches!(identity, Identity::Origin { .. }) {
                 return Err(held_write("for a project folder with a git origin"));
             }
             Some(identity)

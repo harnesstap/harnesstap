@@ -121,7 +121,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // `opts.from ?? opts.forceShiftReference`: an empty one is kept, and refused.
     let from = opt_str(call, "from").or_else(|| opt_str(call, "forceShiftReference"));
     let identity = resolve_project_identity(&cwd, &root);
-    if identity == Identity::Origin {
+    if matches!(identity, Identity::Origin { .. }) {
         return None;
     }
     if !ctx.answers(false) {

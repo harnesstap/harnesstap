@@ -1,6 +1,6 @@
 //! `harness list`, `set`, `status`, `project set` and `project status`
 //! (`src/cli/commands/harness.ts`). `harness sync` stays in the original. Prompts, a
-//! TTY table and git-origin projects hand back to the original too.
+//! TTY table and a project to move to its git origin hand back to the original too.
 
 use db_rs::connection::Db;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
@@ -202,14 +202,12 @@ fn or_none(value: &str) -> &str {
     if value.is_empty() { "(none)" } else { value }
 }
 
-/// `resolve(opts.project)` and its identity; `None` for a git-origin project.
+/// `resolve(opts.project)` and its identity.
 fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Identity)> {
     let cwd = host.cwd()?;
     let root = posix_resolve(&cwd, opt(call.opts(), "project").unwrap_or("."));
-    match resolve_project_identity(&cwd, &root) {
-        Identity::Origin => None,
-        identity => Some((root, identity)),
-    }
+    let identity = resolve_project_identity(&cwd, &root);
+    Some((root, identity))
 }
 
 /// `harness project set`.

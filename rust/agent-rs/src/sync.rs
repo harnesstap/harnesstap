@@ -98,7 +98,7 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
         Some(path) if !path.starts_with('/') => return None,
         Some(path) => match resolve_project_identity("/", path) {
             identity @ Identity::Path { .. } => Some(identity),
-            Identity::Origin => return None,
+            Identity::Origin { .. } => return None,
         },
         None => None,
     };

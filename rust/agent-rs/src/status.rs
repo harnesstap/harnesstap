@@ -17,7 +17,7 @@
 //! always sets one, so the original could not be recorded there); a tagged profile (the global
 //! apply dry run is not ported); a full depth with Claude Code or Cursor files in HOME (the live
 //! harness rows and Cursor's host managed skills); a `projectPath` that is not absolute or holds
-//! NUL or U+FFFD, a folder with a git `origin` (`migratePathProjectToOrigin` may move rows), a
+//! NUL or U+FFFD, a project to move from its path to its git origin (`migratePathProjectToOrigin`), a
 //! folder a project record matches (`detectProjectDriftFromLatest`) or any project whose
 //! `local_path` is not absolute; any library error; and a payload holding U+FFFD (it may come
 //! from a lone surrogate the original echoes as an escape).
@@ -293,7 +293,7 @@ mod tests {
         home.sql("UPDATE projects SET local_path = 'relative';");
         home.held(&target);
         home.sql("DELETE FROM projects;");
-        // A folder with a git origin (`migratePathProjectToOrigin`).
+        // A folder with a git origin: no project, one to move to it, then one it keys.
         let git = |args: &[&str]| {
             std::process::Command::new("git")
                 .args(args)
@@ -302,9 +302,23 @@ mod tests {
                 .map(|o| o.status.success())
                 .unwrap_or(false)
         };
-        if git(&["init", "-q"]) && git(&["remote", "add", "origin", "https://example.com/x.git"]) {
-            home.held(&target);
-        }
+        assert!(git(&["init", "-q"]));
+        assert!(git(&[
+            "remote",
+            "add",
+            "origin",
+            "https://example.com/x.git"
+        ]));
+        assert_eq!(home.get(&target).unwrap().status, 200);
+        home.sql(&format!(
+            "INSERT INTO projects (id, local_id, name, local_path, created_at) \
+             VALUES ('p1', '{}', 'p', '/elsewhere', 'now');",
+            harness_rs::project_identity::path_project_id("/", &project)
+        ));
+        home.held(&target);
+        home.sql("UPDATE projects SET local_id = '', git_origin = 'https://example.com/x';");
+        home.held(&target);
+        home.sql("DELETE FROM projects;");
         // Live harness files at full depth; fast depth does not read them.
         std::fs::create_dir(home.0.join("home/.cursor")).unwrap();
         home.held("/v1/status");

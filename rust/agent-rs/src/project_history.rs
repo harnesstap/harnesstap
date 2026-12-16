@@ -1,10 +1,10 @@
 //! `GET /v1/project/history`, `POST /v1/project/revert` and `POST /v1/revert`
-//! (`src/agent/parity-handlers/project-history.ts`): the history of a project without a git
-//! remote, and what the two revert routes refuse. As in the original, the history needs no
+//! (`src/agent/parity-handlers/project-history.ts`): the history of a project, and
+//! what the two revert routes refuse. As in the original, the history needs no
 //! token.
 //!
 //! Held (`None`, nothing written): a project path that is not absolute and normalized, a
-//! project with a git remote (`migratePathProjectToOrigin` is not ported), a snapshot whose
+//! project to move from its path to its git origin (`migratePathProjectToOrigin`), a snapshot whose
 //! files are not objects, an id holding U+FFFD, every revert that would run, a revert while
 //! `profile-apply.lock` exists (a switch may be running, and the original then answers 409),
 //! and a library that cannot be read.
@@ -225,6 +225,52 @@ mod tests {
         for path in ["/v1/revert", "/v1/project/revert"] {
             assert_eq!(home.held("POST", path, "{"), None, "{path}");
         }
+    }
+
+    /// A folder with a git remote is read by its origin, unless a path-keyed project is to be
+    /// moved to it.
+    #[test]
+    fn origin_projects_answer_until_one_is_to_be_moved() {
+        let home = Home::new("project-history-origin");
+        let project = home.dot().join("repo");
+        std::fs::create_dir(&project).unwrap();
+        let dir = project.to_string_lossy().into_owned();
+        let path_id = local_id(&dir);
+        for args in [
+            vec!["init", "-q"],
+            vec![
+                "remote",
+                "add",
+                "origin",
+                "https://example.com/org/repo.git",
+            ],
+        ] {
+            let git = std::process::Command::new("git")
+                .args(args)
+                .current_dir(&project)
+                .status();
+            assert!(git.unwrap().success());
+        }
+        home.sql(
+            r#"INSERT INTO projects (id, git_origin, name, local_path, created_at)
+               VALUES ('p1', 'https://example.com/org/repo', 'org/repo', '/old', '2026-01-01');
+               INSERT INTO snapshots (id, project_id, label, state, created_at)
+               VALUES ('snapshot-1', 'p1', 'l', '{"platform_files":{}}', '2026-01-01');"#,
+        );
+        let history = format!("/v1/project/history?projectPath={dir}");
+        assert_eq!(home.held("GET", &history, ""), Some(200));
+        // Found, so the revert would run; another project's folder is refused.
+        let revert = |path: &str| {
+            let body = format!(r#"{{"snapshotId":"snapshot-1","projectPath":"{path}"}}"#);
+            home.held("POST", "/v1/project/revert", &body)
+        };
+        assert_eq!(revert(&dir), None);
+        assert_eq!(revert("/no-such-folder"), Some(409));
+        home.sql(&format!(
+            "INSERT INTO projects (id, local_id, name, local_path, created_at)
+             VALUES ('p2', '{path_id}', 'repo', '{dir}', '2026-01-01');"
+        ));
+        assert_eq!(home.held("GET", &history, ""), None);
     }
 
     fn local_id(dir: &str) -> String {

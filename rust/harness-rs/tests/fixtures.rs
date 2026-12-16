@@ -7,8 +7,8 @@ use std::process::Command;
 
 use db_rs::paths::Env;
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, normalize_project_path,
-    path_project_id, resolve_project_identity,
+    Identity, ensure_project_for_root, find_project_for_root, normalize_git_url,
+    normalize_project_path, path_project_id, project_name_from_url, resolve_project_identity,
 };
 use harness_rs::{SelectionInput, parse_harness_list, resolve_harness_selection};
 use models_rs::{Ctx, SystemClock, UlidIds};
@@ -25,6 +25,7 @@ struct Fixture {
     detect: Vec<Tree>,
     identity: Vec<Value>,
     projects: Vec<Value>,
+    remotes: Vec<[String; 3]>,
 }
 
 #[derive(Deserialize)]
@@ -144,6 +145,8 @@ fn matches_the_original() {
             { "path": "link", "kind": "symlink", "target": "proj" },
             { "path": "dangling", "kind": "symlink", "target": "nowhere" },
             { "path": "repo-origin", "kind": "dir" },
+            { "path": "repo-ssh", "kind": "dir" },
+            { "path": "repo-clone", "kind": "dir" },
             { "path": "repo-none", "kind": "dir" },
             { "path": "repo-blank", "kind": "dir" },
         ]))
@@ -165,6 +168,13 @@ fn matches_the_original() {
         "repo-origin",
         &["remote", "add", "origin", "https://github.com/org/repo.git"],
     );
+    for (dir, url) in [
+        ("repo-ssh", "git@github.com:org/other.git"),
+        ("repo-clone", "https://github.com/org/repo"),
+    ] {
+        git(dir, &["init", "-q"]);
+        git(dir, &["remote", "add", "origin", url]);
+    }
     git("repo-none", &["init", "-q"]);
     git("repo-blank", &["init", "-q"]);
     git("repo-blank", &["config", "remote.origin.url", " "]);
@@ -185,7 +195,14 @@ fn matches_the_original() {
                 local_id,
                 name,
             } => json!({ "kind": "path", "root": root, "localId": local_id, "name": name }),
-            Identity::Origin => json!({ "kind": "origin" }),
+            Identity::Origin {
+                root,
+                git_origin,
+                local_id,
+                name,
+            } => {
+                json!({ "kind": "origin", "root": root, "gitOrigin": git_origin, "localId": local_id, "name": name })
+            }
         };
         let got = norm(json!({
             "path": path,
@@ -195,6 +212,13 @@ fn matches_the_original() {
         }));
         if &got != case {
             failures.push(format!("identity {case} got {got}"));
+        }
+    }
+
+    for [url, key, name] in &f.remotes {
+        let got = (normalize_git_url(url), project_name_from_url(url));
+        if got != (key.as_str(), name.clone()) {
+            failures.push(format!("remote {url:?} want {key:?} {name:?} got {got:?}"));
         }
     }
 

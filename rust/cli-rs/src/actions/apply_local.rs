@@ -404,7 +404,7 @@ pub(super) fn apply_local(
     }
     let cwd = host.cwd()?;
     let identity = resolve_project_identity(&cwd, root);
-    if matches!(identity, Identity::Origin) {
+    if matches!(identity, Identity::Origin { .. }) {
         return None;
     }
     if !ctx.answers(out.themed) {
