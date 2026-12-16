@@ -244,7 +244,7 @@ fn generate_files_matches_the_recording() {
         "{matched} matched ({files} files), {errors} errors matched, {held} held, {pins} pins"
     );
     assert_eq!(pins, 363);
-    assert_eq!((matched, errors, held), (295, 48, 20), "counts");
+    assert_eq!((matched, errors, held), (297, 48, 18), "counts");
 }
 
 #[test]

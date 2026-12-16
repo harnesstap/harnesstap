@@ -232,6 +232,20 @@ fn plans_what_the_original_plans() {
             .collect(),
         );
 
+        let emitted = prune::prune_leaving_claude_registrations(
+            &ctx,
+            c["emit"].as_array().unwrap().clone(),
+            home,
+            c.get("config"),
+        )
+        .unwrap();
+        let registries = want["leavingEmit"].as_array().unwrap().len();
+        check("leavingEmit", json!(emitted[..registries]));
+        assert_eq!(
+            emitted[registries..],
+            c["emit"].as_array().unwrap()[registries..]
+        );
+
         for path in strings(&c["gone"]) {
             let _ = fs::remove_file(format!("{home}/{path}"));
         }

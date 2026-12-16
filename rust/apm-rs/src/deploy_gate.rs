@@ -9,7 +9,8 @@ use crate::unicode_scan::{
     CriticalUnicodeError, Severity, UnicodeScanFinding, assert_unicode_allowed,
     format_unicode_finding, has_critical_unicode, scan_unicode_text,
 };
-use lockfile_rs::{DeployedFile, LockError, verify_deployed_file_hashes};
+pub use lockfile_rs::DeployedFile;
+use lockfile_rs::{LockError, verify_deployed_file_hashes};
 
 /// `DeployGateOptions`.
 #[derive(Clone, Debug, Default)]

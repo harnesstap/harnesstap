@@ -1,5 +1,4 @@
-//! The port of `src/services/claude-plugin-registration-prune.ts` (the parts a profile switch
-//! uses after the emit) and `claudeChangedMarketplaces`: which of Claude Code's plugin
+//! The port of `src/services/claude-plugin-registration-prune.ts` and `claudeChangedMarketplaces`: which of Claude Code's plugin
 //! registrations are HarnessTap's and leaving, and taking them out key by key.
 //!
 //! Data safety: a record, an `enabledPlugins` key or a marketplace entry goes only when
@@ -87,8 +86,19 @@ pub fn plan_stale_claude_registrations(
     home_root: &str,
     desired_files: &[String],
 ) -> Result<StaleRecords, String> {
+    let installed = read_home_file(home_root, CLAUDE_INSTALLED_PLUGINS_PATH);
+    stale_claude_records(ctx, home_root, installed.as_deref(), desired_files)
+}
+
+/// `staleHarnessTapClaudeRecords` with `leavingInstallPath(homeRoot, desiredFiles)`.
+fn stale_claude_records(
+    ctx: &Ctx,
+    home_root: &str,
+    installed: Option<&str>,
+    desired_files: &[String],
+) -> Result<StaleRecords, String> {
     let mut stale = StaleRecords::new();
-    let installed = home_object(home_root, CLAUDE_INSTALLED_PLUGINS_PATH)?;
+    let installed = parse_object(CLAUDE_INSTALLED_PLUGINS_PATH, installed)?;
     let Some(Value::Object(plugins)) = installed.as_ref().and_then(|i| i.get("plugins")) else {
         return Ok(stale);
     };
@@ -281,6 +291,13 @@ struct Pruned {
     kept_clones: Vec<(String, String)>,
 }
 
+/// The texts of the three files to prune.
+struct Contents {
+    installed: Option<String>,
+    settings: Option<String>,
+    known: Option<String>,
+}
+
 struct PruneOptions<'a> {
     keep: &'a HashSet<String>,
     changed: &'a HashSet<String>,
@@ -291,12 +308,15 @@ struct PruneOptions<'a> {
 fn prune_claude_registrations(
     ctx: &Ctx,
     home_root: &str,
+    contents: &Contents,
     stale: &StaleRecords,
     options: &PruneOptions,
 ) -> Result<Pruned, String> {
-    let installed_raw = read_home_file(home_root, CLAUDE_INSTALLED_PLUGINS_PATH);
-    let settings_raw = read_home_file(home_root, CLAUDE_SETTINGS_PATH);
-    let known_raw = read_home_file(home_root, CLAUDE_KNOWN_MARKETPLACES_PATH);
+    let Contents {
+        installed: installed_raw,
+        settings: settings_raw,
+        known: known_raw,
+    } = contents;
     let mut out = Pruned::default();
 
     let installed = parse_object(CLAUDE_INSTALLED_PLUGINS_PATH, installed_raw.as_deref())?;
@@ -304,7 +324,7 @@ fn prune_claude_registrations(
         Some(Value::Object(plugins)) => plugins.clone(),
         _ => Map::new(),
     };
-    if let (Some(installed), Some(raw)) = (&installed, &installed_raw) {
+    if let (Some(installed), Some(raw)) = (&installed, installed_raw) {
         let mut changed = false;
         for (plugin_ref, paths) in stale {
             let Some(Value::Array(rows)) = plugins.get_mut(plugin_ref) else {
@@ -347,7 +367,7 @@ fn prune_claude_registrations(
     let mut stripped: HashSet<String> = HashSet::new();
     if let (Some(mut settings), Some(raw)) = (
         parse_object(CLAUDE_SETTINGS_PATH, settings_raw.as_deref())?,
-        &settings_raw,
+        settings_raw,
     ) {
         let mut text = raw.clone();
         let mut changed = false;
@@ -384,7 +404,7 @@ fn prune_claude_registrations(
     }
 
     let known = parse_object(CLAUDE_KNOWN_MARKETPLACES_PATH, known_raw.as_deref())?;
-    if let (Some(known), Some(raw)) = (known, &known_raw) {
+    if let (Some(known), Some(raw)) = (known, known_raw) {
         let used: HashSet<&str> = plugins.keys().map(|r| marketplace_of(r)).collect();
         // The last ref of each marketplace wins, as in the original's `Map`.
         let mut user_refs: Map<String, Value> = Map::new();
@@ -468,6 +488,72 @@ fn drop_keys(
     changed
 }
 
+/// `declaredClaudeMarketplaces`: the marketplaces a profile's Claude config names, declared or
+/// through the plugins it enables.
+fn declared_claude_marketplaces(config: Option<&Value>) -> HashSet<String> {
+    let get = |key: &str| config.and_then(|c| c.get(key));
+    let declared = get("marketplaces").and_then(Value::as_object);
+    let plugins = get("plugins").and_then(Value::as_array);
+    declared
+        .into_iter()
+        .flat_map(|m| m.keys().cloned())
+        .chain(
+            plugins
+                .into_iter()
+                .flatten()
+                .filter_map(|p| p.get("id")?.as_str())
+                .map(|id| marketplace_of(id).to_owned())
+                .filter(|m| !m.is_empty()),
+        )
+        .collect()
+}
+
+/// `pruneLeavingClaudeRegistrations(files, homeRoot, declaredClaudeMarketplaces(config))`: the
+/// registry files an apply emits, without the records HarnessTap wrote for plugins this apply
+/// does not write. Only files the apply writes anyway change here.
+pub fn prune_leaving_claude_registrations(
+    ctx: &Ctx,
+    mut files: Vec<Value>,
+    home_root: &str,
+    claude_config: Option<&Value>,
+) -> Result<Vec<Value>, String> {
+    let path_of = |file: &Value| file["path"].as_str().unwrap_or_default().to_owned();
+    let paths: Vec<String> = files.iter().map(path_of).collect();
+    let pending_or_on_disk = |path: &str| {
+        files
+            .iter()
+            .find(|f| f["path"] == path)
+            .and_then(|f| f["content"].as_str().map(str::to_owned))
+            .or_else(|| read_home_file(home_root, path))
+    };
+    let contents = Contents {
+        installed: pending_or_on_disk(CLAUDE_INSTALLED_PLUGINS_PATH),
+        settings: pending_or_on_disk(CLAUDE_SETTINGS_PATH),
+        known: pending_or_on_disk(CLAUDE_KNOWN_MARKETPLACES_PATH),
+    };
+    let stale = stale_claude_records(ctx, home_root, contents.installed.as_deref(), &paths)?;
+    let mut keep = written_harness_tap_marketplaces(&paths);
+    keep.extend(declared_claude_marketplaces(claude_config));
+    let none = HashSet::new();
+    let pruned = prune_claude_registrations(
+        ctx,
+        home_root,
+        &contents,
+        &stale,
+        &PruneOptions {
+            keep: &keep,
+            changed: &none,
+            leaving: &none,
+        },
+    )?;
+    for (path, content) in pruned.files {
+        for file in files.iter_mut().filter(|f| f["path"] == path) {
+            file["content"] = content.clone().into();
+        }
+    }
+    Ok(files)
+}
+
 /// How [`prune_stale_claude_registrations_on_disk`] runs.
 pub struct PruneOnDiskOptions<'a> {
     pub apply_id: &'a str,
@@ -494,9 +580,15 @@ pub fn prune_stale_claude_registrations_on_disk(
     desired_files: &[String],
     options: &PruneOnDiskOptions,
 ) -> Result<PrunedOnDisk, String> {
+    let contents = Contents {
+        installed: read_home_file(home_root, CLAUDE_INSTALLED_PLUGINS_PATH),
+        settings: read_home_file(home_root, CLAUDE_SETTINGS_PATH),
+        known: read_home_file(home_root, CLAUDE_KNOWN_MARKETPLACES_PATH),
+    };
     let pruned = prune_claude_registrations(
         ctx,
         home_root,
+        &contents,
         stale,
         &PruneOptions {
             keep: &written_harness_tap_marketplaces(desired_files),

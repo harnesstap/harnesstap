@@ -30,6 +30,7 @@ use apm_rs::hook_serialization::hook_requires_plugin_root;
 use fs_layer_rs::capture::SerializedFile;
 use fs_layer_rs::materialization_ownership::{OwnedFile, attach_resource_ownership};
 use harness_scope_rs::port::resource_applies_to_harness;
+use host_plugins_rs::claude_prune::prune_leaving_claude_registrations;
 use models_rs::resource::{ResolveMode, Resource, get_resource};
 use models_rs::resource_materialization::managed_entry_records_at;
 use models_rs::{Ctx, js_trim};
@@ -548,14 +549,14 @@ pub fn generate_files(
             }
             _ => files,
         };
-        if pid == "claude-code"
+        let files = if pid == "claude-code"
             && target == SerializerTarget::Global
             && options.replaces_harnesstap_registrations == Some(true)
         {
-            return Err(held(
-                "pruning Claude Code registrations (claude-plugin-registration-prune.ts is not ported)",
-            ));
-        }
+            prune_leaving_claude_registrations(ctx, files, project_root, options.claude_config)?
+        } else {
+            files
+        };
         let files = if platform_resources.is_empty() || files.is_empty() {
             files
         } else {
