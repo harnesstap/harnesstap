@@ -2547,9 +2547,74 @@ fn a_hostile_snapshot_label_does_not_drive_the_terminal() {
                     !stdout.contains(['\u{1b}', '\u{202e}', '\u{9b}']),
                     "{stdout:?}"
                 );
-                assert!(stdout.contains("\\u{1b}[2J\\u{202e}\\u{9b}"), "{stdout}");
             }
             Outcome::Original => panic!("{zone} handed back"),
+        }
+    }
+    // Another command that holds, for a theme it does not know, refuses.
+    let env = Map::from_iter([("HARNESSTAP_THEME".to_owned(), json!("odd"))]);
+    for args in [&["history"][..], &["status"]] {
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: format!("{home}/proj"),
+                home: home.clone(),
+            },
+            env: &env,
+        };
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        match cli_rs::run(&mut host, "dist/bin.js", &args, &package_version()) {
+            Outcome::Answer { stdout, stderr, .. } | Outcome::Acted { stdout, stderr, .. } => {
+                assert!(!(stdout + &stderr).contains(['\u{1b}', '\u{202e}', '\u{9b}']))
+            }
+            Outcome::Original => panic!("{args:?} handed back"),
+        }
+    }
+}
+
+/// A revert of a folder backup ends with an error when a path is not inside the root (ADR-024).
+#[cfg(unix)]
+#[test]
+fn a_held_revert_never_follows_a_link_out() {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/revert-runs.json")).unwrap();
+    let state = &fixtures.states["claude/twice"];
+    let id = state["tables"]["snapshots"][0]["id"].as_str().unwrap();
+    let home = "/tmp/ht-cli-revert-link-rs";
+    for (linked, json) in [(false, false), (true, false), (true, true)] {
+        let _ = std::fs::remove_dir_all(home);
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        let home = real(home);
+        rebuild(&home, state);
+        let agents = format!("{home}/proj/.claude/agents");
+        let outside = format!("{home}/outside");
+        if linked {
+            std::fs::rename(&agents, &outside).unwrap();
+            std::os::unix::fs::symlink(&outside, &agents).unwrap();
+            std::fs::write(format!("{outside}/helper.md"), "mine").unwrap();
+        }
+        std::fs::create_dir_all(format!("{home}/.harnesstap/cache")).unwrap();
+        std::fs::write(
+            format!("{home}/.harnesstap/cache/host-plugin-view-backups.json"),
+            json!({"version": 1, "backups": {id: {}}}).to_string(),
+        )
+        .unwrap();
+        let mut host = InHome {
+            cwd: format!("{home}/proj"),
+            home: home.clone(),
+        };
+        let mut args = vec!["revert".to_owned(), id.to_owned()];
+        if json {
+            args.extend(["--format".to_owned(), "json".to_owned()]);
+        }
+        match cli_rs::run(&mut host, "dist/bin.js", &args, &package_version()) {
+            Outcome::Original => assert!(!linked, "json {json}: handed back"),
+            Outcome::Answer { stderr, code, .. } | Outcome::Acted { stderr, code, .. } => {
+                assert!(linked, "{stderr}");
+                assert_eq!(code, 1);
+                assert!(stderr.contains("leads out of that folder"), "{stderr}");
+                let kept = std::fs::read_to_string(format!("{outside}/helper.md")).unwrap();
+                assert_eq!(kept, "mine");
+            }
         }
     }
 }

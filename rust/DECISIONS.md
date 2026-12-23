@@ -147,3 +147,9 @@ Status: in force (2026-12-23)
 Context: Lockfiles, package names and snapshot labels can hold any character, and human output has to stay readable.
 Decision: `status`, `lock export`, `history` and `revert` write a control, bidi or line-separator character as `\u{..}` in human output. JSON output is unchanged. The `ht apply <root>` hint is shown only for a root that needs no quoting. When a run cannot be answered and such a character is involved, or the lockfile cannot be read, the run ends with an error.
 Consequences: Recordings with such characters are compared with what Rust prints.
+
+## ADR-024: Revert stays inside its root
+Status: in force (2026-12-23)
+Context: A snapshot belongs to one folder.
+Decision: A revert writes, links and removes only inside the snapshot's root, once links are followed. Any other path is skipped with a warning, and the check is repeated right before each write. When the check cannot be made, or the run cannot be answered, the revert ends with an error.
+Consequences: Files outside the root are not reverted, and the warning names their paths.

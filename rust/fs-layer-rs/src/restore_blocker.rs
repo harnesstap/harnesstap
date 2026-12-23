@@ -37,6 +37,76 @@ pub fn restore_blocker(root_path: &str, relative_path: &str) -> Option<String> {
     }
 }
 
+fn inside(path: &str, root: &str) -> bool {
+    path == root || path.starts_with(&format!("{}/", root.trim_end_matches('/')))
+}
+
+/// Where a path is once its links are followed, relative to a root.
+fn real_path_leaves(path: &str, real_root: &str) -> bool {
+    !fs::canonicalize(path).is_ok_and(|real| inside(&real.to_string_lossy(), real_root))
+}
+
+/// Whether the folder `relative_path` goes in is outside `root_path`, by `..` or through a link.
+/// A revert skips such a path (ADR-024).
+pub fn folder_leaves_root(root_path: &str, relative_path: &str) -> bool {
+    let root = posix_resolve(&[root_path]);
+    let target = posix_resolve(&[&root, relative_path]);
+    if target == root || !inside(&target, &root) {
+        return true;
+    }
+    let Ok(real_root) = fs::canonicalize(&root) else {
+        // No root, so no link in it either.
+        return fs::symlink_metadata(&root).is_ok();
+    };
+    let mut folder = dirname(&target);
+    while folder != root && fs::symlink_metadata(folder).is_err() {
+        folder = dirname(folder);
+    }
+    real_path_leaves(folder, &real_root.to_string_lossy())
+}
+
+/// [`folder_leaves_root`], or a link at the path itself that leads out of the root or nowhere:
+/// writing the file would write what the link points at.
+pub fn file_leaves_root(root_path: &str, relative_path: &str) -> bool {
+    if folder_leaves_root(root_path, relative_path) {
+        return true;
+    }
+    let target = posix_resolve(&[root_path, relative_path]);
+    fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink())
+        && fs::canonicalize(posix_resolve(&[root_path]))
+            .is_ok_and(|root| real_path_leaves(&target, &root.to_string_lossy()))
+}
+
+/// Whether a folder under `relative_path` is outside `root_path`, through a link anywhere below.
+pub fn tree_leaves_root(root_path: &str, relative_path: &str) -> bool {
+    let top = posix_resolve(&[root_path, relative_path]);
+    if fs::symlink_metadata(&top).is_err() {
+        return false;
+    }
+    let Ok(root) = fs::canonicalize(posix_resolve(&[root_path])) else {
+        return true;
+    };
+    fn walk(path: &str, root: &str) -> bool {
+        let Ok(meta) = fs::symlink_metadata(path) else {
+            return false;
+        };
+        if meta.file_type().is_symlink() {
+            return fs::metadata(path).is_ok_and(|m| m.is_dir()) && real_path_leaves(path, root);
+        }
+        meta.is_dir()
+            && crate::read_dir_names(path)
+                .unwrap_or_default()
+                .iter()
+                .any(|name| walk(&format!("{path}/{name}"), root))
+    }
+    folder_leaves_root(root_path, relative_path) || walk(&top, &root.to_string_lossy())
+}
+
+/// The warning for a path [`folder_leaves_root`] or [`file_leaves_root`] finds.
+pub fn leaves_root_message(verb: &str, path: &str) -> String {
+    format!("Skipped {verb} {path} (a link there leads out of this folder).")
+}
+
 /// Whether the skipped path is restored as a file or as a link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RestoreKind {

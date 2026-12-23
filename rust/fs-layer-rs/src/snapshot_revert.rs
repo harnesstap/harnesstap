@@ -7,6 +7,7 @@
 //!   HarnessTap never wrote, or a folder (or a file in the way of the path)
 //!   is skipped with a warning;
 //! - a link is made only where nothing is: whatever is at the path stays;
+//! - nothing is written or removed outside the root once links are followed (ADR-024);
 //! - a path the snapshot did not have goes through the safe file removal
 //!   (only owned, unmodified files, each backed up; folders only when empty);
 //! - a changed Claude `settings.json` gets the snapshot's plugin and
@@ -26,7 +27,8 @@ use crate::hash::hash_generated_content;
 use crate::marketplace_plugin_trees::{TreeReconcileOptions, reconcile_marketplace_plugin_trees};
 use crate::removed_ownership::{restore_removed_host_plugin_views, restore_removed_ownership};
 use crate::restore_blocker::{
-    RestoreKind, restore_blocked_group_message, restore_blocked_message, restore_blocker,
+    RestoreKind, file_leaves_root, folder_leaves_root, leaves_root_message,
+    restore_blocked_group_message, restore_blocked_message, restore_blocker, tree_leaves_root,
 };
 use crate::revert_plugin_registry::{
     held_back_by_registry, registers_no_plugin, with_snapshot_settings_keys, without_enabled_keys,
@@ -107,6 +109,7 @@ enum Decision {
     SkipUnmanaged,
     SkipModified,
     SkipBlocked,
+    SkipOutside,
     Unchanged,
 }
 
@@ -114,7 +117,10 @@ impl Decision {
     fn is_skip(self) -> bool {
         matches!(
             self,
-            Decision::SkipUnmanaged | Decision::SkipModified | Decision::SkipBlocked
+            Decision::SkipUnmanaged
+                | Decision::SkipModified
+                | Decision::SkipBlocked
+                | Decision::SkipOutside
         )
     }
 }
@@ -276,6 +282,9 @@ fn should_restore_path(ctx: &Ctx, root_path: &str, file: &RestoreFile) -> Result
     if restore_blocker(root_path, &file.path).is_some() {
         return Ok(Decision::SkipBlocked);
     }
+    if file_leaves_root(root_path, &file.path) {
+        return Ok(Decision::SkipOutside);
+    }
     if fs::metadata(&full_path).is_err() {
         return Ok(Decision::Write);
     }
@@ -312,6 +321,9 @@ fn link_outcome(root_path: &str, link: &SnapshotLink) -> LinkOutcome {
             forceable: None,
         });
     }
+    if folder_leaves_root(root_path, &link.path) {
+        return LinkOutcome::Skip(outside_skip("restoring the link", &link.path));
+    }
     // `undefined` when nothing is there, `null` for anything but a link.
     let current: Option<Option<String>> = match fs::symlink_metadata(&full_path) {
         Err(_) => None,
@@ -336,6 +348,37 @@ fn link_outcome(root_path: &str, link: &SnapshotLink) -> LinkOutcome {
             forceable: None,
         }),
     }
+}
+
+fn outside_skip(verb: &str, path: &str) -> SafeRemovalSkip {
+    SafeRemovalSkip {
+        path: path.to_owned(),
+        reason: SkipReason::Unmanaged,
+        blocked_by: None,
+        message: leaves_root_message(verb, path),
+        forceable: None,
+    }
+}
+
+/// The marketplace trees of a project.
+fn project_trees_leave_root(plan: &RevertPlan) -> bool {
+    plan.kind == RevertKind::Project
+        && tree_leaves_root(&plan.root_path, HARNESSTAP_CLAUDE_MARKETPLACES_ROOT)
+}
+
+/// Whether a path of this plan is outside the root once links are followed (ADR-024).
+pub fn revert_leaves_root(plan: &RevertPlan) -> bool {
+    let root = plan.root_path.as_str();
+    plan.restore_files
+        .iter()
+        .any(|f| file_leaves_root(root, &f.path))
+        || plan
+            .restore_links
+            .iter()
+            .map(|l| &l.path)
+            .chain(&plan.absent_paths)
+            .any(|p| folder_leaves_root(root, p))
+        || project_trees_leave_root(plan)
 }
 
 /// `skippedWarnings`: one warning per skip, except that the paths held up by
@@ -565,6 +608,7 @@ pub fn execute_revert(
                     forceable: None,
                 });
             }
+            Decision::SkipOutside => skipped.push(outside_skip("restoring", &file.path)),
             Decision::SkipUnmanaged => skipped.push(SafeRemovalSkip {
                 path: file.path.clone(),
                 reason: SkipReason::Unmanaged,
@@ -619,10 +663,25 @@ pub fn execute_revert(
         }
     }
 
+    let (outside, absent): (Vec<String>, Vec<String>) = plan
+        .absent_paths
+        .iter()
+        .cloned()
+        .partition(|path| folder_leaves_root(root, path));
+    for path in &outside {
+        if fs::symlink_metadata(resolve(&[root, path])).is_ok() {
+            skipped.push(outside_skip("removing", path));
+        }
+    }
+    let trees_leave = project_trees_leave_root(plan);
+    if trees_leave {
+        skipped.push(outside_skip("syncing", HARNESSTAP_CLAUDE_MARKETPLACES_ROOT));
+    }
+
     let removal = execute_safe_file_removals(
         ctx,
         root,
-        &plan.absent_paths,
+        &absent,
         &SafeFileRemovalOptions {
             apply_id: Some(apply_id.clone()),
             snapshot_id: Some(plan.id.clone()),
@@ -654,14 +713,16 @@ pub fn execute_revert(
             restore_forgotten_enabled_keys(ctx, &full, &plan.id);
             restore_forgotten_settings_marketplaces(ctx, &full, &plan.id);
         }
-        reconcile_marketplace_plugin_trees(
-            ctx,
-            root,
-            &TreeReconcileOptions {
-                apply_id: Some(apply_id.clone()),
-                snapshot_id: Some(plan.id.clone()),
-            },
-        )?;
+        if !trees_leave {
+            reconcile_marketplace_plugin_trees(
+                ctx,
+                root,
+                &TreeReconcileOptions {
+                    apply_id: Some(apply_id.clone()),
+                    snapshot_id: Some(plan.id.clone()),
+                },
+            )?;
+        }
     }
 
     let mut warnings = skipped_warnings(&skipped);

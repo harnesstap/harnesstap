@@ -25,7 +25,9 @@ use crate::host_plugin_views::{
 };
 use crate::merged_host_config::is_mergeable_host_config_path;
 use crate::removed_ownership::{save_removed_host_plugin_views, save_removed_ownership};
-use crate::restore_blocker::{RestoreKind, restore_blocked_message, restore_blocker};
+use crate::restore_blocker::{
+    RestoreKind, folder_leaves_root, leaves_root_message, restore_blocked_message, restore_blocker,
+};
 use crate::{basename, dirname, node_error, read_dir_names, resolve};
 use db_rs::paths::harnesstap_dir;
 use models_rs::Ctx;
@@ -860,10 +862,12 @@ pub fn restore_safe_removal_backup(
 ) -> Result<Vec<String>> {
     let mut free = |relative_path: &str, full_path: &str| -> bool {
         let blocker = restore_blocker(root_path, relative_path);
-        if blocker.is_none() && !path_exists(full_path) {
+        let leaves = folder_leaves_root(root_path, relative_path);
+        if blocker.is_none() && !leaves && !path_exists(full_path) {
             return true;
         }
         let message = match &blocker {
+            None if leaves => leaves_root_message("restoring", relative_path),
             None => format!("Skipped restoring {relative_path} (something is at that path now)."),
             Some(b) => restore_blocked_message(relative_path, b, RestoreKind::File),
         };

@@ -43,7 +43,7 @@ use serializers_rs::scanner::{
 use super::audit::count;
 use super::environment::read_active_name;
 use super::harness::{ctx as model_ctx, open};
-use super::lock::{in_hint, refusal, unreadable};
+use super::lock::{hostile_names, in_hint, refusal, unreadable};
 use super::mcp::visible;
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
@@ -939,7 +939,8 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let check = call.opts().get("check").is_some_and(emit_rs::js::truthy);
     let json_out = matches!(format, Format::Json);
     // Special characters end the run with an error, whatever holds below (ADR-023).
-    let held = || refusal(&root, json_out);
+    let held =
+        || refusal(&root, json_out).or_else(|| (!json_out).then(|| hostile_names(ctx)).flatten());
     if !ctx.answers(!json_out && uncolored()) {
         return held();
     }
