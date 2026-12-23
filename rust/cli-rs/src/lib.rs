@@ -472,11 +472,6 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
     // ensureCommandsForArgv
     let positionals = positional_tokens(args);
     let first = positionals.first().copied();
-    if first == Some("__complete")
-        || (first == Some("init") && positionals.get(1) == Some(&"completion"))
-    {
-        return Outcome::Original;
-    }
     let root = data.root_with(first.and_then(|f| data.catalog_loader(f)));
 
     match commander::parse(&root, args) {
@@ -485,8 +480,12 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             call,
             group_help: false,
         } => {
-            // `pack` catches its own errors and reads verbose itself (it lists the files).
-            if call.path != ["pack"] && args.iter().any(|a| a == "-v" || a == "--verbose") {
+            // `pack` catches its own errors and reads verbose itself (it lists the files);
+            // `__complete` has no error to print.
+            if call.path != ["pack"]
+                && call.path != ["__complete"]
+                && args.iter().any(|a| a == "-v" || a == "--verbose")
+            {
                 return Outcome::Original;
             }
             // Whether output is printed by the Rust answer: themed output only when it

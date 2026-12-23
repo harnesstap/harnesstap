@@ -22,7 +22,7 @@ use crate::commander::ActionCall;
 use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
-const NATIVE_HARNESS_IDS: [&str; 12] = [
+pub(super) const NATIVE_HARNESS_IDS: [&str; 12] = [
     "claude-code",
     "cursor",
     "codex",

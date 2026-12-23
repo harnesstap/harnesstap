@@ -21,6 +21,7 @@ mod apply_local;
 mod audit;
 mod auth;
 mod clone;
+mod completion;
 mod config;
 mod create;
 mod environment;
@@ -202,6 +203,8 @@ pub fn run(
         ["resource", "scope"] => {
             with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
+        ["init", "completion"] => Some(completion::script(call)),
         ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
         ["plugin", "list"] => plugin::list(call, &Ctx { host, args, shown }),

@@ -1,0 +1,6 @@
+# harnesstap fish completion
+function __harnesstap_complete
+  ht __complete fish -- (commandline -cp) 2>/dev/null
+end
+complete -c ht -f -a "(__harnesstap_complete)"
+complete -c harnesstap -f -a "(__harnesstap_complete)"
