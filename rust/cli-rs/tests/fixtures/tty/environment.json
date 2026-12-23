@@ -1,0 +1,1198 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "Error: Configured plugin not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "Error: Environment not found: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "Error: Environment not found: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"01J0000000000000000000LONG\",\n      \"name\": \"an-environment-name-longer-than-its-column\",\n      \"description\": \"Wraps\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"blank\",\n      \"description\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"keyed\",\n      \"description\": \"Secrets from the keychain\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"my env\",\n      \"description\": \"A name the hint quotes\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"prod\",\n      \"description\": \"A production environment whose description is far longer than any table column\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 2,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 1\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"staging\",\n      \"description\": \"Staging cluster\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 8,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 2\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"vault\",\n      \"description\": \"Secrets from files\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 3,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"zulu\",\n      \"description\": \"Unique id prefix\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                │ 8        │ 1        │ 2        │\n└──────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                │ 8        │ 1        │ 2        │\n└──────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                │ 8        │ 1        │ 2        │\n└──────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "┌─────────────────────────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                                        │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   an-environment-name-longer-than-its-co... │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   blank                                     │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   keyed                                     │ 0        │ 1        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   my env                                    │ 1        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   prod                                      │ 2        │ 0        │ 1        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                                   │ 8        │ 1        │ 2        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   vault                                     │ 1        │ 3        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   zulu                                      │ 0        │ 0        │ 0        │\n└─────────────────────────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "┌─────────────────────────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                                        │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   an-environment-name-longer-than-its-co... │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   blank                                     │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   keyed                                     │ 0        │ 1        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   my env                                    │ 1        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   prod                                      │ 2        │ 0        │ 1        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                                   │ 8        │ 1        │ 2        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   vault                                     │ 1        │ 3        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   zulu                                      │ 0        │ 0        │ 0        │\n└─────────────────────────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"prod\",\n      \"description\": \"A production environment whose description is far longer than any table column\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 2,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 1\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "┌─────────────────────────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                                        │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   an-environment-name-longer-than-its-co... │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   blank                                     │ 0        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   keyed                                     │ 0        │ 1        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   my env                                    │ 1        │ 0        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   prod                                      │ 2        │ 0        │ 1        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                                   │ 8        │ 1        │ 2        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   vault                                     │ 1        │ 3        │ 0        │\n├─────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   zulu                                      │ 0        │ 0        │ 0        │\n└─────────────────────────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "Error: too many arguments for 'list'. Expected 0 arguments but got 1.\nRun ht environment list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mprod\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A production environment whose description is far longer than any table column\n  \u001b[38;5;103mEnv vars            \u001b[39m  2\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ prod-alpha                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_C                     │ gamma                                         │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ gamma@1.0.0                              │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"prod\",\n    \"description\": \"A production environment whose description is far longer than any table column\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {},\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGGAM\",\n        \"name\": \"gamma\"\n      }\n    ]\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mblank\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mEnv vars            \u001b[39m  0\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n",
+  "code": 0
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"blank\",\n    \"description\": \"\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {},\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {},\n  \"references\": {\n    \"plugins\": []\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"vault\",\n    \"description\": \"Secrets from files\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"HT_FIX_V\": \"v\"\n    },\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {\n    \"HT_FIX_ENV\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_NOT_SET\"\n    },\n    \"HT_FIX_FILE\": {\n      \"provider\": \"file\",\n      \"ref\": \"$HOME/secret.txt\"\n    },\n    \"HT_FIX_GONE\": {\n      \"provider\": \"file\",\n      \"ref\": \"$HOME/missing.txt\"\n    }\n  },\n  \"references\": {\n    \"plugins\": []\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mzulu\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Unique id prefix\n  \u001b[38;5;103mEnv vars            \u001b[39m  0\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+  "code": 1
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n\u001b[38;5;103mREQUIREMENT GAPS\u001b[39m\nNo requirement gaps found.\n",
+  "code": 0
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: too many arguments for 'show'. Expected 1 argument but got 2.\nRun ht environment show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+  "code": 1
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"01J0000000000000000000LONG\",\n      \"name\": \"an-environment-name-longer-than-its-column\",\n      \"description\": \"Wraps\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"blank\",\n      \"description\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"café\",\n      \"description\": \"été 🚀\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"keyed\",\n      \"description\": \"Secrets from the keychain\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"my env\",\n      \"description\": \"A name the hint quotes\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"naïve\",\n      \"description\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"prod\",\n      \"description\": \"A production environment whose description is far longer than any table column\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 2,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 1\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"staging\",\n      \"description\": \"Staging cluster\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 8,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 2\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"vault\",\n      \"description\": \"Secrets from files\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 3,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"zulu\",\n      \"description\": \"Unique id prefix\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;5;75mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────┼──────────┼──────────┼──────────┤\n│   café                   │ 1        │ 0        │ 0        │\n└──────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"café\",\n      \"description\": \"été 🚀\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mcafé\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  été 🚀\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_U                     │ crème                                         │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"café\",\n    \"description\": \"été 🚀\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"HT_FIX_U\": \"crème\"\n    },\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {},\n  \"references\": {\n    \"plugins\": []\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Staging cluster\n  \u001b[38;5;103mEnv vars            \u001b[39m  4\n  \u001b[38;5;103mModel configs       \u001b[39m  2\n  \u001b[38;5;103mPermissions         \u001b[39m  2\n  \u001b[38;5;103mSecret refs         \u001b[39m  1\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ 42                           │ answer                                        │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                    │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/... │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n\u001b[38;5;103mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m           │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ Alpha                    │ llama                        │ :                  │\n├──────────────────────────┼──────────────────────────────┼────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic          │\n└──────────────────────────┴──────────────────────────────┴────────────────────┘\n\u001b[38;5;103mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;5;75mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mPATTERN\u001b[39m\u001b[22m                        │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                    │\n├────────────────────────────────┼────────────┼────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                     │\n└────────────────────────────────┴────────────┴────────────────────────────────┘\n\u001b[38;5;103mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                                │\n├──────────────────────────┼──────────────┼────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                      │\n└──────────────────────────┴──────────────┴────────────────────────────────────┘\n\u001b[38;5;103mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mnaïve\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_N                     │ n                                             │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mcafé\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_U                 │ missing    │ crème                        │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use \"café\" after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"café\",\n  \"local_environment\": null,\n  \"effective_environment\": \"café\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_U\": \"crème\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_U\",\n      \"expected\": \"crème\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mcafé\u001b[39m\u001b[38;5;43m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ alpha                        │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_B                 │ missing    │ beta value                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/ver... │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_SECRET\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_SOURCE\\\" is not set\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_URL\",\n      \"expected\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ alpha                        │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_B                 │ missing    │ beta value                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/ver... │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_SECRET\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_SOURCE\\\" is not set\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_URL\",\n      \"expected\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ mismatch   │ alpha                        │ other │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_SECRET            │ mismatch   │ t                            │ s     │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": \"\",\n      \"kind\": \"mismatch\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ mismatch   │ prod-alpha                   │ alpha │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_C                 │ missing    │ gamma                        │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": \"alpha\",\n      \"kind\": \"mismatch\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGALP\",\n      \"environment_name\": \"staging\"\n    },\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGBET\",\n      \"environment_name\": \"staging\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_SECRET\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_SOURCE\\\" is not set\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_URL\",\n      \"expected\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "Error: Configured plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mprod\u001b[39m\u001b[38;5;222m.\u001b[39m\n\u001b[38;5;103mLocal session override: prod\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ prod-alpha                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_C                 │ missing    │ gamma                        │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use prod after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": \"prod\",\n  \"effective_environment\": \"prod\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mblank\u001b[39m\u001b[38;5;43m.\u001b[39m\n\u001b[38;5;103mLocal session override: blank\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n\u001b[38;5;103mLocal session override: staging\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ alpha                        │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_B                 │ missing    │ beta value                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/ver... │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mghost\u001b[39m\u001b[38;5;43m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"ghost\",\n  \"local_environment\": null,\n  \"effective_environment\": \"ghost\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo active environment set.\u001b[39m\n  \u001b[38;5;103m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ alpha                        │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_B                 │ missing    │ beta value                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/ver... │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mprod\u001b[39m\u001b[38;5;222m.\u001b[39m\n\u001b[38;5;103mLocal session override: prod\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ prod-alpha                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_C                 │ missing    │ gamma                        │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use prod after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": \"prod\",\n  \"effective_environment\": \"prod\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ 42                       │ missing    │ answer                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_A                 │ missing    │ alpha                        │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_B                 │ missing    │ beta value                   │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/ver... │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mblank\u001b[39m\u001b[38;5;43m.\u001b[39m\n\u001b[38;5;103mLocal session override: blank\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_ENV: Secret ref could not be resolved: environment variable \"HT_FIX_NOT_SET\" is not set\u001b[39m\n\u001b[38;5;222m⚠ HT_FIX_GONE: Secret ref could not be resolved: file \"$HOME/missing.txt\" is missing or unreadable\u001b[39m\n\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mvault\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_FILE              │ missing    │ s3cret                       │ (u... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_V                 │ missing    │ v                            │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use vault after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"vault\",\n  \"local_environment\": null,\n  \"effective_environment\": \"vault\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_V\": \"v\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_ENV\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_NOT_SET\"\n      },\n      \"HT_FIX_FILE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/secret.txt\"\n      },\n      \"HT_FIX_GONE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/missing.txt\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_ENV\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_NOT_SET\\\" is not set\"\n    },\n    {\n      \"key\": \"HT_FIX_GONE\",\n      \"message\": \"Secret ref could not be resolved: file \\\"$HOME/missing.txt\\\" is missing or unreadable\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_FILE\",\n      \"expected\": \"s3cret\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_V\",\n      \"expected\": \"v\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_ENV: Secret ref could not be resolved: environment variable \"HT_FIX_NOT_SET\" is not set\u001b[39m\n\u001b[38;5;222m⚠ HT_FIX_GONE: Secret ref could not be resolved: file \"$HOME/missing.txt\" is missing or unreadable\u001b[39m\n\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mvault\u001b[39m\u001b[38;5;43m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"vault\",\n  \"local_environment\": null,\n  \"effective_environment\": \"vault\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_V\": \"v\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_ENV\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_NOT_SET\"\n      },\n      \"HT_FIX_FILE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/secret.txt\"\n      },\n      \"HT_FIX_GONE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/missing.txt\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_ENV\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_NOT_SET\\\" is not set\"\n    },\n    {\n      \"key\": \"HT_FIX_GONE\",\n      \"message\": \"Secret ref could not be resolved: file \\\"$HOME/missing.txt\\\" is missing or unreadable\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_FILE\",\n      \"expected\": \"s3cret\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ HT_FIX_KEY: Secret ref could not be resolved: keychain provider is only supported on macOS\u001b[39m\n\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mkeyed\u001b[39m\u001b[38;5;43m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "output": "{\n  \"global_environment\": \"keyed\",\n  \"local_environment\": null,\n  \"effective_environment\": \"keyed\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {\n      \"HT_FIX_KEY\": {\n        \"provider\": \"keychain\",\n        \"ref\": \"ht-fixture/none\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_KEY\",\n      \"message\": \"Secret ref could not be resolved: keychain provider is only supported on macOS\"\n    }\n  ],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Terminal environment is out of sync with \u001b[38;5;75mmy env\u001b[39m\u001b[38;5;222m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬───────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;5;75mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mAC\u001b[22m\u001b[39m... │\n├──────────────────────────┼────────────┼──────────────────────────────┼───────┤\n│ HT_FIX_Q                 │ missing    │ q                            │ (u... │\n└──────────────────────────┴────────────┴──────────────────────────────┴───────┘\n  \u001b[38;5;103m→ Export expected values in your shell or run ht environment use \"my env\" after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Terminal environment is in sync with \u001b[38;5;75mmy env\u001b[39m\u001b[38;5;43m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mmy env\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A name the hint quotes\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ HT_FIX_Q                     │ q                                             │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "[]\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "Error: Configured plugin not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "┌──────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;2;59;130;246mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;2;59;130;246mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                │ 8        │ 1        │ 2        │\n└──────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "┌──────────────────────────────────────────────┬──────────┬──────────┬──────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                                         │ \u001b[1m\u001b[38;2;59;130;246mVALUES\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;2;59;130;246mSECRETS\u001b[39m\u001b[22m  │ \u001b[1m\u001b[38;2;59;130;246mREFS\u001b[39m\u001b[22m     │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   an-environment-name-longer-than-its-column │ 0        │ 0        │ 0        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   blank                                      │ 0        │ 0        │ 0        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   keyed                                      │ 0        │ 1        │ 0        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   my env                                     │ 1        │ 0        │ 0        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   prod                                       │ 2        │ 0        │ 1        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   staging                                    │ 8        │ 1        │ 2        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   vault                                      │ 1        │ 3        │ 0        │\n├──────────────────────────────────────────────┼──────────┼──────────┼──────────┤\n│   zulu                                       │ 0        │ 0        │ 0        │\n└──────────────────────────────────────────────┴──────────┴──────────┴──────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;2;107;114;128mprod\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  A production environment whose description is far longer than any table column\n  \u001b[38;2;107;114;128mEnv vars            \u001b[39m  2\n  \u001b[38;2;107;114;128mModel configs       \u001b[39m  0\n  \u001b[38;2;107;114;128mPermissions         \u001b[39m  0\n  \u001b[38;2;107;114;128mSecret refs         \u001b[39m  0\n\u001b[38;2;107;114;128mENV VARS\u001b[39m\n┌──────────────────────────────┬──────────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;2;59;130;246mVALUE\u001b[39m\u001b[22m                                                        │\n├──────────────────────────────┼──────────────────────────────────────────────────────────────┤\n│ HT_FIX_A                     │ prod-alpha                                                   │\n├──────────────────────────────┼──────────────────────────────────────────────────────────────┤\n│ HT_FIX_C                     │ gamma                                                        │\n└──────────────────────────────┴──────────────────────────────────────────────────────────────┘\n\u001b[38;2;107;114;128mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ gamma@1.0.0                              │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;2;107;114;128mstaging\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Staging cluster\n  \u001b[38;2;107;114;128mEnv vars            \u001b[39m  4\n  \u001b[38;2;107;114;128mModel configs       \u001b[39m  2\n  \u001b[38;2;107;114;128mPermissions         \u001b[39m  2\n  \u001b[38;2;107;114;128mSecret refs         \u001b[39m  1\n\u001b[38;2;107;114;128mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;2;59;130;246mVALUE\u001b[39m\u001b[22m                                                                             │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ 42                           │ answer                                                                            │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                                                             │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                                                        │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value │\n└──────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────┘\n\u001b[38;2;107;114;128mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬──────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m             │\n├──────────────────────────┼──────────────────────────────┼──────────────────────┤\n│ Alpha                    │ llama                        │ :                    │\n├──────────────────────────┼──────────────────────────────┼──────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic            │\n└──────────────────────────┴──────────────────────────────┴──────────────────────┘\n\u001b[38;2;107;114;128mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;2;59;130;246mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;2;59;130;246mPATTERN\u001b[39m\u001b[22m                                │\n├────────────────────────────────┼────────────┼────────────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                            │\n├────────────────────────────────┼────────────┼────────────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                             │\n└────────────────────────────────┴────────────┴────────────────────────────────────────┘\n\u001b[38;2;107;114;128mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;2;59;130;246mREF\u001b[39m\u001b[22m                                      │\n├──────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                            │\n└──────────────────────────┴──────────────┴──────────────────────────────────────────┘\n\u001b[38;2;107;114;128mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;2;107;114;128mstaging\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Staging cluster\n  \u001b[38;2;107;114;128mEnv vars            \u001b[39m  4\n  \u001b[38;2;107;114;128mModel configs       \u001b[39m  2\n  \u001b[38;2;107;114;128mPermissions         \u001b[39m  2\n  \u001b[38;2;107;114;128mSecret refs         \u001b[39m  1\n\u001b[38;2;107;114;128mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;2;59;130;246mVALUE\u001b[39m\u001b[22m                                                                             │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ 42                           │ answer                                                                            │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_A                     │ alpha                                                                             │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_B                     │ beta value                                                                        │\n├──────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤\n│ HT_FIX_URL                   │ https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value │\n└──────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────┘\n\u001b[38;2;107;114;128mMODEL CONFIGS\u001b[39m\n┌──────────────────────────┬──────────────────────────────┬──────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mMODEL\u001b[39m\u001b[22m                        │ \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m             │\n├──────────────────────────┼──────────────────────────────┼──────────────────────┤\n│ Alpha                    │ llama                        │ :                    │\n├──────────────────────────┼──────────────────────────────┼──────────────────────┤\n│ sonnet                   │ claude-sonnet                │ anthropic            │\n└──────────────────────────┴──────────────────────────────┴──────────────────────┘\n\u001b[38;2;107;114;128mPERMISSIONS\u001b[39m\n┌────────────────────────────────┬────────────┬────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                           │ \u001b[1m\u001b[38;2;59;130;246mACTION\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;2;59;130;246mPATTERN\u001b[39m\u001b[22m                                │\n├────────────────────────────────┼────────────┼────────────────────────────────────────┤\n│ Bash-allow                     │ allow      │ Bash(npm *)                            │\n├────────────────────────────────┼────────────┼────────────────────────────────────────┤\n│ read-deny                      │ deny       │ Read(.env)                             │\n└────────────────────────────────┴────────────┴────────────────────────────────────────┘\n\u001b[38;2;107;114;128mSECRET REFS\u001b[39m\n┌──────────────────────────┬──────────────┬──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mPROVIDER\u001b[39m\u001b[22m     │ \u001b[1m\u001b[38;2;59;130;246mREF\u001b[39m\u001b[22m                                      │\n├──────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ HT_FIX_SECRET            │ env          │ HT_FIX_SOURCE                            │\n└──────────────────────────┴──────────────┴──────────────────────────────────────────┘\n\u001b[38;2;107;114;128mREFERENCES\u001b[39m\n┌──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mPLUGIN\u001b[39m\u001b[22m                                   │\n├──────────────────────────────────────────┤\n│ alpha-plug@1.0.0                         │\n├──────────────────────────────────────────┤\n│ beta-plug@2.0.0                          │\n└──────────────────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"café\",\n      \"description\": \"été 🚀\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ Terminal environment is out of sync with \u001b[38;2;59;130;246mcafé\u001b[39m\u001b[38;2;230;184;77m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬──────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mACTUAL\u001b[39m\u001b[22m                       │\n├──────────────────────────┼────────────┼──────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_U                 │ missing    │ crème                        │ (unset)                      │\n└──────────────────────────┴────────────┴──────────────────────────────┴──────────────────────────────┘\n  \u001b[38;2;107;114;128m→ Export expected values in your shell or run ht environment use \"café\" after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\u001b[39m\n\u001b[38;2;230;184;77m⚠ Terminal environment is out of sync with \u001b[38;2;59;130;246mstaging\u001b[39m\u001b[38;2;230;184;77m.\u001b[39m\n┌──────────────────────────┬────────────┬───────────────────────────────────────────────────────────────────┬──────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mEXPECTED\u001b[39m\u001b[22m                                                          │ \u001b[1m\u001b[38;2;59;130;246mACTUAL\u001b[39m\u001b[22m                       │\n├──────────────────────────┼────────────┼───────────────────────────────────────────────────────────────────┼──────────────────────────────┤\n│ 42                       │ missing    │ answer                                                            │ (unset)                      │\n├──────────────────────────┼────────────┼───────────────────────────────────────────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_A                 │ missing    │ alpha                                                             │ (unset)                      │\n├──────────────────────────┼────────────┼───────────────────────────────────────────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_B                 │ missing    │ beta value                                                        │ (unset)                      │\n├──────────────────────────┼────────────┼───────────────────────────────────────────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_URL               │ missing    │ https://example.com/a/very/long/path/that/does/not/fit/in/the/... │ (unset)                      │\n└──────────────────────────┴────────────┴───────────────────────────────────────────────────────────────────┴──────────────────────────────┘\n  \u001b[38;2;107;114;128m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ Terminal environment is out of sync with \u001b[38;2;59;130;246mstaging\u001b[39m\u001b[38;2;230;184;77m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬──────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mACTUAL\u001b[39m\u001b[22m                       │\n├──────────────────────────┼────────────┼──────────────────────────────┼──────────────────────────────┤\n│ 42                       │ missing    │ answer                       │ (unset)                      │\n├──────────────────────────┼────────────┼──────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_A                 │ mismatch   │ alpha                        │ other                        │\n├──────────────────────────┼────────────┼──────────────────────────────┼──────────────────────────────┤\n│ HT_FIX_SECRET            │ mismatch   │ t                            │ s                            │\n└──────────────────────────┴────────────┴──────────────────────────────┴──────────────────────────────┘\n  \u001b[38;2;107;114;128m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ Terminal environment is out of sync with \u001b[38;2;59;130;246mstaging\u001b[39m\u001b[38;2;230;184;77m.\u001b[39m\n┌──────────────────────────┬────────────┬──────────────────────────────┬──────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mKEY\u001b[39m\u001b[22m                      │ \u001b[1m\u001b[38;2;59;130;246mKIND\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mEXPECTED\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mACTUAL\u001b[39m\u001b[22m                       │\n├──────────────────────────┼────────────┼──────────────────────────────┼──────────────────────────────┤\n│ 42                       │ missing    │ answer                       │ (unset)                      │\n└──────────────────────────┴────────────┴──────────────────────────────┴──────────────────────────────┘\n  \u001b[38;2;107;114;128m→ Export expected values in your shell or run ht environment use staging after updating process env.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Terminal environment is in sync with \u001b[38;2;59;130;246mblank\u001b[39m\u001b[38;2;20;184;166m.\u001b[39m\n\u001b[38;2;107;114;128mLocal session override: blank\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo active environment set.\u001b[39m\n  \u001b[38;2;107;114;128m→ Run ht environment use <name> to select one globally.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": \"prod\",\n  \"effective_environment\": \"prod\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ HT_FIX_ENV: Secret ref could not be resolved: environment variable \"HT_FIX_NOT_SET\" is not set\u001b[39m\n\u001b[38;2;230;184;77m⚠ HT_FIX_GONE: Secret ref could not be resolved: file \"$HOME/missing.txt\" is missing or unreadable\u001b[39m\n\u001b[38;2;20;184;166m✓ Terminal environment is in sync with \u001b[38;2;59;130;246mvault\u001b[39m\u001b[38;2;20;184;166m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Terminal environment is in sync with \u001b[38;2;59;130;246mmy env\u001b[39m\u001b[38;2;20;184;166m.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "Error: Environment not found: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "Error: Environment not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "+----------------------------------------------+----------+----------+----------+\n| NAME                                         | VALUES   | SECRETS  | REFS     |\n+----------------------------------------------+----------+----------+----------+\n|   an-environment-name-longer-than-its-column | 0        | 0        | 0        |\n+----------------------------------------------+----------+----------+----------+\n|   blank                                      | 0        | 0        | 0        |\n+----------------------------------------------+----------+----------+----------+\n|   keyed                                      | 0        | 1        | 0        |\n+----------------------------------------------+----------+----------+----------+\n|   my env                                     | 1        | 0        | 0        |\n+----------------------------------------------+----------+----------+----------+\n|   prod                                       | 2        | 0        | 1        |\n+----------------------------------------------+----------+----------+----------+\n|   staging                                    | 8        | 1        | 2        |\n+----------------------------------------------+----------+----------+----------+\n|   vault                                      | 1        | 3        | 0        |\n+----------------------------------------------+----------+----------+----------+\n|   zulu                                       | 0        | 0        | 0        |\n+----------------------------------------------+----------+----------+----------+\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"prod\",\n    \"description\": \"A production environment whose description is far longer than any table column\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {},\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGGAM\",\n        \"name\": \"gamma\"\n      }\n    ]\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "ENVIRONMENT  zulu\n  Description           Unique id prefix\n  Env vars              0\n  Model configs         0\n  Permissions           0\n  Secret refs           0\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: too many arguments for 'show'. Expected 1 argument but got 2.\nRun ht environment show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"staging\",\n    \"description\": \"Staging cluster\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"model_configs\": [\n      {\n        \"name\": \"Alpha\",\n        \"model\": \"llama\"\n      },\n      {\n        \"name\": \"sonnet\",\n        \"model\": \"claude-sonnet\",\n        \"provider\": \"anthropic\"\n      }\n    ],\n    \"permissions\": [\n      {\n        \"name\": \"Bash-allow\",\n        \"action\": \"allow\",\n        \"pattern\": \"Bash(npm *)\"\n      },\n      {\n        \"name\": \"read-deny\",\n        \"action\": \"deny\",\n        \"pattern\": \"Read(.env)\"\n      }\n    ]\n  },\n  \"secret_refs\": {\n    \"HT_FIX_SECRET\": {\n      \"provider\": \"env\",\n      \"ref\": \"HT_FIX_SOURCE\"\n    }\n  },\n  \"references\": {\n    \"plugins\": [\n      {\n        \"id\": \"01J0000000000000000PLUGALP\",\n        \"name\": \"alpha-plug\"\n      },\n      {\n        \"id\": \"01J0000000000000000PLUGBET\",\n        \"name\": \"beta-plug\"\n      }\n    ]\n  },\n  \"requirement_gaps\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "ENVIRONMENT  café\n  Description           été 🚀\n  Env vars              1\n  Model configs         0\n  Permissions           0\n  Secret refs           0\nENV VARS\n+------------------------------+--------------------------------------------------------------+\n| KEY                          | VALUE                                                        |\n+------------------------------+--------------------------------------------------------------+\n| HT_FIX_U                     | crème                                                        |\n+------------------------------+--------------------------------------------------------------+\n",
+  "code": 0
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "{\n  \"global_environment\": \"café\",\n  \"local_environment\": null,\n  \"effective_environment\": \"café\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_U\": \"crème\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_U\",\n      \"expected\": \"crème\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_SECRET\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_SOURCE\\\" is not set\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_URL\",\n      \"expected\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "{\n  \"global_environment\": \"staging\",\n  \"local_environment\": null,\n  \"effective_environment\": \"staging\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"42\": \"answer\",\n      \"HT_FIX_A\": \"alpha\",\n      \"HT_FIX_B\": \"beta value\",\n      \"HT_FIX_URL\": \"https://example.com/a/very/long/path/that/does/not/fit/in/the/sixty/columns/value\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_SECRET\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_SOURCE\"\n      }\n    }\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"42\",\n      \"expected\": \"answer\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_B\",\n      \"expected\": \"beta value\",\n      \"actual\": \"\",\n      \"kind\": \"mismatch\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "Error: Configured plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "output": "⚠ Terminal environment is out of sync with staging.\nLocal session override: staging\n+--------------------------+------------+------------------------------+---------------------------+\n| KEY                      | KIND       | EXPECTED                     | ACTUAL                    |\n+--------------------------+------------+------------------------------+---------------------------+\n| 42                       | missing    | answer                       | (unset)                   |\n+--------------------------+------------+------------------------------+---------------------------+\n  → Export expected values in your shell or run ht environment use staging after updating process env.\n",
+  "code": 0
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {},\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": false,\n  \"drift\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\n⚠ Terminal environment is out of sync with staging.\n+--------------------------+------------+------------------------------+---------------------------+\n| KEY                      | KIND       | EXPECTED                     | ACTUAL                    |\n+--------------------------+------------+------------------------------+---------------------------+\n| 42                       | missing    | answer                       | (unset)                   |\n+--------------------------+------------+------------------------------+---------------------------+\n| HT_FIX_A                 | missing    | alpha                        | (unset)                   |\n+--------------------------+------------+------------------------------+---------------------------+\n| HT_FIX_B                 | missing    | beta value                   | (unset)                   |\n+--------------------------+------------+------------------------------+---------------------------+\n| HT_FIX_URL               | missing    | https://example.com/a/ver... | (unset)                   |\n+--------------------------+------------+------------------------------+---------------------------+\n  → Export expected values in your shell or run ht environment use staging after updating process env.\n",
+  "code": 0
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "{\n  \"global_environment\": \"vault\",\n  \"local_environment\": null,\n  \"effective_environment\": \"vault\",\n  \"plugin_defaults\": [],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_V\": \"v\"\n    },\n    \"secretRefs\": {\n      \"HT_FIX_ENV\": {\n        \"provider\": \"env\",\n        \"ref\": \"HT_FIX_NOT_SET\"\n      },\n      \"HT_FIX_FILE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/secret.txt\"\n      },\n      \"HT_FIX_GONE\": {\n        \"provider\": \"file\",\n        \"ref\": \"$HOME/missing.txt\"\n      }\n    }\n  },\n  \"secret_warnings\": [\n    {\n      \"key\": \"HT_FIX_ENV\",\n      \"message\": \"Secret ref could not be resolved: environment variable \\\"HT_FIX_NOT_SET\\\" is not set\"\n    },\n    {\n      \"key\": \"HT_FIX_GONE\",\n      \"message\": \"Secret ref could not be resolved: file \\\"$HOME/missing.txt\\\" is missing or unreadable\"\n    }\n  ],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_FILE\",\n      \"expected\": \"s3cret\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "ENVIRONMENT  my env\n  Description           A name the hint quotes\n  Env vars              1\n  Model configs         0\n  Permissions           0\n  Secret refs           0\nENV VARS\n+------------------------------+--------------------------------------------------------------+\n| KEY                          | VALUE                                                        |\n+------------------------------+--------------------------------------------------------------+\n| HT_FIX_Q                     | q                                                            |\n+------------------------------+--------------------------------------------------------------+\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "No active environment set.\n  → Run ht environment use <name> to select one globally.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "Error: Environment not found: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "No active environment set.\n  → Run ht environment use <name> to select one globally.\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "[\n  {\n    \"environment\": {\n      \"id\": \"01J0000000000000000000LONG\",\n      \"name\": \"an-environment-name-longer-than-its-column\",\n      \"description\": \"Wraps\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"blank\",\n      \"description\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"keyed\",\n      \"description\": \"Secrets from the keychain\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"my env\",\n      \"description\": \"A name the hint quotes\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"prod\",\n      \"description\": \"A production environment whose description is far longer than any table column\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 2,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 1\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"staging\",\n      \"description\": \"Staging cluster\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 8,\n    \"secret_ref_count\": 1,\n    \"reference_count\": 2\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"vault\",\n      \"description\": \"Secrets from files\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 1,\n    \"secret_ref_count\": 3,\n    \"reference_count\": 0\n  },\n  {\n    \"environment\": {\n      \"id\": \"<id>\",\n      \"name\": \"zulu\",\n      \"description\": \"Unique id prefix\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    \"value_count\": 0,\n    \"secret_ref_count\": 0,\n    \"reference_count\": 0\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "No environments found.\n  → Run `ht environment create <name>` to add one.\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "Error: too many arguments for 'list'. Expected 0 arguments but got 1.\nRun ht environment list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "ENVIRONMENT  blank\n  Description           none\n  Env vars              0\n  Model configs         0\n  Permissions           0\n  Secret refs           0\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "Error: Environment selector is ambiguous: 01J0 (01J0000000000000000000LONG, <id>, <id>, <id>, <id>, <id>, <id>, <id>).\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "No active environment set.\n  → Run ht environment use <name> to select one globally.\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "{\n  \"environment\": {\n    \"id\": \"<id>\",\n    \"name\": \"café\",\n    \"description\": \"été 🚀\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"values\": {\n    \"env_vars\": {\n      \"HT_FIX_U\": \"crème\"\n    },\n    \"model_configs\": [],\n    \"permissions\": []\n  },\n  \"secret_refs\": {},\n  \"references\": {\n    \"plugins\": []\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "✓ Terminal environment is in sync with café.\n",
+  "code": 0
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "⚠ Terminal environment is out of sync with staging.\n┌──────────────────────────┬────────────┬─────────────────┬─┐\n│ KEY                      │ KIND       │ EXPECTED        │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ 42                       │ missing    │ answer          │ ... │\n└──────────────────────────┴────────────┴─────────────────┴─┘\n  → Export expected values in your shell or run ht environment use staging after updating process env.\n",
+  "code": 0
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "⚠ Terminal environment is out of sync with staging.\n┌──────────────────────────┬────────────┬─────────────────┬─┐\n│ KEY                      │ KIND       │ EXPECTED        │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ 42                       │ missing    │ answer          │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ HT_FIX_A                 │ mismatch   │ prod-alpha      │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ HT_FIX_C                 │ missing    │ gamma           │ ... │\n└──────────────────────────┴────────────┴─────────────────┴─┘\n  → Export expected values in your shell or run ht environment use staging after updating process env.\n",
+  "code": 0
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "⚠ HT_FIX_SECRET: Secret ref could not be resolved: environment variable \"HT_FIX_SOURCE\" is not set\n⚠ Terminal environment is out of sync with staging.\n┌──────────────────────────┬────────────┬─────────────────┬─┐\n│ KEY                      │ KIND       │ EXPECTED        │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ 42                       │ missing    │ answer          │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ HT_FIX_A                 │ missing    │ alpha           │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ HT_FIX_B                 │ missing    │ beta value      │ ... │\n├──────────────────────────┼────────────┼─────────────────┼─┤\n│ HT_FIX_URL               │ missing    │ https://exam... │ ... │\n└──────────────────────────┴────────────┴─────────────────┴─┘\n  → Export expected values in your shell or run ht environment use staging after updating process env.\n",
+  "code": 0
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "{\n  \"global_environment\": null,\n  \"local_environment\": null,\n  \"effective_environment\": null,\n  \"plugin_defaults\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGGAM\",\n      \"environment_name\": \"prod\"\n    }\n  ],\n  \"resolved\": {\n    \"vars\": {\n      \"HT_FIX_A\": \"prod-alpha\",\n      \"HT_FIX_C\": \"gamma\"\n    },\n    \"secretRefs\": {}\n  },\n  \"secret_warnings\": [],\n  \"has_drift\": true,\n  \"drift\": [\n    {\n      \"key\": \"HT_FIX_A\",\n      \"expected\": \"prod-alpha\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    },\n    {\n      \"key\": \"HT_FIX_C\",\n      \"expected\": \"gamma\",\n      \"actual\": null,\n      \"kind\": \"missing\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "✓ Terminal environment is in sync with blank.\nLocal session override: blank\n",
+  "code": 0
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "⚠ HT_FIX_KEY: Secret ref could not be resolved: keychain provider is only supported on macOS\n✓ Terminal environment is in sync with keyed.\n",
+  "code": 0
+ }
+]

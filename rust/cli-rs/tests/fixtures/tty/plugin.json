@@ -1,0 +1,947 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "Error: No plugin named \"x\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: x\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "┌──────────────────────────┬───────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                    │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m                                       │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-plugin             │ Detect plugins that do not contain any resources  │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ duplicate-resources      │ Detect duplicate resource type/name entries in... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-content            │ Detect resources whose definition is empty or ... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ plugin-metadata          │ Validate plugin refs, versions, and Claude plu... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ skipped-files            │ Detect package files that import skipped (bad ... │\n└──────────────────────────┴───────────────────────────────────────────────────┘\n\n\u001b[38;5;103m5 checks\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "Error: No plugin named \"x\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "Error: No plugin named \"x\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: x\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (27)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬───────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;5;75mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m       │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ X1                         │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ baddate                    │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ clauded                    │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ dupe                       │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ dupe                       │ \u001b[38;5;103mcatalog\u001b[39m      │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ envy                       │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ forky                      │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ gitty                      │ https://g... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ kid                        │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mix                        │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mix                        │ acme/inte... │ dev          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mox                        │ acme/inte... │ 1.0          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mox                        │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 1.1.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 2.0.0*       │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ dev          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ orphan                     │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ plain-up                   │ \u001b[38;5;103mupstream\u001b[39m     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ pub                        │ \u001b[38;5;103mcatalog\u001b[39m      │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-a                   │ acme/inte... │ 1.2.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-b                   │ beta/public  │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ solo                       │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ solo                       │ acme/inte... │ 1.1.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ team                       │ authored     │ 2.0.0*       │ Team baseline     │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ toolkit                    │ market-a     │ 1.0.0        │ From a marketp... │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ \u001b[38;5;75m◎\u001b[39m work                     │ authored     │ 1.0.0        │ A plugin whose... │\n└────────────────────────────┴──────────────┴──────────────┴───────────────────┘\n\n\u001b[38;5;103m27 plugins · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mwork@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A plugin whose description is far longer than the forty-four columns the table gives it\n  \u001b[38;5;103mTags                \u001b[39m  profile\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  4 (2 skills, 1 rule, 1 mcp_server)\n  \u001b[38;5;103mDependencies        \u001b[39m  2\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌──────────────┬────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SLNT  │ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SDEP  │ \u001b[38;5;79mskill\u001b[39m          │ deploy                     │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SSTY  │ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SMCP  │ \u001b[38;5;147mmcp_server\u001b[39m     │ github                     │\n└──────────────┴────────────────┴────────────────────────────┘\n\u001b[38;5;103mDEPENDENCIES\u001b[39m\n┌────────────────────────┬──────────────┬────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                   │ \u001b[1m\u001b[38;5;75mCONSTRAINT\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSOURCE\u001b[39m\u001b[22m         │\n├────────────────────────┼──────────────┼────────────────┤\n│ team                   │ ^2.0.0       │ local          │\n├────────────────────────┼──────────────┼────────────────┤\n│ toolkit                │ *            │ marketplace    │\n└────────────────────────┴──────────────┴────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"01J0000000000000000PLUGUPC\",\n    \"name\": \"X1\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGBAD\",\n    \"name\": \"baddate\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"2024-01-01 00:00:00\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGUNI\",\n    \"name\": \"café\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"été 🚀\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGCLD\",\n    \"name\": \"clauded\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"claude\": {\n      \"marketplaces\": {\n        \"m\": {\n          \"source\": \"github\",\n          \"repo\": \"acme/m\"\n        }\n      }\n    },\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGDPL\",\n    \"name\": \"dupe\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGDPC\",\n    \"name\": \"dupe\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"default_environment_id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGENV\",\n    \"name\": \"envy\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"default_environment_id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGFRK\",\n    \"name\": \"forky\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"upstream\": {\n      \"kind\": \"fork\",\n      \"ref\": \"team\",\n      \"version_at_link\": \"2.0.0\"\n    },\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGGIT\",\n    \"name\": \"gitty\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"upstream\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"https://github.com/acme/tools.git\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGEXT\",\n    \"name\": \"kid\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"upstream\": {\n      \"kind\": \"extends\",\n      \"ref\": \"team\",\n      \"version_at_link\": \"2.0.0\"\n    },\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMXS\",\n    \"name\": \"mix\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"default_environment_id\": \"<id>\",\n    \"origin_locator\": \"acme/internal/mixed\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMXD\",\n    \"name\": \"mix\",\n    \"version\": \"dev\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"acme/internal/mixed\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMOD\",\n    \"name\": \"mox\",\n    \"version\": \"1.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"acme/internal/moxed\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMOS\",\n    \"name\": \"mox\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"default_environment_id\": \"<id>\",\n    \"origin_locator\": \"acme/internal/moxed\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMV1\",\n    \"name\": \"multi\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"frozen_at\": \"<ts>\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMV2\",\n    \"name\": \"multi\",\n    \"version\": \"1.1.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"frozen_at\": \"<ts>\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMV3\",\n    \"name\": \"multi\",\n    \"version\": \"2.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": true,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMV4\",\n    \"name\": \"multi\",\n    \"version\": \"dev\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGORP\",\n    \"name\": \"orphan\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"upstream\": {\n      \"kind\": \"extends\",\n      \"ref\": \"missing-parent\",\n      \"version_at_link\": \"1.0.0\"\n    },\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGUPS\",\n    \"name\": \"plain-up\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"upstream\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGPUB\",\n    \"name\": \"pub\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGCA1\",\n    \"name\": \"shared-a\",\n    \"version\": \"1.2.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"acme/internal/shared\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGCA2\",\n    \"name\": \"shared-b\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"beta\",\n    \"catalog_slug\": \"public\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"beta/public/shared\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGSL1\",\n    \"name\": \"solo\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"acme/internal/lonely\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGSL2\",\n    \"name\": \"solo\",\n    \"version\": \"1.1.0\",\n    \"org_slug\": \"acme\",\n    \"catalog_slug\": \"internal\",\n    \"origin\": \"catalog\",\n    \"description\": \"\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"acme/internal/lonely\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGTEM\",\n    \"name\": \"team\",\n    \"version\": \"2.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"Team baseline\",\n    \"tags\": [\n      \"team\",\n      \"core\"\n    ],\n    \"dirty\": true,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGMKT\",\n    \"name\": \"toolkit\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"upstream\",\n    \"description\": \"From a marketplace\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"origin_locator\": \"toolkit@market-a\",\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  {\n    \"id\": \"01J0000000000000000PLUGWRK\",\n    \"name\": \"work\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"A plugin whose description is far longer than the forty-four columns the table gives it\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (1)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬───────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;5;75mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m       │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ team                       │ authored     │ 2.0.0*       │ Team baseline     │\n└────────────────────────────┴──────────────┴──────────────┴───────────────────┘\n\n\u001b[38;5;103m1 plugin · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (1)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬───────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;5;75mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m       │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ toolkit                    │ market-a     │ 1.0.0        │ From a marketp... │\n└────────────────────────────┴──────────────┴──────────────┴───────────────────┘\n\n\u001b[38;5;103m1 plugin · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (0)\u001b[39m\u001b[22m\nNo plugins found.\n",
+  "code": 0
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"01J0000000000000000PLUGUNI\",\n    \"name\": \"café\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"été 🚀\",\n    \"tags\": [],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (2)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬───────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;5;75mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m       │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-a                   │ acme/inte... │ 1.2.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-b                   │ beta/public  │ 1.0.0        │                   │\n└────────────────────────────┴──────────────┴──────────────┴───────────────────┘\n\n\u001b[38;5;103m2 plugins · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "\u001b[1m\u001b[38;5;75mLocal plugins (28)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬───────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;5;75mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m       │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ X1                         │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ baddate                    │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ café                       │ authored     │ 1.0.0        │ été 🚀            │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ clauded                    │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ dupe                       │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ dupe                       │ \u001b[38;5;103mcatalog\u001b[39m      │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ envy                       │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ forky                      │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ gitty                      │ https://g... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ kid                        │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mix                        │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mix                        │ acme/inte... │ dev          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mox                        │ acme/inte... │ 1.0          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ mox                        │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 1.1.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ 2.0.0*       │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ multi                      │ authored     │ dev          │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ orphan                     │ authored     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ plain-up                   │ \u001b[38;5;103mupstream\u001b[39m     │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ pub                        │ \u001b[38;5;103mcatalog\u001b[39m      │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-a                   │ acme/inte... │ 1.2.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ shared-b                   │ beta/public  │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ solo                       │ acme/inte... │ 1.0.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ solo                       │ acme/inte... │ 1.1.0        │                   │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ team                       │ authored     │ 2.0.0*       │ Team baseline     │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ toolkit                    │ market-a     │ 1.0.0        │ From a marketp... │\n├────────────────────────────┼──────────────┼──────────────┼───────────────────┤\n│ \u001b[38;5;75m◎\u001b[39m work                     │ authored     │ 1.0.0        │ A plugin whose... │\n└────────────────────────────┴──────────────┴──────────────┴───────────────────┘\n\n\u001b[38;5;103m28 plugins · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ harnesstap-cloud: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n\n\u001b[38;5;103m0 remote plugins across 1 source\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mwork@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A plugin whose description is far longer than the forty-four columns the table gives it\n  \u001b[38;5;103mTags                \u001b[39m  profile\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  4 (2 skills, 1 rule, 1 mcp_server)\n  \u001b[38;5;103mDependencies        \u001b[39m  2\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ deploy                     │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;147mmcp_server\u001b[39m     │ github                     │\n└────────────────┴────────────────────────────┘\n\u001b[38;5;103mDEPENDENCIES\u001b[39m\n┌────────────────────────┬──────────────┬────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                   │ \u001b[1m\u001b[38;5;75mCONSTRAINT\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSOURCE\u001b[39m\u001b[22m         │\n├────────────────────────┼──────────────┼────────────────┤\n│ team                   │ ^2.0.0       │ local          │\n├────────────────────────┼──────────────┼────────────────┤\n│ toolkit                │ *            │ marketplace    │\n└────────────────────────┴──────────────┴────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mwork@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A plugin whose description is far longer than the forty-four columns the table gives it\n  \u001b[38;5;103mTags                \u001b[39m  profile\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  4 (2 skills, 1 rule, 1 mcp_server)\n  \u001b[38;5;103mDependencies        \u001b[39m  2\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌──────────────┬────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SLNT  │ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SDEP  │ \u001b[38;5;79mskill\u001b[39m          │ deploy                     │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SSTY  │ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...SMCP  │ \u001b[38;5;147mmcp_server\u001b[39m     │ github                     │\n└──────────────┴────────────────┴────────────────────────────┘\n\u001b[38;5;103mDEPENDENCIES\u001b[39m\n┌────────────────────────┬──────────────┬────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                   │ \u001b[1m\u001b[38;5;75mCONSTRAINT\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSOURCE\u001b[39m\u001b[22m         │\n├────────────────────────┼──────────────┼────────────────┤\n│ team                   │ ^2.0.0       │ local          │\n├────────────────────────┼──────────────┼────────────────┤\n│ toolkit                │ *            │ marketplace    │\n└────────────────────────┴──────────────┴────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGWRK\",\n  \"name\": \"work\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"A plugin whose description is far longer than the forty-four columns the table gives it\",\n  \"tags\": [\n    \"profile\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 2,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"mcp_server\",\n      \"name\": \"github\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 3,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"ref\": \"team\",\n      \"version_constraint\": \"^2.0.0\",\n      \"order\": 0,\n      \"embed_on_export\": false\n    },\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"ref\": \"toolkit@market-a\",\n      \"version_constraint\": \"\",\n      \"order\": 1,\n      \"embed_on_export\": false\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"dependency_name\": \"team\",\n      \"version_constraint\": \"^2.0.0\",\n      \"order\": 0\n    },\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"dependency_name\": \"toolkit@market-a\",\n      \"version_constraint\": \"\",\n      \"order\": 1\n    }\n  ],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGWRK\",\n    \"name\": \"work\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mteam@2.0.0*\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Team baseline\n  \u001b[38;5;103mTags                \u001b[39m  team, core\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  2 (1 skill, 1 rule)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mteam@2.0.0*\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Team baseline\n  \u001b[38;5;103mTags                \u001b[39m  team, core\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  2 (1 skill, 1 rule)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGTEM\",\n    \"name\": \"team\",\n    \"version\": \"2.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mteam@2.0.0*\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Team baseline\n  \u001b[38;5;103mTags                \u001b[39m  team, core\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  2 (1 skill, 1 rule)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGTEM\",\n    \"name\": \"team\",\n    \"version\": \"2.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mtoolkit@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  From a marketplace\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  market-a\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mgitty@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  https://github.com/acme/tools.git\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Ambiguous plugin name: shared\n  acme/internal/shared@1.2.0\n  beta/public/shared@1.0.0.\nUse the full catalog ref: ht plugin show org/catalog/slug@version\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "Error: Ambiguous plugin name: shared\n  acme/internal/shared@1.2.0\n  beta/public/shared@1.0.0.\nUse the full catalog ref: ht plugin show org/catalog/slug@version\n",
+  "code": 1
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mshared-a@1.2.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGCA1\",\n  \"name\": \"shared-a\",\n  \"version\": \"1.2.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGCA1\",\n    \"name\": \"shared-a\",\n    \"version\": \"1.2.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mshared-a@1.2.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103msolo@1.1.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGSL1\",\n  \"name\": \"solo\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGSL1\",\n    \"name\": \"solo\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mmulti@2.0.0*\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mmulti@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mforky@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mForked from         \u001b[39m  team@2.0.0\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mkid@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mExtends             \u001b[39m  team@2.0.0\n  \u001b[38;5;103mInherited           \u001b[39m  1 item from the parent\n  \u001b[38;5;103mHidden              \u001b[39m  skill:lint\n  \u001b[38;5;103mResources           \u001b[39m  2 (1 skill, 1 mcp_server)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ deploy                     │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;147mmcp_server\u001b[39m     │ github                     │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGEXT\",\n  \"name\": \"kid\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"upstream\": {\n    \"kind\": \"extends\",\n    \"ref\": \"team\",\n    \"version_at_link\": \"2.0.0\"\n  },\n  \"excludes\": [\n    \"skill:lint\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"mcp_server\",\n      \"name\": \"github\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGEXT\",\n    \"name\": \"kid\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103morphan@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mExtends             \u001b[39m  missing-parent@1.0.0\n  \u001b[38;5;103mInherited           \u001b[39m  parent not installed\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mcafé@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  été 🚀\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  1 (1 skill)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ résumé                     │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGUNI\",\n  \"name\": \"café\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"été 🚀\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESUNR\",\n      \"type\": \"skill\",\n      \"name\": \"résumé\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGUNI\",\n    \"name\": \"café\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103menvy@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  staging\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGENV\",\n  \"name\": \"envy\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGENV\",\n    \"name\": \"envy\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGCLD\",\n  \"name\": \"clauded\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGCLD\",\n    \"name\": \"clauded\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mbaddate@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\nRun ht plugin show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "Error: No plugin named \"Quote\\\"d\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: No plugin named \"a/b\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mteam@2.0.0*\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  Team baseline\n  \u001b[38;5;103mTags                \u001b[39m  team, core\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  2 (1 skill, 1 rule)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mdupe@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  catalog\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  staging\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGDPC\",\n  \"name\": \"dupe\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGDPC\",\n    \"name\": \"dupe\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mX1@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mpub@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  catalog\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mmix@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  staging\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mmox@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  staging\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "┌──────────────┬──────────────────┬──────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mSTATE\u001b[39m\u001b[22m            │ \u001b[1m\u001b[38;5;75mFROZEN\u001b[39m\u001b[22m                   │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ 2.0.0*       │ Working head     │                          │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ 1.1.0        │ Frozen           │ <ts> │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ 1.0.0        │ Frozen           │ <ts> │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ dev          │ Working head     │                          │\n└──────────────┴──────────────────┴──────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGMV3\",\n      \"name\": \"multi\",\n      \"version\": \"2.0.0\",\n      \"dirty\": true,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV2\",\n      \"name\": \"multi\",\n      \"version\": \"1.1.0\",\n      \"dirty\": false,\n      \"frozen_at\": \"<ts>\",\n      \"is_head\": false,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV1\",\n      \"name\": \"multi\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": \"<ts>\",\n      \"is_head\": false,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV4\",\n      \"name\": \"multi\",\n      \"version\": \"dev\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "┌──────────────┬──────────────────┬──────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mSTATE\u001b[39m\u001b[22m            │ \u001b[1m\u001b[38;5;75mFROZEN\u001b[39m\u001b[22m                   │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ 2.0.0*       │ Working head     │                          │\n└──────────────┴──────────────────┴──────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "┌──────────────┬──────────────────┬──────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;5;75mSTATE\u001b[39m\u001b[22m            │ \u001b[1m\u001b[38;5;75mFROZEN\u001b[39m\u001b[22m                   │\n├──────────────┼──────────────────┼──────────────────────────┤\n│ 1.0.0        │ Working head     │                          │\n└──────────────┴──────────────────┴──────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "┌──────────────────────────┬───────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                    │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m                                       │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-plugin             │ Detect plugins that do not contain any resources  │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ duplicate-resources      │ Detect duplicate resource type/name entries in... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-content            │ Detect resources whose definition is empty or ... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ plugin-metadata          │ Validate plugin refs, versions, and Claude plu... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ skipped-files            │ Detect package files that import skipped (bad ... │\n└──────────────────────────┴───────────────────────────────────────────────────┘\n\n\u001b[38;5;103m5 checks\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"empty-plugin\",\n    \"description\": \"Detect plugins that do not contain any resources\"\n  },\n  {\n    \"id\": \"duplicate-resources\",\n    \"description\": \"Detect duplicate resource type/name entries in a plugin\"\n  },\n  {\n    \"id\": \"empty-content\",\n    \"description\": \"Detect resources whose definition is empty or incomplete\"\n  },\n  {\n    \"id\": \"plugin-metadata\",\n    \"description\": \"Validate plugin refs, versions, and Claude plugin metadata\"\n  },\n  {\n    \"id\": \"skipped-files\",\n    \"description\": \"Detect package files that import skipped (bad frontmatter, unsupported dirs)\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "┌──────────────────────────┬───────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                    │ \u001b[1m\u001b[38;5;75mDESCRIPTION\u001b[39m\u001b[22m                                       │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-plugin             │ Detect plugins that do not contain any resources  │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ duplicate-resources      │ Detect duplicate resource type/name entries in... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ empty-content            │ Detect resources whose definition is empty or ... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ plugin-metadata          │ Validate plugin refs, versions, and Claude plu... │\n├──────────────────────────┼───────────────────────────────────────────────────┤\n│ skipped-files            │ Detect package files that import skipped (bad ... │\n└──────────────────────────┴───────────────────────────────────────────────────┘\n\n\u001b[38;5;103m5 checks\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✗ warn       │ Resource has empty definition:       │\n│                        │              │ mcp_server:github                    │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✗ error      │ Plugin ref must include marketplace: │\n│                        │              │ team                                 │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mwork: invalid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: skill 2 of 2, rule 1 of 1, mcp server 1 of 1, dependency 2 of 2\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "team@2.0.0  \u001b[38;5;103mroot-constraint\u001b[39m\n\u001b[38;5;103m  path: work@1.0.0\u001b[39m\n\u001b[38;5;103m  work@1.0.0 → team ^2.0.0\u001b[39m\n\u001b[38;5;222m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103mwork@1.0.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  A plugin whose description is far longer than the forty-four columns the table gives it\n  \u001b[38;5;103mTags                \u001b[39m  profile\n  \u001b[38;5;103mOrigin              \u001b[39m  authored\n  \u001b[38;5;103mResources           \u001b[39m  4 (2 skills, 1 rule, 1 mcp_server)\n  \u001b[38;5;103mDependencies        \u001b[39m  2\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ deploy                     │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ style                      │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;147mmcp_server\u001b[39m     │ github                     │\n└────────────────┴────────────────────────────┘\n\u001b[38;5;103mDEPENDENCIES\u001b[39m\n┌────────────────────────┬──────────────┬────────────────┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                   │ \u001b[1m\u001b[38;5;75mCONSTRAINT\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;5;75mSOURCE\u001b[39m\u001b[22m         │\n├────────────────────────┼──────────────┼────────────────┤\n│ team                   │ ^2.0.0       │ local          │\n├────────────────────────┼──────────────┼────────────────┤\n│ toolkit                │ *            │ marketplace    │\n└────────────────────────┴──────────────┴────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;5;103msolo@1.1.0\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mTags                \u001b[39m  none\n  \u001b[38;5;103mOrigin              \u001b[39m  acme/internal\n  \u001b[38;5;103mResources           \u001b[39m  0 (none)\n  \u001b[38;5;103mDependencies        \u001b[39m  (none)\n  \u001b[38;5;103mDefault environment \u001b[39m  none\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "Error: Unsupported lockfile_version: 3. Expected \"1\". Delete apm.lock.yaml and re-run apply to regenerate it.\n",
+  "code": 1
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;5;103m→ ht apply <plugin>\u001b[39m\n  \u001b[38;5;103m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "[]\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht apply <plugin>\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "\u001b[1m\u001b[38;2;59;130;246mLocal plugins (1)\u001b[39m\u001b[22m\n┌────────────────────────────┬──────────────┬──────────────┬──────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;2;59;130;246mORIGIN\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;2;59;130;246mDESCRIPTION\u001b[39m\u001b[22m                                  │\n├────────────────────────────┼──────────────┼──────────────┼──────────────────────────────────────────────┤\n│ team                       │ authored     │ 2.0.0*       │ Team baseline                                │\n└────────────────────────────┴──────────────┴──────────────┴──────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 plugin · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[1m\u001b[38;2;59;130;246mLocal plugins (2)\u001b[39m\u001b[22m\n┌────────────────────────────┬───────────────┬──────────────┬──────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       │ \u001b[1m\u001b[38;2;59;130;246mORIGIN\u001b[39m\u001b[22m        │ \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;2;59;130;246mDESCRIPTION\u001b[39m\u001b[22m                                  │\n├────────────────────────────┼───────────────┼──────────────┼──────────────────────────────────────────────┤\n│ shared-a                   │ acme/internal │ 1.2.0        │                                              │\n├────────────────────────────┼───────────────┼──────────────┼──────────────────────────────────────────────┤\n│ shared-b                   │ beta/public   │ 1.0.0        │                                              │\n└────────────────────────────┴───────────────┴──────────────┴──────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m2 plugins · run `ht plugin show <name>` for details\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mwork@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  A plugin whose description is far longer than the forty-four columns the table gives it\n  \u001b[38;2;107;114;128mTags                \u001b[39m  profile\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  4 (2 skills, 1 rule, 1 mcp_server)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  2\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;52;211;153mskill\u001b[39m          │ lint                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;52;211;153mskill\u001b[39m          │ deploy                     │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;251;191;36mrule\u001b[39m           │ style                      │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;167;139;250mmcp_server\u001b[39m     │ github                     │\n└────────────────┴────────────────────────────┘\n\u001b[38;2;107;114;128mDEPENDENCIES\u001b[39m\n┌────────────────────────┬──────────────┬────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                   │ \u001b[1m\u001b[38;2;59;130;246mCONSTRAINT\u001b[39m\u001b[22m   │ \u001b[1m\u001b[38;2;59;130;246mSOURCE\u001b[39m\u001b[22m         │\n├────────────────────────┼──────────────┼────────────────┤\n│ team                   │ ^2.0.0       │ local          │\n├────────────────────────┼──────────────┼────────────────┤\n│ toolkit                │ *            │ marketplace    │\n└────────────────────────┴──────────────┴────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGTEM\",\n    \"name\": \"team\",\n    \"version\": \"2.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Ambiguous plugin name: shared\n  acme/internal/shared@1.2.0\n  beta/public/shared@1.0.0.\nUse the full catalog ref: ht plugin show org/catalog/slug@version\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128msolo@1.1.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  acme/internal\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mkid@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mExtends             \u001b[39m  team@2.0.0\n  \u001b[38;2;107;114;128mInherited           \u001b[39m  1 item from the parent\n  \u001b[38;2;107;114;128mHidden              \u001b[39m  skill:lint\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (1 skill, 1 mcp_server)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;52;211;153mskill\u001b[39m          │ deploy                     │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;2;167;139;250mmcp_server\u001b[39m     │ github                     │\n└────────────────┴────────────────────────────┘\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128menvy@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  staging\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mX1@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGMV3\",\n      \"name\": \"multi\",\n      \"version\": \"2.0.0\",\n      \"dirty\": true,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV2\",\n      \"name\": \"multi\",\n      \"version\": \"1.1.0\",\n      \"dirty\": false,\n      \"frozen_at\": \"<ts>\",\n      \"is_head\": false,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV1\",\n      \"name\": \"multi\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": \"<ts>\",\n      \"is_head\": false,\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"01J0000000000000000PLUGMV4\",\n      \"name\": \"multi\",\n      \"version\": \"dev\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;2;59;130;246mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mMESSAGE\u001b[39m\u001b[22m                                          │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────────┤\n│ empty-plugin           │ ✓ pass       │                                                  │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                                  │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────────┤\n│ empty-content          │ ✗ warn       │ Resource has empty definition: mcp_server:github │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────────┤\n│ plugin-metadata        │ ✗ error      │ Plugin ref must include marketplace: team        │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                                  │\n└────────────────────────┴──────────────┴──────────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128mwork: invalid\u001b[39m\n\u001b[38;2;107;114;128mResources, imported of discovered: skill 2 of 2, rule 1 of 1, mcp server 1 of 1, dependency 2 of 2\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht apply <plugin>\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "Error: No plugin named \"x\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "[]\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "Local plugins (1)\n+----------------------------+--------------+--------------+---------------------------------------+\n| NAME                       | ORIGIN       | VERSION      | DESCRIPTION                           |\n+----------------------------+--------------+--------------+---------------------------------------+\n| toolkit                    | market-a     | 1.0.0        | From a marketplace                    |\n+----------------------------+--------------+--------------+---------------------------------------+\n\n1 plugin · run `ht plugin show <name>` for details\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "PLUGIN  work@1.0.0\n  Description           A plugin whose description is far longer than the forty-four columns the table gives it\n  Tags                  profile\n  Origin                authored\n  Resources             4 (2 skills, 1 rule, 1 mcp_server)\n  Dependencies          2\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\n+--------------+----------------+----------------------------+\n| ID           | TYPE           | NAME                       |\n+--------------+----------------+----------------------------+\n| 01J0...SLNT  | skill          | lint                       |\n+--------------+----------------+----------------------------+\n| 01J0...SDEP  | skill          | deploy                     |\n+--------------+----------------+----------------------------+\n| 01J0...SSTY  | rule           | style                      |\n+--------------+----------------+----------------------------+\n| 01J0...SMCP  | mcp_server     | github                     |\n+--------------+----------------+----------------------------+\nDEPENDENCIES\n+------------------------+--------------+----------------+\n| NAME                   | CONSTRAINT   | SOURCE         |\n+------------------------+--------------+----------------+\n| team                   | ^2.0.0       | local          |\n+------------------------+--------------+----------------+\n| toolkit                | *            | marketplace    |\n+------------------------+--------------+----------------+\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "PLUGIN  team@2.0.0*\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (1 skill, 1 rule)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| rule           | style                      |\n+----------------+----------------------------+\n",
+  "code": 0
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "Error: Ambiguous plugin name: shared\n  acme/internal/shared@1.2.0\n  beta/public/shared@1.0.0.\nUse the full catalog ref: ht plugin show org/catalog/slug@version\n",
+  "code": 1
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGSL1\",\n  \"name\": \"solo\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGSL1\",\n    \"name\": \"solo\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGEXT\",\n  \"name\": \"kid\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"upstream\": {\n    \"kind\": \"extends\",\n    \"ref\": \"team\",\n    \"version_at_link\": \"2.0.0\"\n  },\n  \"excludes\": [\n    \"skill:lint\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"mcp_server\",\n      \"name\": \"github\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGEXT\",\n    \"name\": \"kid\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGENV\",\n  \"name\": \"envy\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGENV\",\n    \"name\": \"envy\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: missing required argument 'name'.\nRun ht plugin show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "PLUGIN  team@2.0.0*\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (1 skill, 1 rule)\n  Dependencies          (none)\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| rule           | style                      |\n+----------------+----------------------------+\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "PLUGIN  pub@1.0.0\n  Description           none\n  Tags                  none\n  Origin                catalog\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| 2.0.0*       | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+  "code": 0
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "+--------------------------+-----------------------------------------------------------------------+\n| CHECK                    | DESCRIPTION                                                           |\n+--------------------------+-----------------------------------------------------------------------+\n| empty-plugin             | Detect plugins that do not contain any resources                      |\n+--------------------------+-----------------------------------------------------------------------+\n| duplicate-resources      | Detect duplicate resource type/name entries in a plugin               |\n+--------------------------+-----------------------------------------------------------------------+\n| empty-content            | Detect resources whose definition is empty or incomplete              |\n+--------------------------+-----------------------------------------------------------------------+\n| plugin-metadata          | Validate plugin refs, versions, and Claude plugin metadata            |\n+--------------------------+-----------------------------------------------------------------------+\n| skipped-files            | Detect package files that import skipped (bad frontmatter, unsuppo... |\n+--------------------------+-----------------------------------------------------------------------+\n\n5 checks\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "Error: Unsupported lockfile_version: 3. Expected \"1\". Delete apm.lock.yaml and re-run apply to regenerate it.\n",
+  "code": 1
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "✗ Plugin not found: x\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "Error: No plugin named \"x\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "Local plugins (0)\nNo plugins found.\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "Local plugins (28)\n┌────────────────────────────┬──────────────┬─────────────┬─┐\n│ NAME                       │ ORIGIN       │ VERSION     │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ X1                         │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ baddate                    │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ café                       │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ clauded                    │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ dupe                       │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ dupe                       │ catalog      │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ envy                       │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ forky                      │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ gitty                      │ https://g... │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ kid                        │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ mix                        │ acme/inte... │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ mix                        │ acme/inte... │ dev         │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ mox                        │ acme/inte... │ 1.0         │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ mox                        │ acme/inte... │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ multi                      │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ multi                      │ authored     │ 1.1.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ multi                      │ authored     │ 2.0.0*      │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ multi                      │ authored     │ dev         │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ orphan                     │ authored     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ plain-up                   │ upstream     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ pub                        │ catalog      │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ shared-a                   │ acme/inte... │ 1.2.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ shared-b                   │ beta/public  │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ solo                       │ acme/inte... │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ solo                       │ acme/inte... │ 1.1.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ team                       │ authored     │ 2.0.0*      │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ toolkit                    │ market-a     │ 1.0.0       │ ... │\n├────────────────────────────┼──────────────┼─────────────┼─┤\n│ ◎ work                     │ authored     │ 1.0.0       │ ... │\n└────────────────────────────┴──────────────┴─────────────┴─┘\n\n28 plugins · run `ht plugin show <name>` for details\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGWRK\",\n  \"name\": \"work\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"A plugin whose description is far longer than the forty-four columns the table gives it\",\n  \"tags\": [\n    \"profile\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 2,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"mcp_server\",\n      \"name\": \"github\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 3,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"ref\": \"team\",\n      \"version_constraint\": \"^2.0.0\",\n      \"order\": 0,\n      \"embed_on_export\": false\n    },\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"ref\": \"toolkit@market-a\",\n      \"version_constraint\": \"\",\n      \"order\": 1,\n      \"embed_on_export\": false\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"dependency_name\": \"team\",\n      \"version_constraint\": \"^2.0.0\",\n      \"order\": 0\n    },\n    {\n      \"plugin_id\": \"01J0000000000000000PLUGWRK\",\n      \"dependency_name\": \"toolkit@market-a\",\n      \"version_constraint\": \"\",\n      \"order\": 1\n    }\n  ],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGWRK\",\n    \"name\": \"work\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGTEM\",\n    \"name\": \"team\",\n    \"version\": \"2.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "PLUGIN  shared-a@1.2.0\n  Description           none\n  Tags                  none\n  Origin                acme/internal\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "PLUGIN  multi@2.0.0*\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "PLUGIN  orphan@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Extends               missing-parent@1.0.0\n  Inherited             parent not installed\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGCLD\",\n  \"name\": \"clauded\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGCLD\",\n    \"name\": \"clauded\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+  "code": 0
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "Error: No plugin named \"Quote\\\"d\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "{\n  \"id\": \"01J0000000000000000PLUGTEM\",\n  \"name\": \"team\",\n  \"version\": \"2.0.0\",\n  \"dirty\": true,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"style\",\n      \"description\": \"\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "PLUGIN  mix@1.0.0\n  Description           none\n  Tags                  none\n  Origin                acme/internal\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "[\n  {\n    \"id\": \"empty-plugin\",\n    \"description\": \"Detect plugins that do not contain any resources\"\n  },\n  {\n    \"id\": \"duplicate-resources\",\n    \"description\": \"Detect duplicate resource type/name entries in a plugin\"\n  },\n  {\n    \"id\": \"empty-content\",\n    \"description\": \"Detect resources whose definition is empty or incomplete\"\n  },\n  {\n    \"id\": \"plugin-metadata\",\n    \"description\": \"Validate plugin refs, versions, and Claude plugin metadata\"\n  },\n  {\n    \"id\": \"skipped-files\",\n    \"description\": \"Detect package files that import skipped (bad frontmatter, unsupported dirs)\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+  "code": 1
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+  "code": 1
+ }
+]

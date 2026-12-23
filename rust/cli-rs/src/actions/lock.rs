@@ -60,8 +60,8 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         Some(Value::String(o)) if !o.is_empty() => o,
         _ => {
             return Some(Printed {
-                stdout: document,
-                stderr: String::new(),
+                stdout: document.into(),
+                stderr: Default::default(),
                 code: 0,
                 themed: false,
             });
@@ -77,8 +77,8 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     }
     std::fs::write(&path, document).ok()?;
     Some(Printed {
-        stdout: String::new(),
-        stderr: String::new(),
+        stdout: Default::default(),
+        stderr: Default::default(),
         code: 0,
         themed: false,
     })
