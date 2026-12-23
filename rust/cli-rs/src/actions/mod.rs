@@ -9,6 +9,7 @@
 use std::cell::Cell;
 
 use serde_json::Value;
+use serializers_rs::plugin_source::take_refusal;
 use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success, render_warn};
 
 use crate::Host;
@@ -158,8 +159,24 @@ impl Printed {
 /// effects checks it for its success before it writes anything.
 pub type Shown<'a> = &'a dyn Fn(u8, bool) -> bool;
 
-/// Runs the action at `call.path`, or `None` when it is not ported.
+/// Runs the action at `call.path`, or `None` when it is not ported. A run about to be handed back
+/// after it refused a plugin source ends with that error instead (ADR-028).
 pub fn run(
+    call: &ActionCall,
+    host: &mut dyn Host,
+    args: &[String],
+    shown: Shown,
+) -> Option<Printed> {
+    take_refusal();
+    let printed = answer(call, host, args, shown);
+    let Some(refusal) = take_refusal() else {
+        return printed;
+    };
+    let answered = printed.filter(|out| shown(out.code, out.themed));
+    Some(answered.unwrap_or_else(|| thrown(&mcp::visible(&refusal))))
+}
+
+fn answer(
     call: &ActionCall,
     host: &mut dyn Host,
     args: &[String],

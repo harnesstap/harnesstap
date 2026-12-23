@@ -17,7 +17,7 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, relative};
-use crate::plugin_source::{is_refused, scan_plugin_source};
+use crate::plugin_source::{guard_path, is_refused, scan_plugin_source};
 use crate::support::{
     HELD_PREFIX, file, hook_entries, push_shared_config_file, scan_user_hooks_file, spread,
     str_field, type_error,
@@ -741,6 +741,7 @@ impl GooseSerializer {
             if imported.is_err() {
                 let hooks_path = join(&[&plugin_root, "hooks", "hooks.json"]);
                 if self.base.file_exists(&hooks_path) {
+                    guard_path(&plugin_root, &hooks_path)?;
                     resources.extend(scan_user_hooks_file(
                         &hooks_path,
                         &format!("{display_prefix}{entry}/hooks/hooks.json"),

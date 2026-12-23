@@ -2766,12 +2766,21 @@ fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
         linked(home, "proj/.agents/plugins/demo");
         std::fs::write(format!("{home}/proj/.goosehints"), "Hints\n").unwrap();
     };
+    let hooks = |home: &str| {
+        let folder = format!("{home}/proj/.agents/plugins/demo");
+        plugin(home, "proj/.agents/plugins/demo");
+        std::fs::write(format!("{folder}/.claude-plugin/plugin.json"), "{}").unwrap();
+        std::fs::create_dir_all(format!("{folder}/hooks")).unwrap();
+        let link = format!("{folder}/hooks/hooks.json");
+        std::os::unix::fs::symlink(format!("{home}/other/go.md"), link).unwrap();
+        std::fs::write(format!("{home}/proj/.goosehints"), "Hints\n").unwrap();
+    };
     let parent_path = |home: &str| {
         plugin(home, "plug");
         let text = json!({"name": "demo", "version": "1.0.0", "commands": "../other"}).to_string();
         std::fs::write(format!("{home}/plug/.claude-plugin/plugin.json"), text).unwrap();
     };
-    let changes: [Change; 12] = [
+    let changes: [Change; 16] = [
         ("source", &source, &["scan", "../plug"]),
         ("source", &source, &["scan", "../plug", "--dry-run"]),
         ("source", &source, &["scan", "../plug", "--format", "json"]),
@@ -2791,6 +2800,10 @@ fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
             &["plugin", "from-project", "fresh", "--project", "."],
         ),
         ("inner", &inner, &["scan"]),
+        ("inner", &inner, &["status"]),
+        ("inner", &inner, &["status", "--format", "json"]),
+        ("hooks", &hooks, &["scan"]),
+        ("hooks", &hooks, &["status"]),
         (
             "inner",
             &inner,
