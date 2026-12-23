@@ -260,7 +260,8 @@ fn classify(root: &str, repo: &str) -> Option<Result<Vec<Skill>, &'static str>> 
 const MAX_DEPTH: usize = 64;
 /// The same for [`discover`] when it follows links.
 const MAX_LINKED_DEPTH: usize = 512;
-/// How many entries [`discover`] looks at in one checkout, all its plugins together. Each
+/// How many entries [`discover`] reads in one checkout, hidden ones too, all its plugins
+/// together. Each
 /// 4 KiB of a `SKILL.md` counts as one more.
 const MAX_STEPS: u64 = 100_000;
 
@@ -303,7 +304,7 @@ pub(super) fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>
         if !is_dir(&dir, within)? {
             continue;
         }
-        for entry in entries(&dir)? {
+        for entry in entries(&dir, within)? {
             walk(root, &format!("{dir}/{entry}"), &mut found, 1, within)?;
         }
     }
@@ -361,9 +362,12 @@ pub(super) fn real_within(path: &str, root: &Path) -> Option<PathBuf> {
 }
 
 /// `readdirSync` without the dot entries, in libuv's byte order.
-fn entries(dir: &str) -> Option<Vec<String>> {
+fn entries(dir: &str, within: Option<&Within>) -> Option<Vec<String>> {
     let mut names = Vec::new();
     for entry in fs::read_dir(dir).ok()? {
+        if let Some(within) = within {
+            within.spend(1)?;
+        }
         let name = entry.ok()?.file_name().into_string().ok()?;
         if !name.starts_with('.') {
             names.push(name);
@@ -385,9 +389,6 @@ fn walk(
     if depth > within.map_or(MAX_DEPTH, |_| MAX_LINKED_DEPTH) {
         return None;
     }
-    if let Some(within) = within {
-        within.spend(1)?;
-    }
     if !is_dir(current, within)? {
         return Some(());
     }
@@ -407,7 +408,7 @@ fn walk(
         });
         return Some(());
     }
-    for entry in entries(current)? {
+    for entry in entries(current, within)? {
         walk(
             root,
             &format!("{current}/{entry}"),
