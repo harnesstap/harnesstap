@@ -3,7 +3,7 @@
 //! `show` (`showEnvironmentCommand`, `renderEnvironmentShow`) and `status`
 //! (`detectEnvironmentStatus` in `services/environment-status.ts`, with the active names of
 //! `services/environment-session.ts` and `resolveSecretRefsBestEffort`).
-//! Hands back: wizards and prompts, a TTY for human output, table text other than
+//! Hands back: wizards and prompts, table text other than
 //! printable ASCII, `show --plugin` of an environment it finds (the plugin graph is not ported),
 //! what the original throws past the action (an invalid `--format` for `show` and `status`, an
 //! unknown `status --plugins` selector), a session file the original finds
@@ -48,8 +48,8 @@ fn db_exists(ctx: &Ctx) -> bool {
 
 fn plain(stdout: String) -> Printed {
     Printed {
-        stdout,
-        stderr: String::new(),
+        stdout: stdout.into(),
+        stderr: Default::default(),
         code: 0,
         themed: false,
     }
@@ -91,10 +91,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let json = matches!(format, Format::Json);
     let search = opt_str(call, "search").filter(|s| !s.is_empty());
-    // shouldUseInteractiveEnvironmentList; a TTY also sizes the table to the terminal.
-    if (search.is_none() && wizard(ctx, json))
-        || (!json && (host.stdout_is_tty() || !ctx.answers(uncolored())))
-    {
+    // shouldUseInteractiveEnvironmentList.
+    if (search.is_none() && wizard(ctx, json)) || (!json && !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -162,12 +160,12 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         column("REFS", 8),
     ];
     let mut out = Printed::styled();
-    out.stdout = print(&TableOptions {
+    out.stdout.push_str(&print(&TableOptions {
         columns,
         rows: cells,
         word_wrap: Some(true),
         ..Default::default()
-    });
+    }));
     Some(out)
 }
 
@@ -253,7 +251,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if plugin || !db_exists(ctx) {
         return not_found(ctx, name);
     }
-    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -449,8 +447,7 @@ fn read_name(parsed: js_json_rs::JsonValue) -> Option<String> {
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let json = matches!(output_format(call).ok()?, Format::Json);
-    // A TTY sizes the drift table to the terminal.
-    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let selectors: Vec<&str> = match call.opts().get("plugins") {

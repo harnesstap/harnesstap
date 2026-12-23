@@ -99,10 +99,6 @@ fn values<T: serde::Serialize>(items: &[T]) -> Option<Value> {
 /// `scan [path]`.
 pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    // A TTY shows a spinner and may prompt on conflicts.
-    if host.stdout_is_tty() {
-        return None;
-    }
     // The original opens the database first, so before each error it prints.
     let format = match output_format(call) {
         Ok(f) => f,
@@ -144,6 +140,10 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if (!json || warns_global) && !ctx.answers(uncolored()) {
         return None;
     }
+    // A real scan shows its progress, in JSON too.
+    if !dry_run && !ctx.draws_progress() {
+        return None;
+    }
     if plugin_source {
         if dry_run {
             return plugin_dry_run(ctx, &root, json, global);
@@ -181,7 +181,8 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             plugin_lines(&mut out, &plugin, true)?;
             return Some(out);
         }
-        // `resolveScanConflictPolicy` off a TTY.
+        // `resolveScanConflictPolicy`, whose "prompt" is a conflict handed back below.
+        let prompts = host.stdin_is_tty() && host.stdout_is_tty();
         let policy = if flag("overwrite") {
             ConflictPolicy::Overwrite
         } else if flag("skipExisting") {
@@ -209,6 +210,9 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         )
         .ok()?;
         let persisted = &merged.harness;
+        if !persisted.conflicts.is_empty() && prompts && matches!(policy, ConflictPolicy::Fail) {
+            return None;
+        }
         let printed = if !persisted.conflicts.is_empty() {
             thrown(&format!(
                 "{}. Use --overwrite or --skip-existing.",
@@ -254,7 +258,7 @@ pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             out
         };
         tx.commit().ok()?;
-        Some(printed)
+        Some(Printed::after_progress(ctx, "Scanning...", printed))
     })
 }
 
@@ -343,6 +347,6 @@ fn persist_plugin_source(ctx: &Ctx, root: &str, json: bool) -> Option<Printed> {
             out
         };
         tx.commit().ok()?;
-        Some(printed)
+        Some(Printed::after_progress(ctx, "Scanning...", printed))
     })
 }

@@ -84,7 +84,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && (wizard(ctx, false) || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -174,7 +174,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !Path::new(&db_path(ctx)).exists() || trim(name) == "empty" {
         return None;
     }
-    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;

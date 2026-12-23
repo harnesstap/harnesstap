@@ -145,10 +145,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             ]
         })
         .collect();
-    // On a TTY the table takes the terminal's width and box characters.
-    if ctx.host.stdout_is_tty() {
-        return None;
-    }
     if !rows.iter().flatten().all(|c| printable(c)) {
         return None;
     }
@@ -276,14 +272,14 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let default_override = opt_str(call, "default").filter(|d| !d.is_empty());
     let host = ctx.host;
 
-    // shouldUseWizard, with a TTY stdout standing in for stdin and stdout both being TTYs.
+    // shouldUseWizard.
     let missing = overrides.is_empty() || default_override.is_none();
     let ci = host
         .var("CI")
         .map(|v| emit_rs::js::trim(&v).to_lowercase())
         .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
     let wizard = (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-        || host.stdout_is_tty())
+        || (host.stdin_is_tty() && host.stdout_is_tty()))
         && !ci
         && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
         && !ctx.args.iter().any(|a| a == "--no-interactive")
