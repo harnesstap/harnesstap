@@ -5,6 +5,8 @@
 //! `cache/marketplaces/<name>/catalog.json`; Claude's `known_marketplaces.json` and the
 //! built-in `cursor-public` entry are not part of them (the sidecar's `listVisibleMarketplaces`
 //! is not on this path).
+//! `plugin search` reads the same catalogs; its `--refresh` first clones every marketplace
+//! (`marketplace_refresh`), works out the answer, then replaces the cached copies.
 //! Hands back: `show --refresh` (git over the network, ADR-016), the browse picker, what the
 //! original throws past the action (an invalid `--format`, an unknown `show` name, a catalog
 //! field it cannot read), a stored catalog without `indexVersion` 2 (`persistIndexedCatalog`
@@ -17,6 +19,8 @@ use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings};
 use ui_rs::{Column, TableOptions, render_table};
 
+use super::marketplace_refresh;
+use super::mcp::undriven;
 use super::resource::wizard;
 use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
 use crate::commander::ActionCall;
@@ -34,7 +38,16 @@ fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
 /// readable catalog, `None` (hand back) when the original would rewrite it or read it
 /// differently.
 pub(super) fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
-    let path = posix_join(&[dir, "cache", "marketplaces", name, "catalog.json"]);
+    stored_catalog_at(&posix_join(&[
+        dir,
+        "cache",
+        "marketplaces",
+        name,
+        "catalog.json",
+    ]))
+}
+
+fn stored_catalog_at(path: &str) -> Option<Option<Map<String, Value>>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
     };
@@ -299,25 +312,108 @@ fn haystack(plugin: &Map<String, Value>) -> Option<Vec<String>> {
     Some(words)
 }
 
-/// `plugin search [query]` (`handlePluginSearchCommand`) over the stored catalogs. Hands back
-/// `--refresh` (network) and the browse picker.
+/// `plugin search [query]` (`handlePluginSearchCommand`) over the stored catalogs, refreshed
+/// first with `--refresh`. Hands back the browse picker, and a refresh on a terminal.
 pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = match output_format(call) {
         Ok(format) => matches!(format, Format::Json),
         Err(printed) => return ctx.answers(printed.themed).then_some(printed),
     };
-    if call.opts().get("refresh").is_some_and(truthy) {
+    let (dir, mut marketplaces) = registered(ctx);
+    if !marketplaces.iter().any(|m| m.name == BUILTIN_MARKETPLACE) {
+        marketplaces.push(PluginMarketplaceEntry {
+            name: BUILTIN_MARKETPLACE.into(),
+            url: "https://github.com/cursor/plugins.git".into(),
+            platforms: vec!["cursor".into(), "claude-code".into()],
+            tracked_branches: None,
+        });
+    }
+    if !call.opts().get("refresh").is_some_and(truthy) {
+        let stored = |name: &str| stored_catalog(&dir, name);
+        return search_in(call, ctx, json, &marketplaces, stored);
+    }
+    if wizard(ctx, json)
+        || !ctx.answers(!json)
+        || (!json && ctx.host.stdout_is_tty())
+        || !super::add::root_locale(ctx)
+    {
         return None;
     }
-    let (dir, marketplaces) = registered(ctx);
-    let mut names: Vec<&str> = marketplaces.iter().map(|m| m.name.as_str()).collect();
-    if !names.contains(&BUILTIN_MARKETPLACE) {
-        names.push(BUILTIN_MARKETPLACE);
+    marketplace_refresh::supported(&marketplaces)?;
+    let token = super::clone::github_token(ctx)?;
+    let mut prepared: Vec<marketplace_refresh::Prepared> = Vec::new();
+    for entry in &marketplaces {
+        match marketplace_refresh::prepare(ctx, &dir, entry, token.as_deref()) {
+            Some(next) => prepared.push(next),
+            None => {
+                prepared.iter().for_each(|p| p.discard());
+                return None;
+            }
+        }
     }
+    // A catalog a checkout brings is refused, never handed back, when it cannot be listed.
+    let one = |entry: &PluginMarketplaceEntry, path: &str| {
+        let entry = std::slice::from_ref(entry);
+        search_in(call, ctx, json, entry, |_| stored_catalog_at(path)).is_some()
+    };
+    let mut unlisted: Vec<&str> = Vec::new();
+    for (entry, next) in marketplaces.iter().zip(&mut prepared) {
+        if next.catalog().is_some_and(|path| !one(entry, &path)) {
+            next.refuse();
+        }
+        let cached = [&dir, "cache", "marketplaces", &entry.name, "catalog.json"];
+        if next.refused && !one(entry, &posix_join(&cached)) {
+            unlisted.push(&entry.name);
+        }
+    }
+    // What the original reads once every refresh is in place.
+    let stored = |name: &str| {
+        if unlisted.contains(&name) {
+            return Some(None);
+        }
+        let fresh = prepared.iter().find(|p| p.name == name)?.catalog();
+        fresh.map_or_else(|| stored_catalog(&dir, name), |p| stored_catalog_at(&p))
+    };
+    let Some(mut out) = search_in(call, ctx, json, &marketplaces, stored) else {
+        prepared.iter().for_each(|p| p.discard());
+        return None;
+    };
+    let mut failures: Vec<String> = Vec::new();
+    for next in &prepared {
+        // The original's refreshes are over: from here on nothing is handed back.
+        if next.commit().is_none() {
+            next.discard();
+            failures.push(format!(
+                "{}: Could not replace the cached copy.",
+                undriven(&next.name)
+            ));
+        } else if let Some(message) = &next.failure {
+            failures.push(undriven(&format!("{}: {message}", next.name)));
+        }
+    }
+    if !failures.is_empty() {
+        let failures = failures.join("; ");
+        out.stderr.insert_str(
+            0,
+            &format!("[ht-agent] marketplace search refresh failed: {failures}\n"),
+        );
+    }
+    Some(out)
+}
+
+/// `searchCatalogPlugins` past the refresh and `printPluginSearchResults`. `stored` reads a
+/// marketplace's catalog.
+fn search_in(
+    call: &ActionCall,
+    ctx: &Ctx,
+    json: bool,
+    marketplaces: &[PluginMarketplaceEntry],
+    stored: impl Fn(&str) -> Option<Option<Map<String, Value>>>,
+) -> Option<Printed> {
     let query = trim(super::plugin::first_arg(call).unwrap_or("")).to_lowercase();
     let mut plugins = Vec::new();
-    for name in names {
-        for plugin in plugins_of(stored_catalog(&dir, name)?.as_ref()) {
+    for entry in marketplaces {
+        for plugin in plugins_of(stored(&entry.name)?.as_ref()) {
             if query.is_empty()
                 || haystack(plugin.as_object()?)?
                     .iter()
