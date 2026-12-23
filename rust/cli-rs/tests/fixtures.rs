@@ -2604,7 +2604,7 @@ fn mirror_with(
 }
 
 /// `mirror` ends with an error, and writes no file, when an alias path is not inside the project
-/// (ADR-025).
+/// (ADR-027).
 #[test]
 fn mirror_refuses_an_alias_path_outside_the_project() {
     let outside = |home: &str| {
@@ -2623,7 +2623,7 @@ fn mirror_refuses_an_alias_path_outside_the_project() {
     }
 }
 
-/// `mirror` links to content that is outside the project, and never copies it in (ADR-025).
+/// `mirror` links to content that is outside the project, and never copies it in (ADR-027).
 #[test]
 fn mirror_does_not_copy_content_from_outside_the_project() {
     fn move_out(home: &str, path: &str) {
@@ -2651,7 +2651,23 @@ fn mirror_does_not_copy_content_from_outside_the_project() {
                 if want == 1 {
                     assert!(shown.contains("outside"), "{path} {shown}");
                     assert_eq!(after["files"], before["files"], "{state} {path} {args:?}");
+                    continue;
                 }
+                // Each new link names a path inside the project.
+                let mut added = 0;
+                for (file, entry) in after["files"].as_object().unwrap() {
+                    let Some(target) = entry["$link"].as_str() else {
+                        continue;
+                    };
+                    if before["files"].get(file) == Some(entry) {
+                        continue;
+                    }
+                    added += 1;
+                    let folder = file.rsplit_once('/').unwrap().0;
+                    let full = db_rs::paths::posix_resolve(&format!("/{folder}"), target);
+                    assert!(full.starts_with("/proj/"), "{file} -> {target}");
+                }
+                assert!(added > 0, "{state} {path} {shown}");
             }
         }
     }
@@ -2667,7 +2683,7 @@ fn mirror_does_not_copy_content_from_outside_the_project() {
 }
 
 /// `mirror` ends with an error when it reads a skill's command, or a plugin's folder, from
-/// outside the project (ADR-025).
+/// outside the project (ADR-027).
 #[test]
 fn mirror_checks_every_folder_it_reads() {
     let write = |path: String, text: &str| {
@@ -2727,7 +2743,7 @@ fn mirror_checks_every_folder_it_reads() {
     }
 }
 
-/// The same holds for a run Rust does not answer whatever the files are (ADR-025).
+/// The same holds for a run Rust does not answer whatever the files are (ADR-027).
 #[test]
 fn mirror_checks_the_project_before_it_hands_back() {
     let linked = |home: &str| {
@@ -2769,7 +2785,7 @@ fn mirror_checks_the_project_before_it_hands_back() {
 }
 
 /// `mirror` leaves a file alone when its alias path is that same file, through a linked folder or
-/// because the source is a link an earlier `mirror` made (ADR-025).
+/// because the source is a link an earlier `mirror` made (ADR-027).
 #[test]
 fn mirror_keeps_a_file_that_is_its_own_alias() {
     let linked = |home: &str| {
