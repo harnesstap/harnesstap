@@ -191,8 +191,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    // shouldUseInteractivePluginListBrowse; a TTY also sizes the table to the terminal.
-    if !json && (wizard(ctx, false) || host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    // shouldUseInteractivePluginListBrowse.
+    if !json && (wizard(ctx, false) || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -462,7 +462,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .and_then(Value::as_str)
         .filter(|n| !n.is_empty())?;
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -880,16 +880,16 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ]
         })
         .collect();
-    if host.stdout_is_tty() || rows.iter().flatten().any(|c| !narrow(c)) {
+    if rows.iter().flatten().any(|c| !narrow(c)) {
         return None;
     }
     let mut out = Printed::styled();
-    out.stdout = render_table(
+    out.stdout.push_str(&render_table(
         [("VERSION", 12), ("STATE", 16), ("FROZEN", 24)],
         &rows,
         None,
         "",
-    );
+    ));
     Some(out)
 }
 
@@ -913,7 +913,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&format!("Plugin not found: {name}"), &[]));
     }
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     open(host)?;
@@ -929,12 +929,12 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .map(|(id, d)| [(*id).to_owned(), (*d).to_owned()])
         .collect();
     let mut out = Printed::styled();
-    out.stdout = render_table(
+    out.stdout.push_str(&render_table(
         [("CHECK", 24), ("DESCRIPTION", 56)],
         &rows,
         Some(&count(rows.len(), "check")),
         "",
-    );
+    ));
     Some(out)
 }
 
@@ -952,7 +952,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     open(host)?;
     let mut out = Printed::styled();
-    out.stderr = format!(
+    out.stderr.push_str(&format!(
         "{}\n",
         render_danger(
             &theme(),
@@ -963,7 +963,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 "ht plugin why <target> --root <plugin>"
             ]),
         )
-    );
+    ));
     out.code = 1;
     Some(out)
 }

@@ -1,6 +1,6 @@
 //! `harness list`, `set`, `status`, `project set` and `project status`
-//! (`src/cli/commands/harness.ts`). `harness sync` stays in the original. Prompts, a
-//! TTY table and a project to move to its git origin hand back to the original too.
+//! (`src/cli/commands/harness.ts`). `harness sync` stays in the original. Prompts and a
+//! project to move to its git origin hand back to the original too.
 
 use db_rs::connection::Db;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
@@ -85,7 +85,7 @@ pub(super) fn ctx<'a>(db: &'a Db, env: &'a dyn db_rs::paths::Env) -> Ctx<'a> {
 }
 
 /// `harness list`. A human table on a TTY is sized to the terminal: the original prints it.
-pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
+pub(super) fn list(call: &ActionCall) -> Option<Printed> {
     let format = match output_format(call) {
         Ok(format) => format,
         Err(printed) => return Some(printed),
@@ -109,27 +109,35 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
             .collect();
         return Some(print_json(&Value::Array(items)));
     }
-    if host.stdout_is_tty() {
-        return None;
-    }
     let rows: Vec<[String; 3]> = platforms
         .iter()
         .map(|p| [p.id.to_owned(), p.name.to_owned(), p.supports.join(", ")])
         .collect();
     let mut out = Printed::styled();
-    out.stdout = render_table(
+    out.stdout.push_str(&render_table(
         [("ID", 20), ("NAME", 20), ("SUPPORTS", 40)],
         &rows,
         Some(&format!("{} harnesses", platforms.len())),
         "No harnesses found.",
-    );
+    ));
     Some(out)
 }
 
-/// `harness set`. Hands back when stdin is a TTY (the wizard may prompt) or when its
-/// success would not be printed.
-pub(super) fn set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, uncolored()) {
+/// `shouldUseWizard` for `harness set` and `harness project set`.
+fn prompts(call: &ActionCall, cli: &super::Ctx) -> bool {
+    let given = |name: &str| opt(call.opts(), name).is_some_and(|v| !v.is_empty());
+    let interactive = call
+        .opts()
+        .get("interactive")
+        .is_some_and(emit_rs::js::truthy);
+    (interactive || !["harnesses", "main", "aliases"].into_iter().any(given))
+        && super::resource::wizard(cli, false)
+}
+
+/// `harness set`. Hands back when the wizard prompts or when its success would not be printed.
+pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    if prompts(call, cli) || !cli.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -211,8 +219,9 @@ fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Ident
 }
 
 /// `harness project set`.
-pub(super) fn project_set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, uncolored()) {
+pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    if prompts(call, cli) || !cli.answers(uncolored()) {
         return None;
     }
     let (root, identity) = project_identity(call, host)?;

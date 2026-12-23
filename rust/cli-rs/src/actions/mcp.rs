@@ -27,7 +27,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         limit(call)?,
         opt_str(call, "cursor"),
     );
-    request(call, ctx, &url, true, |payload, format| {
+    request(call, ctx, &url, |payload, format| {
         server_list(payload, format, &["mcp", "search", query])
     })
 }
@@ -40,7 +40,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         limit(call)?,
         opt_str(call, "cursor"),
     );
-    request(call, ctx, &url, true, |payload, format| {
+    request(call, ctx, &url, |payload, format| {
         server_list(payload, format, &["mcp", "list"])
     })
 }
@@ -52,7 +52,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     let url = cloud_rs::mcp_registry_server_url(&base_url(ctx), identity);
-    request(call, ctx, &url, false, |payload, format| {
+    request(call, ctx, &url, |payload, format| {
         let Some(server) = parse_server(payload) else {
             return Some(fail(
                 &format!("MCP registry returned an unusable server document for {identity}"),
@@ -211,14 +211,12 @@ fn limit(call: &ActionCall) -> Option<&str> {
 }
 
 /// `registryGet(url)`, then `answer` with the payload and `--format` (parsed after the request).
-/// `printRegistryError` when the request is refused before any connection. `table`: the human
-/// output is a table, which takes the terminal's width. What the run prints is checked before
-/// the request goes out, so a run handed back for it sends nothing.
+/// `printRegistryError` when the request is refused before any connection. What the
+/// run prints is checked before the request goes out, so a run handed back for it sends nothing.
 fn request(
     call: &ActionCall,
     ctx: &Ctx,
     url: &str,
-    table: bool,
     answer: impl FnOnce(&Value, Result<Format, Printed>) -> Option<Printed>,
 ) -> Option<Printed> {
     // fetch_refused waits out the retry delays: only for an output that is printed.
@@ -229,9 +227,7 @@ fn request(
         return Some(fail(&message, &[]));
     }
     let format = output_format(call);
-    if matches!(format, Ok(Format::Human))
-        && ((table && ctx.host.stdout_is_tty()) || !ctx.answers(uncolored()))
-    {
+    if matches!(format, Ok(Format::Human)) && !ctx.answers(uncolored()) {
         return None;
     }
     let headers = [("Accept", "application/json"), ("User-Agent", "harnesstap")];

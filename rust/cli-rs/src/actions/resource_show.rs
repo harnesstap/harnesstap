@@ -42,9 +42,8 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    // resolveOrPrompt prompts only without a value; a human answer on a TTY may be styled or
-    // sized to the terminal.
-    if (selector.is_none() && wizard(ctx, json)) || (!json && host.stdout_is_tty()) {
+    // resolveOrPrompt prompts only without a value.
+    if selector.is_none() && wizard(ctx, json) {
         return None;
     }
     let db = open(host)?;
@@ -118,7 +117,7 @@ fn ambiguous(selector: &str, matches: &[Resource], show_id: bool) -> Option<Prin
     }
     let theme = theme();
     let kind = |v: &str| theme.style_resource_type(v);
-    out.stdout = if show_id {
+    let table = if show_id {
         let rows: Vec<[String; 3]> = matches.iter().map(cells).collect();
         render_styled(
             [
@@ -145,6 +144,7 @@ fn ambiguous(selector: &str, matches: &[Resource], show_id: bool) -> Option<Prin
             "",
         )
     };
+    out.stdout.push_str(&table);
     out.themed = uncolored();
     Some(out)
 }

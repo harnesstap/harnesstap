@@ -64,6 +64,13 @@ impl Ctx<'_> {
         (self.shown)(0, themed)
     }
 
+    /// Whether what `createProgress` draws here is known: always off a terminal, else a colored
+    /// or plain run of known width, not on the Linux console (ora has other symbols for it).
+    pub fn draws_progress(&self) -> bool {
+        !self.host.stdout_is_tty()
+            || (!uncolored() && self.host.var("TERM").as_deref() != Some("linux"))
+    }
+
     /// `path.resolve(p)` against `process.cwd()`.
     pub fn resolve(&self, path: &str) -> Option<String> {
         Some(db_rs::paths::posix_resolve(&self.host.cwd()?, path))
@@ -76,14 +83,76 @@ impl db_rs::paths::Env for Ctx<'_> {
     }
 }
 
+/// What an action wrote to stdout or stderr, and when: on a terminal both show in one order.
+#[derive(Default)]
+pub struct Stream {
+    text: String,
+    /// (tick, start) of each write.
+    writes: Vec<(u64, usize)>,
+    /// A spinner hid the cursor: it is shown again when the process ends (`restore-cursor`).
+    cursor_hidden: bool,
+}
+
+impl Stream {
+    fn push_str(&mut self, text: &str) {
+        thread_local! {
+            static TICK: Cell<u64> = const { Cell::new(0) };
+        }
+        TICK.set(TICK.get() + 1);
+        self.writes.push((TICK.get(), self.text.len()));
+        self.text.push_str(text);
+    }
+
+    fn push(&mut self, c: char) {
+        self.push_str(c.encode_utf8(&mut [0; 4]));
+    }
+}
+
+impl From<String> for Stream {
+    fn from(text: String) -> Self {
+        let mut stream = Stream::default();
+        stream.push_str(&text);
+        stream
+    }
+}
+
+impl std::ops::Deref for Stream {
+    type Target = str;
+    fn deref(&self) -> &str {
+        &self.text
+    }
+}
+
 /// What an action printed and its exit code.
 pub struct Printed {
-    pub stdout: String,
-    pub stderr: String,
+    pub stdout: Stream,
+    pub stderr: Stream,
     pub code: u8,
     /// The output goes through `ui.theme` in a way Rust does not color yet (an action whose
     /// styles are not checked, or a run Rust does not color): printed only when the run is plain.
     pub themed: bool,
+}
+
+impl Printed {
+    /// The writes in order, as (to stderr, bytes), and both texts.
+    pub(crate) fn into_parts(mut self) -> (Vec<(bool, usize)>, String, String) {
+        if self.stderr.cursor_hidden {
+            self.stderr.push_str("\x1b[?25h");
+        }
+        let mut writes = Vec::new();
+        for (stream, to_stderr) in [(&self.stdout, false), (&self.stderr, true)] {
+            let ends = stream.writes.iter().skip(1).map(|(_, start)| *start);
+            let ends = ends.chain([stream.text.len()]);
+            for (&(tick, start), end) in stream.writes.iter().zip(ends) {
+                writes.push((tick, to_stderr, end - start));
+            }
+        }
+        writes.sort_unstable();
+        let order = writes
+            .into_iter()
+            .map(|(_, to_stderr, len)| (to_stderr, len));
+        (order.collect(), self.stdout.text, self.stderr.text)
+    }
 }
 
 /// Whether `lib.rs` prints an output with this exit code and theming. An action with side
@@ -179,10 +248,10 @@ pub fn run(
         ["auth", "login"] => auth::login(call, &Ctx { host, args, shown }),
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
-        ["harness", "list"] => harness::list(call, host),
-        ["harness", "set"] => harness::set(call, host, shown),
+        ["harness", "list"] => harness::list(call),
+        ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
         ["harness", "status"] => harness::status(call, host, shown),
-        ["harness", "project", "set"] => harness::project_set(call, host, shown),
+        ["harness", "project", "set"] => harness::project_set(call, &Ctx { host, args, shown }),
         ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,
     }
@@ -234,13 +303,88 @@ pub(crate) fn uncolored() -> bool {
     THEME.get().is_none()
 }
 
+/// A started `createProgress` (`src/ui/progress.ts`), as ora 9 shows it on stderr.
+#[must_use]
+pub enum Progress {
+    /// Off a terminal: only the verdict shows.
+    Off,
+    /// ora is not interactive (`TERM=dumb`, `CI`, stderr off a terminal): the text was a line.
+    Line,
+    /// A drawn frame, this many rows high.
+    // ponytail: one frame, never animated. Rust prints once the action is over, so nobody would
+    // see it turn; write to the terminal as the action runs if one gets slow enough to matter.
+    Frame(usize),
+}
+
+/// `createProgress`. An action that calls it checks [`Ctx::draws_progress`] before it writes.
+impl Printed {
+    fn progress(&mut self, ctx: &Ctx, text: &str) -> Progress {
+        let host = ctx.host;
+        if !host.stdout_is_tty() || host.var("NODE_ENV").as_deref() == Some("test") {
+            return Progress::Off;
+        }
+        let interactive = host.stderr_is_tty()
+            && host.var("TERM").as_deref() != Some("dumb")
+            && host.var("CI").is_none();
+        if !interactive {
+            self.stderr.push_str(&format!("- {text}\n"));
+            return Progress::Line;
+        }
+        // chalk's level: ora does not read NO_COLOR.
+        let frame = match theme().level {
+            0 => "\u{280b}",
+            _ => "\x1b[36m\u{280b}\x1b[39m",
+        };
+        self.stderr.push_str(&format!(
+            "\x1b[?25l\x1b[?2026h\x1b[1G{frame} {text}\x1b[?2026l"
+        ));
+        self.stderr.cursor_hidden = true;
+        let columns = theme().columns.map_or(80, |c| c.max(1) as usize);
+        let rows = (ui_rs::width::string_width(text) + 2).div_ceil(columns);
+        Progress::Frame(rows.max(1))
+    }
+
+    /// `createProgress(text)`, then `stop()` before `printed`, which follows it.
+    fn after_progress(ctx: &Ctx, text: &str, mut printed: Printed) -> Printed {
+        let mut out = Printed {
+            code: printed.code,
+            themed: printed.themed,
+            ..Printed::ui()
+        };
+        let progress = out.progress(ctx, text);
+        out.stop(progress);
+        out.stderr.cursor_hidden |= std::mem::take(&mut printed.stderr.cursor_hidden);
+        let (order, stdout, stderr) = printed.into_parts();
+        let (mut stdout, mut stderr) = (stdout.as_str(), stderr.as_str());
+        for (to_stderr, len) in order {
+            let (from, to) = match to_stderr {
+                true => (&mut stderr, &mut out.stderr),
+                false => (&mut stdout, &mut out.stdout),
+            };
+            let (text, rest) = from.split_at(len);
+            to.push_str(text);
+            *from = rest;
+        }
+        out
+    }
+
+    /// `stop()`: the frame is cleared.
+    fn stop(&mut self, progress: Progress) {
+        if let Progress::Frame(rows) = progress {
+            let above = "\x1b[1A\x1b[0K".repeat(rows - 1);
+            self.stderr
+                .push_str(&format!("\x1b[1G\x1b[0K{above}\x1b[?25h"));
+        }
+    }
+}
+
 /// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`), styled with the run's theme.
 impl Printed {
     /// Themed: a colored run goes to the original (output whose styles are not checked yet).
     fn ui() -> Self {
         Printed {
-            stdout: String::new(),
-            stderr: String::new(),
+            stdout: Stream::default(),
+            stderr: Stream::default(),
             code: 0,
             themed: true,
         }
@@ -317,8 +461,8 @@ pub(crate) fn fail(message: &str, hints: &[&str]) -> Printed {
         stderr.push('\n');
     }
     Printed {
-        stdout: String::new(),
-        stderr,
+        stdout: Stream::default(),
+        stderr: stderr.into(),
         code: 1,
         themed: false,
     }
@@ -343,8 +487,8 @@ pub(crate) fn reworded(message: &str) -> bool {
 /// `failCaught` of a plain `Error` thrown by an action (no hint).
 pub(crate) fn thrown(message: &str) -> Printed {
     Printed {
-        stdout: String::new(),
-        stderr: format!("{}\n", crate::ensure_error_prefix(message)),
+        stdout: Stream::default(),
+        stderr: format!("{}\n", crate::ensure_error_prefix(message)).into(),
         code: 1,
         themed: false,
     }
@@ -376,8 +520,8 @@ pub(crate) fn output_format(call: &ActionCall) -> Result<Format, Printed> {
 /// `printJson`: `JSON.stringify(value, jsonReplacer, 2)` and a newline.
 pub(crate) fn print_json(value: &Value) -> Printed {
     Printed {
-        stdout: format!("{}\n", emit_rs::json::stringify(value, "  ")),
-        stderr: String::new(),
+        stdout: format!("{}\n", emit_rs::json::stringify(value, "  ")).into(),
+        stderr: Stream::default(),
         code: 0,
         themed: false,
     }

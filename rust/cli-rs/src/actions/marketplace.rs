@@ -127,9 +127,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.info("No marketplaces configured.");
         return Some(out);
     }
-    if ctx.host.stdout_is_tty() {
-        return None;
-    }
     let summary = count(rows.len(), "marketplace");
     let table = render_table(
         &theme(),
@@ -225,9 +222,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             "No plugins in catalog for \"{name}\". Try: marketplace show {name} --refresh"
         ));
         return Some(out);
-    }
-    if ctx.host.stdout_is_tty() {
-        return None;
     }
     let mut rows = Vec::new();
     for plugin in &plugins {

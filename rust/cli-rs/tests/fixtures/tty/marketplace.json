@@ -1,0 +1,1097 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "Error: Marketplace not found: alpha.\n",
+  "code": 1
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: Marketplace not found: alpha.\n",
+  "code": 1
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: Marketplace not found: alpha.\n",
+  "code": 1
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "Error: Marketplace not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "Error: Marketplace not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/alpha-marketplace        │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose.git                    │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ bad-catalog              │ https://example.com/bad                          │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ null-catalog             │ https://example.com/null                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ no-plugins               │ https://example.com/none                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ cursor-public            │ https://github.com/cursor/plugins.git            │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ a-marketplace-name-mu... │ https://example.com/an/exceedingly/long/marke... │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://example.com/alpha-again                  │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m9 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://github.com/acme/alpha-marketplace\",\n      \"platforms\": [\n        \"claude-code\",\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"name\": \"beta\",\n      \"url\": \"/srv/marketplaces/beta\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"trackedBranches\": [\n        \"next\",\n        \"beta\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"goose-only\",\n      \"url\": \"https://example.com/goose.git\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"bad-catalog\",\n      \"url\": \"https://example.com/bad\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"null-catalog\",\n      \"url\": \"https://example.com/null\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"no-plugins\",\n      \"url\": \"https://example.com/none\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"cursor-public\",\n      \"url\": \"https://github.com/cursor/plugins.git\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"a-marketplace-name-much-longer-than-its-column\",\n      \"url\": \"https://example.com/an/exceedingly/long/marketplace/url/that/does/not/fit/the/column.git\",\n      \"platforms\": [\n        \"copilot-cli\",\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"copilot-cli\",\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://example.com/alpha-again\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/alpha-marketplace        │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose.git                    │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ bad-catalog              │ https://example.com/bad                          │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ null-catalog             │ https://example.com/null                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ no-plugins               │ https://example.com/none                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ cursor-public            │ https://github.com/cursor/plugins.git            │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ a-marketplace-name-mu... │ https://example.com/an/exceedingly/long/marke... │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://example.com/alpha-again                  │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m9 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://github.com/acme/alpha-marketplace\",\n      \"platforms\": [\n        \"claude-code\",\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"name\": \"beta\",\n      \"url\": \"/srv/marketplaces/beta\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"trackedBranches\": [\n        \"next\",\n        \"beta\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"goose-only\",\n      \"url\": \"https://example.com/goose.git\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"bad-catalog\",\n      \"url\": \"https://example.com/bad\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"null-catalog\",\n      \"url\": \"https://example.com/null\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"no-plugins\",\n      \"url\": \"https://example.com/none\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"cursor-public\",\n      \"url\": \"https://github.com/cursor/plugins.git\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"a-marketplace-name-much-longer-than-its-column\",\n      \"url\": \"https://example.com/an/exceedingly/long/marketplace/url/that/does/not/fit/the/column.git\",\n      \"platforms\": [\n        \"copilot-cli\",\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"copilot-cli\",\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://example.com/alpha-again\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/alpha-marketplace        │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose.git                    │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ bad-catalog              │ https://example.com/bad                          │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ null-catalog             │ https://example.com/null                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ no-plugins               │ https://example.com/none                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ cursor-public            │ https://github.com/cursor/plugins.git            │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ a-marketplace-name-mu... │ https://example.com/an/exceedingly/long/marke... │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://example.com/alpha-again                  │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m9 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "Error: option '--format <mode>' argument missing.\nRun ht marketplace list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "Error: unknown option '--bogus'.\nRun ht marketplace list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: too many arguments for 'list'. Expected 0 arguments but got 1.\nRun ht marketplace list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/alpha-marketplace        │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose.git                    │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ bad-catalog              │ https://example.com/bad                          │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ null-catalog             │ https://example.com/null                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ no-plugins               │ https://example.com/none                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ cursor-public            │ https://github.com/cursor/plugins.git            │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ a-marketplace-name-mu... │ https://example.com/an/exceedingly/long/marke... │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://example.com/alpha-again                  │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m9 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped plugin \\\"escape\\\": its source leaves the marketplace.\"\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped plugin \"escape\": its source leaves the marketplace.\u001b[39m\n┌──────────────────────────┬──────────────────┬──────────────────────────────┬─┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mFLAVOR\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                          │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ formatter                │ claude-code      │ formatter@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ linter                   │ claude-code      │ linter@alpha                 │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ sha-only                 │ cursor           │ sha-only@alpha               │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ codex-tool               │ codex            │ codex-tool@alpha             │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ no-flavor                │                  │ no-flavor@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ again                    │ cursor           │ again@alpha                  │ ... │ ... │\n└──────────────────────────┴──────────────────┴──────────────────────────────┴─┴─┘\n\n\u001b[38;5;103m6 plugins\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "{\n  \"name\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"b1\",\n      \"ref\": \"b1@beta\",\n      \"flavor\": \"cursor\",\n      \"version\": \"0.1.0\",\n      \"description\": \"\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"goose-only\". Try marketplace show goose-only --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "{\n  \"name\": \"goose-only\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"bad-catalog\". Try marketplace show bad-catalog --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "{\n  \"name\": \"bad-catalog\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"null-catalog\". Try marketplace show null-catalog --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "{\n  \"name\": \"null-catalog\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"no-plugins\". Try marketplace show no-plugins --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "{\n  \"name\": \"no-plugins\",\n  \"plugins\": [],\n  \"warnings\": [\n    \"One warning\",\n    \"Two warnings\"\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"cursor-public\". Try marketplace show cursor-public --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "{\n  \"name\": \"cursor-public\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"a-marketplace-name-much-longer-than-its-column\". Try marketplace show a-marketplace-name-much-longer-than-its-column --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "{\n  \"name\": \"a-marketplace-name-much-longer-than-its-column\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "Error: Marketplace not found: unknown-platform.\n",
+  "code": 1
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "Error: Marketplace not found: unknown-platform.\n",
+  "code": 1
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Marketplace not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "Error: Marketplace not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "Error: Marketplace not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "Error: too many arguments for 'show'. Expected 1 argument but got 2.\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "Error: Couldn't reach https://github.com/acme/alpha-marketplace.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "code": 1
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "Error: Couldn't reach https://github.com/acme/alpha-marketplace.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "code": 1
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "Error: Marketplace not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "Error: unknown option '--interactive'\n(Did you mean --no-interactive?).\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "Error: unknown option '--bogus'.\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped plugin \\\"escape\\\": its source leaves the marketplace.\"\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped plugin \"escape\": its source leaves the marketplace.\u001b[39m\n┌──────────────────────────┬──────────────────┬──────────────────────────────┬─┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mFLAVOR\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                          │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ formatter                │ claude-code      │ formatter@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ linter                   │ claude-code      │ linter@alpha                 │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ sha-only                 │ cursor           │ sha-only@alpha               │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ codex-tool               │ codex            │ codex-tool@alpha             │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ no-flavor                │                  │ no-flavor@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ again                    │ cursor           │ again@alpha                  │ ... │ ... │\n└──────────────────────────┴──────────────────┴──────────────────────────────┴─┴─┘\n\n\u001b[38;5;103m6 plugins\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "⚠ Skipped plugin \"escape\": its source leaves the marketplace.\n┌──────────────────────────┬──────────────────┬──────────────────────────────┬─┬─┐\n│ NAME                     │ FLAVOR           │ REF                          │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ formatter                │ claude-code      │ formatter@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ linter                   │ claude-code      │ linter@alpha                 │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ sha-only                 │ cursor           │ sha-only@alpha               │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ codex-tool               │ codex            │ codex-tool@alpha             │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ no-flavor                │                  │ no-flavor@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ again                    │ cursor           │ again@alpha                  │ ... │ ... │\n└──────────────────────────┴──────────────────┴──────────────────────────────┴─┴─┘\n\n6 plugins\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped plugin \"escape\": its source leaves the marketplace.\u001b[39m\n┌──────────────────────────┬──────────────────┬──────────────────────────────┬─┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mFLAVOR\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mREF\u001b[39m\u001b[22m                          │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ formatter                │ claude-code      │ formatter@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ linter                   │ claude-code      │ linter@alpha                 │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ sha-only                 │ cursor           │ sha-only@alpha               │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ codex-tool               │ codex            │ codex-tool@alpha             │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ no-flavor                │                  │ no-flavor@alpha              │ ... │ ... │\n├──────────────────────────┼──────────────────┼──────────────────────────────┼─┼─┤\n│ again                    │ cursor           │ again@alpha                  │ ... │ ... │\n└──────────────────────────┴──────────────────┴──────────────────────────────┴─┴─┘\n\n\u001b[38;5;103m6 plugins\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"no-plugins\". Try marketplace show no-plugins --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/alpha-marketplace        │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose.git                    │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m3 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://github.com/acme/alpha-marketplace\",\n      \"platforms\": [\n        \"claude-code\",\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"name\": \"beta\",\n      \"url\": \"/srv/marketplaces/beta\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"trackedBranches\": [\n        \"next\",\n        \"beta\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"goose-only\",\n      \"url\": \"https://example.com/goose.git\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"goose\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: Marketplace not found: cursor-public.\n",
+  "code": 1
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "Error: Marketplace not found: cursor-public.\n",
+  "code": 1
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "Error: Marketplace not found: cursor-public.\n",
+  "code": 1
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ old                      │ https://example.com/old                          │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ v1                       │ https://example.com/v1                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ fresh                    │ https://example.com/fresh                        │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m3 marketplaces\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"old\",\n      \"url\": \"https://example.com/old\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"v1\",\n      \"url\": \"https://example.com/v1\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"fresh\",\n      \"url\": \"https://example.com/fresh\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "{\n  \"name\": \"fresh\",\n  \"plugins\": [\n    {\n      \"name\": \"f\",\n      \"ref\": \"f@fresh\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.0.0\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "{\n  \"name\": \"old\",\n  \"plugins\": [\n    {\n      \"name\": \"o\",\n      \"ref\": \"o@old\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "{\n  \"name\": \"v1\",\n  \"plugins\": [\n    {\n      \"name\": \"o\",\n      \"ref\": \"o@v1\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ café                     │ https://example.com/café                         │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ 日本                     │ https://example.com/jp                           │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ plain                    │ https://example.com/plain                        │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m3 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"café\",\n      \"url\": \"https://example.com/café\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"日本\",\n      \"url\": \"https://example.com/jp\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"plain\",\n      \"url\": \"https://example.com/plain\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "{\n  \"name\": \"café\",\n  \"plugins\": [\n    {\n      \"name\": \"crème\",\n      \"ref\": \"crème@café\",\n      \"flavor\": \"cursor\",\n      \"version\": \"1.0.0\",\n      \"description\": \"été 🚀\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"日本\". Try marketplace show 日本 --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "{\n  \"name\": \"日本\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "{\n  \"name\": \"plain\",\n  \"plugins\": [\n    {\n      \"name\": \"p\",\n      \"ref\": \"p@plain\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.0.0\",\n      \"description\": \"naïve\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "Error: Cannot read properties of null (reading 'flavor').\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "Error: Cannot read properties of null (reading 'flavor').\n",
+  "code": 1
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "Error: plugin.version?.trim is not a function.\n",
+  "code": 1
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "{\n  \"name\": \"num-version\",\n  \"plugins\": [\n    {\n      \"name\": \"v\",\n      \"ref\": \"v@num-version\",\n      \"flavor\": \"cursor\",\n      \"version\": 1\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "{\n  \"name\": \"warn-string\",\n  \"plugins\": [\n    {\n      \"name\": \"w\",\n      \"ref\": \"w@warn-string\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"warnings\": \"abc\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "{\n  \"name\": \"warn-mixed\",\n  \"plugins\": [\n    {\n      \"name\": \"w\",\n      \"ref\": \"w@warn-mixed\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"warnings\": [\n    \"ok\",\n    3\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "Error: Cannot read properties of null (reading 'description').\n",
+  "code": 1
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "{\n  \"name\": \"item-null\",\n  \"plugins\": [\n    null\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "{\n  \"name\": \"num-flavor\",\n  \"plugins\": [\n    {\n      \"name\": \"f\",\n      \"ref\": \"f@num-flavor\",\n      \"flavor\": 7\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "{\n  \"name\": \"infinite\",\n  \"plugins\": [\n    {\n      \"name\": \"i\",\n      \"ref\": \"i@infinite\",\n      \"size\": null\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "output": "{\n  \"name\": \"surrogate\",\n  \"plugins\": [\n    {\n      \"name\": \"s\\ud800\",\n      \"ref\": \"s@surrogate\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "{\n  \"name\": \"num-desc\",\n  \"plugins\": [\n    {\n      \"name\": \"d\",\n      \"ref\": \"d@num-desc\",\n      \"flavor\": \"claude-code\",\n      \"description\": [\n        \"x\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "Error: plugin.version?.trim is not a function.\n",
+  "code": 1
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "{\n  \"name\": \"plugins-ok\",\n  \"plugins\": [\n    {\n      \"name\": \"ok\",\n      \"ref\": \"ok@plugins-ok\",\n      \"flavor\": \"claude-code\",\n      \"version\": 1.5e+300,\n      \"nested\": {\n        \"2\": 2,\n        \"b\": [\n          1,\n          0,\n          0.1\n        ]\n      }\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬─┐\n│ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;5;75mURL\u001b[39m\u001b[22m                                              │ ... │\n├──────────────────────────┼──────────────────────────────────────────────────┼─┤\n│ legacy                   │ git@github.com:acme/legacy.git                   │ ... │\n└──────────────────────────┴──────────────────────────────────────────────────┴─┘\n\n\u001b[38;5;103m1 marketplace\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"legacy\",\n      \"url\": \"git@github.com:acme/legacy.git\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "Error: No plugins in catalog for \"legacy\". Try marketplace show legacy --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "{\n  \"name\": \"legacy\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "Error: Marketplace not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: Marketplace not found: alpha.\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "Error: Marketplace not found: x.\n",
+  "code": 1
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "┌──────────────────────────────────────┬───────────────────────────────────────────────────────────────────────┬───────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                                 │ \u001b[1m\u001b[38;2;59;130;246mURL\u001b[39m\u001b[22m                                                                   │ \u001b[1m\u001b[38;2;59;130;246mPLATFORMS\u001b[39m\u001b[22m                 │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ alpha                                │ https://github.com/acme/alpha-marketplace                             │ claude-code, cursor, c... │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ beta                                 │ /srv/marketplaces/beta                                                │ cursor                    │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ goose-only                           │ https://example.com/goose.git                                         │ goose                     │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ bad-catalog                          │ https://example.com/bad                                               │ claude-code               │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ null-catalog                         │ https://example.com/null                                              │ claude-code               │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ no-plugins                           │ https://example.com/none                                              │ claude-code               │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ cursor-public                        │ https://github.com/cursor/plugins.git                                 │ cursor                    │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ a-marketplace-name-much-longer-th... │ https://example.com/an/exceedingly/long/marketplace/url/that/does/... │ copilot-cli, goose        │\n├──────────────────────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┤\n│ alpha                                │ https://example.com/alpha-again                                       │ claude-code, cursor, c... │\n└──────────────────────────────────────┴───────────────────────────────────────────────────────────────────────┴───────────────────────────┘\n\n\u001b[38;2;107;114;128m9 marketplaces\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "{\n  \"name\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"b1\",\n      \"ref\": \"b1@beta\",\n      \"flavor\": \"cursor\",\n      \"version\": \"0.1.0\",\n      \"description\": \"\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "Error: No plugins in catalog for \"null-catalog\". Try marketplace show null-catalog --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "{\n  \"name\": \"cursor-public\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Marketplace not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "Error: unknown option '--interactive'\n(Did you mean --no-interactive?).\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ Skipped plugin \"escape\": its source leaves the marketplace.\u001b[39m\n┌──────────────────────────┬──────────────────┬──────────────────────────────────┬──────────────┬──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mFLAVOR\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;2;59;130;246mREF\u001b[39m\u001b[22m                              │ \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      │ \u001b[1m\u001b[38;2;59;130;246mDESCRIPTION\u001b[39m\u001b[22m                              │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ formatter                │ claude-code      │ formatter@alpha                  │ 1.2.0        │ Formats code                             │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ linter                   │ claude-code      │ linter@alpha                     │ 0.4.1        │ A plugin whose description is far lon... │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ sha-only                 │ cursor           │ sha-only@alpha                   │              │                                          │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ codex-tool               │ codex            │ codex-tool@alpha                 │ 2.0.0        │                                          │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ no-flavor                │                  │ no-flavor@alpha                  │              │                                          │\n├──────────────────────────┼──────────────────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────┤\n│ again                    │ cursor           │ again@alpha                      │ v3           │                                          │\n└──────────────────────────┴──────────────────┴──────────────────────────────────┴──────────────┴──────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m6 plugins\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "┌──────────────────────────┬──────────────────────────────────────────────────┬──────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                     │ \u001b[1m\u001b[38;2;59;130;246mURL\u001b[39m\u001b[22m                                              │ \u001b[1m\u001b[38;2;59;130;246mPLATFORMS\u001b[39m\u001b[22m                │\n├──────────────────────────┼──────────────────────────────────────────────────┼──────────────────────────┤\n│ old                      │ https://example.com/old                          │ cursor                   │\n├──────────────────────────┼──────────────────────────────────────────────────┼──────────────────────────┤\n│ v1                       │ https://example.com/v1                           │ cursor                   │\n├──────────────────────────┼──────────────────────────────────────────────────┼──────────────────────────┤\n│ fresh                    │ https://example.com/fresh                        │ claude-code              │\n└──────────────────────────┴──────────────────────────────────────────────────┴──────────────────────────┘\n\n\u001b[38;2;107;114;128m3 marketplaces\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "{\n  \"name\": \"old\",\n  \"plugins\": [\n    {\n      \"name\": \"o\",\n      \"ref\": \"o@old\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "{\n  \"name\": \"plain\",\n  \"plugins\": [\n    {\n      \"name\": \"p\",\n      \"ref\": \"p@plain\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.0.0\",\n      \"description\": \"naïve\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "{\n  \"name\": \"item-null\",\n  \"plugins\": [\n    null\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "{\n  \"name\": \"plugins-ok\",\n  \"plugins\": [\n    {\n      \"name\": \"ok\",\n      \"ref\": \"ok@plugins-ok\",\n      \"flavor\": \"claude-code\",\n      \"version\": 1.5e+300,\n      \"nested\": {\n        \"2\": 2,\n        \"b\": [\n          1,\n          0,\n          0.1\n        ]\n      }\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo marketplaces configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "No marketplaces configured.\n",
+  "code": 0
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "+--------------------------+--------------------------------------------------+--------------------+\n| NAME                     | URL                                              | PLATFORMS          |\n+--------------------------+--------------------------------------------------+--------------------+\n| alpha                    | https://github.com/acme/alpha-marketplace        | claude-code, cu... |\n+--------------------------+--------------------------------------------------+--------------------+\n| beta                     | /srv/marketplaces/beta                           | cursor             |\n+--------------------------+--------------------------------------------------+--------------------+\n| goose-only               | https://example.com/goose.git                    | goose              |\n+--------------------------+--------------------------------------------------+--------------------+\n| bad-catalog              | https://example.com/bad                          | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| null-catalog             | https://example.com/null                         | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| no-plugins               | https://example.com/none                         | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| cursor-public            | https://github.com/cursor/plugins.git            | cursor             |\n+--------------------------+--------------------------------------------------+--------------------+\n| a-marketplace-name-mu... | https://example.com/an/exceedingly/long/marke... | copilot-cli, goose |\n+--------------------------+--------------------------------------------------+--------------------+\n| alpha                    | https://example.com/alpha-again                  | claude-code, cu... |\n+--------------------------+--------------------------------------------------+--------------------+\n\n9 marketplaces\n",
+  "code": 0
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "+--------------------------+--------------------------------------------------+--------------------+\n| NAME                     | URL                                              | PLATFORMS          |\n+--------------------------+--------------------------------------------------+--------------------+\n| alpha                    | https://github.com/acme/alpha-marketplace        | claude-code, cu... |\n+--------------------------+--------------------------------------------------+--------------------+\n| beta                     | /srv/marketplaces/beta                           | cursor             |\n+--------------------------+--------------------------------------------------+--------------------+\n| goose-only               | https://example.com/goose.git                    | goose              |\n+--------------------------+--------------------------------------------------+--------------------+\n| bad-catalog              | https://example.com/bad                          | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| null-catalog             | https://example.com/null                         | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| no-plugins               | https://example.com/none                         | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n| cursor-public            | https://github.com/cursor/plugins.git            | cursor             |\n+--------------------------+--------------------------------------------------+--------------------+\n| a-marketplace-name-mu... | https://example.com/an/exceedingly/long/marke... | copilot-cli, goose |\n+--------------------------+--------------------------------------------------+--------------------+\n| alpha                    | https://example.com/alpha-again                  | claude-code, cu... |\n+--------------------------+--------------------------------------------------+--------------------+\n\n9 marketplaces\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "Error: No plugins in catalog for \"goose-only\". Try marketplace show goose-only --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "{\n  \"name\": \"null-catalog\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "Error: No plugins in catalog for \"a-marketplace-name-much-longer-than-its-column\". Try marketplace show a-marketplace-name-much-longer-than-its-column --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "Error: Marketplace not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "Error: unknown option '--bogus'.\nRun ht marketplace show --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "Error: No plugins in catalog for \"no-plugins\". Try marketplace show no-plugins --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"old\",\n      \"url\": \"https://example.com/old\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"v1\",\n      \"url\": \"https://example.com/v1\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"fresh\",\n      \"url\": \"https://example.com/fresh\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "{\n  \"name\": \"café\",\n  \"plugins\": [\n    {\n      \"name\": \"crème\",\n      \"ref\": \"crème@café\",\n      \"flavor\": \"cursor\",\n      \"version\": \"1.0.0\",\n      \"description\": \"été 🚀\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "Error: Cannot read properties of null (reading 'flavor').\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "{\n  \"name\": \"warn-string\",\n  \"plugins\": [\n    {\n      \"name\": \"w\",\n      \"ref\": \"w@warn-string\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"warnings\": \"abc\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "output": "{\n  \"name\": \"surrogate\",\n  \"plugins\": [\n    {\n      \"name\": \"s\\ud800\",\n      \"ref\": \"s@surrogate\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "+--------------------------+--------------------------------------------------+--------------------+\n| NAME                     | URL                                              | PLATFORMS          |\n+--------------------------+--------------------------------------------------+--------------------+\n| legacy                   | git@github.com:acme/legacy.git                   | claude-code        |\n+--------------------------+--------------------------------------------------+--------------------+\n\n1 marketplace\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "{\n  \"marketplaces\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "No marketplaces configured.\n",
+  "code": 0
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://github.com/acme/alpha-marketplace\",\n      \"platforms\": [\n        \"claude-code\",\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"name\": \"beta\",\n      \"url\": \"/srv/marketplaces/beta\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"trackedBranches\": [\n        \"next\",\n        \"beta\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"goose-only\",\n      \"url\": \"https://example.com/goose.git\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"bad-catalog\",\n      \"url\": \"https://example.com/bad\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"null-catalog\",\n      \"url\": \"https://example.com/null\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"no-plugins\",\n      \"url\": \"https://example.com/none\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    },\n    {\n      \"name\": \"cursor-public\",\n      \"url\": \"https://github.com/cursor/plugins.git\",\n      \"platforms\": [\n        \"cursor\"\n      ],\n      \"flavors\": [\n        \"cursor\"\n      ]\n    },\n    {\n      \"name\": \"a-marketplace-name-much-longer-than-its-column\",\n      \"url\": \"https://example.com/an/exceedingly/long/marketplace/url/that/does/not/fit/the/column.git\",\n      \"platforms\": [\n        \"copilot-cli\",\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"copilot-cli\",\n        \"goose\"\n      ]\n    },\n    {\n      \"name\": \"alpha\",\n      \"url\": \"https://example.com/alpha-again\",\n      \"platforms\": [\n        \"goose\"\n      ],\n      \"flavors\": [\n        \"claude-code\",\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "Error: option '--format <mode>' argument missing.\nRun ht marketplace list --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped plugin \\\"escape\\\": its source leaves the marketplace.\"\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "{\n  \"name\": \"goose-only\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "Error: No plugins in catalog for \"no-plugins\". Try marketplace show no-plugins --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "{\n  \"name\": \"a-marketplace-name-much-longer-than-its-column\",\n  \"plugins\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "Error: Marketplace not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "Error: Couldn't reach https://github.com/acme/alpha-marketplace.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"formatter\",\n      \"ref\": \"formatter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Formats code\",\n      \"tags\": [\n        \"fmt\"\n      ],\n      \"sourcePath\": \"plugins/formatter\"\n    },\n    {\n      \"name\": \"linter\",\n      \"ref\": \"linter@alpha\",\n      \"flavor\": \"claude-code\",\n      \"version\": \"0123456789ab\",\n      \"manifestVersion\": \"0.4.1\",\n      \"description\": \"A plugin whose description is far longer than the forty columns the table gives it\"\n    },\n    {\n      \"name\": \"sha-only\",\n      \"ref\": \"sha-only@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"abcdef0123456789abcdef0123456789abcdef01\"\n    },\n    {\n      \"name\": \"codex-tool\",\n      \"ref\": \"codex-tool@alpha\",\n      \"flavor\": \"codex\",\n      \"version\": \"  2.0.0  \",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"s\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no-flavor\",\n      \"ref\": \"no-flavor@alpha\",\n      \"manifestVersion\": \"  \"\n    },\n    {\n      \"10\": \"integer key\",\n      \"name\": \"again\",\n      \"ref\": \"again@alpha\",\n      \"flavor\": \"cursor\",\n      \"version\": \"v3\",\n      \"packageFormat\": \"agent-plugin\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped plugin \\\"escape\\\": its source leaves the marketplace.\"\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "┌──────────────────────────┬──────────────────────────────┬─┐\n│ NAME                     │ URL                          │ ... │\n├──────────────────────────┼──────────────────────────────┼─┤\n│ alpha                    │ https://github.com/acme/a... │ ... │\n├──────────────────────────┼──────────────────────────────┼─┤\n│ beta                     │ /srv/marketplaces/beta       │ ... │\n├──────────────────────────┼──────────────────────────────┼─┤\n│ goose-only               │ https://example.com/goose... │ ... │\n└──────────────────────────┴──────────────────────────────┴─┘\n\n3 marketplaces\n",
+  "code": 0
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "Error: Marketplace not found: claude-gh.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "{\n  \"name\": \"v1\",\n  \"plugins\": [\n    {\n      \"name\": \"o\",\n      \"ref\": \"o@v1\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "Error: No plugins in catalog for \"日本\". Try marketplace show 日本 --refresh.\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "Error: Cannot read properties of null (reading 'flavor').\n",
+  "code": 1
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "{\n  \"name\": \"num-flavor\",\n  \"plugins\": [\n    {\n      \"name\": \"f\",\n      \"ref\": \"f@num-flavor\",\n      \"flavor\": 7\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"legacy\",\n      \"url\": \"git@github.com:acme/legacy.git\",\n      \"platforms\": [\n        \"claude-code\"\n      ],\n      \"flavors\": [\n        \"claude-code\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "Error: Marketplace not found: x.\n",
+  "code": 1
+ }
+]

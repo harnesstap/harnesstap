@@ -1,0 +1,856 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "Error: No resources found. Scan or import resources first (e.g. `ht init`).\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: \"x\" isn't in your library.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: No resources found. Scan or import resources first (e.g. `ht init`).\n",
+  "code": 1
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "Error: \"x\" isn't in your library.\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlint\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  lint\n  \u001b[38;5;103mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "{\n  \"id\": \"01J0000000000000000000LINT\",\n  \"type\": \"skill\",\n  \"name\": \"lint\",\n  \"description\": \"Lints\\nthe code\",\n  \"content\": \"Use lint.\\n\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"\",\n  \"origin_kind\": \"manual\",\n  \"origin_ref\": \"\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mdeploy@acme\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  deploy\n  \u001b[38;5;103mNamespace           \u001b[39m  acme\n  \u001b[38;5;103mDescription         \u001b[39m  Deploys\n  \u001b[38;5;103mPath                \u001b[39m  .claude/skills/deploy\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\n... (21 lines in content)\n\nREADME.md\nscripts/run.sh\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mdeploy@acme\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  deploy\n  \u001b[38;5;103mNamespace           \u001b[39m  acme\n  \u001b[38;5;103mDescription         \u001b[39m  Deploys\n  \u001b[38;5;103mPath                \u001b[39m  .claude/skills/deploy\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n  \u001b[38;5;103mSource              \u001b[39m  .claude/skills/deploy/SKILL.md\n  \u001b[38;5;103mContent hash        \u001b[39m  sha256:abc\n  \u001b[38;5;103mID                  \u001b[39m  01J00000000000000000DEPLOY\n  \u001b[38;5;103mCreated             \u001b[39m  <ts>\n  \u001b[38;5;103mMetadata            \u001b[39m  {}\n\u001b[38;5;103mCONTENT\u001b[39m\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\n... (21 lines in content)\n\nREADME.md\nscripts/run.sh\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mdeploy@acme\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  deploy\n  \u001b[38;5;103mNamespace           \u001b[39m  acme\n  \u001b[38;5;103mDescription         \u001b[39m  Deploys\n  \u001b[38;5;103mPath                \u001b[39m  .claude/skills/deploy\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\n\n\nREADME.md\nscripts/run.sh\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlive-skill\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  live-skill\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/proj/.claude/skills/live\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n---\nname: live\ndescription: Skill live\n---\nUse live.\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n... (24 lines in content)\n",
+  "code": 0
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlive-skill\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  live-skill\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/proj/.claude/skills/live\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n---\nname: live\ndescription: Skill live\n---\nUse live.\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\n\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mstyle\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  style\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/proj/docs/style.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse tabs.\n\n",
+  "code": 0
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mghost\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  agent\n  \u001b[38;5;103mName                \u001b[39m  ghost\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/missing.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n\n",
+  "code": 0
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mCLAUDE.md (Claude Code)\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  instruction\n  \u001b[38;5;103mName                \u001b[39m  CLAUDE.md (Claude Code)\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  CLAUDE.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nBe brief.\n\n",
+  "code": 0
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mPreToolUse: x.js\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  hook\n  \u001b[38;5;103mName                \u001b[39m  PreToolUse: x.js\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n  \u001b[38;5;103mSource              \u001b[39m  manual\n  \u001b[38;5;103mContent hash        \u001b[39m  none\n  \u001b[38;5;103mID                  \u001b[39m  <id>\n  \u001b[38;5;103mCreated             \u001b[39m  <ts>\n  \u001b[38;5;103mMetadata            \u001b[39m  {\"event\":\"PreToolUse\",\"script\":\"node x.js\"}\n\u001b[38;5;103mCONTENT\u001b[39m\nnode x.js\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mgithub@acme-plugin\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  mcp_server\n  \u001b[38;5;103mName                \u001b[39m  github\n  \u001b[38;5;103mNamespace           \u001b[39m  acme-plugin\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Marketplace (acme-plugin@market)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n  \u001b[38;5;103mSource              \u001b[39m  manual\n  \u001b[38;5;103mContent hash        \u001b[39m  none\n  \u001b[38;5;103mID                  \u001b[39m  <id>\n  \u001b[38;5;103mCreated             \u001b[39m  <ts>\n  \u001b[38;5;103mMetadata            \u001b[39m  {}\n\u001b[38;5;103mCONTENT\u001b[39m\n{}\n",
+  "code": 0
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "Error: Ambiguous resource selector: \"dup\".\n┌────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;79mskill\u001b[39m          │ dup                        │\n├────────────────┼────────────────────────────┤\n│ \u001b[38;5;221mrule\u001b[39m           │ dup                        │\n└────────────────┴────────────────────────────┘\n",
+  "code": 1
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "Error: Ambiguous resource selector: \"dup\".\n┌──────────────┬────────────────┬────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mTYPE\u001b[39m\u001b[22m           │ \u001b[1m\u001b[38;5;75mNAME\u001b[39m\u001b[22m                       │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...S005  │ \u001b[38;5;79mskill\u001b[39m          │ dup                        │\n├──────────────┼────────────────┼────────────────────────────┤\n│ 01J0...S006  │ \u001b[38;5;221mrule\u001b[39m           │ dup                        │\n└──────────────┴────────────────┴────────────────────────────┘\n",
+  "code": 1
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "{\n  \"error\": \"ambiguous_resource_name\",\n  \"input\": \"dup\",\n  \"matches\": [\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"dup\",\n      \"description\": \"\",\n      \"content\": \"a\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"dup\",\n      \"description\": \"\",\n      \"content\": \"b\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mtoolkit\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  plugin\n  \u001b[38;5;103mName                \u001b[39m  toolkit\n  \u001b[38;5;103mNamespace           \u001b[39m  market-a\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Marketplace\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nNothing loaded yet.\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"plugin\",\n  \"name\": \"toolkit\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"market-a\",\n  \"origin_kind\": \"marketplace_link\",\n  \"origin_ref\": \"toolkit@market-a\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "Error: Cannot read properties of null (reading 'content_status').\n",
+  "code": 1
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mbaddate\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  baddate\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nx\n",
+  "code": 0
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mcafé\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  café\n  \u001b[38;5;103mDescription         \u001b[39m  ✓ done\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nété 🚀\n\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mapi-url\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  env_var\n  \u001b[38;5;103mName                \u001b[39m  api-url\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (https://example.test/repo.git)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nhttps://example.test\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mescape\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  escape\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/proj/.claude/skills/escape\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n---\nname: escape\ndescription: Skill escape\n---\nUse escape.\n\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mhub\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  hub\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/.agents/skills/hub\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n---\nname: hub\ndescription: Skill hub\n---\nUse hub.\n\n\nb.md\nExtra.md\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mbare\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  bare\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  skills/bare\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n---\nname: bare\ndescription: Skill bare\n---\nUse bare.\n\n",
+  "code": 0
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mspaced\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  spaced\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/proj/notes.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  1 second ago (2099-01-01 00:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nOn disk notes.\n\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlint\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  lint\n  \u001b[38;5;103mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "Error: No resource named \"rule:lint\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlint\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  lint\n  \u001b[38;5;103mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "Error: No resource named \"nope\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "Error: No resource named \"nope\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: No resource named \"Quote\\\"d\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "Error: missing required argument 'resource'.\n",
+  "code": 1
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mlint\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  lint\n  \u001b[38;5;103mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"rule\",\n  \"name\": \"style\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"$HOME/proj/docs/style.md\",\n  \"namespace\": \"\",\n  \"origin_kind\": \"manual\",\n  \"origin_ref\": \"\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"plugin\",\n  \"name\": \"toolkit\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"market-a\",\n  \"origin_kind\": \"marketplace_link\",\n  \"origin_ref\": \"toolkit@market-a\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n\u001b[38;5;222m⚠ plugin_pin: is now plugin:. Use plugin:toolkit@market-a\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "Error: No resource named \"plugin_pin:nope\".\nRun ht resource list to see your resources.\n\u001b[38;5;222m⚠ plugin_pin: is now plugin:. Use plugin:nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mmanualonly\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  manualonly\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n\n",
+  "code": 0
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mspacedmanual\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  spacedmanual\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nproject manual\n\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mcomp\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  comp\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  composition:pkg\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nx\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103matsrc\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  atsrc\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  pin@market\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103msolo\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  skill\n  \u001b[38;5;103mName                \u001b[39m  solo\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  solo.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nsolo\n\n",
+  "code": 0
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103melsewhere\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  elsewhere\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  rules/x.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/other)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nelsewhere\n\n",
+  "code": 0
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103matref\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  atref\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  inside.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (foo@bar)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mbyorigin\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  byorigin\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  manual\n  \u001b[38;5;103mOrigin              \u001b[39m  Local (~/proj/docs/style.md)\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nUse tabs.\n\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mtilde\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  tilde\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/tilde.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\n\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;5;103mhomefile\u001b[39m\n  \u001b[38;5;103mType                \u001b[39m  rule\n  \u001b[38;5;103mName                \u001b[39m  homefile\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mPath                \u001b[39m  ~/home.md\n  \u001b[38;5;103mOrigin              \u001b[39m  Local\n  \u001b[38;5;103mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;5;103mCONTENT\u001b[39m\nhome\n\n",
+  "code": 0
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Deleted skill \u001b[38;5;75m\"lint\"\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "Error: No resource named \"nope\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "Error: Ambiguous resource name: \"dup\".\n\u001b[38;5;103m  <id> skill          dup\u001b[39m\n\u001b[38;5;103m  <id> rule           dup\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: missing required argument 'resource'.\nRun ht resource delete --help to see the options.\n",
+  "code": 1
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Deleted agent \u001b[38;5;75m\"ghost\"\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Deleted skill \u001b[38;5;75m\"deploy\"\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Deleted plugin \u001b[38;5;75m\"toolkit\"\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Deleted plugin \u001b[38;5;75m\"toolkit\"\u001b[39m\u001b[38;5;43m\u001b[39m\n\u001b[38;5;222m⚠ plugin_pin: is now plugin:. Use plugin:toolkit@market-a\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Updated \"deploy\" scope. Only on Claude Code and Codex.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Updated \"lint\" scope. Applies to all your harnesses.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "Error: Unknown harness \"nope\".\n",
+  "code": 1
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "Error: Pass at least one harness id.\n",
+  "code": 1
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "Error: \"ghost\" isn't attached to a profile or plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "Error: \"nope\" isn't in your library.\n",
+  "code": 1
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "Error: \"dup\" matches more than one resource.\n",
+  "code": 1
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "{\n  \"name\": \"deploy\",\n  \"type\": \"skill\",\n  \"scope\": {\n    \"kind\": \"subset\",\n    \"harnesses\": [\n      \"claude-code\",\n      \"codex\",\n      \"cursor\",\n      \"gemini-cli\"\n    ]\n  },\n  \"plugins_updated\": 2\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "{\n  \"name\": \"deploy\",\n  \"type\": \"skill\",\n  \"scope\": {\n    \"kind\": \"subset\",\n    \"harnesses\": [\n      \"codex\",\n      \"gemini-cli\"\n    ]\n  },\n  \"plugins_updated\": 2\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Updated \"deploy\" scope. Only on Codex and Cursor.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Updated \"many\" scope. Only on Claude Code, Codex, Cursor and 1 more.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Updated \"many\" scope. Only on Codex, Cursor and Gemini CLI.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "Error: \"toolkit\" isn't attached to a profile or plugin.\n\u001b[38;5;222m⚠ plugin_pin: is now plugin:. Use plugin:toolkit@market-a\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "{\n  \"name\": \"deploy\",\n  \"type\": \"skill\",\n  \"scope\": {\n    \"kind\": \"subset\",\n    \"harnesses\": [\n      \"claude-code\",\n      \"codex\"\n    ]\n  },\n  \"plugins_updated\": 2\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Checked 2 resources · 0 updated, 0 unchanged, 0 skipped, 2 stale\u001b[39m\n\u001b[38;5;222m⚠ plugin:toolkit: install path not found; install plugin via harness or sync after marketplace fetch\u001b[39m\n\u001b[38;5;222m⚠ mcp_server:github: install path not found\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: No resources found. Scan or import resources first (e.g. `ht init`).\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mlint\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  skill\n  \u001b[38;2;107;114;128mName                \u001b[39m  lint\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mlive-skill\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  skill\n  \u001b[38;2;107;114;128mName                \u001b[39m  live-skill\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  ~/proj/.claude/skills/live\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local (~/proj)\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\n---\nname: live\ndescription: Skill live\n---\nUse live.\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n... (24 lines in content)\n",
+  "code": 0
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mPreToolUse: x.js\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  hook\n  \u001b[38;2;107;114;128mName                \u001b[39m  PreToolUse: x.js\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n  \u001b[38;2;107;114;128mSource              \u001b[39m  manual\n  \u001b[38;2;107;114;128mContent hash        \u001b[39m  none\n  \u001b[38;2;107;114;128mID                  \u001b[39m  <id>\n  \u001b[38;2;107;114;128mCreated             \u001b[39m  <ts>\n  \u001b[38;2;107;114;128mMetadata            \u001b[39m  {\"event\":\"PreToolUse\",\"script\":\"node x.js\"}\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nnode x.js\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mtoolkit\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  plugin\n  \u001b[38;2;107;114;128mName                \u001b[39m  toolkit\n  \u001b[38;2;107;114;128mNamespace           \u001b[39m  market-a\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Marketplace\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nNothing loaded yet.\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mapi-url\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  env_var\n  \u001b[38;2;107;114;128mName                \u001b[39m  api-url\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local (https://example.test/repo.git)\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nhttps://example.test\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mlint\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  skill\n  \u001b[38;2;107;114;128mName                \u001b[39m  lint\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Lints\nthe code\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: No resource named \"Quote\\\"d\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"rule\",\n  \"name\": \"style\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"$HOME/proj/docs/style.md\",\n  \"namespace\": \"\",\n  \"origin_kind\": \"manual\",\n  \"origin_ref\": \"\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mcomp\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  skill\n  \u001b[38;2;107;114;128mName                \u001b[39m  comp\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  composition:pkg\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nx\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[1mRESOURCE\u001b[22m  \u001b[38;2;107;114;128mbyorigin\u001b[39m\n  \u001b[38;2;107;114;128mType                \u001b[39m  rule\n  \u001b[38;2;107;114;128mName                \u001b[39m  byorigin\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mPath                \u001b[39m  manual\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  Local (~/proj/docs/style.md)\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-05-01 (2024-05-01 10:00:00)\n\u001b[38;2;107;114;128mCONTENT\u001b[39m\nUse tabs.\n\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "Error: Ambiguous resource name: \"dup\".\n\u001b[38;2;107;114;128m  <id> skill          dup\u001b[39m\n\u001b[38;2;107;114;128m  <id> rule           dup\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Deleted agent \u001b[38;2;59;130;246m\"ghost\"\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Updated \"deploy\" scope. Only on Claude Code and Codex.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "Error: \"nope\" isn't in your library.\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Updated \"deploy\" scope. Only on Codex and Cursor.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Checked 2 resources · 0 updated, 0 unchanged, 0 skipped, 2 stale\u001b[39m\n\u001b[38;2;230;184;77m⚠ plugin:toolkit: install path not found; install plugin via harness or sync after marketplace fetch\u001b[39m\n\u001b[38;2;230;184;77m⚠ mcp_server:github: install path not found\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "Error: No resources found. Scan or import resources first (e.g. `ht init`).\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "{\n  \"id\": \"01J0000000000000000000LINT\",\n  \"type\": \"skill\",\n  \"name\": \"lint\",\n  \"description\": \"Lints\\nthe code\",\n  \"content\": \"Use lint.\\n\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"\",\n  \"origin_kind\": \"manual\",\n  \"origin_ref\": \"\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "RESOURCE  live-skill\n  Type                  skill\n  Name                  live-skill\n  Description           none\n  Path                  ~/proj/.claude/skills/live\n  Origin                Local (~/proj)\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\n---\nname: live\ndescription: Skill live\n---\nUse live.\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\n\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "RESOURCE  github@acme-plugin\n  Type                  mcp_server\n  Name                  github\n  Namespace             acme-plugin\n  Description           none\n  Path                  manual\n  Origin                Marketplace (acme-plugin@market)\n  Updated               2024-05-01 (2024-05-01 10:00:00)\n  Source                manual\n  Content hash          none\n  ID                    <id>\n  Created               <ts>\n  Metadata              {}\nCONTENT\n{}\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"plugin\",\n  \"name\": \"toolkit\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"market-a\",\n  \"origin_kind\": \"marketplace_link\",\n  \"origin_ref\": \"toolkit@market-a\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "RESOURCE  escape\n  Type                  skill\n  Name                  escape\n  Description           none\n  Path                  ~/proj/.claude/skills/escape\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\n---\nname: escape\ndescription: Skill escape\n---\nUse escape.\n\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "Error: No resource named \"rule:lint\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "{\n  \"id\": \"<id>\",\n  \"type\": \"plugin\",\n  \"name\": \"toolkit\",\n  \"description\": \"\",\n  \"content\": \"\",\n  \"metadata\": {},\n  \"source\": \"manual\",\n  \"namespace\": \"market-a\",\n  \"origin_kind\": \"marketplace_link\",\n  \"origin_ref\": \"toolkit@market-a\",\n  \"content_hash\": \"\",\n  \"content_blob_ref\": \"\",\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n⚠ plugin_pin: is now plugin:. Use plugin:toolkit@market-a\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "RESOURCE  atsrc\n  Type                  skill\n  Name                  atsrc\n  Description           none\n  Path                  pin@market\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\n\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "RESOURCE  tilde\n  Type                  rule\n  Name                  tilde\n  Description           none\n  Path                  ~/tilde.md\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\n\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "✓ Deleted skill \"deploy\"\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "✓ Updated \"lint\" scope. Applies to all your harnesses.\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "Error: \"dup\" matches more than one resource.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "✓ Updated \"many\" scope. Only on Claude Code, Codex, Cursor and 1 more.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "Error: No resource named \"x\".\nRun ht resource list to see your resources.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "RESOURCE  deploy@acme\n  Type                  skill\n  Name                  deploy\n  Namespace             acme\n  Description           Deploys\n  Path                  .claude/skills/deploy\n  Origin                Local (~/proj)\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\n... (21 lines in content)\n\nREADME.md\nscripts/run.sh\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "RESOURCE  style\n  Type                  rule\n  Name                  style\n  Description           none\n  Path                  ~/proj/docs/style.md\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\nUse tabs.\n\n",
+  "code": 0
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "Error: Ambiguous resource selector: \"dup\".\n┌────────────────┬────────────────────────────┐\n│ TYPE           │ NAME                       │\n├────────────────┼────────────────────────────┤\n│ skill          │ dup                        │\n├────────────────┼────────────────────────────┤\n│ rule           │ dup                        │\n└────────────────┴────────────────────────────┘\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "Error: Cannot read properties of null (reading 'content_status').\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "RESOURCE  hub\n  Type                  skill\n  Name                  hub\n  Description           none\n  Path                  ~/.agents/skills/hub\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\n---\nname: hub\ndescription: Skill hub\n---\nUse hub.\n\n\nb.md\nExtra.md\nSKILL.md\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "RESOURCE  lint\n  Type                  skill\n  Name                  lint\n  Description           Lints\nthe code\n  Path                  manual\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\nUse lint.\n\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "Error: missing required argument 'resource'.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "Error: No resource named \"plugin_pin:nope\".\nRun ht resource list to see your resources.\n⚠ plugin_pin: is now plugin:. Use plugin:nope\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "RESOURCE  solo\n  Type                  skill\n  Name                  solo\n  Description           none\n  Path                  solo.md\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\nsolo\n\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "RESOURCE  homefile\n  Type                  rule\n  Name                  homefile\n  Description           none\n  Path                  ~/home.md\n  Origin                Local\n  Updated               2024-05-01 (2024-05-01 10:00:00)\nCONTENT\nhome\n\n",
+  "code": 0
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "✓ Deleted plugin \"toolkit\"\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "Error: Unknown harness \"nope\".\n",
+  "code": 1
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "{\n  \"name\": \"deploy\",\n  \"type\": \"skill\",\n  \"scope\": {\n    \"kind\": \"subset\",\n    \"harnesses\": [\n      \"claude-code\",\n      \"codex\",\n      \"cursor\",\n      \"gemini-cli\"\n    ]\n  },\n  \"plugins_updated\": 2\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "✓ Updated \"many\" scope. Only on Codex, Cursor and Gemini CLI.\n",
+  "code": 0,
+  "after": "plain"
+ }
+]

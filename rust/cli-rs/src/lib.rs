@@ -39,6 +39,11 @@ pub trait Host {
     fn var(&self, name: &str) -> Option<String>;
     fn stdout_is_tty(&self) -> bool;
     fn stderr_is_tty(&self) -> bool;
+    /// `process.stdout.columns` on a TTY. `None` when it is not known: an action's output, which
+    /// may fit the terminal, then goes to the original.
+    fn stdout_columns(&self) -> Option<u32> {
+        None
+    }
     /// `process.stdin.isTTY`. Defaults to a TTY, where actions that would prompt hand back.
     fn stdin_is_tty(&self) -> bool {
         true
@@ -70,6 +75,8 @@ pub enum Outcome {
         stdout: String,
         stderr: String,
         code: u8,
+        /// The writes in order, as (to stderr, bytes): a terminal shows both streams.
+        order: Vec<(bool, usize)>,
     },
 }
 
@@ -222,19 +229,22 @@ fn themed_output_is_plain(host: &dyn Host, args: &[String]) -> bool {
         && (!host.stdout_is_tty() || host.var("TERM").as_deref() == Some("dumb"))
 }
 
-/// The theme an action's `ui` lines are styled with: chalk's stdout level and `NO_COLOR`, and
-/// `disableColor()` from the `preAction` hook when commander parsed `--no-color`. `None` when
-/// that colors on a terminal (not recorded yet) or on Windows (chalk reads `os.release()`), or
-/// when it is plain but `themed_output_is_plain` cannot tell (not recorded either).
+/// The theme an action's `ui` lines are styled with: chalk's stdout level, `NO_COLOR` and the
+/// terminal's width, and `disableColor()` from the `preAction` hook when commander parsed
+/// `--no-color`. `None` when that colors on Windows (chalk reads `os.release()`), on a terminal
+/// of unknown width, or when it is plain but `themed_output_is_plain` cannot tell (not recorded).
 fn action_theme(host: &dyn Host, args: &[String], call: &commander::ActionCall) -> Option<Theme> {
     let release = cfg!(windows).then_some("0");
     let tty = host.stdout_is_tty();
     let mut theme = Theme::detect(&|n| host.var(n), args, tty, release);
+    if tty {
+        theme.columns = Some(host.stdout_columns()?);
+    }
     if call.opts_with_globals().get("color") == Some(&serde_json::Value::Bool(false)) {
         theme.disable_color();
     }
     let answered = if theme.color_enabled() {
-        !(tty || cfg!(windows))
+        !cfg!(windows)
     } else {
         themed_output_is_plain(host, args)
     };
@@ -492,10 +502,13 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             if !shown(printed.code, printed.themed) {
                 return Outcome::Original;
             }
+            let code = printed.code;
+            let (order, stdout, stderr) = printed.into_parts();
             Outcome::Acted {
-                stdout: printed.stdout,
-                stderr: printed.stderr,
-                code: printed.code,
+                stdout,
+                stderr,
+                code,
+                order,
             }
         }
         Stop::Action {
@@ -509,6 +522,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
                 return Outcome::Original;
             };
             Outcome::Acted {
+                order: vec![(false, stdout.len())],
                 stdout,
                 stderr: String::new(),
                 code: 0,

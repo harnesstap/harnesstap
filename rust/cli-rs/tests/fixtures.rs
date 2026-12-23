@@ -95,6 +95,7 @@ fn answers_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 if (stdout.as_str(), stderr.as_str(), code)
@@ -185,6 +186,7 @@ fn colored_help_matches_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 if (stdout.as_str(), stderr.as_str(), code)
@@ -465,10 +467,13 @@ fn run_project(
             stdout,
             stderr,
             code,
+            ..
         } => Outcome::Acted {
             stdout: norm(&stdout),
             stderr: norm(&stderr),
             code,
+            // The lengths changed above; the terminal runs check the order.
+            order: Vec::new(),
         },
         Outcome::Original => Outcome::Original,
     };
@@ -516,6 +521,7 @@ fn project_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 if run.args.iter().any(|a| a == "pack")
@@ -582,6 +588,7 @@ fn colored_project_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 colored += usize::from(stdout.contains('\x1b') || stderr.contains('\x1b'));
@@ -926,6 +933,7 @@ fn harness_runs_match_the_original() {
             stdout,
             stderr,
             code,
+            ..
         } = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version)
         {
             answered += 1;
@@ -1045,6 +1053,7 @@ fn scan_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 let (mine, theirs) = (import_hashes(&after), import_hashes(&run.after));
@@ -1301,6 +1310,7 @@ fn status_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 let got = (
@@ -1410,6 +1420,7 @@ fn resource_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -1749,6 +1760,7 @@ fn replay_init_runs(runs: &[HarnessRun]) -> (Vec<bool>, Vec<String>) {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -2061,6 +2073,7 @@ fn plugin_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -2333,6 +2346,7 @@ fn replay_state_runs(
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -2527,6 +2541,7 @@ fn colored_scenario_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 colored += usize::from(run.stdout.contains('\x1b'));
@@ -2716,6 +2731,7 @@ fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 let want = (run.stdout.clone(), run.stderr.clone(), run.code);
@@ -2860,6 +2876,7 @@ fn apply_local_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 answered += 1;
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
@@ -3269,6 +3286,7 @@ fn environment_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -3482,6 +3500,7 @@ fn marketplace_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -3773,6 +3792,7 @@ fn profile_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -3988,6 +4008,7 @@ fn catalog_lookup_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -4235,6 +4256,7 @@ fn mcp_registry_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (stdout, stderr, code);
                 // Single quotes around such a query (ADR-022).
@@ -4446,6 +4468,7 @@ fn catalog_name_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (
                     norm(&stdout, &home, false),
@@ -4621,6 +4644,7 @@ fn catalog_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -4769,6 +4793,7 @@ fn plugin_write_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -4938,6 +4963,7 @@ fn create_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -5072,6 +5098,7 @@ fn history_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -5189,6 +5216,7 @@ fn apply_export_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -5615,6 +5643,7 @@ fn refusal_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -5796,6 +5825,7 @@ fn cluster_runs_match_the_original() {
                 stdout,
                 stderr,
                 code,
+                ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
@@ -6156,3 +6186,250 @@ fn mirror_on_a_tty_hands_back() {
     assert_eq!(harness_snapshot(&home), before);
     let _ = std::fs::remove_dir_all(base);
 }
+
+/// A run of tests/fixtures/tty/<name>.json: run `run` of <name>-runs.json on a terminal.
+#[derive(Deserialize)]
+struct TtyRun {
+    run: usize,
+    /// Index in tty/settings.json.
+    tty: usize,
+    /// The original waited for an answer.
+    #[serde(default)]
+    prompted: bool,
+    #[serde(default)]
+    output: String,
+    #[serde(default)]
+    code: u8,
+    /// "plain" when the run left what the piped run did; absent when it changed nothing.
+    after: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct TtySetting {
+    columns: u32,
+    env: Map<String, Value>,
+}
+
+/// The sandbox on a terminal of `columns` columns.
+struct OnTerminal<'a> {
+    inner: InHomeWith<'a>,
+    columns: u32,
+}
+
+impl Host for OnTerminal<'_> {
+    fn var(&self, name: &str) -> Option<String> {
+        self.inner.var(name)
+    }
+    fn stdout_is_tty(&self) -> bool {
+        true
+    }
+    fn stderr_is_tty(&self) -> bool {
+        true
+    }
+    fn stdin_is_tty(&self) -> bool {
+        true
+    }
+    fn stdout_columns(&self) -> Option<u32> {
+        Some(self.columns)
+    }
+    fn cwd(&self) -> Option<String> {
+        self.inner.cwd()
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+macro_rules! tty_groups {
+    ($($name:literal),* $(,)?) => {
+        [$((
+            $name,
+            include_str!(concat!("fixtures/", $name, "-runs.json")),
+            include_str!(concat!("fixtures/tty/", $name, ".json")),
+        )),*]
+    };
+}
+
+/// Where two outputs part, with what comes before it: a whole `scan --format json` says little.
+fn first_difference(want: &(String, u8), got: &(String, u8)) -> String {
+    let same = want
+        .0
+        .bytes()
+        .zip(got.0.bytes())
+        .take_while(|(a, b)| a == b);
+    let at = same.count();
+    let part = |text: &str| {
+        let bytes = &text.as_bytes()[at.saturating_sub(200)..];
+        String::from_utf8_lossy(&bytes[..bytes.len().min(600)]).into_owned()
+    };
+    format!(
+        "at byte {at}\n  want {:?} {}\n  got  {:?} {}",
+        part(&want.0),
+        want.1,
+        part(&got.0),
+        got.1
+    )
+}
+
+/// `tests/fixtures/tty/` (`make-tty-fixtures.mjs`): the runs of the other recordings on a real
+/// terminal, in color, at four widths. An answered run must print and leave what the original
+/// did; one the original prompts in must be handed back, with every file and row as it was.
+/// Tables fit their columns to the paths in them, and macOS's /tmp is a longer path.
+#[test]
+#[cfg_attr(not(target_os = "linux"), ignore = "the recorded paths are Linux's")]
+fn tty_runs_match_the_original() {
+    let settings: Vec<TtySetting> =
+        serde_json::from_str(include_str!("fixtures/tty/settings.json")).unwrap();
+    let version = package_version();
+    let base = "/tmp/ht-cli-tty";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(base).unwrap();
+    let mut counts = Vec::new();
+    let failures = std::sync::Mutex::new(Vec::new());
+    let handed_back = std::sync::Mutex::new(std::collections::BTreeMap::<String, usize>::new());
+    for (name, plain, tty) in TTY_GROUPS {
+        let source: Value = serde_json::from_str(plain).unwrap();
+        let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
+        let runs: Vec<TtyRun> = serde_json::from_str(tty).unwrap();
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let answered = std::sync::atomic::AtomicUsize::new(0);
+        let one = |i: usize| {
+            let run = &runs[i];
+            let recorded = &plain[run.run];
+            let setting = &settings[run.tty];
+            let state = recorded
+                .get("before")
+                .unwrap_or_else(|| &source["states"][recorded["state"].as_str().unwrap()]);
+            let args: Vec<String> = serde_json::from_value(recorded["args"].clone()).unwrap();
+            let mut env = setting.env.clone();
+            if let Some(extra) = recorded.get("env").and_then(Value::as_object) {
+                env.extend(extra.clone());
+            }
+            let home = format!("{base}/{i:05}");
+            std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+            rebuild(&home, state);
+            let before = harness_snapshot(&home);
+            let mut host = OnTerminal {
+                inner: InHomeWith {
+                    in_home: InHome {
+                        cwd: format!("{home}/proj"),
+                        home: home.clone(),
+                    },
+                    env: &env,
+                },
+                columns: setting.columns,
+            };
+            let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &version);
+            let after = harness_snapshot(&home);
+            let at = format!("{name} {} tty {} {args:?}", run.run, run.tty);
+            let fail = |text: String| failures.lock().unwrap().push(format!("[{at}] {text}"));
+            let result = match outcome {
+                Outcome::Original => None,
+                Outcome::Answer {
+                    stdout,
+                    stderr,
+                    code,
+                } => Some((stdout + &stderr, code)),
+                Outcome::Acted {
+                    stdout,
+                    stderr,
+                    code,
+                    order,
+                } => {
+                    let (mut out, mut err) = (stdout.as_str(), stderr.as_str());
+                    let mut shown = String::new();
+                    for (to_stderr, len) in order {
+                        let from = if to_stderr { &mut err } else { &mut out };
+                        let (write, rest) = from.split_at(len);
+                        shown.push_str(write);
+                        *from = rest;
+                    }
+                    assert!(out.is_empty() && err.is_empty(), "[{at}] {out:?} {err:?}");
+                    Some((shown, code))
+                }
+            };
+            match result {
+                Some((output, code)) => {
+                    answered.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let left = match &run.after {
+                        None => &before,
+                        Some(Value::String(_)) => &recorded["after"],
+                        Some(own) => own,
+                    };
+                    let shown = |text: &str, state: &Value| {
+                        mask_hashes(&mask_import_status_hashes(text), &import_hashes(state))
+                    };
+                    let got = (shown(&norm(&output, &home, true), &after), code);
+                    let want = (shown(&run.output, left), run.code);
+                    if run.prompted {
+                        fail(format!("answered, but the original prompts: {got:?}"));
+                    } else if got != want {
+                        fail(first_difference(&want, &got));
+                    }
+                    let mask = |s: &Value| attachments_unordered(mask_imports(s.clone()));
+                    if !run.prompted && mask(&after) != mask(left) {
+                        fail("left other files or rows".to_string());
+                    }
+                }
+                None => {
+                    if after != before {
+                        fail("handed back after writing".to_string());
+                    }
+                    if !run.prompted {
+                        let words = args.iter().take_while(|a| !a.starts_with('-')).take(2);
+                        let command = words.cloned().collect::<Vec<_>>().join(" ");
+                        *handed_back.lock().unwrap().entry(command).or_default() += 1;
+                    }
+                }
+            }
+            std::fs::remove_dir_all(&home).unwrap();
+        };
+        std::thread::scope(|scope| {
+            for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get()) {
+                scope.spawn(|| {
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if i >= runs.len() {
+                            break;
+                        }
+                        one(i);
+                    }
+                });
+            }
+        });
+        let prompted = runs.iter().filter(|r| r.prompted).count();
+        counts.push((name, answered.into_inner(), runs.len() - prompted));
+    }
+    let _ = std::fs::remove_dir_all(base);
+    eprintln!("answered on a terminal: {counts:?}");
+    eprintln!("handed back: {:?}", handed_back.into_inner().unwrap());
+    let mut failures = failures.into_inner().unwrap();
+    failures.sort();
+    let shown = failures.len().min(25);
+    assert!(
+        failures.is_empty(),
+        "{} failures\n{}",
+        failures.len(),
+        failures[..shown].join("\n")
+    );
+}
+
+const TTY_GROUPS: [(&str, &str, &str); 16] = tty_groups![
+    "plugin",
+    "environment",
+    "marketplace",
+    "profile",
+    "resource",
+    "status",
+    "harness",
+    "scan",
+    "history",
+    "init",
+    "create",
+    "plugin-write",
+    "refusal",
+    "apply",
+    "manifest-apply",
+    "apply-local",
+];

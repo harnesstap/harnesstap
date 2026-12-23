@@ -95,18 +95,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let json = matches!(format, Format::Json);
     if !json {
-        // shouldUseInteractiveResourceList off a TTY: only HARNESSTAP_FORCE_WIZARD prompts.
-        let ci = host
-            .var("CI")
-            .map(|v| trim(&v).to_lowercase())
-            .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
-        let wizard = search.is_none()
-            && host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-            && !ci
-            && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
-            && !ctx.args.iter().any(|a| a == "--no-interactive");
-        // A TTY sizes the table to the terminal (and may prompt); colors style it.
-        if wizard || host.stdout_is_tty() || !ctx.answers(uncolored()) {
+        // shouldUseInteractiveResourceList.
+        if (search.is_none() && wizard(ctx, false)) || !ctx.answers(uncolored()) {
             return None;
         }
     }
@@ -144,8 +134,10 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if rows.is_empty() {
         return Some(Printed {
-            stdout: "No resources found.\n  → Run `ht scan` to import some.\n".into(),
-            stderr: String::new(),
+            stdout: "No resources found.\n  → Run `ht scan` to import some.\n"
+                .to_owned()
+                .into(),
+            stderr: Default::default(),
             code: 0,
             themed: false,
         });
@@ -187,8 +179,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `shouldUseWizard({ format, missingRequiredArgs: true })`. ponytail: either TTY counts
-/// (the original needs both), so a run that might prompt hands back.
+/// `shouldUseWizard({ format, missingRequiredArgs: true })`: a run that would prompt hands back.
 pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
     let host = ctx.host;
     let ci = host
@@ -196,8 +187,7 @@ pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
         .map(|v| trim(&v).to_lowercase())
         .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
     (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-        || host.stdin_is_tty()
-        || host.stdout_is_tty())
+        || (host.stdin_is_tty() && host.stdout_is_tty()))
         && !ci
         && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
         && !ctx.args.iter().any(|a| a == "--no-interactive")
@@ -822,8 +812,9 @@ mod tests {
         const FORCE: (&str, &str) = ("HARNESSTAP_FORCE_WIZARD", "1");
         assert!(!prompts(&[], (false, false), &[], false));
         assert!(prompts(&[FORCE], (false, false), &[], false));
-        assert!(prompts(&[], (true, false), &[], false));
-        assert!(prompts(&[], (false, true), &[], false));
+        assert!(!prompts(&[], (true, false), &[], false));
+        assert!(!prompts(&[], (false, true), &[], false));
+        assert!(prompts(&[], (true, true), &[], false));
         assert!(!prompts(
             &[("HARNESSTAP_FORCE_WIZARD", "yes")],
             (false, false),
