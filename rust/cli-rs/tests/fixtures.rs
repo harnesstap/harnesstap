@@ -3700,7 +3700,7 @@ struct ProfileRuns {
 }
 
 /// `tests/fixtures/profile-runs.json` (`make-profile-fixtures.mjs`): `profile list`, `show`,
-/// `status`, `stash` and `preview` with no database, an empty one, a library of profiles (a project profile, a dirty
+/// `status`, `stash`, `preview` and `use --dry-run` with no database, an empty one, a library of profiles (a project profile, a dirty
 /// one, frozen versions, one whose latest version lost the tag, shared catalog slugs, extends,
 /// a default environment, a bad date), the same with a non-ASCII name, and active profile
 /// pointers that are set, blank, `empty`, not a string, not JSON, dangling and not a profile,
@@ -3784,7 +3784,8 @@ fn profile_runs_match_the_original() {
     // the action) or an active profile (the capture); `preview` with a `--format` message
     // `failCaught` rewords, of a tagged profile, of `empty`,
     // of an untagged plugin in human output once harnesses are registered, and in the home scope
-    // with Cursor's own skills.
+    // with Cursor's own skills; `use --dry-run` of an ambiguous name, of `empty`, of a profile that
+    // pins a host plugin, with an option thrown past the action, a policy that prompts, or colors.
     assert_eq!(
         handed_back,
         [
@@ -3849,11 +3850,21 @@ fn profile_runs_match_the_original() {
             "[pv-lib] profile preview work",
             "[pv-lib] profile preview plain --scope both {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pv-registered] profile preview plain",
+            "[use] profile use dup --dry-run",
+            "[use] profile use pinned --dry-run",
+            "[use] profile use empty --dry-run",
+            "[use] profile use work --dry-run --on-conflict bogus",
+            "[use] profile use work --dry-run --format xml",
+            "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[use] profile use work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[use-mine] profile use servers --dry-run --on-conflict prompt",
+            "[use-mine] profile use servers --dry-run --on-conflict prompt --format json",
             "[pv-cursor] profile preview nope",
             "[pv-cursor] profile preview nope --scope both --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 171, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 225, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -5416,7 +5427,6 @@ fn refusal_runs_match_the_original() {
             "[nodb] profile use  --project ~",
             "[nodb] profile use  --project  .",
             "[nodb] profile use empty --dry-run",
-            "[nodb] profile use nope --dry-run --on-conflict skip",
             "[nodb] profile use nope --dry-run --format xml",
             "[nodb] profile use fatal: x --dry-run",
             "[nodb] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5446,7 +5456,6 @@ fn refusal_runs_match_the_original() {
             "[empty] profile use  --project ~",
             "[empty] profile use  --project  .",
             "[empty] profile use empty --dry-run",
-            "[empty] profile use nope --dry-run --on-conflict skip",
             "[empty] profile use nope --dry-run --format xml",
             "[empty] profile use fatal: x --dry-run",
             "[empty] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5472,19 +5481,13 @@ fn refusal_runs_match_the_original() {
             "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  --project ~",
             "[lib] profile use  --project  .",
-            "[lib] profile use work --dry-run",
             "[lib] profile use café --no-pull",
             "[lib] profile use empty --dry-run",
-            "[lib] profile use nope --dry-run --on-conflict skip",
             "[lib] profile use nope --dry-run --format xml",
             "[lib] profile use fatal: x --dry-run",
-            "[lib] profile use mine --dry-run",
-            "[lib] profile use slug --dry-run",
-            "[lib] profile use acme/internal/slug --dry-run",
             "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pkg] profile use nope --dry-run",
-            "[pkg] profile use pkg --dry-run",
             "[apm] profile use  --profile dev",
             "[apm] use",
             "[apm] use --list",
@@ -5497,7 +5500,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 256, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 264, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,

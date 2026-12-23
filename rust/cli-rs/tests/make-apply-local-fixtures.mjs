@@ -58,7 +58,7 @@ const trees = {
   },
   emptyEnv: { ...source, "proj/apm.yml": 'name: proj\nversion: "1.0.0"\ndefault_environment: ""\n' },
   // The user's link, out of the project, where the skill would go.
-  link: { ...source, "proj/.claude/skills/review/SKILL.md": { $link: "/etc/hostname" } },
+  link: { ...source, "proj/.claude/skills/review/SKILL.md": { $link: "/etc/hosts" } },
   // A lock that placed the skill in the Claude Code folder, with no ownership rows.
   placed: {
     ...source,

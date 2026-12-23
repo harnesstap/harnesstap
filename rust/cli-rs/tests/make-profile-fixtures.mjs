@@ -74,6 +74,20 @@ const unicode = [
   plugin(P("UNI"), "caf\u00e9", { description: "\u00e9t\u00e9 \u{1f680}" }),
 ].join("\n");
 
+// `profile use --dry-run`: the library above with harnesses registered, a profile that pins a
+// marketplace plugin, one whose dependency is missing, one with an MCP server.
+const usable = [
+  library,
+  `INSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '["claude-code","cursor","codex"]', '${AT}');`,
+  `UPDATE resources SET metadata = '{"globs":["*.ts"],"alwaysApply":false}' WHERE type = 'rule';`,
+  plugin(P("PIN"), "pinned"), plugin(P("MIS"), "missing-dep"), plugin(P("PUB"), "published-dep"), plugin(P("MCP"), "servers"),
+  res(R("DPN"), "plugin", "tool@market", { metadata: { source_kind: "marketplace", marketplace: "market" }, source: "composition:plugin" }),
+  res(R("DMS"), "plugin", "nowhere", { metadata: { source_kind: "local" }, source: "composition:plugin" }),
+  res(R("DPB"), "plugin", "@acme/pub", { metadata: { source_kind: "published" }, source: "composition:plugin" }),
+  res(R("SRV"), "mcp_server", "files", { metadata: { transport: "stdio", command: "npx", args: ["files"] } }),
+  attach(P("PIN"), R("DPN"), 0), attach(P("MIS"), R("DMS"), 0), attach(P("PUB"), R("DPB"), 0), attach(P("MCP"), R("SRV"), 0), attach(P("MCP"), R("LNT"), 1),
+].join("\n");
+
 const pointer = (name) => ({ ".harnesstap/active-profile.json": `${JSON.stringify({ name }, null, 2)}\n` });
 const states = {
   nodb: {},
@@ -102,6 +116,13 @@ const states = {
   "pv-plain": { sql: library, files: pointer("plain") },
   "pv-registered": { sql: `${library}\nINSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '["claude-code","cursor"]', '${AT}');` },
   "pv-cursor": { sql: library, files: { ".cursor/skills-cursor/x/SKILL.md": "---\nname: x\n---\n" } },
+  // `applied` runs these for real first; `edits` then change files under HOME.
+  use: { sql: usable },
+  "use-none": { sql: library },
+  "use-mine": { sql: usable, files: { ".claude/skills/lint/SKILL.md": "mine\n", ".cursor/mcp.json": "{\"mcpServers\":{\"mine\":{\"command\":\"x\"}}}\n" } },
+  "use-applied": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"], ["profile", "use", "work", "--on-conflict", "replace"]] },
+  "use-edited": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/skills/lint/SKILL.md": "edited\n", ".claude/skills/extra/SKILL.md": "mine\n" } },
+  "use-locked": { sql: usable, files: { ".harnesstap/profile-apply.lock": "4242\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -121,6 +142,7 @@ const statusAll = [
   c([...status, "--format", "xml"]),
 ];
 const pv = (...rest) => c(["profile", "preview", ...rest]);
+const use = (name, ...rest) => c(["profile", "use", name, "--dry-run", ...rest]);
 const both = ["--scope", "both"];
 const asJson = ["--format", "json"];
 const argvs = {
@@ -177,6 +199,17 @@ const argvs = {
   "pv-ghost": [pv(), pv(...both), pv("ghost", ...both, ...asJson), pv("plain", ...asJson)],
   "pv-plain": [pv(), pv(...asJson), pv("plain", ...both)],
   "pv-registered": [pv("nope", ...both), pv("nope", ...asJson), pv("plain"), pv("plain", ...both, ...asJson)],
+  use: [
+    ...["work", "team", "servers", "plain", "shared", "dup", "stack@1.0.0", "lapsed", "pinned", "missing-dep", "published-dep", P("WRK"), "empty", "nope"].map((n) => use(n)),
+    ...["work", "team", "servers", "plain", "missing-dep", "published-dep"].map((n) => use(n, ...asJson)),
+    use("published-dep", "--no-pull"), use("work", "--harness", "cursor"), use("work", "--harness", "bogus"), use("work", "--harness", "codex,gemini-cli", ...asJson),
+    use("work", "--on-conflict", "bogus"), use("work", "--format", "xml"), use("work", "--no-interactive"), use("work", "--yes", "--force"), ...colored(["profile", "use", "work", "--dry-run"]),
+  ],
+  "use-none": [use("work"), use("work", ...asJson), use("work", "--harness", "claude-code")],
+  "use-mine": ["cancel", "replace", "skip", "overwrite", "prompt"].flatMap((p) => [use("servers", "--on-conflict", p), use("servers", "--on-conflict", p, ...asJson)]).concat([use("servers"), use("servers", ...asJson), use("servers", "--harness", "claude-code")]),
+  "use-applied": [use("work"), use("servers"), use("servers", ...asJson), use("team"), use("team", ...asJson), use("team", "--force-remove"), use("team", "--no-pull")],
+  "use-edited": [use("servers"), use("servers", "--on-conflict", "replace", ...asJson), use("team"), use("team", ...asJson), use("team", "--force-remove"), use("team", "--force-remove", ...asJson)],
+  "use-locked": [use("work"), use("work", ...asJson), use("nope")],
   "pv-cursor": [pv("nope"), pv("nope", "--scope", "project"), pv("nope", ...both, ...asJson)],
 };
 
@@ -279,6 +312,14 @@ async function worker() {
       const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
       db.exec(def.sql);
       db.close();
+    }
+    for (const argv of def.applied ?? []) {
+      const ran = await sandboxed(home, argv);
+      if (ran.code !== 0) throw new Error(`${state}: ${argv.join(" ")}: ${ran.stdout}${ran.stderr}`);
+    }
+    for (const [path, content] of Object.entries(def.edits ?? {})) {
+      mkdirSync(resolve(join(home, path), ".."), { recursive: true });
+      writeFileSync(join(home, path), content);
     }
     befores[state] ??= snapshot(home, normHome);
     const unchanged = JSON.stringify(snapshot(home, normAll));

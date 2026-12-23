@@ -32,6 +32,7 @@ pub mod js_bytes;
 pub mod marketplace_plugin_trees;
 pub mod materialization_ownership;
 pub mod merged_host_config;
+pub mod profile_apply_lock;
 pub mod removed_ownership;
 pub mod restore_blocker;
 pub mod revert_plugin_registry;

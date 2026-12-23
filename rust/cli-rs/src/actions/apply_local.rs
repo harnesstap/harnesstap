@@ -257,7 +257,7 @@ pub(super) fn manifest_is_local(config: &ResolvedProjectConfig, dry_run: bool) -
 
 /// What the run printed so far: `console.log` and `ui.*` lines on stdout, `console.warn` and
 /// `fail` lines on stderr.
-fn lines(out: &mut Printed, lines: Vec<Line>) {
+pub(super) fn lines(out: &mut Printed, lines: Vec<Line>) {
     for line in lines {
         match line {
             Line::Log(text) => out.log(&text),
@@ -367,16 +367,13 @@ fn kept_value(kept: &[ApplyKeptFile]) -> Value {
     )
 }
 
-/// `applyCancelledMessage(paths, "apply")` for a cancelled plan: at least one conflict, one per
+/// `applyCancelledMessage(paths, scope)`, the scope as its `lead`, for a cancelled plan: at least one conflict, one per
 /// path (the plan groups the files by path), so its empty and duplicate cases do not arise.
-fn apply_cancelled_message(conflicts: &[String]) -> String {
+pub(super) fn apply_cancelled_message(lead: &str, conflicts: &[String]) -> String {
     let listed: Vec<String> = conflicts.iter().map(|p| quote_cli_arg(p)).collect();
     match listed.len() {
-        1 => format!("Apply cancelled. {} would change.", listed[0]),
-        _ => format!(
-            "Apply cancelled. These files would change: {}.",
-            listed.join(", ")
-        ),
+        1 => format!("{lead} {} would change.", listed[0]),
+        _ => format!("{lead} These files would change: {}.", listed.join(", ")),
     }
 }
 
@@ -911,7 +908,7 @@ fn run(
         let paths: Vec<String> = plan.conflicts.iter().map(|c| c.path.clone()).collect();
         return Some(failed(
             out,
-            &apply_cancelled_message(&paths),
+            &apply_cancelled_message("Apply cancelled.", &paths),
             &["Use --on-conflict replace to replace it."],
             1,
         ));

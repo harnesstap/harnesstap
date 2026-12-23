@@ -10,10 +10,10 @@
 //! when a home root is not absolute, a stashed path leaves it, a target or the stash file is
 //! not plainly writable, or the text holds U+FFFD (a lone surrogate the original keeps).
 
+use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use js_json_rs::JsonValue;
 use serde_json::{Map, Value, json};
 
-use std::io::Write;
 use std::path::Path;
 
 use crate::auth::require_agent_bearer_auth;
@@ -117,33 +117,6 @@ pub(crate) fn handle_stash_list(request: &Request, ctx: &Ctx) -> Option<Response
     Some(answer(200, &json!({ "entries": entries })))
 }
 
-/// `profile-apply.lock` (`acquireProfileApplyLock`), taken the way the original takes it;
-/// removed on drop. `None` when it is held already or cannot be made.
-struct ApplyLock(String);
-
-impl ApplyLock {
-    fn acquire(ctx: &Ctx) -> Option<ApplyLock> {
-        let dir = db_rs::paths::harnesstap_dir(ctx.env);
-        std::fs::create_dir_all(&dir).ok()?;
-        let path = db_rs::paths::posix_join(&[&dir, "profile-apply.lock"]);
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&path)
-            .ok()?;
-        let lock = ApplyLock(path);
-        file.write_all(format!("{}\n", std::process::id()).as_bytes())
-            .ok()?;
-        Some(lock)
-    }
-}
-
-impl Drop for ApplyLock {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
-}
-
 /// The shared prologue: the token, `invalid_json` (a body is read unless `content-length` is
 /// `0`), the library. `Some(Some(_))` answers; push ignores `harness` until the capture.
 fn prologue(request: &Request, ctx: &Ctx) -> Option<Option<Response>> {
@@ -165,7 +138,7 @@ pub(crate) fn handle_stash_push(request: &Request, ctx: &Ctx) -> Option<Response
     // Read before the lock, so a file nested too deep holds before the lock file exists; the
     // push holds or fails below either way.
     let active = crate::library_resource_detail::active_profile_name(ctx.env)?;
-    let _lock = ApplyLock::acquire(ctx)?;
+    let _lock = ProfileApplyLock::acquire(ctx.env).ok()?;
     // `resolveStashableActiveProfile`; its `empty` branch is unreachable, as
     // `getActiveProfileName` already reads `empty` as no profile.
     let Some(name) = active else {
@@ -207,7 +180,7 @@ pub(crate) fn handle_stash_pop(request: &Request, ctx: &Ctx) -> Option<Response>
     let stash = stash_path(ctx);
     // A stash nested too deep holds before the lock file exists; read again under the lock.
     list_entries(&stash).ok()?;
-    let _lock = ApplyLock::acquire(ctx)?;
+    let _lock = ProfileApplyLock::acquire(ctx.env).ok()?;
     let mut entries = list_entries(&stash).ok()?;
     if entries.is_empty() {
         return Some(stash_failed("No stashed profile to restore."));

@@ -511,7 +511,7 @@ fn skipped_unowned_warnings(
 }
 
 /// A generated file as the snapshot capture reads it.
-fn generated_file(file: &Value) -> GeneratedFile {
+pub(crate) fn generated_file(file: &Value) -> GeneratedFile {
     let owned = owned_file(file).file;
     GeneratedFile {
         path: owned.path,
@@ -523,7 +523,7 @@ fn generated_file(file: &Value) -> GeneratedFile {
     }
 }
 
-fn owned_file(file: &Value) -> OwnedFile {
+pub(crate) fn owned_file(file: &Value) -> OwnedFile {
     let text = |key: &str| file.get(key).and_then(Value::as_str).unwrap_or_default();
     OwnedFile {
         file: SerializedFile {

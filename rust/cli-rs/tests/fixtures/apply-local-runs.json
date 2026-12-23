@@ -106714,7 +106714,7 @@
     "proj/.claude/skills/": true,
     "proj/.claude/skills/review/": true,
     "proj/.claude/skills/review/SKILL.md": {
-     "$link": "/etc/hostname"
+     "$link": "/etc/hosts"
     },
     "src/": true,
     "src/.claude/": true,
@@ -106971,7 +106971,7 @@
     "proj/.claude/skills/": true,
     "proj/.claude/skills/review/": true,
     "proj/.claude/skills/review/SKILL.md": {
-     "$link": "/etc/hostname"
+     "$link": "/etc/hosts"
     },
     "proj/apm.lock.yaml": "lockfile_version: \"1\"\ngenerated_at: <ts>\napm_version: 1.6.3\ndependencies: []\nlocal_deployed_file_hashes:\n  .claude/commands/fix.md: sha256:bedfb6ea1982fda944093f15abe7f85af55b65f17a740aa9f9267113e6d8a5e5\n  .claude/skills/review/SKILL.md: sha256:8381213e1614664993e1ad2a6a1608d945cace9e6264f48053cd3f085264631d\nroot: demo\nresource_map_hash: sha256:6743cfb0e488e620456b6291abf0ce08f6a7a97b252b9fdf8ad3efd36569359e\nplugins: []\n",
     "src/": true,
@@ -107230,7 +107230,7 @@
       "id": "<id>",
       "project_id": "<id>",
       "label": "Before applying: demo",
-      "state": "{\"plugins\":[{\"id\":\"<id>\",\"name\":\"demo\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"origin\":\"authored\",\"description\":\"\",\"tags\":[],\"dirty\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}],\"resources\":[{\"id\":\"<id>\",\"type\":\"skill\",\"name\":\"review\",\"description\":\"Review code\",\"content\":\"---\\nname: review\\ndescription: Review code\\n---\\nReview carefully.\\n\",\"metadata\":{\"companions\":[\"notes.md\"]},\"source\":\".claude/skills/review/SKILL.md\",\"namespace\":\"project\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"$HOME/src\",\"content_hash\":\"sha256:7b7a67db671d808aa560c97aa1884a02c5f779397c42e29faff44e8371844d95\",\"content_blob_ref\":\"blobs/sha256/7b/7b7a67db671d808aa560c97aa1884a02c5f779397c42e29faff44e8371844d95\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"order\":0,\"harness_scope\":{\"kind\":\"all\"}},{\"id\":\"<id>\",\"type\":\"command\",\"name\":\"fix\",\"description\":\"\",\"content\":\"---\\ndescription: Fix it\\n---\\nFix the bug.\\n\",\"metadata\":{},\"source\":\".claude/commands/fix.md\",\"namespace\":\"project\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"$HOME/src\",\"content_hash\":\"sha256:14f65cf3ba940eca6ba9ea15b53450eed4cbb610da007758d2bba38fedd8c7d0\",\"content_blob_ref\":\"blobs/sha256/14/14f65cf3ba940eca6ba9ea15b53450eed4cbb610da007758d2bba38fedd8c7d0\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"order\":1,\"harness_scope\":{\"kind\":\"all\"}}],\"platform_files\":{\"claude-code\":{\".claude/commands/fix.md\":\"---\\ndescription: Fix it\\n---\\nFix the bug.\\n\",\".claude/skills/review/SKILL.md\":\"---\\nname: review\\ndescription: Review code\\n---\\nReview carefully.\\n\"}},\"absent_paths\":[\".claude/commands/fix.md\"],\"disk_links\":{\".claude/skills/review/SKILL.md\":\"/etc/hostname\"}}",
+      "state": "{\"plugins\":[{\"id\":\"<id>\",\"name\":\"demo\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"origin\":\"authored\",\"description\":\"\",\"tags\":[],\"dirty\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}],\"resources\":[{\"id\":\"<id>\",\"type\":\"skill\",\"name\":\"review\",\"description\":\"Review code\",\"content\":\"---\\nname: review\\ndescription: Review code\\n---\\nReview carefully.\\n\",\"metadata\":{\"companions\":[\"notes.md\"]},\"source\":\".claude/skills/review/SKILL.md\",\"namespace\":\"project\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"$HOME/src\",\"content_hash\":\"sha256:7b7a67db671d808aa560c97aa1884a02c5f779397c42e29faff44e8371844d95\",\"content_blob_ref\":\"blobs/sha256/7b/7b7a67db671d808aa560c97aa1884a02c5f779397c42e29faff44e8371844d95\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"order\":0,\"harness_scope\":{\"kind\":\"all\"}},{\"id\":\"<id>\",\"type\":\"command\",\"name\":\"fix\",\"description\":\"\",\"content\":\"---\\ndescription: Fix it\\n---\\nFix the bug.\\n\",\"metadata\":{},\"source\":\".claude/commands/fix.md\",\"namespace\":\"project\",\"origin_kind\":\"local_snapshot\",\"origin_ref\":\"$HOME/src\",\"content_hash\":\"sha256:14f65cf3ba940eca6ba9ea15b53450eed4cbb610da007758d2bba38fedd8c7d0\",\"content_blob_ref\":\"blobs/sha256/14/14f65cf3ba940eca6ba9ea15b53450eed4cbb610da007758d2bba38fedd8c7d0\",\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"order\":1,\"harness_scope\":{\"kind\":\"all\"}}],\"platform_files\":{\"claude-code\":{\".claude/commands/fix.md\":\"---\\ndescription: Fix it\\n---\\nFix the bug.\\n\",\".claude/skills/review/SKILL.md\":\"---\\nname: review\\ndescription: Review code\\n---\\nReview carefully.\\n\"}},\"absent_paths\":[\".claude/commands/fix.md\"],\"disk_links\":{\".claude/skills/review/SKILL.md\":\"/etc/hosts\"}}",
       "created_at": "<ts>"
      }
     ]
@@ -107278,7 +107278,7 @@
     "proj/.claude/skills/": true,
     "proj/.claude/skills/review/": true,
     "proj/.claude/skills/review/SKILL.md": {
-     "$link": "/etc/hostname"
+     "$link": "/etc/hosts"
     },
     "src/": true,
     "src/.claude/": true,
