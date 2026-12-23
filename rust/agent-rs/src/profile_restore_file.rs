@@ -122,7 +122,7 @@ mod tests {
              WHERE name = 'tl'; \
              INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
              VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''), \
-             ('k', 'mcp_server', 'kit', '{{\"command\":\"npx\"}}', '', '', ''), \
+             ('k', 'mcp_server', 'kit', '{{\"command\":\"${{CLAUDE_PLUGIN_DATA}}/run\"}}', '', '', ''), \
              ('r', 'plugin', 'tl', '{{\"source_kind\":\"local\"}}', '', '', ''); \
              INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
              VALUES ('01JDT000000000000000000002', 'm', 0), \
@@ -140,6 +140,7 @@ mod tests {
         ))
         .unwrap();
         drop(db);
+        std::fs::create_dir_all(home.join(".harnesstap/cache/agent-plugins/pkg/1.0.0")).unwrap();
         std::fs::create_dir_all(root.join("claude/.claude")).unwrap();
         std::fs::write(root.join("claude/CLAUDE.md"), "mine\n").unwrap();
         std::fs::create_dir_all(root.join("snap")).unwrap();
@@ -178,7 +179,7 @@ mod tests {
         let held = [
             post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            // `generate_files` holds an MCP server whose plugin has a recorded install.
+            // An MCP server of an installed plugin whose data folder would have to be made.
             post("pkg", &in_project(&claude, ".mcp.json")),
             // A stacked plugin's Claude Code plugin config with a `__proto__` plugin id.
             post("stk", &in_project(&claude, ".mcp.json")),
@@ -209,6 +210,7 @@ mod tests {
             "mine\n"
         );
         assert!(!root.join("claude/.mcp.json").exists());
+        assert!(!home.join(".harnesstap/plugin-data").exists());
         assert!(!root.join("blob/.mcp.json").exists());
         assert_eq!(
             std::fs::read_to_string(root.join("lone/.mcp.json")).unwrap(),

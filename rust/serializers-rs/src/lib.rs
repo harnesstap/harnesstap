@@ -25,6 +25,7 @@ pub mod harness_union_sync;
 pub mod host_config_strip;
 pub mod host_plugin_extract;
 pub mod host_plugin_material;
+pub mod installed_packages;
 pub mod js;
 pub mod kiro_hooks;
 pub mod legacy_emit_repair;

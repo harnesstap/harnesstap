@@ -1,0 +1,12 @@
+{"name": "profile-add-resource-installed-01-state-before", "method": "GET", "path": "/__replay/state?at=state-before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-installed-02-add-skill", "method": "POST", "path": "/v1/profiles/work/add-resource", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"resourceType\": \"skill\", \"resourceName\": \"mine\"}"}
+{"name": "profile-add-resource-installed-03-state-add", "method": "GET", "path": "/__replay/state?at=state-add", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-installed-04-add-plugin-skill", "method": "POST", "path": "/v1/profiles/work/add-resource", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"resourceType\": \"skill\", \"resourceName\": \"tidy-skill\"}"}
+{"name": "profile-add-resource-installed-05-add-server", "method": "POST", "path": "/v1/profiles/work/add-resource", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"resourceType\": \"mcp_server\", \"resourceName\": \"kit-server\"}"}
+{"name": "profile-add-resource-installed-06-add-all-claude", "method": "POST", "path": "/v1/profiles/work/add-all-resources", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\", \"harness\": \"claude-code\"}"}
+{"name": "profile-add-resource-installed-07-state-all", "method": "GET", "path": "/__replay/state?at=state-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-installed-08-add-all-again", "method": "POST", "path": "/v1/profiles/work/add-all-resources", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\"}"}
+{"name": "profile-add-resource-installed-09-add-all-spare", "method": "POST", "path": "/v1/profiles/spare/add-all-resources", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"scope\": \"home\"}"}
+{"name": "profile-add-resource-installed-10-state-after", "method": "GET", "path": "/__replay/state?at=state-after", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-installed-11-detail-work", "method": "GET", "path": "/v1/profiles/work", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "profile-add-resource-installed-12-detail-spare", "method": "GET", "path": "/v1/profiles/spare", "headers": {"Authorization": "Bearer ht-replay-token"}}

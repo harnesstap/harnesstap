@@ -1,0 +1,101 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [
+      "[\"kit\",\"\",\"[TS]\"]"
+    ],
+    "plugin_excludes": [],
+    "plugin_install_files": [
+      "[\"kit\",\"1.0.0\",\"bin/run.sh\",\"h\"]"
+    ],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"[ULID]\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"[ULID]\\\",\\\"[ULID]\\\",\\\"[ULID]\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"kit\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"spare\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"agent\",\"helper\",\"Helps\",\"---\\nname: helper\\ndescription: Helps\\n---\\nHelper.\\n\",\"{\\\"wire_format\\\":\\\"markdown-frontmatter\\\"}\",\"~/.claude/agents/helper.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:eac36f84f4b51d77d32b5cb1f5435533e6f950e665274284de041d19aeaab77c\",\"blobs/sha256/ea/eac36f84f4b51d77d32b5cb1f5435533e6f950e665274284de041d19aeaab77c\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"command\",\"go\",\"\",\"Go.\\n\",\"{}\",\"~/.claude/commands/go.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:1c99f1c9b2ee692306763a365790f3feea26d164937f611cd3c2c68c779ed150\",\"blobs/sha256/1c/1c99f1c9b2ee692306763a365790f3feea26d164937f611cd3c2c68c779ed150\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"mcp_server\",\"kit-server\",\"\",\"\",\"{\\\"transport\\\":\\\"stdio\\\",\\\"command\\\":\\\"./bin/run.sh\\\",\\\"args\\\":[\\\"${CLAUDE_PLUGIN_ROOT}/x\\\"],\\\"env\\\":{\\\"DATA\\\":\\\"${CLAUDE_PLUGIN_DATA}\\\"}}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"tidy\",\"Plugin pin: tidy@mkt\",\"{}\",\"{\\\"source_kind\\\":\\\"marketplace\\\",\\\"marketplace_name\\\":\\\"mkt\\\",\\\"resolved_version\\\":\\\"1.0.0\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"~/.claude/plugins/installed_plugins.json\",\"mkt\",\"marketplace_link\",\"tidy@mkt\",\"sha256:05998931cd865c40a3d63af68cb99d32558898606e502cc25fcb206f484fd422\",\"blobs/sha256/05/05998931cd865c40a3d63af68cb99d32558898606e502cc25fcb206f484fd422\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"absent-skill\",\"\",\"Absent.\",\"{}\",\"manual\",\"\",\"marketplace_link\",\"absent@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"mine\",\"Mine\",\"---\\nname: mine\\ndescription: Mine\\n---\\nMine.\\n\",\"{}\",\"~/.claude/skills/mine/SKILL.md\",\"\",\"local_snapshot\",\"[HOME]\",\"sha256:f7b0a3a6e63b737edb6e9655ec796531c4ccbe1def73dc98247456e3247f7fea\",\"blobs/sha256/f7/f7b0a3a6e63b737edb6e9655ec796531c4ccbe1def73dc98247456e3247f7fea\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"skill\",\"tidy-skill\",\"Tidies\",\"Tidy.\",\"{}\",\"manual\",\"\",\"marketplace_link\",\"tidy@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .claude",
+    "d .claude/agents",
+    "d .claude/commands",
+    "d .claude/plugins",
+    "d .claude/plugins/cache",
+    "d .claude/plugins/cache/mkt",
+    "d .claude/plugins/cache/mkt/tidy",
+    "d .claude/plugins/cache/mkt/tidy/1.0.0",
+    "d .claude/plugins/cache/mkt/tidy/1.0.0/.claude-plugin",
+    "d .claude/plugins/cache/mkt/tidy/1.0.0/skills",
+    "d .claude/plugins/cache/mkt/tidy/1.0.0/skills/tidy-skill",
+    "d .claude/skills",
+    "d .claude/skills/mine",
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/05",
+    "d .harnesstap/blobs/sha256/1c",
+    "d .harnesstap/blobs/sha256/ea",
+    "d .harnesstap/blobs/sha256/f7",
+    "d .harnesstap/cache",
+    "d .harnesstap/cache/agent-plugins",
+    "d .harnesstap/cache/agent-plugins/kit",
+    "d .harnesstap/cache/agent-plugins/kit/1.0.0",
+    "d .harnesstap/cache/agent-plugins/kit/1.0.0/.claude-plugin",
+    "d .harnesstap/cache/agent-plugins/kit/1.0.0/bin",
+    "d .harnesstap/plugin-data",
+    "d .harnesstap/plugin-data/kit",
+    "f .claude/agents/helper.md 644 7a1f53adc3166cdb07d79882fcd8934d42def1310884bc78d117a95c4f772441",
+    "f .claude/commands/go.md 644 5970f0fc2f318ac722d3fb10df9b6286d734206ce68925c1bc4df0b338580dde",
+    "f .claude/plugins/cache/mkt/tidy/1.0.0/.claude-plugin/plugin.json 644 ac59c422848ae1f8ae103cd07782f2ef6087ceabbc8d1b4e00cecf3048d1f18e",
+    "f .claude/plugins/cache/mkt/tidy/1.0.0/skills/tidy-skill/SKILL.md 644 333b652ebecfc4b73e59bf300df3d7b43079287eae21117ac35d1c266eb14b31",
+    "f .claude/plugins/installed_plugins.json 644 9787123be3cf7ad36e96b43cea4bef88b5154d8390eb706f22387302c9155261",
+    "f .claude/settings.json 644 cbdb7f28f1371af641017e42ed2108ffabcdaa1f81d375bd17601150269d4e1e",
+    "f .claude/skills/mine/SKILL.md 644 7409d3569a0936c541f246b4cadc7e3fe1548c4eddcc0824f17b2aee282f7614",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/05/05998931cd865c40a3d63af68cb99d32558898606e502cc25fcb206f484fd422 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/1c/1c99f1c9b2ee692306763a365790f3feea26d164937f611cd3c2c68c779ed150 644 5970f0fc2f318ac722d3fb10df9b6286d734206ce68925c1bc4df0b338580dde",
+    "f .harnesstap/blobs/sha256/ea/eac36f84f4b51d77d32b5cb1f5435533e6f950e665274284de041d19aeaab77c 644 7a1f53adc3166cdb07d79882fcd8934d42def1310884bc78d117a95c4f772441",
+    "f .harnesstap/blobs/sha256/f7/f7b0a3a6e63b737edb6e9655ec796531c4ccbe1def73dc98247456e3247f7fea 644 7409d3569a0936c541f246b4cadc7e3fe1548c4eddcc0824f17b2aee282f7614",
+    "f .harnesstap/cache/agent-plugins/kit/1.0.0/.claude-plugin/plugin.json 644 729edd1680ebc313cf711ff7afa7a2449c8596ec607496e9345f91b7833dfe10",
+    "f .harnesstap/cache/agent-plugins/kit/1.0.0/bin/run.sh 644 a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf",
+    "f .harnesstap/plugin-data/kit/keep.txt 644 6667b2d1aab6a00caa5aee5af8ad9f1465e567abf1c209d15727d57b3e8f6e5f"
+  ]
+}
