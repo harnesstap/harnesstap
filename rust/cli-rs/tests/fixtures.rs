@@ -4671,7 +4671,10 @@ fn catalog_runs_match_the_original() {
 #[test]
 fn plugin_library_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
-        |state| !["validate", "why", "replace"].contains(&state) && !state.starts_with("catalog"),
+        |state| {
+            !["validate", "why", "show", "replace"].contains(&state)
+                && !state.starts_with("catalog")
+        },
         "/tmp/ht-cli-plugin-library-rs",
         "/tmp/ht-cli-plugin-unsafe-rs",
     );
@@ -4754,6 +4757,76 @@ fn plugin_why_runs_match_the_original() {
     assert_eq!((out.as_str(), code), ("", 1));
     assert!(err.starts_with("Error: Plugin not found: "), "{err}");
     assert!(!err.contains(['\u{1b}', '\u{202e}']), "{err:?}");
+}
+
+/// The same for `show` and `versions`. The local time comes from the C library, which reads the
+/// `TZ` of the process, so each zone's runs replay in a process of their own. Handed back: a
+/// `TZ` that names no zone file, and text other than printable ASCII in a table. Stored text
+/// is printed in escaped form.
+#[test]
+fn plugin_show_runs_match_the_original() {
+    const ZONE: &str = "HT_TEST_SHOW_ZONE";
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    let zone = |run: &ColoredStateRun| run.env["TZ"].as_str().expect("a zone").to_owned();
+    let (escapes, runs): (Vec<_>, Vec<_>) = fixtures
+        .runs
+        .into_iter()
+        .filter(|run| run.state == "show")
+        .partition(|run| run.args[2] == "escape");
+    if let Ok(mine) = std::env::var(ZONE) {
+        let runs: Vec<_> = runs.into_iter().filter(|run| zone(run) == mine).collect();
+        let base = format!("/tmp/ht-cli-plugin-show-rs-{}", mine.replace('/', "-"));
+        let (answered, failures) = replay_state_runs(&fixtures.states, &runs, &base);
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        for (run, answered) in runs.iter().zip(answered) {
+            assert_eq!(answered, mine != "bogus", "{:?} {:?}", run.env, run.args);
+        }
+        return;
+    }
+    let zones: std::collections::BTreeSet<String> = runs.iter().map(zone).collect();
+    assert_eq!(zones.len(), 8);
+    let children: Vec<_> = zones
+        .iter()
+        .map(|zone| {
+            std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "plugin_show_runs_match_the_original"])
+                .env(ZONE, zone)
+                .env("TZ", zone)
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .unwrap()
+        })
+        .collect();
+    for (zone, child) in zones.iter().zip(children) {
+        let out = child.wait_with_output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success(), "TZ={zone}\n{text}");
+        assert!(text.contains("1 passed"), "TZ={zone}\n{text}");
+    }
+
+    for (i, run) in escapes.iter().enumerate() {
+        let base = format!("/tmp/ht-cli-plugin-show-escape-rs/{i}");
+        let (out, err, code) = on_state(&fixtures.states["show"], &base, run, false, |_| {});
+        assert_eq!(code, run.code, "{:?} {:?}\n{err}", run.env, run.args);
+        // JSON is data, not text for a terminal.
+        if run.args.iter().any(|arg| arg == "json") {
+            continue;
+        }
+        // Colors are the only escapes left, and only in a colored run.
+        let colored = run.env.contains_key("FORCE_COLOR");
+        assert!(
+            !out.contains('\u{202e}') && !out.contains("\u{1b}[2J"),
+            "{out:?}"
+        );
+        assert!(colored || !out.contains('\u{1b}'), "{out:?}");
+        if run.args[1] == "show" && run.args.len() == 3 {
+            assert!(out.contains("\\u{1b}[31mtext"), "{out}");
+            assert!(out.contains("bad\\u{1b}[2Jrule"), "{out}");
+        }
+    }
 }
 
 /// The same for `create --on-conflict replace` and `from-project` of a plugin the library holds.
