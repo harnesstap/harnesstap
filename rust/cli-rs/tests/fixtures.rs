@@ -4678,7 +4678,7 @@ fn catalog_runs_match_the_original() {
 #[test]
 fn plugin_library_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
-        |state| state != "validate",
+        |state| state != "validate" && !state.starts_with("catalog"),
         "/tmp/ht-cli-plugin-library-rs",
         "/tmp/ht-cli-plugin-unsafe-rs",
     );
@@ -4725,6 +4725,17 @@ fn plugin_validate_runs_match_the_original() {
             "plugin validate-package a --format xml",
         ]
     );
+}
+
+/// The same for `auto-update` and `catalog`, on four kinds of config.
+#[test]
+fn plugin_catalog_runs_match_the_original() {
+    let (handed_back, _) = replay_plugin_library(
+        |state| state.starts_with("catalog"),
+        "/tmp/ht-cli-plugin-catalog-rs",
+        "/tmp/ht-cli-plugin-catalog-unsafe-rs",
+    );
+    assert_eq!(handed_back, [""; 0]);
 }
 
 /// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,
@@ -5777,7 +5788,11 @@ fn refusal_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // Written by the telemetry prologue, which this host leaves out.
+                if let Some(files) = want["files"].as_object_mut() {
+                    files.remove(".harnesstap/telemetry-state.json");
+                }
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -5800,8 +5815,7 @@ fn refusal_runs_match_the_original() {
         failures.join("\n")
     );
     // A missing name where the original may prompt, an environment or profile the library
-    // holds, a run that would write (a blank or project environment, a registration, a
-    // pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
+    // holds, a run that would write (a blank or project environment, a pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
     // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
     // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
     // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
@@ -5821,6 +5835,7 @@ fn refusal_runs_match_the_original() {
             "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] plugin catalog bindings nope --add a/b",
             "[nodb] plugin pull acme/library --format xml",
             "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5844,14 +5859,6 @@ fn refusal_runs_match_the_original() {
             "[empty] environment use fatal: x",
             "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] plugin catalog register acme/default",
-            "[empty] plugin catalog register x@acme/default",
-            "[empty] plugin catalog register acme/default --account a",
-            "[empty] plugin catalog register  @acme/default",
-            "[empty] plugin catalog register @acme/default",
-            "[empty] plugin catalog register acme/default --format json",
-            "[empty] plugin catalog register acme//default",
-            "[empty] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[empty] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] profile use  --project ~",
             "[empty] profile use  --project  .",
@@ -5898,7 +5905,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 265, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 288, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
