@@ -12,7 +12,7 @@
 //   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-tty-fixtures.mjs [name...]'
 import { execFile } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -30,7 +30,7 @@ const IDLE_SECONDS = "4";
 const NAMES = [
   "plugin", "environment", "marketplace", "profile", "resource", "status", "harness", "scan", "history",
   "init", "create", "plugin-write", "refusal", "apply", "manifest-apply", "apply-local", "small",
-  "environment-write",
+  "environment-write", "harness-sync",
 ];
 const terminal = { NO_COLOR: null, FORCE_COLOR: null, CI: null, HARNESSTAP_NO_INTERACTIVE: null };
 const settings = [
@@ -107,6 +107,9 @@ function rebuild(home, state) {
     else if (typeof content === "string") content === "<db>" || writeFileSync(full, content);
     else if (content.$hex !== undefined) writeFileSync(full, Buffer.from(content.$hex, "hex"));
     else symlinkSync(content.$link, full);
+  }
+  for (const [n, [path, content]] of Object.entries(before.files).entries()) {
+    if (typeof content === "string" && content !== "<db>") utimesSync(join(home, path), 1700000000 + n, 1700000000 + n);
   }
   if (Object.keys(before.tables).length === 0) return;
   cpSync(join(BASE, "template.db"), join(home, ".harnesstap", "harnesstap.db"));

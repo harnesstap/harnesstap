@@ -270,6 +270,7 @@ pub fn run(
         ["harness", "list"] => harness::list(call),
         ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
         ["harness", "status"] => harness::status(call, host, shown),
+        ["harness", "sync"] => harness::sync(call, &Ctx { host, args, shown }),
         ["harness", "project", "set"] => harness::project_set(call, &Ctx { host, args, shown }),
         ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,

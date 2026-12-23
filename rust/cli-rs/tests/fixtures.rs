@@ -769,6 +769,17 @@ fn rebuild(home: &str, before: &Value) {
             _ => {}
         }
     }
+    // Dated in order, as the last write wins a sync's conflict.
+    for (n, (path, content)) in before["files"].as_object().unwrap().iter().enumerate() {
+        if content.as_str().is_some_and(|c| c != "<db>") {
+            let at =
+                std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000 + n as u64);
+            let file = std::fs::File::options()
+                .append(true)
+                .open(format!("{home}/{path}"));
+            file.unwrap().set_modified(at).unwrap();
+        }
+    }
     let tables = before["tables"].as_object().unwrap();
     if tables.is_empty() {
         return;
@@ -973,12 +984,7 @@ fn harness_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Everything but `harness sync` is answered in this sandbox.
-    let sync = runs
-        .iter()
-        .filter(|r| r.args.contains(&"sync".to_string()))
-        .count();
-    assert_eq!(answered, runs.len() - sync);
+    assert_eq!(answered, runs.len());
 }
 
 /// The content hashes of plugin imports: their metadata carries `imported_at`, so the hash (and
@@ -3355,6 +3361,30 @@ fn environment_write_runs_match_the_original() {
         ]
     );
     assert_eq!(fixtures.runs.len() - handed_back.len(), 267, "answered");
+}
+
+/// `tests/fixtures/harness-sync-runs.json` (`make-sync-fixtures.mjs`): `harness sync` of homes
+/// never synced, synced and then edited by the user, holding files of the user's where it
+/// writes, with host plugins, applied profiles and up to twelve harnesses, and of projects with
+/// and without a git origin or their own harness set, in every plugin resource mode and dry.
+#[test]
+fn harness_sync_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/harness-sync-runs.json"))
+            .expect("fixtures/harness-sync-runs.json");
+    // The recorder's own folder: some hashes cover paths.
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
+    // A project to move to the git origin it now has.
+    assert_eq!(
+        handed_back,
+        [
+            "[project-moved] harness sync --project .",
+            "[project-moved] harness sync --project . --format json",
+            "[project-moved] harness sync --project . --dry-run --format json",
+            "[project-moved] harness sync --project . --plugin-resources copy --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -6786,7 +6816,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 19] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6805,4 +6835,5 @@ const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
     "apply-local",
     "small",
     "environment-write",
+    "harness-sync",
 ];
