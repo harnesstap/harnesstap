@@ -24,6 +24,7 @@ mod clone;
 mod config;
 mod create;
 mod environment;
+mod github;
 mod harness;
 mod help;
 mod history;
@@ -33,6 +34,8 @@ mod marketplace;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;
+mod notifications;
+mod open;
 mod pack;
 mod plugin;
 mod plugin_from_source;
@@ -246,7 +249,16 @@ pub fn run(
         ["mcp", "install"] => mcp::install(call, &Ctx { host, args, shown }),
         ["auth", "login"] => auth::login(call, &Ctx { host, args, shown }),
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
+        ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
+        ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
+        ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
+        ["notifications"] | ["notifications", "list"] => {
+            notifications::list(call, &Ctx { host, args, shown })
+        }
+        ["notifications", "read"] => notifications::read(call, &Ctx { host, args, shown }),
+        ["notifications", "prune"] => notifications::prune(call, &Ctx { host, args, shown }),
+        ["open"] => open::open(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call),
         ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
         ["harness", "status"] => harness::status(call, host, shown),
