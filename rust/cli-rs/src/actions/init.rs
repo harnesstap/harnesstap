@@ -230,7 +230,8 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
             let mut out = Printed::styled();
             for warning in &warnings {
-                out.stderr.push_str(&format!("{warning}\n"));
+                out.stderr
+                    .push_str(&format!("{}\n", super::mcp::visible(warning)));
             }
             let format = match &format {
                 Ok(f) => *f,

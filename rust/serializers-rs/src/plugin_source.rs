@@ -19,6 +19,7 @@
 //! A held or refused error from a marketplace fallback root propagates, where the original swallows every
 //! error there.
 
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -154,9 +155,29 @@ fn error(message: String) -> String {
 const REFUSED_PREFIX: &str =
     "Error: Refusing to read a plugin source that leads outside its folder: ";
 
-/// The error of a plugin source that leads out of its folder (ADR-028).
+thread_local! {
+    static REFUSAL: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// The error of a plugin source that leads out of its folder (ADR-028), kept for
+/// [`take_refusal`].
 fn refused(path: impl std::fmt::Display) -> String {
-    format!("{REFUSED_PREFIX}{path}")
+    let error = format!("{REFUSED_PREFIX}{path}");
+    REFUSAL.with_borrow_mut(|first| {
+        first.get_or_insert_with(|| error.clone());
+    });
+    error
+}
+
+/// The first refusal on this thread since the last call. A run about to be handed back ends with
+/// it instead, wherever the error itself was dropped; take it before the run too, to clear it.
+pub fn take_refusal() -> Option<String> {
+    REFUSAL.take()
+}
+
+/// Refuses a `path` of the plugin at `root_path` that resolves out of it.
+pub(crate) fn guard_path(root_path: &str, path: &str) -> JsResult<()> {
+    Tree::new(root_path).guard(path)
 }
 
 /// Whether a scan failed because the source leads out of its folder. Such a run ends with this
@@ -1471,29 +1492,34 @@ pub fn path_outside(source_path: &str) -> Option<String> {
     };
     let root = fs::canonicalize(folder).ok()?;
     let found = entry_outside(&root, &root, &mut HashSet::new())
-        .or_else(|| manifest_outside(&root, &root))?;
+        .or_else(|| manifest_outside(&root, &root, &mut Vec::new(), &mut 0))?;
     let shown = found.strip_prefix(&root).unwrap_or(&found);
     Some(shown.to_string_lossy().into_owned())
 }
 
-/// The first manifest under `dir` that names a path out of `root`.
-fn manifest_outside(root: &Path, dir: &Path) -> Option<PathBuf> {
-    for entry in fs::read_dir(dir).ok()?.flatten() {
-        let path = entry.path();
-        // Links stay inside here, so what they lead to is walked on its own.
-        if entry.file_type().is_ok_and(|t| t.is_dir()) {
-            if let Some(found) = manifest_outside(root, &path) {
-                return Some(found);
-            }
-            continue;
-        }
-        let name = entry.file_name();
-        if !["plugin.json", "marketplace.json", "command-metadata.json"]
-            .iter()
-            .any(|m| name == *m)
-        {
-            continue;
-        }
+/// The folders [`manifest_outside`] visits before it gives up and names the one it is at.
+const MAX_FOLDERS: usize = 20_000;
+
+/// The first manifest under `dir` that names a path out of `root`. Folders are walked by the
+/// path that leads to them, links included, since a manifest's paths start from that one;
+/// `above` holds the real folders the walk is in.
+fn manifest_outside(
+    root: &Path,
+    dir: &Path,
+    above: &mut Vec<PathBuf>,
+    visited: &mut usize,
+) -> Option<PathBuf> {
+    let real = fs::canonicalize(dir).ok()?;
+    if above.contains(&real) {
+        return None;
+    }
+    *visited += 1;
+    if *visited > MAX_FOLDERS {
+        return Some(dir.to_owned());
+    }
+    // Opened by name, as the scan does, so the file system decides what has that name.
+    for name in ["plugin.json", "marketplace.json", "command-metadata.json"] {
+        let path = dir.join(name);
         let Ok(bytes) = fs::read(&path) else {
             continue;
         };
@@ -1503,7 +1529,16 @@ fn manifest_outside(root: &Path, dir: &Path) -> Option<PathBuf> {
             Some(_) => {}
         }
     }
-    None
+    above.push(real);
+    let found = fs::read_dir(dir).ok().and_then(|entries| {
+        entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .find_map(|path| manifest_outside(root, &path, above, visited))
+    });
+    above.pop();
+    found
 }
 
 /// Whether a text or a key of a manifest in `dir`, taken as a path from `dir` or a folder above

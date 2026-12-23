@@ -9,7 +9,7 @@ use models_rs::Clock;
 use serde_json::Value;
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::plugin_source::{
-    is_refused, read_plugin_version_from_install_root, scan_plugin_source,
+    is_refused, path_outside, read_plugin_version_from_install_root, scan_plugin_source,
     scan_plugin_source_for_merge,
 };
 use std::collections::BTreeMap;
@@ -266,4 +266,29 @@ fn refuses_helper_reads_and_manifest_paths_out_of_the_plugin() {
     ));
     // the same skill with nothing out of the tree reads
     assert!(!refused(&[manifest, skill], None));
+}
+
+/// A manifest's paths start from the path that leads to it, here through a link in the plugin.
+#[test]
+fn finds_a_manifest_path_out_of_the_plugin_behind_an_inner_link() {
+    let base = "/tmp/ht-plugin-source-inner-link";
+    let root = &format!("{base}/plug");
+    let _ = fs::remove_dir_all(base);
+    let reads = |key: &str| {
+        let text = format!(r#"{{"{key}":{{}}}}"#);
+        tree(base, &[("other/go.md", "Outside\n")]);
+        tree(root, &[("z/scripts/command-metadata.json", &text)]);
+        fs::create_dir_all(format!("{root}/skills/g/h")).unwrap();
+        symlink("../../../z", format!("{root}/skills/g/h/foo")).unwrap();
+        // A loop, which ends.
+        symlink("..", format!("{root}/skills/g/up")).unwrap();
+        let found = path_outside(root);
+        fs::remove_dir_all(base).unwrap();
+        found
+    };
+    assert_eq!(
+        reads("../../../../../../other/go").as_deref(),
+        Some("skills/g/h/foo/scripts/command-metadata.json")
+    );
+    assert_eq!(reads("go"), None);
 }
