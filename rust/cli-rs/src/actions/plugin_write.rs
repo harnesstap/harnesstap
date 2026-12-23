@@ -3,7 +3,9 @@
 //! (`handlers/plugin-fork.ts`) and `rollback` (`handlers/plugin-rollback.ts`). Each runs in one
 //! transaction on the library `scan::library` opens, committed only when Rust prints the
 //! outcome. Hands back the delete wizard, the rollback prompt, an invalid `--format` the
-//! original throws past the action, and an error of the database itself.
+//! original throws past the action, and an error of the database itself. A name or version the
+//! library holds is printed with its control and direction characters written out, where the
+//! original sends them to the terminal.
 
 use emit_rs::js::truthy;
 use plugin_model_rs::fork::{ForkError, ForkOptions, fork_plugin};
@@ -14,6 +16,7 @@ use serde_json::json;
 use ui_rs::{Token, render_danger};
 
 use super::harness::ctx as model_ctx;
+use super::mcp::undriven;
 use super::pack::shell_quote;
 use super::plugin::{first_arg, strict_format, version_label};
 use super::resource::wizard;
@@ -25,7 +28,7 @@ use crate::commander::ActionCall;
 fn label(plugin: &Plugin) -> String {
     theme().style(
         Token::Accent,
-        &format!("{}@{}", plugin.name, plugin.version),
+        &undriven(&format!("{}@{}", plugin.name, plugin.version)),
     )
 }
 
@@ -51,6 +54,7 @@ fn hint_name(name: &str, active: &str, original: String) -> String {
 
 /// `formatCommand(["plugin", verb, name])`: the original puts a special name in double quotes.
 fn command(verb: &str, name: &str) -> String {
+    let name = &undriven(name);
     let name = hint_name(name, "$`!", shell_quote(name));
     format!("ht plugin {verb} {name}")
 }
@@ -58,7 +62,8 @@ fn command(verb: &str, name: &str) -> String {
 /// The hint of the `PluginProvenanceError` `assertAuthored` throws: the original does not quote
 /// the name.
 fn fork_hint(name: &str) -> String {
-    let name = hint_name(name, "$`!;|&<>()'\"\\*?[]{}#~\n\r", name.to_owned());
+    let name = &undriven(name);
+    let name = hint_name(name, "$`!;|&<>()'\"\\*?[]{}#~", name.to_owned());
     format!("ht plugin fork {name}")
 }
 
@@ -129,12 +134,12 @@ pub(super) fn cut(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return Some(fail(&format!("Plugin not found: {name}"), &[]));
         };
         if let Err(message) = assert_authored(&mctx, &plugin.id, AuthoredCapability::Cut) {
-            return Some(fail(&message, &[&fork_hint(&plugin.name)]));
+            return Some(fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
         }
         let tx = db.conn.unchecked_transaction().ok()?;
         let cut = match cut_plugin_version(&mctx, &plugin.id, version) {
             Ok(cut) => cut,
-            Err(message) => return worded(&message).then(|| fail(&message, &[])),
+            Err(message) => return worded(&message).then(|| fail(&undriven(&message), &[])),
         };
         let out = match format {
             Format::Json => print_json(&serde_json::to_value(&cut).ok()?),
@@ -173,10 +178,10 @@ pub(super) fn fork(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 let out = match error {
                     ForkError::NotFound(message) => danger(&message, &[]),
                     ForkError::AlreadyAuthored { message, source } => {
-                        danger(&message, &[&command("edit", &source)])
+                        danger(&undriven(&message), &[&command("edit", &source)])
                     }
                     ForkError::PluginExists { message, source } => danger(
-                        &message,
+                        &undriven(&message),
                         &[&format!("{} --as <name>", command("fork", &source))],
                     ),
                     ForkError::Database(_) => return None,
@@ -196,10 +201,9 @@ pub(super) fn fork(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Format::Human => {
                 let mut out = Printed::styled();
                 out.success(&format!(
-                    "Forked {}@{} into {}",
-                    result.source.name,
-                    result.source.version,
-                    theme().style(Token::Accent, &plugin.name)
+                    "Forked {} into {}",
+                    undriven(&format!("{}@{}", result.source.name, result.source.version)),
+                    theme().style(Token::Accent, &undriven(&plugin.name))
                 ));
                 out.hint(&command("edit", &plugin.name));
                 out
@@ -254,10 +258,10 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 if assert_authored(&mctx, &head.id, AuthoredCapability::Edit)
                     .is_err_and(|refusal| refusal == message)
                 {
-                    return answer(danger(&message, &[&fork_hint(&head.name)]));
+                    return answer(danger(&undriven(&message), &[&fork_hint(&head.name)]));
                 }
                 return worded(&message)
-                    .then(|| danger(&message, &[]))
+                    .then(|| danger(&undriven(&message), &[]))
                     .and_then(answer);
             }
         };
@@ -266,9 +270,9 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Format::Human => {
                 let mut out = Printed::styled();
                 out.success(&format!(
-                    "Restored {}@{to} onto {}",
-                    rolled.name,
-                    version_label(&rolled)
+                    "Restored {} onto {}",
+                    undriven(&format!("{}@{to}", rolled.name)),
+                    undriven(&version_label(&rolled))
                 ));
                 out
             }
@@ -296,6 +300,10 @@ mod tests {
         assert_eq!(command("fork", "a'`id`"), r"ht plugin fork 'a'\''`id`'");
         assert_eq!(fork_hint("My Tools"), "ht plugin fork My Tools");
         assert_eq!(fork_hint("x; id"), "ht plugin fork 'x; id'");
-        assert_eq!(fork_hint("x\nid"), "ht plugin fork 'x\nid'");
+        assert_eq!(fork_hint("x\nid"), r"ht plugin fork 'x\u{a}id'");
+        assert_eq!(
+            command("edit", "\u{1b}]0;x\u{7}"),
+            r#"ht plugin edit "\\u{1b}]0;x\\u{7}""#
+        );
     }
 }
