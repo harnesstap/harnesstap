@@ -9,12 +9,14 @@
 //! handed back before anything is cloned: `--harness` with no scope, a run that may prompt, a
 //! human `--list` the original would print in color and a `--list` under a locale other than C,
 //! POSIX or English. Past the clone, Rust
-//! still hands back (and the original clones again) on a link in the checkout, a name that is
+//! still hands back (and the original clones again) on a link in the checkout (a marketplace
+//! refresh follows those that stay inside it, see `discover`), a name that is
 //! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
 //! or catalog copy and a database that does not open.
 //! `plugin create --from` reuses the checkout (`plugin_create_from`, `plugin_from_source`).
 
 use std::fs;
+use std::path::{Path, PathBuf};
 
 use collate_rs::locale_compare;
 use emit_rs::js::{trim, truthy};
@@ -32,7 +34,7 @@ const SKILL_ROOTS: [&str; 2] = ["skills", ".agents/skills"];
 /// `DiscoveredSkill`.
 pub(super) struct Skill {
     pub(super) name: String,
-    description: String,
+    pub(super) description: String,
     pub(super) category: String,
     /// `skillDirRelative`.
     pub(super) dir: String,
@@ -232,7 +234,7 @@ pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Op
 /// `discoverSkillPackage` finds. `root` is the staged checkout of `repo`, read before it
 /// replaces the cache folder: `isPluginSourcePath` reads the folder's name.
 fn classify(root: &str, repo: &str) -> Option<Result<Vec<Skill>, &'static str>> {
-    let skills = discover(root)?;
+    let skills = discover(root, None)?;
     if !skills.is_empty() {
         return Some(Ok(skills));
     }
@@ -281,20 +283,22 @@ fn has_link(dir: &str, depth: usize) -> Option<bool> {
 
 /// `discoverSkillPackage`; `None` where the original throws (a folder it cannot list), reads
 /// a name differently (not UTF-8, a lone surrogate), or follows a link (`statSync`,
-/// `readFileSync`), which could lead out of the checkout: Rust never follows one.
-fn discover(root: &str) -> Option<Vec<Skill>> {
+/// `readFileSync`), which could lead out of the checkout: Rust never follows one, unless
+/// `within` names the checkout's real path. Then a link that stays inside it is followed and
+/// any other counts as missing.
+pub(super) fn discover(root: &str, within: Option<&Path>) -> Option<Vec<Skill>> {
     let mut found = Vec::new();
     for skill_root in SKILL_ROOTS {
         // `.agents` itself must not be a link either.
-        if skill_root == ".agents/skills" && is_dir(&format!("{root}/.agents")).is_none() {
-            return None;
+        if skill_root == ".agents/skills" && !is_dir(&format!("{root}/.agents"), within)? {
+            continue;
         }
         let dir = format!("{root}/{skill_root}");
-        if !is_dir(&dir)? {
+        if !is_dir(&dir, within)? {
             continue;
         }
         for entry in entries(&dir)? {
-            walk(root, &format!("{dir}/{entry}"), &mut found, 1)?;
+            walk(root, &format!("{dir}/{entry}"), &mut found, 1, within)?;
         }
     }
     // A `Map` by name: the last one found wins.
@@ -309,13 +313,20 @@ fn discover(root: &str) -> Option<Vec<Skill>> {
     Some(skills)
 }
 
-/// `isDirectory` (`statSync`) of a path that is no link; `None` for a link.
-fn is_dir(path: &str) -> Option<bool> {
+/// `isDirectory` (`statSync`) of a path that is no link; `None` for a link without `within`.
+fn is_dir(path: &str, within: Option<&Path>) -> Option<bool> {
     match fs::symlink_metadata(path) {
-        Ok(m) if m.file_type().is_symlink() => None,
+        Ok(m) if m.file_type().is_symlink() => {
+            Some(real_within(path, within?).is_some_and(|real| real.is_dir()))
+        }
         Ok(m) => Some(m.is_dir()),
         Err(_) => Some(false),
     }
+}
+
+/// The real path of `path`, when that is inside `root` (itself a real path).
+pub(super) fn real_within(path: &str, root: &Path) -> Option<PathBuf> {
+    fs::canonicalize(path).ok().filter(|p| p.starts_with(root))
 }
 
 /// `readdirSync` without the dot entries, in libuv's byte order.
@@ -332,14 +343,20 @@ fn entries(dir: &str) -> Option<Vec<String>> {
 }
 
 /// `walkForSkills`.
-fn walk(root: &str, current: &str, found: &mut Vec<Skill>, depth: usize) -> Option<()> {
+fn walk(
+    root: &str,
+    current: &str,
+    found: &mut Vec<Skill>,
+    depth: usize,
+    within: Option<&Path>,
+) -> Option<()> {
     if depth > MAX_DEPTH {
         return None;
     }
-    if !is_dir(current)? {
+    if !is_dir(current, within)? {
         return Some(());
     }
-    if let Some((name, description)) = read_skill_md(current)? {
+    if let Some((name, description)) = read_skill_md(current, within)? {
         let dir = current[root.len() + 1..].replace('\\', "/");
         let parts: Vec<&str> = dir.split('/').collect();
         let category = if parts.len() >= 3 && parts[0] == "skills" {
@@ -356,17 +373,25 @@ fn walk(root: &str, current: &str, found: &mut Vec<Skill>, depth: usize) -> Opti
         return Some(());
     }
     for entry in entries(current)? {
-        walk(root, &format!("{current}/{entry}"), found, depth + 1)?;
+        walk(
+            root,
+            &format!("{current}/{entry}"),
+            found,
+            depth + 1,
+            within,
+        )?;
     }
     Some(())
 }
 
 /// `readSkillMd`: the name (the folder's when the frontmatter has none) and description, or
 /// `Some(None)` when there is no readable `SKILL.md`.
-fn read_skill_md(dir: &str) -> Option<Option<(String, String)>> {
+fn read_skill_md(dir: &str, within: Option<&Path>) -> Option<Option<(String, String)>> {
     let path = format!("{dir}/SKILL.md");
-    if fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
-        return None;
+    if fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink())
+        && real_within(&path, within?).is_none()
+    {
+        return Some(None);
     }
     let Ok(bytes) = fs::read(&path) else {
         return Some(None);
@@ -443,9 +468,9 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("ht-add-js-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("SKILL.md"), "---js\n{ name: 'x' }\n---\n").unwrap();
-        assert!(read_skill_md(dir.to_str().unwrap()).is_none());
+        assert!(read_skill_md(dir.to_str().unwrap(), None).is_none());
         std::fs::write(dir.join("SKILL.md"), "---\nname: x\n---\n").unwrap();
-        assert!(read_skill_md(dir.to_str().unwrap()).is_some());
+        assert!(read_skill_md(dir.to_str().unwrap(), None).is_some());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -457,7 +482,7 @@ mod tests {
         std::fs::create_dir_all(&skill).unwrap();
         std::fs::write(skill.join("SKILL.md"), "---\nname: a\n---\n").unwrap();
         let root_str = root.to_str().unwrap();
-        assert_eq!(discover(root_str).map(|s| s.len()), Some(1));
+        assert_eq!(discover(root_str, None).map(|s| s.len()), Some(1));
         for (link, target) in [
             ("skills/out", "/etc"),
             ("skills/a/SKILL.md", "/etc/hostname"),
@@ -466,14 +491,14 @@ mod tests {
             let path = root.join(link);
             let _ = std::fs::remove_file(&path);
             std::os::unix::fs::symlink(target, &path).unwrap();
-            assert!(discover(root_str).is_none(), "{link}");
+            assert!(discover(root_str, None).is_none(), "{link}");
             std::fs::remove_file(&path).unwrap();
             if link.ends_with("SKILL.md") {
                 std::fs::write(&path, "---\nname: a\n---\n").unwrap();
             }
         }
         std::os::unix::fs::symlink("skills", root.join(".agents")).unwrap();
-        assert!(discover(root_str).is_none(), ".agents");
+        assert!(discover(root_str, None).is_none(), ".agents");
         std::fs::remove_dir_all(&root).unwrap();
     }
 

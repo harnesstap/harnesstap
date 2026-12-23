@@ -1,0 +1,944 @@
+{
+ "repos": {
+  "alpha": {
+   "main": {
+    ".claude-plugin/marketplace.json": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"description\": \"Team tools\",\n      \"tags\": [\n        \"team\",\n        \"team\",\n        \" \",\n        4\n      ],\n      \"source\": \"./plugins/tools/\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"source\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/pinned\",\n        \"sha\": \"0123456789abcdef0123456789abcdef01234567\"\n      }\n    },\n    {\n      \"name\": \"tagged\",\n      \"source\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/tagged\",\n        \"ref\": \"v3\"\n      },\n      \"description\": \"\"\n    },\n    {\n      \"name\": \"nested\",\n      \"path\": \".\"\n    },\n    {\n      \"name\": \"deep\"\n    },\n    {\n      \"name\": \"atroot\"\n    },\n    {\n      \"name\": \"packaged\",\n      \"source\": \"packaged\"\n    },\n    {\n      \"name\": \"outside\",\n      \"source\": \"../outside\"\n    },\n    {\n      \"name\": \"outside\",\n      \"source\": \"../outside\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"tags\": [\n        \"later\"\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\"\n    },\n    {\n      \"version\": \"1.0.0\"\n    },\n    \"text\",\n    null,\n    {\n      \"name\": 4\n    }\n  ]\n}\n",
+    ".cursor-plugin/marketplace.json": "{\n  \"name\": \"alpha-cursor\",\n  \"plugins\": [\n    {\n      \"path\": \"plugins/tools/\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"path\": \"plugins\\\\tools\"\n    },\n    {\n      \"path\": \"/\"\n    }\n  ]\n}\n",
+    ".agents/plugins/marketplace.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"source\": {\n        \"path\": \"./plugins/tools\"\n      }\n    }\n  ]\n}\n",
+    ".github/plugin/marketplace.json": "{\n  \"plugins\": {\n    \"not\": \"a list\"\n  }\n}\n",
+    "marketplace.json": "{\n  \"name\": \"root\",\n  \"plugins\": [\n    {\n      \"name\": \"rootonly\"\n    }\n  ]\n}\n",
+    "plugins/tools/.claude-plugin/plugin.json": "{\n  \"name\": \"tools\",\n  \"version\": \" 1.2.3 \",\n  \"description\": \"From the manifest\",\n  \"keywords\": [\n    \"cli\",\n    \"team\",\n    3,\n    \"\"\n  ]\n}\n",
+    "plugins/tools/skills/lint/SKILL.md": "---\nname: lint\ndescription: Lint: the code\n---\nBody.\n",
+    "plugins/tools/skills/group/audit/SKILL.md": "---\nname: audit\ndescription: Audit the code\n---\nBody.\n",
+    "plugins/tools/skills/plain/SKILL.md": "No frontmatter.\n",
+    "plugins/tools/commands/ship.md": "---\ndescription: Ship it\n---\nShip.\n",
+    "plugins/tools/commands/ship.toml": "x = 1\n",
+    "plugins/tools/commands/run.toml": "x = 1\n",
+    "plugins/tools/commands/bad.md": "---\n: [\n---\n",
+    "plugins/tools/commands/notes.txt": "no\n",
+    "plugins/tools/.claude/commands/extra.md": "Extra.\n",
+    "group/deep/plugin.json": "{\n  \"name\": \"deep\",\n  \"version\": \"0.4.0\",\n  \"description\": \"Found by its folder\"\n}\n",
+    "node_modules/deep/plugin.json": "{\n  \"name\": \"deep\",\n  \"version\": \"9.9.9\"\n}\n",
+    "atroot/skills/root skill/SKILL.md": "---\nname: root skill\ndescription: At the root\n---\nBody.\n",
+    "packaged/plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"packaged\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\"\n}\n"
+   },
+   "next": {
+    ".claude-plugin/marketplace.json": "{\n  \"name\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"description\": \"Next tools\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\"\n    },\n    {\n      \"name\": \"outside\",\n      \"source\": \"../outside\"\n    }\n  ]\n}\n"
+   },
+   "empty": {
+    "README.md": "Nothing here.\n"
+   }
+  },
+  "beta": {
+   "trunk": {
+    "marketplace.json": "{\n  \"name\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"description\": \"Alone\"\n    }\n  ]\n}\n"
+   }
+  },
+  "bare": {
+   "main": {
+    "README.md": "No manifest.\n"
+   }
+  },
+  "broken": {
+   "main": {
+    ".claude-plugin/marketplace.json": "{ \"plugins\": ["
+   }
+  },
+  "bundled": {
+   "main": {
+    ".claude-plugin/marketplace.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\"\n    }\n  ]\n}\n",
+    "catalog.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@x\"\n    }\n  ],\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  "decoy": {
+   "main": {
+    "catalog.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@decoy\"\n    }\n  ],\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  "linked": {
+   "main": {
+    ".claude-plugin/marketplace.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"one\",\n      \"source\": \"alias\"\n    }\n  ]\n}\n",
+    "alias": {
+     "link": "plugins/one"
+    },
+    "plugins/one/plugin.json": "{\n  \"name\": \"one\",\n  \"version\": \"1.0.0\"\n}\n",
+    "plugins/one/skills/inner/SKILL.md": "---\nname: inner\ndescription: Inside\n---\nBody.\n",
+    "plugins/one/skills/again": {
+     "link": "inner"
+    },
+    "plugins/one/commands": {
+     "link": "../../shared"
+    },
+    "shared/go.md": "---\ndescription: Go\n---\n"
+   }
+  },
+  "odd": {
+   "main": {
+    ".claude-plugin/marketplace.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"odd\",\n      \"source\": \"odd\"\n    }\n  ]\n}\n",
+    "odd/plugin.json": "{\n  \"name\": \"odd\",\n  \"keywords\": \"text\"\n}\n"
+   }
+  },
+  "cursor": {
+   "main": {
+    ".cursor-plugin/marketplace.json": "{\n  \"name\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"description\": \"Built in\"\n    }\n  ]\n}\n"
+   }
+  }
+ },
+ "runs": [
+  {
+   "state": "bare",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": []\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n1 plugin\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "bare",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": []\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | v1.10.0      | Team tools          |\n+--------------------------+----------------------------------+--------------+---------------------+\n| pinned                   | pinned@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tagged                   | tagged@alpha                     | v3           |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| nested                   | nested@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| deep                     | deep@alpha                       | 0.4.0        | Found by its folder |\n+--------------------------+----------------------------------+--------------+---------------------+\n| atroot                   | atroot@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| packaged                 | packaged@alpha                   | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 2.0.0        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 1.2.3        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n| rootonly                 | rootonly@alpha                   |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n11 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "tracked",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"next\",\n          \"main\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 2.1.0        | Next tools          |\n+--------------------------+----------------------------------+--------------+---------------------+\n| pinned                   | pinned@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tagged                   | tagged@alpha                     | v3           |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| nested                   | nested@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| deep                     | deep@alpha                       | 0.4.0        | Found by its folder |\n+--------------------------+----------------------------------+--------------+---------------------+\n| atroot                   | atroot@alpha                     |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| packaged                 | packaged@alpha                   | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 2.0.0        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 1.2.3        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n| rootonly                 | rootonly@alpha                   |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| fresh                    | fresh@alpha                      | 0.1.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n12 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"ref\": \"tools@alpha\",\n      \"description\": \"Next tools\",\n      \"flavor\": \"claude-code\",\n      \"sourcePath\": \"plugins/tools\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\",\n      \"ref\": \"fresh@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"branch\": \"next\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\",\n      \"branch\": \"next\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "tracked",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"next\",\n          \"main\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"ref\": \"tools@alpha\",\n      \"description\": \"Next tools\",\n      \"flavor\": \"claude-code\",\n      \"sourcePath\": \"plugins/tools\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\",\n      \"ref\": \"fresh@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"ref\": \"tools@alpha\",\n      \"description\": \"Next tools\",\n      \"flavor\": \"claude-code\",\n      \"sourcePath\": \"plugins/tools\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\",\n      \"ref\": \"fresh@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.1.0\",\n      \"branch\": \"next\"\n    },\n    {\n      \"name\": \"fresh\",\n      \"version\": \"0.1.0\",\n      \"branch\": \"next\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "renamed",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"mine\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursoronly\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"cursor\"\n        ]\n      },\n      {\n        \"name\": \"copilot\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"copilot-cli\"\n        ]\n      },\n      {\n        \"name\": \"none\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"goose\",\n          \"goose\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@mine                        | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@cursoronly                  | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@copilot                     | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n4 plugins\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: none: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).\n",
+   "code": 0,
+   "cache": {
+    "copilot/catalog.json": "{\n  \"marketplaceName\": \"copilot\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@copilot\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"copilot\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "copilot/marketplace.json": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursoronly/catalog.json": "{\n  \"marketplaceName\": \"cursoronly\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@cursoronly\",\n      \"description\": \"Alone\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursoronly\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "cursoronly/marketplace.json": "file",
+    "mine/catalog.json": "{\n  \"marketplaceName\": \"mine\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@mine\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"mine\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "mine/marketplace.json": "file",
+    "none/marketplace.json": "file"
+   }
+  },
+  {
+   "state": "renamed",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"mine\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursoronly\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"cursor\"\n        ]\n      },\n      {\n        \"name\": \"copilot\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"copilot-cli\"\n        ]\n      },\n      {\n        \"name\": \"none\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"goose\",\n          \"goose\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@mine\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@cursoronly\",\n      \"description\": \"Alone\",\n      \"flavor\": \"cursor\"\n    },\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@copilot\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: none: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).\n",
+   "code": 0,
+   "cache": {
+    "copilot/catalog.json": "{\n  \"marketplaceName\": \"copilot\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@copilot\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"copilot\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "copilot/marketplace.json": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursoronly/catalog.json": "{\n  \"marketplaceName\": \"cursoronly\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@cursoronly\",\n      \"description\": \"Alone\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursoronly\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "cursoronly/marketplace.json": "file",
+    "mine/catalog.json": "{\n  \"marketplaceName\": \"mine\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@mine\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"mine\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "mine/marketplace.json": "file",
+    "none/marketplace.json": "file"
+   }
+  },
+  {
+   "state": "cached",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bundled\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bundled.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/beta/stale.txt": "old\n",
+    ".harnesstap/cache/marketplaces/bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@beta                        | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| real                     | real@bundled                     | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n3 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "bundled/.claude-plugin/marketplace.json": "file",
+    "bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"real@bundled\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0e9051aaf77576dc06e42955877cc0bc4549697a\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "cached",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bundled\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bundled.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/beta/stale.txt": "old\n",
+    ".harnesstap/cache/marketplaces/bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"real@bundled\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "bundled/.claude-plugin/marketplace.json": "file",
+    "bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"real@bundled\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0e9051aaf77576dc06e42955877cc0bc4549697a\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "failing",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"missing\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bare\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bare.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"broken\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/broken.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"goose\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"goose\"\n        ]\n      },\n      {\n        \"name\": \"badbranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"nope\"\n        ]\n      },\n      {\n        \"name\": \"emptybranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"empty\"\n        ]\n      },\n      {\n        \"name\": \"decoy\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/decoy.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| kept                     | kept@missing                     | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| kept-too                 | kept-too@bare                    | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| decoy                    | decoy@decoy                      |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@beta                        | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n5 plugins\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: missing: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.; bare: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; broken: Failed to parse marketplace manifest JSON; goose: Marketplace catalog refresh is not supported for Goose-only marketplaces.; badbranch: Tracked branch \"nope\": Git ref nope was not found in /tmp/ht-cli-marketplace-refresh/repos/alpha.git; emptybranch: Tracked branch \"empty\": No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; decoy: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).\n",
+   "code": 0,
+   "cache": {
+    "badbranch/.agents/plugins/marketplace.json": "file",
+    "badbranch/.claude-plugin/marketplace.json": "file",
+    "badbranch/.cursor-plugin/marketplace.json": "file",
+    "badbranch/.github/plugin/marketplace.json": "file",
+    "badbranch/atroot/skills/root skill/SKILL.md": "file",
+    "badbranch/group/deep/plugin.json": "file",
+    "badbranch/marketplace.json": "file",
+    "badbranch/node_modules/deep/plugin.json": "file",
+    "badbranch/packaged/plugin.json": "file",
+    "badbranch/plugins/tools/.claude/commands/extra.md": "file",
+    "badbranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "badbranch/plugins/tools/commands/bad.md": "file",
+    "badbranch/plugins/tools/commands/notes.txt": "file",
+    "badbranch/plugins/tools/commands/run.toml": "file",
+    "badbranch/plugins/tools/commands/ship.md": "file",
+    "badbranch/plugins/tools/commands/ship.toml": "file",
+    "badbranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "bare/README.md": "file",
+    "bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "broken/.claude-plugin/marketplace.json": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "decoy/catalog.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@decoy\"\n    }\n  ],\n  \"indexVersion\": 2\n}\n",
+    "emptybranch/.agents/plugins/marketplace.json": "file",
+    "emptybranch/.claude-plugin/marketplace.json": "file",
+    "emptybranch/.cursor-plugin/marketplace.json": "file",
+    "emptybranch/.github/plugin/marketplace.json": "file",
+    "emptybranch/atroot/skills/root skill/SKILL.md": "file",
+    "emptybranch/group/deep/plugin.json": "file",
+    "emptybranch/marketplace.json": "file",
+    "emptybranch/node_modules/deep/plugin.json": "file",
+    "emptybranch/packaged/plugin.json": "file",
+    "emptybranch/plugins/tools/.claude/commands/extra.md": "file",
+    "emptybranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "emptybranch/plugins/tools/commands/bad.md": "file",
+    "emptybranch/plugins/tools/commands/notes.txt": "file",
+    "emptybranch/plugins/tools/commands/run.toml": "file",
+    "emptybranch/plugins/tools/commands/ship.md": "file",
+    "emptybranch/plugins/tools/commands/ship.toml": "file",
+    "emptybranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  {
+   "state": "failing",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"missing\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bare\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bare.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"broken\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/broken.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"goose\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"goose\"\n        ]\n      },\n      {\n        \"name\": \"badbranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"nope\"\n        ]\n      },\n      {\n        \"name\": \"emptybranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"empty\"\n        ]\n      },\n      {\n        \"name\": \"decoy\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/decoy.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@decoy\"\n    },\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: missing: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.; bare: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; broken: Failed to parse marketplace manifest JSON; goose: Marketplace catalog refresh is not supported for Goose-only marketplaces.; badbranch: Tracked branch \"nope\": Git ref nope was not found in /tmp/ht-cli-marketplace-refresh/repos/alpha.git; emptybranch: Tracked branch \"empty\": No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; decoy: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).\n",
+   "code": 0,
+   "cache": {
+    "badbranch/.agents/plugins/marketplace.json": "file",
+    "badbranch/.claude-plugin/marketplace.json": "file",
+    "badbranch/.cursor-plugin/marketplace.json": "file",
+    "badbranch/.github/plugin/marketplace.json": "file",
+    "badbranch/atroot/skills/root skill/SKILL.md": "file",
+    "badbranch/group/deep/plugin.json": "file",
+    "badbranch/marketplace.json": "file",
+    "badbranch/node_modules/deep/plugin.json": "file",
+    "badbranch/packaged/plugin.json": "file",
+    "badbranch/plugins/tools/.claude/commands/extra.md": "file",
+    "badbranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "badbranch/plugins/tools/commands/bad.md": "file",
+    "badbranch/plugins/tools/commands/notes.txt": "file",
+    "badbranch/plugins/tools/commands/run.toml": "file",
+    "badbranch/plugins/tools/commands/ship.md": "file",
+    "badbranch/plugins/tools/commands/ship.toml": "file",
+    "badbranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "bare/README.md": "file",
+    "bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "broken/.claude-plugin/marketplace.json": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "decoy/catalog.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@decoy\"\n    }\n  ],\n  \"indexVersion\": 2\n}\n",
+    "emptybranch/.agents/plugins/marketplace.json": "file",
+    "emptybranch/.claude-plugin/marketplace.json": "file",
+    "emptybranch/.cursor-plugin/marketplace.json": "file",
+    "emptybranch/.github/plugin/marketplace.json": "file",
+    "emptybranch/atroot/skills/root skill/SKILL.md": "file",
+    "emptybranch/group/deep/plugin.json": "file",
+    "emptybranch/marketplace.json": "file",
+    "emptybranch/node_modules/deep/plugin.json": "file",
+    "emptybranch/packaged/plugin.json": "file",
+    "emptybranch/plugins/tools/.claude/commands/extra.md": "file",
+    "emptybranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "emptybranch/plugins/tools/commands/bad.md": "file",
+    "emptybranch/plugins/tools/commands/notes.txt": "file",
+    "emptybranch/plugins/tools/commands/run.toml": "file",
+    "emptybranch/plugins/tools/commands/ship.md": "file",
+    "emptybranch/plugins/tools/commands/ship.toml": "file",
+    "emptybranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  {
+   "state": "linked",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"linked\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/linked.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| one                      | one@linked                       | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n2 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "linked/.claude-plugin/marketplace.json": "file",
+    "linked/alias": "link",
+    "linked/catalog.json": "{\n  \"marketplaceName\": \"linked\",\n  \"plugins\": [\n    {\n      \"name\": \"one\",\n      \"ref\": \"one@linked\",\n      \"sourcePath\": \"alias\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"inner\",\n          \"description\": \"Inside\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"go\",\n          \"description\": \"Go\"\n        }\n      ]\n    }\n  ],\n  \"marketplaceEntryName\": \"linked\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"00b321de9169991d54f4379c77aa34e4094d9dfd\"\n}\n",
+    "linked/plugins/one/commands": "link",
+    "linked/plugins/one/plugin.json": "file",
+    "linked/plugins/one/skills/again": "link",
+    "linked/plugins/one/skills/inner/SKILL.md": "file",
+    "linked/shared/go.md": "file"
+   }
+  },
+  {
+   "state": "linked",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"linked\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/linked.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"one\",\n      \"ref\": \"one@linked\",\n      \"sourcePath\": \"alias\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"inner\",\n          \"description\": \"Inside\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"go\",\n          \"description\": \"Go\"\n        }\n      ]\n    },\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "linked/.claude-plugin/marketplace.json": "file",
+    "linked/alias": "link",
+    "linked/catalog.json": "{\n  \"marketplaceName\": \"linked\",\n  \"plugins\": [\n    {\n      \"name\": \"one\",\n      \"ref\": \"one@linked\",\n      \"sourcePath\": \"alias\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"inner\",\n          \"description\": \"Inside\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"go\",\n          \"description\": \"Go\"\n        }\n      ]\n    }\n  ],\n  \"marketplaceEntryName\": \"linked\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"00b321de9169991d54f4379c77aa34e4094d9dfd\"\n}\n",
+    "linked/plugins/one/commands": "link",
+    "linked/plugins/one/plugin.json": "file",
+    "linked/plugins/one/skills/again": "link",
+    "linked/plugins/one/skills/inner/SKILL.md": "file",
+    "linked/shared/go.md": "file"
+   }
+  },
+  {
+   "state": "odd",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"odd\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/odd.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "",
+   "stderr": "Error: ((intermediate value) ?? []).filter is not a function.\n",
+   "code": 1,
+   "cache": {
+    "odd/.claude-plugin/marketplace.json": "file",
+    "odd/odd/plugin.json": "file"
+   }
+  },
+  {
+   "state": "odd",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"odd\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/odd.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "",
+   "stderr": "Error: ((intermediate value) ?? []).filter is not a function.\n",
+   "code": 1,
+   "cache": {
+    "odd/.claude-plugin/marketplace.json": "file",
+    "odd/odd/plugin.json": "file"
+   }
+  },
+  {
+   "state": "offline",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"missing\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "No plugins matched your search.\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: missing: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.; cursor-public: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.\n",
+   "code": 0,
+   "cache": {}
+  },
+  {
+   "state": "offline",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"missing\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": []\n}\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: missing: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.; cursor-public: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.\n",
+   "code": 0,
+   "cache": {}
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "TOOLS",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | v1.10.0      | Team tools          |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 2.0.0        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n| tools                    | tools@alpha                      | 1.2.3        | From the manifest   |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n3 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "audit the",
+    "--refresh",
+    "--format",
+    "json"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "{\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "zzz",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "No plugins matched your search.\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "alpha/.agents/plugins/marketplace.json": "file",
+    "alpha/.claude-plugin/marketplace.json": "file",
+    "alpha/.cursor-plugin/marketplace.json": "file",
+    "alpha/.github/plugin/marketplace.json": "file",
+    "alpha/atroot/skills/root skill/SKILL.md": "file",
+    "alpha/catalog.json": "{\n  \"marketplaceName\": \"alpha\",\n  \"plugins\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"ref\": \"tools@alpha\",\n      \"tags\": [\n        \"later\",\n        \"team\",\n        \"cli\"\n      ],\n      \"flavor\": \"claude-code\",\n      \"description\": \"Team tools\",\n      \"sourcePath\": \"plugins/tools\",\n      \"manifestVersion\": \"1.2.3\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"ref\": \"pinned@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"ref\": \"tagged@alpha\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"nested\",\n      \"ref\": \"nested@alpha\",\n      \"sourcePath\": \".\",\n      \"flavor\": \"claude-code\"\n    },\n    {\n      \"name\": \"deep\",\n      \"ref\": \"deep@alpha\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"0.4.0\",\n      \"description\": \"Found by its folder\"\n    },\n    {\n      \"name\": \"atroot\",\n      \"ref\": \"atroot@alpha\",\n      \"flavor\": \"claude-code\",\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"root skill\",\n          \"description\": \"At the root\"\n        }\n      ]\n    },\n    {\n      \"name\": \"packaged\",\n      \"ref\": \"packaged@alpha\",\n      \"sourcePath\": \"packaged\",\n      \"flavor\": \"claude-code\",\n      \"manifestVersion\": \"1.0.0\",\n      \"packageFormat\": \"agent-plugin\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"cursor\",\n      \"description\": \"From the manifest\",\n      \"manifestVersion\": \"1.2.3\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tools\",\n      \"ref\": \"tools@alpha\",\n      \"sourcePath\": \"plugins/tools\",\n      \"flavor\": \"codex\",\n      \"manifestVersion\": \"1.2.3\",\n      \"description\": \"From the manifest\",\n      \"tags\": [\n        \"cli\",\n        \"team\"\n      ],\n      \"contents\": [\n        {\n          \"type\": \"skill\",\n          \"name\": \"audit\",\n          \"description\": \"Audit the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"lint\",\n          \"description\": \"Lint: the code\"\n        },\n        {\n          \"type\": \"skill\",\n          \"name\": \"plain\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"bad\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"run\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"ship\",\n          \"description\": \"Ship it\"\n        },\n        {\n          \"type\": \"command\",\n          \"name\": \"extra\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rootonly\",\n      \"ref\": \"rootonly@alpha\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"warnings\": [\n    \"Skipped outside: source path leaves the marketplace repository.\"\n  ],\n  \"marketplaceEntryName\": \"alpha\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"26bc8a1fe1c5e3dcbc3ecfd8eae1a43b2728cccb\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"tools\",\n      \"version\": \"1.2.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"pinned\",\n      \"version\": \"0123456789ab\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tagged\",\n      \"version\": \"v3\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"v1.10.0\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"nightly\",\n      \"branch\": \"main\"\n    },\n    {\n      \"name\": \"tools\",\n      \"version\": \"2.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "alpha/group/deep/plugin.json": "file",
+    "alpha/marketplace.json": "file",
+    "alpha/node_modules/deep/plugin.json": "file",
+    "alpha/packaged/plugin.json": "file",
+    "alpha/plugins/tools/.claude/commands/extra.md": "file",
+    "alpha/plugins/tools/.claude-plugin/plugin.json": "file",
+    "alpha/plugins/tools/commands/bad.md": "file",
+    "alpha/plugins/tools/commands/notes.txt": "file",
+    "alpha/plugins/tools/commands/run.toml": "file",
+    "alpha/plugins/tools/commands/ship.md": "file",
+    "alpha/plugins/tools/commands/ship.toml": "file",
+    "alpha/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "alpha/plugins/tools/skills/lint/SKILL.md": "file",
+    "alpha/plugins/tools/skills/plain/SKILL.md": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "failing",
+   "args": [
+    "plugin",
+    "search",
+    "kept",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"missing\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/no-such.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bare\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bare.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"broken\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/broken.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"goose\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"goose\"\n        ]\n      },\n      {\n        \"name\": \"badbranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"nope\"\n        ]\n      },\n      {\n        \"name\": \"emptybranch\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ],\n        \"trackedBranches\": [\n          \"empty\"\n        ]\n      },\n      {\n        \"name\": \"decoy\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/decoy.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| kept                     | kept@missing                     | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| kept-too                 | kept-too@bare                    | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n2 plugins\n",
+   "stderr": "[ht-agent] marketplace search refresh failed: missing: Couldn't reach /tmp/ht-cli-marketplace-refresh/repos/no-such.git.; bare: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; broken: Failed to parse marketplace manifest JSON; goose: Marketplace catalog refresh is not supported for Goose-only marketplaces.; badbranch: Tracked branch \"nope\": Git ref nope was not found in /tmp/ht-cli-marketplace-refresh/repos/alpha.git; emptybranch: Tracked branch \"empty\": No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).; decoy: No marketplace manifest found (.claude-plugin/marketplace.json, .cursor-plugin/marketplace.json, .github/plugin/marketplace.json, .agents/plugins/marketplace.json, or marketplace.json).\n",
+   "code": 0,
+   "cache": {
+    "badbranch/.agents/plugins/marketplace.json": "file",
+    "badbranch/.claude-plugin/marketplace.json": "file",
+    "badbranch/.cursor-plugin/marketplace.json": "file",
+    "badbranch/.github/plugin/marketplace.json": "file",
+    "badbranch/atroot/skills/root skill/SKILL.md": "file",
+    "badbranch/group/deep/plugin.json": "file",
+    "badbranch/marketplace.json": "file",
+    "badbranch/node_modules/deep/plugin.json": "file",
+    "badbranch/packaged/plugin.json": "file",
+    "badbranch/plugins/tools/.claude/commands/extra.md": "file",
+    "badbranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "badbranch/plugins/tools/commands/bad.md": "file",
+    "badbranch/plugins/tools/commands/notes.txt": "file",
+    "badbranch/plugins/tools/commands/run.toml": "file",
+    "badbranch/plugins/tools/commands/ship.md": "file",
+    "badbranch/plugins/tools/commands/ship.toml": "file",
+    "badbranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "badbranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "bare/README.md": "file",
+    "bare/catalog.json": "{\n  \"marketplaceName\": \"bare\",\n  \"plugins\": [\n    {\n      \"name\": \"kept-too\",\n      \"ref\": \"kept-too@bare\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bare\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "broken/.claude-plugin/marketplace.json": "file",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "decoy/catalog.json": "{\n  \"plugins\": [\n    {\n      \"name\": \"decoy\",\n      \"ref\": \"decoy@decoy\"\n    }\n  ],\n  \"indexVersion\": 2\n}\n",
+    "emptybranch/.agents/plugins/marketplace.json": "file",
+    "emptybranch/.claude-plugin/marketplace.json": "file",
+    "emptybranch/.cursor-plugin/marketplace.json": "file",
+    "emptybranch/.github/plugin/marketplace.json": "file",
+    "emptybranch/atroot/skills/root skill/SKILL.md": "file",
+    "emptybranch/group/deep/plugin.json": "file",
+    "emptybranch/marketplace.json": "file",
+    "emptybranch/node_modules/deep/plugin.json": "file",
+    "emptybranch/packaged/plugin.json": "file",
+    "emptybranch/plugins/tools/.claude/commands/extra.md": "file",
+    "emptybranch/plugins/tools/.claude-plugin/plugin.json": "file",
+    "emptybranch/plugins/tools/commands/bad.md": "file",
+    "emptybranch/plugins/tools/commands/notes.txt": "file",
+    "emptybranch/plugins/tools/commands/run.toml": "file",
+    "emptybranch/plugins/tools/commands/ship.md": "file",
+    "emptybranch/plugins/tools/commands/ship.toml": "file",
+    "emptybranch/plugins/tools/skills/group/audit/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/lint/SKILL.md": "file",
+    "emptybranch/plugins/tools/skills/plain/SKILL.md": "file",
+    "missing/catalog.json": "{\n  \"marketplaceName\": \"missing\",\n  \"plugins\": [\n    {\n      \"name\": \"kept\",\n      \"ref\": \"kept@missing\",\n      \"version\": \"1.0.0\"\n    }\n  ],\n  \"marketplaceEntryName\": \"missing\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  {
+   "state": "alpha",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "--format",
+    "xml"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"alpha\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/alpha.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1,
+   "cache": {}
+  },
+  {
+   "state": "cached",
+   "args": [
+    "layer",
+    "search",
+    "solo",
+    "--refresh"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bundled\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bundled.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/beta/stale.txt": "old\n",
+    ".harnesstap/cache/marketplaces/bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "⚠ ht layer is now ht plugin. The old spelling works for one release.\n+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@beta                        | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n1 plugin\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "bundled/.claude-plugin/marketplace.json": "file",
+    "bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"real@bundled\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0e9051aaf77576dc06e42955877cc0bc4549697a\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  },
+  {
+   "state": "cached",
+   "args": [
+    "plugin",
+    "search"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bundled\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bundled.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/beta/stale.txt": "old\n",
+    ".harnesstap/cache/marketplaces/bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| gone                     | gone@beta                        |              |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n1 plugin\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    "beta/stale.txt": "file",
+    "bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   }
+  },
+  {
+   "state": "cached",
+   "args": [
+    "plugin",
+    "search",
+    "--refresh",
+    "-v"
+   ],
+   "files": {
+    ".harnesstap/config.jsonc": "{\n  \"plugins\": {\n    \"marketplaces\": [\n      {\n        \"name\": \"beta\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/beta.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"bundled\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/bundled.git\",\n        \"platforms\": [\n          \"claude-code\"\n        ]\n      },\n      {\n        \"name\": \"cursor-public\",\n        \"url\": \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\",\n        \"platforms\": [\n          \"cursor\",\n          \"claude-code\"\n        ]\n      }\n    ]\n  }\n}\n",
+    ".gitconfig": "[url \"/tmp/ht-cli-marketplace-refresh/repos/cursor.git\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n",
+    ".harnesstap/cache/marketplaces/beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"plugins\": [\n    {\n      \"name\": \"gone\",\n      \"ref\": \"gone@beta\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n",
+    ".harnesstap/cache/marketplaces/beta/stale.txt": "old\n",
+    ".harnesstap/cache/marketplaces/bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"2024-01-01T00:00:00.000Z\",\n  \"indexVersion\": 2\n}\n"
+   },
+   "stdout": "+--------------------------+----------------------------------+--------------+---------------------+\n| NAME                     | REF                              | VERSION      | DESCRIPTION         |\n+--------------------------+----------------------------------+--------------+---------------------+\n| solo                     | solo@beta                        | 1.0.0        | Alone               |\n+--------------------------+----------------------------------+--------------+---------------------+\n| real                     | real@bundled                     | 1.0.0        |                     |\n+--------------------------+----------------------------------+--------------+---------------------+\n| builtin                  | builtin@cursor-public            | 1.0.0        | Built in            |\n+--------------------------+----------------------------------+--------------+---------------------+\n\n3 plugins\n",
+   "stderr": "",
+   "code": 0,
+   "cache": {
+    "beta/catalog.json": "{\n  \"marketplaceName\": \"beta\",\n  \"manifestName\": \"beta-official\",\n  \"plugins\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"solo@beta\",\n      \"description\": \"Alone\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"beta\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"8a11c7e95c9b9ce80f176239fc86de21f3c1539d\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"solo\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"trunk\"\n    }\n  ]\n}\n",
+    "beta/marketplace.json": "file",
+    "bundled/.claude-plugin/marketplace.json": "file",
+    "bundled/catalog.json": "{\n  \"marketplaceName\": \"bundled\",\n  \"plugins\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"real@bundled\",\n      \"flavor\": \"claude-code\"\n    }\n  ],\n  \"marketplaceEntryName\": \"bundled\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0e9051aaf77576dc06e42955877cc0bc4549697a\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"real\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n",
+    "cursor-public/.cursor-plugin/marketplace.json": "file",
+    "cursor-public/catalog.json": "{\n  \"marketplaceName\": \"cursor-public\",\n  \"plugins\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"ref\": \"builtin@cursor-public\",\n      \"description\": \"Built in\",\n      \"flavor\": \"cursor\"\n    }\n  ],\n  \"marketplaceEntryName\": \"cursor-public\",\n  \"refreshedAt\": \"<ts>\",\n  \"indexVersion\": 2,\n  \"sha\": \"0d3068cbb86c385a500d33770dadd356218d9381\",\n  \"pluginVersions\": [\n    {\n      \"name\": \"builtin\",\n      \"version\": \"1.0.0\",\n      \"branch\": \"main\"\n    }\n  ]\n}\n"
+   }
+  }
+ ]
+}

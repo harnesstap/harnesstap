@@ -147,3 +147,9 @@ Status: proposed (2026-12-23)
 Context: `plugin doctor` is a check. For an upstream or catalog plugin without resources in the library, the original imports what a marketplace folder holds for it before it reports.
 Decision: Rust's `plugin doctor` never writes to the library. It reports such a plugin as the library holds it: `Plugin has no resources`, and no resource counts.
 Consequences: For such a plugin the two answers differ, and the exit code can too. The agent's plugin detail route is not covered here.
+
+## ADR-YYY: A marketplace refresh stays inside its checkout and is put in place at the end
+Status: proposed (2026-12-23)
+Context: `plugin search --refresh` clones every marketplace and indexes its plugins. A marketplace repository is untrusted input.
+Decision: Rust clones next to the cached copies, builds every catalog there and works out the whole answer before it replaces a cached copy. What a repository holds never leads to a hand-back: a marketplace whose content cannot be read or listed is refused, its cached copy stays and the others go on. The hand-backs that remain come from the settings or the machine, before the first replacement, and remove the clones. A link in a checkout is followed when it stays inside the checkout and counts as missing otherwise. `catalog.json` is always written as a file of its own. A marketplace name that is not one folder name is refused, and the other marketplaces go on.
+Consequences: A plugin whose files are links out of its repository is listed without them. Until the end of the run the cache holds the earlier copies, and the disk holds both.

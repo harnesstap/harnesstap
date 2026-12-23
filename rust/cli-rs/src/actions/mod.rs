@@ -30,6 +30,7 @@ mod history;
 mod init;
 mod lock;
 mod marketplace;
+mod marketplace_refresh;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;
