@@ -28,7 +28,7 @@ use crate::marketplace_plugin_trees::{TreeReconcileOptions, reconcile_marketplac
 use crate::removed_ownership::{restore_removed_host_plugin_views, restore_removed_ownership};
 use crate::restore_blocker::{
     RestoreKind, file_leaves_root, folder_leaves_root, leaves_root_message,
-    restore_blocked_group_message, restore_blocked_message, restore_blocker, tree_leaves_root,
+    restore_blocked_group_message, restore_blocked_message, restore_blocker, tree_leaves_root, write_leaves_root,
 };
 use crate::revert_plugin_registry::{
     held_back_by_registry, registers_no_plugin, with_snapshot_settings_keys, without_enabled_keys,
@@ -37,7 +37,7 @@ use crate::revert_plugin_registry::{
 use crate::safe_removal::{
     Ownership, RemovalMode, SafeFileRemovalOptions, SafeRemovalSkip, SkipReason,
     backup_and_rewrite_file, classify_managed_path_ownership, execute_safe_file_removals,
-    hash_file_or_link, hash_on_disk_file, is_shared_merged_config_path,
+    hash_file_or_link, hash_on_disk_file, is_shared_merged_config_path, normalize_relative,
     restore_safe_removal_backup,
 };
 use crate::{dirname, node_error, resolve};
@@ -366,18 +366,37 @@ fn project_trees_leave_root(plan: &RevertPlan) -> bool {
         && tree_leaves_root(&plan.root_path, HARNESSTAP_CLAUDE_MARKETPLACES_ROOT)
 }
 
+/// Whether writing a file, or with `link` a link, lands outside the root once the links this
+/// revert makes are there.
+fn restore_leaves_root(plan: &RevertPlan, path: &str, link: bool) -> bool {
+    let root = plan.root_path.as_str();
+    write_leaves_root(root, path, !link, &|at| {
+        plan.restore_links
+            .iter()
+            .find(|l| resolve(&[root, &l.path]) == resolve(&[root, at]))
+            .filter(|l| matches!(link_outcome(root, l), LinkOutcome::Make))
+            .map(|l| l.target.clone())
+    })
+}
+
+/// [`restore_leaves_root`] for a path to remove, read as the removal reads it.
+fn removal_leaves_root(plan: &RevertPlan, path: &str) -> bool {
+    restore_leaves_root(plan, &normalize_relative(path), true)
+}
+
 /// Whether a path of this plan is outside the root once links are followed (ADR-024).
 pub fn revert_leaves_root(plan: &RevertPlan) -> bool {
-    let root = plan.root_path.as_str();
     plan.restore_files
         .iter()
-        .any(|f| file_leaves_root(root, &f.path))
+        .any(|f| restore_leaves_root(plan, &f.path, false))
         || plan
             .restore_links
             .iter()
-            .map(|l| &l.path)
-            .chain(&plan.absent_paths)
-            .any(|p| folder_leaves_root(root, p))
+            .any(|l| restore_leaves_root(plan, &l.path, true))
+        || plan
+            .absent_paths
+            .iter()
+            .any(|p| removal_leaves_root(plan, p))
         || project_trees_leave_root(plan)
 }
 
@@ -493,7 +512,11 @@ pub fn execute_revert(
     let plan_files = &plan.restore_files;
     let mut decisions = Vec::with_capacity(plan_files.len());
     for file in plan_files {
-        decisions.push(should_restore_path(ctx, root, file)?);
+        decisions.push(match should_restore_path(ctx, root, file)? {
+            d if d.is_skip() => d,
+            _ if restore_leaves_root(plan, &file.path, false) => Decision::SkipOutside,
+            d => d,
+        });
     }
     let mut kept: Vec<String> = Vec::new();
     for (file, decision) in plan_files.iter().zip(&decisions) {
@@ -504,7 +527,15 @@ pub fn execute_revert(
     let link_outcomes: Vec<(&SnapshotLink, LinkOutcome)> = plan
         .restore_links
         .iter()
-        .map(|link| (link, link_outcome(root, link)))
+        .map(|link| {
+            let outcome = match link_outcome(root, link) {
+                LinkOutcome::Make if restore_leaves_root(plan, &link.path, true) => {
+                    LinkOutcome::Skip(outside_skip("restoring the link", &link.path))
+                }
+                outcome => outcome,
+            };
+            (link, outcome)
+        })
         .collect();
     for (link, outcome) in &link_outcomes {
         if matches!(outcome, LinkOutcome::Skip(_)) && !kept.contains(&link.path) {
@@ -639,8 +670,27 @@ pub fn execute_revert(
         restored.push(link.path.clone());
     }
 
+    // Removals held for something there, or for a link this revert makes: told before any write, so
+    // that a dry run says the same.
+    let held_removals: Vec<&String> = plan
+        .absent_paths
+        .iter()
+        .filter(|path| {
+            let at = normalize_relative(path);
+            removal_leaves_root(plan, path)
+                && (fs::symlink_metadata(resolve(&[root, &at])).is_ok()
+                    || !folder_leaves_root(root, &at))
+        })
+        .collect();
+
     if !options.dry_run {
+        // Checked again before each write: the ones before it may have made a link.
         for link in links_to_make {
+            if folder_leaves_root(root, &link.path) {
+                restored.retain(|p| *p != link.path);
+                skipped.push(outside_skip("restoring the link", &link.path));
+                continue;
+            }
             let full_path = resolve(&[root, &link.path]);
             let parent = dirname(&full_path);
             fs::create_dir_all(&parent).map_err(|e| node_error(&e, "mkdir", &parent))?;
@@ -650,6 +700,11 @@ pub fn execute_revert(
             })?;
         }
         for file in &to_write {
+            if file_leaves_root(root, &file.path) {
+                restored.retain(|p| *p != file.path);
+                skipped.push(outside_skip("restoring", &file.path));
+                continue;
+            }
             let bytes = file.bytes(ctx)?;
             backup_and_rewrite_file(
                 ctx,
@@ -667,9 +722,9 @@ pub fn execute_revert(
         .absent_paths
         .iter()
         .cloned()
-        .partition(|path| folder_leaves_root(root, path));
+        .partition(|path| removal_leaves_root(plan, path));
     for path in &outside {
-        if fs::symlink_metadata(resolve(&[root, path])).is_ok() {
+        if held_removals.contains(&path) {
             skipped.push(outside_skip("removing", path));
         }
     }

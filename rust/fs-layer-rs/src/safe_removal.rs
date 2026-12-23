@@ -225,7 +225,7 @@ pub fn hash_file_or_link(full_path: &str) -> Option<String> {
     hash_on_disk_file(full_path)
 }
 
-fn normalize_relative(path: &str) -> String {
+pub(crate) fn normalize_relative(path: &str) -> String {
     let p = path.replace('\\', "/");
     p.strip_prefix("./").unwrap_or(&p).to_owned()
 }

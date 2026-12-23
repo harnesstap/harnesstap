@@ -46,35 +46,79 @@ fn real_path_leaves(path: &str, real_root: &str) -> bool {
     !fs::canonicalize(path).is_ok_and(|real| inside(&real.to_string_lossy(), real_root))
 }
 
-/// Whether the folder `relative_path` goes in is outside `root_path`, by `..` or through a link.
-/// A revert skips such a path (ADR-024).
-pub fn folder_leaves_root(root_path: &str, relative_path: &str) -> bool {
+/// Where a write to an absolute path lands: links are followed, those on disk and those `planned`
+/// gives the target of, whether or not they lead to something. `None` for links in a loop.
+fn landing(path: &str, planned: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let parts = |p: &str| -> Vec<String> { p.split('/').rev().map(str::to_owned).collect() };
+    let mut left = parts(path);
+    let mut at = String::new();
+    let mut links = 0;
+    while let Some(part) = left.pop() {
+        match part.as_str() {
+            "" | "." => continue,
+            ".." => {
+                at.truncate(at.rfind('/').unwrap_or(0));
+                continue;
+            }
+            _ => {}
+        }
+        let next = format!("{at}/{part}");
+        let target = fs::read_link(&next)
+            .ok()
+            .map(|t| t.to_string_lossy().into_owned())
+            .or_else(|| planned(&next));
+        let Some(target) = target else {
+            at = next;
+            continue;
+        };
+        links += 1;
+        if links > 40 {
+            return None;
+        }
+        if target.starts_with('/') {
+            at.clear();
+        }
+        left.extend(parts(&target));
+    }
+    Some(if at.is_empty() { "/".to_owned() } else { at })
+}
+
+/// Whether a write to `relative_path` lands outside `root_path`, by `..` or through a link. With
+/// `follow`, also through a link at the path itself, as a file is written. `planned` gives the
+/// target of a link about to be made, by its path relative to the root.
+pub(crate) fn write_leaves_root(
+    root_path: &str,
+    relative_path: &str,
+    follow: bool,
+    planned: &dyn Fn(&str) -> Option<String>,
+) -> bool {
     let root = posix_resolve(&[root_path]);
     let target = posix_resolve(&[&root, relative_path]);
     if target == root || !inside(&target, &root) {
         return true;
     }
-    let Ok(real_root) = fs::canonicalize(&root) else {
-        // No root, so no link in it either.
-        return fs::symlink_metadata(&root).is_ok();
+    let Some(real_root) = landing(&root, &|_| None) else {
+        return true;
     };
-    let mut folder = dirname(&target);
-    while folder != root && fs::symlink_metadata(folder).is_err() {
-        folder = dirname(folder);
-    }
-    real_path_leaves(folder, &real_root.to_string_lossy())
+    let planned = |path: &str| {
+        inside(path, &real_root)
+            .then(|| planned(path[real_root.len()..].trim_start_matches('/')))
+            .flatten()
+    };
+    let path = if follow { &target } else { dirname(&target) };
+    !landing(path, &planned).is_some_and(|real| inside(&real, &real_root))
 }
 
-/// [`folder_leaves_root`], or a link at the path itself that leads out of the root or nowhere:
-/// writing the file would write what the link points at.
+/// Whether the folder `relative_path` goes in is outside `root_path`, by `..` or through a link.
+/// A revert skips such a path (ADR-024).
+pub fn folder_leaves_root(root_path: &str, relative_path: &str) -> bool {
+    write_leaves_root(root_path, relative_path, false, &|_| None)
+}
+
+/// [`folder_leaves_root`], or a link at the path itself that leads out of the root: writing the
+/// file would write what the link points at.
 pub fn file_leaves_root(root_path: &str, relative_path: &str) -> bool {
-    if folder_leaves_root(root_path, relative_path) {
-        return true;
-    }
-    let target = posix_resolve(&[root_path, relative_path]);
-    fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink())
-        && fs::canonicalize(posix_resolve(&[root_path]))
-            .is_ok_and(|root| real_path_leaves(&target, &root.to_string_lossy()))
+    write_leaves_root(root_path, relative_path, true, &|_| None)
 }
 
 /// Whether a folder under `relative_path` is outside `root_path`, through a link anywhere below.
