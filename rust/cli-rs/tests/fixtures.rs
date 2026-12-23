@@ -147,6 +147,9 @@ impl Host for &ColoredRun {
     fn stdout_is_tty(&self) -> bool {
         self.tty.as_deref() == Some("stdout")
     }
+    fn stdout_columns(&self) -> Option<u32> {
+        Some(100)
+    }
     fn stderr_is_tty(&self) -> bool {
         self.tty.as_deref() == Some("stderr")
     }
@@ -221,6 +224,9 @@ fn answers_run_the_prologue_after_root_help() {
         }
         fn stdout_is_tty(&self) -> bool {
             true
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             true
@@ -1143,6 +1149,9 @@ impl Host for ColoredTerminal {
     fn stdout_is_tty(&self) -> bool {
         true
     }
+    fn stdout_columns(&self) -> Option<u32> {
+        Some(100)
+    }
     fn stderr_is_tty(&self) -> bool {
         true
     }
@@ -1487,6 +1496,9 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
         fn stdout_is_tty(&self) -> bool {
             true
         }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
+        }
         fn stderr_is_tty(&self) -> bool {
             true
         }
@@ -1576,6 +1588,9 @@ fn resource_show_on_a_tty_answers_only_json() {
         }
         fn stdout_is_tty(&self) -> bool {
             true
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -1816,6 +1831,9 @@ impl Host for Tweaked {
     fn stdout_is_tty(&self) -> bool {
         self.tty
     }
+    fn stdout_columns(&self) -> Option<u32> {
+        Some(100)
+    }
     fn stderr_is_tty(&self) -> bool {
         false
     }
@@ -1831,8 +1849,8 @@ impl Host for Tweaked {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// `init` hands back before writing on a TTY (wizard, completion and catalog prompts) and with
-/// `HARNESSTAP_FORCE_WIZARD` outside CI; with colors on (off a terminal) it answers, styled.
+/// `init` hands back before writing with `HARNESSTAP_FORCE_WIZARD` outside CI (wizard, completion
+/// and catalog prompts); with colors on, and on a TTY in CI, it answers, styled.
 #[test]
 fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
     let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
@@ -1882,8 +1900,8 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
         ("HARNESSTAP_NO_INTERACTIVE", None),
     ];
     let cases: [Case; 11] = [
-        (&["init"], &[], true, false),
-        (&["init", "--format", "json"], &[], true, false),
+        (&["init"], &[], true, true),
+        (&["init", "--format", "json"], &[], true, true),
         (&["init"], COLORS, false, true),
         (&["init", "--format", "json"], COLORS, false, true),
         (&["init"], WIZARD, false, false),
@@ -2171,6 +2189,9 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn stdout_is_tty(&self) -> bool {
             true
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -2894,7 +2915,7 @@ fn apply_local_runs_match_the_original() {
     // config on claude-code (held by `generateFiles`), `--explain`, `--on-conflict prompt`, and
     // a selector not in the library that reaches the catalog (a bare name's refused lookup is
     // answered). Any other hand-back is a regression.
-    assert_eq!(answered, 207);
+    assert_eq!(answered, 208);
 }
 
 /// `tests/fixtures/manifest-apply-runs.json` (`make-manifest-apply-fixtures.mjs`): `apply`,
@@ -2985,8 +3006,8 @@ fn manifest_apply_hands_back_on_a_lock_it_cannot_read() {
 }
 
 /// Off the sandbox, an apply of a local plugin goes to the original before writing when the
-/// original would report it to telemetry, show spinners on a TTY, color its human output or
-/// prompt (the wizard forced on); JSON with colors on is still answered.
+/// original would report it to telemetry. On a terminal, in color and with the wizard forced on
+/// (nothing here conflicts, so there is nothing to ask) it is answered.
 #[test]
 fn apply_local_off_the_sandbox_hands_back_before_writing() {
     struct Off(InHome, &'static str);
@@ -3003,6 +3024,9 @@ fn apply_local_off_the_sandbox_hands_back_before_writing() {
         }
         fn stdout_is_tty(&self) -> bool {
             self.1 == "tty"
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -3040,11 +3064,11 @@ fn apply_local_off_the_sandbox_hands_back_before_writing() {
     let cases = [
         ("telemetry", human, false),
         ("telemetry", json, false),
-        ("tty", human, false),
-        ("tty", json, false),
-        ("colored", human, false),
+        ("tty", human, true),
+        ("tty", json, true),
+        ("colored", human, true),
         ("colored", json, true),
-        ("wizard", human, false),
+        ("wizard", human, true),
     ];
     for (i, (kind, run, answered)) in cases.into_iter().enumerate() {
         let home = format!("{base}/{i}");
@@ -3326,6 +3350,9 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
         fn stdout_is_tty(&self) -> bool {
             true
         }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
+        }
         fn stderr_is_tty(&self) -> bool {
             false
         }
@@ -3562,12 +3589,12 @@ fn marketplace_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 69, "answered");
 }
 
-/// With colors on (off a terminal), tables and `ui` lines are answered in color; on a TTY, a
-/// table hands back (it is sized to the terminal); with the wizard forced and neither `CI` nor
+/// With colors on (off a terminal), tables and `ui` lines are answered in color, and on a TTY
+/// sized to it; with the wizard forced and neither `CI` nor
 /// `HARNESSTAP_NO_INTERACTIVE` set (the sandbox sets both), human `show` hands back (the browse
 /// picker). Nothing is written either way.
 #[test]
-fn marketplace_runs_off_the_sandbox_hand_back_tables() {
+fn marketplace_runs_off_the_sandbox_are_answered() {
     struct Wizard(InHome);
     impl Host for Wizard {
         fn var(&self, name: &str) -> Option<String> {
@@ -3602,6 +3629,9 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
         fn stdout_is_tty(&self) -> bool {
             true
         }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
+        }
         fn stderr_is_tty(&self) -> bool {
             false
         }
@@ -3627,7 +3657,7 @@ fn marketplace_runs_off_the_sandbox_hand_back_tables() {
         ("reg", &["marketplace", "show", "alpha"], false, true),
         ("reg", &["marketplace", "show", "no-plugins"], false, true),
         ("none", &["marketplace", "list"], false, true),
-        ("reg", &["marketplace", "list"], true, false),
+        ("reg", &["marketplace", "list"], true, true),
         (
             "reg",
             &["marketplace", "list", "--format", "json"],
@@ -3805,8 +3835,7 @@ fn profile_runs_match_the_original() {
     // `failCaught` rewords, of a tagged profile, of `empty`,
     // of an untagged plugin in human output once harnesses are registered, and in the home scope
     // with Cursor's own skills; `use` (and `--dry-run`) of an ambiguous name, of `empty`, of a profile
-    // that pins a host plugin, with an option thrown past the action, a policy that prompts, or
-    // colors; a real `use` with `--changes save` or `stash`, and where the status read fails; `switch`
+    // that pins a host plugin, or with an option thrown past the action; a real `use` with `--changes save` or `stash`, and where the status read fails; `switch`
     // in the same cases, or when the profile it would go back to is held.
     assert_eq!(
         handed_back,
@@ -3870,28 +3899,18 @@ fn profile_runs_match_the_original() {
             "[use] profile use empty --dry-run",
             "[use] profile use work --dry-run --on-conflict bogus",
             "[use] profile use work --dry-run --format xml",
-            "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[use] profile use work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[use] profile switch pinned --dry-run",
             "[use] profile switch empty --dry-run",
-            "[use] profile switch work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[use] profile switch work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[use] profile switch work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[use-mine] profile use servers --dry-run --on-conflict prompt",
             "[use-mine] profile use servers --dry-run --on-conflict prompt --format json",
             "[go] profile use pinned",
             "[go] profile use work --on-conflict bogus",
-            "[go] profile use work --on-conflict prompt",
-            "[go] profile use work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[go] profile use work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile use work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile use work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[go] profile switch pinned",
             "[go] profile switch work --on-conflict bogus",
-            "[go] profile switch work --on-conflict prompt",
-            "[go] profile switch work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[go] profile switch work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile switch work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile switch work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[go-applied] profile switch pinned",
@@ -3922,7 +3941,7 @@ fn profile_runs_match_the_original() {
             "[go-pinned] profile switch servers --dry-run",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 412, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 422, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -4045,15 +4064,12 @@ fn catalog_lookup_runs_match_the_original() {
         "[nodb] plugin pull team-base --org acme".to_owned(),
         "[nodb] plugin pull x.ap.json".to_owned(),
         "[nodb] plugin pull team-base {\"HARNESSTAP_PUBLIC_CATALOG\":\"no\"}".to_owned(),
-        "[nodb] apply team-base {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}".to_owned(),
     ];
-    // A published selector of an open catalog org (the download goes out), two failing
-    // selectors (which one the original reports depends on timing) and the colored `→ project`
-    // line of `apply`.
+    // A published selector of an open catalog org (the download goes out), and two
+    // failing selectors (which one the original reports depends on timing).
     let published = [
         "apply harnessdeck-cloud/default/x",
         "apply acme/x ./build/my-pkg",
-        "apply acme/x {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
     ];
     expected.extend(published.iter().map(|argv| format!("[nodb] {argv}")));
     expected.extend(published.iter().map(|argv| format!("[lib] {argv}")));
@@ -4111,7 +4127,7 @@ fn catalog_lookup_runs_match_the_original() {
     ]);
     assert_eq!(handed_back, expected);
     assert_eq!(default_url, 3);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 145, "answered");
 }
 
 #[derive(Deserialize)]
@@ -4316,10 +4332,9 @@ fn mcp_registry_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
 }
 
-/// On a terminal, a table (its width) and colors hand back before any request; `--format json`
-/// and an uncolored `show` are answered.
+/// Tables, colors and `--format json` are answered on a terminal, with one request each.
 #[test]
-fn mcp_on_a_terminal_hands_back_before_the_request() {
+fn mcp_is_answered_on_a_terminal() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let url: &'static str = format!("http://{}", listener.local_addr().unwrap()).leak();
     let body = r#"{"servers":[],"name":"x","remotes":[{"url":"u"}]}"#;
@@ -4340,9 +4355,9 @@ fn mcp_on_a_terminal_hands_back_before_the_request() {
         ("FORCE_COLOR", Some("1")),
     ];
     for (args, vars, answered) in [
-        (&["mcp", "list"][..], &direct[..], false),
-        (&["mcp", "search", "x"], &direct, false),
-        (&["mcp", "show", "x"], &colored, false),
+        (&["mcp", "list"][..], &direct[..], true),
+        (&["mcp", "search", "x"], &direct, true),
+        (&["mcp", "show", "x"], &colored, true),
         (&["mcp", "show", "x"], &direct, true),
         (&["mcp", "list", "--format", "json"], &colored, true),
     ] {
@@ -4503,10 +4518,6 @@ fn catalog_name_runs_match_the_original() {
                 .map(|format| format!("[nodb] {command} team-base{format} <one>: 1 sent"))
         })
         .collect(),
-        // Colored `apply` output.
-        ["others", "two"]
-            .map(|name| format!("[nodb] apply team-base@^1.0.0 <{name}>: 0 sent"))
-            .to_vec(),
         pull("404 tied-slugs repeated-one joined-key yanked-one over bad-date offset-date"),
         pull("no-org number-version number-summary text-tags"),
         pull("number-tag other-visibility null-row no-plugins"),
@@ -4527,7 +4538,7 @@ fn catalog_name_runs_match_the_original() {
     ]
     .concat();
     assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 50, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 52, "answered");
 }
 
 /// On a terminal the lookup hands back before any request.
@@ -4763,7 +4774,7 @@ fn plugin_write_runs_match_the_original() {
     // `--hide`/`--unhide`, conflicting options, a `--type` outside a scripting edit or not an
     // attachment type, `publish plan`, an invalid `--format` the original throws past the
     // action, a `diff` side that is a package path or exists, a `doctor` name the original
-    // would match against an installed package, colored `ui.danger` lines and the runs where
+    // would match against an installed package, and the runs where
     // Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
@@ -4850,12 +4861,8 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin diff mine nope",
             "[lib] plugin doctor nope --format xml",
             "[lib] plugin doctor",
-            "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pkg] plugin doctor nope",
@@ -4870,7 +4877,7 @@ fn plugin_write_runs_match_the_original() {
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 136, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -5203,18 +5210,16 @@ fn apply_export_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // The colored `→ project` line, and a `.zip` that is not a zip archive (the zip reader's
+    // A `.zip` that is not a zip archive (the zip reader's
     // errors are not checked against the original's).
     assert_eq!(
         handed_back,
         [
-            "[nodb] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] apply ./dist/my-pkg-1.0.0.zip {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[files] apply ./dist/not-a.zip",
             "[files] apply ./dist/not-a.zip --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 33, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 35, "answered");
 }
 
 /// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
@@ -5235,6 +5240,9 @@ fn profile_create_hands_back_where_it_may_prompt() {
         }
         fn stdout_is_tty(&self) -> bool {
             true
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             true
@@ -5304,6 +5312,9 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn stdout_is_tty(&self) -> bool {
             self.1
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -5391,6 +5402,9 @@ impl Host for UseHost<'_> {
     fn stdout_is_tty(&self) -> bool {
         self.tty[0]
     }
+    fn stdout_columns(&self) -> Option<u32> {
+        Some(100)
+    }
     fn stderr_is_tty(&self) -> bool {
         self.tty[1]
     }
@@ -5447,10 +5461,11 @@ fn profile_use_hands_back_before_its_first_write() {
         .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-use-modes-rs";
     let _ = std::fs::remove_dir_all(base);
-    let mut failures = Vec::new();
-    // Per mode: handed back, answered, answered after writing.
-    let mut counts = Vec::new();
-    for (m, (mode, tty, env, extra)) in modes.into_iter().enumerate() {
+    // One thread per mode. Per mode: the runs handed back after a write, then how many were
+    // handed back, answered, answered after writing.
+    let fixtures = &fixtures;
+    let run_mode = move |m: usize, (mode, tty, env, extra): Mode| {
+        let mut failures = Vec::new();
         let mut count = [0; 3];
         for (i, run) in fixtures.runs.iter().enumerate() {
             if !run.state.starts_with("go") || !run.env.is_empty() {
@@ -5487,18 +5502,40 @@ fn profile_use_hands_back_before_its_first_write() {
                 }
             }
         }
-        counts.push((mode, count));
-    }
+        (failures, count)
+    };
+    let done: Vec<(Vec<String>, [usize; 3])> = std::thread::scope(|scope| {
+        let threads: Vec<_> = modes
+            .into_iter()
+            .enumerate()
+            .map(|(m, mode)| scope.spawn(move || run_mode(m, mode)))
+            .collect();
+        threads.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    let failures: Vec<String> = done.iter().flat_map(|(f, _)| f.clone()).collect();
+    let counts: Vec<(&str, [usize; 3])> = modes
+        .iter()
+        .zip(&done)
+        .map(|(m, (_, count))| (m.0, *count))
+        .collect();
     assert!(
         failures.is_empty(),
         "handed back after a write: {failures:#?}"
     );
     let wrote = |mode: &str| counts.iter().find(|(m, _)| *m == mode).unwrap().1[2];
     // The modes that answer do write, so the check above covers real applies.
-    for mode in ["piped", "plain tty", "stdin tty", "telemetry"] {
+    for mode in [
+        "piped",
+        "color",
+        "color json",
+        "tty",
+        "tty json",
+        "plain tty",
+        "stdin tty",
+        "telemetry",
+    ] {
         assert!(wrote(mode) > 10, "{mode}: {counts:?}");
     }
-    assert_eq!(wrote("color"), 0, "{counts:?}");
     let _ = std::fs::remove_dir_all(base);
 }
 
@@ -6112,6 +6149,9 @@ fn mirror_on_a_tty_hands_back() {
         }
         fn stdout_is_tty(&self) -> bool {
             true
+        }
+        fn stdout_columns(&self) -> Option<u32> {
+            Some(100)
         }
         fn stderr_is_tty(&self) -> bool {
             false
