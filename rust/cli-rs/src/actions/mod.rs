@@ -376,6 +376,20 @@ impl Printed {
         out
     }
 
+    /// `succeed(verdict)`: ora's own line on stderr on a terminal, else `ui.success`'s.
+    fn succeed(&mut self, ctx: &Ctx, progress: Progress, verdict: &str) {
+        if matches!(progress, Progress::Off) {
+            return self.success(verdict);
+        }
+        self.stop(progress);
+        // Node's `hasColors()`, unlike the frame: log-symbols reads NO_COLOR.
+        let symbol = match ui_rs::color::node_color_depth(&|name| ctx.host.var(name), None) {
+            1 => "\u{2714}",
+            _ => "\x1b[32m\u{2714}\x1b[39m",
+        };
+        self.stderr.push_str(&format!("{symbol} {verdict}\n"));
+    }
+
     /// `stop()`: the frame is cleared.
     fn stop(&mut self, progress: Progress) {
         if let Progress::Frame(_, rows) = progress {

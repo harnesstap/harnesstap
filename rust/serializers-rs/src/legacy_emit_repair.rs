@@ -245,6 +245,11 @@ impl LegacyEmitRepairPlan {
     pub fn is_empty(&self) -> bool {
         self.steps.is_empty() && self.removable.is_empty()
     }
+
+    /// Nothing to change and nothing to warn about.
+    pub(crate) fn is_quiet(&self) -> bool {
+        self.is_empty() && self.result.warnings.is_empty()
+    }
 }
 
 /// Plans `repairLegacyHarnessEmits`: reads rows and files, writes nothing. `guard` sees every
