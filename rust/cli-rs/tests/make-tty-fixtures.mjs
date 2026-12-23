@@ -29,7 +29,7 @@ const IDLE_SECONDS = "4";
 
 const NAMES = [
   "plugin", "environment", "marketplace", "profile", "resource", "status", "harness", "scan", "history",
-  "init", "create", "plugin-write", "refusal", "apply", "manifest-apply", "apply-local",
+  "init", "create", "plugin-write", "refusal", "apply", "manifest-apply", "apply-local", "small",
 ];
 const terminal = { NO_COLOR: null, FORCE_COLOR: null, CI: null, HARNESSTAP_NO_INTERACTIVE: null };
 const settings = [
@@ -87,7 +87,7 @@ async function sandboxed(home, setting, extra, args) {
     ...entries.filter(([, v]) => v !== null).map(([k, v]) => `${k}=${v}`)];
   const { stdout } = await exec("python3", [
     join(here, "pty-run.py"), String(setting.columns), IDLE_SECONDS,
-    "bash", sandbox, "env", ...assign, "node", bin, ...args,
+    "bash", sandbox, "env", ...assign, process.execPath, bin, ...args,
   ], {
     timeout: 120000, maxBuffer: 1 << 28, cwd: join(home, "proj"),
     env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },

@@ -6183,6 +6183,190 @@ fn mirror_on_a_tty_hands_back() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// The fake `gh`, `open` and `xdg-open` of `make-small-fixtures.mjs`, in the folder its runs
+/// name in `PATH`. A shell writes them, so no other test's child can hold one open for writing.
+fn small_tools() {
+    static MADE: std::sync::Once = std::sync::Once::new();
+    MADE.call_once(|| {
+        let script = r##"
+            t=/tmp/ht-cli-small-tools
+            rm -rf "$t" && mkdir -p "$t/none" "$t/gh" "$t/ghout" "$t/opener" || exit 1
+            printf '#!/bin/sh\n[ "$*" = "auth token" ] && echo fake-gh-token\n' > "$t/gh/gh"
+            printf '#!/bin/sh\nexit 1\n' > "$t/ghout/gh"
+            printf '#!/bin/sh\nprintf %%s "$1" > "$HT_OPENED.part" && /bin/mv "$HT_OPENED.part" "$HT_OPENED"\n' > "$t/opener/xdg-open"
+            cp "$t/opener/xdg-open" "$t/opener/open"
+            chmod 755 "$t"/*/*
+        "##;
+        let made = std::process::Command::new("sh")
+            .args(["-c", script])
+            .status();
+        assert!(made.unwrap().success());
+    });
+}
+
+/// `tests/fixtures/small-runs.json` (`make-small-fixtures.mjs`): `notifications`, `github status`
+/// and `logout`, `auth logout` and `open`, with no database, a library in use, GitHub sessions
+/// and cloud account stores (whole, expired, broken), for formats, refusals and colors. An
+/// answered run must print and leave what the original did; a run handed back must leave every
+/// file and row untouched.
+#[test]
+fn small_runs_match_the_original() {
+    small_tools();
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/small-runs.json"))
+        .expect("fixtures/small-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-small-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let found = std::sync::Mutex::new((std::collections::BTreeMap::new(), Vec::new()));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let one = |i: usize, run: &ProfileRun| {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let mut found = found.lock().unwrap();
+        let (handed_back, failures) = &mut *found;
+        let label = format!(
+            "[{}] {} {}",
+            run.state,
+            run.args.join(" "),
+            Value::Object(run.env.clone())
+        );
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+                ..
+            } => {
+                // macOS's opener has another name than the recorded one.
+                let stderr = stderr.replace("spawn open ENOENT", "spawn xdg-open ENOENT");
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                let command = run.args[..run.args.len().min(2)].join(" ");
+                *handed_back
+                    .entry(format!("[{}] {command}", run.state))
+                    .or_insert(0) += 1;
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    };
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get()) {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(run) = fixtures.runs.get(i) else {
+                        break;
+                    };
+                    one(i, run);
+                }
+            });
+        }
+    });
+    let (handed_back, failures) = found.into_inner().unwrap();
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A refresh or a revocation over the network, a session or a store of another shape, and a
+    // time that is not one.
+    let handed_back: Vec<_> = handed_back.iter().map(|(k, n)| (k.as_str(), *n)).collect();
+    assert_eq!(
+        handed_back,
+        [
+            ("[accountsArray] auth logout", 9),
+            ("[accountsRefresh] auth logout", 4),
+            ("[accountsText] auth logout", 9),
+            ("[expiredRefresh] github status", 1),
+            ("[odd] notifications", 1),
+            ("[sessionOdd] github status", 13),
+        ]
+    );
+}
+
+/// What the recordings do not show: the opener gets the real path, and the accounts file is for
+/// its owner only.
+#[test]
+fn open_starts_the_opener_and_logout_keeps_the_store_private() {
+    use std::os::unix::fs::PermissionsExt;
+    small_tools();
+    let base = "/tmp/ht-cli-small-effects-rs";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{base}/.harnesstap")).unwrap();
+    let home = real(base);
+    let store = format!("{home}/.harnesstap/cloud-accounts.json");
+    std::fs::write(&store, r#"{"default_account":"me","accounts":{"me":{}}}"#).unwrap();
+    std::fs::set_permissions(&store, std::fs::Permissions::from_mode(0o644)).unwrap();
+    std::os::unix::fs::symlink(format!("{home}/proj"), format!("{home}/link")).unwrap();
+    let env = json!({ "PATH": "/tmp/ht-cli-small-tools/opener" });
+    let run = |args: [&str; 2]| {
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: home.clone(),
+                home: home.clone(),
+            },
+            env: env.as_object().unwrap(),
+        };
+        let args = args.map(str::to_string);
+        cli_rs::run(&mut host, "dist/bin.js", &args, &package_version())
+    };
+    assert!(matches!(
+        run(["auth", "logout"]),
+        Outcome::Acted { code: 0, .. }
+    ));
+    let mode = std::fs::metadata(&store).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600);
+    let opened = format!("{home}/opened");
+    // SAFETY: no other test reads or writes this variable; the opener inherits it.
+    unsafe { std::env::set_var("HT_OPENED", &opened) };
+    assert!(matches!(
+        run(["open", "link"]),
+        Outcome::Acted { code: 0, .. }
+    ));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !std::path::Path::new(&opened).exists() && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert_eq!(
+        std::fs::read_to_string(&opened).unwrap(),
+        format!("{home}/proj")
+    );
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// A run of tests/fixtures/tty/<name>.json: run `run` of <name>-runs.json on a terminal.
 #[derive(Deserialize)]
 struct TtyRun {
@@ -6275,6 +6459,7 @@ fn first_difference(want: &(String, u8), got: &(String, u8)) -> String {
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "the recorded paths are Linux's")]
 fn tty_runs_match_the_original() {
+    small_tools();
     let settings: Vec<TtySetting> =
         serde_json::from_str(include_str!("fixtures/tty/settings.json")).unwrap();
     let version = package_version();
@@ -6285,7 +6470,12 @@ fn tty_runs_match_the_original() {
     let failures = std::sync::Mutex::new(Vec::new());
     let handed_back =
         std::sync::Mutex::new(std::collections::BTreeMap::<String, (usize, usize)>::new());
+    // `TTY_ONLY=small` replays one group.
+    let only = std::env::var("TTY_ONLY").ok();
     for (name, plain, tty) in TTY_GROUPS {
+        if only.as_deref().is_some_and(|only| only != name) {
+            continue;
+        }
         let source: Value = serde_json::from_str(plain).unwrap();
         let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
         let runs: Vec<TtyRun> = serde_json::from_str(tty).unwrap();
@@ -6435,7 +6625,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 16] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6452,4 +6642,5 @@ const TTY_GROUPS: [(&str, &str, &str); 16] = tty_groups![
     "apply",
     "manifest-apply",
     "apply-local",
+    "small",
 ];

@@ -32,6 +32,7 @@ pub mod managed_paths;
 pub mod materialize;
 pub mod minimax_code;
 pub mod muse_code;
+pub mod open_path;
 pub mod opencode;
 pub mod platform_serializers;
 pub mod plugin_source;
