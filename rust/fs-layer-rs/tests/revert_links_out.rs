@@ -49,7 +49,8 @@ struct Case {
     /// `(link, target)`, the target relative to the folder that holds `root` and `outside`.
     link: (&'static str, &'static str),
     file: Option<(&'static str, &'static str)>,
-    restore_link: Option<&'static str>,
+    /// Links to put back, `(path, target)`.
+    restore_links: &'static [(&'static str, &'static str)],
     absent: Option<&'static str>,
     /// The skipped path; `None` when the revert goes through.
     skipped: Option<&'static str>,
@@ -59,7 +60,7 @@ const PLAIN: Case = Case {
     name: "",
     link: ("", ""),
     file: None,
-    restore_link: None,
+    restore_links: &[],
     absent: None,
     skipped: None,
 };
@@ -112,11 +113,11 @@ fn run(case: &Case, base: &Path, dry_run: bool) -> (RevertResult, bool, bool) {
             })
             .collect(),
         restore_links: case
-            .restore_link
+            .restore_links
             .iter()
-            .map(|path| SnapshotLink {
+            .map(|(path, target)| SnapshotLink {
                 path: (*path).into(),
-                target: "elsewhere".into(),
+                target: (*target).into(),
             })
             .collect(),
         absent_paths: case.absent.iter().map(|p| (*p).into()).collect(),
@@ -171,7 +172,48 @@ fn revert_goes_through_no_link_out_of_the_root() {
         Case {
             name: "a link in a folder linked outside",
             link: (".claude/skills", "outside"),
-            restore_link: Some(".claude/skills/l"),
+            restore_links: &[(".claude/skills/l", "elsewhere")],
+            skipped: Some(".claude/skills/l"),
+            ..PLAIN
+        },
+        Case {
+            name: "a removal written with backslashes",
+            link: (".claude/skills", "outside"),
+            absent: Some(".claude\\skills\\keep.md"),
+            skipped: Some(".claude\\skills\\keep.md"),
+            ..PLAIN
+        },
+        Case {
+            name: "a file below a link the revert puts back",
+            link: ("unrelated", "outside"),
+            restore_links: &[(".claude/skills", "../../outside")],
+            file: Some((".claude/skills/keep.md", "x")),
+            skipped: Some(".claude/skills/keep.md"),
+            ..PLAIN
+        },
+        Case {
+            name: "a file below two links the revert puts back",
+            link: ("unrelated", "outside"),
+            restore_links: &[(".claude/skills", "b"), (".claude/b", "../../outside")],
+            file: Some((".claude/skills/keep.md", "x")),
+            skipped: Some(".claude/skills/keep.md"),
+            ..PLAIN
+        },
+        Case {
+            name: "a removal below a link the revert puts back",
+            link: ("unrelated", "outside"),
+            restore_links: &[(".claude/skills", "../../outside")],
+            absent: Some(".claude/skills/keep.md"),
+            skipped: Some(".claude/skills/keep.md"),
+            ..PLAIN
+        },
+        Case {
+            name: "a link below a link the revert puts back",
+            link: ("unrelated", "outside"),
+            restore_links: &[
+                (".claude/skills", "../../outside"),
+                (".claude/skills/l", "x"),
+            ],
             skipped: Some(".claude/skills/l"),
             ..PLAIN
         },
@@ -180,6 +222,26 @@ fn revert_goes_through_no_link_out_of_the_root() {
             link: (".claude/plugins/marketplaces/m", "outside/m"),
             file: Some((".claude/settings.json", "{}")),
             skipped: Some(".claude/plugins/marketplaces"),
+            ..PLAIN
+        },
+        Case {
+            name: "a file below a link inside the root the revert puts back",
+            link: ("unrelated", "outside"),
+            restore_links: &[(".claude/skills", "real")],
+            file: Some((".claude/skills/new/SKILL.md", "x")),
+            ..PLAIN
+        },
+        Case {
+            name: "a file linked to an inside path that does not exist",
+            link: (".claude/a.md", "root/.claude/new.md"),
+            file: Some((".claude/a.md", "x")),
+            ..PLAIN
+        },
+        Case {
+            name: "a file linked outside through a link that leads to nothing",
+            link: (".claude/a.md", "root/unmade/../../outside/new.md"),
+            file: Some((".claude/a.md", "x")),
+            skipped: Some(".claude/a.md"),
             ..PLAIN
         },
         Case {
