@@ -122,7 +122,21 @@ const states = {
   "use-mine": { sql: usable, files: { ".claude/skills/lint/SKILL.md": "mine\n", ".cursor/mcp.json": "{\"mcpServers\":{\"mine\":{\"command\":\"x\"}}}\n" } },
   "use-applied": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"], ["profile", "use", "work", "--on-conflict", "replace"]] },
   "use-edited": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/skills/lint/SKILL.md": "edited\n", ".claude/skills/extra/SKILL.md": "mine\n" } },
+  // For real. The state after is recorded too.
+  "go": { sql: usable },
+  "go-mine": { sql: usable, files: { ".claude/skills/lint/SKILL.md": "mine\n", ".cursor/mcp.json": "{\"mcpServers\":{\"mine\":{\"command\":\"x\"}}}\n" } },
+  "go-applied": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]] },
+  "go-edited": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/skills/lint/SKILL.md": "edited\n" } },
+  "go-edited-two": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/skills/lint/SKILL.md": "edited\n", ".cursor/skills/lint/SKILL.md": "edited\n", ".agents/skills/lint/SKILL.md": "edited\n", ".claude.json": "{}\n" } },
+  "go-plain": { sql: usable, files: pointer("plain") },
+  "go-ghost": { sql: usable, files: pointer("ghost") },
+  "go-missing": { sql: usable, files: pointer("missing-dep") },
+  "go-broken": { sql: usable, applied: [["profile", "use", "servers", "--on-conflict", "replace"]], edits: { ".claude/plugins/installed_plugins.json": "{ broken", ".cursor/mcp.json": "{ broken" } },
+  "go-odd": { sql: usable, files: { ...pointer("work"), ".claude/plugins/installed_plugins.json": "{\"version\":2,\"plugins\":{\"a@b\":5}}" } },
   "use-locked": { sql: usable, files: { ".harnesstap/profile-apply.lock": "4242\n" } },
+  // Signed in, and with a registered catalog: nothing changes for a profile the library holds.
+  "go-signed": { sql: usable, files: { ".harnesstap/cloud-accounts.json": "{\"accounts\":{}}" } },
+  "go-registered": { sql: usable, files: { ".harnesstap/config.jsonc": "{\"catalog\":{\"registered\":[{\"org\":\"acme\",\"catalog\":\"internal\"}]}}\n" } },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -143,6 +157,7 @@ const statusAll = [
 ];
 const pv = (...rest) => c(["profile", "preview", ...rest]);
 const use = (name, ...rest) => c(["profile", "use", name, "--dry-run", ...rest]);
+const go = (name, ...rest) => c(["profile", "use", name, ...rest]);
 const both = ["--scope", "both"];
 const asJson = ["--format", "json"];
 const argvs = {
@@ -209,8 +224,29 @@ const argvs = {
   "use-mine": ["cancel", "replace", "skip", "overwrite", "prompt"].flatMap((p) => [use("servers", "--on-conflict", p), use("servers", "--on-conflict", p, ...asJson)]).concat([use("servers"), use("servers", ...asJson), use("servers", "--harness", "claude-code")]),
   "use-applied": [use("work"), use("servers"), use("servers", ...asJson), use("team"), use("team", ...asJson), use("team", "--force-remove"), use("team", "--no-pull")],
   "use-edited": [use("servers"), use("servers", "--on-conflict", "replace", ...asJson), use("team"), use("team", ...asJson), use("team", "--force-remove"), use("team", "--force-remove", ...asJson)],
-  "use-locked": [use("work"), use("work", ...asJson), use("nope")],
+  go: [
+    ...["work", "team", "servers", "shared", "plain", "missing-dep", "pinned", "published-dep", "stack@1.0.0"].map((n) => go(n)),
+    go("work", ...asJson), go("servers", ...asJson), go("team", ...asJson), go("published-dep", "--no-pull"), go("work", "--harness", "cursor"),
+    go("work", "--harness", "bogus"), go("work", "--on-conflict", "bogus"), go("work", "--on-conflict", "prompt"), go("work", "--yes"), go("work", "--changes", "bogus"),
+    ...colored(["profile", "use", "work"]),
+  ],
+  "go-mine": ["cancel", "replace", "skip"].flatMap((p) => [go("servers", "--on-conflict", p), go("servers", "--on-conflict", p, ...asJson)]).concat([go("servers")]),
+  "go-applied": [go("servers"), go("servers", "--force"), go("servers", ...asJson), go("work"), go("work", ...asJson), go("team"), go("team", "--changes", "bogus"), go("stack@1.0.0"), go("stack@1.0.0", ...asJson)],
+  "go-edited": [
+    go("servers"), go("servers", "--on-conflict", "replace"), go("servers", "--force-remove"), go("team"), go("team", ...asJson), go("team", "--changes", "discard"), go("team", "--changes", "discard", ...asJson),
+    go("team", "--changes", "discard", "--force-remove"), go("team", "--changes", "discard", "--force-remove", ...asJson), go("team", "--changes", "save"), go("team", "--changes", "stash"), go("team", "--changes", "nope"),
+    go("work", "--changes", "discard"), go("work", "--changes", "discard", "--on-conflict", "replace"), go("team", "--changes", "discard", "--harness", "cursor"),
+  ],
+  "go-edited-two": [go("team"), go("team", "--changes", "discard"), go("team", "--changes", "discard", "--on-conflict", "replace", "--force-remove")],
+  "go-plain": [go("work"), go("plain")],
+  "go-ghost": [go("work")],
+  "go-missing": [go("work"), go("missing-dep")],
+  "go-broken": [go("servers"), go("team"), go("team", "--changes", "discard")],
+  "go-odd": [go("servers"), go("work")],
+  "use-locked": [go("work"), go("work", ...asJson), use("work"), use("work", ...asJson), use("nope")],
   "pv-cursor": [pv("nope"), pv("nope", "--scope", "project"), pv("nope", ...both, ...asJson)],
+  "go-signed": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
+  "go-registered": [go("work"), go("servers", ...asJson), go("published-dep"), use("work"), go("absent", "--no-pull")],
 };
 
 function normHome(text, home) {
@@ -316,6 +352,13 @@ async function worker() {
     for (const argv of def.applied ?? []) {
       const ran = await sandboxed(home, argv);
       if (ran.code !== 0) throw new Error(`${state}: ${argv.join(" ")}: ${ran.stdout}${ran.stderr}`);
+    }
+    if (def.applied) {
+      // The state is kept from one run: install times that tie in one and not in another would
+      // order the files differently.
+      const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+      db.exec("UPDATE global_apply_snapshot_installs SET installed_at = '2024-06-01T00:00:00.' || printf('%03d', rowid) || 'Z'");
+      db.close();
     }
     for (const [path, content] of Object.entries(def.edits ?? {})) {
       mkdirSync(resolve(join(home, path), ".."), { recursive: true });
