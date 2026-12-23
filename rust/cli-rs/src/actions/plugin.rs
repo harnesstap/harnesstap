@@ -3,8 +3,8 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why` without a lockfile or a
-//! root (`handlers/plugin-why.ts`). For the writing subcommands (`edit`, `publish`, `cut`,
-//! `fork`, `rollback`, `diff`, `doctor <name>`) only the "Plugin not found" refusal, once the
+//! root (`handlers/plugin-why.ts`). For `edit`, `publish`, `diff` and
+//! `doctor <name>` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! `list --remote-only` answers a catalog lookup refused before any connection.
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, an invalid `--format`
@@ -969,7 +969,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// The first positional argument, when it is a string.
-fn first_arg(call: &ActionCall) -> Option<&str> {
+pub(super) fn first_arg(call: &ActionCall) -> Option<&str> {
     call.args.first().and_then(Value::as_str)
 }
 
@@ -1003,27 +1003,6 @@ pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     Some(danger_not_found(name))
-}
-
-/// `plugin cut <plugin>` (`handlePluginCutCommand`) for a plugin not in the library.
-pub(super) fn cut(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let name = first_arg(call)?;
-    strict_format(call)?;
-    if !missing(ctx, name, false)? {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {name}"), &[]))
-}
-
-/// `plugin fork` (`handlePluginForkCommand`, `forkPlugin`) and `plugin rollback`
-/// (`handlePluginRollbackCommand`) for a selector `resolvePluginSelector` does not find.
-pub(super) fn fork_or_rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let selector = first_arg(call)?;
-    strict_format(call)?;
-    if !ctx.answers(true) || !missing(ctx, selector, true)? {
-        return None;
-    }
-    Some(danger_not_found(selector))
 }
 
 /// `plugin diff <left> <right>` (`handlePluginDiffCommand`, `diffPlugins`) when `left` is
