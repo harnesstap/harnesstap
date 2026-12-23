@@ -181,20 +181,25 @@ impl Stored {
             Err(Failure::Unsent) => return Err(Failure::Unsent),
             Err(Failure::Failed(_)) => return Ok(Renewed::Failed(self)),
         };
-        // Another run may have written the store meanwhile.
-        let mut store = match load(path) {
-            Ok(Some(store)) if store["accounts"][&self.name].is_object() => store,
-            _ => self.store.clone(),
-        };
+        // Another run may have renewed, signed out or replaced the account meanwhile. The store is
+        // written only while the account is the one whose token was sent; the new token then
+        // serves this run alone.
+        let current = load(path).ok().flatten().filter(|store| {
+            let account = &store["accounts"][&self.name];
+            let base = account["cloudBaseUrl"].as_str().unwrap_or("");
+            account["refreshToken"].as_str() == Some(refresh)
+                && base.trim_end_matches('/') == self.base_url
+        });
+        let unchanged = current.is_some();
+        let mut store = current.unwrap_or_else(|| self.store.clone());
         let Some(fields) = store["accounts"][&self.name].as_object_mut() else {
             return Ok(Renewed::Failed(self));
         };
         if matches!(answer.status, 400 | 401) {
-            // Unless that other run has renewed the token first.
-            if fields.get("refreshToken").and_then(Value::as_str) == Some(refresh) {
-                for field in TOKEN_FIELDS {
-                    fields.shift_remove(field);
-                }
+            for field in TOKEN_FIELDS {
+                fields.shift_remove(field);
+            }
+            if unchanged {
                 file.replace(&store);
             }
             return Ok(Renewed::SignedOut);
@@ -235,7 +240,9 @@ impl Stored {
             name: self.name,
             base_url: self.base_url,
         };
-        file.replace(&store);
+        if unchanged {
+            file.replace(&store);
+        }
         Ok(Renewed::Yes(account))
     }
 }
@@ -452,6 +459,48 @@ mod tests {
             assert_eq!(main["orgSlug"], "old");
             assert_eq!(token(force_refresh(&path, None, &run())), Ok(None));
             assert_eq!(files(&dir), 1);
+        }
+    }
+
+    #[test]
+    fn an_account_changed_during_the_request_is_left_as_it_is() {
+        use std::io::Read;
+        let body = r#"{"access_token":"a2","refresh_token":"r2"}"#;
+        for (line, renewed) in [("200 OK", Some("a2".to_owned())), ("401 No", None)] {
+            for change in ["token", "server", "account", "file"] {
+                let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+                let addr = listener.local_addr().unwrap().to_string();
+                let (dir, path) = store(account(&addr, json!(1)));
+                let mut after = read(&path);
+                match change {
+                    "token" => after["accounts"]["main"]["refreshToken"] = json!("r9"),
+                    "server" => after["accounts"]["main"]["cloudBaseUrl"] = json!("https://b.test"),
+                    _ => after["accounts"] = json!({}),
+                }
+                let after = (change != "file").then(|| after.to_string());
+                let (written, target) = (after.clone(), path.clone());
+                let response = http(line, "", body.len(), body.as_bytes());
+                let server = std::thread::spawn(move || {
+                    let (mut stream, _) = listener.accept().unwrap();
+                    let mut request = Vec::new();
+                    let mut chunk = [0; 1024];
+                    while !request.ends_with(b"}") {
+                        let read = stream.read(&mut chunk).unwrap();
+                        assert!(read > 0, "the request was cut short");
+                        request.extend_from_slice(&chunk[..read]);
+                    }
+                    match written {
+                        Some(text) => fs::write(target, text).unwrap(),
+                        None => fs::remove_file(target).unwrap(),
+                    }
+                    stream.write_all(&response).unwrap();
+                });
+                let got = token(ensure(&path, None, &run()));
+                server.join().unwrap();
+                assert_eq!(got, Ok(renewed.clone()), "{line} {change}");
+                assert_eq!(fs::read_to_string(&path).ok(), after, "{line} {change}");
+                assert_eq!(files(&dir), usize::from(change != "file"));
+            }
         }
     }
 
