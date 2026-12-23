@@ -127,9 +127,7 @@ pub fn send(
     if let Some(token) = &request.token
         && !may_receive(&url, token.base_url)
     {
-        return failed(format!(
-            "The account's token is only sent to its own server over https: {shown}"
-        ));
+        return failed(not_its_server(shown));
     }
     let attempts = match request.method {
         Method::Get => DEFAULT_RETRIES + 1,
@@ -178,8 +176,12 @@ fn is_loopback(url: &Url) -> bool {
     }
 }
 
+pub(crate) fn not_its_server(url: &str) -> String {
+    format!("The account's token is only sent to its own server over https: {url}")
+}
+
 /// Whether a token issued for `base_url` may go to `url`.
-fn may_receive(url: &Url, base_url: &str) -> bool {
+pub(crate) fn may_receive(url: &Url, base_url: &str) -> bool {
     Url::parse(base_url).is_ok_and(|base| base.origin() == url.origin())
         && (url.scheme() == "https" || is_loopback(url))
 }

@@ -8,6 +8,7 @@ description = "The port of the catalog and cloud HTTP client the CLI's catalog l
 
 [dependencies]
 emit-rs = { path = "../emit-rs" }
+js-json-rs = { path = "../js-json-rs" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 ureq = "3"
 url = "2"

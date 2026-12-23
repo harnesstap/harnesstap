@@ -206,4 +206,5 @@ Decision: `cloud_rs::client::send` sends any method and returns every status, wi
 - A token goes only to the origin of its account's base URL, over `https:` or to this machine. No message holds it.
 - An answer has a size limit, 10 MB or 50 MB for a package. Its body has 5 minutes, apart from the 30 s for its headers. A body in an encoding other than gzip is refused.
 - On a 426, the version the server names is shown only when it reads as a version, and the command to run is the one this CLI knows.
+- `cloud_rs::account` renews an access token with one POST. It first checks the store, the server and that a new store can be written, and hands back only before the POST. The new store replaces the old one in one step, readable by its owner only. An answer without a token that can be sent counts as a failed renewal.
 Consequences: A catalog behind a redirect to another host, or an account whose server is plain `http:` on another machine, is refused with a message. A POST that fails on the way is reported and not repeated.
