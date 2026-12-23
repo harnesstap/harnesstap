@@ -4691,6 +4691,7 @@ fn plugin_library_runs_match_the_original() {
             "plugin cut mine --version 3.0.0 --format xml",
             "plugin fork toolkit --as kit --format xml",
             "plugin rollback mine --to 1.0.0 --yes --format xml",
+            "plugin add one@old --to mine",
         ]
     );
 }
