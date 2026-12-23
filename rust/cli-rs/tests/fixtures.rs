@@ -4194,7 +4194,10 @@ fn mcp_registry_runs_match_the_original() {
                 code,
             } => {
                 let got = (stdout, stderr, code);
-                let want = (with_mock(&run.stdout), with_mock(&run.stderr), run.code);
+                // Stricter than the original (ADR-022): single quotes around a query the shell
+                // would expand.
+                let want = with_mock(&run.stdout).replace("\"$HOME `x`!\"", "'$HOME `x`!'");
+                let want = (want, with_mock(&run.stderr), run.code);
                 if got != want {
                     failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
                 }
