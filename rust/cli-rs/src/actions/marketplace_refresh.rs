@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
 
 use super::Ctx;
-use super::add::{discover, real_within};
+use super::add::{Within, discover, real_within};
 use super::clone::{Staged, branch, commit_like, stage, stage_at};
 
 /// `MANIFEST_PATHS`: the flavor of the root manifest comes from the platforms.
@@ -235,22 +235,24 @@ fn index(
 
 /// A checkout, read without leaving it.
 struct Checkout {
-    real: PathBuf,
+    within: Within,
 }
 
 impl Checkout {
     fn new(root: &str) -> Option<Self> {
         let real = fs::canonicalize(root).ok()?;
-        Some(Checkout { real })
+        Some(Checkout {
+            within: Within::new(real),
+        })
     }
 
     /// The real path of `path` when it exists inside the checkout.
     fn real(&self, path: &str) -> Option<PathBuf> {
-        real_within(path, &self.real)
+        real_within(path, &self.within.real)
     }
 
     fn root(&self) -> Option<&str> {
-        self.real.to_str()
+        self.within.real.to_str()
     }
 
     fn is_dir(&self, path: &str) -> bool {
@@ -547,7 +549,7 @@ fn plugin_root(checkout: &Checkout, plugin: &Plugin) -> Option<Option<PathBuf>> 
             return Some(checkout.real(&path));
         }
     }
-    walk_named(checkout, &checkout.real, name, 0)
+    walk_named(checkout, &checkout.within.real, name, 0)
 }
 
 /// `walkNamedPluginRoot`.
@@ -622,7 +624,7 @@ fn enrich(checkout: &Checkout, mut plugin: Plugin) -> Option<Plugin> {
         plugin.insert("tags".into(), json!(tags));
     }
     let mut contents = Vec::new();
-    for skill in discover(root, Some(&checkout.real))? {
+    for skill in discover(root, Some(&checkout.within))? {
         contents.push(content("skill", &skill.name, &skill.description));
     }
     commands(checkout, root, &mut contents)?;

@@ -15,6 +15,7 @@
 //! or catalog copy and a database that does not open.
 //! `plugin create --from` reuses the checkout (`plugin_create_from`, `plugin_from_source`).
 
+use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -257,6 +258,11 @@ fn classify(root: &str, repo: &str) -> Option<Result<Vec<Skill>, &'static str>> 
 
 /// Folders deeper than this hand back.
 const MAX_DEPTH: usize = 64;
+/// The same for [`discover`] when it follows links.
+const MAX_LINKED_DEPTH: usize = 512;
+/// How many entries [`discover`] looks at in one checkout, all its plugins together. Each
+/// 4 KiB of a `SKILL.md` counts as one more.
+const MAX_STEPS: u64 = 100_000;
 
 /// Whether the checkout (but its `.git`) holds a link; `None` past [`MAX_DEPTH`] or a folder
 /// it cannot list.
@@ -284,9 +290,9 @@ fn has_link(dir: &str, depth: usize) -> Option<bool> {
 /// `discoverSkillPackage`; `None` where the original throws (a folder it cannot list), reads
 /// a name differently (not UTF-8, a lone surrogate), or follows a link (`statSync`,
 /// `readFileSync`), which could lead out of the checkout: Rust never follows one, unless
-/// `within` names the checkout's real path. Then a link that stays inside it is followed and
-/// any other counts as missing.
-pub(super) fn discover(root: &str, within: Option<&Path>) -> Option<Vec<Skill>> {
+/// `within` names the checkout. Then a link that stays inside it is followed and any other
+/// counts as missing.
+pub(super) fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>> {
     let mut found = Vec::new();
     for skill_root in SKILL_ROOTS {
         // `.agents` itself must not be a link either.
@@ -314,13 +320,38 @@ pub(super) fn discover(root: &str, within: Option<&Path>) -> Option<Vec<Skill>> 
 }
 
 /// `isDirectory` (`statSync`) of a path that is no link; `None` for a link without `within`.
-fn is_dir(path: &str, within: Option<&Path>) -> Option<bool> {
+fn is_dir(path: &str, within: Option<&Within>) -> Option<bool> {
     match fs::symlink_metadata(path) {
         Ok(m) if m.file_type().is_symlink() => {
-            Some(real_within(path, within?).is_some_and(|real| real.is_dir()))
+            let inside = real_within(path, &within?.real).is_some();
+            // By the path itself: `realpath` may follow more links than a folder opens with.
+            Some(inside && Path::new(path).is_dir())
         }
         Ok(m) => Some(m.is_dir()),
         Err(_) => Some(false),
+    }
+}
+
+/// A checkout whose links are followed, and how much more of it may be read: links can lead
+/// back to a folder above them.
+pub(super) struct Within {
+    /// The checkout's real path.
+    pub(super) real: PathBuf,
+    left: Cell<u64>,
+}
+
+impl Within {
+    pub(super) fn new(real: PathBuf) -> Self {
+        Within {
+            real,
+            left: Cell::new(MAX_STEPS),
+        }
+    }
+
+    /// Counts `steps`; `None` once the checkout has used all of its own.
+    fn spend(&self, steps: u64) -> Option<()> {
+        self.left.set(self.left.get().checked_sub(steps)?);
+        Some(())
     }
 }
 
@@ -348,10 +379,14 @@ fn walk(
     current: &str,
     found: &mut Vec<Skill>,
     depth: usize,
-    within: Option<&Path>,
+    within: Option<&Within>,
 ) -> Option<()> {
-    if depth > MAX_DEPTH {
+    // A folder that links to one above it ends where the system stops following links.
+    if depth > within.map_or(MAX_DEPTH, |_| MAX_LINKED_DEPTH) {
         return None;
+    }
+    if let Some(within) = within {
+        within.spend(1)?;
     }
     if !is_dir(current, within)? {
         return Some(());
@@ -386,12 +421,15 @@ fn walk(
 
 /// `readSkillMd`: the name (the folder's when the frontmatter has none) and description, or
 /// `Some(None)` when there is no readable `SKILL.md`.
-fn read_skill_md(dir: &str, within: Option<&Path>) -> Option<Option<(String, String)>> {
+fn read_skill_md(dir: &str, within: Option<&Within>) -> Option<Option<(String, String)>> {
     let path = format!("{dir}/SKILL.md");
     if fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink())
-        && real_within(&path, within?).is_none()
+        && real_within(&path, &within?.real).is_none()
     {
         return Some(None);
+    }
+    if let (Some(within), Ok(file)) = (within, fs::metadata(&path)) {
+        within.spend(file.len() / 4096)?;
     }
     let Ok(bytes) = fs::read(&path) else {
         return Some(None);
