@@ -1577,10 +1577,10 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// On a TTY a human `show` hands back (the original may style or size it to the terminal);
-/// JSON still answers.
+/// On a TTY of unknown width a human `show` hands back (the original sizes it to the terminal);
+/// JSON still answers. `tty_runs_match_the_original` covers the known widths.
 #[test]
-fn resource_show_on_a_tty_answers_only_json() {
+fn resource_show_on_a_tty_of_unknown_width_answers_only_json() {
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -1590,7 +1590,7 @@ fn resource_show_on_a_tty_answers_only_json() {
             true
         }
         fn stdout_columns(&self) -> Option<u32> {
-            Some(100)
+            None
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -2191,7 +2191,7 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
             true
         }
         fn stdout_columns(&self) -> Option<u32> {
-            Some(100)
+            None
         }
         fn stderr_is_tty(&self) -> bool {
             false
@@ -2218,7 +2218,7 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
     };
     let base = "/tmp/ht-cli-plugin-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
-    // (state, argv, host kind, answered): 0 telemetry, 1 colors, 2 TTY.
+    // (state, argv, host kind, answered): 0 telemetry, 1 colors, 2 TTY of unknown width.
     let cases: [(&str, &[&str], u8, bool); 14] = [
         ("lib", &["plugin", "show", "team"], 0, false),
         (
@@ -3351,7 +3351,7 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
             true
         }
         fn stdout_columns(&self) -> Option<u32> {
-            Some(100)
+            None
         }
         fn stderr_is_tty(&self) -> bool {
             false
