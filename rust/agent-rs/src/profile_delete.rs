@@ -91,12 +91,20 @@ pub(crate) fn handle_profile_delete(
     if delete_plugin && !plugin_model_rs::delete_plugin(&mctx, &plugin.id).ok()? {
         return None;
     }
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let active_file = db_rs::paths::posix_join(&[&dir, "active-profile.json"]);
+    let mut active_text = None;
     if was_active {
         // Before the commit, so a file that cannot be removed rolls the rows back.
-        let dir = db_rs::paths::harnesstap_dir(ctx.env);
-        std::fs::remove_file(db_rs::paths::posix_join(&[&dir, "active-profile.json"])).ok()?;
+        active_text = Some(std::fs::read(&active_file).ok()?);
+        std::fs::remove_file(&active_file).ok()?;
     }
-    tx.commit().ok()?;
+    if tx.commit().is_err() {
+        if let Some(text) = active_text {
+            std::fs::write(&active_file, text).ok()?;
+        }
+        return None;
+    }
     Some(Response::json(
         200,
         &json!({
@@ -148,6 +156,18 @@ mod tests {
         );
         assert_eq!(home.held("DELETE", path, delete), None);
         home.sql("DROP TRIGGER refuse;");
+        // A deferred foreign key is checked by the commit alone.
+        home.sql(
+            "CREATE TABLE late (p TEXT REFERENCES plugins (id) DEFERRABLE INITIALLY DEFERRED);
+             CREATE TRIGGER orphan AFTER UPDATE ON plugins
+             BEGIN INSERT INTO late VALUES ('none'); END;",
+        );
+        for body in ["", delete] {
+            assert_eq!(home.held("DELETE", path, body), None);
+            let kept = std::fs::read_to_string(&active).unwrap();
+            assert_eq!(kept, r#"{"name":"work"}"#);
+        }
+        home.sql("DROP TRIGGER orphan;");
         assert_eq!(home.call("DELETE", path, delete), Some(200));
         assert!(!active.exists());
         assert_eq!(home.call("DELETE", path, delete), Some(404));

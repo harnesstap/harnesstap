@@ -9,9 +9,10 @@
 //! as `generateFiles` does): the matching expected file is written (its folders created) and
 //! its paths answered.
 //!
-//! Held (`None`, the original answers): the same branches as `profile_file_diff`, and a write
-//! that fails (the original's message is Node's); every hold comes before any write but the
-//! folders a failed write created, which the original creates too.
+//! A write that fails answers `restore_file_failed` with Node's message.
+//!
+//! Held (`None`, the original answers): the same branches as `profile_file_diff`, before any
+//! write.
 
 use std::path::Path;
 
@@ -53,10 +54,16 @@ pub(crate) fn handle_profile_restore_file(
     };
     let relative = normalize_managed_path(path, Some(&root));
     let absolute = serializers_rs::js::join(&[&root, &relative]);
-    if let Some(parent) = Path::new(&absolute).parent() {
-        std::fs::create_dir_all(parent).ok()?;
+    if let Some(parent) = Path::new(&absolute).parent()
+        && let Err(e) = std::fs::create_dir_all(parent)
+    {
+        let message = fs_layer_rs::node_error(&e, "mkdir", &parent.to_string_lossy());
+        return failed("restore_file_failed", message);
     }
-    std::fs::write(&absolute, content).ok()?;
+    if let Err(e) = std::fs::write(&absolute, content) {
+        let message = fs_layer_rs::node_error(&e, "open", &absolute);
+        return failed("restore_file_failed", message);
+    }
     Some(Response::json(
         200,
         &json!({"path": relative, "absolute_path": absolute}),
@@ -222,6 +229,22 @@ mod tests {
             std::fs::read_to_string(root.join("claude/.mcp.json"))
                 .unwrap()
                 .contains("\"db\"")
+        );
+        // A write that fails is answered with Node's message, not held.
+        let target = root.join("claude/.mcp.json");
+        std::fs::remove_file(&target).unwrap();
+        std::os::unix::fs::symlink("nowhere/x", &target).unwrap();
+        let answered =
+            crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
+        assert_eq!(answered.status, 400);
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&answered.body).unwrap(),
+            json!({
+                "error": "restore_file_failed",
+                "message": format!(
+                    "ENOENT: no such file or directory, open '{claude}/.mcp.json'"
+                ),
+            })
         );
         for dir in ["bare", "snap", "origin"] {
             assert!(!root.join(dir).join("CLAUDE.md").exists());
