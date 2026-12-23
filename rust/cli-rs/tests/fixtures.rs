@@ -4819,7 +4819,9 @@ fn a_package_cannot_force_a_hand_back() {
         std::os::unix::fs::symlink("/etc/hosts", format!("{home}/{CACHE}/nicekit/1.0.0/x"))
             .unwrap();
     };
-    let cases: [(&str, bool, &dyn Fn(&str), &str); 7] = [
+    // Arguments, on a terminal, what is done to the HOME, and what stderr must hold.
+    type Case<'a> = (&'a str, bool, &'a dyn Fn(&str), &'a str);
+    let cases: [Case; 7] = [
         (
             "doctor kit",
             true,
