@@ -1,0 +1,220 @@
+// Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`) of
+// dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
+// Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
+// marketplace and catalog plugins. For tests/fixtures.rs
+// (`plugin_library_runs_match_the_original`). Each case gets its own HOME under a fixed folder
+// with the state's rows, files and setup runs, then runs its argv from HOME/proj with its
+// environment changes (`env`, null unsets). It records the files and rows before the argv once
+// per state (paths as $HOME) and, when the argv changed them, a patch: each changed file and
+// table (null: gone), with ULIDs as <id> and times as <ts>. Writes
+// tests/fixtures/plugin-library-runs.json.
+// Record on Linux in Docker as user `node`, with Linux node_modules in a volume (`bun install`
+// and `HT_RELEASE=1 bun run build` in the container first, then restore
+// src/generated/scenarios.ts):
+//   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
+//     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-plugin-library-fixtures.mjs'
+import { execFile } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const here = new URL(".", import.meta.url).pathname;
+const repo = resolve(here, "..", "..", "..");
+const sandbox = join(repo, "rust", "run-sandboxed.sh");
+const bin = join(repo, "dist", "bin.js");
+const BASE = "/tmp/ht-cli-plugin-library";
+
+const sql = (s) => (s === null ? "NULL" : typeof s === "number" ? s : `'${String(s).replaceAll("'", "''")}'`);
+const AT = "2024-01-01T00:00:00.000Z";
+const insert = (table, row) => `INSERT INTO ${table} (${Object.keys(row).map((k) => `"${k}"`).join(", ")}) VALUES (${Object.values(row).map(sql).join(", ")});`;
+const P = (tag) => `01J0000000000000000PLUG${tag}`;
+const R = (tag) => `01J00000000000000000RES${tag}`;
+const ENV = "01J0000000000000000000ENV1";
+const plugin = (tag, name, o = {}) => insert("plugins", {
+  id: P(tag), name, version: o.version ?? "1.0.0", org_slug: o.org ?? "", catalog_slug: o.catalog ?? "",
+  description: o.description ?? "", tags: JSON.stringify(o.tags ?? []), dirty: 0, frozen_at: o.frozen ?? null,
+  origin: o.origin ?? "authored", origin_locator: o.locator ?? "", default_environment_id: o.env ?? null,
+  ...(o.claude ? { claude_config: JSON.stringify(o.claude) } : {}), ...(o.needs ? { needs_config: JSON.stringify(o.needs) } : {}),
+  ap_name: o.apName ?? "", upstream_kind: "", upstream_ref: "", upstream_version_at_link: "", created_at: AT, updated_at: AT,
+});
+const resource = (tag, type, name, content, metadata = {}) => insert("resources", {
+  id: R(tag), type, name, description: `About ${name}`, content, metadata: JSON.stringify(metadata), source: "manual",
+  namespace: "", origin_kind: "manual", origin_ref: "", content_hash: "", created_at: AT, updated_at: AT,
+});
+const attach = (tag, ...resources) => resources.map((r, order) => insert("plugin_resources", {
+  plugin_id: P(tag), resource_id: R(r), order, harness_scope: "all",
+}));
+
+const library = [
+  insert("environments", { id: ENV, name: "staging", created_at: AT, updated_at: AT }),
+  resource("LNT", "skill", "lint", "---\nname: lint\ndescription: Lint\n---\nRun the linter.\n"),
+  resource("DEP", "skill", "deploy", "---\nname: deploy\ndescription: Deploy\n---\nShip it.\n"),
+  resource("STY", "rule", "style", "Use tabs.", { globs: ["*.ts"], alwaysApply: false }),
+  resource("CMD", "command", "review", "Review the diff."),
+  plugin("WRK", "work", { tags: ["profile"], description: "Everyday setup" }), ...attach("WRK", "LNT", "STY"),
+  // `mine`: cut twice, then edited; `calm`: cut once and clean; `plain`: never cut.
+  plugin("MIN", "mine", { description: "Team baseline", tags: ["team", "core"], env: ENV, claude: { marketplaces: { m: { source: "github", repo: "acme/m" } } }, needs: ["node"] }),
+  ...attach("MIN", "LNT", "DEP"),
+  plugin("CLM", "calm"), ...attach("CLM", "STY"),
+  plugin("PLN", "plain", { version: "0.1.0" }),
+  plugin("OLD", "legacy", { version: "dev" }),
+  plugin("UNI", "caf\u00e9"),
+  plugin("MKT", "toolkit", { origin: "upstream", locator: "toolkit@market-a", description: "From a marketplace", tags: ["tools"], claude: { marketplaces: { m: { source: "github", repo: "acme/m" } } }, needs: ["git"] }),
+  ...attach("MKT", "CMD", "LNT"),
+  plugin("SPC", "My Tools", { origin: "upstream", version: "weekly" }),
+  plugin("CAT", "shared", { origin: "catalog", org: "acme", catalog: "internal", locator: "acme/internal/shared-slug@1.2.0", version: "1.2.0" }), ...attach("CAT", "DEP"),
+  plugin("CA2", "Display Name", { origin: "catalog", org: "acme", catalog: "internal", apName: "display" }),
+  plugin("TKN", "toolkit-taken", { origin: "upstream" }), plugin("TK2", "toolkit-taken-fork"),
+  plugin("FRZ", "iced", { frozen: "2024-02-01T00:00:00.000Z" }),
+].flat().join("\n");
+
+const states = {
+  lib: {
+    sql: library,
+    files: { ".claude/settings.json": "{}\n", ".cursor/mcp.json": "{}\n", "proj/README.md": "x\n" },
+    setup: [
+      ["plugin", "cut", "mine", "--version", "1.1.0"], ["plugin", "cut", "mine", "--version", "2.0.0"],
+      ["plugin", "edit", "mine", "--add", "style", "--type", "rule"], ["plugin", "edit", "mine", "--remove", "lint", "--type", "skill"],
+      ["plugin", "cut", "calm", "--version", "1.1.0"], ["profile", "use", "work", "--harness", "claude-code,cursor"],
+    ],
+  },
+};
+
+const c = (args, env) => (env ? { args, env } : { args });
+const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
+const del = (...rest) => ["plugin", "delete", ...rest];
+const cut = (...rest) => ["plugin", "cut", ...rest];
+const fork = (...rest) => ["plugin", "fork", ...rest];
+const back = (...rest) => ["plugin", "rollback", ...rest];
+// One run of each outcome, also recorded in color.
+const shown = [
+  del("mine"), del("nope"), del(), cut("mine", "--version", "3.0.0"), cut("toolkit", "--version", "3.0.0"), cut("mine", "--version", "x"),
+  fork("toolkit"), fork("mine"), fork("toolkit-taken"), back("mine", "--to", "1.0.0", "--yes"), back("mine", "--to", "1.0.0"),
+  back("toolkit", "--to", "1.0.0", "--yes"), back("mine", "--to", "9.9.9", "--yes"), back("nope", "--to", "1.0.0"),
+];
+const argvs = {
+  lib: [
+    ...shown.map((args) => c(args)),
+    ...shown.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...shown.map((args) => c([...args, "--format", "json"])),
+    ...[del("mine", "--format", "xml"), del("--format", "xml"), del(""), del("mine@1.0.0"), del("mine@^1.0.0"), del(P("MIN")), del("work"), del("toolkit"),
+      del("caf\u00e9"), del("mine", "extra"), del("mine", "--no-interactive"), del("mine", "--interactive"), del("iced"), del("shared"), del("acme/internal/shared")],
+    ...[cut("mine"), cut("mine", "--version", "3.0.0", "--format", "xml"), cut("mine", "--version", "2.0.0"), cut("mine", "--version", "1.1.0"), cut("mine", "--version", ""),
+      cut("mine", "--version", "v3.0.0"), cut("mine", "--version", "3.0.0-rc.1"), cut("mine@1.0.0", "--version", "3.0.0"), cut("calm", "--version", "1.2.0"),
+      cut("plain", "--version", "1.0.0"), cut("plain", "--version", "1.0.0", "--format", "json"), cut("legacy", "--version", "1.0.0"), cut("iced", "--version", "2.0.0"),
+      cut("work", "--version", "1.1.0"), cut("shared", "--version", "2.0.0"), cut("My Tools", "--version", "2.0.0"), cut("caf\u00e9", "--version", "2.0.0"), cut(P("PLN"), "--version", "2.0.0")],
+    ...[fork("toolkit", "--as", "kit"), fork("toolkit", "--as", "  kit two "), fork("toolkit", "--as", " "), fork("toolkit", "--as", "mine"), fork("toolkit", "--as", "kit", "--format", "xml"),
+      fork("My Tools"), fork("My Tools", "--as", "mine"), fork("My Tools", "--format", "json"), fork("shared"), fork("shared", "--format", "json"), fork("shared@1.2.0"), fork("Display Name", "--format", "json"),
+      fork("Display Name"), fork("nope"), fork(P("MKT")), fork("default"), fork("toolkit", "--as", "q\"uote")],
+    ...[back("mine", "--to", "1.1.0", "--yes"), back("mine", "--to", "1.0.0", "-y", "--format", "json"), back("mine", "--to", "2.0.0", "--yes"), back("mine", "--to", "1.0.0", "--yes", "--format", "xml"),
+      back("mine@1.0.0", "--to", "1.1.0", "--yes"), back("calm", "--to", "1.0.0", "--yes"), back("calm", "--to", "1.0.0", "--no-interactive"), back("plain", "--to", "0.1.0", "--yes"),
+      back("iced", "--to", "1.0.0", "--yes"), back("shared", "--to", "1.2.0", "--yes"), back("My Tools", "--to", "1", "--yes"), back("mine"), back("mine", "--to", "", "--yes"), back("mine", "--to", "^1.0.0", "--yes")],
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+};
+
+function normHome(text, home) {
+  for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");
+  return text;
+}
+const normAll = (text, home) => normHome(text, home)
+  .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
+  .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
+function snapshot(home, norm) {
+  const out = {};
+  const walk = (dir, rel) => {
+    for (const name of readdirSync(dir).sort()) {
+      const full = join(dir, name);
+      const r = `${rel}${name}`;
+      if (lstatSync(full).isSymbolicLink()) {
+        out[r] = { $link: readlinkSync(full) };
+      } else if (statSync(full).isDirectory()) {
+        out[`${r}/`] = true;
+        walk(full, `${r}/`);
+      } else {
+        out[r] = /\.db(-wal|-shm|-journal)?$/.test(name) ? "<db>" : readFileSync(full, "utf8");
+      }
+    }
+  };
+  walk(home, "");
+  const tables = {};
+  const dbPath = join(home, ".harnesstap", "harnesstap.db");
+  if (existsSync(dbPath)) {
+    const db = new DatabaseSync(dbPath);
+    const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+    for (const { name } of names) {
+      const rows = db.prepare(`SELECT * FROM "${name}"`).all().map((row) =>
+        Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Uint8Array ? { $blob: Buffer.from(v).toString("hex") } : v])));
+      if (rows.length) tables[name] = rows;
+    }
+    db.close();
+  }
+  return JSON.parse(norm(JSON.stringify({ files: out, tables }), home));
+}
+// run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.
+async function sandboxed(home, args, extra = {}) {
+  const envArgs = Object.entries(extra).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
+  try {
+    const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
+      timeout: 60000,
+      cwd: join(home, "proj"),
+      env: { ...process.env, HARNESSTAP_SKIP_UPDATE_CHECK: "1", HT_SANDBOX_HOME: home },
+    });
+    return { stdout, stderr, code: 0 };
+  } catch (error) {
+    return { stdout: error.stdout ?? "", stderr: error.stderr ?? "", code: error.code ?? 1 };
+  }
+}
+
+/** What changed: each changed entry of `after` (null: gone), by file and by table. */
+function patch(before, after) {
+  const out = {};
+  for (const part of ["files", "tables"]) {
+    for (const key of new Set([...Object.keys(before[part]), ...Object.keys(after[part])])) {
+      if (JSON.stringify(before[part][key]) !== JSON.stringify(after[part][key])) (out[part] ??= {})[key] = after[part][key] ?? null;
+    }
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("HARNESSTAP_")) throw new Error(`unset ${key}`);
+}
+const cases = Object.entries(argvs).flatMap(([state, list]) => list.map((one) => ({ state, ...one })));
+const results = new Array(cases.length);
+const befores = {};
+rmSync(BASE, { recursive: true, force: true });
+let next = 0;
+async function worker() {
+  while (next < cases.length) {
+    const i = next++;
+    const { state, args, env } = cases[i];
+    const def = states[state];
+    const home = join(BASE, String(i));
+    mkdirSync(join(home, "proj"), { recursive: true });
+    for (const [path, content] of Object.entries(def.files ?? {})) {
+      const full = join(home, path);
+      mkdirSync(resolve(full, ".."), { recursive: true });
+      writeFileSync(full, content);
+    }
+    await sandboxed(home, ["zzz-setup"]);
+    const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+    db.exec(def.sql);
+    db.close();
+    for (const argv of def.setup ?? []) {
+      const { code, stderr } = await sandboxed(home, argv);
+      if (code !== 0) throw new Error(`setup ${argv.join(" ")}: ${stderr}`);
+    }
+    befores[state] ??= snapshot(home, normHome);
+    const before = snapshot(home, normAll);
+    const out = await sandboxed(home, args, env);
+    const after = patch(before, snapshot(home, normAll));
+    results[i] = { state, args, ...(env ? { env } : {}), stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, ...(after ? { patch: after } : {}) };
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+await Promise.all(Array.from({ length: 10 }, worker));
+rmSync(BASE, { recursive: true, force: true });
+writeFileSync(join(here, "fixtures", "plugin-library-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+console.log(`${results.length} plugin library runs`);
