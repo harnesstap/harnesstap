@@ -2576,8 +2576,52 @@ fn a_hostile_lockfile_does_not_drive_the_terminal() {
         &["lock", "export", "--format", "cyclonedx"],
     ] {
         assert!(run(version, args).contains("\\u{1b}[2J"), "{args:?}");
-        assert!(run("a: [\u{1b}[2J\n", args).contains("Invalid lockfile in "));
+        for unread in [
+            "a: [\u{1b}[2J\n",
+            "lockfile_version: \"1\"\nroot: !!binary G1sySg==\nplugins: []\n",
+            "a: [\"\\e[2J\"\n",
+            // A lone carriage return.
+            "a: [x\rok\n",
+        ] {
+            let out = run(unread, args);
+            assert!(
+                out.contains("Invalid lockfile in "),
+                "{args:?} {unread:?} {out}"
+            );
+            assert!(
+                out.contains(": cannot be read."),
+                "{args:?} {unread:?} {out}"
+            );
+        }
     }
+
+    // A plugin source the port holds: the lockfile is judged before `status` is handed back.
+    std::fs::create_dir_all(format!("{home}/proj/.claude-plugin")).unwrap();
+    std::fs::write(
+        format!("{home}/proj/.claude-plugin/plugin.json"),
+        "{\"name\":\"odd\",\"version\":\"1.0.0\",\"description\":\"bad \\ud800\"}\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(format!("{home}/proj/skills/s")).unwrap();
+    std::fs::write(
+        format!("{home}/proj/skills/s/SKILL.md"),
+        "---\nname: s\ndescription: s\n---\nBody.\n",
+    )
+    .unwrap();
+    let plain = "lockfile_version: \"1\"\nroot: \"x; id\"\nplugins: []\n";
+    for held in [&lock("one"), plain, version] {
+        let out = run(held, &["status"]);
+        assert!(out.contains(": cannot be read."), "{held:?} {out}");
+    }
+    let mut host = InHome {
+        cwd: real(&format!("{home}/proj")),
+        home: home.to_owned(),
+    };
+    let safe = "lockfile_version: \"1\"\nroot: one\nplugins: []\n";
+    std::fs::write(format!("{home}/proj/apm.lock.yaml"), safe).unwrap();
+    let status = ["status".to_owned()];
+    let outcome = cli_rs::run(&mut host, "dist/bin.js", &status, &package_version());
+    assert!(matches!(outcome, Outcome::Original), "a safe one still is");
 }
 
 /// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,

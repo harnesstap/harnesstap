@@ -43,8 +43,8 @@ use serializers_rs::scanner::{
 use super::audit::count;
 use super::environment::read_active_name;
 use super::harness::{ctx as model_ctx, open};
-use super::lock::unreadable;
-use super::mcp::{shell_safe, visible};
+use super::lock::{in_hint, refusal, unreadable};
+use super::mcp::visible;
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
 use super::table::{printable, render_table};
@@ -772,7 +772,7 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
         for name in &lock.removed {
             out.log(&visible(&format!("  {name}  (removed)")));
         }
-        if shell_safe(&lock.root) && !lock.root.starts_with('-') {
+        if in_hint(&lock.root) {
             out.info(&format!("  hint: ht apply {} --update", lock.root));
         }
     }
@@ -938,8 +938,10 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let identity = resolve_project_identity(&cwd, &root);
     let check = call.opts().get("check").is_some_and(emit_rs::js::truthy);
     let json_out = matches!(format, Format::Json);
+    // Special characters end the run with an error, whatever holds below (ADR-023).
+    let held = || refusal(&root, json_out);
     if !ctx.answers(!json_out && uncolored()) {
-        return None;
+        return held();
     }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
@@ -979,4 +981,5 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             human(&payload, &Clock::now(host)?)
         }
     })
+    .or_else(held)
 }
