@@ -191,8 +191,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    // shouldUseInteractivePluginListBrowse.
-    if !json && (wizard(ctx, false) || !ctx.answers(uncolored())) {
+    if !json && (browses(call, ctx) || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -988,9 +987,14 @@ fn missing(ctx: &Ctx, selector: &str, resolve: bool) -> Option<bool> {
     Some(found.is_none())
 }
 
+/// `shouldUseInteractivePluginListBrowse` of a human run: a search prints a list instead.
+pub(super) fn browses(call: &ActionCall, ctx: &Ctx) -> bool {
+    opt_str(call, "search").is_none_or(|q| trim(q).is_empty()) && wizard(ctx, false)
+}
+
 /// `ui.danger("Plugin not found: <selector>")`, exit code 1.
 fn danger_not_found(selector: &str) -> Printed {
-    let mut out = Printed::ui();
+    let mut out = Printed::styled();
     out.danger(&format!("Plugin not found: {selector}"));
     out.code = 1;
     out
@@ -999,7 +1003,7 @@ fn danger_not_found(selector: &str) -> Printed {
 /// `plugin publish <plugin>` (`handlePluginPublishCommand`) for a plugin not in the library.
 pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let name = first_arg(call)?;
-    if !ctx.answers(true) || !missing(ctx, name, false)? {
+    if !ctx.answers(uncolored()) || !missing(ctx, name, false)? {
         return None;
     }
     Some(danger_not_found(name))
