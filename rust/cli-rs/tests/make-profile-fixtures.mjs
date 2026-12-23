@@ -89,6 +89,7 @@ const usable = [
   attach(P("PIN"), R("DPN"), 0), attach(P("MIS"), R("DMS"), 0), attach(P("PUB"), R("DPB"), 0), attach(P("MCP"), R("SRV"), 0), attach(P("MCP"), R("LNT"), 1),
 ].join("\n");
 
+const LONG_RULE = `UPDATE resources SET name = '${"x".repeat(300)}' WHERE type = 'rule';`;
 const pointer = (name) => ({ ".harnesstap/active-profile.json": `${JSON.stringify({ name }, null, 2)}\n` });
 const states = {
   nodb: {},
@@ -149,6 +150,12 @@ const states = {
   "st-stack": { sql: usable, applied: [["profile", "use", "work"]], then: `DELETE FROM plugin_resources WHERE resource_id = '${R("DTE")}';` },
   "st-work": { sql: usable, applied: [["profile", "use", "work"]] },
   "st-host": { sql: usable, applied: [servers], edits: { ".cursor/skills-cursor/lint/SKILL.md": "---\nname: lint\n---\n" } },
+  // `profile switch` when an apply fails once files are written (a rule whose file name is too
+  // long), with a profile to go back to, without one, and with one that is gone.
+  "go-long": { sql: usable, applied: [servers], then: LONG_RULE },
+  "go-long-first": { sql: `${usable}\n${LONG_RULE}` },
+  "go-long-ghost": { sql: `${usable}\n${LONG_RULE}`, files: pointer("ghost") },
+  "go-pinned": { sql: usable, files: pointer("pinned") },
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -171,6 +178,7 @@ const statusSome = [c(status), c([...status, "--check"]), c([...status, "--depth
 const pv = (...rest) => c(["profile", "preview", ...rest]);
 const use = (name, ...rest) => c(["profile", "use", name, "--dry-run", ...rest]);
 const go = (name, ...rest) => c(["profile", "use", name, ...rest]);
+const sw = (name, ...rest) => c(["profile", "switch", name, ...rest]);
 const both = ["--scope", "both"];
 const asJson = ["--format", "json"];
 const argvs = {
@@ -269,7 +277,40 @@ const argvs = {
   "st-stack": statusSome,
   "st-work": [...statusSome, c([...status, "--harness", "cursor"])],
   "st-host": statusSome,
+  "go-long": [sw("work"), sw("work", ...asJson), go("work")],
+  "go-long-first": [sw("work"), sw("work", ...asJson)],
+  "go-long-ghost": [sw("work"), sw("work", ...asJson)],
+  "go-pinned": [sw("servers"), sw("missing-dep"), go("servers"), sw("servers", "--dry-run")],
 };
+// `profile switch` in the states of `profile use` above.
+const switches = {
+  use: [
+    ...["work", "servers", "stack@1.0.0", "missing-dep", "pinned", "empty", "nope", P("WRK")].map((n) => sw(n, "--dry-run")), sw("work", "--dry-run", ...asJson), sw("missing-dep", "--dry-run", ...asJson),
+    ...colored(["profile", "switch", "work", "--dry-run"]),
+  ],
+  "use-mine": ["cancel", "replace", "skip"].flatMap((p) => [sw("servers", "--dry-run", "--on-conflict", p), sw("servers", "--dry-run", "--on-conflict", p, ...asJson)]),
+  "use-applied": [sw("servers", "--dry-run"), sw("missing-dep", "--dry-run"), sw("missing-dep", "--dry-run", ...asJson)],
+  "use-locked": [sw("work"), sw("work", ...asJson), sw("work", "--dry-run"), sw("nope")],
+  go: [
+    ...["work", "team", "servers", "shared", "plain", "missing-dep", "pinned", "published-dep", "stack@1.0.0", "nope", P("WRK")].map((n) => sw(n)),
+    sw("work", ...asJson), sw("work", "--format=json"), sw("work", "--format", "human", "--format", "json"), sw("missing-dep", ...asJson), sw("published-dep", "--no-pull"), sw("work", "--harness", "cursor"),
+    sw("work", "--harness", "bogus"), sw("work", "--on-conflict", "bogus"), sw("work", "--on-conflict", "prompt"), sw("work", "--no-interactive"), sw("work", "--changes", "bogus"),
+    ...colored(["profile", "switch", "work"]),
+  ],
+  "go-mine": ["cancel", "replace", "skip"].flatMap((p) => [sw("servers", "--on-conflict", p), sw("servers", "--on-conflict", p, ...asJson)]).concat([sw("servers")]),
+  "go-applied": [
+    sw("servers"), sw("servers", ...asJson), sw("work"), sw("work", ...asJson), sw("team"), sw("stack@1.0.0", ...asJson), sw("servers@1.0.0"), sw("servers@1.0.0", ...asJson),
+    sw("missing-dep"), sw("missing-dep", ...asJson), sw("missing-dep", "--on-conflict", "replace"), sw("work", "--harness", "bogus"), sw("work", "--harness", "bogus", ...asJson), sw("pinned"),
+  ],
+  "go-edited": [
+    sw("servers"), sw("team"), sw("team", ...asJson), sw("team", "--changes", "discard"), sw("team", "--changes", "discard", ...asJson), sw("team", "--changes", "discard", "--force-remove"), sw("team", "--changes", "nope"),
+    sw("missing-dep", "--changes", "discard"), sw("missing-dep", "--changes", "discard", "--on-conflict", "cancel"), sw("missing-dep", "--changes", "discard", "--on-conflict", "skip", ...asJson),
+  ],
+  "go-ghost": [sw("work"), sw("missing-dep"), sw("missing-dep", ...asJson)],
+  "go-missing": [sw("work"), sw("missing-dep")],
+  "go-signed": [sw("work"), sw("missing-dep", ...asJson)],
+};
+for (const [state, list] of Object.entries(switches)) argvs[state].push(...list);
 
 function normHome(text, home) {
   for (const from of [realpathSync(home), home]) text = text.split(from).join("$HOME");

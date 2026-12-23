@@ -89,20 +89,52 @@ pub(crate) fn basename(path: &str) -> String {
     trimmed.rsplit('/').next().unwrap_or("").to_owned()
 }
 
+/// The errnos whose number is not the same on Linux and macOS.
+#[cfg(target_os = "macos")]
+mod errno {
+    pub const ELOOP: i32 = 62;
+    pub const ENAMETOOLONG: i32 = 63;
+    pub const ENOTEMPTY: i32 = 66;
+}
+#[cfg(not(target_os = "macos"))]
+mod errno {
+    pub const ENAMETOOLONG: i32 = 36;
+    pub const ENOTEMPTY: i32 = 39;
+    pub const ELOOP: i32 = 40;
+}
+
+/// Node's code and text (libuv's `uv_strerror`) for an error of the file system; `None` for one
+/// not listed here.
+fn node_code(e: &std::io::Error) -> Option<(&'static str, &'static str)> {
+    Some(match e.raw_os_error()? {
+        1 => ("EPERM", "operation not permitted"),
+        2 => ("ENOENT", "no such file or directory"),
+        5 => ("EIO", "i/o error"),
+        13 => ("EACCES", "permission denied"),
+        16 => ("EBUSY", "resource busy or locked"),
+        17 => ("EEXIST", "file already exists"),
+        18 => ("EXDEV", "cross-device link not permitted"),
+        20 => ("ENOTDIR", "not a directory"),
+        21 => ("EISDIR", "illegal operation on a directory"),
+        22 => ("EINVAL", "invalid argument"),
+        24 => ("EMFILE", "too many open files"),
+        28 => ("ENOSPC", "no space left on device"),
+        30 => ("EROFS", "read-only file system"),
+        errno::ENAMETOOLONG => ("ENAMETOOLONG", "name too long"),
+        errno::ENOTEMPTY => ("ENOTEMPTY", "directory not empty"),
+        errno::ELOOP => ("ELOOP", "too many symbolic links encountered"),
+        _ => return None,
+    })
+}
+
+/// Whether [`node_error`] words this error as Node does.
+pub fn is_node_error(e: &std::io::Error) -> bool {
+    node_code(e).is_some()
+}
+
 /// Node's message for a failed file system call: `CODE: description, syscall 'path'`.
 pub fn node_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
-    let (code, text) = match e.raw_os_error() {
-        Some(2) => ("ENOENT", "no such file or directory"),
-        Some(13) => ("EACCES", "permission denied"),
-        Some(1) => ("EPERM", "operation not permitted"),
-        Some(17) => ("EEXIST", "file already exists"),
-        Some(20) => ("ENOTDIR", "not a directory"),
-        Some(21) => ("EISDIR", "illegal operation on a directory"),
-        Some(39) => ("ENOTEMPTY", "directory not empty"),
-        Some(18) => ("EXDEV", "cross-device link not permitted"),
-        Some(40) => ("ELOOP", "too many symbolic links encountered"),
-        _ => ("EIO", "i/o error"),
-    };
+    let (code, text) = node_code(e).unwrap_or(("EIO", "i/o error"));
     if syscall == "read" {
         // Node's read errors (readFileSync on a folder) carry no path.
         return format!("{code}: {text}, {syscall}");
@@ -204,6 +236,7 @@ pub(crate) fn read_dir_names(dir: &str) -> std::io::Result<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
+    use super::errno;
     use super::{dirname, node_error};
 
     #[test]
@@ -237,9 +270,20 @@ mod tests {
             (17, "EEXIST: file already exists, lstat '/x'"),
             (20, "ENOTDIR: not a directory, lstat '/x'"),
             (21, "EISDIR: illegal operation on a directory, lstat '/x'"),
-            (39, "ENOTEMPTY: directory not empty, lstat '/x'"),
+            (
+                errno::ENOTEMPTY,
+                "ENOTEMPTY: directory not empty, lstat '/x'",
+            ),
             (18, "EXDEV: cross-device link not permitted, lstat '/x'"),
-            (40, "ELOOP: too many symbolic links encountered, lstat '/x'"),
+            (
+                errno::ELOOP,
+                "ELOOP: too many symbolic links encountered, lstat '/x'",
+            ),
+            (
+                errno::ENAMETOOLONG,
+                "ENAMETOOLONG: name too long, lstat '/x'",
+            ),
+            (30, "EROFS: read-only file system, lstat '/x'"),
         ] {
             let e = std::io::Error::from_raw_os_error(errno);
             assert_eq!(node_error(&e, "lstat", "/x"), want);
