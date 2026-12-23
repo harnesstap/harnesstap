@@ -156,7 +156,9 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // The wizard, then the completion and catalog prompts, which `--interactive` alone asks for.
     let asks = flag("interactive") && !format_json && host.stdin_is_tty() && host.stdout_is_tty();
     if (asks && !ctx.args.iter().any(|a| a == "--no-interactive"))
-        || (wizard(ctx, format_json) && (flag("interactive") || missing))
+        || (wizard(ctx, format_json)
+            && (flag("interactive") || missing)
+            && output_format(call).is_ok())
     {
         return None;
     }

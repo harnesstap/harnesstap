@@ -94,8 +94,8 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    let mut out = Printed::ui();
-    out.themed = !json;
+    let mut out = Printed::styled();
+    out.themed &= !json;
     if !json {
         out.muted(&format!("→ project {root}"));
     }

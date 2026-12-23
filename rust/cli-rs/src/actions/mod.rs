@@ -309,10 +309,10 @@ pub enum Progress {
     Off,
     /// ora is not interactive (`TERM=dumb`, `CI`, stderr off a terminal): the text was a line.
     Line,
-    /// A drawn frame, this many rows high.
+    /// A drawn frame and how many rows it is high.
     // ponytail: one frame, never animated. Rust prints once the action is over, so nobody would
     // see it turn; write to the terminal as the action runs if one gets slow enough to matter.
-    Frame(usize),
+    Frame(String, usize),
 }
 
 /// `createProgress`. An action that calls it checks [`Ctx::draws_progress`] before it writes.
@@ -334,13 +334,21 @@ impl Printed {
             0 => "\u{280b}",
             _ => "\x1b[36m\u{280b}\x1b[39m",
         };
-        self.stderr.push_str(&format!(
-            "\x1b[?25l\x1b[?2026h\x1b[1G{frame} {text}\x1b[?2026l"
-        ));
+        let frame = format!("\x1b[?2026h\x1b[1G{frame} {text}\x1b[?2026l");
+        self.stderr.push_str(&format!("\x1b[?25l{frame}"));
         self.stderr.cursor_hidden = true;
         let columns = theme().columns.map_or(80, |c| c.max(1) as usize);
         let rows = (ui_rs::width::string_width(text) + 2).div_ceil(columns);
-        Progress::Frame(rows.max(1))
+        Progress::Frame(frame, rows.max(1))
+    }
+
+    /// `console.warn(line)` while `progress` runs: ora writes above its frame.
+    fn warn_above(&mut self, progress: &Progress, line: &str) {
+        let line = match progress {
+            Progress::Frame(frame, rows) => format!("{}{line}\n{frame}", cleared(*rows)),
+            _ => format!("{line}\n"),
+        };
+        self.stderr.push_str(&line);
     }
 
     /// `createProgress(text)`, then `stop()` before `printed`, which follows it.
@@ -369,12 +377,15 @@ impl Printed {
 
     /// `stop()`: the frame is cleared.
     fn stop(&mut self, progress: Progress) {
-        if let Progress::Frame(rows) = progress {
-            let above = "\x1b[1A\x1b[0K".repeat(rows - 1);
-            self.stderr
-                .push_str(&format!("\x1b[1G\x1b[0K{above}\x1b[?25h"));
+        if let Progress::Frame(_, rows) = progress {
+            self.stderr.push_str(&format!("{}\x1b[?25h", cleared(rows)));
         }
     }
+}
+
+/// ora's `clear()` of a frame this many rows high.
+fn cleared(rows: usize) -> String {
+    format!("\x1b[1G\x1b[0K{}", "\x1b[1A\x1b[0K".repeat(rows - 1))
 }
 
 /// Lines printed through `ui` (`src/ui/status.ts`, `kv.ts`), styled with the run's theme.

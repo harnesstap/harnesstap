@@ -84,7 +84,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && (wizard(ctx, false) || !ctx.answers(uncolored())) {
+    if !json && (super::plugin::browses(call, ctx) || !ctx.answers(uncolored())) {
         return None;
     }
     let db = open(host)?;
@@ -694,7 +694,7 @@ fn claude_installs_readable(home: &str) -> bool {
 /// `profile use <name>` of a profile the library holds, or `profile switch` with the name typed
 /// as `switch_to`: for a real run, `maybeSyncActiveProfileBeforeSwitch`; then
 /// `useProfileCommand` or `switchProfile` under the apply lock, and its payload. Hands back,
-/// before any write, a conflict policy that prompts, names `failCaught` may reword, and what
+/// before any write, a conflict to prompt for, names `failCaught` may reword, and what
 /// [`dry_run_profile`] and [`apply_profile`] hold (host plugin pins, a dependency to pull).
 fn use_local(
     call: &ActionCall,
@@ -704,10 +704,12 @@ fn use_local(
     switch_to: Option<&str>,
     policy: &str,
 ) -> Option<Printed> {
+    // Asks about a conflict only: applied as a cancel, which writes nothing and hands back.
+    let prompts = policy == "prompt";
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let dry_run = flag("dryRun");
-    let mut out = Printed::ui();
-    // Before any write: a colored run goes to the original.
+    let mut out = Printed::styled();
+    // Before any write.
     if !ctx.answers(out.themed) || (switch_to.is_none() && reworded(&profile.name)) {
         return None;
     }
@@ -716,7 +718,7 @@ fn use_local(
         conflict_policy: match policy {
             "replace" => ConflictPolicy::Replace,
             "skip" => ConflictPolicy::Skip,
-            "cancel" => ConflictPolicy::Cancel,
+            "cancel" | "prompt" => ConflictPolicy::Cancel,
             _ => return None,
         },
         pull: Some(call.opts().get("pull") != Some(&Value::Bool(false))),
@@ -749,13 +751,14 @@ fn use_local(
         Err(LockRefused::Io(_)) => return None,
     };
     if let (Some(selector), Some(sigint)) = (switch_to, sigint) {
-        return switch_local(ctx, mctx, out, selector, &options, json, &sigint);
+        return switch_local(ctx, mctx, out, selector, &options, prompts, json, &sigint);
     }
     let mut warnings = Vec::new();
     let run = apply_or_dry_run(mctx, &profile.id, &options, &mut warnings);
     // The only ways back to the original: nothing is written by a held apply or a dry run.
     let run = match run {
         Err(ProfileApplyError::Held(_)) => return None,
+        Ok(run) if prompts && has_conflict(&run, dry_run) => return None,
         Err(ProfileApplyError::Thrown { message, .. }) if dry_run && reworded(&message) => {
             return None;
         }
@@ -765,6 +768,12 @@ fn use_local(
         out.stderr.push_str(&format!("{warning}\n"));
     }
     Some(report_use(ctx, out, run, &options, dry_run, json))
+}
+
+/// Whether an apply that cancels on conflicts met one, and so wrote nothing: a real one says it
+/// was cancelled, a dry run only lists them.
+fn has_conflict(run: &ProfileApply, dry_run: bool) -> bool {
+    run.cancelled || (dry_run && !run.conflicts.is_empty())
 }
 
 /// `applyProfilePlugin`: `plan_plugin_folders` is what a dry run of the CLI asks for.
@@ -893,29 +902,37 @@ fn apply_error_message(e: ProfileApplyError) -> String {
 /// `switchProfile` under the apply lock, and what `profile switch` prints of it: the target
 /// is applied by the name typed, as the original does (which refuses a shared profile it finds by
 /// its short name), and the profile active before is applied again when that fails. Hands back
-/// only before the first write: when the target is held, or when the profile to go back to would
-/// be, which a dry run finds out first. A Ctrl-C pressed by then cancels instead: the original
+/// only before the first write: when the target is held or has a conflict to prompt for, or when
+/// the profile to go back to would, which a dry run finds out first. A Ctrl-C pressed by then cancels instead: the original
 /// would never hear of it.
+#[allow(clippy::too_many_arguments)]
 fn switch_local(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     mut out: Printed,
     selector: &str,
     options: &ProfileApplyOptions,
+    prompts: bool,
     json: bool,
     sigint: &Sigint,
 ) -> Option<Printed> {
     let dry_run = options.plan_plugin_folders;
     let previous = active_profile_name(ctx)?;
     let back_to = previous.as_deref().filter(|p| *p != selector);
+    // What only the original can go on with, nothing being written.
+    let hands_back = |run: &Result<ProfileApply, ProfileApplyError>, dry_run: bool| match run {
+        Err(ProfileApplyError::Held(_)) => true,
+        Ok(run) => prompts && has_conflict(run, dry_run),
+        Err(ProfileApplyError::Thrown { .. }) => false,
+    };
     let back_to_is_held = back_to.filter(|_| !dry_run).is_some_and(|back_to| {
         let check = ProfileApplyOptions {
             plan_plugin_folders: true,
             ..*options
         };
-        matches!(
-            dry_run_profile(mctx, back_to, &check, &mut Vec::new()),
-            Err(ProfileApplyError::Held(_))
+        hands_back(
+            &dry_run_profile(mctx, back_to, &check, &mut Vec::new()),
+            true,
         )
     });
     let mut events = vec![
@@ -949,8 +966,8 @@ fn switch_local(
         }
     };
     let applied = use_unlocked(ctx, mctx, &mut out, selector, options);
-    if let Err(ProfileApplyError::Held(_)) = applied {
-        // Nothing is written by a held apply, so it can still be cancelled.
+    if hands_back(&applied, dry_run) {
+        // Nothing is written yet, so it can still be cancelled.
         if sigint.take() {
             events.push(
                 json!({ "step": "apply_home", "status": "cancelled", "profile_name": selector }),
@@ -998,9 +1015,10 @@ fn switch_local(
     let restored = use_unlocked(ctx, mctx, &mut out, back_to, options);
     ignored_sigint(&mut out);
     let restored = match restored {
+        // A dry run wrote nothing, so the original can still answer. After a real one, a conflict
+        // the failed apply itself made is not asked about: the restore fails.
+        restored if dry_run && hands_back(&restored, true) => return None,
         Ok(run) if !run.cancelled => run,
-        // A dry run wrote nothing, so the original can still answer.
-        Err(ProfileApplyError::Held(_)) if dry_run => return None,
         _ => {
             let message = format!(
                 "Failed to switch to profile \"{selector}\" and could not restore \"{back_to}\"."
@@ -1021,12 +1039,15 @@ fn switch_local(
     }
     let mut out = failed(
         out,
-        &format!("Failed to switch to profile {selector}: {error}"),
+        &format!(
+            "Failed to switch to profile {}: {error}",
+            theme().style(Token::Accent, selector)
+        ),
         &[],
     );
     out.info(&format!(
         "Restored previous profile {}.",
-        restored.profile_name
+        theme().style(Token::Accent, &restored.profile_name)
     ));
     Some(out)
 }
