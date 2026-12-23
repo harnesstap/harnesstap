@@ -1369,9 +1369,8 @@ fn status_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Handed back: a lockfile, an active profile or environment, a pending
-    // update, a linked project and a held plugin scan. Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 241);
+    // Handed back: a held plugin scan. Any other hand-back is a regression in what the port covers.
+    assert_eq!(answered, 329);
 }
 
 /// On a colored terminal, where Rust does not color, a human `status` goes to the original
@@ -2492,7 +2491,19 @@ fn colored_status_runs_match_the_original() {
         include_str!("fixtures/status-colored-runs.json"),
         "/tmp/ht-cli-status-colored-rs",
     );
-    assert_eq!(counts, (985, 375));
+    assert_eq!(counts, (1215, 510));
+}
+
+/// `tests/fixtures/status-tracked-runs.json` (`make-status-fixtures.mjs --tracked-only`): the
+/// same for a project `apply` and `profile use` wrote to, with drift, pins, lockfiles,
+/// environments and upstream checks.
+#[test]
+fn tracked_status_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/status-tracked-runs.json"),
+        "/tmp/ht-cli-status-tracked-rs",
+    );
+    assert_eq!(counts, (162, 45));
 }
 
 /// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,
@@ -6435,7 +6446,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 16] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6452,4 +6463,5 @@ const TTY_GROUPS: [(&str, &str, &str); 16] = tty_groups![
     "apply",
     "manifest-apply",
     "apply-local",
+    "status-tracked",
 ];

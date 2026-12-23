@@ -193,35 +193,127 @@ if (coloredOnly) {
     for (const [color, before = [], after = []] of settings) cases.push({ tree, state, args: [...before, ...args, ...after], color });
   }
 }
+// `--tracked-only` (tests/fixtures/status-tracked-runs.json, same format): a project `apply` and
+// `profile use` wrote to, then edited files, plugins, lockfiles, pins, environments and upstream
+// checks. `applied_at` is set in 2020: the date is then printed as such.
+const trackedOnly = process.argv.includes("--tracked-only");
+if (trackedOnly) {
+  const base = [
+    ["scan"], ["plugin", "create", "one"], ["plugin", "create", "two"],
+    ["plugin", "edit", "one", "--add", "skill:review"], ["plugin", "edit", "two", "--add", "agent:helper"],
+    ["profile", "create", "work"], ["profile", "create", "bare"], ["plugin", "edit", "work", "--add", "skill:review"],
+    ["environment", "create", "dev", "--blank"], ["environment", "edit", "dev", "--var", "A=b", "--var", "B=c"],
+  ];
+  const applied = [...base, ["apply", "one", "--harness", "claude-code"]];
+  // The first apply saves no snapshot to compare with; the second does.
+  const again = [...applied, ["apply", "two", "--harness", "claude-code,cursor"]];
+  const dated = "UPDATE project_plugins SET applied_at = '2020-01-02T03:04:05.000Z';";
+  const check = (name, status, range, major, dismissed = "") =>
+    `INSERT INTO upstream_checks (plugin_name, ref, local_version, latest_in_range, latest_major, status, checked_at, dismissed_version, message) VALUES ('${name}', '${name}@^1.0.0', '1.0.0', '${range}', '${major}', '${status}', '2026-01-01T00:00:00.000Z', '${dismissed}', '');`;
+  const profile = (name) => ({ ".harnesstap/active-profile.json": `${JSON.stringify({ name })}\n` });
+  const pin = (metadata) => `${dated} UPDATE resources SET metadata = '${JSON.stringify(metadata)}', namespace = '^1.0.0' WHERE type = 'plugin';`;
+  const depends = [...base, ["plugin", "add", "two", "--to", "one"], ["apply", "one", "--harness", "claude-code"]];
+  const lock = (text) => ({ "proj/apm.lock.yaml": text });
+  for (const key of Object.keys(states)) delete states[key];
+  Object.assign(states, {
+    scanned: { setup: base },
+    applied: { setup: applied, sql: dated },
+    twice: { setup: again, sql: dated },
+    modified: { setup: again, sql: dated, add: { "proj/.claude/agents/helper.md": "v2\n", "proj/.cursor/agents/helper.md": "v2\n", "proj/.claude/skills/review/SKILL.md": skill("review", " v2") } },
+    deleted: { setup: again, sql: dated, rm: ["proj/.claude"] },
+    library: { setup: [...again, ["plugin", "edit", "one", "--add", "agent:helper"]], sql: dated },
+    gone: { setup: applied, sql: `${dated} DELETE FROM project_plugins; DELETE FROM snapshots;` },
+    odd: { setup: again, sql: `${dated} UPDATE snapshots SET state = '{}';` },
+    noLock: { setup: applied, sql: dated, rm: ["proj/apm.lock.yaml"] },
+    depends: { setup: depends, sql: dated },
+    pinSynced: { setup: depends, sql: pin({ resolved_version: "1.0.0", version_constraint: "^1.0.0" }) },
+    pinStale: { setup: depends, sql: pin({ resolved_version: "3.0.0", version_constraint: "^1.0.0" }) },
+    lockVersions: { setup: depends, sql: dated, add: lock('lockfile_version: "1"\nroot: one\nresource_map_hash: x\nplugins:\n  - name: two\n    version: 0.9.0\n  - name: old\n    version: 1.0.0\n') },
+    lockAdded: { setup: depends, sql: dated, add: lock('lockfile_version: "1"\nroot: one\nresource_map_hash: x\nplugins: []\n') },
+    lockGone: { setup: base, add: lock('lockfile_version: "1"\nroot: lost\nplugins:\n  - name: two\n    version: 0.9.0\n') },
+    lockBad: { setup: base, add: lock("- a\n") },
+    lockOld: { setup: base, add: lock('lockfile_version: "9"\n') },
+    profileWork: { setup: applied, sql: dated, add: profile("work") },
+    profileUsed: { setup: [...applied, ["profile", "use", "work", "--harness", "claude-code"]], sql: dated },
+    profileBare: { setup: base, add: profile("bare") },
+    profileMissing: { setup: base, add: profile("lost") },
+    profilePlugin: { setup: base, add: profile("one") },
+    environment: { setup: [...applied, ["environment", "use", "dev"]], sql: `${dated} INSERT INTO environment_secret_refs (environment_id, key, provider, ref) SELECT id, 'TOKEN', 'env', 'HT_TOKEN' FROM environments WHERE name = 'dev';` },
+    environmentFile: { setup: applied, sql: dated, add: {
+      ".harnesstap/active-environment": "own\n",
+      ".harnesstap/environments/own.json": '{"values":{"Z":"1","2":"x","A":"y"},"secret_refs":{"S":{"provider":"env","ref":"S"}}}\n',
+    } },
+    environmentDefault: { setup: applied, sql: `${dated} UPDATE plugins SET default_environment_id = (SELECT id FROM environments WHERE name = 'dev') WHERE name = 'one';` },
+    upstream: { setup: base, sql: check("two", "update", "1.1.0", "1.1.0") },
+    upstreamMany: { setup: base, add: profile("work"), sql: [
+      check("a", "major", "1.0.0", "2.0.0"), check("b", "update", "1.2.0", "1.2.0"), check("c", "update", "1.3.0", "1.3.0", "1.3.0"),
+      check("d", "update", "1.4.0", "1.4.0", "1.3.0"), check("e", "major", "1.0.0", "3.0.0", "3.0.0"), check("f", "major", "1.0.0", "4.0.0", "3.0.0"),
+      check("g", "update", "1.1.0", "1.1.0"), check("h", "update", "1.1.0", "1.1.0"), check("i", "current", "1.0.0", "1.0.0"), check("j", "update", "1.9.0", "1.9.0"),
+    ].join(" ") },
+  });
+  trees.origin["proj/.claude/skills/review/SKILL.md"] = trees.claude["proj/.claude/skills/review/SKILL.md"];
+  trees.origin["proj/.claude/agents/helper.md"] = trees.claude["proj/.claude/agents/helper.md"];
+  cases.length = 0;
+  const colored = { NO_COLOR: null, FORCE_COLOR: "3" };
+  for (const state of Object.keys(states)) {
+    for (const args of [["status"], ["status", "--format", "json"], ["status", "--check"], ["status", "--check", "--format", "json"]]) {
+      cases.push({ tree: "claude", state, args, color: {} });
+      if (!args.includes("json")) cases.push({ tree: "claude", state, args, color: colored });
+      if (["applied", "modified", "environment"].includes(state)) cases.push({ tree: "origin", state, args, color: {} });
+    }
+  }
+}
+const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : null;
 const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
 let next = 0;
+async function prepare(home, tree, def) {
+  mkdirSync(join(home, "proj"), { recursive: true });
+  writeFiles(home, trees[tree]);
+  for (const setup of def.setup ?? []) await sandboxed(home, setup);
+  if (def.sql && existsSync(join(home, ".harnesstap", "harnesstap.db"))) {
+    const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+    db.exec(def.sql);
+    db.close();
+  }
+  // Edits only to the files the tree has; `add` files always.
+  writeFiles(home, Object.fromEntries(Object.entries(def.post ?? {}).filter(([p]) => p in trees[tree])));
+  writeFiles(home, def.add);
+  for (const path of def.rm ?? []) rmSync(join(home, path), { recursive: true, force: true });
+  return snapshot(home, normHome);
+}
+// `--tracked-only` compares the library's order, which two setups in one millisecond may give
+// differently: the runs of a state then share one home (`status` leaves it unchanged).
+async function sharedWorker(groups) {
+  for (let group = groups.pop(); group; group = groups.pop()) {
+    const { tree, state } = cases[group[0]];
+    const home = join(BASE, String(group[0]));
+    const before = await prepare(home, tree, states[state]);
+    befores[`${tree}/${state}`] = before;
+    const unchanged = JSON.stringify(snapshot(home, normAll));
+    for (const i of group) {
+      const { args, color } = cases[i];
+      const out = await sandboxed(home, args, color);
+      if (JSON.stringify(snapshot(home, normAll)) !== unchanged) throw new Error(`${state} ${args.join(" ")} wrote`);
+      results[i] = { state: `${tree}/${state}`, args, env: color, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
+    }
+    rmSync(home, { recursive: true, force: true });
+  }
+}
 async function worker() {
   while (next < cases.length) {
     const i = next++;
     const { tree, state, args, color } = cases[i];
-    const def = states[state];
     const home = join(BASE, String(i));
-    mkdirSync(join(home, "proj"), { recursive: true });
-    writeFiles(home, trees[tree]);
-    for (const setup of def.setup ?? []) await sandboxed(home, setup);
-    if (def.sql && existsSync(join(home, ".harnesstap", "harnesstap.db"))) {
-      const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
-      db.exec(def.sql);
-      db.close();
-    }
-    // Edits only to the files the tree has; `add` files always.
-    writeFiles(home, Object.fromEntries(Object.entries(def.post ?? {}).filter(([p]) => p in trees[tree])));
-    writeFiles(home, def.add);
-    for (const path of def.rm ?? []) rmSync(join(home, path), { recursive: true, force: true });
-    const before = snapshot(home, normHome);
+    const before = await prepare(home, tree, states[state]);
     const unchanged = JSON.stringify(snapshot(home, normAll));
     const out = await sandboxed(home, args, color);
     const after = snapshot(home, normAll);
     const changed = JSON.stringify(after) === unchanged ? null : after;
     const output = { stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
-    if (coloredOnly) {
+    if (oneFile) {
+      // Every run of a state starts from the first one's files and rows.
       befores[`${tree}/${state}`] ??= before;
       results[i] = { state: `${tree}/${state}`, args, env: color, ...output, ...(changed ? { after: changed } : {}) };
     } else {
@@ -230,12 +322,13 @@ async function worker() {
     rmSync(home, { recursive: true, force: true });
   }
 }
-await Promise.all(Array.from({ length: 8 }, worker));
+const groups = Object.values(Object.groupBy(cases.keys(), (i) => `${cases[i].tree}/${cases[i].state}`));
+await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : worker));
 rmSync(BASE, { recursive: true, force: true });
-if (coloredOnly) {
+if (oneFile) {
   if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
-  writeFileSync(join(here, "fixtures", "status-colored-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
-  console.log(`${results.length} runs in status-colored-runs.json`);
+  writeFileSync(join(here, "fixtures", oneFile), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+  console.log(`${results.length} runs in ${oneFile}`);
 } else {
   writeFileSync(join(here, "fixtures", "status-runs.json"), `${JSON.stringify(results, null, 1)}\n`);
   console.log(`${results.length} status runs`);
