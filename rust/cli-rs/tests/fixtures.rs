@@ -2265,6 +2265,25 @@ struct ColoredStateRun {
     code: u8,
     /// Absent when the original left every file and row as it found them.
     after: Option<Value>,
+    /// In place of `after`, the files and tables that changed (null: gone).
+    #[serde(default)]
+    patch: Option<Value>,
+}
+
+/// `before` with a recorded `patch` applied.
+fn patched(before: &Value, patch: &Value) -> Value {
+    let mut after = before.clone();
+    for (part, changes) in patch.as_object().unwrap() {
+        let entries = after[part].as_object_mut().unwrap();
+        for (key, value) in changes.as_object().unwrap() {
+            if value.is_null() {
+                entries.remove(key);
+            } else {
+                entries.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    sorted(after)
 }
 
 #[derive(Deserialize)]
@@ -2326,7 +2345,11 @@ fn replay_state_runs(
                     ));
                 }
                 // Plugin imports carry `imported_at`, so their hashes change with the clock.
-                let want = mask_imports(run.after.clone().unwrap_or_else(|| before.clone()));
+                let want = match &run.patch {
+                    Some(patch) => patched(&before, patch),
+                    None => run.after.clone().unwrap_or_else(|| before.clone()),
+                };
+                let want = mask_imports(want);
                 let after = mask_imports(after);
                 if after != want {
                     failures.push(format!(
@@ -4632,6 +4655,43 @@ fn catalog_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 89, "answered");
 }
 
+/// `tests/fixtures/plugin-library-runs.json` (`make-plugin-library-fixtures.mjs`): `plugin
+/// delete`, `cut`, `fork` and `rollback` on a library in use (an active profile applied to two
+/// harnesses, plugins cut and edited, marketplace and catalog plugins), in both formats and in
+/// color. Only an invalid `--format` the original throws past the action is handed back.
+#[test]
+fn plugin_library_runs_match_the_original() {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    let (answered, failures) = replay_state_runs(
+        &fixtures.states,
+        &fixtures.runs,
+        "/tmp/ht-cli-plugin-library-rs",
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<String> = fixtures
+        .runs
+        .iter()
+        .zip(&answered)
+        .filter(|(_, answered)| !**answered)
+        .map(|(run, _)| run.args.join(" "))
+        .collect();
+    assert_eq!(
+        handed_back,
+        [
+            "plugin cut mine --version 3.0.0 --format xml",
+            "plugin fork toolkit --as kit --format xml",
+            "plugin rollback mine --to 1.0.0 --yes --format xml",
+        ]
+    );
+}
+
 /// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not
 /// found" refusal of `plugin edit`, `publish`, `cut`, `fork`, `rollback`, `diff`, `doctor <name>`
 /// and `profile publish`, with no database, an empty one, a library (a profile, frozen and head
@@ -4707,8 +4767,8 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to edit, publish, cut, fork, roll back,
-    // diff or check it), a missing or empty name (the original may prompt), edit's
+    // A plugin the library holds (the original goes on to edit, publish, diff or check it), a
+    // missing or empty name (the original may prompt), edit's
     // `--hide`/`--unhide`, conflicting options, a `--type` outside a scripting edit or not an
     // attachment type, `publish plan`, an invalid `--format` the original throws past the
     // action, a `diff` side that is a package path or exists, a `doctor` name the original
@@ -4729,43 +4789,30 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin edit mine --add x --type skill",
             "[lib] plugin edit mine",
             "[lib] plugin publish mine",
-            "[lib] plugin cut mine --version 9.0.0",
-            "[lib] plugin fork mine",
-            "[lib] plugin rollback mine --to 1.0.0",
             "[lib] plugin diff mine other",
             "[lib] plugin doctor mine",
             "[lib] profile publish mine",
             "[lib] plugin edit stack --add x --type skill",
             "[lib] plugin edit stack",
             "[lib] plugin publish stack",
-            "[lib] plugin cut stack --version 9.0.0",
-            "[lib] plugin fork stack",
-            "[lib] plugin rollback stack --to 1.0.0",
             "[lib] plugin diff stack other",
             "[lib] plugin doctor stack",
             "[lib] profile publish stack",
             "[lib] plugin edit stack@1.0.0 --add x --type skill",
             "[lib] plugin edit stack@1.0.0",
             "[lib] plugin publish stack@1.0.0",
-            "[lib] plugin cut stack@1.0.0 --version 9.0.0",
-            "[lib] plugin fork stack@1.0.0",
-            "[lib] plugin rollback stack@1.0.0 --to 1.0.0",
             "[lib] plugin diff stack@1.0.0 other",
             "[lib] plugin doctor stack@1.0.0",
             "[lib] profile publish stack@1.0.0",
             "[lib] plugin edit stack@^1.0.0 --add x --type skill",
             "[lib] plugin edit stack@^1.0.0",
             "[lib] plugin publish stack@^1.0.0",
-            "[lib] plugin cut stack@^1.0.0 --version 9.0.0",
             "[lib] plugin diff stack@^1.0.0 other",
             "[lib] plugin doctor stack@^1.0.0",
             "[lib] profile publish stack@^1.0.0",
             "[lib] plugin edit 01J0000000000000000PLUGMIN --add x --type skill",
             "[lib] plugin edit 01J0000000000000000PLUGMIN",
             "[lib] plugin publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin cut 01J0000000000000000PLUGMIN --version 9.0.0",
-            "[lib] plugin fork 01J0000000000000000PLUGMIN",
-            "[lib] plugin rollback 01J0000000000000000PLUGMIN --to 1.0.0",
             "[lib] plugin diff 01J0000000000000000PLUGMIN other",
             "[lib] plugin doctor 01J0000000000000000PLUGMIN",
             "[lib] profile publish 01J0000000000000000PLUGMIN",
@@ -4774,9 +4821,6 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin edit café --add x --type skill",
             "[lib] plugin edit café",
             "[lib] plugin publish café",
-            "[lib] plugin cut café --version 9.0.0",
-            "[lib] plugin fork café",
-            "[lib] plugin rollback café --to 1.0.0",
             "[lib] plugin diff café other",
             "[lib] plugin doctor café",
             "[lib] profile publish café",
@@ -4803,23 +4847,18 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pkg] plugin doctor nope",
             "[pkg] plugin edit pkg --add x --type skill",
             "[pkg] plugin edit pkg",
             "[pkg] plugin publish pkg",
-            "[pkg] plugin cut pkg --version 9.0.0",
-            "[pkg] plugin fork pkg",
-            "[pkg] plugin rollback pkg --to 1.0.0",
             "[pkg] plugin diff pkg other",
             "[pkg] plugin doctor pkg",
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 136, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 157, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
