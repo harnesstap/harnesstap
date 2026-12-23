@@ -20,6 +20,11 @@ fn hex(digest: &[u8]) -> String {
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// `createHash("sha256").update(bytes).digest("hex")`.
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    hex(&Sha256::digest(bytes))
+}
+
 /// `hashGeneratedContent`: `sha256:` and the hex digest of the normalized text.
 pub fn hash_generated_content(content: &str) -> String {
     let digest = Sha256::digest(normalize_line_endings_and_trailing_newlines(content).as_bytes());
