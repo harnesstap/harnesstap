@@ -3786,7 +3786,8 @@ fn profile_runs_match_the_original() {
     // of an untagged plugin in human output once harnesses are registered, and in the home scope
     // with Cursor's own skills; `use` (and `--dry-run`) of an ambiguous name, of `empty`, of a profile
     // that pins a host plugin, with an option thrown past the action, a policy that prompts, or
-    // colors; a real `use` with `--changes save` or `stash`, and where the status read fails.
+    // colors; a real `use` with `--changes save` or `stash`, and where the status read fails; `switch`
+    // in the same cases, or when the profile it would go back to is held.
     assert_eq!(
         handed_back,
         [
@@ -3852,6 +3853,11 @@ fn profile_runs_match_the_original() {
             "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[use] profile use work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[use] profile use work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[use] profile switch pinned --dry-run",
+            "[use] profile switch empty --dry-run",
+            "[use] profile switch work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[use] profile switch work --dry-run {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[use] profile switch work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[use-mine] profile use servers --dry-run --on-conflict prompt",
             "[use-mine] profile use servers --dry-run --on-conflict prompt --format json",
             "[go] profile use pinned",
@@ -3861,10 +3867,20 @@ fn profile_runs_match_the_original() {
             "[go] profile use work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile use work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[go] profile use work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[go] profile switch pinned",
+            "[go] profile switch work --on-conflict bogus",
+            "[go] profile switch work --on-conflict prompt",
+            "[go] profile switch work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
+            "[go] profile switch work {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[go] profile switch work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
+            "[go] profile switch work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[go-applied] profile switch pinned",
             "[go-edited] profile use team --changes save",
             "[go-edited] profile use team --changes stash",
             "[go-missing] profile use work",
             "[go-missing] profile use missing-dep",
+            "[go-missing] profile switch work",
+            "[go-missing] profile switch missing-dep",
             "[go-broken] profile use servers",
             "[go-broken] profile use team",
             "[go-broken] profile use team --changes discard",
@@ -3880,9 +3896,13 @@ fn profile_runs_match_the_original() {
             "[st-work] profile status --harness cursor",
             "[st-host] profile status",
             "[st-host] profile status --check",
+            "[go-pinned] profile switch servers",
+            "[go-pinned] profile switch missing-dep",
+            "[go-pinned] profile use servers",
+            "[go-pinned] profile switch servers --dry-run",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 329, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 412, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -4015,12 +4035,7 @@ fn catalog_lookup_runs_match_the_original() {
         "apply acme/x {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
     ];
     expected.extend(published.iter().map(|argv| format!("[nodb] {argv}")));
-    expected.extend(
-        ["profile switch work"]
-            .iter()
-            .chain(&published)
-            .map(|argv| format!("[lib] {argv}")),
-    );
+    expected.extend(published.iter().map(|argv| format!("[lib] {argv}")));
     for state in ["accounts", "registered", "no-public"] {
         for argv in [
             "apply team-base",
@@ -4075,7 +4090,7 @@ fn catalog_lookup_runs_match_the_original() {
     ]);
     assert_eq!(handed_back, expected);
     assert_eq!(default_url, 3);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 139, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
 }
 
 #[derive(Deserialize)]
@@ -5499,7 +5514,7 @@ fn profile_use_that_fails_midway_is_not_handed_back() {
             outcome => {
                 let shown = format!("{outcome:?}");
                 assert!(shown.contains("code: 1"), "{shown}");
-                assert!(shown.contains("File name too long"), "{shown}");
+                assert!(shown.contains("ENAMETOOLONG: name too long"), "{shown}");
             }
         }
         assert_ne!(

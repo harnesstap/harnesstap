@@ -777,7 +777,7 @@ pub fn materialize_files(
 /// An error from `fs-layer-rs` as the original throws it (`Error: ...`), or held when this port
 /// does not know Node's wording for it.
 fn layer_error(message: String) -> String {
-    const KNOWN: [&str; 8] = [
+    const KNOWN: [&str; 16] = [
         "ENOENT:",
         "EACCES:",
         "EPERM:",
@@ -785,6 +785,14 @@ fn layer_error(message: String) -> String {
         "ENOTDIR:",
         "EISDIR:",
         "ELOOP:",
+        "ENAMETOOLONG:",
+        "ENOTEMPTY:",
+        "EXDEV:",
+        "EBUSY:",
+        "EINVAL:",
+        "EMFILE:",
+        "ENOSPC:",
+        "EROFS:",
         "Refusing ",
     ];
     if message.starts_with(HELD_PREFIX) {
@@ -796,16 +804,6 @@ fn layer_error(message: String) -> String {
     }
 }
 
-/// A failed file system call as Node words it, or held for an error this port cannot word.
-fn fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
-    match e.raw_os_error() {
-        Some(1 | 2 | 13 | 17 | 20 | 21 | 40) => {
-            format!("Error: {}", fs_layer_rs::node_error(e, syscall, path))
-        }
-        _ => node_fs_error(e, syscall, path),
-    }
-}
-
 /// `readFileSync(path)`, failing as Node does.
 fn read_bytes(path: &str) -> JsResult<Vec<u8>> {
     fs::read(path).map_err(|e| {
@@ -814,7 +812,7 @@ fn read_bytes(path: &str) -> JsResult<Vec<u8>> {
         } else {
             "open"
         };
-        fs_error(&e, syscall, path)
+        node_fs_error(&e, syscall, path)
     })
 }
 
@@ -860,7 +858,7 @@ fn write_serialized_file(
         .map_err(layer_error);
     }
     let dir = dirname(full_path);
-    fs::create_dir_all(&dir).map_err(|e| fs_error(&e, "mkdir", &dir))?;
+    fs::create_dir_all(&dir).map_err(|e| node_fs_error(&e, "mkdir", &dir))?;
     // `backUpSharedConfigBeforeRewrite`: a config shared with the user and other tools is backed
     // up before an apply changes it.
     if is_mergeable_host_config_path(path) && exists && read_bytes(full_path)? != bytes {
@@ -873,7 +871,7 @@ fn write_serialized_file(
     } else {
         None
     };
-    fs::write(full_path, &bytes).map_err(|e| fs_error(&e, "open", full_path))?;
+    fs::write(full_path, &bytes).map_err(|e| node_fs_error(&e, "open", full_path))?;
     if let Some(mode) = file_mode(file) {
         // Some file systems do not support chmod.
         let _ = fs::set_permissions(full_path, fs::Permissions::from_mode(mode));
