@@ -162,6 +162,13 @@ fn home_with(files: &BTreeMap<String, String>) -> Home {
     for (path, text) in files {
         write(&format!("{home}/{path}"), text);
     }
+    // A test never clones from the network.
+    let only_files = "[protocol]\n\tallow = never\n[protocol \"file\"]\n\tallow = always\n";
+    let own = files.get(".gitconfig").map_or("", String::as_str);
+    write(
+        &format!("{home}/.gitconfig"),
+        &format!("{own}\n{only_files}"),
+    );
     Home(home)
 }
 
@@ -389,4 +396,46 @@ fn a_refresh_reads_and_writes_only_inside_its_checkout() {
         stderr.contains("../up: The marketplace name is not a folder name."),
         "{stderr}"
     );
+}
+
+/// Folders linked into each other are read up to a limit, then that marketplace alone is
+/// refused.
+#[test]
+fn links_that_lead_back_are_read_up_to_a_limit() {
+    let _folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = std::fs::remove_dir_all(BASE);
+    let skill = "---\nname: fine\ndescription: Fine\n---\n";
+    let manifest = json!({ "plugins": [{ "name": "p", "source": "p" }] }).to_string();
+    let repo = |links: &[&str]| {
+        let mut repo = json!({
+            ".claude-plugin/marketplace.json": manifest,
+            "p/skills/fine/SKILL.md": skill,
+            "p/skills/deep/note.md": "x",
+        });
+        for link in links {
+            repo[format!("p/skills/deep/{link}")] = json!({ "link": ".." });
+        }
+        json!({ "main": repo })
+    };
+    make_repo("one", repo(&["a"]).as_object().unwrap());
+    make_repo("many", repo(&["a", "b", "c"]).as_object().unwrap());
+    let entry = |name: &str, repo: &str| json!({ "name": name, "url": format!("{BASE}/repos/{repo}.git"), "platforms": ["claude-code"] });
+    // `cursor-public` is there by default, with a URL on the network.
+    let config = json!({ "plugins": { "marketplaces": [
+        entry("many", "many"), entry("one", "one"), entry("cursor-public", "one"),
+    ] } });
+    let files = [(".harnesstap/config.jsonc".to_string(), config.to_string())];
+    let mut home = home_with(&files.into());
+    let (_, stderr, code) =
+        answer(&mut home, &args("plugin search --refresh --format json")).expect("answered");
+    let after = cache_of(&home);
+    let _ = std::fs::remove_dir_all(BASE);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        stderr.contains("many: The marketplace has content that cannot be read."),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("one: "), "{stderr}");
+    assert!(after["one/catalog.json"].contains("\"fine\""));
+    assert!(!after.contains_key("many/catalog.json"));
 }

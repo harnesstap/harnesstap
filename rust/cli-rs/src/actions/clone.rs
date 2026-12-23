@@ -133,6 +133,26 @@ pub(super) struct Staged {
     pub(super) sha: String,
 }
 
+/// `url` as a message shows it: without the credentials a URL may hold (`https://user:pw@`).
+fn without_password(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let Some(at) = rest[..end].rfind('@') else {
+        return url.to_owned();
+    };
+    // The user of an `ssh:` URL is part of the address (`git@`).
+    let user = match rest[..at].split_once(':') {
+        _ if scheme.to_ascii_lowercase().starts_with("http") => "",
+        Some((user, _)) => &rest[..user.len() + 1],
+        None => return url.to_owned(),
+    };
+    let user = user.trim_end_matches(':');
+    let mark = if user.is_empty() { "" } else { "@" };
+    format!("{scheme}://{user}{mark}{}", &rest[at + 1..])
+}
+
 /// The clone and `rev-parse` of `refreshGitSource`: the staged checkout, or the error message.
 /// `None` when the staging folder cannot be made.
 pub(super) fn stage(
@@ -200,6 +220,7 @@ pub(super) fn stage_at(
         _ => {
             let _ = fs::remove_dir_all(staged);
             let error = error.to_lowercase();
+            let url = without_password(url);
             return Some(Err(match reference {
                 // `/not found|did not match|Remote branch .* not found/i`
                 Some(reference)
@@ -464,7 +485,23 @@ fn wait(mut child: Child, limit: Duration) -> Option<(bool, String)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{base64, config_parameters, sq_quote};
+    use super::{base64, config_parameters, sq_quote, without_password};
+
+    #[test]
+    fn messages_show_a_url_without_its_password() {
+        for (url, shown) in [
+            ("https://u:pw@a.test/x.git", "https://a.test/x.git"),
+            ("https://pw@a.test/x", "https://a.test/x"),
+            ("HTTPS://u:p@w@a.test?r=a@b", "HTTPS://a.test?r=a@b"),
+            ("ssh://git:pw@a.test/x", "ssh://git@a.test/x"),
+            ("ssh://git@a.test/x", "ssh://git@a.test/x"),
+            ("git@a.test:x/y.git", "git@a.test:x/y.git"),
+            ("https://a.test/x@y", "https://a.test/x@y"),
+            ("/srv/x.git", "/srv/x.git"),
+        ] {
+            assert_eq!(without_password(url), shown);
+        }
+    }
 
     #[test]
     fn the_token_follows_inherited_parameters_like_dash_c() {
