@@ -1,0 +1,1 @@
+{"error":"invalid_exclude","message":"Invalid hidden item \"rule:*\". Name one item exactly; patterns such as * are not supported."}

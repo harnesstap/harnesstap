@@ -24,6 +24,7 @@ mod health;
 mod inventory;
 mod library;
 mod library_inventory;
+mod library_plugins;
 mod library_resource_create;
 mod library_resource_delete_plan;
 mod library_resource_detail;
@@ -442,6 +443,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 profile_detail::detail_segment(path)?,
                 ctx,
             )?
+        }
+        (_, path) if library_plugins::owns(path) => {
+            library_plugins::handle_library_plugins(request, path, ctx)?
         }
         ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
