@@ -101,6 +101,8 @@ const register = [
   reg("acme/default", "--format", "json"), reg("caf\u00e9"), reg("acme//default"),
   c(["plugin", "catalog", "register", "acme/default"], { HARNESSTAP_TELEMETRY: "1" }),
   ...colored(["plugin", "catalog", "register", "a b"]),
+  ...[["auto-update"], ["auto-update", "--mode", "off"], ["catalog", "list"], ["catalog", "registered"], ["catalog", "disconnect", "org", "acme"], ["catalog", "disconnect", "plugin", "a/b/c"],
+    ["catalog", "unregister", "acme/default", "--format", "json"], ["catalog", "bindings", "nope", "--add", "a/b"]].map((rest) => c(["plugin", ...rest])),
 ];
 const pulls = ["acme/library", "org/plugin-name", "", " ", "a/b/c/d", "a/b/@1", "a/b/c@", "@x", "x@", "acme/default/ok", "nope"].flatMap((s) => [
   c(["plugin", "pull", s]), c(["profile", "pull", s]),
