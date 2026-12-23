@@ -38,5 +38,10 @@ serde_json = { version = "1", features = ["preserve_order"] }
 [dev-dependencies]
 rusqlite = { version = "0.37", features = ["bundled"] }
 
+# The fixture tests run the whole CLI hundreds of times: with unoptimised dependencies (SQLite,
+# serde_json, regex) they take five times as long. Debug assertions stay on.
+[profile.dev.package."*"]
+opt-level = 1
+
 [lints.clippy]
 all = { level = "warn", priority = -1 }
