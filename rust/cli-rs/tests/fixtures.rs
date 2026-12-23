@@ -6511,6 +6511,30 @@ fn completion_offers_bash_plain_words_only() {
     std::fs::write(path, accounts.to_string()).unwrap();
     assert_eq!(complete("bash", "ht plugin pull ").as_deref(), Some(""));
     assert_eq!(complete("zsh", "ht plugin pull "), None);
+    // Runs handed back before the command is read.
+    let env = json!({ "NO_COLOR": "1", "FORCE_COLOR": "1" });
+    let colors = |shell: &str| {
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: format!("{home}/proj"),
+                home: home.clone(),
+            },
+            env: env.as_object().unwrap(),
+        };
+        let argv = ["__complete", shell, "--", "ht "].map(str::to_owned);
+        cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version())
+    };
+    let nothing = Outcome::Answer {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    assert_eq!(colors("bash"), nothing);
+    assert_eq!(colors("zsh"), Outcome::Original);
+    let settings = format!("{home}/.harnesstap/config.json");
+    std::fs::write(settings, r#"{"a": "\ud800"}"#).unwrap();
+    assert_eq!(complete("bash", "ht ").as_deref(), Some(""));
+    assert_eq!(complete("zsh", "ht "), None);
     let _ = std::fs::remove_dir_all(base);
 }
 
