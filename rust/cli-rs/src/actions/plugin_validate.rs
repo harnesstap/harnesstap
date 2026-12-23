@@ -1,7 +1,6 @@
 //! `plugin validate` (`handlePluginValidateCommand`) and the hidden `plugin validate-package`
-//! (`handlePluginValidatePackageCommand`). Neither opens the library or writes. Hands back an
-//! invalid `--format` and, in `validate-package --verbose`, the errors of the package itself (a
-//! stack, or `$schema` lines before them; the original refuses that package too). What only this port refuses is an error here, verbose or not: the
+//! (`handlePluginValidatePackageCommand`). Neither opens the library or writes. Hands back,
+//! in `validate-package --verbose`, the errors of the package itself (a stack, or `$schema` lines before them; the original refuses that package too). What only this port refuses is an error here, verbose or not: the
 //! original would call the package valid (ADR-021). Text a package holds is printed with its
 //! control and direction characters written out.
 

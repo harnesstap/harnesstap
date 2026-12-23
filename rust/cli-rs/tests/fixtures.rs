@@ -2093,9 +2093,8 @@ fn plugin_runs_match_the_original() {
         failures.join("\n")
     );
     // Tables with text whose width is not measured, `--remote`, a time stamp not in
-    // `toISOString`'s form, a missing or empty name (the original may prompt), an invalid
-    // `--format` thrown past the action, the doctor checks, a root to resolve, and a name the
-    // original would match against an installed package's `plugin.json`.
+    // `toISOString`'s form, a missing or empty name (the original may prompt), and a name
+    // the original would match against an installed package's `plugin.json`.
     assert_eq!(
         handed_back,
         [
@@ -2107,13 +2106,7 @@ fn plugin_runs_match_the_original() {
             "[lib] plugin show café",
             "[lib] plugin show baddate",
             "[lib] plugin show ",
-            "[lib] plugin show work --format xml",
             "[lib] plugin show",
-            "[lib] plugin versions multi --format xml",
-            "[lib] plugin doctor --list-checks --format xml",
-            "[lib] plugin why team --root work",
-            "[lib] plugin why team --format xml",
-            "[lock] plugin why team",
         ]
     );
 }
@@ -2433,7 +2426,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (618, 162));
+    assert_eq!(counts, (648, 165));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -4662,7 +4655,7 @@ fn catalog_runs_match_the_original() {
 #[test]
 fn plugin_library_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
-        |state| state != "validate" && !state.starts_with("catalog"),
+        |state| !["validate", "why"].contains(&state) && !state.starts_with("catalog"),
         "/tmp/ht-cli-plugin-library-rs",
         "/tmp/ht-cli-plugin-unsafe-rs",
     );
@@ -4673,13 +4666,8 @@ fn plugin_library_runs_match_the_original() {
             "plugin edit mine --add plugin:iced --sync",
             "plugin edit mine --add plugin:web@market-a --sync",
             "plugin edit mine --apply sync.json",
-            "plugin cut mine --version 3.0.0 --format xml",
-            "plugin fork toolkit --as kit --format xml",
-            "plugin rollback mine --to 1.0.0 --yes --format xml",
             "plugin add one@old --to mine",
-            "plugin diff mine work --format xml",
             "plugin doctor wide",
-            "plugin doctor mine --format xml",
             "profile show Nice Kit",
             "profile show nope",
             "profile show dup",
@@ -4687,8 +4675,8 @@ fn plugin_library_runs_match_the_original() {
     );
 }
 
-/// The same for `validate` and `validate-package`, on packages of every kind. Handed back: an
-/// invalid `--format`, and the errors of `validate-package --verbose` (stacks of the original).
+/// The same for `validate` and `validate-package`, on packages of every kind. Handed back:
+/// the errors of `validate-package --verbose` (stacks of the original).
 #[test]
 fn plugin_validate_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
@@ -4705,8 +4693,6 @@ fn plugin_validate_runs_match_the_original() {
             "plugin validate-package badname --verbose --strict --format json",
             "plugin validate-package badunmarked --verbose",
             "plugin validate-package badunmarked --verbose --strict --format json",
-            "plugin validate a --format xml",
-            "plugin validate-package a --format xml",
         ]
     );
 }
@@ -4720,6 +4706,38 @@ fn plugin_catalog_runs_match_the_original() {
         "/tmp/ht-cli-plugin-catalog-unsafe-rs",
     );
     assert_eq!(handed_back, [""; 0]);
+}
+
+/// The same for `why`, on plugins that need each other, a lockfile the original wrote and odd
+/// ones. Handed back: a lockfile that isn't YAML. A lockfile's root is printed with its control
+/// characters written out, where the original sends them to the terminal.
+#[test]
+fn plugin_why_runs_match_the_original() {
+    let base = "/tmp/ht-cli-plugin-why-rs";
+    let (handed_back, _) = replay_plugin_library(|state| state == "why", base, base);
+    assert_eq!(handed_back, ["plugin why core --project broken"]);
+
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    let mut run = fixtures
+        .runs
+        .into_iter()
+        .find(|run| run.state == "why")
+        .expect("a why run");
+    run.args = ["plugin", "why", "core", "--project", "escape"]
+        .map(String::from)
+        .to_vec();
+    let (out, err, code) = on_state(
+        &fixtures.states["why"],
+        "/tmp/ht-cli-plugin-why-escape-rs",
+        &run,
+        false,
+        |_| {},
+    );
+    assert_eq!((out.as_str(), code), ("", 1));
+    assert!(err.starts_with("Error: Plugin not found: "), "{err}");
+    assert!(!err.contains(['\u{1b}', '\u{202e}']), "{err:?}");
 }
 
 /// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,
@@ -5003,13 +5021,11 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to publish it), `publish plan`, an invalid
-    // `--format` the original throws past the action, colored `ui.danger`
-    // lines and the runs where Node warns that `NO_COLOR` is ignored.
+    // A plugin the library holds (the original goes on to publish it), `publish plan`, colored
+    // `ui.danger` lines and the runs where Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin doctor nope --format xml",
             "[lib] plugin publish mine",
             "[lib] profile publish mine",
             "[lib] plugin publish stack",
@@ -5023,11 +5039,6 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin publish café",
             "[lib] profile publish café",
             "[lib] plugin publish plan nope",
-            "[lib] plugin cut nope --version 1.0.0 --format xml",
-            "[lib] plugin fork nope --as x --format xml",
-            "[lib] plugin rollback nope --to 1.0.0 --format xml",
-            "[lib] plugin diff nope mine --format xml",
-            "[lib] plugin doctor nope --format xml",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5038,7 +5049,7 @@ fn plugin_write_runs_match_the_original() {
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 209, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 215, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without

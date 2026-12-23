@@ -4140,6 +4140,1491 @@
     ]
    }
   },
+  "why": {
+   "files": {
+    ".claude/": true,
+    ".claude/settings.json": "{}\n",
+    ".cursor/": true,
+    ".cursor/mcp.json": "{}\n",
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/51/": true,
+    ".harnesstap/blobs/sha256/51/51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99": "{}",
+    ".harnesstap/blobs/sha256/aa/": true,
+    ".harnesstap/blobs/sha256/aa/aae686753424be517e5ee00198e428ef79422f2ec6610b774921f84f56837463": "{}",
+    ".harnesstap/blobs/sha256/f7/": true,
+    ".harnesstap/blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3": "{}",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/rules/": true,
+    "proj/.claude/rules/style.md": "---\npaths:\n  - '*.ts'\n---\nUse tabs.\n",
+    "proj/.claude/skills/": true,
+    "proj/.claude/skills/alpha/": true,
+    "proj/.claude/skills/alpha/SKILL.md": "---\nname: alpha\ndescription: alpha\n---\nTwo.\n",
+    "proj/.claude/skills/lint/": true,
+    "proj/.claude/skills/lint/SKILL.md": "---\nname: lint\ndescription: Lint\n---\nRun the linter.\n",
+    "proj/README.md": "x\n",
+    "proj/apm.lock.yaml": "lockfile_version: \"1\"\ngenerated_at: 2026-12-23T15:51:57.863Z\napm_version: 1.6.3\ndependencies:\n  - name: base\n    version: 2.1.0\n    depth: 1\n    source: local\n    content_hash: sha256:85c38dacc54d84484ab4f0314ce8895b014dd142031ff8d1ef7d345449754e4e\n  - name: core\n    version: 1.0.0\n    depth: 1\n    source: local\n    content_hash: sha256:d676f0c622cd016ac8c1a057676aecd047aaa2d80801c189469f4cbbc048b938\nlocal_deployed_file_hashes:\n  .claude/rules/style.md: sha256:47de3d4a19660ab2a59ca053bcbfba8754af231ed621f9a9de5bb2f2a7c7842a\n  .claude/skills/alpha/SKILL.md: sha256:2ddd9bef13a2c016c97fd005d31f224bc72f83aef125e1c5b6a4152e3ffdb894\n  .claude/skills/lint/SKILL.md: sha256:706d69dfd1da96fc2acfc858f3bbb939657717c960792879f940218059234502\nroot: top\nresource_map_hash: sha256:6d48d6b905935f88b417871d7b612f73c30d85975177e47f135ac0cf3c1c0006\nplugins:\n  - name: core\n    version: 1.0.0\n    source: local\n    integrity: sha256:d676f0c622cd016ac8c1a057676aecd047aaa2d80801c189469f4cbbc048b938\n    depth: 1\n    path:\n      - top@1.0.0\n    content_hash: sha256:d676f0c622cd016ac8c1a057676aecd047aaa2d80801c189469f4cbbc048b938\n  - name: base\n    version: 2.1.0\n    source: local\n    integrity: sha256:85c38dacc54d84484ab4f0314ce8895b014dd142031ff8d1ef7d345449754e4e\n    depth: 1\n    path:\n      - top@1.0.0\n    content_hash: sha256:85c38dacc54d84484ab4f0314ce8895b014dd142031ff8d1ef7d345449754e4e\n",
+    "proj/broken/": true,
+    "proj/broken/apm.lock.yaml": "a: [1\n",
+    "proj/escape/": true,
+    "proj/escape/apm.lock.yaml": "lockfile_version: \"1\"\nroot: \"\\e[31mred\\u202e\"\ndependencies: []\n",
+    "proj/future/": true,
+    "proj/future/apm.lock.yaml": "lockfile_version: \"3\"\n",
+    "proj/list/": true,
+    "proj/list/apm.lock.yaml": "- 1\n",
+    "proj/noroot/": true,
+    "proj/noroot/apm.lock.yaml": "lockfile_version: \"1\"\nplugins: []\n",
+    "proj/other/": true,
+    "proj/other/apm.lock.yaml": "lockfile_version: \"1\"\nroot: tie\ndependencies: [{\"name\":\"left\",\"version\":\"9.9.9\"},{\"name\":\"right\",\"version\":\"1.0.0\"}]\n",
+    "proj/unknown/": true,
+    "proj/unknown/apm.lock.yaml": "lockfile_version: \"1\"\nroot: gone\ndependencies: []\n"
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PLUGWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMIN",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMIN",
+      "resource_id": "01J00000000000000000RESDEP",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCLM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMKT",
+      "resource_id": "01J00000000000000000RESCMD",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMKT",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCAT",
+      "resource_id": "01J00000000000000000RESDEP",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCOR",
+      "resource_id": "01J00000000000000000RESAL1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCOR",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGBAS",
+      "resource_id": "01J00000000000000000RESAL2",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGBAS",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTOP",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGLEF",
+      "resource_id": "01J00000000000000000RESAL1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGLEF",
+      "resource_id": "01J00000000000000000RESEV1",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGRIG",
+      "resource_id": "01J00000000000000000RESAL2",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGRI2",
+      "resource_id": "01J00000000000000000RESEV2",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGBAS",
+      "resource_id": "01MAHSM6GDKBRG7PT032Y63D15",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTOP",
+      "resource_id": "01MAHSM7GZ63ETE71YH66EK76S",
+      "order": 2,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTOP",
+      "resource_id": "01MAHSM7WD657MTSKM96FQRQA7",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTIE",
+      "resource_id": "01MAHSM81XVHYS2445Z88GXCAE",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTIE",
+      "resource_id": "01MAHSM87NKWZEAX9WE0TSZ27R",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCLA",
+      "resource_id": "01MAHSM81XVHYS2445Z88GXCAE",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCLA",
+      "resource_id": "01MAHSM8KE595WMBXVNN4K7W5H",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGFAR",
+      "resource_id": "01MAHSM6GDKBRG7PT032Y63D15",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGFAR",
+      "resource_id": "01MAHSM8YT1XQWS6D8GE40EWNC",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01MAHSM9AZBSEZV02BCDRY51F6",
+      "resource_id": "01J00000000000000000RESAL1",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01MAHSM9AZBSEZV02BCDRY51F6",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGPAI",
+      "resource_id": "01MAHSM9HKDTV9JA9473ZTZBY4",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGPAI",
+      "resource_id": "01MAHSM9PS6HRFSP6BEZSXH6EB",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGUPP",
+      "resource_id": "01MAHSM9PS6HRFSP6BEZSXH6EB",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGDEE",
+      "resource_id": "01MAHSM9HKDTV9JA9473ZTZBY4",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGDEE",
+      "resource_id": "01MAHSMAA0PFEVSTV0NYTPVH4G",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugin_working_snapshots": [
+     {
+      "plugin_id": "01J0000000000000000PLUGBAS",
+      "source_version": "2.1.0",
+      "payload": "{\"resource_ids\":[\"01J00000000000000000RESAL2\",\"01J00000000000000000RESSTY\"],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"2.1.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:55.144Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTOP",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[\"01J00000000000000000RESLNT\"],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:56.187Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGTIE",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:56.727Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCLA",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:57.108Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGFAR",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:57.482Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGPAI",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:58.254Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGUPP",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:58.634Z"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGDEE",
+      "source_version": "1.0.0",
+      "payload": "{\"resource_ids\":[],\"description\":\"\",\"tags\":[],\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"source_version\":\"1.0.0\",\"resolved_set\":[],\"excludes\":[]}",
+      "created_at": "2026-12-23T15:51:58.855Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Everyday setup",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Team baseline",
+      "tags": "[\"team\",\"core\"]",
+      "claude_config": "{\"marketplaces\":{\"m\":{\"source\":\"github\",\"repo\":\"acme/m\"}}}",
+      "needs_config": "[\"node\"]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCLM",
+      "name": "calm",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGPLN",
+      "name": "plain",
+      "version": "0.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGOLD",
+      "name": "legacy",
+      "version": "dev",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGMKT",
+      "name": "toolkit",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "From a marketplace",
+      "tags": "[\"tools\"]",
+      "claude_config": "{\"marketplaces\":{\"m\":{\"source\":\"github\",\"repo\":\"acme/m\"}}}",
+      "needs_config": "[\"git\"]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "toolkit@market-a",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGSPC",
+      "name": "My Tools",
+      "version": "weekly",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "shared",
+      "version": "1.2.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared-slug@1.2.0",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCA2",
+      "name": "Display Name",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "display",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTKN",
+      "name": "toolkit-taken",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTK2",
+      "name": "toolkit-taken-fork",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGFRZ",
+      "name": "iced",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCOR",
+      "name": "core",
+      "version": "2.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:58.047Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGBAS",
+      "name": "base",
+      "version": "2.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"core\",\"version\":\"^1.0.0\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:55.150Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTOP",
+      "name": "top",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"base\",\"version\":\"^2.0.0\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:56.562Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGLEF",
+      "name": "left",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGRIG",
+      "name": "right",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGRI2",
+      "name": "right-env",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTIE",
+      "name": "tie",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:56.923Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCLA",
+      "name": "clash",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:57.300Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGFAR",
+      "name": "far",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"core\",\"version\":\"^1.0.0\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:57.663Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGPAI",
+      "name": "pair",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"core\",\"version\":\"^2.0.0\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:58.429Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUPP",
+      "name": "upper",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{\"plugins\":[{\"id\":\"core\",\"version\":\"^2.0.0\",\"enabled\":true}]}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:58.645Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGDEE",
+      "name": "deep",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2026-12-23T15:51:59.045Z",
+      "dirty": 1,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01MAHSM9AZBSEZV02BCDRY51F6",
+      "name": "core",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2026-12-23T15:51:58.047Z",
+      "updated_at": "2026-12-23T15:51:58.047Z",
+      "dirty": 0,
+      "frozen_at": "2026-12-23T15:51:58.047Z",
+      "overrides": "{\"versions\":{},\"resources\":{},\"frozen_resolved_set\":[]}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "project_plugins": [
+     {
+      "project_id": "01MAHSM95HD8XS84XPGDCDSYFE",
+      "plugin_id": "01J0000000000000000PLUGTOP",
+      "platforms": "[\"claude-code\"]",
+      "applied_at": "2026-12-23T15:51:57.873Z"
+     }
+    ],
+    "projects": [
+     {
+      "id": "01MAHSM95HD8XS84XPGDCDSYFE",
+      "git_origin": "",
+      "local_id": "path:$HOME/proj",
+      "name": "proj",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "2026-12-23T15:51:57.873Z"
+     }
+    ],
+    "resource_materializations": [
+     {
+      "id": "01MAHSM95A8D9TANJ6DP05DTXN",
+      "resource_id": "01J00000000000000000RESSTY",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "$HOME/proj",
+      "platform_id": "claude-code",
+      "path": ".claude/rules/style.md",
+      "action": "delete-file",
+      "ownership_key": "rule:style",
+      "generated_hash": "sha256:fc47e2c619e517103d813ca811a9f83fb274476eda5db494cb5d06be7f3e6772",
+      "managed_container": 0,
+      "created_at": "2026-12-23T15:51:57.866Z",
+      "updated_at": "2026-12-23T15:51:57.866Z",
+      "managed_entries": null
+     },
+     {
+      "id": "01MAHSM95DK896Z0XDGHJRHH15",
+      "resource_id": "01J00000000000000000RESLNT",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "$HOME/proj",
+      "platform_id": "claude-code",
+      "path": ".claude/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:4a5885b2635c189141d5df2b6ed37a6fb077fa8a67afa9785fba88daf32ed350",
+      "managed_container": 0,
+      "created_at": "2026-12-23T15:51:57.869Z",
+      "updated_at": "2026-12-23T15:51:57.869Z",
+      "managed_entries": null
+     },
+     {
+      "id": "01MAHSM95DP3HJJ1QWPWP96WC4",
+      "resource_id": "01J00000000000000000RESAL2",
+      "scope": "project",
+      "project_id": null,
+      "root_path": "$HOME/proj",
+      "platform_id": "claude-code",
+      "path": ".claude/skills/alpha/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:alpha@other",
+      "generated_hash": "sha256:b63920b16879f642a8caaa0ef125c54f22c9dd6e9f28cb376282f644929cd8a1",
+      "managed_container": 0,
+      "created_at": "2026-12-23T15:51:57.869Z",
+      "updated_at": "2026-12-23T15:51:57.869Z",
+      "managed_entries": null
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "About lint",
+      "content": "---\nname: lint\ndescription: Lint\n---\nRun the linter.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDEP",
+      "type": "skill",
+      "name": "deploy",
+      "description": "About deploy",
+      "content": "---\nname: deploy\ndescription: Deploy\n---\nShip it.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "About style",
+      "content": "Use tabs.",
+      "metadata": "{\"globs\":[\"*.ts\"],\"alwaysApply\":false}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESCMD",
+      "type": "command",
+      "name": "review",
+      "description": "About review",
+      "content": "Review the diff.",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESAL1",
+      "type": "skill",
+      "name": "alpha",
+      "description": "About alpha",
+      "content": "---\nname: alpha\ndescription: alpha\n---\nOne.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESAL2",
+      "type": "skill",
+      "name": "alpha",
+      "description": "alpha",
+      "content": "---\nname: alpha\ndescription: alpha\n---\nTwo.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "other",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESEV1",
+      "type": "env_var",
+      "name": "url-one",
+      "description": "About url-one",
+      "content": "",
+      "metadata": "{\"key\":\"TOKEN_URL\",\"value\":\"http://one.invalid\",\"required\":false}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESEV2",
+      "type": "env_var",
+      "name": "url-two",
+      "description": "About url-two",
+      "content": "",
+      "metadata": "{\"key\":\"TOKEN_URL\",\"value\":\"http://two.invalid\",\"required\":false}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01MAHSM6GDKBRG7PT032Y63D15",
+      "type": "plugin",
+      "name": "core",
+      "description": "Dependency: core",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^1.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "^1.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "core",
+      "content_hash": "sha256:51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99",
+      "content_blob_ref": "blobs/sha256/51/51d7cd27a1a061250e933b28e9ed49ccd87f8d19fe5e1e7ffb59cf411b81ef99",
+      "created_at": "2026-12-23T15:51:55.149Z",
+      "updated_at": "2026-12-23T15:51:55.149Z"
+     },
+     {
+      "id": "01MAHSM7GZ63ETE71YH66EK76S",
+      "type": "plugin",
+      "name": "base",
+      "description": "Dependency: base",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^2.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "^2.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "base",
+      "content_hash": "sha256:aae686753424be517e5ee00198e428ef79422f2ec6610b774921f84f56837463",
+      "content_blob_ref": "blobs/sha256/aa/aae686753424be517e5ee00198e428ef79422f2ec6610b774921f84f56837463",
+      "created_at": "2026-12-23T15:51:56.191Z",
+      "updated_at": "2026-12-23T15:51:56.191Z"
+     },
+     {
+      "id": "01MAHSM7WD657MTSKM96FQRQA7",
+      "type": "plugin",
+      "name": "core",
+      "description": "Dependency: core",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "core",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:56.557Z",
+      "updated_at": "2026-12-23T15:51:56.557Z"
+     },
+     {
+      "id": "01MAHSM81XVHYS2445Z88GXCAE",
+      "type": "plugin",
+      "name": "left",
+      "description": "Dependency: left",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "left",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:56.733Z",
+      "updated_at": "2026-12-23T15:51:56.733Z"
+     },
+     {
+      "id": "01MAHSM87NKWZEAX9WE0TSZ27R",
+      "type": "plugin",
+      "name": "right",
+      "description": "Dependency: right",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "right",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:56.916Z",
+      "updated_at": "2026-12-23T15:51:56.916Z"
+     },
+     {
+      "id": "01MAHSM8KE595WMBXVNN4K7W5H",
+      "type": "plugin",
+      "name": "right-env",
+      "description": "Dependency: right-env",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "right-env",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:57.294Z",
+      "updated_at": "2026-12-23T15:51:57.294Z"
+     },
+     {
+      "id": "01MAHSM8YT1XQWS6D8GE40EWNC",
+      "type": "plugin",
+      "name": "café",
+      "description": "Dependency: café",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "café",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:57.658Z",
+      "updated_at": "2026-12-23T15:51:57.658Z"
+     },
+     {
+      "id": "01MAHSM9HKDTV9JA9473ZTZBY4",
+      "type": "plugin",
+      "name": "base",
+      "description": "Dependency: base",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "base",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:58.259Z",
+      "updated_at": "2026-12-23T15:51:58.259Z"
+     },
+     {
+      "id": "01MAHSM9PS6HRFSP6BEZSXH6EB",
+      "type": "plugin",
+      "name": "core",
+      "description": "Dependency: core",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"version_constraint\":\"^2.0.0\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "^2.0.0",
+      "origin_kind": "manual",
+      "origin_ref": "core",
+      "content_hash": "sha256:aae686753424be517e5ee00198e428ef79422f2ec6610b774921f84f56837463",
+      "content_blob_ref": "blobs/sha256/aa/aae686753424be517e5ee00198e428ef79422f2ec6610b774921f84f56837463",
+      "created_at": "2026-12-23T15:51:58.425Z",
+      "updated_at": "2026-12-23T15:51:58.425Z"
+     },
+     {
+      "id": "01MAHSMAA0PFEVSTV0NYTPVH4G",
+      "type": "plugin",
+      "name": "upper",
+      "description": "Dependency: upper",
+      "content": "{}",
+      "metadata": "{\"source_kind\":\"local\",\"sync_status\":\"never_synced\",\"portable\":\"reference\"}",
+      "source": "composition:plugin",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "upper",
+      "content_hash": "sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "content_blob_ref": "blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3",
+      "created_at": "2026-12-23T15:51:59.040Z",
+      "updated_at": "2026-12-23T15:51:59.040Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ],
+    "snapshots": [
+     {
+      "id": "01MAHSM95HH5PG3399DYA8N0K6",
+      "project_id": "01MAHSM95HD8XS84XPGDCDSYFE",
+      "label": "Before applying: top",
+      "state": "{\"plugins\":[{\"id\":\"01J0000000000000000PLUGTOP\",\"name\":\"top\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"origin\":\"authored\",\"description\":\"\",\"tags\":[],\"dirty\":true,\"claude\":{\"plugins\":[{\"id\":\"base\",\"version\":\"^2.0.0\",\"enabled\":true}]},\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2026-12-23T15:51:56.562Z\"},{\"id\":\"01J0000000000000000PLUGCOR\",\"name\":\"core\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"origin\":\"authored\",\"description\":\"\",\"tags\":[],\"dirty\":false,\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2024-01-01T00:00:00.000Z\"},{\"id\":\"01J0000000000000000PLUGBAS\",\"name\":\"base\",\"version\":\"2.1.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"origin\":\"authored\",\"description\":\"\",\"tags\":[],\"dirty\":true,\"claude\":{\"plugins\":[{\"id\":\"core\",\"version\":\"^1.0.0\",\"enabled\":true}]},\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2026-12-23T15:51:55.150Z\"}],\"resources\":[{\"id\":\"01J00000000000000000RESLNT\",\"type\":\"skill\",\"name\":\"lint\",\"description\":\"About lint\",\"content\":\"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\"metadata\":{},\"source\":\"manual\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2024-01-01T00:00:00.000Z\",\"order\":0,\"harness_scope\":{\"kind\":\"all\"}},{\"id\":\"01J00000000000000000RESAL2\",\"type\":\"skill\",\"name\":\"alpha\",\"description\":\"alpha\",\"content\":\"---\\nname: alpha\\ndescription: alpha\\n---\\nTwo.\\n\",\"metadata\":{},\"source\":\"manual\",\"namespace\":\"other\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2024-01-01T00:00:00.000Z\",\"order\":0,\"harness_scope\":{\"kind\":\"all\"}},{\"id\":\"01J00000000000000000RESSTY\",\"type\":\"rule\",\"name\":\"style\",\"description\":\"About style\",\"content\":\"Use tabs.\",\"metadata\":{\"globs\":[\"*.ts\"],\"alwaysApply\":false},\"source\":\"manual\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"2024-01-01T00:00:00.000Z\",\"updated_at\":\"2024-01-01T00:00:00.000Z\",\"order\":1,\"harness_scope\":{\"kind\":\"all\"}}],\"platform_files\":{\"claude-code\":{\".claude/rules/style.md\":\"---\\npaths:\\n  - '*.ts'\\n---\\nUse tabs.\\n\",\".claude/skills/lint/SKILL.md\":\"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\".claude/skills/alpha/SKILL.md\":\"---\\nname: alpha\\ndescription: alpha\\n---\\nTwo.\\n\"}},\"absent_paths\":[\".claude/rules/style.md\",\".claude/skills/lint/SKILL.md\",\".claude/skills/alpha/SKILL.md\"]}",
+      "created_at": "2026-12-23T15:51:57.873Z"
+     }
+    ]
+   }
+  },
   "validate": {
    "files": {
     ".harnesstap/": true,
@@ -88756,6 +90241,1715 @@
    ],
    "stdout": "",
    "stderr": "Error: Ambiguous profile name: dup\n  beta/internal/dup@1.0.0\n  acme/internal/dup@1.0.0.\nUse the full catalog ref: ht profile show org/catalog/slug@version\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "top"
+   ],
+   "stdout": "top@1.0.0  root\n  path: top@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "base"
+   ],
+   "stdout": "base@2.1.0  root-constraint\n  path: top@1.0.0\n  top@1.0.0 → base ^2.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core"
+   ],
+   "stdout": "core@1.0.0  mediation\n  path: top@1.0.0\n  top@1.0.0 → core *\n  base@2.1.0 → core ^1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ nope is not part of the resolved set for top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha"
+   ],
+   "stdout": "skill:alpha → base@2.1.0 (declaration-order)\n  lost: core@1.0.0 (depth 1)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:lint"
+   ],
+   "stdout": "skill:lint → top@1.0.0 (only-candidate)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "rule:style"
+   ],
+   "stdout": "rule:style → core@1.0.0 (identical-content)\n  lost: base@2.1.0 (depth 1)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:nope"
+   ],
+   "stdout": "",
+   "stderr": "✗ No resolved resource named skill:nope in top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "base"
+   ],
+   "stdout": "core@1.0.0  root-constraint\n  path: base@2.1.0\n  base@2.1.0 → core ^1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "far"
+   ],
+   "stdout": "core@1.0.0  root-constraint\n  path: far@1.0.0\n  far@1.0.0 → core ^1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core"
+   ],
+   "stdout": "core@2.0.0  root\n  path: core@2.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--project",
+    "other"
+   ],
+   "stdout": "left@1.0.0  mediation\n  path: tie@1.0.0\n  tie@1.0.0 → left *\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "right",
+    "--project",
+    "other"
+   ],
+   "stdout": "right@1.0.0  mediation\n  path: tie@1.0.0\n  tie@1.0.0 → right *\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "tie",
+    "--project",
+    "other"
+   ],
+   "stdout": "tie@1.0.0  root\n  path: tie@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--project",
+    "other"
+   ],
+   "stdout": "skill:alpha → left@1.0.0 (declaration-order)\n  lost: right@1.0.0 (depth 1)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--root",
+    "clash"
+   ],
+   "stdout": "",
+   "stderr": "Error: conflicting env_var:TOKEN_URL at the same depth\n  right-env@1.0.0 (depth 1) · right-env@1.0.0 · bb2bed4\n  left@1.0.0 (depth 1) · left@1.0.0 · 8d28e67\n  fix: Use right-env@1.0.0 · bb2bed4 for env_var:TOKEN_URL.\nht plugin edit clash --override env_var:TOKEN_URL=<id>\nht plugin edit clash --override env_var:TOKEN_URL=<id>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "pair"
+   ],
+   "stdout": "core@2.0.0  root-constraint\n  path: pair@1.0.0\n  pair@1.0.0 → core ^2.0.0\n  base@2.1.0 → core ^1.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "deep"
+   ],
+   "stdout": "",
+   "stderr": "Error: No installed version of core satisfies the required constraints.\n  upper@1.0.0 → core ^2.0.0\n  base@2.1.0 → core ^1.0.0\n  available: 2.0.0, 1.0.0\n  fix: override core to an available version, or detach a conflicting dependency.\nht plugin edit deep --override plugin:core@<version>\nht plugin edit deep --remove plugin:core\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "unknown"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: gone.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "noroot"
+   ],
+   "stdout": "",
+   "stderr": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing",
+    "--root",
+    "top"
+   ],
+   "stdout": "core@1.0.0  mediation\n  path: top@1.0.0\n  top@1.0.0 → core *\n  base@2.1.0 → core ^1.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "top"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "top@1.0.0  \u001b[34mroot\u001b[39m\n\u001b[34m  path: top@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "top"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "top@1.0.0  \u001b[38;2;107;114;128mroot\u001b[39m\n\u001b[38;2;107;114;128m  path: top@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "base@2.1.0  \u001b[34mroot-constraint\u001b[39m\n\u001b[34m  path: top@1.0.0\u001b[39m\n\u001b[34m  top@1.0.0 → base ^2.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "base@2.1.0  \u001b[38;2;107;114;128mroot-constraint\u001b[39m\n\u001b[38;2;107;114;128m  path: top@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  top@1.0.0 → base ^2.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@1.0.0  \u001b[34mmediation\u001b[39m\n\u001b[34m  path: top@1.0.0\u001b[39m\n\u001b[34m  top@1.0.0 → core *\u001b[39m\n\u001b[34m  base@2.1.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@1.0.0  \u001b[38;2;107;114;128mmediation\u001b[39m\n\u001b[38;2;107;114;128m  path: top@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  top@1.0.0 → core *\u001b[39m\n\u001b[38;2;107;114;128m  base@2.1.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ nope is not part of the resolved set for top.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ nope is not part of the resolved set for top.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "skill:alpha → base@2.1.0 (declaration-order)\n\u001b[34m  lost: core@1.0.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "skill:alpha → base@2.1.0 (declaration-order)\n\u001b[38;2;107;114;128m  lost: core@1.0.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:lint"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "skill:lint → top@1.0.0 (only-candidate)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:lint"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "skill:lint → top@1.0.0 (only-candidate)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "rule:style"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "rule:style → core@1.0.0 (identical-content)\n\u001b[34m  lost: base@2.1.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "rule:style"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "rule:style → core@1.0.0 (identical-content)\n\u001b[38;2;107;114;128m  lost: base@2.1.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ No resolved resource named skill:nope in top.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ No resolved resource named skill:nope in top.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@1.0.0  \u001b[34mroot-constraint\u001b[39m\n\u001b[34m  path: base@2.1.0\u001b[39m\n\u001b[34m  base@2.1.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "base"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@1.0.0  \u001b[38;2;107;114;128mroot-constraint\u001b[39m\n\u001b[38;2;107;114;128m  path: base@2.1.0\u001b[39m\n\u001b[38;2;107;114;128m  base@2.1.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "far"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@1.0.0  \u001b[34mroot-constraint\u001b[39m\n\u001b[34m  path: far@1.0.0\u001b[39m\n\u001b[34m  far@1.0.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "far"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@1.0.0  \u001b[38;2;107;114;128mroot-constraint\u001b[39m\n\u001b[38;2;107;114;128m  path: far@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  far@1.0.0 → core ^1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@2.0.0  \u001b[34mroot\u001b[39m\n\u001b[34m  path: core@2.0.0\u001b[39m\n\u001b[93m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@2.0.0  \u001b[38;2;107;114;128mroot\u001b[39m\n\u001b[38;2;107;114;128m  path: core@2.0.0\u001b[39m\n\u001b[38;2;230;184;77m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "nope"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "left@1.0.0  \u001b[34mmediation\u001b[39m\n\u001b[34m  path: tie@1.0.0\u001b[39m\n\u001b[34m  tie@1.0.0 → left *\u001b[39m\n\u001b[93m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "left@1.0.0  \u001b[38;2;107;114;128mmediation\u001b[39m\n\u001b[38;2;107;114;128m  path: tie@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  tie@1.0.0 → left *\u001b[39m\n\u001b[38;2;230;184;77m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "right",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "right@1.0.0  \u001b[34mmediation\u001b[39m\n\u001b[34m  path: tie@1.0.0\u001b[39m\n\u001b[34m  tie@1.0.0 → right *\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "right",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "right@1.0.0  \u001b[38;2;107;114;128mmediation\u001b[39m\n\u001b[38;2;107;114;128m  path: tie@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  tie@1.0.0 → right *\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "tie",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "tie@1.0.0  \u001b[34mroot\u001b[39m\n\u001b[34m  path: tie@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "tie",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "tie@1.0.0  \u001b[38;2;107;114;128mroot\u001b[39m\n\u001b[38;2;107;114;128m  path: tie@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "skill:alpha → left@1.0.0 (declaration-order)\n\u001b[34m  lost: right@1.0.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--project",
+    "other"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "skill:alpha → left@1.0.0 (declaration-order)\n\u001b[38;2;107;114;128m  lost: right@1.0.0 (depth 1)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--root",
+    "clash"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: conflicting env_var:TOKEN_URL at the same depth\n  right-env@1.0.0 (depth 1) · right-env@1.0.0 · bb2bed4\n  left@1.0.0 (depth 1) · left@1.0.0 · 8d28e67\n  fix: Use right-env@1.0.0 · bb2bed4 for env_var:TOKEN_URL.\nht plugin edit clash --override env_var:TOKEN_URL=<id>\nht plugin edit clash --override env_var:TOKEN_URL=<id>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--root",
+    "clash"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: conflicting env_var:TOKEN_URL at the same depth\n  right-env@1.0.0 (depth 1) · right-env@1.0.0 · bb2bed4\n  left@1.0.0 (depth 1) · left@1.0.0 · 8d28e67\n  fix: Use right-env@1.0.0 · bb2bed4 for env_var:TOKEN_URL.\nht plugin edit clash --override env_var:TOKEN_URL=<id>\nht plugin edit clash --override env_var:TOKEN_URL=<id>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "pair"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@2.0.0  \u001b[34mroot-constraint\u001b[39m\n\u001b[34m  path: pair@1.0.0\u001b[39m\n\u001b[34m  pair@1.0.0 → core ^2.0.0\u001b[39m\n\u001b[34m  base@2.1.0 → core ^1.0.0\u001b[39m\n\u001b[93m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "pair"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@2.0.0  \u001b[38;2;107;114;128mroot-constraint\u001b[39m\n\u001b[38;2;107;114;128m  path: pair@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  pair@1.0.0 → core ^2.0.0\u001b[39m\n\u001b[38;2;107;114;128m  base@2.1.0 → core ^1.0.0\u001b[39m\n\u001b[38;2;230;184;77m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "deep"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No installed version of core satisfies the required constraints.\n  upper@1.0.0 → core ^2.0.0\n  base@2.1.0 → core ^1.0.0\n  available: 2.0.0, 1.0.0\n  fix: override core to an available version, or detach a conflicting dependency.\nht plugin edit deep --override plugin:core@<version>\nht plugin edit deep --remove plugin:core\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "deep"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No installed version of core satisfies the required constraints.\n  upper@1.0.0 → core ^2.0.0\n  base@2.1.0 → core ^1.0.0\n  available: 2.0.0, 1.0.0\n  fix: override core to an available version, or detach a conflicting dependency.\nht plugin edit deep --override plugin:core@<version>\nht plugin edit deep --remove plugin:core\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "unknown"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: gone.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "unknown"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Plugin not found: gone.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "noroot"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[34m→ ht apply <plugin>\u001b[39m\n  \u001b[34m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "noroot"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht apply <plugin>\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[34m→ ht apply <plugin>\u001b[39m\n  \u001b[34m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ No lockfile found and no --root given.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht apply <plugin>\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin why <target> --root <plugin>\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing",
+    "--root",
+    "top"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "core@1.0.0  \u001b[34mmediation\u001b[39m\n\u001b[34m  path: top@1.0.0\u001b[39m\n\u001b[34m  top@1.0.0 → core *\u001b[39m\n\u001b[34m  base@2.1.0 → core ^1.0.0\u001b[39m\n\u001b[93m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing",
+    "--root",
+    "top"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "core@1.0.0  \u001b[38;2;107;114;128mmediation\u001b[39m\n\u001b[38;2;107;114;128m  path: top@1.0.0\u001b[39m\n\u001b[38;2;107;114;128m  top@1.0.0 → core *\u001b[39m\n\u001b[38;2;107;114;128m  base@2.1.0 → core ^1.0.0\u001b[39m\n\u001b[38;2;230;184;77m⚠ This selection is not in the lockfile. Run `ht apply` to record it.\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "top",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"top\",\n  \"version\": \"1.0.0\",\n  \"depth\": 0,\n  \"reason\": \"root\",\n  \"path\": [\n    \"top@1.0.0\"\n  ],\n  \"constraints\": [],\n  \"locked\": true,\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "base",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"base\",\n  \"version\": \"2.1.0\",\n  \"depth\": 1,\n  \"reason\": \"root-constraint\",\n  \"path\": [\n    \"top@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"top@1.0.0\",\n      \"constraint\": \"^2.0.0\"\n    }\n  ],\n  \"locked\": true,\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"mediation\",\n  \"path\": [\n    \"top@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"top@1.0.0\",\n      \"constraint\": \"*\"\n    },\n    {\n      \"requirer\": \"base@2.1.0\",\n      \"constraint\": \"^1.0.0\"\n    }\n  ],\n  \"locked\": true,\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ nope is not part of the resolved set for top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"resource\",\n  \"key\": \"skill:alpha\",\n  \"winner\": {\n    \"pluginName\": \"base\",\n    \"pluginVersion\": \"2.1.0\",\n    \"depth\": 1,\n    \"resourceId\": \"01J00000000000000000RESAL2\",\n    \"source\": \"manual\",\n    \"namespace\": \"other\",\n    \"fingerprint\": \"7730e881ea5b14c38fd47f89292ea0175ba2d4f065122f83710aa5e59fb292c4\",\n    \"preview\": \"---\\nname: alpha\\ndescription: alpha\\n---\\nTwo.\\n\"\n  },\n  \"losers\": [\n    {\n      \"pluginName\": \"core\",\n      \"pluginVersion\": \"1.0.0\",\n      \"depth\": 1,\n      \"resourceId\": \"01J00000000000000000RESAL1\",\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"fingerprint\": \"cf1101e3db854e7fa9fb57aa060f25d95a505654063223a8d2b1460d8cd56ee0\",\n      \"preview\": \"---\\nname: alpha\\ndescription: alpha\\n---\\nOne.\\n\"\n    }\n  ],\n  \"reason\": \"declaration-order\",\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:lint",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"resource\",\n  \"key\": \"skill:lint\",\n  \"winner\": {\n    \"pluginName\": \"top\",\n    \"pluginVersion\": \"1.0.0\",\n    \"depth\": 0,\n    \"resourceId\": \"01J00000000000000000RESLNT\",\n    \"source\": \"manual\",\n    \"namespace\": \"\",\n    \"fingerprint\": \"d16b7212f27660816bd1388c1fb43b954779ea0bb55835c0cfdbadb33ea638c2\",\n    \"preview\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\"\n  },\n  \"losers\": [],\n  \"reason\": \"only-candidate\",\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "rule:style",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"resource\",\n  \"key\": \"rule:style\",\n  \"winner\": {\n    \"pluginName\": \"core\",\n    \"pluginVersion\": \"1.0.0\",\n    \"depth\": 1,\n    \"resourceId\": \"<id>\",\n    \"source\": \"manual\",\n    \"namespace\": \"\",\n    \"fingerprint\": \"92c987f5c1faccb90db0bb40b0beb32e17cabd11b3685a5cac5605360143d95b\",\n    \"preview\": \"Use tabs.\"\n  },\n  \"losers\": [\n    {\n      \"pluginName\": \"base\",\n      \"pluginVersion\": \"2.1.0\",\n      \"depth\": 1,\n      \"resourceId\": \"<id>\",\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"fingerprint\": \"92c987f5c1faccb90db0bb40b0beb32e17cabd11b3685a5cac5605360143d95b\",\n      \"preview\": \"Use tabs.\"\n    }\n  ],\n  \"reason\": \"identical-content\",\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ No resolved resource named skill:nope in top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "base",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"root-constraint\",\n  \"path\": [\n    \"base@2.1.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"base@2.1.0\",\n      \"constraint\": \"^1.0.0\"\n    }\n  ],\n  \"locked\": true,\n  \"root\": \"base\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "far",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"root-constraint\",\n  \"path\": [\n    \"far@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"far@1.0.0\",\n      \"constraint\": \"^1.0.0\"\n    }\n  ],\n  \"locked\": true,\n  \"root\": \"far\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"2.0.0\",\n  \"depth\": 0,\n  \"reason\": \"root\",\n  \"path\": [\n    \"core@2.0.0\"\n  ],\n  \"constraints\": [],\n  \"locked\": false,\n  \"root\": \"core\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--project",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"left\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"mediation\",\n  \"path\": [\n    \"tie@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"tie@1.0.0\",\n      \"constraint\": \"*\"\n    }\n  ],\n  \"locked\": false,\n  \"root\": \"tie\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "right",
+    "--project",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"right\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"mediation\",\n  \"path\": [\n    \"tie@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"tie@1.0.0\",\n      \"constraint\": \"*\"\n    }\n  ],\n  \"locked\": true,\n  \"root\": \"tie\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "tie",
+    "--project",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"tie\",\n  \"version\": \"1.0.0\",\n  \"depth\": 0,\n  \"reason\": \"root\",\n  \"path\": [\n    \"tie@1.0.0\"\n  ],\n  \"constraints\": [],\n  \"locked\": true,\n  \"root\": \"tie\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--project",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"resource\",\n  \"key\": \"skill:alpha\",\n  \"winner\": {\n    \"pluginName\": \"left\",\n    \"pluginVersion\": \"1.0.0\",\n    \"depth\": 1,\n    \"resourceId\": \"01J00000000000000000RESAL1\",\n    \"source\": \"manual\",\n    \"namespace\": \"\",\n    \"fingerprint\": \"cf1101e3db854e7fa9fb57aa060f25d95a505654063223a8d2b1460d8cd56ee0\",\n    \"preview\": \"---\\nname: alpha\\ndescription: alpha\\n---\\nOne.\\n\"\n  },\n  \"losers\": [\n    {\n      \"pluginName\": \"right\",\n      \"pluginVersion\": \"1.0.0\",\n      \"depth\": 1,\n      \"resourceId\": \"01J00000000000000000RESAL2\",\n      \"source\": \"manual\",\n      \"namespace\": \"other\",\n      \"fingerprint\": \"7730e881ea5b14c38fd47f89292ea0175ba2d4f065122f83710aa5e59fb292c4\",\n      \"preview\": \"---\\nname: alpha\\ndescription: alpha\\n---\\nTwo.\\n\"\n    }\n  ],\n  \"reason\": \"declaration-order\",\n  \"root\": \"tie\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "left",
+    "--root",
+    "clash",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: conflicting env_var:TOKEN_URL at the same depth\n  right-env@1.0.0 (depth 1) · right-env@1.0.0 · bb2bed4\n  left@1.0.0 (depth 1) · left@1.0.0 · 8d28e67\n  fix: Use right-env@1.0.0 · bb2bed4 for env_var:TOKEN_URL.\nht plugin edit clash --override env_var:TOKEN_URL=<id>\nht plugin edit clash --override env_var:TOKEN_URL=<id>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "pair",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"2.0.0\",\n  \"depth\": 1,\n  \"reason\": \"root-constraint\",\n  \"path\": [\n    \"pair@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"pair@1.0.0\",\n      \"constraint\": \"^2.0.0\"\n    },\n    {\n      \"requirer\": \"base@2.1.0\",\n      \"constraint\": \"^1.0.0\"\n    }\n  ],\n  \"locked\": false,\n  \"root\": \"pair\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "deep",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: No installed version of core satisfies the required constraints.\n  upper@1.0.0 → core ^2.0.0\n  base@2.1.0 → core ^1.0.0\n  available: 2.0.0, 1.0.0\n  fix: override core to an available version, or detach a conflicting dependency.\nht plugin edit deep --override plugin:core@<version>\nht plugin edit deep --remove plugin:core\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "unknown",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: gone.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "noroot",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "missing",
+    "--root",
+    "top",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"kind\": \"plugin\",\n  \"name\": \"core\",\n  \"version\": \"1.0.0\",\n  \"depth\": 1,\n  \"reason\": \"mediation\",\n  \"path\": [\n    \"top@1.0.0\"\n  ],\n  \"constraints\": [\n    {\n      \"requirer\": \"top@1.0.0\",\n      \"constraint\": \"*\"\n    },\n    {\n      \"requirer\": \"base@2.1.0\",\n      \"constraint\": \"^1.0.0\"\n    }\n  ],\n  \"locked\": false,\n  \"root\": \"top\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'target'.\nRun ht plugin why --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗  is not part of the resolved set for top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'why'. Expected 1 argument but got 2.\nRun ht plugin why --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "top",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ No lockfile found and no --root given.\n  → ht apply <plugin>\n  → ht plugin why <target> --root <plugin>\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:alpha",
+    "--root",
+    "top@1.0.0"
+   ],
+   "stdout": "skill:alpha → base@2.1.0 (declaration-order)\n  lost: core@1.0.0 (depth 1)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "top@^9.0.0"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: top@^9.0.0.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core@1.0.0"
+   ],
+   "stdout": "core@1.0.0  root\n  path: core@1.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "core@bogus"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: core@bogus.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--root",
+    "01J0000000000000000PLUGCOR"
+   ],
+   "stdout": "core@2.0.0  root\n  path: core@2.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core@1.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ core@1.0.0 is not part of the resolved set for top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "CORE"
+   ],
+   "stdout": "",
+   "stderr": "✗ CORE is not part of the resolved set for top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "top",
+    "--project",
+    ""
+   ],
+   "stdout": "top@1.0.0  root\n  path: top@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "skill:"
+   ],
+   "stdout": "",
+   "stderr": "✗ No resolved resource named skill: in top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    ":"
+   ],
+   "stdout": "",
+   "stderr": "✗ No resolved resource named : in top.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "env_var:url-one",
+    "--root",
+    "left"
+   ],
+   "stdout": "",
+   "stderr": "✗ No resolved resource named env_var:url-one in left.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "env_var:TOKEN_URL",
+    "--root",
+    "left"
+   ],
+   "stdout": "env_var:TOKEN_URL → left@1.0.0 (only-candidate)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "café",
+    "--root",
+    "far"
+   ],
+   "stdout": "café@1.0.0  mediation\n  path: far@1.0.0\n  far@1.0.0 → café *\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "legacy",
+    "--root",
+    "legacy"
+   ],
+   "stdout": "legacy@dev  root\n  path: legacy@dev\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "My Tools",
+    "--root",
+    "My Tools"
+   ],
+   "stdout": "My Tools@weekly  root\n  path: My Tools@weekly\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "toolkit",
+    "--root",
+    "toolkit"
+   ],
+   "stdout": "toolkit@1.0.0  root\n  path: toolkit@1.0.0\n⚠ This selection is not in the lockfile. Run `ht apply` to record it.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "acme/internal/shared",
+    "--root",
+    "acme/internal/shared"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/shared.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "shared",
+    "--root",
+    "acme/internal/shared"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: acme/internal/shared.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "future"
+   ],
+   "stdout": "",
+   "stderr": "Error: Unsupported lockfile_version: 3. Expected \"1\". Delete apm.lock.yaml and re-run apply to regenerate it.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "list"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid lockfile in $HOME/proj/list/apm.lock.yaml: expected a YAML mapping.\n",
+   "code": 1
+  },
+  {
+   "state": "why",
+   "args": [
+    "plugin",
+    "why",
+    "core",
+    "--project",
+    "broken"
+   ],
+   "stdout": "",
+   "stderr": "Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\na: [1\n\n^.\n",
    "code": 1
   },
   {
