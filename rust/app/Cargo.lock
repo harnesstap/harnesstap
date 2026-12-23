@@ -702,6 +702,7 @@ dependencies = [
  "clap",
  "cli-rs",
  "db-rs",
+ "libc",
  "models-rs",
  "plugin-model-rs",
  "self-update-rs",
