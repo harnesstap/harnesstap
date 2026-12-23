@@ -103,6 +103,12 @@ pub fn run(
     shown: Shown,
 ) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
+    if let ["plugin", command] = path[..]
+        && let Err(refusal) = output_format(call)
+        && let Some(refused) = plugin::refuses_format(command, call, host)
+    {
+        return refused.then_some(refusal);
+    }
     match path.as_slice() {
         ["help"] => crate::help_theme(host, args).map(|theme| help::help(call, &theme)),
         ["help", "scenario"] => Some(help::scenario(call)),
