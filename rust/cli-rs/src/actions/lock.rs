@@ -4,30 +4,60 @@
 use lockfile_rs::export::{
     TimestampError, export_sbom, parse_sbom_format, resolve_export_timestamp,
 };
-use lockfile_rs::{LockError, lockfile_path, read_lockfile};
+use lockfile_rs::{LockError, YamlError, lockfile_path, read_lockfile};
 use serde_json::Value;
 
-use super::mcp::{drives_terminal, visible};
+use super::mcp::{drives_terminal, shell_safe, visible};
 use super::{Ctx, Printed, fail, opt_str};
 use crate::commander::ActionCall;
 
 const HINTS: [&str; 2] = ["ht apply", "ht install"];
 
 /// What the original prints for a lockfile it cannot read. `None` for the messages of the YAML
-/// parser and the file system, worded differently here. The parser's quotes the file, which is
-/// not trusted: one that holds what drives a terminal is refused here (ADR-023).
+/// parser and the file system, worded differently here, unless [`refusal`] keeps the file.
 pub(super) fn unreadable(error: &LockError, root: &str) -> Option<Printed> {
-    let path = lockfile_path(root);
     match error {
         LockError::Invalid(m) => Some(fail(&visible(m), &[])),
-        _ => {
-            let text = std::fs::read(&path).unwrap_or_default();
-            String::from_utf8_lossy(&text)
-                .split(['\n', '\r', '\t'])
-                .any(drives_terminal)
-                .then(|| fail(&format!("Invalid lockfile in {path}: cannot be read."), &[]))
-        }
+        _ => refusal(root, true),
     }
+}
+
+/// The error for a lockfile with special characters that is not answered here (ADR-023); `None`
+/// for any other. A lockfile that parses is judged on its decoded values, and
+/// not at all for JSON output; one that does not, on its text.
+pub(super) fn refusal(root: &str, json_out: bool) -> Option<Printed> {
+    let path = lockfile_path(root);
+    let refused = match read_lockfile(root) {
+        Ok(None) | Err(LockError::Io(_)) => false,
+        Ok(Some(lock)) => {
+            !json_out
+                && (!in_hint(&lock.root)
+                    || lock
+                        .plugins
+                        .iter()
+                        .any(|p| drives_terminal(&p.name) || drives_terminal(&p.version)))
+        }
+        Err(LockError::Invalid(m)) => drives_terminal(&m),
+        // Its values cannot be checked here.
+        Err(LockError::Yaml(YamlError::Unsupported(_))) => true,
+        Err(_) => !plain(&std::fs::read(&path).unwrap_or_default()),
+    };
+    refused.then(|| {
+        let path = visible(&path);
+        fail(&format!("Invalid lockfile in {path}: cannot be read."), &[])
+    })
+}
+
+/// Whether `ht apply <root>` can be suggested for a root a lockfile names.
+pub(super) fn in_hint(root: &str) -> bool {
+    shell_safe(root) && !root.starts_with('-')
+}
+
+/// Whether neither the text of a YAML file nor a value decoded from it holds a special character:
+/// no such character (a lone `\r` is one), no escape and no tag.
+fn plain(yaml: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(yaml).replace("\r\n", "\n");
+    !text.contains(['\\', '!']) && !text.split(['\n', '\t']).any(drives_terminal)
 }
 
 /// `lock export`.
