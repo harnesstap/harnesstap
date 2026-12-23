@@ -2,12 +2,11 @@
 //! (`handlePluginListCommand` in `services/plugin-list.ts`), `show`
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
-//! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why` without a lockfile or a
-//! root (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
+//! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
+//! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! `list --remote-only` answers a catalog lookup refused before any connection.
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, an invalid `--format`
-//! where the original throws it past the action, a time zone other than UTC, timestamps not in
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, a time zone other than UTC, timestamps not in
 //! `toISOString`'s form, table text other than printable ASCII and a `show` the original would
 //! report to telemetry.
 
@@ -16,12 +15,13 @@ use std::path::Path;
 use apm_bundle_rs::ap_import::plugin_install_root_path;
 use emit_rs::js::{trim, truthy};
 use harness_scope_rs::js::sort as js_sort;
+use lockfile_rs::LockError;
 use models_rs::resource::LISTABLE_RESOURCE_TYPES;
 use node_semver_rs::{Options, rcompare, valid};
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::origin_locator::{OriginLocator, parse_origin_locator};
 use plugin_model_rs::profile::is_profile_plugin as is_profile;
-use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
+use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector, resolve_composition};
 use plugin_model_rs::{
     Plugin, get_plugin, get_plugin_by_id, get_plugin_resources, list_plugin_dependencies,
     list_plugins, resolve_plugin_selector,
@@ -29,12 +29,15 @@ use plugin_model_rs::{
 use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::{undriven, undriven_lines};
 use super::plugin_check;
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use crate::Host;
+use crate::apply_resolve::ApplyError;
 use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
@@ -109,8 +112,21 @@ fn origin_display(plugin: &Plugin) -> String {
     }
 }
 
-/// A `--format` the original parses outside the action's `try`: an invalid one is thrown past
-/// it, which this port leaves to the original.
+/// For an invalid `--format`: whether the original refuses it before anything else but opening
+/// the library (`Some(false)` when that fails here), or `None` where `command` parses it later.
+pub(super) fn refuses_format(command: &str, call: &ActionCall, host: &dyn Host) -> Option<bool> {
+    match command {
+        "validate" | "validate-package" => Some(true),
+        // Without a name it may ask for one first.
+        "show" if first_arg(call).is_none_or(str::is_empty) => None,
+        "check" | "cut" | "diff" | "doctor" | "fork" | "rollback" | "show" | "update"
+        | "versions" | "why" => Some(open(host).is_some()),
+        _ => None,
+    }
+}
+
+/// A `--format` the original parses outside the action's `try`: an invalid one was answered
+/// already, by [`refuses_format`], for the commands it knows.
 pub(super) fn strict_format(call: &ActionCall) -> Option<Format> {
     output_format(call).ok()
 }
@@ -882,33 +898,145 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `plugin why <target>` with no lockfile in the project and no `--root`: the error. A root
-/// to resolve stays in the original.
+/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form. Hands back
+/// a lockfile that isn't readable YAML.
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let format = strict_format(call)?;
+    let target = first_arg(call)?;
+    if !ctx.answers(uncolored()) {
+        return None;
+    }
     let host = ctx.host;
-    strict_format(call)?;
-    if opt_str(call, "root").is_some_and(|r| !r.is_empty()) || !ctx.answers(uncolored()) {
-        return None;
-    }
+    let db = open(host)?;
+    let env = |n: &str| host.var(n);
+    let mctx = model_ctx(&db, &env);
     let project = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
-    if lockfile_rs::read_lockfile(&project).ok()?.is_some() {
-        return None;
-    }
-    open(host)?;
-    let mut out = Printed::styled();
-    out.stderr = format!(
-        "{}\n",
-        render_danger(
-            &theme(),
+    let told = |message: &str, hints: &[String]| {
+        let message = undriven_lines(message);
+        let hints: Vec<String> = hints.iter().map(|hint| undriven(hint)).collect();
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        (!super::reworded(&message)).then(|| fail(&message, &hints))
+    };
+    let lock = match lockfile_rs::read_lockfile(&project) {
+        Ok(lock) => lock,
+        Err(LockError::Invalid(message)) => return told(&message, &[]),
+        Err(_) => return None,
+    };
+    let refused = |message: &str, hints: Option<&[&str]>| {
+        let mut out = Printed::styled();
+        out.stderr = format!("{}\n", render_danger(&theme(), message, None, hints));
+        out.code = 1;
+        Some(out)
+    };
+    let root = opt_str(call, "root").or(lock.as_ref().map(|l| l.root.as_str()));
+    let Some(root) = root.filter(|r| !r.is_empty()) else {
+        return refused(
             "No lockfile found and no --root given.",
-            None,
             Some(&[
                 "ht apply <plugin>",
-                "ht plugin why <target> --root <plugin>"
+                "ht plugin why <target> --root <plugin>",
             ]),
-        )
-    );
-    out.code = 1;
+        );
+    };
+    let resolution = match resolve_composition(&mctx, &[root.to_owned()], None) {
+        Ok(resolution) => resolution,
+        Err(error) => {
+            return match ApplyError::from(error) {
+                ApplyError::Thrown { message, hints, .. } => told(&message, &hints),
+                ApplyError::Held(_) => None,
+            };
+        }
+    };
+    let (root_shown, target_shown) = (undriven(root), undriven(target));
+    let json = matches!(format, Format::Json);
+    let muted = |text: &str| theme().style(Token::Muted, &undriven(text));
+    let mut out = Printed::styled();
+    if target.contains(':') {
+        let Some(decision) = resolution.decisions.iter().find(|d| d.key == target) else {
+            return refused(
+                &format!("No resolved resource named {target_shown} in {root_shown}."),
+                None,
+            );
+        };
+        let value = serde_json::to_value(decision).ok()?;
+        if json {
+            let mut printed = json!({ "kind": "resource" });
+            let fields = printed.as_object_mut()?;
+            fields.extend(value.as_object()?.clone());
+            fields.insert("root".into(), json!(root));
+            return Some(print_json(&printed));
+        }
+        let winner = &decision.winner;
+        out.log(&undriven(&format!(
+            "{target} \u{2192} {}@{} ({})",
+            winner.plugin_name,
+            winner.plugin_version,
+            value["reason"].as_str()?
+        )));
+        for loser in &decision.losers {
+            out.log(&muted(&format!(
+                "  lost: {}@{} (depth {})",
+                loser.plugin_name, loser.plugin_version, loser.depth
+            )));
+        }
+        return Some(out);
+    }
+    let Some(plugin) = resolution.selected.iter().find(|p| p.name == target) else {
+        return refused(
+            &format!("{target_shown} is not part of the resolved set for {root_shown}."),
+            None,
+        );
+    };
+    let locked = lock.as_ref().is_some_and(|lock| {
+        if plugin.depth == 0.0 {
+            return lock.root == plugin.name;
+        }
+        let same =
+            |e: &lockfile_rs::LockEntry| e.name == plugin.name && e.version == plugin.version;
+        lock.plugins.iter().any(same)
+    });
+    let value = serde_json::to_value(plugin).ok()?;
+    if json {
+        let constraint = |record: &Value| json!({ "requirer": record["requirer"], "constraint": record["constraint"] });
+        let constraints: Vec<Value> = value["constraints"]
+            .as_array()?
+            .iter()
+            .map(constraint)
+            .collect();
+        return Some(print_json(&json!({
+            "kind": "plugin",
+            "name": plugin.name,
+            "version": plugin.version,
+            "depth": value["depth"],
+            "reason": value["reason"],
+            "path": plugin.path,
+            "constraints": constraints,
+            "locked": locked,
+            "root": root,
+        })));
+    }
+    out.log(&format!(
+        "{}  {}",
+        undriven(&format!("{}@{}", plugin.name, plugin.version)),
+        muted(value["reason"].as_str()?)
+    ));
+    out.log(&muted(&format!(
+        "  path: {}",
+        plugin.path.join(" \u{2192} ")
+    )));
+    for record in &plugin.constraints {
+        let wanted = match record.constraint.as_str() {
+            "" => "*",
+            wanted => wanted,
+        };
+        out.log(&muted(&format!(
+            "  {} \u{2192} {} {wanted}",
+            record.requirer, plugin.name
+        )));
+    }
+    if !locked {
+        out.warn("This selection is not in the lockfile. Run `ht apply` to record it.");
+    }
     Some(out)
 }
 

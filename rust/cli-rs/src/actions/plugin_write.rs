@@ -2,8 +2,7 @@
 //! (`src/cli/commands/plugin.ts`), `cut` (`handlePluginCutCommand`), `fork`
 //! (`handlers/plugin-fork.ts`) and `rollback` (`handlers/plugin-rollback.ts`). Each runs in one
 //! transaction on the library `scan::library` opens, committed only when Rust prints the
-//! outcome. Hands back the delete wizard, the rollback prompt, an invalid `--format` the
-//! original throws past the action, and an error of the database itself. A name or version the
+//! outcome. Hands back the delete wizard, the rollback prompt and an error of the database itself. A name or version the
 //! library holds is printed in escaped form (`undriven`).
 
 use emit_rs::js::truthy;

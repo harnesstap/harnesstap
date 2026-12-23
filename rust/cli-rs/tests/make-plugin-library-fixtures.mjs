@@ -1,5 +1,5 @@
 // Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
-// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`), and `auto-update` and `catalog`, of
+// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`) or explain (`why`), and `auto-update` and `catalog`, of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -119,6 +119,46 @@ states.edit = {
     ["plugin", "edit", "mine", "--add", "plugin:web@market-a", "--version", "^1.0.0"],
     ["plugin", "edit", "calm", "--add", "mine", "--type", "plugin", "--version", "^1.0.0"],
     ["profile", "use", "work", "--harness", "claude-code,cursor"],
+  ],
+};
+
+// For `why`: plugins that need each other, applied to HOME/proj, and other folders' lockfiles.
+const taught = (tag, name, body) => resource(tag, "skill", name, `---\nname: ${name}\ndescription: ${name}\n---\n${body}\n`);
+const envVar = (tag, name, value) => resource(tag, "env_var", name, "", { key: "TOKEN_URL", value, required: false });
+const needing = (name, on, version) => ["plugin", "edit", name, "--add", on, "--type", "plugin", ...(version ? ["--version", version] : [])];
+const locked = (root, ...entries) => `lockfile_version: "1"\nroot: ${root}\ndependencies: ${JSON.stringify(entries)}\n`;
+states.why = {
+  sql: [
+    library,
+    taught("AL1", "alpha", "One."), insert("resources", {
+      id: R("AL2"), type: "skill", name: "alpha", description: "alpha", content: "---\nname: alpha\ndescription: alpha\n---\nTwo.\n", metadata: "{}", source: "manual",
+      namespace: "other", origin_kind: "manual", origin_ref: "", content_hash: "", created_at: AT, updated_at: AT,
+    }),
+    envVar("EV1", "url-one", "http://one.invalid"), envVar("EV2", "url-two", "http://two.invalid"),
+    plugin("COR", "core"), ...attach("COR", "AL1", "STY"),
+    plugin("BAS", "base", { version: "2.1.0" }), ...attach("BAS", "AL2", "STY"),
+    plugin("TOP", "top"), ...attach("TOP", "LNT"),
+    plugin("LEF", "left"), ...attach("LEF", "AL1", "EV1"),
+    plugin("RIG", "right"), ...attach("RIG", "AL2"),
+    plugin("RI2", "right-env"), ...attach("RI2", "EV2"),
+    plugin("TIE", "tie"), plugin("CLA", "clash"), plugin("FAR", "far"), plugin("PAI", "pair"), plugin("UPP", "upper"), plugin("DEE", "deep"),
+  ].flat().join("\n"),
+  files: {
+    ...states.lib.files,
+    "proj/other/apm.lock.yaml": locked("tie", { name: "left", version: "9.9.9" }, { name: "right", version: "1.0.0" }),
+    "proj/unknown/apm.lock.yaml": locked("gone"),
+    "proj/noroot/apm.lock.yaml": 'lockfile_version: "1"\nplugins: []\n',
+    "proj/escape/apm.lock.yaml": locked('"\\e[31mred\\u202e"'),
+    "proj/future/apm.lock.yaml": 'lockfile_version: "3"\n', "proj/list/apm.lock.yaml": "- 1\n", "proj/broken/apm.lock.yaml": "a: [1\n",
+  },
+  setup: [
+    needing("base", "core", "^1.0.0"), needing("top", "base", "^2.0.0"), needing("top", "core"),
+    needing("tie", "left"), needing("tie", "right"), needing("clash", "left"), needing("clash", "right-env"),
+    needing("far", "core", "^1.0.0"), needing("far", "caf\u00e9"),
+    ["apply", "top", "--project", "$HOME/proj", "--harness", "claude-code"],
+    ["plugin", "cut", "core", "--version", "2.0.0"],
+    needing("pair", "base"), needing("pair", "core", "^2.0.0"),
+    needing("upper", "core", "^2.0.0"), needing("deep", "base"), needing("deep", "upper"),
   ],
 };
 
@@ -316,6 +356,12 @@ const validate = (...rest) => ["plugin", "validate", ...rest];
 const lint = (...rest) => ["plugin", "validate-package", ...rest];
 const packages = ["full", "linked", "alias", "alias-full", "a", "a.ap.json", "full.ap.json", "unmarked", "legacy", "other", "places", "badmcp", "oddmcp", "oldmcp", "badname", "badyaml", "badjson", "noname", "listed", "folder", "note.txt", "note.txt/x", "bad.zip",
   "bad.ap.json", "schema.ap.json", "escape.ap.json", "missing", "missing.zip", "missing.ap.json", "", "../proj/a", "kit"];
+const why = (...rest) => ["plugin", "why", ...rest];
+const whys = [
+  ...["top", "base", "core", "nope", "skill:alpha", "skill:lint", "rule:style", "skill:nope"].map((name) => why(name)),
+  why("core", "--root", "base"), why("core", "--root", "far"), why("core", "--root", "core"), why("core", "--root", "nope"), why("left", "--project", "other"), why("right", "--project", "other"), why("tie", "--project", "other"),
+  why("skill:alpha", "--project", "other"), why("left", "--root", "clash"), why("core", "--root", "pair"), why("core", "--root", "deep"), why("core", "--project", "unknown"), why("core", "--project", "noroot"), why("core", "--project", "missing"), why("core", "--project", "missing", "--root", "top"),
+];
 const argvs = {
   edit: [
     ...edits.map((args) => c(args)),
@@ -394,6 +440,17 @@ const argvs = {
     doctor("--check", "nope"), doctor(""), doctor("mine", "--format", "xml"), doctor("mine", "extra"), doctor("mine", "--no-interactive"), doctor("mine", "--interactive"), doctor("--no-interactive"), doctor("--list-checks"),
     doctor("mine", "--list-checks"), doctor("mine@bogus"), doctor("mine@0123456789abcdef0123456789abcdef01234567"), doctor("nope@bogus"), diff("mine@bogus", "work"), diff("mine", "work@0123456789abcdef0123456789abcdef01234567", "--format", "json"),
     ...["Nice Kit", "nope", "dup"].flatMap((name) => [["plugin", "show", name], ["plugin", "show", name, "--format", "json"], ["profile", "show", name]]),
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  why: [
+    ...whys.map((args) => c(args)),
+    ...whys.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...whys.map((args) => c([...args, "--format", "json"])),
+    ...[why(), why(""), why("core", "extra"), why("core", "--format", "xml"), why("core", "--root", "top", "--format", "xml"), why("core", "--root", ""), why("skill:alpha", "--root", "top@1.0.0"),
+      why("core", "--root", "top@^9.0.0"), why("core", "--root", "core@1.0.0"), why("core", "--root", "core@bogus"), why("core", "--root", P("COR")), why("core@1.0.0"), why("CORE"), why("top", "--project", ""),
+      why("skill:"), why(":"), why("env_var:url-one", "--root", "left"), why("env_var:TOKEN_URL", "--root", "left"), why("caf\u00e9", "--root", "far"), why("legacy", "--root", "legacy"), why("My Tools", "--root", "My Tools"),
+      why("toolkit", "--root", "toolkit"), why("acme/internal/shared", "--root", "acme/internal/shared"), why("shared", "--root", "acme/internal/shared")],
+    // `escape` is left to the test.
+    ...["future", "list", "broken"].map((dir) => why("core", "--project", dir)),
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
   validate: [
     ...packages.flatMap((path) => [validate(path), validate(path, "--format", "json"), lint(path), lint(path, "--format", "json"), lint(path, "--strict")]),
@@ -520,7 +577,7 @@ async function worker() {
     db.exec(def.sql);
     db.close();
     for (const argv of def.setup ?? []) {
-      const { code, stderr } = await sandboxed(home, argv);
+      const { code, stderr } = await sandboxed(home, argv.map((arg) => arg.replaceAll("$HOME", home)));
       if (code !== 0) throw new Error(`setup ${argv.join(" ")}: ${stderr}`);
     }
     befores[state] ??= snapshot(home, normHome);
