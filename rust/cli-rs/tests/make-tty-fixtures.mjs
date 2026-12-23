@@ -30,6 +30,7 @@ const IDLE_SECONDS = "4";
 const NAMES = [
   "plugin", "environment", "marketplace", "profile", "resource", "status", "harness", "scan", "history",
   "init", "create", "plugin-write", "refusal", "apply", "manifest-apply", "apply-local", "status-tracked",
+  "revert",
 ];
 const terminal = { NO_COLOR: null, FORCE_COLOR: null, CI: null, HARNESSTAP_NO_INTERACTIVE: null };
 const settings = [

@@ -1,0 +1,1595 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "Error: No snapshot named \"folder-1\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-y\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2686    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2686    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"Before applying: two\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "Error: No snapshot named \"folder-1\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": true,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...1KB9    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...1KB9    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;5;222m⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\n\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;5;222m⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\n\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;5;222m⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;5;222m⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/skills/review/SKILL.md\",\n      \"reason\": \"unmanaged\",\n      \"message\": \"Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\"\n    },\n    {\n      \"path\": \".cursor/agents/helper.md\",\n      \"reason\": \"modified\",\n      \"message\": \"Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...PNJF    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...PNJF    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".cursor/agents/helper.md\",\n      \"reason\": \"missing\",\n      \"message\": \"Skipped removing .cursor/agents/helper.md (already missing).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...MMY6    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...MMY6    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\n\u001b[38;5;43m✓ Restored 0, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\n\u001b[38;5;43m✓ Restored 0, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\nWould restore 0, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\nWould restore 0, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"unmanaged\",\n      \"blockedBy\": \".claude\",\n      \"message\": \"Skipped restoring .claude/agents/helper.md (.claude is in the way). HarnessTap never removes it. Move it away, then run the command again.\"\n    },\n    {\n      \"path\": \".claude/skills/review/SKILL.md\",\n      \"reason\": \"unmanaged\",\n      \"blockedBy\": \".claude\",\n      \"message\": \"Skipped restoring .claude/skills/review/SKILL.md (.claude is in the way). HarnessTap never removes it. Move it away, then run the command again.\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\n\u001b[38;5;43m✓ Restored 0, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...5CEV    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...5CEV    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ été                                                │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ été                                                │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...DY1D    │ été                                  │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...DY1D    │ été                                  │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "┌──────────────────┬───────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                                     │\n├──────────────────┼───────────────────────────────────────────────────────────┤\n│ 2020-01-02       │ a label that is longer than the fifty columns the tabl... │\n└──────────────────┴───────────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "┌──────────────────┬───────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                                     │\n├──────────────────┼───────────────────────────────────────────────────────────┤\n│ 2020-01-02       │ a label that is longer than the fifty columns the tabl... │\n└──────────────────┴───────────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                    │\n├──────────────────┼────────────────┼──────────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...7YZM    │ a label that is longer than the fifty... │\n└──────────────────┴────────────────┴──────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                    │\n├──────────────────┼────────────────┼──────────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...7YZM    │ a label that is longer than the fifty... │\n└──────────────────┴────────────────┴──────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                               │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2GJK    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2GJK    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"Before applying: two\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 0 files in /x/y.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": true,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".claude/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "output": "Error: No snapshot named \"folder-1\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": true,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".claude/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\n\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\n\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 144,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 145,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;5;222m⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 146,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"modified\",\n      \"message\": \"Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 147,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 148,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 149,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 150,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 151,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 152,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 153,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 154,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 155,
+  "tty": 0,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 156,
+  "tty": 0,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"missing\",\n      \"message\": \"Skipped removing .claude/agents/helper.md (already missing).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 157,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...1KB9    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;2;230;184;77m⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\u001b[39m\n\u001b[38;2;230;184;77m⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\nWould restore 1, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...PNJF    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 0.\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...MMY6    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\n\u001b[38;2;230;184;77m⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\u001b[39m\nWould restore 0, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...5CEV    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...DY1D    │ été                                  │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬───────────────────────────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                                                         │\n├──────────────────┼────────────────┼───────────────────────────────────────────────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...7YZM    │ a label that is longer than the fifty columns the table gives it, so it wraps │\n└──────────────────┴────────────────┴───────────────────────────────────────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2GJK    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 0 files in /x/y.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 1, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 146,
+  "tty": 1,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"modified\",\n      \"message\": \"Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 151,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 156,
+  "tty": 1,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"missing\",\n      \"message\": \"Skipped removing .claude/agents/helper.md (already missing).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "No snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "Error: No snapshot named \"folder-1\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2020-01-02       | Before applying: two                               |\n+------------------+----------------------------------------------------+\n\n1 snapshot\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "\u001b[38;5;43m✓ Restored 2, removed 1.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"Before applying: two\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...1KB9    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".claude/skills/review/SKILL.md\",\n      \"reason\": \"unmanaged\",\n      \"message\": \"Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\"\n    },\n    {\n      \"path\": \".cursor/agents/helper.md\",\n      \"reason\": \"modified\",\n      \"message\": \"Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...PNJF    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [],\n  \"skipped\": [\n    {\n      \"path\": \".cursor/agents/helper.md\",\n      \"reason\": \"missing\",\n      \"message\": \"Skipped removing .cursor/agents/helper.md (already missing).\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...MMY6    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": [\n    {\n      \"path\": \".claude/agents/helper.md\",\n      \"reason\": \"unmanaged\",\n      \"blockedBy\": \".claude\",\n      \"message\": \"Skipped restoring .claude/agents/helper.md (.claude is in the way). HarnessTap never removes it. Move it away, then run the command again.\"\n    },\n    {\n      \"path\": \".claude/skills/review/SKILL.md\",\n      \"reason\": \"unmanaged\",\n      \"blockedBy\": \".claude\",\n      \"message\": \"Skipped restoring .claude/skills/review/SKILL.md (.claude is in the way). HarnessTap never removes it. Move it away, then run the command again.\"\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...5CEV    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...DY1D    │ été                                  │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                                        │\n├──────────────────┼────────────────┼──────────────────────────────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...7YZM    │ a label that is longer than the fifty columns the table g... │\n└──────────────────┴────────────────┴──────────────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2020-01-02       │ 01MA...2GJK    │ Before applying: two                 │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": false,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "{\n  \"dry_run\": true,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"global\",\n  \"restored\": [\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".claude/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\n✓ Restored 1, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 147,
+  "tty": 2,
+  "output": "✓ Restored 1, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 152,
+  "tty": 2,
+  "output": "✓ Restored 1, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 157,
+  "tty": 2,
+  "output": "✓ Restored 1, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "Error: No snapshot named \"none-saved-yet\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "Error: No snapshot named \"nosuchsnapshot\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "┌──────────────────┬───────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                 │\n├──────────────────┼───────────────────────────────────────┤\n│ 2020-01-02       │ Before applying: two                  │\n└──────────────────┴───────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m1 snapshot\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "Dry run. Nothing was changed.\nWould restore 2, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "Error: Pass a snapshot id.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "{\n  \"dry_run\": true,\n  \"snapshot_id\": \"<id>\",\n  \"kind\": \"project\",\n  \"restored\": [\n    \".claude/agents/helper.md\",\n    \".claude/skills/review/SKILL.md\"\n  ],\n  \"removed\": [\n    \".cursor/agents/helper.md\"\n  ],\n  \"skipped\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\n⚠ Skipped removing .cursor/agents/helper.md (modified since HarnessTap wrote it).\n✓ Restored 1, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "⚠ Skipped restoring .claude/skills/review/SKILL.md (not managed by HarnessTap).\n✓ Restored 1, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 0.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\n✓ Restored 0, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "⚠ Skipped restoring 2 files (.claude is in the way): .claude/agents/helper.md, .claude/skills/review/SKILL.md. HarnessTap never removes it. Move it away, then run the command again.\n✓ Restored 0, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "Error: Cannot convert undefined or null to object.\n",
+  "code": 1
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "Error: Snapshot project not found.\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "✓ Restored 2, removed 1.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "No snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "Dry run. Nothing was changed.\nWould restore 1, would remove 1.\n",
+  "code": 0
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "output": "Error: No snapshot named \"folder-1\".\nRun ht history --show-id to see your snapshots.\n",
+  "code": 1
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "No snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "output": "\u001b[38;2;230;184;77m⚠ Skipped removing .claude/agents/helper.md (modified since HarnessTap wrote it).\u001b[39m\n\u001b[38;2;20;184;166m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 148,
+  "tty": 3,
+  "output": "No snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 153,
+  "tty": 3,
+  "output": "\u001b[38;2;20;184;166m✓ Restored 1, removed 0.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ }
+]

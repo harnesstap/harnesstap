@@ -220,6 +220,7 @@ pub fn run(
         ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
         ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
         ["history"] => history::history(call, &Ctx { host, args, shown }),
+        ["revert"] => history::revert(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
