@@ -9,6 +9,10 @@
 //! `rust/run-sandboxed.sh` points the service URLs at. [`get_json`]: an idempotent GET that gets
 //! a 2xx answer with a JSON body (ADR-020). Both return `None` for the rest, and the caller
 //! hands the run back to the original, which sends the request itself.
+//!
+//! [`client`] sends the requests of the network commands, whatever the method and the status.
+
+pub mod client;
 
 use std::thread::sleep;
 use std::time::Duration;
@@ -333,7 +337,7 @@ mod tests {
     use std::sync::mpsc::{Receiver, channel};
 
     /// Answers each connection with `response` (none: keeps it open), and gives each request head.
-    fn serve(response: Option<Vec<u8>>) -> (SocketAddr, Receiver<String>) {
+    pub(crate) fn serve(response: Option<Vec<u8>>) -> (SocketAddr, Receiver<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let (sent, requests) = channel();
@@ -359,7 +363,7 @@ mod tests {
         (addr, requests)
     }
 
-    fn http(status: &str, extra: &str, length: usize, body: &[u8]) -> Vec<u8> {
+    pub(crate) fn http(status: &str, extra: &str, length: usize, body: &[u8]) -> Vec<u8> {
         let head = format!("HTTP/1.1 {status}\r\n{extra}Content-Length: {length}\r\n\r\n");
         [head.as_bytes(), body].concat()
     }

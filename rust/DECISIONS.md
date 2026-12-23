@@ -151,5 +151,17 @@ Consequences: For such a plugin the two answers differ, and the exit code can to
 ## ADR-YYY: A marketplace refresh stays inside its checkout and is put in place at the end
 Status: proposed (2026-12-23)
 Context: `plugin search --refresh` clones every marketplace and indexes its plugins. A marketplace repository is untrusted input.
-Decision: Rust clones next to the cached copies, builds every catalog there and works out the whole answer before it replaces a cached copy. What a repository holds never leads to a hand-back: a marketplace whose content cannot be read or listed is refused, its cached copy stays and the others go on. The hand-backs that remain come from the settings or the machine, before the first replacement, and remove the clones. A link in a checkout is followed when it stays inside the checkout and counts as missing otherwise. `catalog.json` is always written as a file of its own. A marketplace name that is not one folder name is refused, and the other marketplaces go on.
+Decision: Rust clones next to the cached copies, builds every catalog there and works out the whole answer before it replaces a cached copy. What a repository holds never leads to a hand-back: a marketplace whose content cannot be read or listed is refused, its cached copy stays and the others go on. The hand-backs that remain come from the settings or the machine, before the first replacement, and remove the clones. A link in a checkout is followed when it stays inside the checkout and counts as missing otherwise. `catalog.json` is always written as a file of its own. A marketplace name that is not one folder name is refused, and the other marketplaces go on. How much of one checkout is read is bounded.
 Consequences: A plugin whose files are links out of its repository is listed without them. Until the end of the run the cache holds the earlier copies, and the disk holds both.
+
+## ADR-ZZZ: One client for the network commands, which answers every status
+Status: proposed (2026-12-23)
+Context: ADR-020 covers GETs that Rust answers on a 2xx and leaves everything else to the original. `check`, `update`, `pull`, `publish` and `catalog connect` need other methods, other statuses, a token and larger downloads, and a run that has changed something on the server cannot be handed back.
+Decision: `cloud_rs::client::send` sends any method and returns every status, with the original's error texts. ADR-020 still holds for `get_json`.
+- Nothing is sent, and the caller may hand back, in the environments ADR-020 names. Any other failure is final: the run ends with its message.
+- After a transport error only a GET is sent again (3 attempts, 250 and 500 ms apart). Any other method is sent once.
+- A redirect is followed for a GET only, at most 5 times, on the same host and never from `https:` to `http:`. Any other redirect is refused.
+- A token goes only to the origin of its account's base URL, over `https:` or to this machine. No message holds it.
+- An answer has a size limit, 10 MB or 50 MB for a package. Its body has 5 minutes, apart from the 30 s for its headers. A body in an encoding other than gzip is refused.
+- On a 426, the version the server names is shown only when it reads as a version, and the command to run is the one this CLI knows.
+Consequences: A catalog behind a redirect to another host, or an account whose server is plain `http:` on another machine, is refused with a message. A POST that fails on the way is reported and not repeated.
