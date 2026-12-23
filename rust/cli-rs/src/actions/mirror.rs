@@ -31,7 +31,7 @@ use serializers_rs::applier::{ApplyResult, GenerateFilesOptions, generate_files}
 use serializers_rs::mirror::{
     AliasPlan, harness_path_outside, plan_alias_writes, read_from_outside, write_alias_files,
 };
-use serializers_rs::plugin_source::scan_plugin_source_for_merge;
+use serializers_rs::plugin_source::{is_refused, scan_plugin_source_for_merge};
 use serializers_rs::scanner::{has_plugin_source_layout, scan_platform};
 use ui_rs::theme::Token;
 
@@ -110,11 +110,13 @@ fn sync_resources(inputs: Vec<Value>) -> Option<Vec<Value>> {
         .collect()
 }
 
-/// What a scan found; `None` on an error, noted in `held` when it is a hold: files that are not
+/// What a scan found; `None` on an error, noted in `held` when it is a hold or a refusal: files that are not
 /// read, as when they lead out of the project.
 fn scanned<T>(result: Result<T, String>, held: &Cell<bool>) -> Option<T> {
     result
-        .map_err(|message| held.set(held.get() || message.starts_with(HELD_PREFIX)))
+        .map_err(|message| {
+            held.set(held.get() || message.starts_with(HELD_PREFIX) || is_refused(&message))
+        })
         .ok()
 }
 

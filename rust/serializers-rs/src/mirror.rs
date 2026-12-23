@@ -60,7 +60,11 @@ fn resolves_outside(real_root: &Path, path: &Path) -> bool {
 }
 
 /// The first entry under `dir` that resolves outside `real_root`. Each folder is read once.
-fn entry_outside(real_root: &Path, dir: &Path, seen: &mut HashSet<PathBuf>) -> Option<PathBuf> {
+pub(crate) fn entry_outside(
+    real_root: &Path,
+    dir: &Path,
+    seen: &mut HashSet<PathBuf>,
+) -> Option<PathBuf> {
     if resolves_outside(real_root, dir) {
         return Some(dir.to_owned());
     }

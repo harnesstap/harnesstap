@@ -17,7 +17,7 @@
 
 use crate::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use crate::js::{JsResult, join, relative};
-use crate::plugin_source::scan_plugin_source;
+use crate::plugin_source::{is_refused, scan_plugin_source};
 use crate::support::{
     HELD_PREFIX, file, hook_entries, push_shared_config_file, scan_user_hooks_file, spread,
     str_field, type_error,
@@ -50,14 +50,14 @@ pub trait PluginSourceScanner {
 }
 
 /// The scanner [`GooseSerializer::new`] uses: `scanPluginSource`, with `importedAt` from the
-/// clock. A held scan holds Goose's scan; any other error is the original's throw.
+/// clock. A held or refused scan ends Goose's scan with that error; any other error is the original's throw.
 pub struct ScannedPluginSources(pub Box<dyn models_rs::Clock>);
 
 impl PluginSourceScanner for ScannedPluginSources {
     fn scan(&self, plugin_root: &str) -> Result<Value, PluginScanError> {
         match scan_plugin_source(plugin_root, self.0.as_ref()) {
             Ok(results) => Ok(Value::Array(results)),
-            Err(e) if e.starts_with(HELD_PREFIX) => Err(PluginScanError::Held(e)),
+            Err(e) if e.starts_with(HELD_PREFIX) || is_refused(&e) => Err(PluginScanError::Held(e)),
             Err(_) => Err(PluginScanError::Thrown),
         }
     }

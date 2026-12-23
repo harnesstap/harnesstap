@@ -151,8 +151,13 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     })
 }
 
-/// `plugin from-project [name]` of a plugin the library does not hold.
+/// `plugin from-project [name]` of a plugin the library does not hold. A run that would be handed
+/// back ends with an error when a plugin source leads out of its folder (ADR-028).
 pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    from_project(call, ctx).or_else(|| super::scan::source_refusal(ctx, opt_str(call, "project")?))
+}
+
+fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let name = call.args.first().and_then(Value::as_str);
     // `--format` is only parsed for the name wizard (caught, so `fail`ed).

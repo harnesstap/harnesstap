@@ -9,7 +9,8 @@ use models_rs::Clock;
 use serde_json::Value;
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::plugin_source::{
-    read_plugin_version_from_install_root, scan_plugin_source, scan_plugin_source_for_merge,
+    is_refused, read_plugin_version_from_install_root, scan_plugin_source,
+    scan_plugin_source_for_merge,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -77,7 +78,7 @@ fn call(f: &str, source: &str, clock: &Fixed) -> Result<Value, String> {
 
 /// The kind of a held error, for the summary.
 fn held_kind(error: &str) -> &'static str {
-    if error.contains("outside the plugin tree") {
+    if is_refused(error) {
         "a read out of the tree"
     } else if error.contains("loadSpecPackage") {
         "an Agent Plugins package"
@@ -111,7 +112,7 @@ fn replays_the_recorded_plugin_source_calls() {
             let got = call(f, source, &clock);
             checked += 1;
             if let Err(e) = &got
-                && e.starts_with(HELD_PREFIX)
+                && (e.starts_with(HELD_PREFIX) || is_refused(e))
             {
                 if may_hold {
                     *held.entry(held_kind(e)).or_default() += 1;
@@ -163,10 +164,10 @@ fn tree(root: &str, files: &[(&str, &str)]) {
     }
 }
 
-/// A folder linked out of the plugin is held, where the original reads what it points to; the
+/// A folder linked out of the plugin is refused; the
 /// same link pointing inside the plugin reads.
 #[test]
-fn holds_a_symlinked_folder_out_of_the_plugin() {
+fn refuses_a_symlinked_folder_out_of_the_plugin() {
     let (root, outside) = (
         "/tmp/ht-plugin-source-link",
         "/tmp/ht-plugin-source-link-out",
@@ -190,15 +191,16 @@ fn holds_a_symlinked_folder_out_of_the_plugin() {
         let _ = fs::remove_dir_all(dir);
     }
     assert!(
-        matches!(held, Err(e) if e.starts_with(HELD_PREFIX) && e.contains("outside the plugin tree"))
+        matches!(&held, Err(e) if is_refused(e) && e.ends_with(": skills/out")),
+        "{held:?}"
     );
     assert_eq!(read[0]["resources"][0]["source"], "skills/in/SKILL.md");
 }
 
 /// What the helpers read is checked first: a companion folder linked out of the skill, a skill
-/// command whose reference path climbs out, and a manifest path with `..` are held.
+/// command whose reference path climbs out, and a manifest path with `..` are refused.
 #[test]
-fn holds_helper_reads_and_manifest_paths_out_of_the_plugin() {
+fn refuses_helper_reads_and_manifest_paths_out_of_the_plugin() {
     let (root, outside) = (
         "/tmp/ht-plugin-source-helpers",
         "/tmp/ht-plugin-source-helpers-out",
@@ -206,7 +208,7 @@ fn holds_helper_reads_and_manifest_paths_out_of_the_plugin() {
     let clock = Fixed("2026-01-01T00:00:00.000Z".into());
     let manifest = (".claude-plugin/plugin.json", r#"{"name":"p"}"#);
     let skill = ("skills/s/SKILL.md", "Body\n");
-    let held = |files: &[(&str, &str)], link: Option<&str>| {
+    let refused = |files: &[(&str, &str)], link: Option<&str>| {
         tree(root, files);
         tree(
             outside,
@@ -223,10 +225,10 @@ fn holds_helper_reads_and_manifest_paths_out_of_the_plugin() {
         for dir in [root, outside] {
             let _ = fs::remove_dir_all(dir);
         }
-        matches!(&got, Err(e) if e.starts_with(HELD_PREFIX) && e.contains("outside the plugin tree"))
+        matches!(&got, Err(e) if is_refused(e))
     };
-    assert!(held(&[manifest, skill], Some("skills/s/linked")));
-    assert!(held(
+    assert!(refused(&[manifest, skill], Some("skills/s/linked")));
+    assert!(refused(
         &[
             manifest,
             skill,
@@ -237,13 +239,31 @@ fn holds_helper_reads_and_manifest_paths_out_of_the_plugin() {
         ],
         None
     ));
-    assert!(held(
+    assert!(refused(
         &[(
             ".claude-plugin/plugin.json",
             r#"{"name":"p","commands":"../ht-plugin-source-helpers-out/cmds"}"#
         )],
         None
     ));
+    // a source the reader holds for another reason (frontmatter it does not read as the original)
+    // is refused too when it leads out, wherever the link is
+    let agent_package = (
+        "plugin.json",
+        r#"{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"p","version":"1.0.0"}"#,
+    );
+    assert!(!refused(&[agent_package], None));
+    assert!(refused(&[agent_package], Some("zz-last")));
+    assert!(refused(
+        &[
+            agent_package,
+            (
+                ".claude-plugin/plugin.json",
+                r#"{"name":"p","skills":["../ht-plugin-source-helpers-out"]}"#
+            ),
+        ],
+        None
+    ));
     // the same skill with nothing out of the tree reads
-    assert!(!held(&[manifest, skill], None));
+    assert!(!refused(&[manifest, skill], None));
 }

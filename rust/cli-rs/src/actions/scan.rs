@@ -4,7 +4,7 @@
 //!
 //! Every database write runs in one transaction, committed only once the output is built: a
 //! hold or any error the port does not word rolls it back and hands the run back. Handed back
-//! as well: a TTY (spinner, conflict prompt), `--global` installs of a plugin
+//! as well, unless a plugin source leads out of its folder (ADR-028): a TTY (spinner, conflict prompt), `--global` installs of a plugin
 //! source, and a project to move from its path to its git origin (`migratePathProjectToOrigin`).
 
 use std::collections::HashSet;
@@ -21,7 +21,7 @@ use harness_rs::scanner::detect_platforms;
 use models_rs::SystemClock;
 use models_rs::resource::ConflictPolicy;
 use serde_json::{Map, Value, json};
-use serializers_rs::plugin_source::scan_plugin_source;
+use serializers_rs::plugin_source::{refusal, scan_plugin_source};
 use serializers_rs::scan_persist::{
     PersistScanOptions, persist_merged_project_scan, persist_plugin_source_scan_results,
 };
@@ -32,6 +32,7 @@ use serializers_rs::scanner::{
 
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::visible;
 use super::targets::resolve_user_path;
 use super::{
     Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
@@ -96,8 +97,22 @@ fn values<T: serde::Serialize>(items: &[T]) -> Option<Value> {
     serde_json::to_value(items).ok()
 }
 
-/// `scan [path]`.
+/// `scan [path]`. A run that would be handed back ends with an error when a plugin source in the
+/// folder leads out of its own folder (ADR-028).
 pub(super) fn scan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let arg = call.args.first().and_then(Value::as_str).unwrap_or(".");
+    answer(call, ctx).or_else(|| source_refusal(ctx, arg))
+}
+
+/// The error of a run not answered whose folder `arg` holds a plugin source that leads out of its
+/// own folder (ADR-028).
+pub(super) fn source_refusal(ctx: &Ctx, arg: &str) -> Option<Printed> {
+    let home = plugin_model_rs::claude_pins::resolve_home_root(&|name: &str| ctx.host.var(name));
+    let root = resolve_user_path(arg, &home, &ctx.host.cwd()?);
+    Some(thrown(&visible(&refusal(&root)?)))
+}
+
+fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     // The original opens the database first, so before each error it prints.
     let format = match output_format(call) {
