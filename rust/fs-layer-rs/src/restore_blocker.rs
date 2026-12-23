@@ -2,6 +2,7 @@
 
 use apm_rs::path_containment::{posix_relative, posix_resolve};
 use std::fs;
+use std::io::ErrorKind;
 
 fn dirname(path: &str) -> &str {
     match path.rfind('/') {
@@ -47,7 +48,8 @@ fn real_path_leaves(path: &str, real_root: &str) -> bool {
 }
 
 /// Where a write to an absolute path lands: links are followed, those on disk and those `planned`
-/// gives the target of, whether or not they lead to something. `None` for links in a loop.
+/// gives the target of, whether or not they lead to something. `None` for links in a loop, or one
+/// that cannot be read exactly.
 fn landing(path: &str, planned: &dyn Fn(&str) -> Option<String>) -> Option<String> {
     let parts = |p: &str| -> Vec<String> { p.split('/').rev().map(str::to_owned).collect() };
     let mut left = parts(path);
@@ -63,10 +65,17 @@ fn landing(path: &str, planned: &dyn Fn(&str) -> Option<String>) -> Option<Strin
             _ => {}
         }
         let next = format!("{at}/{part}");
-        let target = fs::read_link(&next)
-            .ok()
-            .map(|t| t.to_string_lossy().into_owned())
-            .or_else(|| planned(&next));
+        let target = match fs::read_link(&next) {
+            // A target that is not UTF-8 would be followed to another path than the write's.
+            Ok(target) => Some(target.into_os_string().into_string().ok()?),
+            Err(e) => match e.kind() {
+                // Not a link, or nothing there.
+                ErrorKind::InvalidInput | ErrorKind::NotFound | ErrorKind::NotADirectory => {
+                    planned(&next)
+                }
+                _ => return None,
+            },
+        };
         let Some(target) = target else {
             at = next;
             continue;
@@ -181,4 +190,27 @@ pub fn restore_blocked_group_message(blocker: &str, paths: &[String]) -> String 
         paths.len(),
         paths.join(", ")
     )
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    use std::ffi::OsStr;
+    use std::os::unix::{ffi::OsStrExt, fs::symlink};
+
+    #[test]
+    fn a_link_through_a_name_that_is_not_utf8_leaves_the_root() {
+        let base = std::env::temp_dir().join(format!("ht-blocker-{}", std::process::id()));
+        let root = base.join("root");
+        fs::create_dir_all(&root).unwrap();
+        let hop = root.join(OsStr::from_bytes(b"hop\xff"));
+        symlink(base.join("outside.md"), &hop).unwrap();
+        symlink(&hop, root.join("a.md")).unwrap();
+        symlink("new.md", root.join("b.md")).unwrap();
+        let root = root.to_str().unwrap();
+        assert!(file_leaves_root(root, "a.md"));
+        assert!(!folder_leaves_root(root, "a.md"));
+        assert!(!file_leaves_root(root, "b.md"));
+        fs::remove_dir_all(&base).unwrap();
+    }
 }
