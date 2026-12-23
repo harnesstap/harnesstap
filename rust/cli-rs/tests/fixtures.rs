@@ -2607,6 +2607,49 @@ fn mirror_refuses_an_alias_path_outside_the_project() {
     }
 }
 
+/// `mirror` links to content that is outside the project, and never copies it in (ADR-025).
+#[test]
+fn mirror_does_not_copy_content_from_outside_the_project() {
+    fn move_out(home: &str, path: &str) {
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        let at = format!("{home}/proj/{path}");
+        std::fs::rename(&at, format!("{home}/other/moved")).unwrap();
+        std::os::unix::fs::symlink(format!("{home}/other/moved"), at).unwrap();
+    }
+    let runs = [
+        ("both/copy", ".claude/agents/helper.md", 1),
+        ("both/copy", ".claude/skills/review/notes.md", 1),
+        ("both/copy", ".claude/skills", 1),
+        // Into a Cursor rule, and into the `AGENTS.md` of harnesses without skills.
+        ("both/set", "CLAUDE.md", 1),
+        ("both/many", ".claude/skills", 1),
+        // Cursor's own copy goes to the same folder, now outside.
+        ("both/set", ".claude/skills", 1),
+        ("both/set", ".claude/agents/helper.md", 0),
+        ("both/set", ".claude/skills/review/notes.md", 0),
+    ];
+    for (state, path, want) in runs {
+        for args in [&["mirror"][..], &["mirror", "--format", "json"]] {
+            for (shown, code, before, after) in mirror_after(state, |h| move_out(h, path), args) {
+                assert_eq!(code, want, "{state} {path} {args:?} {shown}");
+                if want == 1 {
+                    assert!(shown.contains("outside"), "{path} {shown}");
+                    assert_eq!(after["files"], before["files"], "{state} {path} {args:?}");
+                }
+            }
+        }
+    }
+    // A run Rust does not answer otherwise: a folder where an alias goes.
+    let held = |home: &str| {
+        move_out(home, "CLAUDE.md");
+        std::fs::create_dir_all(format!("{home}/proj/AGENTS.md/keep")).unwrap();
+    };
+    for (shown, code, before, after) in mirror_after("both/set", held, &["mirror"]) {
+        assert_eq!(code, 1, "{shown}");
+        assert_eq!(after["files"], before["files"], "{shown}");
+    }
+}
+
 /// `mirror` leaves a file alone when its alias path is that same file, through a linked folder or
 /// because the source is a link an earlier `mirror` made (ADR-025).
 #[test]

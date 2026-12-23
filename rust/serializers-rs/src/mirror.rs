@@ -17,10 +17,10 @@ use apm_rs::path_containment::has_parent_traversal_segment;
 use fs_layer_rs::safe_removal::leaf_link_leaves_root;
 use models_rs::Ctx;
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, symlink};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// What [`plan_alias_writes`] found.
 pub enum AliasPlan {
@@ -39,6 +39,85 @@ struct AliasWrite {
 pub struct AliasWrites {
     root: String,
     writes: Vec<AliasWrite>,
+}
+
+impl AliasWrites {
+    /// Whether the file at `path` is written with its own copy of the content: neither a link nor
+    /// a file that already has it.
+    pub fn copies(&self, path: &str) -> bool {
+        let full_path = resolve(&[&self.root, path]);
+        self.writes.iter().any(|w| {
+            w.link_to.is_none()
+                && path_of(&w.file) == path
+                && !semantically_matches_existing(&full_path, &w.file).unwrap_or(false)
+        })
+    }
+}
+
+/// Whether `path`, once links are followed, is there and not inside `real_root`.
+fn resolves_outside(real_root: &Path, path: &Path) -> bool {
+    fs::canonicalize(path).is_ok_and(|real| !real.starts_with(real_root))
+}
+
+/// The first entry under `dir` that resolves outside `real_root`. Each folder is read once.
+fn entry_outside(real_root: &Path, dir: &Path, seen: &mut HashSet<PathBuf>) -> Option<PathBuf> {
+    if resolves_outside(real_root, dir) {
+        return Some(dir.to_owned());
+    }
+    if !seen.insert(fs::canonicalize(dir).ok()?) {
+        return None;
+    }
+    fs::read_dir(dir).ok()?.flatten().find_map(|entry| {
+        let path = entry.path();
+        if resolves_outside(real_root, &path) {
+            return Some(path);
+        }
+        path.is_dir()
+            .then(|| entry_outside(real_root, &path, seen))
+            .flatten()
+    })
+}
+
+/// The first path harness files are read from or written to in the project at `root` that
+/// resolves outside it: a file at its top, or anything in a dot folder or a plugin's folders.
+pub fn harness_path_outside(root: &str) -> Option<String> {
+    const FOLDERS: [&str; 5] = ["skills", "agents", "commands", "rules", "hooks"];
+    let real_root = fs::canonicalize(root).ok()?;
+    let mut seen = HashSet::new();
+    let found = fs::read_dir(&real_root).ok()?.flatten().find_map(|entry| {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let path = entry.path();
+        if name == ".git" {
+            return None;
+        }
+        if path.is_dir() {
+            return (name.starts_with('.') || FOLDERS.contains(&&*name))
+                .then(|| entry_outside(&real_root, &path, &mut seen))
+                .flatten();
+        }
+        resolves_outside(&real_root, &path).then_some(path)
+    })?;
+    let shown = found.strip_prefix(&real_root).unwrap_or(&found);
+    Some(shown.to_string_lossy().into_owned())
+}
+
+/// Whether a scanned resource was read, in whole or in part, from outside the project at `root`.
+pub fn read_from_outside(root: &str, resource: &Value) -> bool {
+    let text = |key: &str| resource.get(key).and_then(Value::as_str).unwrap_or("");
+    let Ok(real_root) = fs::canonicalize(root) else {
+        return true;
+    };
+    let source = PathBuf::from(resolve(&[root, text("source")]));
+    if text("source").is_empty() || !source.exists() {
+        // Not a path of its own: any link out may be where it came from.
+        return harness_path_outside(root).is_some();
+    }
+    resolves_outside(&real_root, &source)
+        || text("type") == "skill"
+            && source.parent().is_some_and(|folder| {
+                entry_outside(&real_root, folder, &mut HashSet::new()).is_some()
+            })
 }
 
 fn held(message: String) -> String {

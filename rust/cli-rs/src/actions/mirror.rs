@@ -26,7 +26,9 @@ use models_rs::harness::{
 use models_rs::snapshot::create_snapshot;
 use serde_json::{Map, Value, json};
 use serializers_rs::applier::{ApplyResult, GenerateFilesOptions, generate_files};
-use serializers_rs::mirror::{AliasPlan, plan_alias_writes, write_alias_files};
+use serializers_rs::mirror::{
+    AliasPlan, harness_path_outside, plan_alias_writes, read_from_outside, write_alias_files,
+};
 use serializers_rs::plugin_source::scan_plugin_source_for_merge;
 use serializers_rs::scanner::{has_plugin_source_layout, scan_platform};
 use ui_rs::theme::Token;
@@ -350,7 +352,10 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !ctx.answers(false) {
         return None;
     }
-    library(ctx, |db| {
+    // Set once files are read: from there a run that cannot be answered ends with an error when a
+    // link leads out of the project (ADR-025).
+    let reading = std::cell::Cell::new(false);
+    let printed = library(ctx, |db| {
         let model = model_ctx(db, &env);
         // Rolled back when this returns before the commit.
         let tx = db.conn.unchecked_transaction().ok()?;
@@ -381,6 +386,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         // A refusal the original also gives; on a terminal it leaves its spinner running.
         let refused = |message: &str| {
             if spins {
+                reading.set(false);
                 return None;
             }
             Some(fail(message, &[]))
@@ -420,6 +426,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             registered.push(from_harness.clone());
         }
 
+        reading.set(true);
         let resources = match reference_resources(&model, strategy, &from_harness, &root)? {
             Ok(resources) => resources,
             Err(message) => {
@@ -489,6 +496,25 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                         return Some(failed(ctx, json_out, &message));
                     }
                 };
+            // Content from outside the project may be linked to, not copied into it.
+            for resource in resources.iter().filter(|r| read_from_outside(&root, r)) {
+                let one = std::slice::from_ref(resource);
+                let copied = generate_files(&model, one, &aliases, &root, &options)
+                    .ok()?
+                    .iter()
+                    .flat_map(|r| &r.files)
+                    .filter_map(|f| f.get("path")?.as_str())
+                    .any(|path| plan.copies(path));
+                if copied {
+                    let source = resource.get("source").and_then(Value::as_str);
+                    let message = format!(
+                        "Refusing to copy {}: it leads outside the project.",
+                        source.unwrap_or("a resource")
+                    );
+                    tx.commit().ok()?;
+                    return Some(failed(ctx, json_out, &message));
+                }
+            }
             let generated: Vec<GeneratedPlatform> = main
                 .iter()
                 .chain(&alias_results)
@@ -561,7 +587,13 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ));
         }
         Some(out)
-    })
+    });
+    if printed.is_none() && reading.get() {
+        let path = harness_path_outside(&root)?;
+        let message = format!("Cannot mirror: {path} leads outside the project.");
+        return Some(failed(ctx, json_out || dry_run, &message));
+    }
+    printed
 }
 
 /// `Synced <harnesses> from <harness> · <n> files`.
