@@ -709,16 +709,11 @@ pub(super) fn complete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     let described = matches!(shell, "zsh" | "fish");
-    let found = if line.contains(['\u{FFFD}', '\0']) {
-        None
-    } else {
-        resolve(ctx, &parse(&line, !described))
-    };
-    // Bash gets only values checked here (ADR-025).
-    let found = match found {
-        None if !described => vec![],
-        found => found?,
-    };
+    if line.contains(['\u{FFFD}', '\0']) {
+        return None;
+    }
+    // Where this is `None`, `cli_rs::run` gives bash no candidate (ADR-025).
+    let found = resolve(ctx, &parse(&line, !described))?;
     let mut out = Printed::styled();
     for found in found {
         out.stdout.push_str(&found.value);

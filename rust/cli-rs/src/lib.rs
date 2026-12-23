@@ -403,6 +403,23 @@ pub(crate) fn package_version() -> String {
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
+    match run_or_hand_back(host, program, args, version) {
+        Outcome::Original if completes_for_bash(args) => answer_out(String::new()),
+        outcome => outcome,
+    }
+}
+
+/// Whether these are the arguments of `__complete` for a shell other than zsh and fish. It is
+/// never handed back: it gets no candidate instead (ADR-025).
+pub fn completes_for_bash(args: &[String]) -> bool {
+    let Some(at) = first_positional_index(args).filter(|&i| args[i] == "__complete") else {
+        return false;
+    };
+    let shell = args[at + 1..].iter().find(|a| !a.starts_with('-'));
+    !shell.is_some_and(|s| s == "zsh" || s == "fish")
+}
+
+fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
     PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
     // src/bin.ts
     if is_root_version_request(args) || node_warns_about_color(host) {
