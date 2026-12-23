@@ -25,7 +25,7 @@ use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, them
 use crate::commander::ActionCall;
 
 /// `ui.theme.accent(formatPluginLabel(plugin))`.
-fn label(plugin: &Plugin) -> String {
+pub(super) fn label(plugin: &Plugin) -> String {
     theme().style(
         Token::Accent,
         &undriven(&format!("{}@{}", plugin.name, plugin.version)),
@@ -33,7 +33,7 @@ fn label(plugin: &Plugin) -> String {
 }
 
 /// `ui.danger(message, { hints })`, exit code 1.
-fn danger(message: &str, hints: &[&str]) -> Printed {
+pub(super) fn danger(message: &str, hints: &[&str]) -> Printed {
     let mut out = Printed::styled();
     let line = render_danger(&theme(), message, None, Some(hints));
     out.stderr.push_str(&format!("{line}\n"));
@@ -59,12 +59,15 @@ fn command(verb: &str, name: &str) -> String {
     format!("ht plugin {verb} {name}")
 }
 
-/// The hint of the `PluginProvenanceError` `assertAuthored` throws: the original does not quote
-/// the name.
-fn fork_hint(name: &str) -> String {
+/// A plugin name in a hint where the original does not quote it.
+pub(super) fn quoted_name(name: &str) -> String {
     let name = &undriven(name);
-    let name = hint_name(name, "$`!;|&<>()'\"\\*?[]{}#~", name.to_owned());
-    format!("ht plugin fork {name}")
+    hint_name(name, "$`!;|&<>()'\"\\*?[]{}#~", name.to_owned())
+}
+
+/// The hint of the `PluginProvenanceError` `assertAuthored` throws.
+pub(super) fn fork_hint(name: &str) -> String {
+    format!("ht plugin fork {}", quoted_name(name))
 }
 
 /// Whether the plugin services wrote this message; any other error is the database's, whose

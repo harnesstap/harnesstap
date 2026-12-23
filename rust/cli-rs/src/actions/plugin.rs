@@ -1020,50 +1020,6 @@ pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(fail(&format!("Plugin not found: {left}"), &[]))
 }
 
-/// `plugin edit <name>` (`handlePluginEditCommand`) for a plugin not in the library, once the
-/// checks before the lookup pass.
-pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let opts = call.opts();
-    let list = |key: &str| opts.get(key).and_then(Value::as_array).map_or(0, Vec::len);
-    let text = |key: &str| opt_str(call, key).filter(|s| !s.is_empty());
-    // handlePluginHideOptions runs instead of the edit.
-    if list("hide") > 0 || list("unhide") > 0 {
-        return None;
-    }
-    let clear = opts.get("clearEnvironment").is_some_and(truthy);
-    // Conflicting options are rendered with renderCliError.
-    if text("environment").is_some() && clear {
-        return None;
-    }
-    let scripting = list("add") > 0
-        || list("remove") > 0
-        || text("apply").is_some()
-        || text("environment").is_some()
-        || clear
-        || opts.get("profile").is_some_and(Value::is_boolean);
-    match opts.get("type") {
-        None | Some(Value::Null) => {}
-        // validatePluginAttachmentType
-        Some(Value::String(t))
-            if scripting
-                && (t.is_empty()
-                    || t == "plugin_pin"
-                    || LISTABLE_RESOURCE_TYPES.contains(&t.as_str())) => {}
-        Some(_) => return None,
-    }
-    // Without a name the original prompts, or says it is missing; an empty one is missing.
-    let name = first_arg(call).filter(|n| !n.is_empty())?;
-    // The action opens the database, then parses --format inside its `try`.
-    if let Err(printed) = output_format(call) {
-        open(ctx.host)?;
-        return Some(printed);
-    }
-    if !missing(ctx, name, false)? {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {name}"), &[]))
-}
-
 /// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup
 /// (`resolveInstallSelector`) fails in a way `crate::catalog` answers, a published selector's
 /// download (`installPluginFromCatalog`) is refused before any connection, or the selector is

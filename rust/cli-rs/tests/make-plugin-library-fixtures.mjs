@@ -1,4 +1,4 @@
-// Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`) of
+// Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`) of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -13,6 +13,7 @@
 // src/generated/scenarios.ts):
 //   docker run --rm --user node -v "$PWD":/w -v <volume>:/w/node_modules -w /w node:24 \
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-plugin-library-fixtures.mjs'
+// Names of states after the script record only these and keep the other states' runs.
 import { execFile } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -37,11 +38,11 @@ const plugin = (tag, name, o = {}) => insert("plugins", {
   description: o.description ?? "", tags: JSON.stringify(o.tags ?? []), dirty: 0, frozen_at: o.frozen ?? null,
   origin: o.origin ?? "authored", origin_locator: o.locator ?? "", default_environment_id: o.env ?? null,
   ...(o.claude ? { claude_config: JSON.stringify(o.claude) } : {}), ...(o.needs ? { needs_config: JSON.stringify(o.needs) } : {}),
-  ap_name: o.apName ?? "", upstream_kind: "", upstream_ref: "", upstream_version_at_link: "", created_at: AT, updated_at: AT,
+  ap_name: o.apName ?? "", upstream_kind: o.follows ? "extends" : "", upstream_ref: o.follows ?? "", upstream_version_at_link: "", created_at: AT, updated_at: AT,
 });
-const resource = (tag, type, name, content, metadata = {}) => insert("resources", {
+const resource = (tag, type, name, content, metadata = {}, namespace = "") => insert("resources", {
   id: R(tag), type, name, description: `About ${name}`, content, metadata: JSON.stringify(metadata), source: "manual",
-  namespace: "", origin_kind: "manual", origin_ref: "", content_hash: "", created_at: AT, updated_at: AT,
+  namespace, origin_kind: "manual", origin_ref: "", content_hash: "", created_at: AT, updated_at: AT,
 });
 const attach = (tag, ...resources) => resources.map((r, order) => insert("plugin_resources", {
   plugin_id: P(tag), resource_id: R(r), order, harness_scope: "all",
@@ -70,6 +71,21 @@ const library = [
   plugin("FRZ", "iced", { frozen: "2024-02-01T00:00:00.000Z" }),
 ].flat().join("\n");
 
+// For `edit`: names found twice, a plugin that keeps in sync with `mine`, a cached catalog.
+const editing = [
+  library,
+  resource("DU1", "skill", "twin", "---\nname: twin\ndescription: One\n---\nOne.\n", {}, "acme"),
+  resource("DU2", "skill", "twin", "---\nname: twin\ndescription: Two\n---\nTwo.\n", {}, "beta"),
+  resource("NSP", "skill", "scoped", "---\nname: scoped\ndescription: Scoped\n---\nScoped.\n", {}, "acme"),
+  insert("environments", { id: "01J0000000000000000000ENV2", name: "prod", created_at: AT, updated_at: AT }),
+  plugin("CHI", "child", { follows: "mine" }),
+].join("\n");
+const catalog = {
+  indexVersion: 2, warnings: ["Skipped evil: source path leaves the marketplace repository.", "Skipped twice: source path leaves the marketplace repository."],
+  plugins: [{ name: "web", version: "1.2.0" }, { name: "twice", version: "1.0.0" }],
+};
+const spec = (...attachments) => JSON.stringify({ attachments });
+
 const states = {
   lib: {
     sql: library,
@@ -80,6 +96,29 @@ const states = {
       ["plugin", "cut", "calm", "--version", "1.1.0"], ["profile", "use", "work", "--harness", "claude-code,cursor"],
     ],
   },
+};
+
+states.edit = {
+  sql: editing,
+  files: {
+    ...states.lib.files,
+    ".harnesstap/cache/marketplaces/market-a/catalog.json": JSON.stringify(catalog),
+    "proj/same.json": spec({ key: "skill:lint" }, { key: "skill:deploy" }, { key: "plugin:plain" }, { key: "plugin:web@market-a" }),
+    "proj/swap.json": spec({ key: "rule:style", type: "rule" }, { key: "skill:scoped@acme" }, { key: "plugin:legacy", version_constraint: "*", embed: true }, { key: "nope:x" }, { key: 3 }),
+    "proj/null.json": spec({ key: "plugin:iced", version_constraint: null, embed: null }),
+    "proj/empty.json": spec(),
+    "proj/cycle.json": spec({ key: "plugin:calm" }),
+    "proj/version.json": spec({ key: "plugin:iced", version_constraint: "not a range" }),
+    "proj/sync.json": spec({ key: "plugin:iced", sync: true }),
+    "proj/none.json": "{}", "proj/list.json": "[1]", "proj/nil.json": "null", "proj/bad.json": "{\"attachments\": [}", "proj/blank.json": "",
+  },
+  setup: [
+    ["plugin", "cut", "mine", "--version", "1.1.0"],
+    ["plugin", "edit", "mine", "--add", "plain", "--type", "plugin"],
+    ["plugin", "edit", "mine", "--add", "plugin:web@market-a", "--version", "^1.0.0"],
+    ["plugin", "edit", "calm", "--add", "mine", "--type", "plugin", "--version", "^1.0.0"],
+    ["profile", "use", "work", "--harness", "claude-code,cursor"],
+  ],
 };
 
 const c = (args, env) => (env ? { args, env } : { args });
@@ -94,7 +133,49 @@ const shown = [
   fork("toolkit"), fork("mine"), fork("toolkit-taken"), back("mine", "--to", "1.0.0", "--yes"), back("mine", "--to", "1.0.0"),
   back("toolkit", "--to", "1.0.0", "--yes"), back("mine", "--to", "9.9.9", "--yes"), back("nope", "--to", "1.0.0"),
 ];
+const edit = (...rest) => ["plugin", "edit", ...rest];
+const add = (what, ...rest) => edit("mine", "--add", what, ...rest);
+const drop = (what, ...rest) => edit("mine", "--remove", what, ...rest);
+const applied = (file, ...rest) => edit("mine", "--apply", file, ...rest);
+const edits = [
+  add("style", "--type", "rule"), drop("lint", "--type", "skill"), add("lint"), add("style", "--type", "rule", "--dry-run"), add("iced", "--type", "plugin", "--version", "^1.0.0"),
+  edit("mine", "--profile"), edit("mine", "--no-profile"), edit("mine", "--profile", "--dry-run"), edit("mine", "--environment", "prod"), edit("mine", "--clear-environment"),
+  edit("mine", "--environment", "prod", "--dry-run"), edit("mine", "--environment", "nope"), edit("mine"), edit("nope"), edit("toolkit"), applied("swap.json"), applied("swap.json", "--dry-run"),
+  edit("child", "--hide", "skill:lint"), edit("mine", "--hide", "skill:lint"), edit("nope", "--hide", "skill:lint"),
+];
 const argvs = {
+  edit: [
+    ...edits.map((args) => c(args)),
+    ...edits.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...edits.map((args) => c([...args, "--format", "json"])),
+    ...[add("skill:lint"), add("rule:style"), add("rule:style", "--type", "skill"), add("style", "--type", "skill"), add("nope", "--type", "skill"), add("twin", "--type", "skill"), add("skill:twin"),
+      add("twin@acme", "--type", "skill"), add("scoped", "--type", "skill"), add("scoped@acme", "--type", "skill"), add(R("STY"), "--type", "rule"), add("lint", "--type", "skill"),
+      add("style", "--type", "rule", "--version", "1.0.0"), add("style", "--type", "rule", "--embed"), add("style", "--type", "rule", "--sync"), add("style", "--type", "bogus"), add("bogus:x"),
+      add("style", "--type", ""), add("", "--type", "skill"), add("rule:style", "--add", "skill:nope"), add("rule:style", "--add", "command:review", "--remove", "skill:lint"),
+      add("skill:nope", "--remove", "skill:lint"), add("rule:style", "--format", "xml")],
+    ...[add("plugin:iced"), add("iced", "--type", "plugin_pin"), add("iced", "--type", "plugin", "--embed"), add("plugin:nowhere"), add("plugin:mine"), add("plugin:iced", "--version", "bogus range"),
+      add("plugin:iced", "--version", "0123456789abcdef0123456789abcdef01234567"), add("plugin:iced", "--version", "latest"), add("plugin:iced", "--version", "*"), add("plugin:plain", "--version", "2.0.0"),
+      add("plugin:web@market-a"), add("plugin:other@market-a", "--version", "1.0.0"), add("plugin:evil@market-a"), add("plugin:twice@market-a"), add("plugin:web@market-b"), add("plugin:toolkit@market-b"),
+      add("plugin:acme/tool", "--version", "main"), add("plugin:github:acme/tool"), add("plugin:github:acme/tool", "--version", "v1.0.0"), add("plugin:github:acme/tool", "--version", "a b"),
+      add("plugin:iced", "--sync"), add("plugin:web@market-a", "--sync")],
+    ...[drop("rule:style"), drop("skill:nope"), drop("plugin:plain"), drop("plain", "--type", "plugin"), drop("plugin:web@market-a"), drop("web", "--type", "plugin"), drop("plugin:iced"), drop("lint"),
+      drop("skill:lint", "--remove", "skill:deploy"), drop("skill:lint", "--remove", "skill:nope"), drop("skill:lint", "--dry-run"), drop("plugin:iced", "--dry-run")],
+    ...["same.json", "null.json", "empty.json", "cycle.json", "version.json", "sync.json", "none.json", "list.json", "nil.json", "bad.json", "blank.json", "missing.json", ".", ""].map((file) => applied(file)),
+    ...["empty.json", "cycle.json", "missing.json"].map((file) => applied(file, "--dry-run")),
+    applied("empty.json", "--add", "rule:style"), applied("empty.json", "--type", "skill"), applied("empty.json", "--format", "json"),
+    ...[edit("mine", "--environment", ENV), edit("mine", "--environment", "prod", "--clear-environment"), edit("mine", "--environment", ""), edit("mine", "--clear-environment", "--dry-run"), edit("mine", "--no-profile", "--dry-run"),
+      edit("work", "--profile"), edit("work", "--no-profile"), edit("work", "--no-profile", "--format", "json"), edit("mine", "--profile", "--environment", "prod", "--add", "rule:style"),
+      edit("mine", "--profile", "--environment", "prod", "--add", "rule:style", "--format", "json"), edit("mine", "--profile", "--environment", "nope", "--add", "rule:style"),
+      edit("mine", "--profile", "--environment", "prod", "--add", "rule:style", "--dry-run"), edit("mine", "--clear-environment", "--add", "skill:nope"), edit("mine", "--profile", "--no-profile")],
+    ...[edit(), edit("--profile"), edit("--format", "json"), edit("--format", "xml"), edit("mine", "--format", "xml"), edit(""), edit("", "--profile"), edit("mine", "--type", "skill"), edit("mine", "--type", "bogus"),
+      edit("mine", "--type", "plugin_pin"), edit("mine", "--search", "lint"), edit("mine", "--show-id", "--all"), edit("mine", "--dry-run"), edit("mine", "--interactive"), edit("mine", "--no-interactive"),
+      edit("mine", "--version", "1.0.0"), edit("mine", "extra"), edit("mine@1.0.0"), edit("mine@1.0.0", "--add", "rule:style"), edit("mine@^1.0.0", "--environment", "prod"), edit(P("MIN"), "--environment", "prod"),
+      edit("calm", "--format", "json"), edit("child", "--format", "json"), edit("caf\u00e9", "--profile"), edit("legacy", "--add", "rule:style"), edit("iced", "--add", "rule:style"), edit("iced", "--profile"),
+      edit("shared", "--profile"), edit("My Tools", "--add", "rule:style"), edit("nope", "--profile"), edit("nope", "--profile", "--type", "bogus")],
+    ...[edit("--hide", "skill:lint"), edit("", "--hide", "skill:lint"), edit("child", "--hide", " skill:lint ", "--hide", "plugin:plain"), edit("child", "--hide", "bogus"), edit("child", "--hide", "skill:*"),
+      edit("child", "--hide", "skill:a", "--unhide", "skill:a"), edit("child", "--unhide", "skill:a"), edit("child", "--hide", "skill:lint", "--format", "xml"), edit("child", "--hide", "skill:lint", "--add", "rule:style"),
+      edit("child", "--hide", ""), edit("toolkit", "--hide", "skill:lint")],
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
   lib: [
     ...shown.map((args) => c(args)),
     ...shown.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
@@ -181,9 +262,12 @@ function patch(before, after) {
 for (const key of Object.keys(process.env)) {
   if (key.startsWith("HARNESSTAP_")) throw new Error(`unset ${key}`);
 }
-const cases = Object.entries(argvs).flatMap(([state, list]) => list.map((one) => ({ state, ...one })));
+const only = process.argv.slice(2);
+const target = join(here, "fixtures", "plugin-library-runs.json");
+const kept = only.length ? JSON.parse(readFileSync(target, "utf8")) : { states: {}, runs: [] };
+const cases = Object.entries(argvs).filter(([state]) => !only.length || only.includes(state)).flatMap(([state, list]) => list.map((one) => ({ state, ...one })));
 const results = new Array(cases.length);
-const befores = {};
+const befores = Object.fromEntries(Object.entries(kept.states).filter(([state]) => !only.includes(state)));
 rmSync(BASE, { recursive: true, force: true });
 let next = 0;
 async function worker() {
@@ -216,5 +300,9 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 10 }, worker));
 rmSync(BASE, { recursive: true, force: true });
-writeFileSync(join(here, "fixtures", "plugin-library-runs.json"), `${JSON.stringify({ states: befores, runs: results }, null, 1)}\n`);
+const order = Object.keys(argvs);
+const runs = [...kept.runs.filter(({ state }) => !only.includes(state)), ...results]
+  .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+const sorted = Object.fromEntries(order.filter((state) => befores[state]).map((state) => [state, befores[state]]));
+writeFileSync(target, `${JSON.stringify({ states: sorted, runs }, null, 1)}\n`);
 console.log(`${results.length} plugin library runs`);

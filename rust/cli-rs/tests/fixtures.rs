@@ -4685,6 +4685,9 @@ fn plugin_library_runs_match_the_original() {
     assert_eq!(
         handed_back,
         [
+            "plugin edit mine --add plugin:iced --sync",
+            "plugin edit mine --add plugin:web@market-a --sync",
+            "plugin edit mine --apply sync.json",
             "plugin cut mine --version 3.0.0 --format xml",
             "plugin fork toolkit --as kit --format xml",
             "plugin rollback mine --to 1.0.0 --yes --format xml",
@@ -4767,71 +4770,45 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to edit, publish, diff or check it), a
-    // missing or empty name (the original may prompt), edit's
-    // `--hide`/`--unhide`, conflicting options, a `--type` outside a scripting edit or not an
-    // attachment type, `publish plan`, an invalid `--format` the original throws past the
+    // A plugin the library holds (the original goes on to publish, diff or check it), a missing
+    // or empty name (the original may prompt), `publish plan`, an invalid `--format` the original throws past the
     // action, a `diff` side that is a package path or exists, a `doctor` name the original
     // would match against an installed package, colored `ui.danger` lines and the runs where
     // Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin edit  --add x --type skill",
-            "[nodb] plugin edit ",
             "[nodb] plugin diff  other",
             "[nodb] plugin doctor ",
             "[nodb] plugin doctor nope --format xml",
-            "[lib] plugin edit  --add x --type skill",
-            "[lib] plugin edit ",
             "[lib] plugin diff  other",
             "[lib] plugin doctor ",
-            "[lib] plugin edit mine --add x --type skill",
-            "[lib] plugin edit mine",
             "[lib] plugin publish mine",
             "[lib] plugin diff mine other",
             "[lib] plugin doctor mine",
             "[lib] profile publish mine",
-            "[lib] plugin edit stack --add x --type skill",
-            "[lib] plugin edit stack",
             "[lib] plugin publish stack",
             "[lib] plugin diff stack other",
             "[lib] plugin doctor stack",
             "[lib] profile publish stack",
-            "[lib] plugin edit stack@1.0.0 --add x --type skill",
-            "[lib] plugin edit stack@1.0.0",
             "[lib] plugin publish stack@1.0.0",
             "[lib] plugin diff stack@1.0.0 other",
             "[lib] plugin doctor stack@1.0.0",
             "[lib] profile publish stack@1.0.0",
-            "[lib] plugin edit stack@^1.0.0 --add x --type skill",
-            "[lib] plugin edit stack@^1.0.0",
             "[lib] plugin publish stack@^1.0.0",
             "[lib] plugin diff stack@^1.0.0 other",
             "[lib] plugin doctor stack@^1.0.0",
             "[lib] profile publish stack@^1.0.0",
-            "[lib] plugin edit 01J0000000000000000PLUGMIN --add x --type skill",
-            "[lib] plugin edit 01J0000000000000000PLUGMIN",
             "[lib] plugin publish 01J0000000000000000PLUGMIN",
             "[lib] plugin diff 01J0000000000000000PLUGMIN other",
             "[lib] plugin doctor 01J0000000000000000PLUGMIN",
             "[lib] profile publish 01J0000000000000000PLUGMIN",
             "[lib] plugin doctor slug",
             "[lib] plugin doctor acme/internal/slug",
-            "[lib] plugin edit café --add x --type skill",
-            "[lib] plugin edit café",
             "[lib] plugin publish café",
             "[lib] plugin diff café other",
             "[lib] plugin doctor café",
             "[lib] profile publish café",
-            "[lib] plugin edit nope --add x --type bogus",
-            "[lib] plugin edit nope --type skill",
-            "[lib] plugin edit nope --type plugin",
-            "[lib] plugin edit nope --environment e --clear-environment",
-            "[lib] plugin edit nope --hide skill:x",
-            "[lib] plugin edit nope --unhide skill:x",
-            "[lib] plugin edit",
-            "[lib] plugin edit --add x",
             "[lib] plugin publish plan nope",
             "[lib] plugin cut nope --version 1.0.0 --format xml",
             "[lib] plugin fork nope --as x --format xml",
@@ -4850,15 +4827,13 @@ fn plugin_write_runs_match_the_original() {
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[pkg] plugin doctor nope",
-            "[pkg] plugin edit pkg --add x --type skill",
-            "[pkg] plugin edit pkg",
             "[pkg] plugin publish pkg",
             "[pkg] plugin diff pkg other",
             "[pkg] plugin doctor pkg",
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 157, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 183, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
