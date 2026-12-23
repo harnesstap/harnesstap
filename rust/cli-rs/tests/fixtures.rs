@@ -6244,7 +6244,8 @@ fn tty_runs_match_the_original() {
     std::fs::create_dir_all(base).unwrap();
     let mut counts = Vec::new();
     let failures = std::sync::Mutex::new(Vec::new());
-    let handed_back = std::sync::Mutex::new(std::collections::BTreeMap::<String, usize>::new());
+    let handed_back =
+        std::sync::Mutex::new(std::collections::BTreeMap::<String, (usize, usize)>::new());
     for (name, plain, tty) in TTY_GROUPS {
         let source: Value = serde_json::from_str(plain).unwrap();
         let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
@@ -6336,7 +6337,27 @@ fn tty_runs_match_the_original() {
                     if !run.prompted {
                         let words = args.iter().take_while(|a| !a.starts_with('-')).take(2);
                         let command = words.cloned().collect::<Vec<_>>().join(" ");
-                        *handed_back.lock().unwrap().entry(command).or_default() += 1;
+                        // Answered down a pipe: what is missing is only the terminal's part.
+                        let mut piped = InHomeWith {
+                            in_home: InHome {
+                                cwd: format!("{home}/proj"),
+                                home: home.clone(),
+                            },
+                            env: &env,
+                        };
+                        let piped = cli_rs::run(&mut piped, "dist/bin.js", &args, &version);
+                        let mut handed_back = handed_back.lock().unwrap();
+                        let counts = handed_back.entry(command).or_default();
+                        counts.0 += 1;
+                        if !matches!(piped, Outcome::Original) {
+                            counts.1 += 1;
+                            if std::env::var_os("TTY_GAPS").is_some() {
+                                eprintln!(
+                                    "GAP {at} {:?}",
+                                    run.output.get(..300).unwrap_or(&run.output)
+                                );
+                            }
+                        }
                     }
                 }
             }
@@ -6360,7 +6381,10 @@ fn tty_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("answered on a terminal: {counts:?}");
-    eprintln!("handed back: {:?}", handed_back.into_inner().unwrap());
+    eprintln!(
+        "handed back, and of those answered down a pipe: {:?}",
+        handed_back.into_inner().unwrap()
+    );
     let mut failures = failures.into_inner().unwrap();
     failures.sort();
     let shown = failures.len().min(25);

@@ -952,8 +952,10 @@ fn run(
             let mut options = MaterializeOptions::default();
             let materialized =
                 materialize_files(mctx, &result.files, root, &mut options, Some(plan.clone()));
+            for line in &options.stderr {
+                out.warn_above(&progress, line);
+            }
             out.stop(progress);
-            out.stderr.push_str(&materialize_stderr(&options.stderr));
             let materialized = materialized?;
             persist_written_materializations(
                 mctx,
