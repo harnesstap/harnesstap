@@ -28,7 +28,8 @@ use crate::marketplace_plugin_trees::{TreeReconcileOptions, reconcile_marketplac
 use crate::removed_ownership::{restore_removed_host_plugin_views, restore_removed_ownership};
 use crate::restore_blocker::{
     RestoreKind, file_leaves_root, folder_leaves_root, leaves_root_message,
-    restore_blocked_group_message, restore_blocked_message, restore_blocker, tree_leaves_root, write_leaves_root,
+    restore_blocked_group_message, restore_blocked_message, restore_blocker, tree_leaves_root,
+    write_leaves_root,
 };
 use crate::revert_plugin_registry::{
     held_back_by_registry, registers_no_plugin, with_snapshot_settings_keys, without_enabled_keys,
