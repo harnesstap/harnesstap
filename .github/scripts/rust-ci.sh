@@ -14,6 +14,10 @@ if [ -d rust ]; then
   export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/rust/target}"
 fi
 
+# SQLite counts its memory under one global lock, taken at every allocation, so tests that run in
+# parallel mostly wait for each other. Nothing here reads those counts.
+export LIBSQLITE3_FLAGS="${LIBSQLITE3_FLAGS:--DSQLITE_DEFAULT_MEMSTATUS=0}"
+
 list_crates() {
   if [ ! -d rust ]; then
     return 0
