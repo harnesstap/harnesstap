@@ -4,7 +4,8 @@
 //! its global apply snapshots and the active profile.
 //!
 //! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a library that
-//! cannot be read or written, and an `active-profile.json` that cannot be written.
+//! cannot be read or written, and an `active-profile.json` that cannot be written. The rows are
+//! written in one transaction, so a hold leaves nothing renamed.
 
 use js_json_rs::JsonValue;
 use serde_json::json;
@@ -116,6 +117,7 @@ pub(crate) fn handle_profile_rename(
     {
         return Some(Response::json(409, &json!({"error": "plugin_exists"})));
     }
+    let tx = db.conn.unchecked_transaction().ok()?;
     if !plugin_model_rs::update_plugin_name(&mctx, &plugin.id, next_name).ok()? {
         return Some(not_found());
     }
@@ -125,7 +127,14 @@ pub(crate) fn handle_profile_rename(
     )
     .ok()?;
     if was_active {
+        // Before the commit, so a file that cannot be written rolls the rows back.
         set_active_profile_name(ctx.env, next_name)?;
+    }
+    if tx.commit().is_err() {
+        if was_active {
+            set_active_profile_name(ctx.env, &old_name)?;
+        }
+        return None;
     }
     Some(renamed(was_active))
 }
@@ -202,5 +211,30 @@ mod tests {
         assert_eq!(rename("next").unwrap().status, 200);
         assert!(named("next"));
         std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    /// A write that fails after the plugin was renamed rolls everything back before the hold.
+    #[test]
+    fn a_rename_that_fails_midway_holds_with_nothing_renamed() {
+        let home = crate::test_support::Home::new("rename-midway");
+        home.sql(
+            r#"INSERT INTO plugins (id, name, version, tags, created_at, updated_at)
+               VALUES ('p1', 'work', '1.0.0', '["profile"]', '2026-01-01', '2026-01-01');
+               INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at)
+               VALUES ('r1', 'plugin', 'work', '{}', '', '', '');
+               CREATE TRIGGER refuse BEFORE UPDATE ON resources
+               BEGIN SELECT RAISE(ABORT, 'refused'); END;"#,
+        );
+        let active = home.dot().join("active-profile.json");
+        std::fs::write(&active, r#"{"name":"work"}"#).unwrap();
+        let (path, body) = ("/v1/profiles/work/rename", r#"{"name":"next"}"#);
+        assert_eq!(home.held("POST", path, body), None);
+        home.sql("DROP TRIGGER refuse;");
+        assert_eq!(home.call("POST", path, body), Some(200));
+        assert!(
+            std::fs::read_to_string(&active)
+                .unwrap()
+                .contains("\"next\"")
+        );
     }
 }

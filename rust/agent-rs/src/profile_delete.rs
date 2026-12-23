@@ -91,12 +91,20 @@ pub(crate) fn handle_profile_delete(
     if delete_plugin && !plugin_model_rs::delete_plugin(&mctx, &plugin.id).ok()? {
         return None;
     }
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let active_file = db_rs::paths::posix_join(&[&dir, "active-profile.json"]);
+    let mut active_text = None;
     if was_active {
         // Before the commit, so a file that cannot be removed rolls the rows back.
-        let dir = db_rs::paths::harnesstap_dir(ctx.env);
-        std::fs::remove_file(db_rs::paths::posix_join(&[&dir, "active-profile.json"])).ok()?;
+        active_text = Some(std::fs::read(&active_file).ok()?);
+        std::fs::remove_file(&active_file).ok()?;
     }
-    tx.commit().ok()?;
+    if tx.commit().is_err() {
+        if let Some(text) = active_text {
+            std::fs::write(&active_file, text).ok()?;
+        }
+        return None;
+    }
     Some(Response::json(
         200,
         &json!({
