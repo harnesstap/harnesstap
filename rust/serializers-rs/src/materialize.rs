@@ -70,7 +70,7 @@ fn text<'v>(file: &'v Value, key: &str) -> &'v str {
     file.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-fn path_of(file: &Value) -> &str {
+pub(crate) fn path_of(file: &Value) -> &str {
     text(file, "path")
 }
 
@@ -834,7 +834,7 @@ fn is_claude_installed_plugins_path(path: &str) -> bool {
 }
 
 /// `writeSerializedFile`.
-fn write_serialized_file(
+pub(crate) fn write_serialized_file(
     ctx: &Ctx,
     root_path: &str,
     full_path: &str,
@@ -931,7 +931,7 @@ fn write_target(full_path: &str) -> Option<String> {
 /// through: a dangling link judged by where its text points (`safe-file-removal.ts:176`), whose
 /// real target is reached through a folder link or another link that leaves the root. The
 /// original's `writeFileSync` and `chmodSync` then write outside the root.
-fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
+pub(crate) fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
     if !fs::symlink_metadata(full_path).is_ok_and(|m| m.file_type().is_symlink())
         || leaf_link_leaves_root(root_path, full_path)
     {
@@ -975,10 +975,21 @@ fn only_json_parse_reads(full_path: &str) -> bool {
 /// the enabled keys and marketplaces recorded after the write would read it as empty and count
 /// the user's own as ours. The caller holds before it writes anything.
 pub fn claude_settings_only_json_parse_reads(root_path: &str, files: &[Value]) -> bool {
-    files.iter().any(|file| {
-        let path = path_of(file);
-        is_claude_settings_path(path) && only_json_parse_reads(&resolve(&[root_path, path]))
-    })
+    files
+        .iter()
+        .any(|file| only_json_parse_reads_settings(root_path, path_of(file)))
+}
+
+/// [`claude_settings_only_json_parse_reads`] for one path.
+pub(crate) fn only_json_parse_reads_settings(root_path: &str, path: &str) -> bool {
+    is_claude_settings_path(path) && only_json_parse_reads(&resolve(&[root_path, path]))
+}
+
+/// `warnKeptOutsideLink`, as it reaches stderr.
+pub(crate) fn kept_outside_link(path: &str) -> String {
+    format!(
+        "warning: Kept {path}: it is your link to a file outside your home, and HarnessTap never writes through it."
+    )
 }
 
 /// `materializeFiles` past a cancelled plan and a dry run: the Cursor local plugin prune, the
@@ -1079,9 +1090,7 @@ fn write_checked_files(
             continue;
         };
         if leaf_link_leaves_root(root_path, &full_path) {
-            stderr.push(format!(
-                "warning: Kept {path}: it is your link to a file outside your home, and HarnessTap never writes through it."
-            ));
+            stderr.push(kept_outside_link(path));
             skipped.push(path.to_owned());
             continue;
         }
@@ -1151,7 +1160,7 @@ fn find_cursor_local_plugin_folder(home_root: &str, origin_ref: &str) -> Option<
 }
 
 /// `cursorLocalPluginFolderFromRelative`.
-fn folder_from_relative(path: &str) -> Option<String> {
+pub(crate) fn folder_from_relative(path: &str) -> Option<String> {
     let normalized = path.replace('\\', "/");
     let rest = normalized.strip_prefix(&format!("{CURSOR_LOCAL_PLUGINS_RELATIVE_ROOT}/"))?;
     let folder = rest.split('/').next().unwrap_or_default();

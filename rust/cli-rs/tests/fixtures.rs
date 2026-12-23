@@ -2546,6 +2546,127 @@ fn revert_runs_match_the_original() {
     assert_eq!(counts, (147, 37));
 }
 
+/// `tests/fixtures/mirror-runs.json` (`make-status-fixtures.mjs --mirror-only`): `mirror` on
+/// projects with registered harnesses, with the files, links and rows each run left.
+#[test]
+fn mirror_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/mirror-runs.json"),
+        "/tmp/ht-cli-mirror-rs",
+    );
+    assert_eq!(counts, (140, 38));
+}
+
+/// Runs `mirror` with `args` on the recorded `state` after `change`, on a pipe and on a terminal:
+/// what it shows, its exit code, and the files and rows before and after.
+fn mirror_after(
+    state: &str,
+    change: impl Fn(&str),
+    args: &[&str],
+) -> Vec<(String, u8, Value, Value)> {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/mirror-runs.json")).unwrap();
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let run = |terminal: bool| {
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let home = format!("/tmp/ht-cli-mirror-links-rs-{n}");
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+        let home = real(&home);
+        rebuild(&home, &fixtures.states[state]);
+        change(&home);
+        let before = harness_snapshot(&home);
+        let env = Map::from_iter([("TERM".to_owned(), json!("xterm-256color"))]);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: format!("{home}/proj"),
+                home: home.clone(),
+            },
+            env: &env,
+        };
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        let version = package_version();
+        let outcome = if terminal {
+            let mut host = OnTerminal {
+                inner: host,
+                columns: 100,
+            };
+            cli_rs::run(&mut host, "dist/bin.js", &args, &version)
+        } else {
+            cli_rs::run(&mut host, "dist/bin.js", &args, &version)
+        };
+        let after = harness_snapshot(&home);
+        std::fs::remove_dir_all(&home).unwrap();
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+                ..
+            } => (stdout + &stderr, code, before, after),
+            Outcome::Original => panic!("{args:?} terminal {terminal} handed back"),
+        }
+    };
+    vec![run(false), run(true)]
+}
+
+/// `mirror` ends with an error, and writes no file, when an alias path is not inside the project
+/// (ADR-025).
+#[test]
+fn mirror_refuses_an_alias_path_outside_the_project() {
+    let outside = |home: &str| {
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        std::os::unix::fs::symlink("../other", format!("{home}/proj/.cursor")).unwrap();
+    };
+    for args in [
+        &["mirror"][..],
+        &["mirror", "--format", "json"],
+        &["mirror", "--reference", "auto"],
+    ] {
+        for (shown, code, before, after) in mirror_after("both/set", outside, args) {
+            assert_eq!(code, 1, "{args:?} {shown}");
+            assert_eq!(after["files"], before["files"], "{args:?} {shown}");
+        }
+    }
+}
+
+/// `mirror` leaves a file alone when its alias path is that same file, through a linked folder or
+/// because the source is a link an earlier `mirror` made (ADR-025).
+#[test]
+fn mirror_keeps_a_file_that_is_its_own_alias() {
+    let linked = |home: &str| {
+        std::os::unix::fs::symlink(".claude", format!("{home}/proj/.cursor")).unwrap();
+    };
+    for (state, args) in [
+        ("both/set", &["mirror"][..]),
+        ("both/set", &["mirror", "--format", "json"]),
+        ("both/again", &["mirror", "--from", "codex"]),
+        (
+            "both/again",
+            &["mirror", "--from", "cursor", "--format", "json"],
+        ),
+    ] {
+        let change = |home: &str| {
+            if state == "both/set" {
+                linked(home);
+            }
+        };
+        for (shown, code, before, after) in mirror_after(state, change, args) {
+            assert_eq!(code, 0, "{args:?} {shown}");
+            for file in ["agents/helper.md", "skills/review/SKILL.md"] {
+                let path = format!("proj/.claude/{file}");
+                assert!(before["files"][&path].is_string(), "{path}");
+                assert_eq!(after["files"][&path], before["files"][&path], "{path}");
+            }
+        }
+    }
+}
+
 /// `history` shows special characters in a label escaped, and answers even with a date or a letter
 /// it would not print itself (ADR-023).
 #[test]
@@ -5375,7 +5496,6 @@ fn history_runs_match_the_original() {
             "[originTree] status --check --format json",
             "[originTree] mirror",
             "[originTree] mirror --reference plugin",
-            "[originTreeKeyed] mirror",
             "[files] plugin from-project x --harness bogus",
             "[files] plugin from-project mine",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5383,7 +5503,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 122, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 123, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
@@ -6179,7 +6299,6 @@ fn cluster_runs_match_the_original() {
             "[lib] resource sync",
             "[lib] resource sync --format json",
             "[lib] resource sync formatter@m",
-            "[lib] mirror .",
             "[mkt] resource sync formatter@team-marketplace",
             "[claudemkt] resource sync formatter@other",
             "[claudemkt] resource sync formatter@m",
@@ -6199,12 +6318,6 @@ fn cluster_runs_match_the_original() {
             "[projset] mirror . --from nope",
             "[projset] mirror . --format xml",
             "[projset] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[rules] mirror .",
-            "[rules] mirror . --reference agents",
-            "[rules] mirror . --from codex --reference auto",
-            "[agents] mirror . --from cursor --reference auto",
-            "[pluginsrc] mirror . --from codex --reference plugin",
-            "[pluginsrc] mirror . --from codex --reference auto",
             "[gitcreate] plugin create x --from acme/linked",
             "[gitcreate] plugin create x --from fatal: x",
             "[gitcreate] plugin create x --from .",
@@ -6389,8 +6502,8 @@ fn without_clone_git(mut snapshot: Value) -> Value {
     snapshot
 }
 
-/// A human `mirror` that is no dry run starts a spinner on a terminal: it hands back, and
-/// leaves no database behind.
+/// A `mirror` of a project without a harness hands back on a terminal, and leaves no database
+/// behind.
 #[test]
 fn mirror_on_a_tty_hands_back() {
     struct Tty(InHome);
@@ -6686,7 +6799,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 19] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6705,4 +6818,5 @@ const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
     "apply-local",
     "status-tracked",
     "revert",
+    "mirror",
 ];

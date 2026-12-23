@@ -153,3 +153,9 @@ Status: in force (2026-12-23)
 Context: A snapshot belongs to one folder.
 Decision: A revert writes, links and removes only inside the snapshot's root, once links are followed. Any other path is skipped with a warning, and the check is repeated right before each write. When the check cannot be made, or the run cannot be answered, the revert ends with an error.
 Consequences: Files outside the root are not reverted, and the warning names their paths.
+
+## ADR-025: Mirror stays inside the project and keeps its source
+Status: in force (2026-12-23)
+Context: `mirror` links or copies the files of one harness to the paths of the others, and any of these paths can already be a link.
+Decision: When a path to write is not inside the project once links are followed, `mirror` ends with an error before it writes any file. A path that is the source file itself, or that the source goes through, is left as it is.
+Consequences: After `mirror`, `mirror --from <other harness>` succeeds and keeps the files the links lead to. `cli-rs/tests/fixtures.rs` has a test for each rule.

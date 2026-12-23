@@ -31,6 +31,7 @@ pub mod legacy_emit_repair;
 pub mod managed_paths;
 pub mod materialize;
 pub mod minimax_code;
+pub mod mirror;
 pub mod muse_code;
 pub mod opencode;
 pub mod platform_serializers;

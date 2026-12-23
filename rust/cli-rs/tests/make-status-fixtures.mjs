@@ -10,7 +10,7 @@
 // Linux and loaded in place of the macOS one:
 //   NODE_OPTIONS="--require <redirect.cjs>" node rust/cli-rs/tests/make-status-fixtures.mjs
 import { execFile } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -125,7 +125,8 @@ function snapshot(home, norm) {
     for (const name of readdirSync(dir).sort()) {
       const full = join(dir, name);
       const r = `${rel}${name}`;
-      if (statSync(full).isDirectory()) {
+      if (lstatSync(full).isSymbolicLink()) files[r] = { $link: readlinkSync(full) };
+      else if (statSync(full).isDirectory()) {
         files[`${r}/`] = true;
         walk(full, `${r}/`);
       } else {
@@ -152,7 +153,10 @@ function writeFiles(home, files = {}) {
   for (const [path, content] of Object.entries(files)) {
     const full = join(home, path);
     if (content === true) mkdirSync(full, { recursive: true });
-    else {
+    else if (content.$link !== undefined) {
+      mkdirSync(resolve(full, ".."), { recursive: true });
+      symlinkSync(content.$link, full);
+    } else {
       mkdirSync(resolve(full, ".."), { recursive: true });
       writeFileSync(full, content);
     }
@@ -312,7 +316,60 @@ if (revertOnly) {
     ]) cases.push({ tree: "claude", state, args, color: {} });
   }
 }
-const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : revertOnly ? "revert-runs.json" : null;
+// `--mirror-only` (tests/fixtures/mirror-runs.json, same format as `--revert-only`): `mirror` on
+// projects with registered harnesses, whose alias files are missing, linked, copied, edited or
+// something else.
+const mirrorOnly = process.argv.includes("--mirror-only");
+if (mirrorOnly) {
+  const both = { ...trees.claude, "proj/.claude/skills/review/notes.md": "Notes.\n" };
+  Object.assign(trees, {
+    both,
+    codex: { ...both, "proj/AGENTS.md": "Codex rules.\n", "proj/.agents/skills/lint/SKILL.md": skill("lint"), "proj/.codex/config.toml": 'model = "x"\n' },
+    cursor: { ...both, "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n", "proj/.cursor/skills/lint/SKILL.md": skill("lint") },
+    surfaces: {
+      ...both, ...trees.plugin, "proj/.opencode/plugins/x.js": "export default {};\n", "proj/opencode.json": "{}\n",
+      "proj/pi-extension/index.ts": "export {};\n", "proj/gemini-extension.json": '{"name":"demo","version":"1.0.0"}\n',
+      "proj/hooks/statusline.sh": "echo hi\n",
+    },
+    inner: { ...both, "proj/shared/keep.md": "Keep.\n", "proj/.cursor": { $link: "shared" } },
+  });
+  const set = (...slugs) => ["harness", "project", "set", "--harnesses", slugs.join(",")];
+  const base = [["scan"], set("claude-code", "cursor", "codex")];
+  const config = (change) => `UPDATE project_harnesses SET ${change};`;
+  for (const key of Object.keys(states)) delete states[key];
+  Object.assign(states, {
+    set: { setup: base },
+    unset: { setup: [["scan"]] },
+    alone: { setup: [["scan"], set("claude-code")] },
+    many: { setup: [["scan"], set("claude-code", "gemini-cli", "opencode", "windsurf", "github-copilot")] },
+    copy: { setup: base, sql: config("materialization_strategy = 'copy'") },
+    agentsSkills: { setup: base, sql: config("cursor_skill_mode = 'agents-skills'") },
+    alwaysOn: { setup: base, sql: config("cursor_skill_mode = 'always-on'") },
+    again: { setup: [...base, ["mirror"]] },
+    copiedAgain: { setup: [["scan"], [...set("claude-code", "cursor", "codex"), "--materialization-strategy", "copy"], ["mirror"]] },
+    edited: { setup: [...base, ["mirror"]], rm: ["proj/AGENTS.md"], add: { "proj/AGENTS.md": "Mine.\n" } },
+    dangling: { setup: base, add: { "proj/AGENTS.md": { $link: "gone.md" } } },
+    folder: { setup: base, add: { "proj/AGENTS.md/keep.txt": "Keep.\n" } },
+    gone: { setup: base, rm: ["proj/CLAUDE.md", "proj/.claude"] },
+  });
+  cases.length = 0;
+  const colored = { NO_COLOR: null, FORCE_COLOR: "3" };
+  const main = [["mirror"], ["mirror", "--dry-run"], ["mirror", "--format", "json"], ["mirror", "--dry-run", "--format", "json"]];
+  const from = [["mirror", "--from", "codex"], ["mirror", "--from", "cursor", "--format", "json"], ["mirror", "--reference", "auto"], ["mirror", "--reference", "agents"], ["mirror", "--reference", "plugin", "--format", "json"]];
+  const add = (tree, state, list) => {
+    for (const args of list) {
+      cases.push({ tree, state, args, color: {} });
+      if (args.length === 1 || args[1] === "--dry-run" && args.length === 2) cases.push({ tree, state, args, color: colored });
+    }
+  };
+  for (const state of Object.keys(states)) add("both", state, main);
+  for (const state of ["set", "copy"]) add("both", state, from);
+  // Not `--from` a mirrored harness: Rust does that differently (ADR-025, tested in fixtures.rs).
+  add("both", "again", from.filter((args) => !args.includes("--from")));
+  for (const tree of ["codex", "cursor", "surfaces"]) add(tree, "set", [...main, ...from]);
+  for (const tree of ["unicode", "inner", "origin", "merged"]) add(tree, "set", main);
+}
+const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : revertOnly ? "revert-runs.json" : mirrorOnly ? "mirror-runs.json" : null;
 const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
@@ -361,7 +418,7 @@ async function copyWorker(groups) {
     db.close();
     const unchanged = JSON.stringify(snapshot(home, normAll));
     const kept = `${home}-kept`;
-    cpSync(home, kept, { recursive: true, preserveTimestamps: true });
+    cpSync(home, kept, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true });
     for (const i of group) {
       const { color } = cases[i];
       const args = cases[i].args.map((a) => a.replace("<snapshot>", id).replace("<prefix>", id.slice(0, 12)));
@@ -370,7 +427,7 @@ async function copyWorker(groups) {
       const changed = JSON.stringify(after) === unchanged ? null : after;
       results[i] = { state: `${tree}/${state}`, args, env: color, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, ...(changed ? { after: changed } : {}) };
       rmSync(home, { recursive: true, force: true });
-      cpSync(kept, home, { recursive: true, preserveTimestamps: true });
+      cpSync(kept, home, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true });
     }
   }
 }
@@ -396,7 +453,7 @@ async function worker() {
   }
 }
 const groups = Object.values(Object.groupBy(cases.keys(), (i) => `${cases[i].tree}/${cases[i].state}`));
-await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : revertOnly ? () => copyWorker(groups) : worker));
+await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : revertOnly || mirrorOnly ? () => copyWorker(groups) : worker));
 rmSync(BASE, { recursive: true, force: true });
 if (oneFile) {
   if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
