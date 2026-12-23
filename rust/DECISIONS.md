@@ -141,3 +141,9 @@ Status: in force (2026-12-16)
 Context: Messages suggest commands to paste (`Run ht profile use "<name>"`), and a name can hold any character.
 Decision: `shell_quote` puts a name that holds `$`, a backtick or `!` in single quotes. Any other name keeps double quotes.
 Consequences: Recordings with such a name are compared with the single quotes Rust prints.
+
+## ADR-023: Human output writes special characters escaped
+Status: in force (2026-12-23)
+Context: Lockfiles, package names and snapshot labels can hold any character, and human output has to stay readable.
+Decision: `status`, `lock export`, `history` and `revert` write a control, bidi or line-separator character as `\u{..}` in human output. JSON output is unchanged. The `ht apply <root>` hint is shown only for a root that needs no quoting. When a run cannot be answered and such a character is involved, or the lockfile cannot be read, the run ends with an error.
+Consequences: Recordings with such characters are compared with what Rust prints.
