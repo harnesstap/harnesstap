@@ -1087,9 +1087,9 @@ fn scan_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Handed back: a git origin project, the Goose plugin CHECK failure, the broken manifest
+    // Handed back: the Goose plugin CHECK failure, the broken manifest
     // and `--global` installs. Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 392);
+    assert_eq!(answered, 408);
 }
 
 /// The sandbox with colors forced on (chalk's FORCE_COLOR).
@@ -1350,9 +1350,9 @@ fn status_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Handed back: a git origin, a lockfile, an active profile or environment, a pending
+    // Handed back: a lockfile, an active profile or environment, a pending
     // update, a linked project and a held plugin scan. Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 219);
+    assert_eq!(answered, 241);
 }
 
 /// On a colored terminal, where Rust does not color, a human `status` goes to the original
@@ -2457,7 +2457,7 @@ fn colored_status_runs_match_the_original() {
         include_str!("fixtures/status-colored-runs.json"),
         "/tmp/ht-cli-status-colored-rs",
     );
-    assert_eq!(counts, (920, 336));
+    assert_eq!(counts, (985, 375));
 }
 
 /// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,
@@ -2469,7 +2469,7 @@ fn colored_scan_runs_match_the_original() {
         include_str!("fixtures/scan-colored-runs.json"),
         "/tmp/ht-cli-scan-colored-rs",
     );
-    assert_eq!(counts, (730, 225));
+    assert_eq!(counts, (765, 243));
 }
 
 /// `tests/fixtures/scenario-colored-runs.json` (`make-fixtures.mjs --colored-scenarios-only`):
@@ -5050,6 +5050,14 @@ fn history_runs_match_the_original() {
             "[origin] harness project set --harnesses cursor,claude-code",
             "[origin] harness project set --harnesses bogus",
             "[originSnaps] history",
+            "[originTree] scan .",
+            "[originTree] status",
+            "[originTree] status --check --format json",
+            "[originTree] mirror",
+            "[originTree] mirror --reference plugin",
+            "[originTreeKeyed] status",
+            "[originTreeKeyed] status --check --format json",
+            "[originTreeKeyed] mirror",
             "[files] plugin from-project x --harness bogus",
             "[files] plugin from-project mine",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5057,7 +5065,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 111, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 113, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin

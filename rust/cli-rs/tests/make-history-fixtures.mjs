@@ -86,6 +86,12 @@ const states = {
       snap(2, "second", "2024-03-01T00:00:00.000Z"),
     ].join("\n"),
   },
+  // Harness files in a git repository: a project to move to its origin, and one keyed by it.
+  originTree: { files: { ...tree, ...git }, sql: (home) => project(home) },
+  originTreeKeyed: {
+    files: { ...tree, ...git },
+    sql: () => `INSERT INTO projects (id, git_origin, name, local_path, created_at) VALUES ('01J0000000000000000PROJ001', 'https://example.com/acme/web', 'old name', '/elsewhere', '${AT}');`,
+  },
   files: { files: tree, sql: () => plugin("01J0000000000000000PLUGMIN", "mine") },
   source: { files: { ...sub, ...pluginSource } },
   // Scanned by the original first: from-project's reconcile drops the `project` rows.
@@ -113,6 +119,7 @@ const harness = [
   c(["harness", "project", "status"]), c(["harness", "project", "status", "--format", "json"]), c(["harness", "project", "set", "--harnesses", "cursor,claude-code"]),
   c(["harness", "project", "set", "--harnesses", "bogus"]), c(["harness", "project", "set", "--project", "sub", "--harnesses", "cursor", "--materialization-strategy", "copy"]),
 ];
+const tracked = [c(["scan", "."]), c(["status"]), c(["status", "--check", "--format", "json"]), c(["mirror"]), c(["mirror", "--reference", "plugin"])];
 const argvs = {
   nodb: [...history, ...fromProject],
   empty: [h(), h(".", "--format", "json"), f("x")],
@@ -122,6 +129,8 @@ const argvs = {
   origin: [h(), h(".", "--format", "json"), f("x"), ...harness],
   originNone: [h(), h(".", "--format", "json"), h("sub", "--format", "json"), ...harness],
   originSnaps: [h(), h(".", "--format", "json"), h("sub", "--format", "json"), ...harness],
+  originTree: tracked,
+  originTreeKeyed: tracked,
   files: [...fromProject, h()],
   source: [f("x"), f("x", "--harness", "claude-code"), ...colored(["plugin", "from-project", "x"])],
   scanned: [f("x"), f("x", "--harness", "claude-code"), f("x", "--project", "sub"), h(), ...colored(["plugin", "from-project", "x"])],
