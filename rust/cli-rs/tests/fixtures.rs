@@ -705,12 +705,16 @@ fn real(path: &str) -> String {
         .into_owned()
 }
 
-/// The recorder's normalization: `$HOME`, then (`all`) `<ts>` and `<id>`.
+/// The parent process of the runs that name a session's folder after it.
+const PARENT_ID: u32 = 4242;
+
+/// The recorder's normalization: `$HOME`, then (`all`) `<ts>`, `<id>` and `<ppid>`.
 fn norm(text: &str, home: &str, all: bool) -> String {
     let text = text.replace(&real(home), "$HOME").replace(home, "$HOME");
     if !all {
         return text;
     }
+    let text = text.replace(&format!("/sessions/{PARENT_ID}/"), "/sessions/<ppid>/");
     let ts = regex::Regex::new(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z").unwrap();
     let id = regex::Regex::new(r"\b[0-9A-HJKMNP-TV-Z]{26}\b").unwrap();
     let text = ts.replace_all(&text, "<ts>");
@@ -2459,7 +2463,7 @@ fn colored_environment_runs_match_the_original() {
         include_str!("fixtures/environment-colored-runs.json"),
         "/tmp/ht-cli-env-colored-rs",
     );
-    assert_eq!(counts, (796, 141));
+    assert_eq!(counts, (831, 147));
 }
 
 /// `tests/fixtures/resource-show-colored-runs.json` (`make-resource-fixtures.mjs
@@ -2686,6 +2690,9 @@ impl Host for InHomeWith<'_> {
     }
     fn cwd(&self) -> Option<String> {
         self.in_home.cwd()
+    }
+    fn parent_id(&self) -> Option<u32> {
+        Some(PARENT_ID)
     }
     fn profile_names(&mut self) -> ProfileNames {
         ProfileNames::Names(Vec::new())
@@ -3218,60 +3225,33 @@ struct EnvironmentRuns {
     runs: Vec<EnvironmentRun>,
 }
 
-/// `tests/fixtures/environment-runs.json` (`make-environment-fixtures.mjs`): `environment
-/// list`, `show` and `status` with no database, an empty one, a library of environments (env
-/// vars, model configs, permissions, secret refs, plugin references), the same with non-ASCII
-/// names, and active environments set globally, by `HARNESSTAP_LOCAL_ENVIRONMENT` and by
-/// session files, with and without the variables they expect. An answered run must print and
-/// leave what the original did; a run handed back must leave every file and row as it found
-/// them.
-#[test]
-fn environment_runs_match_the_original() {
-    struct WithEnv<'a>(InHome, &'a BTreeMap<String, String>);
-    impl Host for WithEnv<'_> {
-        fn var(&self, name: &str) -> Option<String> {
-            self.1.get(name).cloned().or_else(|| self.0.var(name))
-        }
-        fn stdout_is_tty(&self) -> bool {
-            false
-        }
-        fn stderr_is_tty(&self) -> bool {
-            false
-        }
-        fn stdin_is_tty(&self) -> bool {
-            false
-        }
-        fn cwd(&self) -> Option<String> {
-            self.0.cwd()
-        }
-        fn profile_names(&mut self) -> ProfileNames {
-            ProfileNames::Names(Vec::new())
-        }
-        fn telemetry_prologue(&mut self, _: &[String]) {}
-    }
-    let fixtures: EnvironmentRuns =
-        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
-            .expect("fixtures/environment-runs.json");
+/// Replays runs recorded from named states, each in a HOME of its own under `base`: the runs
+/// handed back. An answered run must print and leave what the original did; a run handed back
+/// must leave every file and row as it found them.
+fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
     let version = package_version();
-    let base = "/tmp/ht-cli-env-rs-runs";
     let _ = std::fs::remove_dir_all(base);
-    let no_vars = BTreeMap::new();
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[&run.state]);
         let before = harness_snapshot(&home);
-        let mut host = WithEnv(
-            InHome {
+        let mut host = InHomeWith {
+            in_home: InHome {
                 cwd: real(&format!("{home}/proj")),
                 home: home.clone(),
             },
-            run.env.as_ref().unwrap_or(&no_vars),
-        );
+            env: &run.env,
+        };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
-        let label = format!("[{}] {}", run.state, run.args.join(" "));
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
         match outcome {
             Outcome::Answer {
                 stdout,
@@ -3298,7 +3278,9 @@ fn environment_runs_match_the_original() {
             }
             Outcome::Original => {
                 if after != before {
-                    failures.push(format!("{label} handed back after writing"));
+                    failures.push(format!(
+                        "{label} handed back after writing\n  before {before}\n  after  {after}"
+                    ));
                 }
                 handed_back.push(label);
             }
@@ -3313,28 +3295,66 @@ fn environment_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // What the original throws past the action (an unknown plugin, an invalid `--format`),
-    // `show --plugin` of an environment it finds, tables with text whose width is not measured,
-    // a session file named by `process.ppid`, and keychain secret refs.
+    handed_back
+}
+
+/// `tests/fixtures/environment-runs.json` (`make-environment-fixtures.mjs`): `environment
+/// list`, `show` and `status` with no database, an empty one, a library of environments (env
+/// vars, model configs, permissions, secret refs, plugin references), the same with non-ASCII
+/// names, and active environments set globally, by `HARNESSTAP_LOCAL_ENVIRONMENT` and by
+/// session files, with and without the variables they expect. An answered run must print and
+/// leave what the original did; a run handed back must leave every file and row as it found
+/// them.
+#[test]
+fn environment_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+            .expect("fixtures/environment-runs.json");
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-rs-runs");
+    // Tables with text whose width is not measured, and keychain secret refs.
     assert_eq!(
         handed_back,
         [
-            "[nodb] environment status --plugins x",
-            "[ascii] environment show staging --format xml",
-            "[ascii] environment show staging --plugin alpha-plug",
-            "[ascii] environment show staging --plugin alpha-plug --format json",
             "[uni] environment list",
             "[uni] environment list -s caf\u{e9}",
             "[uni] environment show caf\u{e9}",
             "[uni] environment status",
-            "[active] environment status --plugins nope",
-            "[active] environment status --format xml",
-            "[sessions] environment status",
             "[keyed] environment status",
             "[keyed] environment status --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 110, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 117, "answered");
+}
+
+/// `tests/fixtures/environment-write-runs.json` (`make-environment-fixtures.mjs --write`):
+/// `environment create`, `edit`, `delete`, `use` and `show --plugin` with no database, an empty
+/// one, and a library whose plugins need env keys, declare MCP servers and agents and depend on
+/// each other (a cycle, a missing plugin, conflicting versions), from a tracked project with its
+/// plugin applied, an untracked one, a harness set, preferred or found on disk, and with the
+/// files `use` writes blocked.
+#[test]
+fn environment_write_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/environment-write-runs.json"))
+            .expect("fixtures/environment-write-runs.json");
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-write-rs");
+    // A message `failCaught` rewords, tables with text whose width is not measured, and a file
+    // `use` cannot write.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] environment status --plugins fatal: x",
+            "[empty] environment status --plugins fatal: x",
+            "[work] environment edit blank --var A=1 --var fatal: x",
+            "[uni] environment edit caf\u{e9} --var A=1",
+            "[uni] environment edit staging --var K=\u{e9}t\u{e9}",
+            "[blocked] environment use staging",
+            "[blocked] environment use staging --format json",
+            "[blocked] environment use staging --local",
+            "[blocked] environment use staging --local --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 267, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -3367,7 +3387,7 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: EnvironmentRuns =
+    let fixtures: ProfileRuns =
         serde_json::from_str(include_str!("fixtures/environment-runs.json"))
             .expect("fixtures/environment-runs.json");
     let base = "/tmp/ht-cli-env-hosts-rs";
@@ -5602,74 +5622,9 @@ fn profile_use_that_fails_midway_is_not_handed_back() {
 fn refusal_runs_match_the_original() {
     let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/refusal-runs.json"))
         .expect("fixtures/refusal-runs.json");
-    let version = package_version();
-    let base = "/tmp/ht-cli-refusals-rs";
-    let _ = std::fs::remove_dir_all(base);
-    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
-    for (i, run) in fixtures.runs.iter().enumerate() {
-        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
-        let home = real(&format!("{base}/{i}"));
-        rebuild(&home, &fixtures.states[&run.state]);
-        let before = harness_snapshot(&home);
-        let mut host = InHomeWith {
-            in_home: InHome {
-                cwd: real(&format!("{home}/proj")),
-                home: home.clone(),
-            },
-            env: &run.env,
-        };
-        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
-        let after = harness_snapshot(&home);
-        let env = if run.env.is_empty() {
-            String::new()
-        } else {
-            format!(" {}", Value::Object(run.env.clone()))
-        };
-        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
-        match outcome {
-            Outcome::Answer {
-                stdout,
-                stderr,
-                code,
-            }
-            | Outcome::Acted {
-                stdout,
-                stderr,
-                code,
-                ..
-            } => {
-                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
-                    failures.push(format!(
-                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
-                    ));
-                }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
-                if after != want {
-                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
-                }
-            }
-            Outcome::Original => {
-                if after != before {
-                    failures.push(format!("{label} handed back after writing"));
-                }
-                handed_back.push(label);
-            }
-        }
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-    let _ = std::fs::remove_dir_all(base);
-    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // A missing name where the original may prompt, an environment or profile the library
-    // holds, a run that would write (a blank or project environment, a registration, a
-    // pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-refusals-rs");
+    // A profile the library holds, a registration or a pull that would write, the catalog
+    // past a refused lookup, a message `failCaught` rewords, an invalid
     // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
     // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
     // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
@@ -5677,13 +5632,8 @@ fn refusal_runs_match_the_original() {
     assert_eq!(
         handed_back,
         [
-            "[nodb] environment edit",
             "[nodb] environment edit fatal: x --var A=1",
-            "[nodb] environment create work",
-            "[nodb] environment create work --blank",
-            "[nodb] environment create work --from-plugin nope --interactive",
             "[nodb] environment create work --from-plugin UNIQUE constraint failed",
-            "[nodb] environment use nope --format xml",
             "[nodb] environment use fatal: x",
             "[nodb] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5702,13 +5652,8 @@ fn refusal_runs_match_the_original() {
             "[nodb] use --profile empty",
             "[nodb] use --format xml",
             "[nodb] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] environment edit",
             "[empty] environment edit fatal: x --var A=1",
-            "[empty] environment create work",
-            "[empty] environment create work --blank",
-            "[empty] environment create work --from-plugin nope --interactive",
             "[empty] environment create work --from-plugin UNIQUE constraint failed",
-            "[empty] environment use nope --format xml",
             "[empty] environment use fatal: x",
             "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5731,19 +5676,8 @@ fn refusal_runs_match_the_original() {
             "[empty] use --profile empty",
             "[empty] use --format xml",
             "[empty] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] environment edit",
-            "[lib] environment edit staging --var A=1",
-            "[lib] environment edit staging",
             "[lib] environment edit fatal: x --var A=1",
-            "[lib] environment edit café --var A=1",
-            "[lib] environment create work --from-plugin mine",
-            "[lib] environment create staging --from-plugin nope",
-            "[lib] environment create work",
-            "[lib] environment create work --blank",
-            "[lib] environment create work --from-plugin nope --interactive",
             "[lib] environment create work --from-plugin UNIQUE constraint failed",
-            "[lib] environment use staging",
-            "[lib] environment use nope --format xml",
             "[lib] environment use fatal: x",
             "[lib] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5767,7 +5701,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 265, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 286, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
@@ -6637,6 +6571,9 @@ impl Host for OnTerminal<'_> {
     fn cwd(&self) -> Option<String> {
         self.inner.cwd()
     }
+    fn parent_id(&self) -> Option<u32> {
+        self.inner.parent_id()
+    }
     fn profile_names(&mut self) -> ProfileNames {
         ProfileNames::Names(Vec::new())
     }
@@ -6847,7 +6784,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6865,4 +6802,5 @@ const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
     "manifest-apply",
     "apply-local",
     "small",
+    "environment-write",
 ];

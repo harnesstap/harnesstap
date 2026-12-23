@@ -30,6 +30,7 @@ const IDLE_SECONDS = "4";
 const NAMES = [
   "plugin", "environment", "marketplace", "profile", "resource", "status", "harness", "scan", "history",
   "init", "create", "plugin-write", "refusal", "apply", "manifest-apply", "apply-local", "small",
+  "environment-write",
 ];
 const terminal = { NO_COLOR: null, FORCE_COLOR: null, CI: null, HARNESSTAP_NO_INTERACTIVE: null };
 const settings = [
@@ -42,7 +43,8 @@ const settings = [
 const normHome = (text, home) => text.split(home).join("$HOME");
 const normAll = (text, home) => normHome(text, home)
   .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<ts>")
-  .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>");
+  .replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, "<id>")
+  .replace(/\/sessions\/\d+\//g, "/sessions/<ppid>/");
 
 const firstFrame = (text) => text.replace(
   /(\x1b\[\?2026h.*?\x1b\[\?2026l)(?:\x1b\[\?2026h.*?\x1b\[\?2026l)+/gs, "$1");

@@ -31,6 +31,10 @@ impl Host for ProcessHost {
             .ok()
             .and_then(|p| p.to_str().map(str::to_string))
     }
+    #[cfg(unix)]
+    fn parent_id(&self) -> Option<u32> {
+        Some(std::os::unix::process::parent_id())
+    }
     /// `getDb` + `initializeSchema` + `listProfilePluginsCommand` (`src/cli/runtime.ts`).
     fn profile_names(&mut self) -> ProfileNames {
         profile_names().map_or(ProfileNames::Failed, ProfileNames::Names)

@@ -24,6 +24,7 @@ pub mod composition;
 pub mod dependency;
 pub mod extends;
 pub mod git_constraint;
+pub mod graph;
 pub mod name;
 pub mod origin;
 pub mod origin_locator;
