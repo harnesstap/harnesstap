@@ -3,18 +3,17 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why` without a lockfile or a
-//! root (`handlers/plugin-why.ts`). For `edit`, `publish`, `diff` and
-//! `doctor <name>` only the "Plugin not found" refusal, once the
+//! root (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! `list --remote-only` answers a catalog lookup refused before any connection.
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, an invalid `--format`
 //! where the original throws it past the action, a time zone other than UTC, timestamps not in
-//! `toISOString`'s form, table text other than printable ASCII, a `show` the original would
-//! report to telemetry, and a selector the original would match against an installed Agent
-//! Plugins package's display name.
+//! `toISOString`'s form, table text other than printable ASCII and a `show` the original would
+//! report to telemetry.
 
 use std::path::Path;
 
+use apm_bundle_rs::ap_import::plugin_install_root_path;
 use emit_rs::js::{trim, truthy};
 use harness_scope_rs::js::sort as js_sort;
 use models_rs::resource::LISTABLE_RESOURCE_TYPES;
@@ -30,6 +29,7 @@ use plugin_model_rs::{
 use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
+use super::plugin_check;
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
@@ -41,7 +41,7 @@ use crate::commander::ActionCall;
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
 
 /// `listPluginDoctorChecks`: id and description, in registration order.
-const DOCTOR_CHECKS: [(&str, &str); 5] = [
+pub(super) const DOCTOR_CHECKS: [(&str, &str); 5] = [
     (
         "empty-plugin",
         "Detect plugins that do not contain any resources",
@@ -71,7 +71,7 @@ pub(super) fn narrow(s: &str) -> bool {
 }
 
 /// `formatCount`.
-fn count(n: usize, noun: &str) -> String {
+pub(super) fn count(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
@@ -321,8 +321,6 @@ fn semver_valid(version: &str) -> Option<String> {
 
 /// `findLocalPluginBySelector(selector, { command: "ht plugin show" })`, or with
 /// `preferProfiles` (`profile show`: the ambiguity message is then the original's to throw).
-/// `None` where it would read an installed Agent Plugins package's `plugin.json`
-/// (`installedSourceName`), not ported.
 pub(super) fn find_local(
     mctx: &models_rs::Ctx,
     selector: &str,
@@ -362,10 +360,12 @@ pub(super) fn find_local(
                     .map(|l| l.split('/').collect())
                     .unwrap_or_default();
                 let slug = (segments.len() == 3).then(|| segments[2].to_lowercase());
-                if slug.as_deref() == Some(wanted.as_str()) || p.name.to_lowercase() == wanted {
+                if slug.as_deref() == Some(wanted.as_str())
+                    || p.name.to_lowercase() == wanted
+                    || installed_source_name(mctx, &p)?
+                        .is_some_and(|source| source.to_lowercase() == wanted)
+                {
                     matches.push(p);
-                } else if has_install_rows(mctx, &p)? {
-                    return None;
                 }
             }
             (matches, version)
@@ -416,8 +416,32 @@ pub(super) fn find_local(
     Some(Local::Found(Box::new(pool.swap_remove(0))))
 }
 
+/// `installedSourceName`: the display name in an installed package's `plugin.json`. A file nested
+/// too deep to read has no display name, like one that is no JSON.
+fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Option<String>> {
+    if !has_install_rows(mctx, plugin)? {
+        return Some(None);
+    }
+    let root = plugin_install_root_path(mctx, &plugin.name, &plugin.version);
+    let Ok(bytes) = std::fs::read(Path::new(&root).join("plugin.json")) else {
+        return Some(None);
+    };
+    let Some(Ok(manifest)) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) else {
+        return Some(None);
+    };
+    let name = manifest
+        .get("extensions")
+        .and_then(|e| e.get("com.harnesstap"))
+        .and_then(|e| e.get("sourceName"));
+    let name = match name {
+        Some(js_json_rs::JsonValue::String(name)) => Some(trim(name)).filter(|n| !n.is_empty()),
+        _ => None,
+    };
+    Some(name.map(str::to_owned))
+}
+
 /// Whether `recordedPluginInstallRoot` may find this plugin's install folder.
-fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
+pub(super) fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
     mctx.db
         .conn
         .query_row(
@@ -893,24 +917,11 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `plugin doctor --list-checks`, and `plugin doctor <name>` for a plugin not in the library;
-/// the checks themselves stay in the original.
+/// `plugin doctor`: `--list-checks` here, the checks of a plugin in [`plugin_check`].
 pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     if !call.opts().get("listChecks").is_some_and(truthy) {
-        strict_format(call)?;
-        // Without a name (or an empty one) the original may prompt for one.
-        let name = first_arg(call).filter(|n| !n.is_empty())?;
-        let db = open(host)?;
-        let env = |n: &str| host.var(n);
-        let mctx = model_ctx(&db, &env);
-        // `getPlugin(name) ?? findLocalPluginBySelector(name)`, then `runPluginDoctor` throws.
-        if get_plugin(&mctx, name).ok()?.is_some()
-            || !matches!(find_local(&mctx, name, false)?, Local::Missing)
-        {
-            return None;
-        }
-        return Some(fail(&format!("Plugin not found: {name}"), &[]));
+        return plugin_check::doctor(call, ctx);
     }
     let json = matches!(strict_format(call)?, Format::Json);
     if !json && (host.stdout_is_tty() || !ctx.answers(uncolored())) {
@@ -1003,21 +1014,6 @@ pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     Some(danger_not_found(name))
-}
-
-/// `plugin diff <left> <right>` (`handlePluginDiffCommand`, `diffPlugins`) when `left` is
-/// neither a package path nor a plugin in the library. A path that exists is handed back.
-pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let left = first_arg(call)?;
-    strict_format(call)?;
-    // isPackagePath: an `.ap.json` envelope or a folder with a plugin.json.
-    if left.to_lowercase().ends_with(".ap.json")
-        || Path::new(&ctx.resolve(left)?).symlink_metadata().is_ok()
-        || !missing(ctx, left, false)?
-    {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {left}"), &[]))
 }
 
 /// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup

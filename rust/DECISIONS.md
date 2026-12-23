@@ -141,3 +141,9 @@ Status: in force (2026-12-16)
 Context: Messages suggest commands to paste (`Run ht profile use "<name>"`), and a name can hold any character.
 Decision: `shell_quote` puts a name that holds `$`, a backtick or `!` in single quotes. Any other name keeps double quotes.
 Consequences: Recordings with such a name are compared with the single quotes Rust prints.
+
+## ADR-XXX: Plugin doctor only reads
+Status: proposed (2026-12-23)
+Context: `plugin doctor` is a check. For an upstream or catalog plugin without resources in the library, the original imports what a marketplace folder holds for it before it reports.
+Decision: Rust's `plugin doctor` never writes to the library. It reports such a plugin as the library holds it: `Plugin has no resources`, and no resource counts.
+Consequences: For such a plugin the two answers differ, and the exit code can too. The agent's plugin detail route is not covered here.

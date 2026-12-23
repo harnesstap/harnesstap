@@ -1,5 +1,5 @@
 // Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
-// `add --to`) of
+// `add --to`) or check (`diff`, `doctor`) of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -146,6 +146,67 @@ states.add = {
   ],
 };
 
+// For `diff` and `doctor`: a plugin with every finding, plugins installed from a package, and
+// packages in the project.
+const skill = (name, body = "Do it.") => `---\nname: ${name}\ndescription: About ${name}\n---\n${body}\n`;
+const manifest = (name, o = {}) => JSON.stringify({ $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", name, version: "1.0.0", description: "A package", ...o });
+const packaged = (root, files) => Object.fromEntries(Object.entries(files).map(([path, content]) => [`${root}/${path}`, content]));
+const installedKit = {
+  "plugin.json": manifest("kit"), "skills/good/SKILL.md": skill("good"), "skills/plain/SKILL.md": "No frontmatter.\n", "skills/other/SKILL.md": skill("another"),
+  "skills/yaml/SKILL.md": "---\nname: yaml\ndescription: a: b\n---\nx\n", "commands/run.md": "Run.\n", "rules/tabs.md": "Tabs.\n", "agents/.hidden.md": "x\n",
+  "mcp.json": JSON.stringify({ mcpServers: { ok: { command: "npx", args: ["x"] }, up: { command: "../../x" }, none: {} } }),
+};
+const niceKit = {
+  "plugin.json": manifest("nicekit", { extensions: { "com.harnesstap": { sourceName: " Nice Kit " } } }),
+  "skills/good/SKILL.md": skill("good"), "skills/plain/SKILL.md": "No frontmatter.\n", "skills/other/SKILL.md": skill("another"), "rules/tabs.md": "Tabs.\n",
+  "skills/yaml/SKILL.md": "---\nname: yaml\ndescription: a: b\n---\nx\n",
+};
+const envelope = (files) => JSON.stringify({ schema: "urn:harnesstap:ap-package:v1", files: Object.fromEntries(Object.entries(files).map(([path, content]) => [path, { encoding: "utf8", content }])) });
+const pkgA = { "plugin.json": manifest("pack", { keywords: ["a", "b"] }), "skills/one/SKILL.md": skill("one"), "skills/two/SKILL.md": skill("two") };
+const pkgB = { "plugin.json": manifest("pack", { version: "2.0.0", description: "Another", keywords: ["a"] }), "skills/alpha/SKILL.md": skill("alpha"), "skills/one/SKILL.md": skill("one"), "skills/two/SKILL.md": skill("two", "Changed.") };
+const installRow = (name, path) => insert("plugin_install_files", { plugin_name: name, plugin_version: "1.0.0", relative_path: path, content_hash: "sha256:0" });
+const pin = (tag, ref, metadata) => insert("resources", {
+  id: R(tag), type: "plugin", name: ref.split("@")[0].split("/").pop(), description: "", content: ref, metadata: JSON.stringify(metadata), source: "manual",
+  namespace: ref.split("@")[1] ?? "", origin_kind: "manual", origin_ref: ref, content_hash: "", created_at: AT, updated_at: AT,
+});
+states.check = {
+  sql: [
+    editing,
+    resource("BRU", "rule", "blank", "  \n"), resource("BMC", "mcp_server", "nocommand", "", { transport: "stdio" }), resource("BMU", "mcp_server", "nourl", "", { transport: "http", command: "x" }),
+    resource("GMC", "mcp_server", "fine", "", { transport: "stdio", command: "npx" }), resource("GMU", "mcp_server", "web", "", { url: "https://example.invalid" }),
+    resource("BPE", "permission", "Bash", "", { action: "maybe", pattern: "Bash" }), resource("GPE", "permission", "Read", "", { action: "allow", pattern: "Read" }),
+    resource("BEN", "env_var", "KEY", "", { key: "KEY" }), resource("GEN", "env_var", "EMPTY", "", { key: "EMPTY", value: "" }), resource("BMO", "model_config", "model", "", {}),
+    resource("CAF", "skill", "caf\u00e9", ""),
+    pin("PI1", "bare", { source_kind: "marketplace", version_constraint: "bogus range" }), pin("PI2", "sha@market-a", { source_kind: "marketplace", version_constraint: "0123456789abcdef0123456789abcdef01234567" }),
+    pin("PI3", "https://example.invalid/acme/tool.git", { source_kind: "git", version_constraint: "latest" }), pin("PI4", "https://example.invalid/acme/other.git", { source_kind: "git", version_constraint: "a b" }),
+    pin("PI5", "https://example.invalid/acme/fixed.git", { source_kind: "git", version_constraint: "#main" }), pin("PI6", "good@market-a", { source_kind: "marketplace", version_constraint: "^1.0.0" }),
+    plugin("BRK", "broken", { claude: { marketplaces: { m: { source: "github" }, n: { source: { source: "github" } }, o: {} }, plugins: [{ id: "bare" }, { id: "x@y" }] } }),
+    ...attach("BRK", "BRU", "BMC", "BMU", "GMC", "GMU", "BPE", "GPE", "BEN", "GEN", "BMO", "DU1", "DU2", "PI1", "PI2", "PI3", "PI4", "PI5", "PI6"),
+    plugin("WID", "wide"), ...attach("WID", "CAF"),
+    plugin("KIT", "kit", { origin: "upstream" }), ...attach("KIT", "LNT", "PI6"), installRow("kit", "plugin.json"),
+    plugin("NIC", "nicekit", { origin: "upstream" }), ...attach("NIC", "LNT"), installRow("nicekit", "plugin.json"),
+    plugin("BAD", "badkit"), ...attach("BAD", "LNT"), installRow("badkit", "plugin.json"),
+    plugin("GON", "gonekit"), ...attach("GON", "LNT"), installRow("gonekit", "plugin.json"),
+    plugin("EMK", "emptykit", { origin: "catalog", org: "acme", catalog: "internal", locator: "acme/internal/emptykit@1.0.0" }), installRow("emptykit", "plugin.json"),
+    plugin("TW1", "Same Name", { origin: "catalog", org: "acme", catalog: "internal", locator: "acme/internal/dup" }), plugin("TW2", "Other Name", { origin: "catalog", org: "beta", catalog: "internal", locator: "beta/internal/dup" }),
+  ].join("\n"),
+  files: {
+    ...states.lib.files,
+    ...packaged(".harnesstap/cache/agent-plugins/kit/1.0.0", installedKit),
+    ...packaged(".harnesstap/cache/agent-plugins/nicekit/1.0.0", niceKit),
+    ...packaged(".harnesstap/cache/agent-plugins/badkit/1.0.0", { "plugin.json": "{" }),
+    ...packaged(".harnesstap/cache/agent-plugins/emptykit/1.0.0", { "plugin.json": manifest("emptykit"), "rules/tabs.md": "Tabs.\n" }),
+    ...packaged("proj/a", pkgA), ...packaged("proj/b", pkgB), ...packaged("proj/kit", installedKit),
+    ...packaged("proj/badjson", { "plugin.json": "{" }), ...packaged("proj/noname", { "plugin.json": "{}" }), "proj/folder/README.md": "x\n",
+    "proj/a.ap.json": envelope(pkgA), "proj/b.AP.JSON": envelope(pkgB), "proj/bad.ap.json": "{", "proj/schema.ap.json": "{\"schema\":\"x\"}", "proj/escape.ap.json": envelope({ "../x": "y" }),
+  },
+  setup: [
+    ["plugin", "cut", "mine", "--version", "1.1.0"], ["plugin", "edit", "mine", "--add", "plain", "--type", "plugin"],
+    ["plugin", "edit", "mine", "--remove", "lint", "--type", "skill"], ["plugin", "edit", "mine", "--add", "lint", "--type", "skill"],
+    ["profile", "use", "work", "--harness", "claude-code,cursor"],
+  ],
+};
+
 const c = (args, env) => (env ? { args, env } : { args });
 const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
 const del = (...rest) => ["plugin", "delete", ...rest];
@@ -172,6 +233,12 @@ const to = (ref, ...rest) => ["plugin", "add", ref, "--to", "mine", ...rest];
 const adds = [
   to("iced"), to("web@market-a"), to("nope@market-a"), to("web@market-b"), ["plugin", "add", "iced", "--to", "nope"], ["plugin", "add", "iced"],
   ["plugin", "add", "iced", "--layer", "mine"], ["plugin", "add", "iced", "--layer", "nope"], to("iced", "--format", "xml"),
+];
+const diff = (...rest) => ["plugin", "diff", ...rest];
+const doctor = (...rest) => ["plugin", "doctor", ...rest];
+const checks = [
+  diff("mine", "mine"), diff("mine", "mine@1.0.0"), diff("mine", "toolkit"), diff("broken", "kit"), diff("./a", "./b"), diff("a", "a.ap.json"), diff("nope", "mine"), diff("mine", "nope"), diff("bad.ap.json", "mine"),
+  doctor("mine"), doctor("work"), doctor("broken"), doctor("kit"), doctor("plain"), doctor("nope"), doctor("mine", "--check", "nope"), doctor(), doctor("dup"),
 ];
 const argvs = {
   edit: [
@@ -235,6 +302,22 @@ const argvs = {
       ["plugin", "add", "iced", "--to", ""], ["plugin", "add", "iced", "--to", " "], ["plugin", "add", "iced", "--layer", ""], ["plugin", "add", "iced", "--to", "", "--layer", "mine"], ["plugin", "add", "iced", "--to", "calm", "--layer", "mine"],
       ["plugin", "add", "iced", "--layer", "mine", "--format", "json"], ["plugin", "add", "iced", "--layer", "mine", "--format", "xml"], ["plugin", "add", "iced", "extra", "--to", "mine"], ["plugin", "add", "iced", "--format", "xml"],
       to("iced", "--force-remove"), to("iced", "--no-interactive"), to("iced", "--sync")],
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  check: [
+    ...checks.map((args) => c(args)),
+    ...checks.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...checks.map((args) => c([...args, "--format", "json"])),
+    ...[["b", "a"], ["a", "b.AP.JSON"], ["../proj/a", "b"], ["mine", "a"], ["kit", "kit"], ["./kit", "kit"], ["badjson", "a"], ["noname", "a"], ["folder", "a"], ["./folder", "a"], ["missing.ap.json", "a"], ["schema.ap.json", "a"],
+      ["escape.ap.json", "a"], ["", "mine"], ["mine", ""], ["mine@1.0.0", "mine@^1.0.0"], ["child", "mine"], [P("MIN"), "work"], ["shared", "work"], ["acme/internal/shared", "work"], ["caf\u00e9", "wide"], ["legacy", "plain"]]
+      .flatMap((pair) => [diff(...pair), diff(...pair, "--format", "json")]),
+    diff("mine"), diff(), diff("mine", "work", "extra"), diff("mine", "work", "--format", "xml"),
+    ...["mine@1.0.0", "mine@^1.0.0", P("MIN"), "MINE", "child", "toolkit", "shared", "acme/internal/shared", "shared-slug", "My Tools", "caf\u00e9", "wide", "legacy", "iced", "badkit", "gonekit", "emptykit", "toolkit-taken", "a@b@c", "nicekit", "NICE kit", "nice kit@1.0.0", "nice kit@2.0.0", "nice"]
+      .flatMap((name) => [doctor(name), doctor(name, "--format", "json")]),
+    ...["empty-plugin", "duplicate-resources", "empty-content", "plugin-metadata", "skipped-files"].flatMap((id) => [doctor("broken", "--check", id), doctor("kit", "--check", id, "--format", "json")]),
+    doctor("broken", "--check", "empty-content", "empty-plugin"), doctor("broken", "--check", "skipped-files", "--check", "empty-plugin"), doctor("nope", "--check", "nope"), doctor("My Tools", "--check", "nope"),
+    doctor("--check", "nope"), doctor(""), doctor("mine", "--format", "xml"), doctor("mine", "extra"), doctor("mine", "--no-interactive"), doctor("mine", "--interactive"), doctor("--no-interactive"), doctor("--list-checks"),
+    doctor("mine", "--list-checks"), doctor("mine@bogus"), doctor("mine@0123456789abcdef0123456789abcdef01234567"), doctor("nope@bogus"), diff("mine@bogus", "work"), diff("mine", "work@0123456789abcdef0123456789abcdef01234567", "--format", "json"),
+    ...["Nice Kit", "nope", "dup"].flatMap((name) => [["plugin", "show", name], ["plugin", "show", name, "--format", "json"], ["profile", "show", name]]),
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
 };
 
