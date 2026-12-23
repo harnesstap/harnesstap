@@ -28,6 +28,7 @@ mod library_plugins;
 mod library_resource_create;
 mod library_resource_delete_plan;
 mod library_resource_detail;
+mod library_resource_edit;
 mod library_resource_files;
 mod library_resources;
 mod marketplace_reachability;
@@ -58,6 +59,7 @@ mod profiles;
 mod project_config;
 mod project_history;
 mod recovery_run;
+mod resolve_order;
 mod resource_directories;
 mod settings_updates;
 mod stash;
@@ -66,6 +68,7 @@ mod sync;
 mod telemetry;
 #[cfg(test)]
 mod test_support;
+mod updates;
 
 use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
@@ -446,6 +449,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         (_, path) if library_plugins::owns(path) => {
             library_plugins::handle_library_plugins(request, path, ctx)?
+        }
+        ("PATCH" | "DELETE", path) if library_resource_edit::owns(path) => {
+            library_resource_edit::handle_library_resource_edit(request, path, ctx)?
+        }
+        ("POST", "/v1/migrate/resolve-order") => resolve_order::handle_resolve_order(request, ctx)?,
+        (_, path) if path.starts_with("/v1/updates") => {
+            updates::handle_updates(request, path, ctx)?
         }
         ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,

@@ -1,0 +1,11 @@
+{"name": "resolve-order-01-no-token", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{}", "headers": {"Content-Type": "application/json"}}
+{"name": "resolve-order-02-no-body", "method": "POST", "path": "/v1/migrate/resolve-order", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resolve-order-03-bad-json", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-04-array", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "[]", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-05-dry-null", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{\"dryRun\": null}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-06-dry-text", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{\"dryRun\": \"true\"}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-07-dry", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{\"dryRun\": true}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-08-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resolve-order-09-write", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{\"dryRun\": false}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "resolve-order-10-state", "method": "GET", "path": "/__replay/state", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "resolve-order-11-again", "method": "POST", "path": "/v1/migrate/resolve-order", "body": "{}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}

@@ -1,0 +1,78 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"o-a\",\"liba\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"o-b\",\"libb\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"o-broken\",\"broken\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"o-root\",\"root\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{\\\"versions\\\":{},\\\"resources\\\":{\\\"rule:same\\\":\\\"libb\\\",\\\"env_var:API\\\":\\\"libb\\\"}}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"o-solo\",\"solo\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [
+      "[\"op-1\",\"\",\"l1\",\"Applied\",\"/tmp/ht-agent-projects/resolve-order/1\",\"\",\"[TS]\"]",
+      "[\"op-2\",\"\",\"l2\",\"Again\",\"/tmp/ht-agent-projects/resolve-order/2\",\"\",\"[TS]\"]",
+      "[\"op-3\",\"\",\"l3\",\"Never\",\"/tmp/ht-agent-projects/resolve-order/3\",\"\",\"[TS]\"]",
+      "[\"op-4\",\"\",\"l4\",\"Empty\",\"/tmp/ht-agent-projects/resolve-order/4\",\"\",\"[TS]\"]",
+      "[\"op-5\",\"\",\"l5\",\"Broken\",\"/tmp/ht-agent-projects/resolve-order/5\",\"\",\"[TS]\"]",
+      "[\"op-6\",\"\",\"l6\",\"Solo\",\"/tmp/ht-agent-projects/resolve-order/6\",\"\",\"[TS]\"]",
+      "[\"op-7\",\"\",\"l7\",\"Null root\",\"/tmp/ht-agent-projects/resolve-order/7\",\"\",\"[TS]\"]",
+      "[\"op-8\",\"\",\"l8\",\"Never too\",\"/tmp/ht-agent-projects/resolve-order/8\",\"\",\"[TS]\"]"
+    ],
+    "resource_materializations": [],
+    "resources": [
+      "[\"o-c\",\"command\",\"only\",\"\",\"C\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-e0\",\"env_var\",\"zero\",\"\",\"0\",\"{\\\"key\\\":\\\"API\\\"}\",\"manual\",\"r\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-e1\",\"env_var\",\"one\",\"\",\"1\",\"{\\\"key\\\":\\\"API\\\"}\",\"manual\",\"a\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-e2\",\"env_var\",\"two\",\"\",\"2\",\"{\\\"key\\\":\\\"API\\\"}\",\"manual\",\"b\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-r1\",\"rule\",\"same\",\"\",\"From root\",\"{}\",\"manual\",\"r\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-r2\",\"rule\",\"same\",\"\",\"From a\",\"{}\",\"manual\",\"a\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-r3\",\"rule\",\"same\",\"\",\"From b\",\"{}\",\"manual\",\"b\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-s1\",\"skill\",\"sk\",\"\",\"A\",\"{}\",\"manual\",\"a\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"o-s2\",\"skill\",\"sk\",\"\",\"B\",\"{}\",\"manual\",\"b\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"od-a\",\"plugin\",\"liba\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"od-b\",\"plugin\",\"libb\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"od-x\",\"plugin\",\"missing\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [
+      "[\"os-0\",\"op-1\",\"\",\"{\\\"plugins\\\": [{\\\"name\\\": \\\"solo\\\"}], \\\"resources\\\": []}\",\"[TS]\"]",
+      "[\"os-1\",\"op-1\",\"\",\"{\\\"plugins\\\": [{\\\"name\\\": \\\"liba\\\"}, {\\\"name\\\": \\\"root\\\"}], \\\"resources\\\": [{\\\"id\\\": \\\"o-r3\\\", \\\"type\\\": \\\"rule\\\", \\\"name\\\": \\\"same\\\"}, {\\\"id\\\": \\\"o-s2\\\", \\\"type\\\": \\\"skill\\\", \\\"name\\\": \\\"sk\\\"}, {\\\"id\\\": \\\"o-e2\\\", \\\"type\\\": \\\"env_var\\\", \\\"name\\\": \\\"two\\\", \\\"metadata\\\": {\\\"key\\\": \\\"API\\\"}}, {\\\"id\\\": \\\"gone\\\", \\\"type\\\": \\\"rule\\\", \\\"name\\\": \\\"x\\\"}, {\\\"id\\\": null}]}\",\"[TS]\"]",
+      "[\"os-2\",\"op-2\",\"\",\"{\\\"plugins\\\": [{\\\"name\\\": \\\"root\\\"}], \\\"resources\\\": [{\\\"id\\\": \\\"o-r2\\\", \\\"type\\\": \\\"rule\\\", \\\"name\\\": \\\"same\\\"}, {\\\"id\\\": \\\"o-s2\\\", \\\"type\\\": \\\"skill\\\", \\\"name\\\": \\\"sk\\\"}]}\",\"[TS]\"]",
+      "[\"os-4\",\"op-4\",\"\",\"{\\\"plugins\\\": []}\",\"[TS]\"]",
+      "[\"os-5\",\"op-5\",\"\",\"{\\\"plugins\\\": [{\\\"name\\\": \\\"broken\\\"}]}\",\"[TS]\"]",
+      "[\"os-6\",\"op-6\",\"\",\"{\\\"plugins\\\": [{\\\"name\\\": \\\"solo\\\"}], \\\"resources\\\": [{\\\"id\\\": \\\"o-c\\\", \\\"type\\\": \\\"command\\\", \\\"name\\\": \\\"only\\\"}]}\",\"[TS]\"]",
+      "[\"os-7\",\"op-7\",\"\",\"{\\\"plugins\\\": [null]}\",\"[TS]\"]"
+    ],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

@@ -91,7 +91,14 @@ impl Home {
         }
         let db = rusqlite::Connection::open(library).unwrap();
         let mut out = Vec::new();
-        for table in ["notifications", "plugins", "plugin_working_snapshots"] {
+        for table in [
+            "notifications",
+            "plugins",
+            "plugin_working_snapshots",
+            "resources",
+            "resource_materializations",
+            "upstream_checks",
+        ] {
             let mut statement = db.prepare(&format!("SELECT * FROM {table}")).unwrap();
             let columns = statement.column_count();
             let mut rows = statement.query([]).unwrap();

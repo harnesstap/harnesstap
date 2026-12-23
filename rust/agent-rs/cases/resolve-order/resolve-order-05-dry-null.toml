@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/v1/migrate/resolve-order"
+body = '{"dryRun": null}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+Content-Type = "application/json"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
