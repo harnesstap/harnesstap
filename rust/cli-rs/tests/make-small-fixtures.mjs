@@ -1,4 +1,4 @@
-// Records `notifications`, `github status` and `logout`, `auth logout` and `open` of
+// Records `notifications`, `github status` and `logout`, `auth logout`, `open` and `doctor` of
 // dist/bin.js, built with HT_RELEASE=1, for tests/fixtures.rs
 // (`small_runs_match_the_original`), the way make-create-fixtures.mjs does (states, runs and
 // `after`, recorded in the same container). `gh` and the file opener are the fakes this script
@@ -83,6 +83,8 @@ const states = {
   accountsArray: { files: accounts("[1]") },
   accountsText: { files: accounts({ default_account: "me", accounts: "x" }) },
   accountsBroken: { files: accounts("{ \"accounts\": ") },
+  harnesses: { sql: `${library}\nINSERT INTO harness_preferences (scope, registered_harnesses, updated_at) VALUES ('default', '["codex","claude-code","codex"]', ${sql(AT)});`,
+    files: { ...active, ".claude/settings.json": "{}", ".codex/config.toml": "", ".cursor/mcp.json": "{}", "proj/.claude/settings.json": "{}" } },
 };
 
 // Fakes, and an empty folder for "not installed". The tests make the same ones.
@@ -133,10 +135,13 @@ const open = [
   ...colored(["open", "."], opener), ...colored(["open", "nowhere"], opener), ...colored(["open"]),
 ];
 const openLib = [...open, o("a.md"), o("a.md/"), o("../notes/b c.md"), o("~/notes/b c.md", "--format", "json"), o(" a.md "), c(["open", "a.md"], opener)];
+const d = (...args) => c(["doctor", ...args]);
+const doctor = [d(), d("--format", "json"), d("--format", "human"), d("--format", "xml"), d("extra"), d("--nope"), ...colored(["doctor"]), ...colored(["doctor", "--format", "json"])];
 const sessions = Object.keys(states).filter((s) => s.startsWith("session") || s.startsWith("expired"));
 const argvs = {
-  nodb: [...notifications, ...github, ...logout, ...open],
-  lib: [...notifications, ...openLib],
+  nodb: [...notifications, ...github, ...logout, ...open, ...doctor],
+  lib: [...notifications, ...openLib, ...doctor],
+  harnesses: doctor,
   allread: notifications.slice(0, 42),
   one: [n(), n("read", "--all"), n("read", N("AAA")), n("--format", "json")],
   odd: [n(), n("--format", "json"), n("read", N("AAA"))],

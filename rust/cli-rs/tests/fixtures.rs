@@ -6168,8 +6168,22 @@ fn small_tools() {
     });
 }
 
+/// ADR-0XX: `doctor` answers for this binary, so its Node version and SQLite module are the only
+/// two values that differ from the original's.
+fn of_this_binary(args: &[String], output: &str) -> String {
+    if args.first().is_none_or(|a| a != "doctor") {
+        return output.to_owned();
+    }
+    let version = regex::Regex::new(r#""v\d+\.\d+\.\d+""#).unwrap();
+    let output = version.replace(output, "null");
+    let version = regex::Regex::new(r"v\d+\.\d+\.\d+").unwrap();
+    version
+        .replace(&output, "(not used)")
+        .replacen("better-sqlite3", "rusqlite", 1)
+}
+
 /// `tests/fixtures/small-runs.json` (`make-small-fixtures.mjs`): `notifications`, `github status`
-/// and `logout`, `auth logout` and `open`, with no database, a library in use, GitHub sessions
+/// and `logout`, `auth logout`, `open` and `doctor`, with no database, a library in use, GitHub sessions
 /// and cloud account stores (whole, expired, broken), for formats, refusals and colors. An
 /// answered run must print and leave what the original did; a run handed back must leave every
 /// file and row untouched.
@@ -6220,10 +6234,11 @@ fn small_runs_match_the_original() {
                 // macOS's opener has another name than the recorded one.
                 let stderr = stderr.replace("spawn open ENOENT", "spawn xdg-open ENOENT");
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                let stdout = of_this_binary(&run.args, &run.stdout);
+                if got != (stdout.clone(), run.stderr.clone(), run.code) {
                     failures.push(format!(
                         "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                        run.code, stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
                 let want = run.after.clone().map_or_else(|| before.clone(), sorted);
@@ -6737,7 +6752,8 @@ fn tty_runs_match_the_original() {
                         mask_hashes(&mask_import_status_hashes(text), &import_hashes(state))
                     };
                     let got = (shown(&norm(&output, &home, true), &after), code);
-                    let want = (shown(&run.output, left), run.code);
+                    let output = of_this_binary(&args, &run.output);
+                    let want = (shown(&output, left), run.code);
                     if run.prompted {
                         fail(format!("answered, but the original prompts: {got:?}"));
                     } else if got != want {
