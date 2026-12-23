@@ -79,7 +79,7 @@ fn entry_outside(real_root: &Path, dir: &Path, seen: &mut HashSet<PathBuf>) -> O
 }
 
 /// The first path harness files are read from or written to in the project at `root` that
-/// resolves outside it: a file at its top, or anything in a dot folder or a plugin's folders.
+/// resolves outside it: an entry at its top, or anything in a dot folder or a plugin's folders.
 pub fn harness_path_outside(root: &str) -> Option<String> {
     const FOLDERS: [&str; 5] = ["skills", "agents", "commands", "rules", "hooks"];
     let real_root = fs::canonicalize(root).ok()?;
@@ -91,12 +91,15 @@ pub fn harness_path_outside(root: &str) -> Option<String> {
         if name == ".git" {
             return None;
         }
+        if resolves_outside(&real_root, &path) {
+            return Some(path);
+        }
         if path.is_dir() {
             return (name.starts_with('.') || FOLDERS.contains(&&*name))
                 .then(|| entry_outside(&real_root, &path, &mut seen))
                 .flatten();
         }
-        resolves_outside(&real_root, &path).then_some(path)
+        None
     })?;
     let shown = found.strip_prefix(&real_root).unwrap_or(&found);
     Some(shown.to_string_lossy().into_owned())
@@ -113,11 +116,24 @@ pub fn read_from_outside(root: &str, resource: &Value) -> bool {
         // Not a path of its own: any link out may be where it came from.
         return harness_path_outside(root).is_some();
     }
-    resolves_outside(&real_root, &source)
-        || text("type") == "skill"
-            && source.parent().is_some_and(|folder| {
-                entry_outside(&real_root, folder, &mut HashSet::new()).is_some()
-            })
+    if resolves_outside(&real_root, &source) {
+        return true;
+    }
+    let from_skill = resource["metadata"]["skill_command"] == true;
+    match text("type") {
+        "instruction" | "agent" | "rule" | "mcp_server" => false,
+        "command" if !from_skill => false,
+        // Read from the whole skill folder; a command's source can be its `scripts` folder's file.
+        "skill" | "command" => source.parent().is_none_or(|folder| {
+            let skill = match folder.ends_with("scripts") {
+                true => folder.parent().unwrap_or(folder),
+                false => folder,
+            };
+            entry_outside(&real_root, skill, &mut HashSet::new()).is_some()
+        }),
+        // Other types can be read from several files.
+        _ => harness_path_outside(root).is_some(),
+    }
 }
 
 fn held(message: String) -> String {

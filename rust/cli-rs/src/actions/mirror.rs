@@ -6,8 +6,9 @@
 //! hands back; [`serializers_rs::mirror`] checks every file before it commits, and nothing hands
 //! back once a file may be written. A scan error, a project to move to its git origin, a refusal
 //! the original leaves its spinner running for, and an invalid `--format` (thrown past the
-//! action) hand back.
+//! action) hand back, unless a path leads out of the project: that ends with an error (ADR-025).
 
+use std::cell::Cell;
 use std::fs;
 use std::path::Path;
 
@@ -25,6 +26,7 @@ use models_rs::harness::{
 };
 use models_rs::snapshot::create_snapshot;
 use serde_json::{Map, Value, json};
+use serializers_rs::HELD_PREFIX;
 use serializers_rs::applier::{ApplyResult, GenerateFilesOptions, generate_files};
 use serializers_rs::mirror::{
     AliasPlan, harness_path_outside, plan_alias_writes, read_from_outside, write_alias_files,
@@ -108,25 +110,33 @@ fn sync_resources(inputs: Vec<Value>) -> Option<Vec<Value>> {
         .collect()
 }
 
+/// What a scan found; `None` on an error, noted in `held` when it is a hold: files that are not
+/// read, as when they lead out of the project.
+fn scanned<T>(result: Result<T, String>, held: &Cell<bool>) -> Option<T> {
+    result
+        .map_err(|message| held.set(held.get() || message.starts_with(HELD_PREFIX)))
+        .ok()
+}
+
 /// `scanPluginReferenceResources`; `None` on an error.
-fn plugin_resources(root: &str) -> Option<Vec<Value>> {
+fn plugin_resources(root: &str, held: &Cell<bool>) -> Option<Vec<Value>> {
     if !has_plugin_source_layout(root) {
         return Some(Vec::new());
     }
     let mut out = Vec::new();
-    for import in scan_plugin_source_for_merge(root, &SystemClock).ok()? {
+    for import in scanned(scan_plugin_source_for_merge(root, &SystemClock), held)? {
         out.extend(import.get("resources")?.as_array()?.iter().cloned());
     }
     Some(out)
 }
 
 /// `scanAgentsReferenceResources`; `None` on an error.
-fn agents_resources(model: &models_rs::Ctx, root: &str) -> Option<Vec<Value>> {
+fn agents_resources(model: &models_rs::Ctx, root: &str, held: &Cell<bool>) -> Option<Vec<Value>> {
     let detected = detect_platforms(root);
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
     for platform in AGENTS_PLATFORMS.iter().filter(|p| detected.contains(p)) {
-        for resource in scan_platform(model, platform, root).ok()?.resources {
+        for resource in scanned(scan_platform(model, platform, root), held)?.resources {
             let field = |key: &str| resource.get(key).and_then(Value::as_str).unwrap_or("");
             let key = format!("{}:{}:{}", field("type"), field("name"), field("namespace"));
             if seen.insert(key) {
@@ -144,6 +154,7 @@ fn reference_resources(
     strategy: &str,
     from: &str,
     root: &str,
+    held: &Cell<bool>,
 ) -> Option<Found<Vec<Value>>> {
     let or_empty = |found: Vec<Value>, message: String| -> Option<Found<Vec<Value>>> {
         match found.is_empty() {
@@ -154,27 +165,27 @@ fn reference_resources(
     match strategy {
         "plugin" => {
             return or_empty(
-                plugin_resources(root)?,
+                plugin_resources(root, held)?,
                 format!("No plugin-source resources found in {root}. Try: harnesstap scan ."),
             );
         }
         "agents" => {
             return or_empty(
-                agents_resources(model, root)?,
+                agents_resources(model, root, held)?,
                 format!("No AGENTS.md instruction resources found in {root}."),
             );
         }
         _ => {}
     }
-    let mut found = scan_platform(model, from, root).ok()?.resources;
+    let mut found = scanned(scan_platform(model, from, root), held)?.resources;
     if strategy == "auto" {
         if found.is_empty() {
-            found = plugin_resources(root)?;
+            found = plugin_resources(root, held)?;
             if found.is_empty() {
-                found = agents_resources(model, root)?;
+                found = agents_resources(model, root, held)?;
             }
         } else {
-            let plugin = plugin_resources(root)?;
+            let plugin = plugin_resources(root, held)?;
             if main_scan_lacks_plugin_skills(&found, &plugin) {
                 found = merge_reference_resource_inputs(&found, &plugin);
             }
@@ -315,17 +326,59 @@ fn generated_platform(result: &ApplyResult) -> Option<GeneratedPlatform> {
     })
 }
 
-/// `mirror [path]`.
-pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let host = ctx.host;
-    let json_out = matches!(output_format(call).ok()?, Format::Json);
-    let dry_run = call.opts().get("dryRun").is_some_and(truthy);
+/// The project folder: as given, and resolved.
+fn project_root<'a>(call: &'a ActionCall, ctx: &Ctx) -> Option<(&'a str, String)> {
     let arg = call.args.first().and_then(Value::as_str).unwrap_or(".");
+    let home = plugin_model_rs::claude_pins::resolve_home_root(&|name: &str| ctx.host.var(name));
+    Some((arg, resolve_user_path(arg, &home, &ctx.host.cwd()?)))
+}
+
+/// `mirror [path]`. A run that cannot be answered ends with an error, not a hand-back, when a
+/// path leads out of the project (ADR-025).
+pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    // An invalid format ends the original before it reads the project.
+    let json_out = matches!(output_format(call).ok()?, Format::Json);
+    let checks = Checks::default();
+    let printed = answer(call, ctx, json_out, &checks);
+    if printed.is_some() || checks.ends_without_writing.get() {
+        return printed;
+    }
+    let (_, root) = project_root(call, ctx)?;
+    let message = match harness_path_outside(&root) {
+        Some(path) => format!("Cannot mirror: {path} leads outside the project."),
+        None => {
+            // A run held before its scan has not noted anything yet.
+            if matches!(opt_str(call, "reference"), Some("plugin" | "auto")) {
+                let _ = plugin_resources(&root, &checks.held);
+            }
+            if !checks.held.get() {
+                return None;
+            }
+            "Cannot mirror: a harness file cannot be read, or leads outside the project.".to_owned()
+        }
+    };
+    let dry_run = call.opts().get("dryRun").is_some_and(truthy);
+    let plain = json_out || dry_run || !ctx.draws_progress() || !ctx.answers(uncolored());
+    Some(failed(ctx, plain, &message))
+}
+
+/// What [`answer`] notes for the run it hands back.
+#[derive(Default)]
+struct Checks {
+    /// A scan was held.
+    held: Cell<bool>,
+    /// The original refuses this run too.
+    ends_without_writing: Cell<bool>,
+}
+
+fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Option<Printed> {
+    let host = ctx.host;
+    let dry_run = call.opts().get("dryRun").is_some_and(truthy);
     let cwd = host.cwd()?;
     let env = |name: &str| host.var(name);
-    let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
-    let root = resolve_user_path(arg, &home, &cwd);
+    let (arg, root) = project_root(call, ctx)?;
     if !Path::new(&root).exists() {
+        checks.ends_without_writing.set(true);
         return refuse(ctx, &format!("Directory not found: {arg}."));
     }
     // `parseReferenceStrategy`.
@@ -333,6 +386,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         None | Some("main" | "disk") => "disk",
         Some(s @ ("plugin" | "agents" | "auto")) => s,
         Some(other) => {
+            checks.ends_without_writing.set(true);
             return refuse(
                 ctx,
                 &format!(
@@ -352,10 +406,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !ctx.answers(false) {
         return None;
     }
-    // Set once files are read: from there a run that cannot be answered ends with an error when a
-    // link leads out of the project (ADR-025).
-    let reading = std::cell::Cell::new(false);
-    let printed = library(ctx, |db| {
+    library(ctx, |db| {
         let model = model_ctx(db, &env);
         // Rolled back when this returns before the commit.
         let tx = db.conn.unchecked_transaction().ok()?;
@@ -386,7 +437,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         // A refusal the original also gives; on a terminal it leaves its spinner running.
         let refused = |message: &str| {
             if spins {
-                reading.set(false);
+                checks.ends_without_writing.set(true);
                 return None;
             }
             Some(fail(message, &[]))
@@ -426,15 +477,15 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             registered.push(from_harness.clone());
         }
 
-        reading.set(true);
-        let resources = match reference_resources(&model, strategy, &from_harness, &root)? {
-            Ok(resources) => resources,
-            Err(message) => {
-                let printed = refused(&message)?;
-                tx.commit().ok()?;
-                return Some(printed);
-            }
-        };
+        let resources =
+            match reference_resources(&model, strategy, &from_harness, &root, &checks.held)? {
+                Ok(resources) => resources,
+                Err(message) => {
+                    let printed = refused(&message)?;
+                    tx.commit().ok()?;
+                    return Some(printed);
+                }
+            };
         // Past here the output is themed.
         if !ctx.answers(!json_out && uncolored()) {
             return None;
@@ -587,13 +638,7 @@ pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ));
         }
         Some(out)
-    });
-    if printed.is_none() && reading.get() {
-        let path = harness_path_outside(&root)?;
-        let message = format!("Cannot mirror: {path} leads outside the project.");
-        return Some(failed(ctx, json_out || dry_run, &message));
-    }
-    printed
+    })
 }
 
 /// `Synced <harnesses> from <harness> · <n> files`.
