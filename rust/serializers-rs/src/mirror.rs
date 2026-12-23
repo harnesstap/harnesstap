@@ -6,7 +6,7 @@
 //! that would end up pointing at itself is left alone (ADR-025).
 
 use crate::HELD_PREFIX;
-use crate::js::{JsResult, dirname, relative, resolve};
+use crate::js::{JsResult, dirname, join, relative, resolve};
 use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
     assert_materialized_path_is_safe, folder_from_relative, kept_outside_link, link_write_escapes,
@@ -78,6 +78,23 @@ fn entry_outside(real_root: &Path, dir: &Path, seen: &mut HashSet<PathBuf>) -> O
     })
 }
 
+/// The path `gemini-extension.json` reads its context file from, when it is not inside
+/// `real_root` or the manifest cannot be read here.
+fn gemini_context_outside(real_root: &Path) -> Option<PathBuf> {
+    let manifest = real_root.join("gemini-extension.json");
+    let text = String::from_utf8_lossy(&fs::read(&manifest).ok()?).into_owned();
+    match serde_json::from_str::<Value>(&text) {
+        Ok(value) => {
+            let context = join(&[
+                &real_root.to_string_lossy(),
+                value.get("contextFileName")?.as_str()?,
+            ]);
+            resolves_outside(real_root, Path::new(&context)).then(|| PathBuf::from(context))
+        }
+        Err(_) => js_json_rs::only_json_parse_reads(&text).then_some(manifest),
+    }
+}
+
 /// The first path harness files are read from or written to in the project at `root` that
 /// resolves outside it: an entry at its top, or anything in a dot folder or a plugin's folders.
 pub fn harness_path_outside(root: &str) -> Option<String> {
@@ -100,7 +117,8 @@ pub fn harness_path_outside(root: &str) -> Option<String> {
                 .flatten();
         }
         None
-    })?;
+    });
+    let found = found.or_else(|| gemini_context_outside(&real_root))?;
     let shown = found.strip_prefix(&real_root).unwrap_or(&found);
     Some(shown.to_string_lossy().into_owned())
 }
