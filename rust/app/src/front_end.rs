@@ -20,6 +20,9 @@ impl Host for ProcessHost {
     fn stderr_is_tty(&self) -> bool {
         std::io::stderr().is_terminal()
     }
+    fn stdout_columns(&self) -> Option<u32> {
+        stdout_columns()
+    }
     fn stdin_is_tty(&self) -> bool {
         std::io::stdin().is_terminal()
     }
@@ -34,6 +37,50 @@ impl Host for ProcessHost {
     }
     fn telemetry_prologue(&mut self, args: &[String]) {
         telemetry_prologue(args);
+    }
+}
+
+/// The window size libuv reads for `process.stdout.columns`. A terminal that says 0 (some CI
+/// runners) counts as unknown, so the original decides what to do with it.
+#[cfg(unix)]
+fn stdout_columns() -> Option<u32> {
+    let mut size = std::mem::MaybeUninit::<libc::winsize>::zeroed();
+    // SAFETY: TIOCGWINSZ writes one `winsize` at the pointer, which is a zeroed local (all
+    // zeros is a valid `winsize`), and leaves it alone when it fails.
+    let size = unsafe {
+        if libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, size.as_mut_ptr()) != 0 {
+            return None;
+        }
+        size.assume_init()
+    };
+    (size.ws_col > 0).then(|| u32::from(size.ws_col))
+}
+
+#[cfg(not(unix))]
+fn stdout_columns() -> Option<u32> {
+    None
+}
+
+/// Writes both streams in the order the action wrote to them, which a terminal shows. One that
+/// was closed early (`ht … | head`) does not keep the other from being written.
+fn write_in_order(
+    stdout: &str,
+    stderr: &str,
+    order: &[(bool, usize)],
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) {
+    let (mut stdout, mut stderr) = (stdout.as_bytes(), stderr.as_bytes());
+    let rest = [(false, stdout.len()), (true, stderr.len())];
+    for &(to_stderr, len) in order.iter().chain(&rest) {
+        let (left, to): (_, &mut dyn Write) = if to_stderr {
+            (&mut stderr, &mut *err)
+        } else {
+            (&mut stdout, &mut *out)
+        };
+        let (now, later) = left.split_at(len.min(left.len()));
+        *left = later;
+        let _ = to.write_all(now).and_then(|()| to.flush());
     }
 }
 
@@ -173,9 +220,10 @@ pub fn run(argv: &[OsString]) -> Option<ExitCode> {
             stdout,
             stderr,
             code,
+            order,
         } => {
-            let _ = std::io::stdout().write_all(stdout.as_bytes());
-            let _ = std::io::stderr().write_all(stderr.as_bytes());
+            let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
+            write_in_order(&stdout, &stderr, &order, &mut out, &mut err);
             notify_cli_update(&args, &version, code);
             Some(ExitCode::from(code))
         }
@@ -192,4 +240,53 @@ pub fn package_version() -> Result<String, String> {
         serde_json::from_str(include_str!("../../../package.json")).map_err(|e| e.to_string())?;
     let version = manifest["version"].as_str().unwrap_or_default().to_string();
     version_rs::port::format_dev_build_version(version, Some(options))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+
+    /// One stream of a terminal: what it is given lands on the screen both share.
+    struct Tty<'a>(&'a RefCell<String>);
+
+    impl Write for Tty<'_> {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0
+                .borrow_mut()
+                .push_str(&String::from_utf8_lossy(bytes));
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    struct Closed;
+
+    impl Write for Closed {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::BrokenPipe.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_terminal_shows_both_streams_in_the_order_written() {
+        let screen = RefCell::new(String::new());
+        let order = [(true, 2), (false, 3), (true, 1)];
+        write_in_order("one\n", "", &[], &mut Tty(&screen), &mut Tty(&screen));
+        write_in_order("abcd", "123", &order, &mut Tty(&screen), &mut Tty(&screen));
+        assert_eq!(*screen.borrow(), "one\n12abc3d");
+    }
+
+    #[test]
+    fn a_closed_stream_does_not_stop_the_other() {
+        let screen = RefCell::new(String::new());
+        let order = [(false, 1), (true, 1), (false, 1), (true, 1)];
+        write_in_order("ab", "12", &order, &mut Closed, &mut Tty(&screen));
+        assert_eq!(*screen.borrow(), "12");
+    }
 }
