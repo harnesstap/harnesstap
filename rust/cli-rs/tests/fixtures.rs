@@ -2506,6 +2506,54 @@ fn tracked_status_runs_match_the_original() {
     assert_eq!(counts, (174, 45));
 }
 
+/// `tests/fixtures/revert-runs.json` (`make-status-fixtures.mjs --revert-only`): `history` and
+/// `revert` on projects and homes with snapshots, with what each revert left on disk and in the
+/// database.
+#[test]
+fn revert_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/revert-runs.json"),
+        "/tmp/ht-cli-revert-rs",
+    );
+    assert_eq!(counts, (147, 37));
+}
+
+/// `history` shows special characters in a label escaped, and answers even with a date or a letter
+/// it would not print itself (ADR-023).
+#[test]
+fn a_hostile_snapshot_label_does_not_drive_the_terminal() {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/revert-runs.json")).unwrap();
+    let mut state = fixtures.states["claude/twice"].clone();
+    state["tables"]["snapshots"][0]["label"] = json!("\u{e9}\u{1b}[2J\u{202e}\u{9b}");
+    let home = "/tmp/ht-cli-hostile-label-rs";
+    let _ = std::fs::remove_dir_all(home);
+    std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+    let home = real(home);
+    rebuild(&home, &state);
+    for zone in ["UTC", "Europe/Paris"] {
+        let env = Map::from_iter([("TZ".to_owned(), json!(zone))]);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: format!("{home}/proj"),
+                home: home.clone(),
+            },
+            env: &env,
+        };
+        let args = ["history".to_owned()];
+        match cli_rs::run(&mut host, "dist/bin.js", &args, &package_version()) {
+            Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => {
+                assert!(
+                    !stdout.contains(['\u{1b}', '\u{202e}', '\u{9b}']),
+                    "{stdout:?}"
+                );
+                assert!(stdout.contains("\\u{1b}[2J\\u{202e}\\u{9b}"), "{stdout}");
+            }
+            Outcome::Original => panic!("{zone} handed back"),
+        }
+    }
+}
+
 /// Special characters in a lockfile are printed escaped and left out of the hint, and a lockfile
 /// that cannot be read ends the run with an error (ADR-023).
 #[test]
@@ -5204,12 +5252,6 @@ fn history_runs_match_the_original() {
             "[nodb] plugin from-project x --harness bogus",
             "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[snaps] history",
-            "[snaps] history .",
-            "[snaps] history --format ",
-            "[snaps] history --show-id",
-            "[snaps] history . {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[snaps] history . {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[origin] history",
             "[origin] history . --format json",
@@ -5217,7 +5259,6 @@ fn history_runs_match_the_original() {
             "[origin] harness project status --format json",
             "[origin] harness project set --harnesses cursor,claude-code",
             "[origin] harness project set --harnesses bogus",
-            "[originSnaps] history",
             "[originTree] scan .",
             "[originTree] status",
             "[originTree] status --check --format json",
@@ -5231,7 +5272,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 115, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 122, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
@@ -6534,7 +6575,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 18] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -6552,4 +6593,5 @@ const TTY_GROUPS: [(&str, &str, &str); 17] = tty_groups![
     "manifest-apply",
     "apply-local",
     "status-tracked",
+    "revert",
 ];

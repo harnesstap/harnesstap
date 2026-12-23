@@ -10,7 +10,7 @@
 // Linux and loaded in place of the macOS one:
 //   NODE_OPTIONS="--require <redirect.cjs>" node rust/cli-rs/tests/make-status-fixtures.mjs
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -263,7 +263,56 @@ if (trackedOnly) {
     }
   }
 }
-const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : null;
+// `--revert-only` (tests/fixtures/revert-runs.json, same format, `after` included): `history` and
+// `revert` on projects and homes with snapshots. `<snapshot>` in an argv is the id of the latest
+// one, `<prefix>` its first 12 characters: every run of a state starts from a copy of one home.
+const revertOnly = process.argv.includes("--revert-only");
+if (revertOnly) {
+  const base = [
+    ["scan"], ["plugin", "create", "one"], ["plugin", "create", "two"],
+    ["plugin", "edit", "one", "--add", "skill:review"], ["plugin", "edit", "two", "--add", "agent:helper"],
+    ["profile", "create", "work"], ["profile", "create", "home"],
+    ["plugin", "edit", "work", "--add", "skill:review"], ["plugin", "edit", "home", "--add", "agent:helper"],
+  ];
+  const twice = [...base, ["apply", "one", "--harness", "claude-code"], ["apply", "two", "--harness", "claude-code,cursor"]];
+  const used = [...base, ["profile", "use", "work", "--harness", "claude-code"], ["profile", "use", "home", "--harness", "claude-code"]];
+  const old = "UPDATE snapshots SET created_at = '2020-01-02T03:04:05.000Z';";
+  const label = (text) => `${old} UPDATE snapshots SET label = '${text}';`;
+  const backups = (id) => ({ ".harnesstap/cache/host-plugin-view-backups.json": `${JSON.stringify({ backups: { [id]: { home_root: "/x", host_view: "/x/y", files: [], created_at: "" } } })}\n` });
+  for (const key of Object.keys(states)) delete states[key];
+  Object.assign(states, {
+    scanned: { setup: base },
+    twice: { setup: twice, sql: old },
+    edited: { setup: twice, sql: old, add: { "proj/.cursor/agents/helper.md": "mine\n", "proj/.claude/skills/review/SKILL.md": "mine\n" } },
+    deleted: { setup: twice, sql: old, rm: ["proj/.claude", "proj/.cursor"] },
+    blocked: { setup: twice, sql: old, rm: ["proj/.claude"], add: { "proj/.claude": "a file\n" } },
+    stateless: { setup: twice, sql: `${old} UPDATE snapshots SET state = '{}';` },
+    orphan: { setup: twice, sql: `${old} PRAGMA foreign_keys = OFF; DELETE FROM projects;` },
+    accents: { setup: twice, sql: label("\u00e9t\u00e9") },
+    long: { setup: twice, sql: label("a label that is longer than the fifty columns the table gives it, so it wraps") },
+    backups: { setup: twice, sql: old, add: backups("folder-1") },
+    global: { setup: used },
+    globalEdited: { setup: used, add: { ".claude/agents/helper.md": "mine\n" } },
+    globalDeleted: { setup: used, rm: [".claude"] },
+  });
+  cases.length = 0;
+  const colored = { NO_COLOR: null, FORCE_COLOR: "3" };
+  const id = "<snapshot>";
+  for (const state of Object.keys(states)) {
+    for (const args of [["history"], ["history", "--show-id"], ["revert", id], ["revert", id, "--dry-run"]]) {
+      cases.push({ tree: "claude", state, args, color: {} }, { tree: "claude", state, args, color: colored });
+    }
+    const all = ["scanned", "twice", "backups", "global"].includes(state);
+    for (const args of [
+      ["revert", id, "--format", "json"], ["revert", id, "--force-remove"],
+      ...(all ? [
+        ["history", "--format", "json"], ["revert"], ["revert", "folder-1"], ["revert", "nosuchsnapshot"], ["revert", "<prefix>"],
+        ["revert", id, "--format", "xml"], ["revert", id, "--dry-run", "--format", "json"],
+      ] : []),
+    ]) cases.push({ tree: "claude", state, args, color: {} });
+  }
+}
+const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : revertOnly ? "revert-runs.json" : null;
 const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
@@ -279,8 +328,8 @@ async function prepare(home, tree, def) {
   }
   // Edits only to the files the tree has; `add` files always.
   writeFiles(home, Object.fromEntries(Object.entries(def.post ?? {}).filter(([p]) => p in trees[tree])));
-  writeFiles(home, def.add);
   for (const path of def.rm ?? []) rmSync(join(home, path), { recursive: true, force: true });
+  writeFiles(home, def.add);
   return snapshot(home, normHome);
 }
 // `--tracked-only` compares the library's order, which two setups in one millisecond may give
@@ -299,6 +348,30 @@ async function sharedWorker(groups) {
       results[i] = { state: `${tree}/${state}`, args, env: color, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code };
     }
     rmSync(home, { recursive: true, force: true });
+  }
+}
+async function copyWorker(groups) {
+  for (let group = groups.pop(); group; group = groups.pop()) {
+    const { tree, state } = cases[group[0]];
+    const home = join(BASE, String(group[0]));
+    befores[`${tree}/${state}`] = await prepare(home, tree, states[state]);
+    const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
+    const latest = (table) => db.prepare(`SELECT id FROM ${table} ORDER BY created_at DESC, rowid DESC`).get()?.id;
+    const id = latest("snapshots") ?? latest("global_apply_snapshots") ?? "none-saved-yet";
+    db.close();
+    const unchanged = JSON.stringify(snapshot(home, normAll));
+    const kept = `${home}-kept`;
+    cpSync(home, kept, { recursive: true, preserveTimestamps: true });
+    for (const i of group) {
+      const { color } = cases[i];
+      const args = cases[i].args.map((a) => a.replace("<snapshot>", id).replace("<prefix>", id.slice(0, 12)));
+      const out = await sandboxed(home, args, color);
+      const after = snapshot(home, normAll);
+      const changed = JSON.stringify(after) === unchanged ? null : after;
+      results[i] = { state: `${tree}/${state}`, args, env: color, stdout: normAll(out.stdout, home), stderr: normAll(out.stderr, home), code: out.code, ...(changed ? { after: changed } : {}) };
+      rmSync(home, { recursive: true, force: true });
+      cpSync(kept, home, { recursive: true, preserveTimestamps: true });
+    }
   }
 }
 async function worker() {
@@ -323,7 +396,7 @@ async function worker() {
   }
 }
 const groups = Object.values(Object.groupBy(cases.keys(), (i) => `${cases[i].tree}/${cases[i].state}`));
-await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : worker));
+await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : revertOnly ? () => copyWorker(groups) : worker));
 rmSync(BASE, { recursive: true, force: true });
 if (oneFile) {
   if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
