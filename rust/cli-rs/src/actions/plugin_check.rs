@@ -26,7 +26,7 @@ use serde_json::{Map, Value, json};
 use ui_rs::{ChangeEntry, ChangeKind, Column, TableOptions, render_change_list};
 
 use super::harness::ctx as model_ctx;
-use super::mcp::undriven;
+use super::mcp::{undriven, undriven_lines};
 use super::plugin::{
     DOCTOR_CHECKS, Local, count, find_local, first_arg, has_install_rows, narrow, strict_format,
 };
@@ -86,7 +86,7 @@ fn is_package_path(given: &str, resolved: &str) -> bool {
 
 /// What a package that cannot be read is refused with: the original's message, or this port's
 /// where it refuses the package itself. Never a hand-back (ADR-021).
-fn refusal(error: &BundleError) -> String {
+pub(super) fn refusal(error: &BundleError) -> String {
     let message = error.message();
     match error {
         BundleError::Held(_) | BundleError::Yaml(_) => format!("{REFUSED}{message}"),
@@ -95,7 +95,7 @@ fn refusal(error: &BundleError) -> String {
 }
 
 /// The refusal of a package with an MCP server this port refuses, if it has one.
-fn unsafe_servers(parsed: &ParsedApPackage) -> Option<String> {
+pub(super) fn unsafe_servers(parsed: &ParsedApPackage) -> Option<String> {
     let skipped = parsed.load_report.skipped.iter();
     let servers: Vec<String> = skipped
         .filter(|s| s.component == "mcp")
@@ -291,7 +291,7 @@ pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let (left, right) = match views {
             Ok(views) => views,
             Err(message) => {
-                let out = fail(&undriven(&message?), &[]);
+                let out = fail(&undriven_lines(&message?), &[]);
                 return ctx.answers(out.themed).then_some(out);
             }
         };

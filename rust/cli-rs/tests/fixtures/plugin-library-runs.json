@@ -4139,6 +4139,171 @@
      }
     ]
    }
+  },
+  "validate": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/a/": true,
+    "proj/a/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"pack\",\"version\":\"1.0.0\",\"description\":\"A package\",\"keywords\":[\"a\",\"b\"]}",
+    "proj/a/skills/": true,
+    "proj/a/skills/one/": true,
+    "proj/a/skills/one/SKILL.md": "---\nname: one\ndescription: About one\n---\nDo it.\n",
+    "proj/a/skills/two/": true,
+    "proj/a/skills/two/SKILL.md": "---\nname: two\ndescription: About two\n---\nDo it.\n",
+    "proj/a.ap.json": "{\"schema\":\"urn:harnesstap:ap-package:v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"$schema\\\":\\\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\\\",\\\"name\\\":\\\"pack\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"description\\\":\\\"A package\\\",\\\"keywords\\\":[\\\"a\\\",\\\"b\\\"]}\"},\"skills/one/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: one\\ndescription: About one\\n---\\nDo it.\\n\"},\"skills/two/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: two\\ndescription: About two\\n---\\nDo it.\\n\"}}}",
+    "proj/alias": {
+     "$link": "a"
+    },
+    "proj/alias-full": {
+     "$link": "full"
+    },
+    "proj/bad.ap.json": "{",
+    "proj/bad.zip": "x\n",
+    "proj/badjson/": true,
+    "proj/badjson/plugin.json": "{",
+    "proj/badmcp/": true,
+    "proj/badmcp/mcp.json": "{",
+    "proj/badmcp/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"badmcp\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/badname/": true,
+    "proj/badname/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"Bad Name\",\"version\":\"1.0.0\",\"description\":\"A package\",\"color\":1,\"extensions\":3}",
+    "proj/badname/skills": "x\n",
+    "proj/badunmarked/": true,
+    "proj/badunmarked/plugin.json": "{\"name\":\"Bad Name\"}",
+    "proj/badyaml/": true,
+    "proj/badyaml/agents/": true,
+    "proj/badyaml/agents/x.md": "---\na: b: c\n---\nx\n",
+    "proj/badyaml/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"badyaml\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/escape.ap.json": "{\"schema\":\"urn:harnesstap:ap-package:v1\",\"files\":{\"../x\":{\"encoding\":\"utf8\",\"content\":\"y\"}}}",
+    "proj/folder/": true,
+    "proj/folder/README.md": "x\n",
+    "proj/full/": true,
+    "proj/full/bin/": true,
+    "proj/full/bin/run": "#!/bin/sh\n",
+    "proj/full/instructions/": true,
+    "proj/full/instructions/x.MD": "x\n",
+    "proj/full/mcp-servers/": true,
+    "proj/full/mcp-servers/s.json": "{}",
+    "proj/full/mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"ok\":{\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"x\"]},\"web\":{\"type\":\"streamable-http\",\"url\":\"https://example.invalid/mcp\"},\"here\":{\"type\":\"stdio\",\"command\":\"./bin/run\",\"cwd\":\"${PLUGIN_ROOT}\"},\"data\":{\"type\":\"stdio\",\"command\":\"npx\",\"cwd\":\"${PLUGIN_DATA}/x\"},\"up\":{\"type\":\"stdio\",\"command\":\"../x\"},\"away\":{\"type\":\"stdio\",\"command\":\"./../x\"},\"abs\":{\"type\":\"stdio\",\"command\":\"/bin/sh\"},\"plain\":{\"type\":\"sse\",\"url\":\"http://example.invalid\"},\"odd\":{\"type\":\"stdio\",\"command\":\"npx\",\"color\":1},\"kind\":{\"command\":\"x\"},\"cwd\":{\"type\":\"stdio\",\"command\":\"npx\",\"cwd\":\"/tmp\"}}}",
+    "proj/full/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"full\",\"version\":\"weekly\",\"description\":\"A package\",\"color\":\"red\",\"extensions\":{\"com.harnesstap\":{\"sourceName\":\"Full Kit\",\"skillNames\":{\"good\":\"Good One\"}},\"org.example\":3}}",
+    "proj/full/rules/": true,
+    "proj/full/rules/.keep": "",
+    "proj/full/rules/tabs.md": "Tabs.\n",
+    "proj/full/skills/": true,
+    "proj/full/skills/bare/": true,
+    "proj/full/skills/bare/SKILL.md": "---\ndescription: x\n---\nx\n",
+    "proj/full/skills/good/": true,
+    "proj/full/skills/good/SKILL.md": "---\nname: good\ndescription: About good\n---\nDo it.\n",
+    "proj/full/skills/good/scripts/": true,
+    "proj/full/skills/good/scripts/run.sh": "echo\n",
+    "proj/full/skills/other/": true,
+    "proj/full/skills/other/SKILL.md": "---\nname: another\ndescription: About another\n---\nDo it.\n",
+    "proj/full/skills/plain/": true,
+    "proj/full/skills/plain/SKILL.md": "No frontmatter.\n",
+    "proj/full/skills/quiet/": true,
+    "proj/full/skills/quiet/SKILL.md": "---\nname: quiet\n---\nx\n",
+    "proj/full/skills/yaml/": true,
+    "proj/full/skills/yaml/SKILL.md": "---\nname: yaml\ndescription: a: b\n---\nx\n",
+    "proj/full.ap.json": "{\"schema\":\"urn:harnesstap:ap-package:v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"$schema\\\":\\\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\\\",\\\"name\\\":\\\"full\\\",\\\"version\\\":\\\"weekly\\\",\\\"description\\\":\\\"A package\\\",\\\"color\\\":\\\"red\\\",\\\"extensions\\\":{\\\"com.harnesstap\\\":{\\\"sourceName\\\":\\\"Full Kit\\\",\\\"skillNames\\\":{\\\"good\\\":\\\"Good One\\\"}},\\\"org.example\\\":3}}\"},\"skills/good/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: good\\ndescription: About good\\n---\\nDo it.\\n\"},\"skills/good/scripts/run.sh\":{\"encoding\":\"utf8\",\"content\":\"echo\\n\"},\"skills/plain/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"No frontmatter.\\n\"},\"skills/other/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: another\\ndescription: About another\\n---\\nDo it.\\n\"},\"skills/bare/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\ndescription: x\\n---\\nx\\n\"},\"skills/yaml/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: yaml\\ndescription: a: b\\n---\\nx\\n\"},\"skills/quiet/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: quiet\\n---\\nx\\n\"},\"rules/tabs.md\":{\"encoding\":\"utf8\",\"content\":\"Tabs.\\n\"},\"instructions/x.MD\":{\"encoding\":\"utf8\",\"content\":\"x\\n\"},\"mcp-servers/s.json\":{\"encoding\":\"utf8\",\"content\":\"{}\"},\"rules/.keep\":{\"encoding\":\"utf8\",\"content\":\"\"},\"mcp.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"$schema\\\":\\\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\\\",\\\"mcpServers\\\":{\\\"ok\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"x\\\"]},\\\"web\\\":{\\\"type\\\":\\\"streamable-http\\\",\\\"url\\\":\\\"https://example.invalid/mcp\\\"},\\\"here\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"./bin/run\\\",\\\"cwd\\\":\\\"${PLUGIN_ROOT}\\\"},\\\"data\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"cwd\\\":\\\"${PLUGIN_DATA}/x\\\"},\\\"up\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"../x\\\"},\\\"away\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"./../x\\\"},\\\"abs\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"/bin/sh\\\"},\\\"plain\\\":{\\\"type\\\":\\\"sse\\\",\\\"url\\\":\\\"http://example.invalid\\\"},\\\"odd\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"color\\\":1},\\\"kind\\\":{\\\"command\\\":\\\"x\\\"},\\\"cwd\\\":{\\\"type\\\":\\\"stdio\\\",\\\"command\\\":\\\"npx\\\",\\\"cwd\\\":\\\"/tmp\\\"}}}\"},\"bin/run\":{\"encoding\":\"utf8\",\"content\":\"#!/bin/sh\\n\"}}}",
+    "proj/kit/": true,
+    "proj/kit/agents/": true,
+    "proj/kit/agents/.hidden.md": "x\n",
+    "proj/kit/commands/": true,
+    "proj/kit/commands/run.md": "Run.\n",
+    "proj/kit/mcp.json": "{\"mcpServers\":{\"ok\":{\"command\":\"npx\",\"args\":[\"x\"]},\"up\":{\"command\":\"../../x\"},\"none\":{}}}",
+    "proj/kit/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"kit\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/kit/rules/": true,
+    "proj/kit/rules/tabs.md": "Tabs.\n",
+    "proj/kit/skills/": true,
+    "proj/kit/skills/good/": true,
+    "proj/kit/skills/good/SKILL.md": "---\nname: good\ndescription: About good\n---\nDo it.\n",
+    "proj/kit/skills/other/": true,
+    "proj/kit/skills/other/SKILL.md": "---\nname: another\ndescription: About another\n---\nDo it.\n",
+    "proj/kit/skills/plain/": true,
+    "proj/kit/skills/plain/SKILL.md": "No frontmatter.\n",
+    "proj/kit/skills/yaml/": true,
+    "proj/kit/skills/yaml/SKILL.md": "---\nname: yaml\ndescription: a: b\n---\nx\n",
+    "proj/legacy/": true,
+    "proj/legacy/plugin.json": "{\"$schema\":\"https://agentplugins.org/schema/v1/plugin.schema.json\",\"name\":\"legacy\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/linked/": true,
+    "proj/linked/bin/": true,
+    "proj/linked/bin/abs": {
+     "$link": "/bin/sh"
+    },
+    "proj/linked/bin/in": {
+     "$link": "../real/tool"
+    },
+    "proj/linked/bin/missing": {
+     "$link": "nowhere"
+    },
+    "proj/linked/bin/out": {
+     "$link": "../../outside/tool"
+    },
+    "proj/linked/bin/spin": {
+     "$link": "spin"
+    },
+    "proj/linked/loop": {
+     "$link": "."
+    },
+    "proj/linked/mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{\"in\":{\"type\":\"stdio\",\"command\":\"./bin/in\"},\"out\":{\"type\":\"stdio\",\"command\":\"./bin/out\"},\"abs\":{\"type\":\"stdio\",\"command\":\"./bin/abs\"},\"spin\":{\"type\":\"stdio\",\"command\":\"./bin/spin\"},\"missing\":{\"type\":\"stdio\",\"command\":\"./bin/missing\"},\"none\":{\"type\":\"stdio\",\"command\":\"./bin/none\"},\"work\":{\"type\":\"stdio\",\"command\":\"npx\",\"cwd\":\"./work\"},\"root\":{\"type\":\"stdio\",\"command\":\"npx\",\"cwd\":\"${PLUGIN_ROOT}/work\"},\"data\":{\"type\":\"stdio\",\"command\":\"npx\",\"cwd\":\"${PLUGIN_DATA}/work\"}}}",
+    "proj/linked/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"linked\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/linked/real/": true,
+    "proj/linked/real/one/": true,
+    "proj/linked/real/one/SKILL.md": "---\nname: one\ndescription: About one\n---\nDo it.\n",
+    "proj/linked/real/tool": "x\n",
+    "proj/linked/real/two.md": "---\nname: two\ndescription: About two\n---\nDo it.\n",
+    "proj/linked/skills/": true,
+    "proj/linked/skills/gone/": true,
+    "proj/linked/skills/gone/SKILL.md": {
+     "$link": "nowhere"
+    },
+    "proj/linked/skills/one": {
+     "$link": "../real/one"
+    },
+    "proj/linked/skills/three/": true,
+    "proj/linked/skills/three/SKILL.md": {
+     "$link": "../../../outside/three.md"
+    },
+    "proj/linked/skills/two/": true,
+    "proj/linked/skills/two/SKILL.md": {
+     "$link": "../../real/two.md"
+    },
+    "proj/linked/work": {
+     "$link": "../outside"
+    },
+    "proj/listed/": true,
+    "proj/listed/plugin.json": "[]",
+    "proj/noname/": true,
+    "proj/noname/plugin.json": "{}",
+    "proj/note.txt": "x\n",
+    "proj/oddmcp/": true,
+    "proj/oddmcp/mcp.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\"mcpServers\":{},\"color\":1}",
+    "proj/oddmcp/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"oddmcp\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/oldmcp/": true,
+    "proj/oldmcp/mcp.json": "{\"mcpServers\":{\"ok\":{\"command\":\"npx\"}}}",
+    "proj/oldmcp/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"oldmcp\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/other/": true,
+    "proj/other/plugin.json": "{\"$schema\":\"https://example.invalid/x\",\"name\":\"unmarked\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/outside/": true,
+    "proj/outside/three.md": "---\nname: three\ndescription: About three\n---\nDo it.\n",
+    "proj/outside/tool": "x\n",
+    "proj/places/": true,
+    "proj/places/mcp.json/": true,
+    "proj/places/mcp.json/x": "x\n",
+    "proj/places/plugin.json": "{\"$schema\":\"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\"name\":\"places\",\"version\":\"1.0.0\",\"description\":\"A package\"}",
+    "proj/places/skills": "x\n",
+    "proj/schema.ap.json": "{\"schema\":\"x\"}",
+    "proj/unmarked/": true,
+    "proj/unmarked/plugin.json": "{\"name\":\"unmarked\",\"version\":\"1.0.0\",\"description\":\"A package\"}"
+   },
+   "tables": {
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
   }
  },
  "runs": [
@@ -86307,6 +86472,2668 @@
    ],
    "stdout": "",
    "stderr": "Error: Ambiguous profile name: dup\n  beta/internal/dup@1.0.0\n  acme/internal/dup@1.0.0.\nUse the full catalog ref: ht profile show org/catalog/slug@version\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full"
+   ],
+   "stdout": "✓ full@0.0.0+ap.9f34c70a9e9c\nskills: Good One\nmcp servers: data, here, ok, web\n⚠ skipped skill bare: SKILL.md frontmatter has no name; it must match the directory\n⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\n⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\n⚠ skipped skill quiet: skill description must be 1 to 1024 characters\n⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\n⚠ skipped mcp up: command \"../x\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp away: command \"./../x\" escapes the plugin root\n⚠ skipped mcp abs: command \"/bin/sh\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp plain: non-loopback url must use https\n⚠ skipped mcp odd: unknown field \"color\"\n⚠ skipped mcp kind: type must be stdio, streamable-http, or sse\n⚠ skipped mcp cwd: cwd \"/tmp\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\n⚠ skipped instruction x: root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\n⚠ skipped mcp s: root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\n⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\n⚠ color: unknown top-level field \"color\" reported and ignored\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"full\",\n  \"version\": \"0.0.0+ap.9f34c70a9e9c\",\n  \"declaredVersion\": \"weekly\",\n  \"loaded\": {\n    \"skills\": [\n      \"Good One\"\n    ],\n    \"mcpServers\": [\n      \"data\",\n      \"here\",\n      \"ok\",\n      \"web\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"skill\",\n      \"name\": \"bare\",\n      \"path\": \"skills/bare/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter has no name; it must match the directory\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"other\",\n      \"path\": \"skills/other/SKILL.md\",\n      \"reason\": \"skill name \\\"another\\\" must match the directory and Agent Skills name rules\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"plain\",\n      \"path\": \"skills/plain/SKILL.md\",\n      \"reason\": \"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"quiet\",\n      \"path\": \"skills/quiet/SKILL.md\",\n      \"reason\": \"skill description must be 1 to 1024 characters\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"yaml\",\n      \"path\": \"skills/yaml/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"up\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"../x\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"away\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./../x\\\" escapes the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"abs\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"/bin/sh\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"plain\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"non-loopback url must use https\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"odd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"unknown field \\\"color\\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"kind\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"type must be stdio, streamable-http, or sse\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"cwd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"/tmp\\\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\"\n    },\n    {\n      \"component\": \"instruction\",\n      \"name\": \"x\",\n      \"path\": \"instructions/x.MD\",\n      \"reason\": \"root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"s\",\n      \"path\": \"mcp-servers/s.json\",\n      \"reason\": \"root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\"\n    },\n    {\n      \"component\": \"rule\",\n      \"name\": \"tabs\",\n      \"path\": \"rules/tabs.md\",\n      \"reason\": \"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"\n    }\n  ],\n  \"reported\": [\n    {\n      \"field\": \"color\",\n      \"message\": \"unknown top-level field \\\"color\\\" reported and ignored\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full"
+   ],
+   "stdout": "✓ Valid Agent Plugins package full@0.0.0+ap.9f34c70a9e9c\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"full\",\n  \"sourceName\": \"Full Kit\",\n  \"version\": \"0.0.0+ap.9f34c70a9e9c\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  unknown top-level field \"color\": HarnessTap fields belong under extensions[\"com.harnesstap\"]\n  version \"weekly\" is not a valid semantic version.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "linked"
+   ],
+   "stdout": "✓ linked@1.0.0\nskills: two\nmcp servers: data, in, missing, none\n⚠ skipped mcp out: command \"./bin/out\" resolves outside the plugin root\n⚠ skipped mcp abs: command \"./bin/abs\" resolves outside the plugin root\n⚠ skipped mcp spin: command \"./bin/spin\" resolves outside the plugin root\n⚠ skipped mcp work: cwd \"./work\" resolves outside the plugin root\n⚠ skipped mcp root: cwd \"${PLUGIN_ROOT}/work\" resolves outside the plugin root\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "linked",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"linked\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"two\"\n    ],\n    \"mcpServers\": [\n      \"data\",\n      \"in\",\n      \"missing\",\n      \"none\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"mcp\",\n      \"name\": \"out\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./bin/out\\\" resolves outside the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"abs\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./bin/abs\\\" resolves outside the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"spin\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./bin/spin\\\" resolves outside the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"work\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"./work\\\" resolves outside the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"root\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"${PLUGIN_ROOT}/work\\\" resolves outside the plugin root\"\n    }\n  ],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "linked"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: bin/abs.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "linked",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Symlinks are not allowed in a bundle: bin/abs\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "linked",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: bin/abs.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "alias"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "alias",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"one\",\n      \"two\"\n    ],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: .\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Symlinks are not allowed in a bundle: .\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: .\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "alias-full"
+   ],
+   "stdout": "✓ full@0.0.0+ap.9f34c70a9e9c\nskills: Good One\nmcp servers: data, ok, web\n⚠ skipped skill bare: SKILL.md frontmatter has no name; it must match the directory\n⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\n⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\n⚠ skipped skill quiet: skill description must be 1 to 1024 characters\n⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\n⚠ skipped mcp here: cwd \"${PLUGIN_ROOT}\" resolves outside the plugin root\n⚠ skipped mcp up: command \"../x\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp away: command \"./../x\" escapes the plugin root\n⚠ skipped mcp abs: command \"/bin/sh\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp plain: non-loopback url must use https\n⚠ skipped mcp odd: unknown field \"color\"\n⚠ skipped mcp kind: type must be stdio, streamable-http, or sse\n⚠ skipped mcp cwd: cwd \"/tmp\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\n⚠ skipped instruction x: root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\n⚠ skipped mcp s: root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\n⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\n⚠ color: unknown top-level field \"color\" reported and ignored\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "alias-full",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"full\",\n  \"version\": \"0.0.0+ap.9f34c70a9e9c\",\n  \"declaredVersion\": \"weekly\",\n  \"loaded\": {\n    \"skills\": [\n      \"Good One\"\n    ],\n    \"mcpServers\": [\n      \"data\",\n      \"ok\",\n      \"web\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"skill\",\n      \"name\": \"bare\",\n      \"path\": \"skills/bare/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter has no name; it must match the directory\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"other\",\n      \"path\": \"skills/other/SKILL.md\",\n      \"reason\": \"skill name \\\"another\\\" must match the directory and Agent Skills name rules\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"plain\",\n      \"path\": \"skills/plain/SKILL.md\",\n      \"reason\": \"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"quiet\",\n      \"path\": \"skills/quiet/SKILL.md\",\n      \"reason\": \"skill description must be 1 to 1024 characters\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"yaml\",\n      \"path\": \"skills/yaml/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"here\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"${PLUGIN_ROOT}\\\" resolves outside the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"up\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"../x\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"away\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./../x\\\" escapes the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"abs\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"/bin/sh\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"plain\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"non-loopback url must use https\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"odd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"unknown field \\\"color\\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"kind\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"type must be stdio, streamable-http, or sse\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"cwd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"/tmp\\\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\"\n    },\n    {\n      \"component\": \"instruction\",\n      \"name\": \"x\",\n      \"path\": \"instructions/x.MD\",\n      \"reason\": \"root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"s\",\n      \"path\": \"mcp-servers/s.json\",\n      \"reason\": \"root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\"\n    },\n    {\n      \"component\": \"rule\",\n      \"name\": \"tabs\",\n      \"path\": \"rules/tabs.md\",\n      \"reason\": \"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"\n    }\n  ],\n  \"reported\": [\n    {\n      \"field\": \"color\",\n      \"message\": \"unknown top-level field \\\"color\\\" reported and ignored\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias-full"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: .\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias-full",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Symlinks are not allowed in a bundle: .\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "alias-full",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Symlinks are not allowed in a bundle: .\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"one\",\n      \"two\"\n    ],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"sourceName\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a.ap.json"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"one\",\n      \"two\"\n    ],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a.ap.json"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"sourceName\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a.ap.json",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full.ap.json"
+   ],
+   "stdout": "✓ full@0.0.0+ap.9f34c70a9e9c\nskills: Good One\nmcp servers: data, here, ok, web\n⚠ skipped skill bare: SKILL.md frontmatter has no name; it must match the directory\n⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\n⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\n⚠ skipped skill quiet: skill description must be 1 to 1024 characters\n⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\n⚠ skipped mcp up: command \"../x\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp away: command \"./../x\" escapes the plugin root\n⚠ skipped mcp abs: command \"/bin/sh\" must be a bare name or a plugin-relative path starting with ./\n⚠ skipped mcp plain: non-loopback url must use https\n⚠ skipped mcp odd: unknown field \"color\"\n⚠ skipped mcp kind: type must be stdio, streamable-http, or sse\n⚠ skipped mcp cwd: cwd \"/tmp\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\n⚠ skipped instruction x: root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\n⚠ skipped mcp s: root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\n⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\n⚠ color: unknown top-level field \"color\" reported and ignored\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"full\",\n  \"version\": \"0.0.0+ap.9f34c70a9e9c\",\n  \"declaredVersion\": \"weekly\",\n  \"loaded\": {\n    \"skills\": [\n      \"Good One\"\n    ],\n    \"mcpServers\": [\n      \"data\",\n      \"here\",\n      \"ok\",\n      \"web\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"skill\",\n      \"name\": \"bare\",\n      \"path\": \"skills/bare/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter has no name; it must match the directory\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"other\",\n      \"path\": \"skills/other/SKILL.md\",\n      \"reason\": \"skill name \\\"another\\\" must match the directory and Agent Skills name rules\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"plain\",\n      \"path\": \"skills/plain/SKILL.md\",\n      \"reason\": \"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"quiet\",\n      \"path\": \"skills/quiet/SKILL.md\",\n      \"reason\": \"skill description must be 1 to 1024 characters\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"yaml\",\n      \"path\": \"skills/yaml/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"up\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"../x\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"away\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"./../x\\\" escapes the plugin root\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"abs\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"command \\\"/bin/sh\\\" must be a bare name or a plugin-relative path starting with ./\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"plain\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"non-loopback url must use https\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"odd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"unknown field \\\"color\\\"\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"kind\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"type must be stdio, streamable-http, or sse\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"cwd\",\n      \"path\": \"mcp.json\",\n      \"reason\": \"cwd \\\"/tmp\\\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\"\n    },\n    {\n      \"component\": \"instruction\",\n      \"name\": \"x\",\n      \"path\": \"instructions/x.MD\",\n      \"reason\": \"root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\"\n    },\n    {\n      \"component\": \"mcp\",\n      \"name\": \"s\",\n      \"path\": \"mcp-servers/s.json\",\n      \"reason\": \"root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\"\n    },\n    {\n      \"component\": \"rule\",\n      \"name\": \"tabs\",\n      \"path\": \"rules/tabs.md\",\n      \"reason\": \"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"\n    }\n  ],\n  \"reported\": [\n    {\n      \"field\": \"color\",\n      \"message\": \"unknown top-level field \\\"color\\\" reported and ignored\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full.ap.json"
+   ],
+   "stdout": "✓ Valid Agent Plugins package full@0.0.0+ap.9f34c70a9e9c\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"full\",\n  \"sourceName\": \"Full Kit\",\n  \"version\": \"0.0.0+ap.9f34c70a9e9c\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full.ap.json",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  unknown top-level field \"color\": HarnessTap fields belong under extensions[\"com.harnesstap\"]\n  version \"weekly\" is not a valid semantic version.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "unmarked"
+   ],
+   "stdout": "✓ unmarked@1.0.0\nskills: (none)\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "unmarked",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"unmarked\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "unmarked"
+   ],
+   "stdout": "✓ Valid Agent Plugins package unmarked@1.0.0\nplugin.json had no $schema; accepted with default https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "unmarked",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"unmarked\",\n  \"sourceName\": \"unmarked\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": true,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "unmarked",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  $schema is required and must be a string.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "legacy"
+   ],
+   "stdout": "✓ legacy@1.0.0\nskills: (none)\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "legacy",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"legacy\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "legacy"
+   ],
+   "stdout": "✓ Valid Agent Plugins package legacy@1.0.0\nplugin.json uses the legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; read as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "legacy",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"legacy\",\n  \"sourceName\": \"legacy\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schemaUpgradedFrom\": \"https://agentplugins.org/schema/v1/plugin.schema.json\",\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "legacy",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package legacy@1.0.0\nplugin.json uses the legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; read as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "✗ $schema \"https://example.invalid/x\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"$schema \\\"https://example.invalid/x\\\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "other"
+   ],
+   "stdout": "",
+   "stderr": "Error: $schema \"https://example.invalid/x\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "other",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"$schema \\\"https://example.invalid/x\\\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "other",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  $schema \"https://example.invalid/x\" is not a supported Agent Plugins manifest (this HarnessTap version reads https://agent-plugins.org/schemas/1.0.0/plugin.schema.json).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "places"
+   ],
+   "stdout": "✓ places@1.0.0\nskills: (none)\nmcp servers: (none)\n⚠ skills: skills is not a directory; no skills were loaded\n⚠ mcp.json: mcp.json is not a file; MCP is disabled\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "places",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"places\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [\n    {\n      \"field\": \"skills\",\n      \"message\": \"skills is not a directory; no skills were loaded\"\n    },\n    {\n      \"field\": \"mcp.json\",\n      \"message\": \"mcp.json is not a file; MCP is disabled\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "places"
+   ],
+   "stdout": "✓ Valid Agent Plugins package places@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "places",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"places\",\n  \"sourceName\": \"places\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "places",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package places@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badmcp"
+   ],
+   "stdout": "✓ badmcp@1.0.0\nskills: (none)\nmcp servers: (none)\n⚠ mcp.json: mcp.json is not valid JSON\n⚠ MCP disabled: mcp.json is not valid JSON\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"badmcp\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [\n    {\n      \"field\": \"mcp.json\",\n      \"message\": \"mcp.json is not valid JSON\"\n    }\n  ],\n  \"mcpDisabled\": \"mcp.json is not valid JSON\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badmcp"
+   ],
+   "stdout": "✓ Valid Agent Plugins package badmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"badmcp\",\n  \"sourceName\": \"badmcp\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badmcp",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package badmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "oddmcp"
+   ],
+   "stdout": "✓ oddmcp@1.0.0\nskills: (none)\nmcp servers: (none)\n⚠ mcp.json: mcp.json has unknown top-level field \"color\"\n⚠ MCP disabled: mcp.json has unknown top-level field \"color\"\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "oddmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"oddmcp\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [\n    {\n      \"field\": \"mcp.json\",\n      \"message\": \"mcp.json has unknown top-level field \\\"color\\\"\"\n    }\n  ],\n  \"mcpDisabled\": \"mcp.json has unknown top-level field \\\"color\\\"\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oddmcp"
+   ],
+   "stdout": "✓ Valid Agent Plugins package oddmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oddmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"oddmcp\",\n  \"sourceName\": \"oddmcp\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oddmcp",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package oddmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "oldmcp"
+   ],
+   "stdout": "✓ oldmcp@1.0.0\nskills: (none)\nmcp servers: ok\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "oldmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"oldmcp\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": [\n      \"ok\"\n    ]\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oldmcp"
+   ],
+   "stdout": "✓ Valid Agent Plugins package oldmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oldmcp",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"oldmcp\",\n  \"sourceName\": \"oldmcp\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "oldmcp",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package oldmcp@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname"
+   ],
+   "stdout": "",
+   "stderr": "✗ name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [\n    {\n      \"field\": \"color\",\n      \"message\": \"unknown top-level field \\\"color\\\" reported and ignored\"\n    },\n    {\n      \"field\": \"extensions\",\n      \"message\": \"extensions is not an object; reported and ignored\"\n    },\n    {\n      \"field\": \"skills\",\n      \"message\": \"skills is not a directory; no skills were loaded\"\n    }\n  ],\n  \"ok\": false,\n  \"rejected\": \"name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname"
+   ],
+   "stdout": "",
+   "stderr": "Error: name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  unknown top-level field \"color\": HarnessTap fields belong under extensions[\"com.harnesstap\"]\n  name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n  extensions must be an object keyed by reverse-DNS namespace.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badyaml"
+   ],
+   "stdout": "✓ badyaml@1.0.0\nskills: (none)\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badyaml",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"badyaml\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badyaml"
+   ],
+   "stdout": "",
+   "stderr": "Error: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line at line 2, column 5:\n    a: b: c\n        ^.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badyaml",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line at line 2, column 5:\\n    a: b: c\\n        ^\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badyaml",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line at line 2, column 5:\n    a: b: c\n        ^.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badjson"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid plugin.json: expected JSON\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badjson",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Invalid plugin.json: expected JSON\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badjson"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid plugin.json: expected JSON.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badjson",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid plugin.json: expected JSON\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badjson",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid plugin.json: expected JSON.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "noname"
+   ],
+   "stdout": "",
+   "stderr": "✗ name is required and must be a string\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "noname",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"name is required and must be a string\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "noname"
+   ],
+   "stdout": "",
+   "stderr": "Error: name is required and must be a string.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "noname",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"name is required and must be a string\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "noname",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  $schema is required and must be a string\n  name is required and must be a string\n  version is required and must be a string.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "listed"
+   ],
+   "stdout": "",
+   "stderr": "✗ manifest must be a JSON object\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "listed",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"manifest must be a JSON object\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "listed"
+   ],
+   "stdout": "",
+   "stderr": "Error: manifest must be a JSON object.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "listed",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"manifest must be a JSON object\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "listed",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid Agent Plugins manifest:\n  manifest must be a JSON object.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "folder"
+   ],
+   "stdout": "",
+   "stderr": "✗ Missing plugin.json: not an Agent Plugins package\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "folder",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Missing plugin.json: not an Agent Plugins package\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "folder"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/folder is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "folder",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"$HOME/proj/folder is a directory but has no plugin.json: expected an Agent Plugins package.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "folder",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/folder is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "note.txt"
+   ],
+   "stdout": "",
+   "stderr": "✗ Cannot tell what $HOME/proj/note.txt is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "note.txt",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Cannot tell what $HOME/proj/note.txt is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/note.txt is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Cannot tell what $HOME/proj/note.txt is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/note.txt is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "note.txt/x"
+   ],
+   "stdout": "",
+   "stderr": "✗ ENOTDIR: not a directory, stat '$HOME/proj/note.txt/x'\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "note.txt/x",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"ENOTDIR: not a directory, stat '$HOME/proj/note.txt/x'\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt/x"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/note.txt/x is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt/x",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Cannot tell what $HOME/proj/note.txt/x is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "note.txt/x",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/note.txt/x is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "bad.zip"
+   ],
+   "stdout": "",
+   "stderr": "✗ Invalid zip archive\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "bad.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Invalid zip archive\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.zip"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid zip archive.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid zip archive\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.zip",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid zip archive.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "bad.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "✗ $HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "bad.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"$HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"$HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "bad.ap.json",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/bad.ap.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "schema.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "✗ $HOME/proj/schema.ap.json declares schema x; expected urn:harnesstap:ap-package:v1\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "schema.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"$HOME/proj/schema.ap.json declares schema x; expected urn:harnesstap:ap-package:v1\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "schema.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/schema.ap.json declares schema x; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "schema.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"$HOME/proj/schema.ap.json declares schema x; expected urn:harnesstap:ap-package:v1\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "schema.ap.json",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj/schema.ap.json declares schema x; expected urn:harnesstap:ap-package:v1.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "escape.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "✗ Path escapes the package root: ../x (root: .)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "escape.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Path escapes the package root: ../x (root: .)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "escape.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: Path escapes the package root: ../x (root: .).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "escape.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Path escapes the package root: ../x (root: .)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "escape.ap.json",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Path escapes the package root: ../x (root: .).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "✗ Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing.zip"
+   ],
+   "stdout": "",
+   "stderr": "✗ ENOENT: no such file or directory, open '$HOME/proj/missing.zip'\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"ENOENT: no such file or directory, open '$HOME/proj/missing.zip'\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.zip"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/missing.zip.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.zip",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"ENOENT: no such file or directory, open '$HOME/proj/missing.zip'\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.zip",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/missing.zip.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "✗ ENOENT: no such file or directory, open '$HOME/proj/missing.ap.json'\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"ENOENT: no such file or directory, open '$HOME/proj/missing.ap.json'\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.ap.json"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/missing.ap.json.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.ap.json",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"ENOENT: no such file or directory, open '$HOME/proj/missing.ap.json'\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing.ap.json",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: File not found: $HOME/proj/missing.ap.json.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ Missing plugin.json: not an Agent Plugins package\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"Missing plugin.json: not an Agent Plugins package\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"$HOME/proj is a directory but has no plugin.json: expected an Agent Plugins package.\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "",
+    "--strict"
+   ],
+   "stdout": "",
+   "stderr": "Error: $HOME/proj is a directory but has no plugin.json: expected an Agent Plugins package.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "../proj/a"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "../proj/a",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"one\",\n      \"two\"\n    ],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "../proj/a"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "../proj/a",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"sourceName\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "../proj/a",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "kit"
+   ],
+   "stdout": "✓ kit@1.0.0\nskills: good\nmcp servers: none, ok, up\n⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\n⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\n⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\n⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "kit",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"kit\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"good\"\n    ],\n    \"mcpServers\": [\n      \"none\",\n      \"ok\",\n      \"up\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"skill\",\n      \"name\": \"other\",\n      \"path\": \"skills/other/SKILL.md\",\n      \"reason\": \"skill name \\\"another\\\" must match the directory and Agent Skills name rules\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"plain\",\n      \"path\": \"skills/plain/SKILL.md\",\n      \"reason\": \"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"yaml\",\n      \"path\": \"skills/yaml/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"\n    },\n    {\n      \"component\": \"rule\",\n      \"name\": \"tabs\",\n      \"path\": \"rules/tabs.md\",\n      \"reason\": \"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"\n    }\n  ],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "kit"
+   ],
+   "stdout": "✓ Valid Agent Plugins package kit@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "kit",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"kit\",\n  \"sourceName\": \"kit\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "kit",
+    "--strict"
+   ],
+   "stdout": "✓ Valid Agent Plugins package kit@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ full@0.0.0+ap.9f34c70a9e9c\u001b[39m\n\u001b[34mskills: Good One\u001b[39m\n\u001b[34mmcp servers: data, here, ok, web\u001b[39m\n\u001b[93m⚠ skipped skill bare: SKILL.md frontmatter has no name; it must match the directory\u001b[39m\n\u001b[93m⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\u001b[39m\n\u001b[93m⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\u001b[39m\n\u001b[93m⚠ skipped skill quiet: skill description must be 1 to 1024 characters\u001b[39m\n\u001b[93m⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\u001b[39m\n\u001b[93m⚠ skipped mcp up: command \"../x\" must be a bare name or a plugin-relative path starting with ./\u001b[39m\n\u001b[93m⚠ skipped mcp away: command \"./../x\" escapes the plugin root\u001b[39m\n\u001b[93m⚠ skipped mcp abs: command \"/bin/sh\" must be a bare name or a plugin-relative path starting with ./\u001b[39m\n\u001b[93m⚠ skipped mcp plain: non-loopback url must use https\u001b[39m\n\u001b[93m⚠ skipped mcp odd: unknown field \"color\"\u001b[39m\n\u001b[93m⚠ skipped mcp kind: type must be stdio, streamable-http, or sse\u001b[39m\n\u001b[93m⚠ skipped mcp cwd: cwd \"/tmp\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\u001b[39m\n\u001b[93m⚠ skipped instruction x: root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\u001b[39m\n\u001b[93m⚠ skipped mcp s: root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\u001b[39m\n\u001b[93m⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\u001b[39m\n\u001b[93m⚠ color: unknown top-level field \"color\" reported and ignored\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "full"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ full@0.0.0+ap.9f34c70a9e9c\u001b[39m\n\u001b[38;2;107;114;128mskills: Good One\u001b[39m\n\u001b[38;2;107;114;128mmcp servers: data, here, ok, web\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped skill bare: SKILL.md frontmatter has no name; it must match the directory\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped skill quiet: skill description must be 1 to 1024 characters\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp up: command \"../x\" must be a bare name or a plugin-relative path starting with ./\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp away: command \"./../x\" escapes the plugin root\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp abs: command \"/bin/sh\" must be a bare name or a plugin-relative path starting with ./\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp plain: non-loopback url must use https\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp odd: unknown field \"color\"\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp kind: type must be stdio, streamable-http, or sse\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp cwd: cwd \"/tmp\" is not plugin-relative or a PLUGIN_ROOT or PLUGIN_DATA path\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped instruction x: root instructions/ is not part of the Agent Plugins layout and is not imported; move instructions to com.harnesstap/instructions/\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped mcp s: root mcp-servers/ is not part of the Agent Plugins layout and is not imported; declare MCP servers in a root mcp.json\u001b[39m\n\u001b[38;2;230;184;77m⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\u001b[39m\n\u001b[38;2;230;184;77m⚠ color: unknown top-level field \"color\" reported and ignored\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Valid Agent Plugins package full@0.0.0+ap.9f34c70a9e9c\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "full"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Valid Agent Plugins package full@0.0.0+ap.9f34c70a9e9c\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "places"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ places@1.0.0\u001b[39m\n\u001b[34mskills: (none)\u001b[39m\n\u001b[34mmcp servers: (none)\u001b[39m\n\u001b[93m⚠ skills: skills is not a directory; no skills were loaded\u001b[39m\n\u001b[93m⚠ mcp.json: mcp.json is not a file; MCP is disabled\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "places"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ places@1.0.0\u001b[39m\n\u001b[38;2;107;114;128mskills: (none)\u001b[39m\n\u001b[38;2;107;114;128mmcp servers: (none)\u001b[39m\n\u001b[38;2;230;184;77m⚠ skills: skills is not a directory; no skills were loaded\u001b[39m\n\u001b[38;2;230;184;77m⚠ mcp.json: mcp.json is not a file; MCP is disabled\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "places"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Valid Agent Plugins package places@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "places"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Valid Agent Plugins package places@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..).\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ pack@1.0.0\u001b[39m\n\u001b[34mskills: one, two\u001b[39m\n\u001b[34mmcp servers: (none)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ pack@1.0.0\u001b[39m\n\u001b[38;2;107;114;128mskills: one, two\u001b[39m\n\u001b[38;2;107;114;128mmcp servers: (none)\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[36m✓ Valid Agent Plugins package pack@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[38;2;20;184;166m✓ Valid Agent Plugins package pack@1.0.0\u001b[39m\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "missing"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Cannot tell what $HOME/proj/missing is. Pass an Agent Plugins package directory, a .zip bundle, or an .ap.json envelope.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "-v"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"one\",\n      \"two\"\n    ],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a",
+    "--verbose"
+   ],
+   "stdout": "✓ Valid Agent Plugins package pack@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"pack\",\n  \"sourceName\": \"pack\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "unmarked",
+    "-v"
+   ],
+   "stdout": "✓ unmarked@1.0.0\nskills: (none)\nmcp servers: (none)\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "unmarked",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"unmarked\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "unmarked",
+    "--verbose"
+   ],
+   "stdout": "✓ Valid Agent Plugins package unmarked@1.0.0\nplugin.json had no $schema; accepted with default https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\nplugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "unmarked",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid Agent Plugins manifest:\\n  $schema is required and must be a string\"\n}\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "legacy",
+    "-v"
+   ],
+   "stdout": "✓ legacy@1.0.0\nskills: (none)\nmcp servers: (none)\n",
+   "stderr": "plugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "legacy",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"legacy\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": []\n}\n",
+   "stderr": "plugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "legacy",
+    "--verbose"
+   ],
+   "stdout": "✓ Valid Agent Plugins package legacy@1.0.0\nplugin.json uses the legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; read as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "stderr": "plugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\nplugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "legacy",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"legacy\",\n  \"sourceName\": \"legacy\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schemaUpgradedFrom\": \"https://agentplugins.org/schema/v1/plugin.schema.json\",\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "plugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\nplugin.json uses legacy $schema https://agentplugins.org/schema/v1/plugin.schema.json; reading it as https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname",
+    "-v"
+   ],
+   "stdout": "",
+   "stderr": "✗ name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badname",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [\n    {\n      \"field\": \"color\",\n      \"message\": \"unknown top-level field \\\"color\\\" reported and ignored\"\n    },\n    {\n      \"field\": \"extensions\",\n      \"message\": \"extensions is not an object; reported and ignored\"\n    },\n    {\n      \"field\": \"skills\",\n      \"message\": \"skills is not a directory; no skills were loaded\"\n    }\n  ],\n  \"ok\": false,\n  \"rejected\": \"name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname",
+    "--verbose"
+   ],
+   "stdout": "",
+   "stderr": "Error: name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n    at parseApPackageFiles (file:///w/dist/chunk-UFWPXGL7.js:22575:11)\n    at validateApPackagePath (file:///w/dist/chunk-CYRPC4Y4.js:1569:18)\n    at Command.handlePluginValidatePackageCommand (file:///w/dist/chunk-CYRPC4Y4.js:1586:20)\n    at Command.listener [as _actionHandler] (/w/node_modules/commander/lib/command.js:552:17)\n    at /w/node_modules/commander/lib/command.js:1586:14\n    at Command._chainOrCall (/w/node_modules/commander/lib/command.js:1470:12)\n    at Command._parseCommand (/w/node_modules/commander/lib/command.js:1585:27)\n    at /w/node_modules/commander/lib/command.js:1349:27\n    at Command._chainOrCall (/w/node_modules/commander/lib/command.js:1470:12)\n    at Command._dispatchSubcommand (/w/node_modules/commander/lib/command.js:1345:25)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badname",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid Agent Plugins manifest:\\n  unknown top-level field \\\"color\\\": HarnessTap fields belong under extensions[\\\"com.harnesstap\\\"]\\n  name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\\n  extensions must be an object keyed by reverse-DNS namespace\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badunmarked",
+    "-v"
+   ],
+   "stdout": "",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n✗ name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "badunmarked",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\"\n}\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badunmarked",
+    "--verbose"
+   ],
+   "stdout": "",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\nplugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\nError: name \"Bad Name\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\n    at parseApPackageFiles (file:///w/dist/chunk-UFWPXGL7.js:22575:11)\n    at validateApPackagePath (file:///w/dist/chunk-CYRPC4Y4.js:1569:18)\n    at Command.handlePluginValidatePackageCommand (file:///w/dist/chunk-CYRPC4Y4.js:1586:20)\n    at Command.listener [as _actionHandler] (/w/node_modules/commander/lib/command.js:552:17)\n    at /w/node_modules/commander/lib/command.js:1586:14\n    at Command._chainOrCall (/w/node_modules/commander/lib/command.js:1470:12)\n    at Command._parseCommand (/w/node_modules/commander/lib/command.js:1585:27)\n    at /w/node_modules/commander/lib/command.js:1349:27\n    at Command._chainOrCall (/w/node_modules/commander/lib/command.js:1470:12)\n    at Command._dispatchSubcommand (/w/node_modules/commander/lib/command.js:1345:25)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "badunmarked",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid Agent Plugins manifest:\\n  $schema is required and must be a string\\n  name \\\"Bad Name\\\" violates the Agent Plugins name rules (1-64 chars, a-z0-9-. , alphanumeric first and last, no -- or ..)\\n  version is required and must be a string\"\n}\n",
+   "stderr": "plugin.json is missing $schema; defaulting to https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "kit",
+    "-v"
+   ],
+   "stdout": "✓ kit@1.0.0\nskills: good\nmcp servers: none, ok, up\n⚠ skipped skill other: skill name \"another\" must match the directory and Agent Skills name rules\n⚠ skipped skill plain: SKILL.md has no YAML frontmatter (expected name and description between --- lines)\n⚠ skipped skill yaml: SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \": \"\n⚠ skipped rule tabs: root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "kit",
+    "-v",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"ok\": true,\n  \"name\": \"kit\",\n  \"version\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [\n      \"good\"\n    ],\n    \"mcpServers\": [\n      \"none\",\n      \"ok\",\n      \"up\"\n    ]\n  },\n  \"skipped\": [\n    {\n      \"component\": \"skill\",\n      \"name\": \"other\",\n      \"path\": \"skills/other/SKILL.md\",\n      \"reason\": \"skill name \\\"another\\\" must match the directory and Agent Skills name rules\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"plain\",\n      \"path\": \"skills/plain/SKILL.md\",\n      \"reason\": \"SKILL.md has no YAML frontmatter (expected name and description between --- lines)\"\n    },\n    {\n      \"component\": \"skill\",\n      \"name\": \"yaml\",\n      \"path\": \"skills/yaml/SKILL.md\",\n      \"reason\": \"SKILL.md frontmatter is not valid YAML at line 3, column 15: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line; quote values that contain \\\": \\\"\"\n    },\n    {\n      \"component\": \"rule\",\n      \"name\": \"tabs\",\n      \"path\": \"rules/tabs.md\",\n      \"reason\": \"root rules/ is not part of the Agent Plugins layout and is not imported; move rules to com.harnesstap/rules/\"\n    }\n  ],\n  \"reported\": []\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "kit",
+    "--verbose"
+   ],
+   "stdout": "✓ Valid Agent Plugins package kit@1.0.0\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "kit",
+    "--verbose",
+    "--strict",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"ok\": true,\n  \"name\": \"kit\",\n  \"sourceName\": \"kit\",\n  \"version\": \"1.0.0\",\n  \"schemaDefaulted\": false,\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "--spec",
+    "1.0.0"
+   ],
+   "stdout": "✓ pack@1.0.0\nskills: one, two\nmcp servers: (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "--spec",
+    "2.0.0"
+   ],
+   "stdout": "",
+   "stderr": "✗ unsupported Agent Plugins version 2.0.0 (this HarnessTap version reads 1.0.0)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "missing",
+    "--spec",
+    "2.0.0",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"spec\": \"1.0.0\",\n  \"loaded\": {\n    \"skills\": [],\n    \"mcpServers\": []\n  },\n  \"skipped\": [],\n  \"reported\": [],\n  \"ok\": false,\n  \"rejected\": \"unsupported Agent Plugins version 2.0.0 (this HarnessTap version reads 1.0.0)\"\n}\n",
+   "stderr": "",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "--spec",
+    ""
+   ],
+   "stdout": "",
+   "stderr": "✗ unsupported Agent Plugins version  (this HarnessTap version reads 1.0.0)\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'file'.\nRun ht plugin validate --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package"
+   ],
+   "stdout": "",
+   "stderr": "Error: missing required argument 'file'.\nRun ht plugin validate-package --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'validate'. Expected 1 argument but got 2.\nRun ht plugin validate --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate",
+    "a",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "validate-package",
+    "a",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "validate",
+   "args": [
+    "plugin",
+    "diff",
+    "badyaml",
+    "a"
+   ],
+   "stdout": "",
+   "stderr": "Error: incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line at line 2, column 5:\n    a: b: c\n        ^.\n",
    "code": 1
   }
  ]
