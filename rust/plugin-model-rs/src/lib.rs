@@ -5,7 +5,7 @@
 //!
 //! The plugin services the model and each other call live here as modules
 //! (they call each other in a cycle): [`composition`], [`dependency`],
-//! [`extends`], [`fork`], [`versioning`], [`resolve`], [`origin`] and [`claude_pins`].
+//! [`edit`], [`extends`], [`fork`], [`versioning`], [`resolve`], [`origin`] and [`claude_pins`].
 //! What reaches past the database goes through traits:
 //! [`composition::CompositionHost`] (marketplace catalog, pin cache, resource
 //! sync) and [`claude_pins::ClaudeHost`] (Claude's own files).
@@ -22,6 +22,7 @@ pub mod claude_pins;
 pub mod cloud_error;
 pub mod composition;
 pub mod dependency;
+pub mod edit;
 pub mod extends;
 pub mod fork;
 pub mod git_constraint;

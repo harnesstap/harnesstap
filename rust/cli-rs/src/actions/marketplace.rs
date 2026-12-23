@@ -30,7 +30,7 @@ fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
 /// `readStoredCatalog`, then `persistIndexedCatalog`'s check: `Some(None)` when there is no
 /// readable catalog, `None` (hand back) when the original would rewrite it or read it
 /// differently.
-fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
+pub(super) fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
     let path = posix_join(&[dir, "cache", "marketplaces", name, "catalog.json"]);
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
@@ -62,7 +62,7 @@ fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
 }
 
 /// `listCatalogPlugins` on a [`stored_catalog`].
-fn plugins_of(stored: Option<&Map<String, Value>>) -> Vec<Value> {
+pub(super) fn plugins_of(stored: Option<&Map<String, Value>>) -> Vec<Value> {
     stored
         .and_then(|raw| raw["plugins"].as_array().cloned())
         .unwrap_or_default()

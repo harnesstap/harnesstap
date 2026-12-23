@@ -35,6 +35,7 @@ mod migrate;
 mod mirror;
 mod pack;
 mod plugin;
+mod plugin_edit;
 mod plugin_from_source;
 mod plugin_write;
 mod profile;
@@ -138,7 +139,7 @@ pub fn run(
         ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
         ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
-        ["plugin", "edit"] => plugin::edit(call, &Ctx { host, args, shown }),
+        ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
         ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
         ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
         ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
