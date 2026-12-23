@@ -126,13 +126,17 @@ pub(crate) fn handle_profile_rename(
         &mctx, &old_name, next_name,
     )
     .ok()?;
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let active_file = db_rs::paths::posix_join(&[&dir, "active-profile.json"]);
+    let mut active_text = None;
     if was_active {
         // Before the commit, so a file that cannot be written rolls the rows back.
+        active_text = Some(std::fs::read(&active_file).ok()?);
         set_active_profile_name(ctx.env, next_name)?;
     }
     if tx.commit().is_err() {
-        if was_active {
-            set_active_profile_name(ctx.env, &old_name)?;
+        if let Some(text) = active_text {
+            std::fs::write(&active_file, text).ok()?;
         }
         return None;
     }
@@ -230,6 +234,16 @@ mod tests {
         let (path, body) = ("/v1/profiles/work/rename", r#"{"name":"next"}"#);
         assert_eq!(home.held("POST", path, body), None);
         home.sql("DROP TRIGGER refuse;");
+        // A deferred foreign key is checked by the commit alone.
+        home.sql(
+            "CREATE TABLE late (p TEXT REFERENCES plugins (id) DEFERRABLE INITIALLY DEFERRED);
+             CREATE TRIGGER orphan AFTER UPDATE ON plugins
+             BEGIN INSERT INTO late VALUES ('none'); END;",
+        );
+        assert_eq!(home.held("POST", path, body), None);
+        let kept = std::fs::read_to_string(&active).unwrap();
+        assert_eq!(kept, r#"{"name":"work"}"#);
+        home.sql("DROP TRIGGER orphan;");
         assert_eq!(home.call("POST", path, body), Some(200));
         assert!(
             std::fs::read_to_string(&active)

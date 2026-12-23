@@ -156,6 +156,18 @@ mod tests {
         );
         assert_eq!(home.held("DELETE", path, delete), None);
         home.sql("DROP TRIGGER refuse;");
+        // A deferred foreign key is checked by the commit alone.
+        home.sql(
+            "CREATE TABLE late (p TEXT REFERENCES plugins (id) DEFERRABLE INITIALLY DEFERRED);
+             CREATE TRIGGER orphan AFTER UPDATE ON plugins
+             BEGIN INSERT INTO late VALUES ('none'); END;",
+        );
+        for body in ["", delete] {
+            assert_eq!(home.held("DELETE", path, body), None);
+            let kept = std::fs::read_to_string(&active).unwrap();
+            assert_eq!(kept, r#"{"name":"work"}"#);
+        }
+        home.sql("DROP TRIGGER orphan;");
         assert_eq!(home.call("DELETE", path, delete), Some(200));
         assert!(!active.exists());
         assert_eq!(home.call("DELETE", path, delete), Some(404));
