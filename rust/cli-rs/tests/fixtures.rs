@@ -2771,6 +2771,69 @@ fn mirror_checks_every_folder_it_reads() {
     }
 }
 
+/// `scan` and `plugin from-project` end with an error, and store nothing, when a plugin source
+/// leads out of its folder, in the runs Rust would hand back too (ADR-028).
+#[test]
+fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
+    let plugin = |home: &str, at: &str| {
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        std::fs::write(format!("{home}/other/go.md"), "outside text\n").unwrap();
+        std::fs::create_dir_all(format!("{home}/{at}/.claude-plugin")).unwrap();
+        std::fs::create_dir_all(format!("{home}/{at}/skills")).unwrap();
+        let text = json!({"name": "demo", "version": "1.0.0", "commands": "./cmds"}).to_string();
+        std::fs::write(format!("{home}/{at}/.claude-plugin/plugin.json"), text).unwrap();
+    };
+    let linked = |home: &str, at: &str| {
+        plugin(home, at);
+        std::os::unix::fs::symlink(format!("{home}/other"), format!("{home}/{at}/skills/out"))
+            .unwrap();
+    };
+    let source = |home: &str| linked(home, "plug");
+    let project = |home: &str| linked(home, "proj");
+    let inner = |home: &str| {
+        linked(home, "proj/.agents/plugins/demo");
+        std::fs::write(format!("{home}/proj/.goosehints"), "Hints\n").unwrap();
+    };
+    let parent_path = |home: &str| {
+        plugin(home, "plug");
+        let text = json!({"name": "demo", "version": "1.0.0", "commands": "../other"}).to_string();
+        std::fs::write(format!("{home}/plug/.claude-plugin/plugin.json"), text).unwrap();
+    };
+    let changes: [Change; 12] = [
+        ("source", &source, &["scan", "../plug"]),
+        ("source", &source, &["scan", "../plug", "--dry-run"]),
+        ("source", &source, &["scan", "../plug", "--format", "json"]),
+        ("source", &source, &["scan", "../plug", "--global"]),
+        ("parent path", &parent_path, &["scan", "../plug"]),
+        (
+            "parent path",
+            &parent_path,
+            &["scan", "../plug", "--global"],
+        ),
+        ("project", &project, &["scan"]),
+        ("project", &project, &["scan", "--dry-run"]),
+        ("project", &project, &["scan", "--overwrite"]),
+        (
+            "project",
+            &project,
+            &["plugin", "from-project", "fresh", "--project", "."],
+        ),
+        ("inner", &inner, &["scan"]),
+        (
+            "inner",
+            &inner,
+            &["plugin", "from-project", "fresh", "--project", "."],
+        ),
+    ];
+    for (name, change, args) in changes {
+        for (shown, code, before, after) in mirror_after("both/copy", change, args) {
+            assert_eq!(code, 1, "{name} {args:?} {shown}");
+            assert!(shown.contains("leads outside its folder"), "{name} {shown}");
+            assert_eq!(after, before, "{name} {args:?}");
+        }
+    }
+}
+
 /// The same holds for a run Rust does not answer whatever the files are (ADR-027).
 #[test]
 fn mirror_checks_the_project_before_it_hands_back() {

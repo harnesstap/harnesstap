@@ -159,3 +159,9 @@ Status: in force (2026-12-23)
 Context: `mirror` links or copies the files of one harness to the paths of the others, and any of these paths can already be a link.
 Decision: When a path to write is not inside the project once links are followed, `mirror` ends with an error before it writes any file. A path that is the source file itself, or that the source goes through, is left as it is. A link that is already in the project and leads out may get aliases: each alias is a link to that path inside the project, never to the path outside, so it gives no access the project did not already have. The content behind it is not copied in: such a run ends with an error too, as does one that cannot be answered while a link leads out.
 Consequences: After `mirror`, `mirror --from <other harness>` succeeds and keeps the files the links lead to. `cli-rs/tests/fixtures.rs` has a test for each rule.
+
+## ADR-028: A plugin source is read inside its folder
+Status: in force (2026-12-23)
+Context: A plugin source is a folder with a plugin manifest, or a marketplace with several plugins. Its links and the paths its manifests name can lead anywhere.
+Decision: `scan` and `plugin from-project` read a plugin source only inside its folder, once links are followed. A link or a manifest path that leads out ends the run with an error before anything is stored, also when the run could not be answered for another reason: it is not handed back. `serializers_rs::plugin_source` gives the error (`is_refused`), and `refusal` for a run about to be handed back. `status` counts such a source as no plugin.
+Consequences: A plugin that shares files through links to a folder next to it has to be scanned from the folder that holds both, or hold its own copy.
