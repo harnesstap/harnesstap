@@ -162,6 +162,24 @@ states.why = {
   ],
 };
 
+// For `create --on-conflict replace` and `from-project` of a plugin the library holds.
+states.replace = {
+  sql: library,
+  files: {
+    ...states.lib.files,
+    // `lint` differs from the library's, `deploy` is the same file, `extra` is new.
+    "proj/.claude/skills/lint/SKILL.md": "---\nname: lint\ndescription: Lint\n---\nAnother linter.\n",
+    "proj/.claude/skills/deploy/SKILL.md": "---\nname: deploy\ndescription: Deploy\n---\nShip it.\n",
+    "proj/.claude/skills/extra/SKILL.md": "---\nname: extra\ndescription: Extra\n---\nMore.\n",
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nglobs: \"*.ts\"\n---\nUse spaces.\n",
+    "same/.claude/skills/deploy/SKILL.md": "---\nname: deploy\ndescription: Deploy\n---\nShip it.\n",
+    "blank/README.md": "x\n",
+    "source/.claude-plugin/plugin.json": '{"name": "source"}', "source/skills/lint/SKILL.md": "---\nname: lint\ndescription: Lint\n---\nFrom a plugin.\n",
+    "source/commands/review.md": "Look at it.\n",
+  },
+  setup: states.lib.setup,
+};
+
 // For `add --to`: a marketplace in each place the original looks for one.
 const listing = (...names) => JSON.stringify({ name: "x", plugins: names.map((name) => ({ name, source: "./x" })) });
 const registered = ["market-a", "bare", "elsewhere", "cloned", "broken", "unlisted", "both", "old", "org/tools"];
@@ -357,6 +375,12 @@ const lint = (...rest) => ["plugin", "validate-package", ...rest];
 const packages = ["full", "linked", "alias", "alias-full", "a", "a.ap.json", "full.ap.json", "unmarked", "legacy", "other", "places", "badmcp", "oddmcp", "oldmcp", "badname", "badyaml", "badjson", "noname", "listed", "folder", "note.txt", "note.txt/x", "bad.zip",
   "bad.ap.json", "schema.ap.json", "escape.ap.json", "missing", "missing.zip", "missing.ap.json", "", "../proj/a", "kit"];
 const why = (...rest) => ["plugin", "why", ...rest];
+const made = (...rest) => ["plugin", "create", ...rest, "--on-conflict", "replace"];
+const from = (...rest) => ["plugin", "from-project", ...rest];
+const replaced = [
+  made("plain"), made("plain", "--version", "0.1.0", "--description", "Anew", "--tags", "a, b"), made("mine", "--version", "2.0.0"), made("mine", "--version", "1.1.0", "--profile"), made("work"),
+  from("mine"), from("calm"), from("plain"), from("shared", "--project", "../same"), from("plain", "--project", "../blank"), from("toolkit", "--project", "../source"), from("mine", "--harness", "cursor"),
+];
 const whys = [
   ...["top", "base", "core", "nope", "skill:alpha", "skill:lint", "rule:style", "skill:nope"].map((name) => why(name)),
   why("core", "--root", "base"), why("core", "--root", "far"), why("core", "--root", "core"), why("core", "--root", "nope"), why("left", "--project", "other"), why("right", "--project", "other"), why("tie", "--project", "other"),
@@ -440,6 +464,15 @@ const argvs = {
     doctor("--check", "nope"), doctor(""), doctor("mine", "--format", "xml"), doctor("mine", "extra"), doctor("mine", "--no-interactive"), doctor("mine", "--interactive"), doctor("--no-interactive"), doctor("--list-checks"),
     doctor("mine", "--list-checks"), doctor("mine@bogus"), doctor("mine@0123456789abcdef0123456789abcdef01234567"), doctor("nope@bogus"), diff("mine@bogus", "work"), diff("mine", "work@0123456789abcdef0123456789abcdef01234567", "--format", "json"),
     ...["Nice Kit", "nope", "dup"].flatMap((name) => [["plugin", "show", name], ["plugin", "show", name, "--format", "json"], ["profile", "show", name]]),
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  replace: [
+    ...replaced.map((args) => c(args)),
+    ...replaced.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...replaced.map((args) => c([...args, "--format", "json"])),
+    ...[made("shared", "--version", "1.2.0"), made("iced"), made("toolkit"), made("caf\u00e9"), made("My Tools", "--version", "weekly"), made("fresh"), made("work", "--profile", "--format", "json"),
+      ["plugin", "create", "plain", "--version", "0.1.0", "--on-conflict", "overwrite"], ["plugin", "create", "plain", "--version", "0.1.0", "--on-conflict", "bogus"], ["plugin", "create", "plain", "--version", "0.1.0", "--on-conflict", "merge"],
+      ["plugin", "create", "plain", "--version", "0.1.0"], from("mine", "--format", "xml"), from("shared", "--project", "../same", "--format", "xml"), from("mine", "--no-interactive"), from("mine", "--interactive"),
+      from("mine@1.0.0"), from(P("MIN")), from("MINE"), from("acme/internal/shared"), from("caf\u00e9"), from("work", "--description", "New"), from("mine", "--harness", "nope")],
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
   why: [
     ...whys.map((args) => c(args)),
