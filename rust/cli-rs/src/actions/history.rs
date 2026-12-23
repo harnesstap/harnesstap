@@ -7,20 +7,21 @@
 //! back, before it writes: the id of a plugin folder backup
 //! (`restoreHostPluginViewBackup` is not ported) and a revert the dry run cannot plan.
 //!
-//! Labels, paths and warnings can name what a package holds: human output writes what would
-//! be a special character as `\u{..}` (ADR-023).
+//! Human output writes special characters in labels, paths and warnings as `\u{..}` (ADR-023).
+//! A revert stays inside its root (ADR-024).
 
 use std::path::Path;
 
 use fs_layer_rs::snapshot_revert::{
-    ResolvedRevert, RevertOptions, execute_revert, resolve_revert_plan,
+    ResolvedRevert, RevertOptions, execute_revert, resolve_revert_plan, revert_leaves_root,
 };
 use harness_rs::project_identity::{find_project_for_root, resolve_project_identity};
 use models_rs::snapshot::{Snapshot, list_snapshots};
 use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
-use super::mcp::{drives_terminal, visible};
+use super::lock::hostile_names;
+use super::mcp::visible;
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
 use super::table::{printable, render_table};
@@ -83,30 +84,22 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         ctx.answers(out.themed).then_some(out)
     })
+    .or_else(|| match format {
+        Format::Json => None,
+        Format::Human => hostile_names(ctx),
+    })
 }
 
-/// The table of snapshots, with special characters in labels written escaped.
+/// The table of snapshots, with special characters in labels shown escaped. `None` for
+/// what is not plain ASCII and a date the original prints in a local time zone.
 fn table(snapshots: &[Snapshot], show_id: bool, clock: &Clock) -> Option<Printed> {
-    let hostile = snapshots.iter().any(|s| drives_terminal(&s.label));
     let mut rows = Vec::new();
     for s in snapshots {
-        let when = parse_iso_ms(&s.created_at).and_then(|ms| clock.relative(ms));
-        let label = match hostile {
-            true => s.label.chars().fold(String::new(), |mut out, c| {
-                match printable(c.encode_utf8(&mut [0; 4])) {
-                    true => out.push(c),
-                    false => out.extend(c.escape_unicode()),
-                }
-                out
-            }),
-            false if printable(&s.label) => s.label.clone(),
-            false => return None,
-        };
-        let when = match when {
-            Some(when) => when,
-            None if hostile => visible(&s.created_at),
-            None => return None,
-        };
+        let when = clock.relative(parse_iso_ms(&s.created_at)?)?;
+        let label = visible(&s.label);
+        if !printable(&label) {
+            return None;
+        }
         rows.push((when, short_id(&s.id), label));
     }
     let summary = match rows.len() {
@@ -153,6 +146,40 @@ fn is_folder_backup(ctx: &Ctx, id: &str) -> Option<bool> {
     )
 }
 
+/// The error of a revert that is not answered here and is not handed back either: its paths are
+/// not all inside the root (ADR-024), it cannot be read, or a name holds special characters
+/// (ADR-023).
+fn refusal(ctx: &Ctx, id: &str, json_out: bool) -> Option<Printed> {
+    if !Path::new(&db_rs::paths::db_path(ctx)).exists() {
+        return None;
+    }
+    let env = |name: &str| ctx.host.var(name);
+    let outside = library(ctx, |db| {
+        match resolve_revert_plan(&model_ctx(db, &env), id) {
+            // The original stops there too, before it writes.
+            Err(e) if e.starts_with("Cannot convert undefined") => None,
+            // Unread, so its paths are unchecked.
+            Err(_) => Some(fail(
+                &format!(
+                    "Cannot revert {}: its stored state cannot be read.",
+                    visible(id)
+                ),
+                &[],
+            )),
+            Ok(ResolvedRevert::Plan(plan)) if revert_leaves_root(&plan) => Some(fail(
+                &format!(
+                    "Cannot revert {}: a link in {} leads out of that folder.",
+                    plan.id,
+                    visible(&plan.root_path)
+                ),
+                &[],
+            )),
+            _ => None,
+        }
+    });
+    outside.or_else(|| (!json_out).then(|| hostile_names(ctx)).flatten())
+}
+
 /// `revert [snapshot-id]`.
 pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
@@ -169,9 +196,10 @@ pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail("Pass a snapshot id.", &[HINT]));
     }
     let json_out = matches!(format, Format::Json);
+    let held = || refusal(ctx, id, json_out);
     // Before the first write: once it wrote, the answer stays here.
-    if is_folder_backup(ctx, id)? || !ctx.answers(!json_out && uncolored()) {
-        return None;
+    if is_folder_backup(ctx, id) != Some(false) || !ctx.answers(!json_out && uncolored()) {
+        return held();
     }
     let flag = |name: &str| call.opts().get(name).is_some_and(emit_rs::js::truthy);
     let (dry_run, force_remove) = (flag("dryRun"), flag("forceRemove"));
@@ -224,4 +252,5 @@ pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         Some(out)
     })
+    .or_else(held)
 }
