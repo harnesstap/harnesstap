@@ -24,6 +24,9 @@ telemetry-rs = { path = "../telemetry-rs" }
 ureq = "3"
 uuid = { version = "1", features = ["v4"] }
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [build-dependencies]
 serde_json = "1"
 
