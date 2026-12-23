@@ -4655,7 +4655,7 @@ fn catalog_runs_match_the_original() {
 #[test]
 fn plugin_library_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
-        |state| !["validate", "why"].contains(&state) && !state.starts_with("catalog"),
+        |state| !["validate", "why", "replace"].contains(&state) && !state.starts_with("catalog"),
         "/tmp/ht-cli-plugin-library-rs",
         "/tmp/ht-cli-plugin-unsafe-rs",
     );
@@ -4738,6 +4738,14 @@ fn plugin_why_runs_match_the_original() {
     assert_eq!((out.as_str(), code), ("", 1));
     assert!(err.starts_with("Error: Plugin not found: "), "{err}");
     assert!(!err.contains(['\u{1b}', '\u{202e}']), "{err:?}");
+}
+
+/// The same for `create --on-conflict replace` and `from-project` of a plugin the library holds.
+#[test]
+fn plugin_replace_runs_match_the_original() {
+    let base = "/tmp/ht-cli-plugin-replace-rs";
+    let (handed_back, _) = replay_plugin_library(|state| state == "replace", base, base);
+    assert_eq!(handed_back, [""; 0]);
 }
 
 /// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,
@@ -5127,8 +5135,8 @@ fn create_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // `profile create --from` (a network checkout), `--on-conflict replace` of an existing plugin, the
-    // library sources (`--compose`, `--from-home`, `--from-project`), `--use`, `--harness`, a
+    // `profile create --from` (a network checkout), the library sources (`--compose`,
+    // `--from-home`, `--from-project`), `--use`, `--harness`, a
     // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
     // action), Claude Code files in HOME and an active profile that is the one created or a
     // profile (the status reads live harness files or dry-runs it), and the runs where Node
@@ -5153,8 +5161,6 @@ fn create_runs_match_the_original() {
             "[nodb] profile delete nope --format xml",
             "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin create mine --on-conflict replace",
-            "[lib] plugin create mine --on-conflict overwrite",
             "[lib] plugin create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile create fresh --harness claude-code",
             "[lib] profile create fresh --compose",
@@ -5189,7 +5195,7 @@ fn create_runs_match_the_original() {
             "[claude] profile create fresh -y",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 232, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 234, "answered");
 }
 
 /// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
@@ -5267,14 +5273,12 @@ fn history_runs_match_the_original() {
         failures.join("\n")
     );
     // A project to move to its git origin (`migratePathProjectToOrigin`), the human table of a project with
-    // snapshots (`formatRelativeTime`), a scan the port does not take (`--harness bogus`), an
-    // existing plugin with resources to import (the conflict preview), and the runs where Node
+    // snapshots (`formatRelativeTime`), and the runs where Node
     // warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
             "[nodb] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] plugin from-project x --harness bogus",
             "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[snaps] history",
@@ -5299,14 +5303,12 @@ fn history_runs_match_the_original() {
             "[originTreeKeyed] status",
             "[originTreeKeyed] status --check --format json",
             "[originTreeKeyed] mirror",
-            "[files] plugin from-project x --harness bogus",
-            "[files] plugin from-project mine",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[source] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 113, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 116, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
