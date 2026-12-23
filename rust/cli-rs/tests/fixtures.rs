@@ -5223,8 +5223,6 @@ fn history_runs_match_the_original() {
             "[originTree] status --check --format json",
             "[originTree] mirror",
             "[originTree] mirror --reference plugin",
-            "[originTreeKeyed] status",
-            "[originTreeKeyed] status --check --format json",
             "[originTreeKeyed] mirror",
             "[files] plugin from-project x --harness bogus",
             "[files] plugin from-project mine",
@@ -5233,7 +5231,7 @@ fn history_runs_match_the_original() {
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 113, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 115, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
