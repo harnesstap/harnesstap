@@ -4656,28 +4656,27 @@ fn catalog_runs_match_the_original() {
 /// delete`, `cut`, `fork` and `rollback` on a library in use (an active profile applied to two
 /// harnesses, plugins cut and edited, marketplace and catalog plugins), in both formats and in
 /// color, then `edit`, `add --to`, `diff` and `doctor` on it. Handed back: an invalid `--format`
-/// the original throws past the action, a marketplace the original would fetch, a package with
-/// an MCP server this port refuses and the original loads (`kit`), a `doctor` table with text
-/// other than printable ASCII or of a catalog plugin with nothing in the library, and what
-/// `profile show` leaves.
+/// the original throws past the action, a marketplace the original would fetch, a `doctor` table
+/// with text other than printable ASCII, and what `profile show` leaves. The package with an MCP
+/// server this port refuses and the original loads (`kit`) is answered differently on purpose.
 #[test]
 fn plugin_library_runs_match_the_original() {
     let fixtures: ColoredStateRuns =
         serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
             .expect("fixtures/plugin-library-runs.json");
-    let (answered, failures) = replay_state_runs(
-        &fixtures.states,
-        &fixtures.runs,
-        "/tmp/ht-cli-plugin-library-rs",
-    );
+    let (unsafe_runs, runs): (Vec<_>, Vec<_>) = fixtures
+        .runs
+        .into_iter()
+        .partition(reads_the_unsafe_package);
+    let (answered, failures) =
+        replay_state_runs(&fixtures.states, &runs, "/tmp/ht-cli-plugin-library-rs");
     assert!(
         failures.is_empty(),
         "{} mismatches:\n{}",
         failures.len(),
         failures.join("\n")
     );
-    let handed_back: Vec<String> = fixtures
-        .runs
+    let handed_back: Vec<String> = runs
         .iter()
         .zip(&answered)
         .filter(|(_, answered)| !**answered)
@@ -4693,36 +4692,175 @@ fn plugin_library_runs_match_the_original() {
             "plugin fork toolkit --as kit --format xml",
             "plugin rollback mine --to 1.0.0 --yes --format xml",
             "plugin add one@old --to mine",
-            "plugin diff broken kit",
-            "plugin doctor kit",
-            "plugin diff broken kit",
-            "plugin diff broken kit",
-            "plugin doctor kit",
-            "plugin doctor kit",
-            "plugin diff broken kit --format json",
-            "plugin doctor kit --format json",
-            "plugin diff kit kit",
-            "plugin diff kit kit --format json",
-            "plugin diff ./kit kit",
-            "plugin diff ./kit kit --format json",
             "plugin diff mine work --format xml",
-            "plugin doctor My Tools",
-            "plugin doctor My Tools --format json",
             "plugin doctor wide",
-            "plugin doctor toolkit-taken",
-            "plugin doctor toolkit-taken --format json",
-            "plugin doctor kit --check empty-plugin --format json",
-            "plugin doctor kit --check duplicate-resources --format json",
-            "plugin doctor kit --check empty-content --format json",
-            "plugin doctor kit --check plugin-metadata --format json",
-            "plugin doctor kit --check skipped-files --format json",
-            "plugin doctor My Tools --check nope",
             "plugin doctor mine --format xml",
             "profile show Nice Kit",
             "profile show nope",
             "profile show dup",
         ]
     );
+
+    // Answered on purpose with something else than the original printed, and nothing written.
+    assert_eq!(unsafe_runs.len(), 17);
+    let reason = "MCP server up: ";
+    for (i, run) in unsafe_runs.iter().enumerate() {
+        let base = format!("/tmp/ht-cli-plugin-unsafe-rs/{i}");
+        let (out, err, code) = on_state(&fixtures.states[&run.state], &base, run, false, |_| {});
+        let label = format!("{:?} {:?}\n{out}{err}", run.env, run.args);
+        let check = run.args.iter().position(|a| a == "--check");
+        if run.args[1] == "diff" {
+            assert!(
+                err.contains("Package refused: ") && err.contains(reason),
+                "{label}"
+            );
+            assert_eq!((out.as_str(), code), ("", 1), "{label}");
+        } else if check.is_some_and(|at| run.args[at + 1] != "skipped-files") {
+            assert_eq!((code, err.as_str()), (run.code, ""), "{label}");
+        } else {
+            assert!(out.contains("mcp.json: ") && code == 1, "{label}");
+        }
+    }
+}
+
+/// Runs of plugin-library-runs.json that read `kit`, a package with an MCP server outside it:
+/// the original loads the server, this port refuses it (ADR-021).
+fn reads_the_unsafe_package(run: &ColoredStateRun) -> bool {
+    matches!(run.args[1].as_str(), "diff" | "doctor")
+        && run.args[2..].iter().any(|a| a == "kit" || a == "./kit")
+}
+
+/// Runs `run` in a HOME under `base` holding `state` and what `change` does to it, on a
+/// terminal if `tty`: what was printed. It must be answered and leave the files alone.
+fn on_state(
+    state: &Value,
+    base: &str,
+    run: &ColoredStateRun,
+    tty: bool,
+    change: impl Fn(&str),
+) -> (String, String, u8) {
+    struct OnTty<'a>(InHomeWith<'a>, bool);
+    impl Host for OnTty<'_> {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            self.1
+        }
+        fn stderr_is_tty(&self) -> bool {
+            self.1
+        }
+        fn stdin_is_tty(&self) -> bool {
+            self.1
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            self.0.profile_names()
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    let home = real(base);
+    rebuild(&home, state);
+    change(&home);
+    let before = harness_snapshot(&home);
+    let in_home = InHome {
+        cwd: real(&format!("{home}/proj")),
+        home: home.clone(),
+    };
+    let env = &run.env;
+    let mut host = OnTty(InHomeWith { in_home, env }, tty);
+    let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+    assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+    std::fs::remove_dir_all(&home).unwrap();
+    match outcome {
+        Outcome::Answer {
+            stdout,
+            stderr,
+            code,
+        }
+        | Outcome::Acted {
+            stdout,
+            stderr,
+            code,
+        } => (stdout, stderr, code),
+        Outcome::Original => panic!("{:?} handed back", run.args),
+    }
+}
+
+/// A package is untrusted: nothing it holds may send `plugin diff` or `plugin doctor` back to
+/// the original, which reads it without this port's checks (ADR-021).
+#[test]
+fn a_package_cannot_force_a_hand_back() {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json")).unwrap();
+    let state = &fixtures.states["check"];
+    let model = fixtures.runs.iter().find(|r| r.env.is_empty()).unwrap();
+    const CACHE: &str = ".harnesstap/cache/agent-plugins";
+    let deep = "[".repeat(300) + &"]".repeat(300);
+    let write = |home: &str, path: &str, text: &str| {
+        let path = std::path::Path::new(home).join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    let nothing = |_: &str| {};
+    let wide = |home: &str| {
+        let path = format!("{CACHE}/kit/1.0.0/skills/\u{e9}t\u{e9}/SKILL.md");
+        write(home, &path, "No frontmatter.\n");
+    };
+    let nested = |home: &str| {
+        write(home, &format!("{CACHE}/nicekit/1.0.0/plugin.json"), &deep);
+        write(home, "proj/a/plugin.json", &deep);
+    };
+    let link = |home: &str| {
+        std::os::unix::fs::symlink("/etc/hosts", format!("{home}/{CACHE}/nicekit/1.0.0/x"))
+            .unwrap();
+    };
+    let cases: [(&str, bool, &dyn Fn(&str), &str); 7] = [
+        (
+            "doctor kit",
+            true,
+            &nothing,
+            "Package refused: MCP server up: ",
+        ),
+        (
+            "diff kit ./kit",
+            true,
+            &nothing,
+            "Package refused: MCP server up: ",
+        ),
+        (
+            "doctor kit",
+            false,
+            &wide,
+            "Package refused: MCP server up: ",
+        ),
+        ("doctor nicekit", false, &nested, "Package refused: "),
+        (
+            "doctor nowhere",
+            false,
+            &nested,
+            "Plugin not found: nowhere",
+        ),
+        ("diff ./a ./b", false, &nested, "Package refused: "),
+        ("doctor nicekit", false, &link, "Package refused: "),
+    ];
+    for (i, (args, tty, change, message)) in cases.into_iter().enumerate() {
+        let run = ColoredStateRun {
+            args: std::iter::once("plugin")
+                .chain(args.split(' '))
+                .map(str::to_owned)
+                .collect(),
+            ..model.clone()
+        };
+        let base = format!("/tmp/ht-cli-package-hold-rs/{i}");
+        let (out, err, code) = on_state(state, &base, &run, tty, change);
+        assert!(err.contains(message), "{args} (tty {tty}): {out}{err}");
+        assert_eq!(code, 1, "{args}");
+    }
 }
 
 /// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not
@@ -4801,8 +4939,7 @@ fn plugin_write_runs_match_the_original() {
         failures.join("\n")
     );
     // A plugin the library holds (the original goes on to publish it), `publish plan`, an invalid
-    // `--format` the original throws past the action, a `doctor` of a catalog plugin with nothing
-    // in the library (the original looks for its files and attaches them), colored `ui.danger`
+    // `--format` the original throws past the action, colored `ui.danger`
     // lines and the runs where Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
@@ -4818,8 +4955,6 @@ fn plugin_write_runs_match_the_original() {
             "[lib] profile publish stack@^1.0.0",
             "[lib] plugin publish 01J0000000000000000PLUGMIN",
             "[lib] profile publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin doctor slug",
-            "[lib] plugin doctor acme/internal/slug",
             "[lib] plugin publish café",
             "[lib] profile publish café",
             "[lib] plugin publish plan nope",
@@ -4838,7 +4973,7 @@ fn plugin_write_runs_match_the_original() {
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 207, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 209, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without

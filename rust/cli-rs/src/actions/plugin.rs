@@ -321,7 +321,6 @@ fn semver_valid(version: &str) -> Option<String> {
 
 /// `findLocalPluginBySelector(selector, { command: "ht plugin show" })`, or with
 /// `preferProfiles` (`profile show`: the ambiguity message is then the original's to throw).
-/// `None` where an installed package's `plugin.json` is JSON only the original may read.
 pub(super) fn find_local(
     mctx: &models_rs::Ctx,
     selector: &str,
@@ -417,8 +416,9 @@ pub(super) fn find_local(
     Some(Local::Found(Box::new(pool.swap_remove(0))))
 }
 
-/// `installedSourceName`: the display name in an installed package's `plugin.json`. `None`
-/// where this parser refuses a file `JSON.parse` may accept (a lone surrogate, deep nesting).
+/// `installedSourceName`: the display name in an installed package's `plugin.json`. A package
+/// is untrusted, so what it holds never causes a hand-back: a file nested too deep to read has
+/// no display name, like one that is no JSON.
 fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Option<String>> {
     if !has_install_rows(mctx, plugin)? {
         return Some(None);
@@ -427,18 +427,17 @@ fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Optio
     let Ok(bytes) = std::fs::read(Path::new(&root).join("plugin.json")) else {
         return Some(None);
     };
-    let manifest: Value = match serde_json::from_str(&String::from_utf8_lossy(&bytes)) {
-        Ok(manifest) => manifest,
-        Err(e) if e.is_eof() => return Some(None),
-        Err(_) => return None,
+    let Some(Ok(manifest)) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) else {
+        return Some(None);
     };
     let name = manifest
         .get("extensions")
         .and_then(|e| e.get("com.harnesstap"))
-        .and_then(|e| e.get("sourceName"))
-        .and_then(Value::as_str)
-        .map(trim)
-        .filter(|name| !name.is_empty());
+        .and_then(|e| e.get("sourceName"));
+    let name = match name {
+        Some(js_json_rs::JsonValue::String(name)) => Some(trim(name)).filter(|n| !n.is_empty()),
+        _ => None,
+    };
     Some(name.map(str::to_owned))
 }
 

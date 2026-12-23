@@ -1,9 +1,10 @@
 //! `plugin diff` (`handlePluginDiffCommand`, `services/plugin-diff.ts`) and `plugin doctor
 //! <name>` (`handlePluginDoctorCommand`, `services/plugin-doctor.ts` and its checks). Both only
 //! read. Hands back the doctor's plugin picker, its table on a terminal or with text other than
-//! printable ASCII, an installed package folder that holds a symlink, a package this port reads
-//! more strictly than the original, and an upstream plugin with nothing in the library, whose
-//! files the original looks for on disk and attaches (`ensureUpstreamPluginResources`). Text the
+//! printable ASCII. A package is untrusted, so none is handed back for what it holds: one this
+//! port does not read, or with an MCP server only this port refuses, is refused (ADR-021), and
+//! the doctor's report names such a server. The doctor does not import what a marketplace folder
+//! holds for an upstream plugin, as `ensureUpstreamPluginResources` does (ADR-026). Text the
 //! library or a package holds is printed with its control and direction characters written out.
 
 use std::collections::HashMap;
@@ -85,19 +86,36 @@ fn is_package_path(given: &str, resolved: &str) -> bool {
             && Path::new(resolved).join("plugin.json").exists())
 }
 
-/// What the original throws for `error`; `None` where the port only holds or refuses.
-fn bundle_message(error: BundleError) -> Option<String> {
+/// What a package that cannot be read is refused with: the original's message, or this port's
+/// where it is stricter or reads less. Never a hand-back, as the original would then read the
+/// package without the checks (ADR-021).
+fn refusal(error: &BundleError) -> String {
+    let message = error.message();
     match error {
-        BundleError::Held(_) | BundleError::Yaml(_) => None,
-        e => Some(e.to_string()).filter(|m| !m.starts_with(REFUSED)),
+        BundleError::Held(_) | BundleError::Yaml(_) => format!("{REFUSED}{message}"),
+        _ => message,
     }
 }
 
+/// The refusal of a package with an MCP server only this port refuses, if it has one.
+fn unsafe_servers(parsed: &ParsedApPackage) -> Option<String> {
+    let skipped = parsed.load_report.skipped.iter();
+    let servers: Vec<String> = skipped
+        .filter(|s| s.component == "mcp")
+        .map(|s| format!("MCP server {}: {}", s.name, s.reason))
+        .collect();
+    parsed
+        .stricter
+        .then(|| format!("{REFUSED}{}", servers.join("; ")))
+}
+
 fn package_view(given: &str, resolved: &str) -> Thrown<View> {
-    let files = load_verified_package_files(resolved).map_err(bundle_message)?;
-    let parsed = parse_ap_package_files(&files).map_err(bundle_message)?;
-    if parsed.stricter {
-        return Err(None);
+    let refused = |e| Some(refusal(&e));
+    let files = load_verified_package_files(resolved).map_err(refused)?;
+    let parsed = parse_ap_package_files(&files).map_err(refused)?;
+    // Compared without the server, the package would look like one that never had it.
+    if let Some(message) = unsafe_servers(&parsed) {
+        return Err(Some(message));
     }
     Ok(View {
         label: given.to_owned(),
@@ -430,21 +448,31 @@ fn metadata_findings(
     Some(out)
 }
 
-/// `packageDiagnostics`' package: `Some(None)` for a plugin without an installed package, or
-/// with one the original cannot read either.
-fn installed_package(mctx: &ModelCtx, plugin: &Plugin) -> Option<Option<ParsedApPackage>> {
+/// `packageDiagnostics`' package: `None` for a plugin without an installed package, or with one
+/// the original cannot read either. The error is the refusal of one it would read unchecked. A
+/// server only this port refuses is in the load report, so `skipped-files` names its reason.
+fn installed_package(
+    mctx: &ModelCtx,
+    plugin: &Plugin,
+) -> Option<Result<Option<ParsedApPackage>, String>> {
     if !has_install_rows(mctx, plugin)? {
-        return Some(None);
+        return Some(Ok(None));
     }
     let root = plugin_install_root_path(mctx, &plugin.name, &plugin.version);
     if !Path::new(&root).exists() {
-        return Some(None);
+        return Some(Ok(None));
     }
-    let files = read_contained_package_files(&root).ok()?;
-    match parse_ap_package_files(&files) {
-        Ok(parsed) => (!parsed.stricter).then_some(Some(parsed)),
-        Err(e) => bundle_message(e).map(|_| None),
-    }
+    let parsed =
+        read_contained_package_files(&root).and_then(|files| parse_ap_package_files(&files));
+    Some(match parsed {
+        Ok(parsed) => Ok(Some(parsed)),
+        // The original reads through a link.
+        Err(e @ (BundleError::Held(_) | BundleError::Symlink(_))) => {
+            Err(format!("{REFUSED}{}", e.message()))
+        }
+        Err(e) if e.message().starts_with(REFUSED) => Err(e.message()),
+        Err(_) => Ok(None),
+    })
 }
 
 /// `context.packageDiagnostics?.counts ?? libraryCounts(resources)`:
@@ -591,13 +619,18 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             },
         };
         let resources = get_plugin_resources(&mctx, &plugin.id).ok()?;
-        let material = resources
-            .iter()
-            .any(|r| r.resource.resource_type != "plugin");
-        let package = installed_package(&mctx, &plugin)?;
-        if !material && plugin.origin != "authored" && package.is_none() {
-            return None;
-        }
+        // The original first imports what a marketplace folder holds for an upstream plugin
+        // without resources. A check does not write: it reports the library as it is (ADR-026).
+        let package = match installed_package(&mctx, &plugin)? {
+            Ok(package) => package,
+            Err(message) => return answer(fail(&undriven(&message), &[])),
+        };
+        // The original would call a package with an unsafe server valid, so where its report is
+        // not this port's to print, the package is refused instead of handed back.
+        let hold = || {
+            let message = unsafe_servers(package.as_ref()?)?;
+            answer(fail(&undriven(&message), &[]))
+        };
         if let Some(unknown) = wanted
             .iter()
             .find(|id| !DOCTOR_CHECKS.iter().any(|(known, _)| known == *id))
@@ -609,7 +642,10 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .map(|(id, _)| *id)
             .filter(|id| wanted.is_empty() || wanted.contains(id))
             .collect();
-        let results: Vec<Finding> = findings(&plugin, &resources, package.as_ref())?
+        let Some(found) = findings(&plugin, &resources, package.as_ref()) else {
+            return hold();
+        };
+        let results: Vec<Finding> = found
             .into_iter()
             .filter(|f| checks.contains(&f.check))
             .collect();
@@ -618,10 +654,12 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mut out = if json {
             report_json(&plugin.name, valid, &checks, &results, &counts)
         } else {
-            if host.stdout_is_tty() {
-                return None;
+            let report = (!host.stdout_is_tty())
+                .then(|| report_text(&plugin.name, valid, &checks, &results, &counts));
+            match report.flatten() {
+                Some(report) => report,
+                None => return hold(),
             }
-            report_text(&plugin.name, valid, &checks, &results, &counts)?
         };
         out.code = u8::from(!valid);
         answer(out)
