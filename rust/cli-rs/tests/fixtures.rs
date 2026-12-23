@@ -2557,12 +2557,25 @@ fn mirror_runs_match_the_original() {
     assert_eq!(counts, (140, 38));
 }
 
+/// A name, what to change in the project, and the arguments to run with.
+type Change<'a> = (&'a str, &'a dyn Fn(&str), &'a [&'a str]);
+
 /// Runs `mirror` with `args` on the recorded `state` after `change`, on a pipe and on a terminal:
 /// what it shows, its exit code, and the files and rows before and after.
 fn mirror_after(
     state: &str,
     change: impl Fn(&str),
     args: &[&str],
+) -> Vec<(String, u8, Value, Value)> {
+    mirror_with(state, change, args, &[])
+}
+
+/// [`mirror_after`] with more environment variables.
+fn mirror_with(
+    state: &str,
+    change: impl Fn(&str),
+    args: &[&str],
+    vars: &[(&str, &str)],
 ) -> Vec<(String, u8, Value, Value)> {
     let fixtures: ColoredStateRuns =
         serde_json::from_str(include_str!("fixtures/mirror-runs.json")).unwrap();
@@ -2576,7 +2589,10 @@ fn mirror_after(
         rebuild(&home, &fixtures.states[state]);
         change(&home);
         let before = harness_snapshot(&home);
-        let env = Map::from_iter([("TERM".to_owned(), json!("xterm-256color"))]);
+        let vars = [("TERM", "xterm-256color")]
+            .into_iter()
+            .chain(vars.iter().copied());
+        let env = Map::from_iter(vars.map(|(k, v)| (k.to_owned(), json!(v))));
         let mut host = InHomeWith {
             in_home: InHome {
                 cwd: format!("{home}/proj"),
@@ -2675,6 +2691,99 @@ fn mirror_does_not_copy_content_from_outside_the_project() {
     for (shown, code, before, after) in mirror_after("both/set", held, &["mirror"]) {
         assert_eq!(code, 1, "{shown}");
         assert_eq!(after["files"], before["files"], "{shown}");
+    }
+}
+
+/// `mirror` ends with an error when it reads a skill's command, or a plugin's folder, from
+/// outside the project (ADR-025).
+#[test]
+fn mirror_checks_every_folder_it_reads() {
+    let write = |path: String, text: &str| {
+        std::fs::create_dir_all(std::path::Path::new(&path).parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    let link = std::os::unix::fs::symlink::<String, String>;
+    let command = "---\ndescription: Go\n---\noutside text\n";
+    let skill_command = |home: &str| {
+        let skill = format!("{home}/proj/.claude/skills/review");
+        let entry = r#"{"go":{"description":"Go"}}"#;
+        write(format!("{skill}/scripts/command-metadata.json"), entry);
+        write(format!("{home}/other/go.md"), "outside text\n");
+        std::fs::create_dir_all(format!("{skill}/reference")).unwrap();
+        link(
+            format!("{home}/other/go.md"),
+            format!("{skill}/reference/go.md"),
+        )
+        .unwrap();
+    };
+    let manifest = |home: &str, commands: &str| {
+        let text = json!({"name": "demo", "version": "1.0.0", "commands": commands}).to_string();
+        write(format!("{home}/proj/.claude-plugin/plugin.json"), &text);
+        write(format!("{home}/other/go.md"), command);
+    };
+    let custom_folder = |home: &str| {
+        manifest(home, "./docs/custom");
+        std::fs::create_dir_all(format!("{home}/proj/docs")).unwrap();
+        link(format!("{home}/other"), format!("{home}/proj/docs/custom")).unwrap();
+    };
+    let parent_path = |home: &str| manifest(home, "../other");
+    let changes: [Change; 3] = [
+        ("skill command", &skill_command, &["mirror"]),
+        (
+            "custom folder",
+            &custom_folder,
+            &["mirror", "--reference", "plugin"],
+        ),
+        (
+            "parent path",
+            &parent_path,
+            &["mirror", "--reference", "plugin"],
+        ),
+    ];
+    for (name, change, args) in changes {
+        for json_out in [false, true] {
+            let mut args = args.to_vec();
+            if json_out {
+                args.extend(["--format", "json"]);
+            }
+            for (shown, code, before, after) in mirror_after("both/copy", change, &args) {
+                assert_eq!(code, 1, "{name} {args:?} {shown}");
+                assert!(shown.contains("outside the project"), "{name} {shown}");
+                assert_eq!(after["files"], before["files"], "{name} {args:?}");
+            }
+        }
+    }
+}
+
+/// The same holds for a run Rust does not answer whatever the files are (ADR-025).
+#[test]
+fn mirror_checks_the_project_before_it_hands_back() {
+    let linked = |home: &str| {
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        let rules = format!("{home}/other/moved");
+        std::fs::rename(format!("{home}/proj/CLAUDE.md"), &rules).unwrap();
+        std::os::unix::fs::symlink(rules, format!("{home}/proj/CLAUDE.md")).unwrap();
+    };
+    let parent_path = |home: &str| {
+        let text = json!({"name": "demo", "version": "1.0.0", "commands": "../other"});
+        std::fs::create_dir_all(format!("{home}/proj/.claude-plugin")).unwrap();
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        let path = format!("{home}/proj/.claude-plugin/plugin.json");
+        std::fs::write(path, text.to_string()).unwrap();
+    };
+    let plugin = ["mirror", "--reference", "plugin"];
+    let changes: [Change; 2] = [
+        ("link", &linked, &["mirror"]),
+        ("parent path", &parent_path, &plugin),
+    ];
+    for (name, change, args) in changes {
+        for var in [("HARNESSTAP_THEME", "odd"), ("TERM", "linux")] {
+            for (shown, code, before, after) in mirror_with("both/copy", change, args, &[var]) {
+                assert_eq!(code, 1, "{name} {var:?} {shown}");
+                assert!(shown.contains("outside the project"), "{name} {shown}");
+                assert_eq!(after["files"], before["files"], "{name} {var:?}");
+            }
+        }
     }
 }
 
