@@ -540,6 +540,11 @@ fn files_from_zip(archive_path: &str) -> R<Vec<(String, Vec<u8>)>> {
     Ok(js_key_order(files))
 }
 
+/// `readContainedPackageFiles(root)` of a folder without symlinks: any link is an error.
+pub fn read_contained_package_files(root: &str) -> R<ApPackageFiles> {
+    to_package_files(&files_from_directory(root)?)
+}
+
 /// `loadVerifiedPackageFiles(filePath)`.
 pub fn load_verified_package_files(file_path: &str) -> R<ApPackageFiles> {
     let resolved = posix_resolve(&[file_path]);
