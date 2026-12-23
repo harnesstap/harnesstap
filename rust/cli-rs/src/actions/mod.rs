@@ -25,6 +25,8 @@ mod completion;
 mod config;
 mod create;
 mod environment;
+mod environment_requirements;
+mod environment_write;
 mod github;
 mod harness;
 mod help;
@@ -242,9 +244,12 @@ pub fn run(
         ["plugin", "catalog", "register"] => {
             plugin::catalog_register(call, &Ctx { host, args, shown })
         }
-        ["environment", "edit"] => environment::edit(call, &Ctx { host, args, shown }),
-        ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),
-        ["environment", "use"] => environment::use_environment(call, &Ctx { host, args, shown }),
+        ["environment", "edit"] => environment_write::edit(call, &Ctx { host, args, shown }),
+        ["environment", "create"] => environment_write::create(call, &Ctx { host, args, shown }),
+        ["environment", "delete"] => environment_write::delete(call, &Ctx { host, args, shown }),
+        ["environment", "use"] => {
+            environment_write::use_environment(call, &Ctx { host, args, shown })
+        }
         ["use"] => config::use_project(call, &Ctx { host, args, shown }),
         ["mcp", "search"] => mcp::search(call, &Ctx { host, args, shown }),
         ["mcp", "list"] => mcp::list(call, &Ctx { host, args, shown }),

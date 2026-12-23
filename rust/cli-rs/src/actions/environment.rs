@@ -1,38 +1,33 @@
-//! The read-only `environment` subcommands (`src/cli/commands/environment.ts`): `list`
+//! The `environment` subcommands that read (`src/cli/commands/environment.ts`): `list`
 //! (`listEnvironmentsCommand`, `filterEnvironmentListRows`, `renderEnvironmentListTable`),
-//! `show` (`showEnvironmentCommand`, `renderEnvironmentShow`) and `status`
-//! (`detectEnvironmentStatus` in `services/environment-status.ts`, with the active names of
-//! `services/environment-session.ts` and `resolveSecretRefsBestEffort`).
-//! Hands back: wizards and prompts, table text other than
-//! printable ASCII, `show --plugin` of an environment it finds (the plugin graph is not ported),
-//! what the original throws past the action (an invalid `--format` for `show` and `status`, an
-//! unknown `status --plugins` selector), a session file the original finds
-//! through `process.ppid`, keychain secret refs (the original runs `security`), the values the
-//! cascade port holds, and value metadata or expected values that are not strings (an
+//! `show` (`showEnvironmentCommand`, `analyzeEnvironmentGaps`, `renderEnvironmentShow`) and
+//! `status` (`detectEnvironmentStatus` in `services/environment-status.ts`, with the active
+//! names of `services/environment-session.ts` and `resolveSecretRefsBestEffort`). The ones that
+//! write are in [`super::environment_write`].
+//! Hands back: wizards and prompts, table text other than printable ASCII, keychain secret refs
+//! (the original runs `security`), the values the cascade port holds, and value metadata or expected values that are not strings (an
 //! `env_var` key or value, a `model_config` model or provider, a `permission` action or
 //! pattern).
-//! For `edit`, `create` and `use`, only the refusals before the first write: an invalid
-//! `--secret` entry, a missing or empty `edit` name, conflicting `create` modes, an empty
-//! `--from-plugin` list, and a name no environment or a selector no plugin matches.
 
 use std::path::Path;
 
 use db_rs::paths::{db_path, harnesstap_dir, posix_join};
-use emit_rs::js::{ordered_entries, trim, truthy};
+use emit_rs::js::{ordered_entries, trim};
 use models_rs::environment::{
-    Environment, EnvironmentLookup, get_environment, get_environment_by_name,
-    get_environment_resources, get_environment_secret_refs, list_environment_references,
-    list_environments, resolve_environment_selector,
+    Environment, EnvironmentLookup, EnvironmentReferenceSummary, get_environment,
+    get_environment_by_name, get_environment_resources, get_environment_secret_refs,
+    list_environment_references, list_environments, resolve_environment_selector,
 };
-use plugin_model_rs::{get_plugin_by_id, resolve_plugin_selector};
+use plugin_model_rs::get_plugin_by_id;
 use serde_json::{Map, Value, json};
 use serializers_rs::HELD_PREFIX;
 use serializers_rs::environment_cascade::{
-    fragment_from_environment_id, load_plugin_default_fragments, resolve_environment_cascade,
-    resolve_secret_ref,
+    fragment_from_environment_id, js_ordered, load_plugin_default_fragments,
+    resolve_environment_cascade, resolve_secret_ref,
 };
 use ui_rs::{Column, TableOptions, Token, render_panel, render_subheader};
 
+use super::environment_requirements::{collect_plugin_requirements, configured_plugin_ids};
 use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
@@ -42,7 +37,7 @@ use super::{
 };
 use crate::commander::ActionCall;
 
-fn db_exists(ctx: &Ctx) -> bool {
+pub(super) fn db_exists(ctx: &Ctx) -> bool {
     Path::new(&db_path(ctx)).exists()
 }
 
@@ -189,9 +184,9 @@ fn values(mctx: &models_rs::Ctx, environment_id: &str) -> Option<Values> {
         let m = &r.metadata;
         match r.resource_type.as_str() {
             "env_var" => {
-                values
-                    .env_vars
-                    .insert(text(m, "key")?, text(m, "value")?.into());
+                // Assigning it to a plain object sets no key.
+                let key = text(m, "key").filter(|key| key != "__proto__")?;
+                values.env_vars.insert(key, text(m, "value")?.into());
             }
             "model_config" => {
                 let provider = match m.get("provider") {
@@ -221,13 +216,103 @@ fn values(mctx: &models_rs::Ctx, environment_id: &str) -> Option<Values> {
     Some(values)
 }
 
-/// `environment show`. A name it does not find or finds ambiguous is thrown past the action
-/// (`failCaught`). Hands back `--plugin` of an environment it finds, the wizard, and an invalid
-/// `--format` (thrown past the action).
+/// `EnvironmentShowPayload`.
+pub(super) struct Payload {
+    environment: Environment,
+    values: Values,
+    secret_refs: Map<String, Value>,
+    references: EnvironmentReferenceSummary,
+}
+
+/// `showEnvironmentCommand` of an environment already found.
+pub(super) fn payload(mctx: &models_rs::Ctx, environment: Environment) -> Option<Payload> {
+    let mut values = values(mctx, &environment.id)?;
+    values.env_vars = js_ordered(&values.env_vars);
+    let secret_refs: Map<String, Value> = get_environment_secret_refs(mctx, &environment.id)
+        .ok()?
+        .into_iter()
+        .map(|r| (r.key, json!({ "provider": r.provider, "ref": r.reference })))
+        .collect();
+    let references = list_environment_references(mctx, &environment.id).ok()?;
+    Some(Payload {
+        environment,
+        values,
+        secret_refs: js_ordered(&secret_refs),
+        references,
+    })
+}
+
+impl Payload {
+    pub(super) fn to_value(&self) -> Value {
+        let model_configs: Vec<Value> = self
+            .values
+            .model_configs
+            .iter()
+            .map(|(name, model, provider)| match provider {
+                Some(p) => json!({ "name": name, "model": model, "provider": p }),
+                None => json!({ "name": name, "model": model }),
+            })
+            .collect();
+        let permissions: Vec<Value> = self
+            .values
+            .permissions
+            .iter()
+            .map(|[name, action, pattern]| {
+                json!({ "name": name, "action": action, "pattern": pattern })
+            })
+            .collect();
+        json!({
+            "environment": self.environment,
+            "values": {
+                "env_vars": self.values.env_vars,
+                "model_configs": model_configs,
+                "permissions": permissions,
+            },
+            "secret_refs": self.secret_refs,
+            "references": self.references,
+        })
+    }
+}
+
+/// A key of `analyzeEnvironmentGaps`: its sources, and whether the environment has it.
+type Gap = (String, Vec<&'static str>, bool);
+
+/// `analyzeEnvironmentGaps`: `None` hands back, an error is thrown past the action.
+fn requirement_gaps(
+    mctx: &models_rs::Ctx,
+    payload: &Payload,
+    selector: &str,
+) -> Option<Result<Vec<Gap>, String>> {
+    let requirements = match collect_plugin_requirements(mctx, &[selector])? {
+        Ok(requirements) => requirements,
+        Err(message) => return Some(Err(message)),
+    };
+    let has = |key: &str| {
+        payload.values.env_vars.contains_key(key) || payload.secret_refs.contains_key(key)
+    };
+    let keys = requirements.required_keys.iter();
+    Some(Ok(keys
+        .map(|key| (key.clone(), requirements.sources(key), has(key)))
+        .collect()))
+}
+
+fn gap_status(satisfied: bool) -> &'static str {
+    if satisfied { "satisfied" } else { "missing" }
+}
+
+/// `environment show`. A name it does not find or finds ambiguous, or a `--plugin` it cannot
+/// resolve, is thrown past the action (`failCaught`). Hands back the wizard.
 pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    let plugin = opt_str(call, "plugin").is_some_and(|p| !p.is_empty());
-    let json = matches!(output_format(call).ok()?, Format::Json);
+    let plugin = opt_str(call, "plugin").filter(|p| !p.is_empty());
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    let json = matches!(format, Format::Json);
     let name = call.args.first().and_then(Value::as_str);
     let Some(name) = name.filter(|n| !n.is_empty()) else {
         // resolveOrPrompt prompts only for a missing name.
@@ -236,19 +321,10 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         let db = open(host)?;
         let env = |name: &str| host.var(name);
-        let any = !list_environments(&model_ctx(&db, &env)).ok()?.is_empty();
-        return Some(fail(
-            if any {
-                "error: missing required argument 'name'"
-            } else {
-                "No environments found. Create one with `ht environment create <name>` first."
-            },
-            &[],
-        ));
+        return missing_name(&model_ctx(&db, &env), false);
     };
-    // `showEnvironmentCommand` throws before `analyzeEnvironmentGaps` reads the plugin graph (not
-    // ported). Without a database nothing is found.
-    if plugin || !db_exists(ctx) {
+    // Without a database nothing is found.
+    if !db_exists(ctx) {
         return not_found(ctx, name);
     }
     if !json && !ctx.answers(uncolored()) {
@@ -262,43 +338,56 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     else {
         return not_found(ctx, name);
     };
-    let values = values(&mctx, &environment.id)?;
-    let secret_refs: Map<String, Value> = get_environment_secret_refs(&mctx, &environment.id)
-        .ok()?
-        .into_iter()
-        .map(|r| (r.key, json!({ "provider": r.provider, "ref": r.reference })))
-        .collect();
-    let references = list_environment_references(&mctx, &environment.id).ok()?;
-    let env_vars = serializers_rs::environment_cascade::js_ordered(&values.env_vars);
-    let secret_refs = serializers_rs::environment_cascade::js_ordered(&secret_refs);
+    let payload = payload(&mctx, environment)?;
+    let gaps = match plugin {
+        None => None,
+        Some(selector) => match requirement_gaps(&mctx, &payload, selector)? {
+            Ok(gaps) => Some(gaps),
+            Err(message) if reworded(&message) => return None,
+            Err(message) => return Some(fail(&message, &[])),
+        },
+    };
     if json {
-        let model_configs: Vec<Value> = values
-            .model_configs
-            .iter()
-            .map(|(name, model, provider)| match provider {
-                Some(p) => json!({ "name": name, "model": model, "provider": p }),
-                None => json!({ "name": name, "model": model }),
-            })
-            .collect();
-        let permissions: Vec<Value> = values
-            .permissions
-            .iter()
-            .map(|[name, action, pattern]| {
-                json!({ "name": name, "action": action, "pattern": pattern })
-            })
-            .collect();
-        return Some(print_json(&json!({
-            "environment": environment,
-            "values": {
-                "env_vars": env_vars,
-                "model_configs": model_configs,
-                "permissions": permissions,
-            },
-            "secret_refs": secret_refs,
-            "references": references,
-        })));
+        let mut value = payload.to_value();
+        if let Some(gaps) = gaps {
+            value["requirement_gaps"] = gaps
+                .iter()
+                .map(|(key, sources, satisfied)| {
+                    json!({ "key": key, "sources": sources, "status": gap_status(*satisfied) })
+                })
+                .collect();
+        }
+        return Some(print_json(&value));
     }
+    render_show(&mctx, &payload, gaps.as_deref())
+}
 
+/// The refusal of a missing `name` where a prompt cannot ask for it.
+pub(super) fn missing_name(mctx: &models_rs::Ctx, scripting: bool) -> Option<Printed> {
+    let any = scripting || !list_environments(mctx).ok()?.is_empty();
+    Some(fail(
+        if any {
+            "error: missing required argument 'name'"
+        } else {
+            "No environments found. Create one with `ht environment create <name>` first."
+        },
+        &[],
+    ))
+}
+
+/// `renderEnvironmentShow`, or `None` for table text whose width the port does not measure.
+pub(super) fn render_show(
+    mctx: &models_rs::Ctx,
+    payload: &Payload,
+    gaps: Option<&[Gap]>,
+) -> Option<Printed> {
+    let Payload {
+        environment,
+        values,
+        secret_refs,
+        references,
+    } = payload;
+    let env_vars = &values.env_vars;
     let mut out = Printed::styled();
     let description = if environment.description.is_empty() {
         "none"
@@ -400,7 +489,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !references.plugins.is_empty() {
         let mut rows: Vec<[String; 1]> = Vec::new();
         for r in &references.plugins {
-            rows.push([match get_plugin_by_id(&mctx, &r.id).ok()? {
+            rows.push([match get_plugin_by_id(mctx, &r.id).ok()? {
                 Some(p) => format!("{}@{}", p.name, p.version),
                 None => r.name.clone(),
             }]);
@@ -410,6 +499,29 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &mut out,
             "REFERENCES",
             render_table([("PLUGIN", 40)], &rows, None, ""),
+        );
+    }
+    if let Some(gaps) = gaps {
+        let rows: Vec<[String; 3]> = gaps
+            .iter()
+            .map(|(key, sources, satisfied)| {
+                [
+                    key.clone(),
+                    sources.join(", "),
+                    gap_status(*satisfied).into(),
+                ]
+            })
+            .collect();
+        cells.extend(rows.iter().flatten().cloned());
+        section(
+            &mut out,
+            "REQUIREMENT GAPS",
+            render_table(
+                [("KEY", 28), ("SOURCES", 24), ("STATUS", 12)],
+                &rows,
+                None,
+                "No requirement gaps found.",
+            ),
         );
     }
     if !cells.iter().all(|c| printable(c)) {
@@ -441,12 +553,32 @@ fn read_name(parsed: js_json_rs::JsonValue) -> Option<String> {
     }
 }
 
-/// `environment status`. Hands back an invalid `--format` and an unknown `--plugins` selector
-/// (thrown past the action), a session file named by `process.ppid`, keychain secret refs and
-/// held values.
+/// `localActiveEnvironmentPath`: the session is `HARNESSTAP_SESSION`, else the parent process
+/// (`process.ppid`), a terminal's shell. `None` when the host does not know it.
+pub(super) fn local_environment_path(ctx: &Ctx) -> Option<String> {
+    let named = ctx.host.var("HARNESSTAP_SESSION").filter(|v| !v.is_empty());
+    let key = named.or_else(|| ctx.host.parent_id().map(|id| id.to_string()))?;
+    let dir = harnesstap_dir(ctx);
+    Some(posix_join(&[
+        &dir,
+        "sessions",
+        &key,
+        "active-environment.json",
+    ]))
+}
+
+/// `environment status`. Hands back a session it cannot name, keychain secret refs and held
+/// values.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    let json = matches!(output_format(call).ok()?, Format::Json);
+    let format = match output_format(call) {
+        Ok(format) => format,
+        Err(printed) => {
+            open(host)?;
+            return Some(printed);
+        }
+    };
+    let json = matches!(format, Format::Json);
     if !json && !ctx.answers(uncolored()) {
         return None;
     }
@@ -455,24 +587,18 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Some(Value::Array(items)) => items.iter().map(Value::as_str).collect::<Option<_>>()?,
         Some(_) => return None,
     };
-    if !selectors.is_empty() && !db_exists(ctx) {
+    if selectors.iter().any(|selector| reworded(selector)) {
         return None;
     }
     let dir = harnesstap_dir(ctx);
     let set = |name: &str| host.var(name).filter(|v| !v.is_empty());
-    let local = match (
-        set("HARNESSTAP_LOCAL_ENVIRONMENT"),
-        set("HARNESSTAP_SESSION"),
-    ) {
-        (Some(name), _) => Some(name),
-        (None, Some(key)) => read_active_name(&posix_join(&[
-            &dir,
-            "sessions",
-            &key,
-            "active-environment.json",
-        ]))?,
-        (None, None) if Path::new(&posix_join(&[&dir, "sessions"])).exists() => return None,
-        (None, None) => None,
+    let local = match set("HARNESSTAP_LOCAL_ENVIRONMENT") {
+        Some(name) => Some(name),
+        None => match local_environment_path(ctx) {
+            Some(path) => read_active_name(&path)?,
+            None if Path::new(&posix_join(&[&dir, "sessions"])).exists() => return None,
+            None => None,
+        },
     };
     let global = read_active_name(&posix_join(&[&dir, "active-environment.json"]))?;
     let effective = local.clone().or_else(|| global.clone());
@@ -480,10 +606,10 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
-    let mut plugin_ids = Vec::new();
-    for selector in selectors {
-        plugin_ids.push(resolve_plugin_selector(&mctx, selector).ok()??.id);
-    }
+    let plugin_ids = match configured_plugin_ids(&mctx, &selectors)? {
+        Ok(ids) => ids,
+        Err(message) => return Some(fail(&message, &[])),
+    };
     let home = match &effective {
         Some(name) => match get_environment_by_name(&mctx, name).ok()? {
             Some(environment) => Some(fragment_from_environment_id(&mctx, &environment.id).ok()?),
@@ -622,19 +748,10 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// The strings of an array option (`collectRepeatedOption`).
-fn strings<'a>(call: &'a ActionCall, key: &str) -> Vec<&'a str> {
-    call.opts()
-        .get(key)
-        .and_then(Value::as_array)
-        .map(|items| items.iter().filter_map(Value::as_str).collect())
-        .unwrap_or_default()
-}
-
 /// `resolveEnvironmentOrThrow(selector)` when it throws, through `failCaught`; `None` when
 /// it finds the environment, or when `failCaught` would reword the message (checked before
 /// the database is opened).
-fn not_found(ctx: &Ctx, selector: &str) -> Option<Printed> {
+pub(super) fn not_found(ctx: &Ctx, selector: &str) -> Option<Printed> {
     let message = format!("Environment not found: {selector}");
     if reworded(&message) {
         return None;
@@ -656,143 +773,4 @@ fn not_found(ctx: &Ctx, selector: &str) -> Option<Printed> {
             ))
         }
     }
-}
-
-/// `parseOutputFormat` and the `--secret` entries of `environment edit`: the first error.
-fn edit_options(call: &ActionCall, secrets: &[&str]) -> Option<Printed> {
-    if let Err(printed) = output_format(call) {
-        return Some(printed);
-    }
-    for entry in secrets {
-        let parts: Vec<&str> = entry.split(':').collect();
-        let message = if parts.len() < 3 || parts[0].is_empty() || parts[1].is_empty() {
-            format!("Invalid --secret entry \"{entry}\". Expected KEY:provider:ref.")
-        } else if !["keychain", "env", "file"].contains(&parts[1]) {
-            format!(
-                "Invalid secret provider \"{}\". Use keychain, env, or file.",
-                parts[1]
-            )
-        } else {
-            continue;
-        };
-        return Some(fail(&message, &[]));
-    }
-    None
-}
-
-/// `environment edit` (`handleEnvironmentEditCommand`) up to `resolveEnvironmentOrThrow`:
-/// an invalid `--format` or `--secret` entry, a missing name with scripting flags or an empty
-/// one, and a name no environment matches. A missing name without scripting flags (the
-/// original may prompt) and an environment it finds go to the original.
-pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let opts = call.opts();
-    let set = |key: &str| opts.get(key).is_some_and(|v| !v.is_null());
-    let secrets = strings(call, "secret");
-    let scripting = [
-        "var",
-        "unsetVar",
-        "permission",
-        "unsetPermission",
-        "unsetSecret",
-    ]
-    .iter()
-    .any(|key| !strings(call, key).is_empty())
-        || set("model")
-        || set("unsetModel")
-        || !secrets.is_empty();
-    let name = call.args.first().and_then(Value::as_str);
-    if name.is_none() && !scripting {
-        return None;
-    }
-    // The action opens the database, then parses --format and each --secret entry; the
-    // errors go through renderCliError.
-    if let Some(printed) = edit_options(call, &secrets) {
-        if reworded(&printed.stderr) {
-            return None;
-        }
-        open(ctx.host)?;
-        return Some(printed);
-    }
-    match name.filter(|n| !n.is_empty()) {
-        Some(name) => not_found(ctx, name),
-        None => {
-            let db = open(ctx.host)?;
-            let env = |name: &str| ctx.host.var(name);
-            let any = !list_environments(&model_ctx(&db, &env)).ok()?.is_empty();
-            Some(fail(
-                if scripting || any {
-                    "error: missing required argument 'name'"
-                } else {
-                    "No environments found. Create one with `ht environment create <name>` first."
-                },
-                &[],
-            ))
-        }
-    }
-}
-
-/// `environment create` (`handleEnvironmentCreateCommand`, `runEnvironmentCreate`) for
-/// `--from-plugin`, up to `collectPluginRequirements`: conflicting modes, an empty selector
-/// list and a selector no plugin matches. Hands back `--interactive`, a single other mode or
-/// none (the wizard, or a write), an existing name and a run that resolves every selector.
-pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let opts = call.opts();
-    let flag = |key: &str| opts.get(key).is_some_and(truthy);
-    let name = call.args.first().and_then(Value::as_str)?;
-    let given = strings(call, "fromPlugin");
-    let from_project = opt_str(call, "fromProject").is_some_and(|p| !p.is_empty());
-    // resolveCreateMode
-    let modes =
-        usize::from(flag("blank")) + usize::from(from_project) + usize::from(!given.is_empty());
-    if flag("interactive") || modes == 0 || (modes == 1 && given.is_empty()) {
-        return None;
-    }
-    let selectors: Vec<&str> = given
-        .iter()
-        .flat_map(|entry| entry.split(','))
-        .map(trim)
-        .filter(|s| !s.is_empty())
-        .collect();
-    let missing = |selector: &str| format!("Configured plugin not found: {selector}");
-    if selectors.iter().any(|s| reworded(&missing(s))) {
-        return None;
-    }
-    let host = ctx.host;
-    let db = open(host)?;
-    if let Err(printed) = output_format(call) {
-        return Some(printed);
-    }
-    let env = |name: &str| host.var(name);
-    let mctx = model_ctx(&db, &env);
-    if !flag("refresh") && !flag("dryRun") && get_environment_by_name(&mctx, name).ok()?.is_some() {
-        return None;
-    }
-    if modes > 1 {
-        return Some(fail(
-            "Specify exactly one of --blank, --from-project, or --from-plugin.",
-            &[],
-        ));
-    }
-    if selectors.is_empty() {
-        return Some(fail(
-            "--from-plugin requires at least one configured plugin selector.",
-            &[],
-        ));
-    }
-    for selector in selectors {
-        if resolve_plugin_selector(&mctx, selector).ok()?.is_none() {
-            return Some(fail(&missing(selector), &[]));
-        }
-    }
-    None
-}
-
-/// `environment use` (`handleEnvironmentUseCommand`) for a name no environment matches. The
-/// original throws it past the action, so it skips the update notice; the front door's notice
-/// returns early on the exit code 1 as well.
-pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let name = call.args.first().and_then(Value::as_str)?;
-    // An invalid --format is thrown before the lookup.
-    output_format(call).ok()?;
-    not_found(ctx, name)
 }

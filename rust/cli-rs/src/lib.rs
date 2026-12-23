@@ -52,6 +52,10 @@ pub trait Host {
     fn cwd(&self) -> Option<String> {
         None
     }
+    /// `process.ppid`; `None` sends actions that need it to the original.
+    fn parent_id(&self) -> Option<u32> {
+        None
+    }
     /// Opens the database (creating and migrating it like `getDb` + `initializeSchema`) and
     /// lists the profile plugin names (`listProfilePluginsCommand`).
     fn profile_names(&mut self) -> ProfileNames;
