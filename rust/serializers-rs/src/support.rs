@@ -259,11 +259,12 @@ pub(crate) fn scan_user_hooks_file(path: &str, display_path: &str) -> JsResult<V
 }
 
 /// What Node throws for a failed file system call (`Error: CODE: text, syscall 'path'`), for the
-/// codes whose number and text are the same on Linux and macOS; any other is held.
+/// errors `fs_layer_rs` can word; any other is held.
 pub(crate) fn node_fs_error(e: &std::io::Error, syscall: &str, path: &str) -> String {
-    match e.raw_os_error() {
-        Some(2 | 13 | 20 | 21) => format!("Error: {}", fs_layer_rs::node_error(e, syscall, path)),
-        _ => format!("{HELD_PREFIX}{syscall} '{path}' failed ({e})"),
+    if fs_layer_rs::is_node_error(e) {
+        format!("Error: {}", fs_layer_rs::node_error(e, syscall, path))
+    } else {
+        format!("{HELD_PREFIX}{syscall} '{path}' failed ({e})")
     }
 }
 
