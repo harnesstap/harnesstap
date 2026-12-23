@@ -2104,18 +2104,15 @@ fn plugin_runs_match_the_original() {
             "[lib] plugin list --show-id",
             "[lib] plugin list --local-only --no-interactive",
             "[lib] plugin list --remote",
-            "[lib] plugin show caf\u{e9}",
+            "[lib] plugin show café",
             "[lib] plugin show baddate",
             "[lib] plugin show ",
             "[lib] plugin show work --format xml",
             "[lib] plugin show",
             "[lib] plugin versions multi --format xml",
             "[lib] plugin doctor --list-checks --format xml",
-            "[lib] plugin doctor work",
             "[lib] plugin why team --root work",
             "[lib] plugin why team --format xml",
-            "[pkg] plugin show nope",
-            "[pkg] plugin show lonely",
             "[lock] plugin why team",
         ]
     );
@@ -2436,7 +2433,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (603, 156));
+    assert_eq!(counts, (618, 162));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -4658,7 +4655,11 @@ fn catalog_runs_match_the_original() {
 /// `tests/fixtures/plugin-library-runs.json` (`make-plugin-library-fixtures.mjs`): `plugin
 /// delete`, `cut`, `fork` and `rollback` on a library in use (an active profile applied to two
 /// harnesses, plugins cut and edited, marketplace and catalog plugins), in both formats and in
-/// color. Only an invalid `--format` the original throws past the action is handed back.
+/// color, then `edit`, `add --to`, `diff` and `doctor` on it. Handed back: an invalid `--format`
+/// the original throws past the action, a marketplace the original would fetch, a package with
+/// an MCP server this port refuses and the original loads (`kit`), a `doctor` table with text
+/// other than printable ASCII or of a catalog plugin with nothing in the library, and what
+/// `profile show` leaves.
 #[test]
 fn plugin_library_runs_match_the_original() {
     let fixtures: ColoredStateRuns =
@@ -4692,6 +4693,34 @@ fn plugin_library_runs_match_the_original() {
             "plugin fork toolkit --as kit --format xml",
             "plugin rollback mine --to 1.0.0 --yes --format xml",
             "plugin add one@old --to mine",
+            "plugin diff broken kit",
+            "plugin doctor kit",
+            "plugin diff broken kit",
+            "plugin diff broken kit",
+            "plugin doctor kit",
+            "plugin doctor kit",
+            "plugin diff broken kit --format json",
+            "plugin doctor kit --format json",
+            "plugin diff kit kit",
+            "plugin diff kit kit --format json",
+            "plugin diff ./kit kit",
+            "plugin diff ./kit kit --format json",
+            "plugin diff mine work --format xml",
+            "plugin doctor My Tools",
+            "plugin doctor My Tools --format json",
+            "plugin doctor wide",
+            "plugin doctor toolkit-taken",
+            "plugin doctor toolkit-taken --format json",
+            "plugin doctor kit --check empty-plugin --format json",
+            "plugin doctor kit --check duplicate-resources --format json",
+            "plugin doctor kit --check empty-content --format json",
+            "plugin doctor kit --check plugin-metadata --format json",
+            "plugin doctor kit --check skipped-files --format json",
+            "plugin doctor My Tools --check nope",
+            "plugin doctor mine --format xml",
+            "profile show Nice Kit",
+            "profile show nope",
+            "profile show dup",
         ]
     );
 }
@@ -4771,70 +4800,45 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to publish, diff or check it), a missing
-    // or empty name (the original may prompt), `publish plan`, an invalid `--format` the original throws past the
-    // action, a `diff` side that is a package path or exists, a `doctor` name the original
-    // would match against an installed package, colored `ui.danger` lines and the runs where
-    // Node warns that `NO_COLOR` is ignored.
+    // A plugin the library holds (the original goes on to publish it), `publish plan`, an invalid
+    // `--format` the original throws past the action, a `doctor` of a catalog plugin with nothing
+    // in the library (the original looks for its files and attaches them), colored `ui.danger`
+    // lines and the runs where Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin diff  other",
-            "[nodb] plugin doctor ",
             "[nodb] plugin doctor nope --format xml",
-            "[lib] plugin diff  other",
-            "[lib] plugin doctor ",
             "[lib] plugin publish mine",
-            "[lib] plugin diff mine other",
-            "[lib] plugin doctor mine",
             "[lib] profile publish mine",
             "[lib] plugin publish stack",
-            "[lib] plugin diff stack other",
-            "[lib] plugin doctor stack",
             "[lib] profile publish stack",
             "[lib] plugin publish stack@1.0.0",
-            "[lib] plugin diff stack@1.0.0 other",
-            "[lib] plugin doctor stack@1.0.0",
             "[lib] profile publish stack@1.0.0",
             "[lib] plugin publish stack@^1.0.0",
-            "[lib] plugin diff stack@^1.0.0 other",
-            "[lib] plugin doctor stack@^1.0.0",
             "[lib] profile publish stack@^1.0.0",
             "[lib] plugin publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin diff 01J0000000000000000PLUGMIN other",
-            "[lib] plugin doctor 01J0000000000000000PLUGMIN",
             "[lib] profile publish 01J0000000000000000PLUGMIN",
             "[lib] plugin doctor slug",
             "[lib] plugin doctor acme/internal/slug",
             "[lib] plugin publish café",
-            "[lib] plugin diff café other",
-            "[lib] plugin doctor café",
             "[lib] profile publish café",
             "[lib] plugin publish plan nope",
             "[lib] plugin cut nope --version 1.0.0 --format xml",
             "[lib] plugin fork nope --as x --format xml",
             "[lib] plugin rollback nope --to 1.0.0 --format xml",
             "[lib] plugin diff nope mine --format xml",
-            "[lib] plugin diff x.AP.json mine",
-            "[lib] plugin diff bundle mine",
-            "[lib] plugin diff file.txt mine",
-            "[lib] plugin diff mine nope",
             "[lib] plugin doctor nope --format xml",
-            "[lib] plugin doctor",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pkg] plugin doctor nope",
             "[pkg] plugin publish pkg",
-            "[pkg] plugin diff pkg other",
-            "[pkg] plugin doctor pkg",
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 183, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 207, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -5502,7 +5506,6 @@ fn refusal_runs_match_the_original() {
             "[lib] profile use fatal: x --dry-run",
             "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pkg] profile use nope --dry-run",
             "[apm] profile use  --profile dev",
             "[apm] use",
             "[apm] use --list",
@@ -5515,7 +5518,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 264, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 265, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
