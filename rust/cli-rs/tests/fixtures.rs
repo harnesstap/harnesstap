@@ -4661,27 +4661,12 @@ fn catalog_runs_match_the_original() {
 /// server this port refuses and the original loads (`kit`) is answered differently on purpose.
 #[test]
 fn plugin_library_runs_match_the_original() {
-    let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
-            .expect("fixtures/plugin-library-runs.json");
-    let (unsafe_runs, runs): (Vec<_>, Vec<_>) = fixtures
-        .runs
-        .into_iter()
-        .partition(reads_the_unsafe_package);
-    let (answered, failures) =
-        replay_state_runs(&fixtures.states, &runs, "/tmp/ht-cli-plugin-library-rs");
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    let (handed_back, unsafe_runs) = replay_plugin_library(
+        |state| state != "validate",
+        "/tmp/ht-cli-plugin-library-rs",
+        "/tmp/ht-cli-plugin-unsafe-rs",
     );
-    let handed_back: Vec<String> = runs
-        .iter()
-        .zip(&answered)
-        .filter(|(_, answered)| !**answered)
-        .map(|(run, _)| run.args.join(" "))
-        .collect();
+    assert_eq!(unsafe_runs, 17);
     assert_eq!(
         handed_back,
         [
@@ -4700,16 +4685,81 @@ fn plugin_library_runs_match_the_original() {
             "profile show dup",
         ]
     );
+}
+
+/// The same for `validate` and `validate-package`, on packages of every kind. Handed back: an
+/// invalid `--format`, and the errors of `validate-package --verbose` (stacks of the original).
+#[test]
+fn plugin_validate_runs_match_the_original() {
+    let (handed_back, unsafe_runs) = replay_plugin_library(
+        |state| state == "validate",
+        "/tmp/ht-cli-plugin-validate-rs",
+        "/tmp/ht-cli-plugin-validate-unsafe-rs",
+    );
+    assert_eq!(unsafe_runs, 9);
+    assert_eq!(
+        handed_back,
+        [
+            "plugin validate-package unmarked --verbose --strict --format json",
+            "plugin validate-package badname --verbose",
+            "plugin validate-package badname --verbose --strict --format json",
+            "plugin validate-package badunmarked --verbose",
+            "plugin validate-package badunmarked --verbose --strict --format json",
+            "plugin validate a --format xml",
+            "plugin validate-package a --format xml",
+        ]
+    );
+}
+
+/// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,
+/// and those that read the unsafe package under `unsafe_base`: the runs handed back, and how
+/// many read the unsafe package.
+fn replay_plugin_library(
+    of: impl Fn(&str) -> bool,
+    base: &str,
+    unsafe_base: &str,
+) -> (Vec<String>, usize) {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    let (unsafe_runs, runs): (Vec<_>, Vec<_>) = fixtures
+        .runs
+        .into_iter()
+        .filter(|run| of(&run.state))
+        .partition(reads_the_unsafe_package);
+    let (answered, failures) = replay_state_runs(&fixtures.states, &runs, base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<String> = runs
+        .iter()
+        .zip(&answered)
+        .filter(|(_, answered)| !**answered)
+        .map(|(run, _)| run.args.join(" "))
+        .collect();
 
     // Answered on purpose with something else than the original printed, and nothing written.
-    assert_eq!(unsafe_runs.len(), 17);
     let reason = "MCP server up: ";
     for (i, run) in unsafe_runs.iter().enumerate() {
-        let base = format!("/tmp/ht-cli-plugin-unsafe-rs/{i}");
+        let base = format!("{unsafe_base}/{i}");
         let (out, err, code) = on_state(&fixtures.states[&run.state], &base, run, false, |_| {});
         let label = format!("{:?} {:?}\n{out}{err}", run.env, run.args);
         let check = run.args.iter().position(|a| a == "--check");
-        if run.args[1] == "diff" {
+        if run.args[1] == "validate" {
+            // The server is listed as skipped, not as loaded.
+            assert!(out.contains("command \"../../x\"") || out.contains("command \\\"../../x"));
+            assert_eq!((code, err.as_str()), (0, ""), "{label}");
+        } else if run.args[1] == "validate-package" {
+            let json = run.args.iter().any(|a| a == "json");
+            let said = if json { &out } else { &err };
+            assert!(
+                said.contains("Package refused: ") && said.contains(reason) && code == 1,
+                "{label}"
+            );
+        } else if run.args[1] == "diff" {
             assert!(
                 err.contains("Package refused: ") && err.contains(reason),
                 "{label}"
@@ -4721,12 +4771,14 @@ fn plugin_library_runs_match_the_original() {
             assert!(out.contains("mcp.json: ") && code == 1, "{label}");
         }
     }
+    (handed_back, unsafe_runs.len())
 }
 
 /// Runs of plugin-library-runs.json that read `kit`, a package with an MCP server outside it:
 /// the original loads the server, this port refuses it (ADR-021).
 fn reads_the_unsafe_package(run: &ColoredStateRun) -> bool {
-    matches!(run.args[1].as_str(), "diff" | "doctor")
+    let reads = ["diff", "doctor", "validate", "validate-package"];
+    reads.contains(&run.args[1].as_str())
         && run.args[2..].iter().any(|a| a == "kit" || a == "./kit")
 }
 

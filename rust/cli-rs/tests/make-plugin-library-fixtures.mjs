@@ -1,5 +1,5 @@
 // Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
-// `add --to`) or check (`diff`, `doctor`) of
+// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`) of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -16,7 +16,7 @@
 //     sh -c 'umask 022; unset SHELL; node rust/cli-rs/tests/make-plugin-library-fixtures.mjs'
 // Names of states after the script record only these and keep the other states' runs.
 import { execFile } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -207,6 +207,40 @@ states.check = {
   ],
 };
 
+// For `validate` and `validate-package`: packages as an author has them, no plugin.
+const mcp = (mcpServers, o = {}) => JSON.stringify({ $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", mcpServers, ...o });
+const stdio = (command, o = {}) => ({ type: "stdio", command, ...o });
+const full = {
+  "plugin.json": manifest("full", { version: "weekly", color: "red", extensions: { "com.harnesstap": { sourceName: "Full Kit", skillNames: { good: "Good One" } }, "org.example": 3 } }),
+  "skills/good/SKILL.md": skill("good"), "skills/good/scripts/run.sh": "echo\n", "skills/plain/SKILL.md": "No frontmatter.\n", "skills/other/SKILL.md": skill("another"), "skills/bare/SKILL.md": "---\ndescription: x\n---\nx\n",
+  "skills/yaml/SKILL.md": "---\nname: yaml\ndescription: a: b\n---\nx\n", "skills/quiet/SKILL.md": "---\nname: quiet\n---\nx\n", "rules/tabs.md": "Tabs.\n", "instructions/x.MD": "x\n", "mcp-servers/s.json": "{}", "rules/.keep": "",
+  "mcp.json": mcp({ ok: stdio("npx", { args: ["x"] }), web: { type: "streamable-http", url: "https://example.invalid/mcp" }, here: stdio("./bin/run", { cwd: "${PLUGIN_ROOT}" }), data: stdio("npx", { cwd: "${PLUGIN_DATA}/x" }),
+    up: stdio("../x"), away: stdio("./../x"), abs: stdio("/bin/sh"), plain: { type: "sse", url: "http://example.invalid" }, odd: stdio("npx", { color: 1 }), kind: { command: "x" }, cwd: stdio("npx", { cwd: "/tmp" }) }),
+  "bin/run": "#!/bin/sh\n",
+};
+const linked = {
+  "plugin.json": manifest("linked"), "real/one/SKILL.md": skill("one"), "real/tool": "x\n", "skills/two/SKILL.md": { $link: "../../real/two.md" }, "real/two.md": skill("two"), "skills/one": { $link: "../real/one" },
+  "skills/three/SKILL.md": { $link: "../../../outside/three.md" }, "skills/gone/SKILL.md": { $link: "nowhere" }, "loop": { $link: "." },
+  "bin/in": { $link: "../real/tool" }, "bin/out": { $link: "../../outside/tool" }, "bin/abs": { $link: "/bin/sh" }, "bin/spin": { $link: "spin" }, "bin/missing": { $link: "nowhere" }, "work": { $link: "../outside" },
+  "mcp.json": mcp({ in: stdio("./bin/in"), out: stdio("./bin/out"), abs: stdio("./bin/abs"), spin: stdio("./bin/spin"), missing: stdio("./bin/missing"), none: stdio("./bin/none"), work: stdio("npx", { cwd: "./work" }), root: stdio("npx", { cwd: "${PLUGIN_ROOT}/work" }), data: stdio("npx", { cwd: "${PLUGIN_DATA}/work" }) }),
+};
+const { $schema: _, ...unmarked } = JSON.parse(manifest("unmarked"));
+states.validate = {
+  sql: "",
+  files: {
+    ...packaged("proj/full", full), ...packaged("proj/linked", linked), "proj/outside/three.md": skill("three"), "proj/outside/tool": "x\n", "proj/alias": { $link: "a" }, "proj/alias-full": { $link: "full" },
+    ...packaged("proj/a", pkgA), "proj/a.ap.json": envelope(pkgA), "proj/full.ap.json": envelope(full),
+    ...packaged("proj/unmarked", { "plugin.json": JSON.stringify(unmarked) }), ...packaged("proj/legacy", { "plugin.json": JSON.stringify({ $schema: "https://agentplugins.org/schema/v1/plugin.schema.json", ...unmarked, name: "legacy" }) }),
+    ...packaged("proj/other", { "plugin.json": JSON.stringify({ $schema: "https://example.invalid/x", ...unmarked }) }),
+    ...packaged("proj/places", { "plugin.json": manifest("places"), "skills": "x\n", "mcp.json/x": "x\n" }), ...packaged("proj/badmcp", { "plugin.json": manifest("badmcp"), "mcp.json": "{" }),
+    ...packaged("proj/oddmcp", { "plugin.json": manifest("oddmcp"), "mcp.json": mcp({}, { color: 1 }) }), ...packaged("proj/oldmcp", { "plugin.json": manifest("oldmcp"), "mcp.json": JSON.stringify({ mcpServers: { ok: { command: "npx" } } }) }),
+    ...packaged("proj/badname", { "plugin.json": manifest("Bad Name", { color: 1, extensions: 3 }), "skills": "x\n" }), ...packaged("proj/badyaml", { "plugin.json": manifest("badyaml"), "agents/x.md": "---\na: b: c\n---\nx\n" }),
+    ...packaged("proj/badjson", { "plugin.json": "{" }), ...packaged("proj/noname", { "plugin.json": "{}" }), ...packaged("proj/badunmarked", { "plugin.json": "{\"name\":\"Bad Name\"}" }), ...packaged("proj/listed", { "plugin.json": "[]" }), "proj/folder/README.md": "x\n", "proj/note.txt": "x\n", "proj/bad.zip": "x\n",
+    "proj/bad.ap.json": "{", "proj/schema.ap.json": "{\"schema\":\"x\"}", "proj/escape.ap.json": envelope({ "../x": "y" }),
+    ...packaged("proj/kit", installedKit),
+  },
+};
+
 const c = (args, env) => (env ? { args, env } : { args });
 const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
 const del = (...rest) => ["plugin", "delete", ...rest];
@@ -240,6 +274,10 @@ const checks = [
   diff("mine", "mine"), diff("mine", "mine@1.0.0"), diff("mine", "toolkit"), diff("broken", "kit"), diff("./a", "./b"), diff("a", "a.ap.json"), diff("nope", "mine"), diff("mine", "nope"), diff("bad.ap.json", "mine"),
   doctor("mine"), doctor("work"), doctor("broken"), doctor("kit"), doctor("plain"), doctor("nope"), doctor("mine", "--check", "nope"), doctor(), doctor("dup"),
 ];
+const validate = (...rest) => ["plugin", "validate", ...rest];
+const lint = (...rest) => ["plugin", "validate-package", ...rest];
+const packages = ["full", "linked", "alias", "alias-full", "a", "a.ap.json", "full.ap.json", "unmarked", "legacy", "other", "places", "badmcp", "oddmcp", "oldmcp", "badname", "badyaml", "badjson", "noname", "listed", "folder", "note.txt", "note.txt/x", "bad.zip",
+  "bad.ap.json", "schema.ap.json", "escape.ap.json", "missing", "missing.zip", "missing.ap.json", "", "../proj/a", "kit"];
 const argvs = {
   edit: [
     ...edits.map((args) => c(args)),
@@ -318,6 +356,13 @@ const argvs = {
     doctor("--check", "nope"), doctor(""), doctor("mine", "--format", "xml"), doctor("mine", "extra"), doctor("mine", "--no-interactive"), doctor("mine", "--interactive"), doctor("--no-interactive"), doctor("--list-checks"),
     doctor("mine", "--list-checks"), doctor("mine@bogus"), doctor("mine@0123456789abcdef0123456789abcdef01234567"), doctor("nope@bogus"), diff("mine@bogus", "work"), diff("mine", "work@0123456789abcdef0123456789abcdef01234567", "--format", "json"),
     ...["Nice Kit", "nope", "dup"].flatMap((name) => [["plugin", "show", name], ["plugin", "show", name, "--format", "json"], ["profile", "show", name]]),
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  validate: [
+    ...packages.flatMap((path) => [validate(path), validate(path, "--format", "json"), lint(path), lint(path, "--format", "json"), lint(path, "--strict")]),
+    ...["full", "places", "badname", "a", "missing"].flatMap((path) => [validate(path), lint(path)]).flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...["a", "unmarked", "legacy", "badname", "badunmarked", "kit"].flatMap((path) => [validate(path, "-v"), validate(path, "-v", "--format", "json"), lint(path, "--verbose"), lint(path, "--verbose", "--strict", "--format", "json")]),
+    validate("a", "--spec", "1.0.0"), validate("a", "--spec", "2.0.0"), validate("missing", "--spec", "2.0.0", "--format", "json"), validate("a", "--spec", ""),
+    validate(), lint(), validate("a", "extra"), validate("a", "--format", "xml"), lint("a", "--format", "xml"), ["plugin", "diff", "badyaml", "a"],
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
 };
 
@@ -406,7 +451,8 @@ async function worker() {
     for (const [path, content] of Object.entries(def.files ?? {})) {
       const full = join(home, path);
       mkdirSync(resolve(full, ".."), { recursive: true });
-      writeFileSync(full, content.replaceAll("$HOME", home));
+      if (content.$link) symlinkSync(content.$link, full);
+      else writeFileSync(full, content.replaceAll("$HOME", home));
     }
     await sandboxed(home, ["zzz-setup"]);
     const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
