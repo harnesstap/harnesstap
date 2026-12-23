@@ -16,10 +16,11 @@
 //! Hands back: the rest of the remote catalog, wizards and prompts, a TTY for tables, table text
 //! other than printable ASCII, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
-//! `status --format json` (the whole status payload), `status` for a profile it would dry-run,
-//! `--project`, an invalid `--format`, a full-depth `status` with Claude Code or Cursor files
-//! or user data in HOME (live harness reads), and `status --no-color` with `FORCE_COLOR` set (the status
-//! worker thread prints Node's `NO_COLOR` warning), and what `preview` lists.
+//! `status --format json` (the whole status payload),
+//! `--project`, an invalid `--format`, a full-depth `status` with Claude Code or Cursor plugins
+//! or user data in HOME, or that would record what it finds there, `status --no-color` with
+//! `FORCE_COLOR` set (the status worker thread prints Node's `NO_COLOR` warning), and what
+//! `preview` lists.
 
 use std::path::Path;
 
@@ -30,12 +31,12 @@ use emit_rs::js::{trim, truthy};
 use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use plugin_model_rs::Plugin;
 use plugin_model_rs::claude_pins::resolve_home_root;
-use plugin_model_rs::profile::{
-    active_profile_name, is_profile_plugin, list_profile_plugins, live_harness_files_in_home,
-    status_warning_before_dry_run,
-};
+use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
 use serde_json::{Value, json};
-use serializers_rs::global_profile_drift::load_global_drift;
+use serializers_rs::global_profile_drift::{
+    DriftChange, GlobalDrift, MissingRow, check_home_scan_records_nothing, live_plugins_in_home,
+    load_global_drift, missing_harness_rows,
+};
 use serializers_rs::materialize::ConflictPolicy;
 use serializers_rs::profile_apply::{
     ProfileApply, ProfileApplyError, ProfileApplyOptions, apply_profile, dry_run_profile,
@@ -46,6 +47,7 @@ use super::apply::on_conflict_error;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
+use super::pack::shell_quote;
 use super::plugin::{
     Local, filter_local, find_local, narrow, show_named, strict_format, version_label,
 };
@@ -227,13 +229,15 @@ pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     use_or_switch(call, ctx, false)
 }
 
-/// `profile status`, human output, where the original does not dry-run the active profile.
+/// `profile status`, human output. Nothing is written: a full status that would record what it
+/// finds in HOME is handed back.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
+    let full = opt_str(call, "depth") != Some("fast");
     // --format is parsed before the `try`; JSON prints the whole status payload, not ported.
     if matches!(output_format(call).ok()?, Format::Json)
         || opt_str(call, "project").is_some()
-        || status_not_ported(call, ctx, opt_str(call, "depth") != Some("fast"))
+        || status_not_ported(call, ctx, full)
     {
         return None;
     }
@@ -242,25 +246,113 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     let db = open(host)?;
-    let Some(active) = active_profile_name(ctx)? else {
-        out.info("No active profile set.");
-        return Some(out);
-    };
     let env = |n: &str| host.var(n);
-    // A tagged profile: the global apply dry run that compares files is not ported.
-    let (_, warning) = status_warning_before_dry_run(&model_ctx(&db, &env), &active).ok()??;
-    out.warn(&warning);
-    if call.opts().get("check").is_some_and(truthy) {
+    let mctx = model_ctx(&db, &env);
+    let mut warnings = Vec::new();
+    let harness = opt_str(call, "harness");
+    let drift = load_global_drift(&mctx, harness, &host.cwd()?, &mut warnings).ok()?;
+    let missing = if full {
+        check_home_scan_records_nothing(&mctx, &drift).ok()?;
+        missing_harness_rows(&mctx, &drift).ok()?
+    } else {
+        Vec::new()
+    };
+    for warning in &warnings {
+        out.stderr.push_str(&format!("{warning}\n"));
+    }
+    let in_sync = !drift.has_drift && missing.is_empty();
+    if let Some(active) = &drift.active_profile {
+        print_drift(&mut out, active, &drift, &missing);
+    } else {
+        out.info("No active profile set.");
+    }
+    if call.opts().get("check").is_some_and(truthy) && !in_sync {
         out.code = 1;
     }
     Some(out)
 }
 
+/// What `profile status` prints of an active profile.
+fn print_drift(out: &mut Printed, active: &str, drift: &GlobalDrift, missing: &[MissingRow]) {
+    if let Some(warning) = &drift.warning {
+        out.warn(warning);
+        return;
+    }
+    let name = theme().style(Token::Accent, active);
+    let use_command = format!("ht profile use {}", shell_quote(active));
+    let files = |count: usize| match count {
+        1 => "1 file differs".to_owned(),
+        _ => format!("{count} files differ"),
+    };
+    if !drift.applied {
+        out.warn(&format!(
+            "Active profile {name} has not been applied globally yet."
+        ));
+        out.hint(&format!(
+            "Run {use_command} to materialize home harness files."
+        ));
+        return;
+    }
+    if !drift.has_drift && missing.is_empty() {
+        out.success(&format!(
+            "Global harness files are in sync with profile {name}."
+        ));
+        let kept: Vec<_> = drift.changes.iter().filter(|c| c.is_kept()).collect();
+        if !kept.is_empty() {
+            let them = if kept.len() == 1 {
+                "it as it is"
+            } else {
+                "them as they are"
+            };
+            out.info(&format!(
+                "{} from the profile and apply keeps {them}:",
+                files(kept.len())
+            ));
+        }
+        for change in kept {
+            print_change(out, change);
+        }
+        return;
+    }
+    out.warn(&format!(
+        "Global harness files are out of sync with profile {name}."
+    ));
+    if !drift.stack_in_sync {
+        out.info("Profile stack changed since the last global apply.");
+    }
+    if !drift.changes.is_empty() {
+        out.info(&format!("{} on disk.", files(drift.changes.len())));
+        for change in &drift.changes {
+            print_change(out, change);
+        }
+    }
+    for row in missing {
+        let harness = platforms_rs::get_platform(row.harness).map_or(row.harness, |p| p.name);
+        let id = &row.id;
+        out.info(&match row.kind {
+            "plugin" => format!("Plugin {id} is not installed in {harness}."),
+            _ => format!("MCP server {id} is missing or different in {harness}."),
+        });
+    }
+    out.hint(&format!(
+        "Run {use_command} to refresh global harness files."
+    ));
+}
+
+/// A changed file, and why apply keeps it (`keptStatusReason`).
+fn print_change(out: &mut Printed, change: &DriftChange) {
+    out.log(&match change.removal_group {
+        None => format!("  {}", change.path),
+        Some("owned_modified") => format!("  {}   you changed it", change.path),
+        Some(_) => format!("  {}   not made by HarnessTap", change.path),
+    });
+}
+
 /// Whether `detectGlobalProfileStatus` may print or read what is not ported, whatever the
 /// active profile: `HARNESSTAP_STATUS_CACHE_DEBUG`, `--no-color` with `FORCE_COLOR` (it sets
 /// NO_COLOR, and the status worker thread then warns about FORCE_COLOR), and at `full` depth
-/// the live Claude Code and Cursor files (installed plugins, MCP servers, Cursor's user data,
-/// Cursor's own skills, which may print a collision warning).
+/// Claude Code's and Cursor's plugins, Cursor's user data and its own skills, which may print a
+/// collision warning.
 pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> bool {
     let host = ctx.host;
     if host.var("HARNESSTAP_STATUS_CACHE_DEBUG").as_deref() == Some("1") {
@@ -274,10 +366,7 @@ pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> boo
     {
         return true;
     }
-    if !full {
-        return false;
-    }
-    live_harness_files_in_home(&resolve_home_root(ctx))
+    full && live_plugins_in_home(&resolve_home_root(ctx))
 }
 
 /// `profile preview [name]` (`previewProfileApply`) for a profile the library does not hold, or

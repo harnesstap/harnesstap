@@ -27,6 +27,7 @@ use ui_rs::Token;
 
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
+use super::pack::shell_quote;
 use super::profile::status_not_ported;
 use super::resource::{quote_name, wizard};
 use super::scan::library;
@@ -315,19 +316,6 @@ fn may_prompt(call: &ActionCall, ctx: &Ctx) -> bool {
             || (host.stdin_is_tty() && host.stdout_is_tty()))
 }
 
-/// `hintToken` (`src/copy/cli.ts`).
-fn hint_token(value: &str) -> String {
-    let plain = !value.is_empty()
-        && value
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "_./:@+=,-".contains(c));
-    if plain {
-        value.to_owned()
-    } else {
-        quote_name(value)
-    }
-}
-
 /// `profile create <name>` without a source and without `--use`.
 pub(super) fn profile_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // parseOutputFormat throws before getDb, into the action's `ui.danger`.
@@ -443,8 +431,8 @@ pub(super) fn profile_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if enable {
                 out.hint(&format!(
                     "Switch to it with ht profile use {} or ht {}",
-                    hint_token(name),
-                    hint_token(name)
+                    shell_quote(name),
+                    shell_quote(name)
                 ));
             }
             out
