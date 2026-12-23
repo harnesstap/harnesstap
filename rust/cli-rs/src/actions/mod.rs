@@ -36,6 +36,7 @@ mod mirror;
 mod pack;
 mod plugin;
 mod plugin_add;
+mod plugin_catalog;
 mod plugin_check;
 mod plugin_edit;
 mod plugin_from_source;
@@ -174,8 +175,24 @@ pub fn run(
         ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
         ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),
+        ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
+        ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args, shown }),
+        ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args, shown }),
+        ["plugin", "catalog", "connect"] => plugin_catalog::connect(call),
+        ["plugin", "catalog", "disconnect"] => {
+            plugin_catalog::disconnect(call, &Ctx { host, args, shown })
+        }
         ["plugin", "catalog", "register"] => {
-            plugin::catalog_register(call, &Ctx { host, args, shown })
+            plugin_catalog::register(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "unregister"] => {
+            plugin_catalog::unregister(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "registered"] => {
+            plugin_catalog::registered(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "bindings"] => {
+            plugin_catalog::bindings(call, &Ctx { host, args, shown })
         }
         ["environment", "edit"] => environment::edit(call, &Ctx { host, args, shown }),
         ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),

@@ -1,5 +1,5 @@
 // Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
-// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`) of
+// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`), and `auto-update` and `catalog`, of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -241,12 +241,50 @@ states.validate = {
   },
 };
 
+// For `auto-update` and `catalog`: a config with comments and other keys, one the original only
+// half understands, one it can't parse, and none at all.
+const goesTo = (tag, org, catalog) => insert("plugin_publish_targets", { plugin_id: P(tag), org_slug: org, catalog_slug: catalog, created_at: AT });
+const bound = [library, goesTo("MIN", "beta", "tools"), goesTo("MIN", "acme", "internal"), goesTo("MIN", "gone", "away"), goesTo("CLM", "gone", "away")].join("\n");
+states.catalog = {
+  sql: bound,
+  files: {
+    ".harnesstap/config.jsonc": `{
+  // kept only by the parser
+  "updates": { "mode": "install", "frequency": "weekly", "extra": 1 },
+  "plugins": { "refreshMaxAgeHours": 3, },
+  "catalog": {
+    "cloudBaseUrl": "https://cloud.example.invalid//",
+    "connectedOrgs": [" Acme ", "beta", "acme", "HarnessTap-Cloud", "", 7],
+    "connectedPlugins": ["acme/internal/web", "acme//internal/web", "beta/tools/x"],
+    "publicCatalog": false,
+    "other": true,
+    "registered": [{ "org": "Beta", "catalog": "Tools", "account": " me " }, { "org": "acme", "catalog": "internal" }, { "org": "acme", "catalog": "Alpha" }, { "org": "ACME", "catalog": "internal", "account": "late" }, { "org": 3, "catalog": "x" }, null],
+  },
+}
+`,
+  },
+};
+states.catalogodd = {
+  sql: bound,
+  files: { ".harnesstap/config.json": JSON.stringify({ z: 1, catalog: { cloudBaseUrl: " ", connectedOrgs: ["acme"], connectedPlugins: ["acme/web"], publicCatalog: "no", registered: [{ org: "acme", catalog: "internal" }] }, updates: { mode: "never", frequency: 3, prompted: "yes" }, a: { b: [] } }) },
+};
+states.catalogbad = { sql: bound, files: { ".harnesstap/config.jsonc": "{ \"catalog\": ", ".harnesstap/config.json": JSON.stringify({ catalog: { connectedOrgs: ["acme"] } }) } };
+states.catalognone = { sql: bound, files: {} };
+
 const c = (args, env) => (env ? { args, env } : { args });
 const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
 const del = (...rest) => ["plugin", "delete", ...rest];
 const cut = (...rest) => ["plugin", "cut", ...rest];
 const fork = (...rest) => ["plugin", "fork", ...rest];
 const back = (...rest) => ["plugin", "rollback", ...rest];
+const cat = (...rest) => ["plugin", "catalog", ...rest];
+const bind = (...rest) => cat("bindings", ...rest);
+const auto = (...rest) => ["plugin", "auto-update", ...rest];
+const settled = [
+  auto(), auto("--format", "json"), auto("--mode", "off"), auto("--mode", "install", "--format", "json"), cat("list"), cat("list", "--format", "json"), cat("registered"), cat("registered", "--format", "json"),
+  cat("disconnect", "org", "Beta"), cat("disconnect", "plugin", "acme/internal/web"), cat("disconnect", "plugin", "bad"), cat("register", "acme/internal"), cat("register", "me@New/One"), cat("register", "new/one", "--format", "json"), cat("register", "bad"),
+  cat("unregister", "acme/internal"), cat("unregister", "no/such", "--format", "json"), bind("mine"), bind("mine", "--format", "json"), bind("mine", "--clear"), bind("mine", "--add", "new/one"), bind("mine", "--remove", "gone/away"),
+];
 // One run of each outcome, also recorded in color.
 const shown = [
   del("mine"), del("nope"), del(), cut("mine", "--version", "3.0.0"), cut("toolkit", "--version", "3.0.0"), cut("mine", "--version", "x"),
@@ -364,6 +402,29 @@ const argvs = {
     validate("a", "--spec", "1.0.0"), validate("a", "--spec", "2.0.0"), validate("missing", "--spec", "2.0.0", "--format", "json"), validate("a", "--spec", ""),
     validate(), lint(), validate("a", "extra"), validate("a", "--format", "xml"), lint("a", "--format", "xml"), ["plugin", "diff", "badyaml", "a"],
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  catalog: [
+    ...settled, ...settled.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...[cat("ls"), cat("list", "--base-url", "https://x.invalid///", "--format", "json"), cat("list", "--base-url", " "), cat("list", "extra"),
+      cat("connect"), cat("connect", "org"), cat("connect", "plugin"), cat("connect", "team", "x"), cat("connect", "org", ""), cat("disconnect"), cat("disconnect", "org"), cat("disconnect", "plugin", ""), cat("disconnect", "team", "x"),
+      cat("disconnect", "org", " HarnessDeck-Cloud "), cat("disconnect", "org", "harnesstap-cloud"), cat("disconnect", "org", "7"), cat("disconnect", "plugin", "/beta/tools/x/"), cat("disconnect", "plugin", "Acme/internal/web"),
+      cat("register", "acme/internal", "--account", " bob "), cat("register", "acme/internal", "--account", " "), cat("register", "beta/tools", "--account", "bob"), cat("register", "zed@Acme/New", "--account", "bob", "--format", "json"),
+      cat("register", "a@b@acme/x"), cat("register", " @acme/x"), cat("register", "acme/x", "--account", "a/b"), cat("register", "acme/x", "--account", "a@b"), cat("register", "\u00c9quipe/z"), cat("register"), cat("register", ""),
+      cat("unregister", "bob@beta/tools"), cat("unregister", "acme/internal", "--format", "json"), cat("unregister", "acme"), cat("unregister"),
+      bind("mine", "--add", "acme/internal", "--add", "new/one", "--add", "New/One"), bind("mine", "--add", "new/one", "--account", "bob", "--format", "json"), bind("mine", "--add", "acme/internal", "--account", "bob"),
+      bind("mine", "--add", "new/one", "--add", "bad", "--add", "new/two"), bind("mine", "--add", "new/one", "--add", "bad", "--format", "json"), bind("mine", "--add", "acme/internal", "--add", "bad"),
+      bind("mine", "--remove", "gone/away", "--remove", "acme/internal", "--remove", "beta/tools"), bind("mine", "--remove", "gone/away", "--remove", "bad"), bind("mine", "--remove", "no/such", "--format", "json"),
+      bind("mine", "--clear", "--format", "json"), bind("mine", "--clear", "--add", "a/b"), bind("mine", "--clear", "--add", "a/b", "--remove", "a/b", "--format", "json"), bind("mine", "--add", "a/b", "--remove", "a/b"),
+      bind("--clear"), bind("--add", "a/b"), bind("", "--remove", "a/b"), bind(), bind("", "--format", "json"), bind("--interactive"), bind("mine", "--interactive"), bind("nope"), bind("nope", "--clear", "--format", "json"),
+      bind("work"), bind("work", "--add", "beta/tools"), bind("calm"), bind("calm", "--format", "json"), bind("mine@1.0.0"), bind(P("MIN")), bind("caf\u00e9", "--clear"), bind("shared", "--add", "acme/internal"), bind("mine", "extra"),
+      ["plugin", "catalog"], ["plugin", "catalog", "nope"], ["plugin", "catalog", "--format", "json"]],
+    ...["list", "registered"].map((name) => cat(name, "--format", "xml")), cat("register", "a/b", "--format", "xml"), cat("unregister", "a/b", "--format", "xml"), bind("mine", "--clear", "--format", "xml"),
+    c(cat("list"), { HARNESSTAP_CLOUD_URL: "http://local.invalid//" }), c(cat("list"), { HARNESSTAP_CLOUD_URL: " " }), c(cat("list", "--base-url", "https://x.invalid"), { HARNESSTAP_CLOUD_URL: "http://local.invalid" }),
+    ...[auto("--mode", "nope"), auto("--mode", "nope", "--frequency", "nope", "--format", "json"), auto("--frequency", "nope"), auto("--mode", "off", "--frequency", "nope"), auto("--mode", ""), auto("--format", "xml"), auto("--mode", "off", "--format", "xml"),
+      auto("--mode", "notify"), auto("--mode", "install", "--frequency", "hourly"), auto("--frequency", "daily", "--format", "json"), auto("extra")],
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  ...Object.fromEntries(["catalogodd", "catalogbad", "catalognone"].map((state) => [state, [
+    ...settled, bind("mine", "--add", "acme/internal", "--add", "acme/internal"), bind("work"), cat("disconnect", "org", "acme"), cat("unregister", "acme/internal"), cat("disconnect", "plugin", "a/b/c"), auto("--frequency", "hourly"),
+  ].map((args) => c(args))])),
 };
 
 function normHome(text, home) {
