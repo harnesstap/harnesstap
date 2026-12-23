@@ -1,4 +1,5 @@
-// Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`) of
+// Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
+// `add --to`) of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -121,6 +122,30 @@ states.edit = {
   ],
 };
 
+// For `add --to`: a marketplace in each place the original looks for one.
+const listing = (...names) => JSON.stringify({ name: "x", plugins: names.map((name) => ({ name, source: "./x" })) });
+const registered = ["market-a", "bare", "elsewhere", "cloned", "broken", "unlisted", "both", "old", "org/tools"];
+states.add = {
+  sql: editing,
+  files: {
+    ...states.lib.files,
+    ".harnesstap/config.jsonc": JSON.stringify({ plugins: { marketplaces: registered.map((name) => ({ name, url: `https://example.invalid/${name}.git`, platforms: ["claude-code"] })) } }),
+    ".harnesstap/cache/marketplaces/market-a/catalog.json": JSON.stringify(catalog),
+    ".harnesstap/cache/marketplaces/cloned/marketplace.json": listing("one"),
+    ".harnesstap/cache/marketplaces/broken/.claude-plugin/marketplace.json": "{", ".harnesstap/cache/marketplaces/broken/.cursor-plugin/marketplace.json": listing("one"),
+    ".harnesstap/cache/marketplaces/unlisted/marketplace.json": "{}",
+    ".harnesstap/cache/marketplaces/both/marketplace.json": listing("one"), ".harnesstap/cache/marketplaces/both/catalog.json": JSON.stringify({ ...catalog, warnings: [] }),
+    ".harnesstap/cache/marketplaces/old/catalog.json": JSON.stringify({ plugins: catalog.plugins }),
+    ".claude/plugins/marketplaces/hosted/.claude-plugin/marketplace.json": listing("one"),
+    ".claude/plugins/known_marketplaces.json": JSON.stringify({ elsewhere: { source: { source: "github", repo: "acme/else" }, installLocation: "$HOME/clones/else" }, hosted: { installLocation: "$HOME/gone" } }),
+    "clones/else/.github/plugin/marketplace.json": listing("one"),
+  },
+  setup: [
+    ["plugin", "cut", "mine", "--version", "1.1.0"], ["plugin", "edit", "mine", "--add", "plain", "--type", "plugin"],
+    ["profile", "use", "work", "--harness", "claude-code,cursor"],
+  ],
+};
+
 const c = (args, env) => (env ? { args, env } : { args });
 const on = (level) => ({ NO_COLOR: null, FORCE_COLOR: level });
 const del = (...rest) => ["plugin", "delete", ...rest];
@@ -142,6 +167,11 @@ const edits = [
   edit("mine", "--profile"), edit("mine", "--no-profile"), edit("mine", "--profile", "--dry-run"), edit("mine", "--environment", "prod"), edit("mine", "--clear-environment"),
   edit("mine", "--environment", "prod", "--dry-run"), edit("mine", "--environment", "nope"), edit("mine"), edit("nope"), edit("toolkit"), applied("swap.json"), applied("swap.json", "--dry-run"),
   edit("child", "--hide", "skill:lint"), edit("mine", "--hide", "skill:lint"), edit("nope", "--hide", "skill:lint"),
+];
+const to = (ref, ...rest) => ["plugin", "add", ref, "--to", "mine", ...rest];
+const adds = [
+  to("iced"), to("web@market-a"), to("nope@market-a"), to("web@market-b"), ["plugin", "add", "iced", "--to", "nope"], ["plugin", "add", "iced"],
+  ["plugin", "add", "iced", "--layer", "mine"], ["plugin", "add", "iced", "--layer", "nope"], to("iced", "--format", "xml"),
 ];
 const argvs = {
   edit: [
@@ -192,6 +222,19 @@ const argvs = {
     ...[back("mine", "--to", "1.1.0", "--yes"), back("mine", "--to", "1.0.0", "-y", "--format", "json"), back("mine", "--to", "2.0.0", "--yes"), back("mine", "--to", "1.0.0", "--yes", "--format", "xml"),
       back("mine@1.0.0", "--to", "1.1.0", "--yes"), back("calm", "--to", "1.0.0", "--yes"), back("calm", "--to", "1.0.0", "--no-interactive"), back("plain", "--to", "0.1.0", "--yes"),
       back("iced", "--to", "1.0.0", "--yes"), back("shared", "--to", "1.2.0", "--yes"), back("My Tools", "--to", "1", "--yes"), back("mine"), back("mine", "--to", "", "--yes"), back("mine", "--to", "^1.0.0", "--yes")],
+  ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  add: [
+    ...adds.map((args) => c(args)),
+    ...adds.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
+    ...adds.slice(0, -1).map((args) => c([...args, "--format", "json"])),
+    ...["plain", "mine", "nowhere", "acme/internal/shared", "acme/tool", "https://github.com/acme/tool.git", "git@github.com:acme/tool.git", "./local/kit", "../kit", " iced ", "", "@market-a", "iced@", "a@b@market-a",
+      "one@bare", "one@hosted", "two@hosted", "one@elsewhere", "two@elsewhere", "one@cloned", "two@cloned", "one@broken", "two@broken", "one@unlisted", "one@both", "web@both", "two@both", "one@old", "one@org/tools",
+      "one@m", "one@ecc", "one@cursor-public", "one@claude-plugins-official", "one@My Market", "twice@market-a", "caf\u00e9"].map((ref) => to(ref)),
+    ...["child", "toolkit", "shared", "iced", "calm", "work", "mine@1.1.0", "mine@^1.0.0", P("MIN"), " mine ", "My Tools", "caf\u00e9", "legacy"].map((name) => ["plugin", "add", "legacy", "--to", name]),
+    ...[["plugin", "add"], ["plugin", "add", "--to", "mine"], ["plugin", "add", "kit@market-a"], ["plugin", "add", ""], ["plugin", "add", "org/catalog/name"], ["plugin", "add", "https://gitlab.com/acme/tool"],
+      ["plugin", "add", "iced", "--to", ""], ["plugin", "add", "iced", "--to", " "], ["plugin", "add", "iced", "--layer", ""], ["plugin", "add", "iced", "--to", "", "--layer", "mine"], ["plugin", "add", "iced", "--to", "calm", "--layer", "mine"],
+      ["plugin", "add", "iced", "--layer", "mine", "--format", "json"], ["plugin", "add", "iced", "--layer", "mine", "--format", "xml"], ["plugin", "add", "iced", "extra", "--to", "mine"], ["plugin", "add", "iced", "--format", "xml"],
+      to("iced", "--force-remove"), to("iced", "--no-interactive"), to("iced", "--sync")],
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
 };
 
@@ -280,7 +323,7 @@ async function worker() {
     for (const [path, content] of Object.entries(def.files ?? {})) {
       const full = join(home, path);
       mkdirSync(resolve(full, ".."), { recursive: true });
-      writeFileSync(full, content);
+      writeFileSync(full, content.replaceAll("$HOME", home));
     }
     await sandboxed(home, ["zzz-setup"]);
     const db = new DatabaseSync(join(home, ".harnesstap", "harnesstap.db"));
