@@ -4,21 +4,20 @@
 //! in `services/profile-commands.ts`, then the hint of `maybePromptProfileEnable`) and the
 //! refusals of `profile delete` (`deleteProfileCommand`). The writes run in one transaction on
 //! the library `scan::library` opens, committed only when Rust prints the outcome.
-//! `--from` goes to `add::plugin_create_from`. Hands back: `--compose`, `--from-home`, `--from-project` and `--use`,
-//! `plugin create --on-conflict replace` of an existing plugin, a `profile create` that may
+//! `--from` goes to `add::plugin_create_from`. Hands back: `--compose`, `--from-home`, `--from-project` and `--use`, a `profile create` that may
 //! prompt, has `--harness`, reads what `profile status` does not port, or whose active
 //! profile after the write is this one or a profile the status would dry-run, and `profile delete` of a profile it finds or with an
 //! invalid `--format` (thrown past the action).
 //! `plugin from-project <name>` (`handlePluginFromProjectCommand`, `createPluginFromProject` in
-//! `services/plugin-from-project.ts`): a new plugin, and "already exists" for an existing one
-//! with nothing to import; the conflict preview and prompt and the name wizard hand back.
+//! `services/plugin-from-project.ts`): a new plugin, and the refusal of an existing one;
+//! the conflict prompt and the name wizard hand back.
 
 use emit_rs::js::{trim, truthy};
 use models_rs::resource::ConflictPolicy;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin};
 use plugin_model_rs::{
-    CreatePluginInput, add_resource_to_plugin, create_plugin, get_plugin, get_plugin_by_name,
-    resolve_plugin_selector, set_plugin_tags,
+    CreatePluginInput, add_resource_to_plugin, create_plugin, delete_plugin, get_plugin,
+    get_plugin_by_name, get_plugin_resources, resolve_plugin_selector, set_plugin_tags,
 };
 use serde_json::{Value, json};
 use serializers_rs::scan_persist::{PersistScanOptions, persist_merged_project_scan};
@@ -96,31 +95,28 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             tags.push(PROFILE_TAG.to_owned());
         }
         // getPluginByName(name, "") reads the latest version, as it does here.
-        if get_plugin_by_name(&mctx, name, Some(version))
-            .ok()?
-            .is_some()
-        {
-            let refusal = match opt_str(call, "onConflict").filter(|v| !v.is_empty()) {
-                None => None,
-                Some(value) => match value {
-                    // deletePlugin, then create: not ported.
-                    "replace" | "overwrite" => return None,
-                    "skip" | "ignore" | "prompt" | "cancel" | "fail" | "merge" => None,
-                    _ => Some(format!(
-                        "Invalid --on-conflict value: {value}. Use replace, skip, prompt, cancel or merge."
-                    )),
-                },
-            };
-            let out = match refusal {
-                Some(message) => fail(&message, &[]),
-                None => fail(
+        let existing = get_plugin_by_name(&mctx, name, Some(version)).ok()?;
+        let on_conflict = opt_str(call, "onConflict").filter(|v| !v.is_empty());
+        if existing.is_some() && !matches!(on_conflict, Some("replace" | "overwrite")) {
+            let out = match on_conflict {
+                None | Some("skip" | "ignore" | "prompt" | "cancel" | "fail" | "merge") => fail(
                     &format!("A plugin named {} already exists.", quote_name(name)),
                     &["Use --on-conflict replace to replace it."],
+                ),
+                Some(value) => fail(
+                    &format!(
+                        "Invalid --on-conflict value: {value}. Use replace, skip, prompt, cancel or merge."
+                    ),
+                    &[],
                 ),
             };
             return answer(ctx, out);
         }
+        // One transaction: when the creation fails, the plugin it replaces stays.
         let tx = db.conn.unchecked_transaction().ok()?;
+        if let Some(existing) = existing {
+            delete_plugin(&mctx, &existing.id).ok()?;
+        }
         let plugin = create_plugin(
             &mctx,
             &CreatePluginInput {
@@ -184,24 +180,57 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
     let harness = opt_str(call, "harness").filter(|s| !s.is_empty());
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        if get_plugin(&mctx, name).ok()?.is_some() {
-            // `previewPluginFromProject`: a scan with nothing to import throws in
-            // `createPluginFromProject`; the conflict preview and its prompt are not ported.
-            let (harness, plugin) = scan_project_with_plugin_source(&mctx, &root, harness).ok()?;
-            let empty = harness.iter().all(|r| r.resources.is_empty())
-                && plugin.iter().all(|i| {
-                    i.get("resources")
-                        .and_then(Value::as_array)
-                        .is_some_and(Vec::is_empty)
-                });
-            return empty.then(|| thrown(&format!("Plugin already exists: {name}")));
+        if let Some(existing) = get_plugin(&mctx, name).ok()? {
+            // `previewPluginFromProject`; its prompt is not ported.
+            let (harness, plugin) = match scan_project_with_plugin_source(&mctx, &root, harness) {
+                Ok(scan) => scan,
+                Err(error) => return answer(ctx, unknown_harness(harness, &error)?),
+            };
+            let mut scanned: Vec<&Value> = harness.iter().flat_map(|r| &r.resources).collect();
+            for result in &plugin {
+                scanned.extend(result.get("resources")?.as_array()?);
+            }
+            let held = get_plugin_resources(&mctx, &existing.id).ok()?;
+            let (mut conflicts, mut new) = (0, 0);
+            for one in scanned {
+                let field = |key: &str| one.get(key).and_then(Value::as_str);
+                let (kind, title, content) = (field("type")?, field("name")?, field("content")?);
+                match held
+                    .iter()
+                    .find(|r| r.resource.name == title && r.resource.resource_type == kind)
+                {
+                    Some(held) if held.resource.content != content => conflicts += 1,
+                    Some(_) => {}
+                    None => new += 1,
+                }
+            }
+            if conflicts + new == 0 {
+                return answer(ctx, thrown(&format!("Plugin already exists: {name}")));
+            }
+            let format = match output_format(call) {
+                Ok(format) => format,
+                Err(printed) => return answer(ctx, printed),
+            };
+            if wizard(ctx, matches!(format, Format::Json)) {
+                return None;
+            }
+            let parts: Vec<String> = [(conflicts, "conflicting resource"), (new, "new resource")]
+                .into_iter()
+                .filter(|(n, _)| *n > 0)
+                .map(|(n, what)| count(n, what))
+                .collect();
+            let message = format!(
+                "Plugin \"{name}\" already exists with {}. Use --interactive to resolve conflicts.",
+                parts.join(" and ")
+            );
+            return answer(ctx, fail(&message, &[]));
         }
         // The success line is `ui` only: a colored run Rust cannot style hands back unwritten.
         if !ctx.answers(uncolored()) {
             return None;
         }
         let tx = db.conn.unchecked_transaction().ok()?;
-        let resources = persist_merged_project_scan(
+        let persisted = persist_merged_project_scan(
             &mctx,
             &root,
             harness,
@@ -210,9 +239,11 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
                 namespace: Some(name),
                 origin_ref: Some(&root),
             },
-        )
-        .ok()?
-        .resources;
+        );
+        let resources = match persisted {
+            Ok(persisted) => persisted.resources,
+            Err(error) => return unknown_harness(harness, &error.to_string()),
+        };
         let description = opt_str(call, "description")
             .map_or_else(|| format!("Inferred from {root}"), str::to_owned);
         let plugin = create_plugin(
@@ -236,6 +267,12 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
         tx.commit().ok()?;
         Some(out)
     })
+}
+
+/// What a scan for a `--harness` the registry lacks throws; other scan errors hand back.
+fn unknown_harness(harness: Option<&str>, error: &str) -> Option<Printed> {
+    let message = format!("{} platform not found in registry", harness?);
+    (error == format!("Error: {message}")).then(|| thrown(&message))
 }
 
 /// The output, when Rust prints it; `None` rolls back and removes a database this run made.
