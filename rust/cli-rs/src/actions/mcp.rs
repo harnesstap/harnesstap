@@ -99,10 +99,22 @@ pub(crate) fn undriven(text: &str) -> String {
     out
 }
 
+/// `text` with each character [`drives_terminal`] finds written as `\u{..}`: what an untrusted
+/// file says can then be shown.
+pub(super) fn visible(text: &str) -> String {
+    text.chars().fold(String::new(), |mut out, c| {
+        match drives_terminal(c.encode_utf8(&mut [0; 4])) {
+            true => out.extend(c.escape_unicode()),
+            false => out.push(c),
+        }
+        out
+    })
+}
+
 /// Whether registry text can go in a command to paste, in any shell: only characters that need
 /// no quotes. What `shellQuote` quotes is not safe everywhere (`$`, a backtick and `!` in a POSIX
 /// shell, `%` in cmd, `\"` and smart quotes in PowerShell).
-fn shell_safe(text: &str) -> bool {
+pub(super) fn shell_safe(text: &str) -> bool {
     text.bytes()
         .all(|b| b.is_ascii_alphanumeric() || b"_./:@+=,-".contains(&b))
 }

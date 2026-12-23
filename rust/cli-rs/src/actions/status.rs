@@ -5,9 +5,12 @@
 //! `renderProjectStatusHuman` or `projectStatusPayloadToJson` (`src/ui/project-status-render.ts`),
 //! and `--check`.
 //!
+//! Human output writes special characters as `\u{..}`, and suggests no command with a root that
+//! needs quoting (ADR-023).
+//!
 //! Only reads (besides creating the database, as `getDb` does). Handed back to the original:
-//! a project to move to its git origin, whatever the original throws on (an unreadable lockfile,
-//! a plugin that does not merge), a scanned resource it would show with a missing or non-string
+//! a project to move to its git origin, whatever else the original throws on (YAML it cannot
+//! parse, a plugin that does not merge), a scanned resource it would show with a missing or non-string
 //! field, a held plugin source scan, a date it prints in a local time zone, and a pin table that
 //! is not plain ASCII.
 
@@ -40,6 +43,8 @@ use serializers_rs::scanner::{
 use super::audit::count;
 use super::environment::read_active_name;
 use super::harness::{ctx as model_ctx, open};
+use super::lock::unreadable;
+use super::mcp::{shell_safe, visible};
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
 use super::table::{printable, render_table};
@@ -397,12 +402,14 @@ fn resolved_section(
 }
 
 /// The lock section: `compareLockToResolution`, or everything removed when the locked root no
-/// longer resolves. `Some(None)` without a lockfile; `None` when it cannot be read.
-fn lock_section(model: &models_rs::Ctx, root: &str) -> Option<Option<LockDrift>> {
-    let Some(lock) = lockfile_rs::read_lockfile(root).ok()? else {
-        return Some(None);
+/// longer resolves. `Ok(None)` without a lockfile; an unreadable one ends the command.
+fn lock_section(model: &models_rs::Ctx, root: &str) -> Option<Result<Option<LockDrift>, Printed>> {
+    let lock = match lockfile_rs::read_lockfile(root) {
+        Ok(Some(lock)) => lock,
+        Ok(None) => return Some(Ok(None)),
+        Err(e) => return unreadable(&e, root).map(Err),
     };
-    Some(Some(
+    Some(Ok(Some(
         match resolve_composition(model, std::slice::from_ref(&lock.root), None) {
             Ok(result) => lockfile_rs::compare_lock_to_resolution(&lock, &result).ok()?,
             Err(_) => LockDrift {
@@ -413,7 +420,7 @@ fn lock_section(model: &models_rs::Ctx, root: &str) -> Option<Option<LockDrift>>
                 root: lock.root,
             },
         },
-    ))
+    )))
 }
 
 /// `readUpstreamCheckSummary()`.
@@ -507,14 +514,14 @@ struct Payload {
     updates: Updates,
 }
 
-/// `buildProjectStatusPayload`.
+/// `buildProjectStatusPayload`. `Err` is what the original throws, printed.
 fn payload(
     model: &models_rs::Ctx,
     env: &dyn db_rs::paths::Env,
     root: &str,
     identity: &Identity,
     project: Option<&Project>,
-) -> Option<Payload> {
+) -> Option<Result<Payload, Printed>> {
     let (git_origin, git_origin_raw) = match identity {
         Identity::Origin {
             git_origin,
@@ -569,14 +576,20 @@ fn payload(
         });
     }
     let (resolved, pins) = resolved_section(model, &plugin_ids)?;
-    Some(Payload {
+    let drift = match project {
+        Some(p) => Some(drift(model, root, &p.id)?),
+        None => None,
+    };
+    let scan = assess(model, root)?;
+    let lock = match lock_section(model, root)? {
+        Ok(lock) => lock,
+        Err(printed) => return Some(Err(printed)),
+    };
+    Some(Ok(Payload {
         root: root.to_owned(),
         git_origin,
         git_origin_raw,
-        project: match project {
-            Some(p) => Some(drift(model, root, &p.id)?),
-            None => None,
-        },
+        project: drift,
         environment_cascade: environment_cascade.into(),
         environment_vars: cascade.vars.len(),
         environment_secrets: cascade.secret_refs.len(),
@@ -584,10 +597,10 @@ fn payload(
         applied,
         resolved,
         pins,
-        scan: assess(model, root)?,
-        lock: lock_section(model, root)?,
+        scan,
+        lock,
         updates: updates(model)?,
-    })
+    }))
 }
 
 /// `ui.subheader(title)`, then `kvBlock(rows, { keyWidth: 14 })`.
@@ -633,14 +646,16 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
         ],
     );
     let profile = &payload.profile;
+    let active = profile.active.as_deref().map(visible);
+    let warning = profile.warning.as_deref().map(visible);
     let stack = profile
         .stack
         .as_ref()
         .filter(|(_, summary)| !summary.is_empty())
         .map(|(n, summary)| count_line(*n, summary));
     let updates = payload.updates.line();
-    let mut rows = vec![("Active", profile.active.as_deref().unwrap_or("(none)"))];
-    match (&profile.warning, &stack) {
+    let mut rows = vec![("Active", active.as_deref().unwrap_or("(none)"))];
+    match (&warning, &stack) {
         (Some(warning), _) => rows.push(("Warning", warning)),
         (None, Some(stack)) => rows.push(("Stack", stack)),
         (None, None) => {}
@@ -653,7 +668,10 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
         out.info("  Run `ht apply <plugin>`");
     }
     for row in &payload.applied {
-        let label = theme().style(Token::Accent, &format!("{}@{}", row.name, row.version));
+        let label = theme().style(
+            Token::Accent,
+            &visible(&format!("{}@{}", row.name, row.version)),
+        );
         out.log(&format!(
             "  {label}  {}",
             count_line(row.resources.0, &row.resources.1)
@@ -729,7 +747,7 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
                     "" => ": ",
                     c => c,
                 };
-                [&pin.reference, constraint, pin.status].map(str::to_owned)
+                [&pin.reference, constraint, pin.status].map(visible)
             })
             .collect();
         if !rows.iter().flatten().all(|c| printable(c)) {
@@ -745,15 +763,18 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
     if let Some(lock) = payload.lock.as_ref().filter(|l| l.drift) {
         out.log(&render_subheader(&theme(), "LOCKFILE"));
         for c in &lock.changes {
-            out.log(&format!("  {}  {} → {}", c.name, c.locked, c.resolved));
+            let line = format!("  {}  {} → {}", c.name, c.locked, c.resolved);
+            out.log(&visible(&line));
         }
         for name in &lock.added {
-            out.log(&format!("  {name}  (added)"));
+            out.log(&visible(&format!("  {name}  (added)")));
         }
         for name in &lock.removed {
-            out.log(&format!("  {name}  (removed)"));
+            out.log(&visible(&format!("  {name}  (removed)")));
         }
-        out.info(&format!("  hint: ht apply {} --update", lock.root));
+        if shell_safe(&lock.root) && !lock.root.starts_with('-') {
+            out.info(&format!("  hint: ht apply {} --update", lock.root));
+        }
     }
     Some(out)
 }
@@ -881,7 +902,7 @@ fn check_tracked(payload: &Payload, json_out: bool) -> Option<Printed> {
     if let Some(lock) = lock_drift {
         lines.push(format!(
             "Lock drift detected for root {} ({}).",
-            lock.root,
+            visible(&lock.root),
             count(lock.changes.len(), "version change")
         ));
     }
@@ -925,7 +946,10 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let tracked = find_project_for_root(&model, &identity)?.ok()?;
         if check {
             if let Some(project) = &tracked {
-                let payload = payload(&model, &env, &root, &identity, Some(project))?;
+                let payload = match payload(&model, &env, &root, &identity, Some(project))? {
+                    Ok(payload) => payload,
+                    Err(printed) => return Some(printed),
+                };
                 return check_tracked(&payload, json_out);
             }
             if json_out {
@@ -945,7 +969,10 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Some(project) => Some(project),
             None => get_project_by_local_path(&model, &cwd, &root).ok()?,
         };
-        let payload = payload(&model, &env, &root, &identity, project.as_ref())?;
+        let payload = match payload(&model, &env, &root, &identity, project.as_ref())? {
+            Ok(payload) => payload,
+            Err(printed) => return Some(printed),
+        };
         if json_out {
             json(&payload)
         } else {

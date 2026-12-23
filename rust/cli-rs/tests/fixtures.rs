@@ -2531,7 +2531,53 @@ fn tracked_status_runs_match_the_original() {
         include_str!("fixtures/status-tracked-runs.json"),
         "/tmp/ht-cli-status-tracked-rs",
     );
-    assert_eq!(counts, (162, 45));
+    assert_eq!(counts, (174, 45));
+}
+
+/// Special characters in a lockfile are printed escaped and left out of the hint, and a lockfile
+/// that cannot be read ends the run with an error (ADR-023).
+#[test]
+fn a_hostile_lockfile_does_not_drive_the_terminal() {
+    let home = "/tmp/ht-cli-hostile-lock-rs";
+    let _ = std::fs::remove_dir_all(home);
+    std::fs::create_dir_all(format!("{home}/proj")).unwrap();
+    let run = |lock: &str, args: &[&str]| {
+        std::fs::write(format!("{home}/proj/apm.lock.yaml"), lock).unwrap();
+        let mut host = InHome {
+            cwd: real(&format!("{home}/proj")),
+            home: home.to_owned(),
+        };
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        match cli_rs::run(&mut host, "dist/bin.js", &args, &package_version()) {
+            Outcome::Answer { stdout, stderr, .. } | Outcome::Acted { stdout, stderr, .. } => {
+                let out = stdout + &stderr;
+                assert!(
+                    !out.contains(['\u{1b}', '\u{202e}', '\u{9b}']),
+                    "{args:?} {out:?}"
+                );
+                out
+            }
+            Outcome::Original => panic!("{args:?} handed back"),
+        }
+    };
+    let lock = |root: &str| {
+        format!(
+            "lockfile_version: \"1\"\nroot: \"{root}\"\nplugins:\n  - name: \"a\\e[2J\\u202e\"\n    version: \"1\"\n"
+        )
+    };
+    let out = run(&lock("x; id"), &["status"]);
+    assert!(out.contains("  a\\u{1b}[2J\\u{202e}  (removed)"), "{out}");
+    assert!(!out.contains("hint: ht apply"), "{out}");
+    assert!(!run(&lock("--force"), &["status"]).contains("hint: ht apply"));
+    assert!(run(&lock("one"), &["status"]).contains("hint: ht apply one --update"));
+    let version = "lockfile_version: \"\\e[2J\"\n";
+    for args in [
+        &["status"][..],
+        &["lock", "export", "--format", "cyclonedx"],
+    ] {
+        assert!(run(version, args).contains("\\u{1b}[2J"), "{args:?}");
+        assert!(run("a: [\u{1b}[2J\n", args).contains("Invalid lockfile in "));
+    }
 }
 
 /// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,

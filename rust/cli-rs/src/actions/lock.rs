@@ -7,10 +7,28 @@ use lockfile_rs::export::{
 use lockfile_rs::{LockError, lockfile_path, read_lockfile};
 use serde_json::Value;
 
+use super::mcp::{drives_terminal, visible};
 use super::{Ctx, Printed, fail, opt_str};
 use crate::commander::ActionCall;
 
 const HINTS: [&str; 2] = ["ht apply", "ht install"];
+
+/// What the original prints for a lockfile it cannot read. `None` for the messages of the YAML
+/// parser and the file system, worded differently here. The parser's quotes the file, which is
+/// not trusted: one that holds what drives a terminal is refused here (ADR-023).
+pub(super) fn unreadable(error: &LockError, root: &str) -> Option<Printed> {
+    let path = lockfile_path(root);
+    match error {
+        LockError::Invalid(m) => Some(fail(&visible(m), &[])),
+        _ => {
+            let text = std::fs::read(&path).unwrap_or_default();
+            String::from_utf8_lossy(&text)
+                .split(['\n', '\r', '\t'])
+                .any(drives_terminal)
+                .then(|| fail(&format!("Invalid lockfile in {path}: cannot be read."), &[]))
+        }
+    }
+}
 
 /// `lock export`.
 pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
@@ -40,9 +58,7 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
                 &HINTS,
             ));
         }
-        Err(LockError::Invalid(m)) => return Some(fail(&m, &[])),
-        // YAML parser and file system messages are worded differently here.
-        Err(_) => return None,
+        Err(e) => return unreadable(&e, &root),
     };
     let timestamp = match resolve_export_timestamp(
         opt_str(call, "timestamp"),
