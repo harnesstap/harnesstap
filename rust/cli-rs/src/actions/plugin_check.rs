@@ -150,7 +150,7 @@ fn package_view(given: &str, resolved: &str) -> Thrown<View> {
 
 /// What the original throws for a selector whose version is no range; `None` for any other
 /// error, which is the database's.
-fn selector_message(error: impl std::fmt::Display) -> Option<String> {
+pub(super) fn selector_message(error: impl std::fmt::Display) -> Option<String> {
     Some(error.to_string()).filter(|m| m.starts_with("Invalid version constraint: "))
 }
 
