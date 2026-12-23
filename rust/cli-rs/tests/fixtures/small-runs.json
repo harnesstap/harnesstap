@@ -2828,13 +2828,13 @@
    "state": "nodb",
    "args": [
     "open",
-    "/usr/bin/env"
+    "/usr/bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1,
    "after": {
     "files": {
@@ -2882,13 +2882,13 @@
    "state": "nodb",
    "args": [
     "open",
-    "/usr/bin/../bin/env"
+    "/usr/bin/../bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1,
    "after": {
     "files": {
@@ -6047,13 +6047,13 @@
    "state": "lib",
    "args": [
     "open",
-    "/usr/bin/env"
+    "/usr/bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1
   },
   {
@@ -6073,13 +6073,13 @@
    "state": "lib",
    "args": [
     "open",
-    "/usr/bin/../bin/env"
+    "/usr/bin/../bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1
   },
   {

@@ -127,7 +127,7 @@ const logout = [lo(), lo("--account", "me"), lo("--account", "zed"), lo("--accou
 const o = (...args) => c(["open", ...args], NONE);
 const opener = { PATH: `${TOOLS}/opener` };
 const open = [
-  c(["open"]), c(["open", " "]), c(["open", "--format", "xml"]), o("nowhere"), o(" nowhere "), o("nowhere", "--format", "json"), o("nowhere", "--format", "xml"), o("/usr/bin/env"), o("/dev/null"), o("/usr/bin/../bin/env"),
+  c(["open"]), c(["open", " "]), c(["open", "--format", "xml"]), o("nowhere"), o(" nowhere "), o("nowhere", "--format", "json"), o("nowhere", "--format", "xml"), o("/usr/bin/perl"), o("/dev/null"), o("/usr/bin/../bin/perl"),
   o("."), o(".", "--format", "json"), o(".", "--format", "xml"), o("~"), o("~/"), o("~/nowhere"), o("~root"), o("/usr/share"), o("/usr"),
   ...[["."], ["~"], [".", "--format", "json"], [".", "--format", "xml"], ["/usr/share"]].map((a) => c(["open", ...a], opener)),
   ...colored(["open", "."], opener), ...colored(["open", "nowhere"], opener), ...colored(["open"]),
