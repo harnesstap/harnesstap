@@ -24,6 +24,7 @@ mod clone;
 mod completion;
 mod config;
 mod create;
+mod doctor;
 mod environment;
 mod environment_requirements;
 mod environment_write;
@@ -267,6 +268,7 @@ pub fn run(
         ["notifications", "read"] => notifications::read(call, &Ctx { host, args, shown }),
         ["notifications", "prune"] => notifications::prune(call, &Ctx { host, args, shown }),
         ["open"] => open::open(call, &Ctx { host, args, shown }),
+        ["doctor"] => doctor::doctor(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call),
         ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
         ["harness", "status"] => harness::status(call, host, shown),

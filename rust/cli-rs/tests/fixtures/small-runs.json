@@ -160,6 +160,120 @@
     ]
    }
   },
+  "harnesses": {
+   "files": {
+    ".claude/": true,
+    ".claude/settings.json": "{}",
+    ".codex/": true,
+    ".codex/config.toml": "",
+    ".cursor/": true,
+    ".cursor/mcp.json": "{}",
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/settings.json": "{}"
+   },
+   "tables": {
+    "harness_preferences": [
+     {
+      "scope": "default",
+      "registered_harnesses": "[\"codex\",\"claude-code\",\"codex\"]",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"a\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "projects": [
+     {
+      "id": "p1",
+      "git_origin": "",
+      "local_id": "p1",
+      "name": "",
+      "local_path": "/usr/share",
+      "tracked_at": "",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "p2",
+      "git_origin": "",
+      "local_id": "p2",
+      "name": "",
+      "local_path": "",
+      "tracked_at": "",
+      "created_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
   "allread": {
    "files": {
     ".harnesstap/": true,
@@ -271,6 +385,15 @@
     ]
    }
   },
+  "session": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
+    ".harnesstap/github-session.json": "{\n  \"clientId\": \"client-1\",\n  \"accessToken\": \"fake-access\",\n  \"login\": \"octo\",\n  \"name\": \"Octo Cat\",\n  \"userId\": 1\n}",
+    "proj/": true
+   },
+   "tables": {}
+  },
   "one": {
    "files": {
     ".harnesstap/": true,
@@ -381,15 +504,6 @@
      }
     ]
    }
-  },
-  "session": {
-   "files": {
-    ".harnesstap/": true,
-    ".harnesstap/active-profile.json": "{\n  \"name\": \"work\"\n}\n",
-    ".harnesstap/github-session.json": "{\n  \"clientId\": \"client-1\",\n  \"accessToken\": \"fake-access\",\n  \"login\": \"octo\",\n  \"name\": \"Octo Cat\",\n  \"userId\": 1\n}",
-    "proj/": true
-   },
-   "tables": {}
   },
   "odd": {
    "files": {
@@ -2828,13 +2942,13 @@
    "state": "nodb",
    "args": [
     "open",
-    "/usr/bin/env"
+    "/usr/bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1,
    "after": {
     "files": {
@@ -2882,13 +2996,13 @@
    "state": "nodb",
    "args": [
     "open",
-    "/usr/bin/../bin/env"
+    "/usr/bin/../bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1,
    "after": {
     "files": {
@@ -3432,6 +3546,222 @@
    "stdout": "",
    "stderr": "Error: missing required argument 'path'.\nRun ht open --help to see the options.\n",
    "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  (none)\n  Detected on disk      (none)\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--format",
+    "human"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  (none)\n  Detected on disk      (none)\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'doctor'. Expected 0 arguments but got 1.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: unknown option '--nope'.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "  \u001b[34mNode                \u001b[39m  v24.23.0\n  \u001b[34mNative module       \u001b[39m  better-sqlite3\n  \u001b[34mHOME                \u001b[39m  $HOME\n  \u001b[34mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[34mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[34mRegistered harnesses\u001b[39m  (none)\n  \u001b[34mDetected on disk    \u001b[39m  (none)\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "  \u001b[38;2;107;114;128mNode                \u001b[39m  v24.23.0\n  \u001b[38;2;107;114;128mNative module       \u001b[39m  better-sqlite3\n  \u001b[38;2;107;114;128mHOME                \u001b[39m  $HOME\n  \u001b[38;2;107;114;128mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[38;2;107;114;128mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[38;2;107;114;128mRegistered harnesses\u001b[39m  (none)\n  \u001b[38;2;107;114;128mDetected on disk    \u001b[39m  (none)\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
   },
   {
    "state": "lib",
@@ -6047,13 +6377,13 @@
    "state": "lib",
    "args": [
     "open",
-    "/usr/bin/env"
+    "/usr/bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1
   },
   {
@@ -6073,13 +6403,13 @@
    "state": "lib",
    "args": [
     "open",
-    "/usr/bin/../bin/env"
+    "/usr/bin/../bin/perl"
    ],
    "env": {
     "PATH": "/tmp/ht-cli-small-tools/none"
    },
    "stdout": "",
-   "stderr": "Error: Path is outside allowed roots: /usr/bin/env.\n",
+   "stderr": "Error: Path is outside allowed roots: /usr/bin/perl.\n",
    "code": 1
   },
   {
@@ -6435,6 +6765,242 @@
     "PATH": "/tmp/ht-cli-small-tools/opener"
    },
    "stdout": "✓ Opened $HOME/proj/a.md\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  (none)\n  Detected on disk      (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--format",
+    "human"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  (none)\n  Detected on disk      (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'doctor'. Expected 0 arguments but got 1.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: unknown option '--nope'.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "  \u001b[34mNode                \u001b[39m  v24.23.0\n  \u001b[34mNative module       \u001b[39m  better-sqlite3\n  \u001b[34mHOME                \u001b[39m  $HOME\n  \u001b[34mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[34mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[34mRegistered harnesses\u001b[39m  (none)\n  \u001b[34mDetected on disk    \u001b[39m  (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "  \u001b[38;2;107;114;128mNode                \u001b[39m  v24.23.0\n  \u001b[38;2;107;114;128mNative module       \u001b[39m  better-sqlite3\n  \u001b[38;2;107;114;128mHOME                \u001b[39m  $HOME\n  \u001b[38;2;107;114;128mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[38;2;107;114;128mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[38;2;107;114;128mRegistered harnesses\u001b[39m  (none)\n  \u001b[38;2;107;114;128mDetected on disk    \u001b[39m  (none)\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "lib",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [],\n    \"detected\": []\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  codex, claude-code\n  Detected on disk      claude-code, codex, cursor\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [\n      \"codex\",\n      \"claude-code\"\n    ],\n    \"detected\": [\n      \"claude-code\",\n      \"codex\",\n      \"cursor\"\n    ]\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--format",
+    "human"
+   ],
+   "stdout": "  Node                  v24.23.0\n  Native module         better-sqlite3\n  HOME                  $HOME\n  HarnessTap dir        $HOME/.harnesstap\n  Database              $HOME/.harnesstap/harnesstap.db\n  Registered harnesses  codex, claude-code\n  Detected on disk      claude-code, codex, cursor\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--format",
+    "xml"
+   ],
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "extra"
+   ],
+   "stdout": "",
+   "stderr": "Error: too many arguments for 'doctor'. Expected 0 arguments but got 1.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--nope"
+   ],
+   "stdout": "",
+   "stderr": "Error: unknown option '--nope'.\nRun ht doctor --help to see the options.\n",
+   "code": 1
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "  \u001b[34mNode                \u001b[39m  v24.23.0\n  \u001b[34mNative module       \u001b[39m  better-sqlite3\n  \u001b[34mHOME                \u001b[39m  $HOME\n  \u001b[34mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[34mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[34mRegistered harnesses\u001b[39m  codex, claude-code\n  \u001b[34mDetected on disk    \u001b[39m  claude-code, codex, cursor\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "  \u001b[38;2;107;114;128mNode                \u001b[39m  v24.23.0\n  \u001b[38;2;107;114;128mNative module       \u001b[39m  better-sqlite3\n  \u001b[38;2;107;114;128mHOME                \u001b[39m  $HOME\n  \u001b[38;2;107;114;128mHarnessTap dir      \u001b[39m  $HOME/.harnesstap\n  \u001b[38;2;107;114;128mDatabase            \u001b[39m  $HOME/.harnesstap/harnesstap.db\n  \u001b[38;2;107;114;128mRegistered harnesses\u001b[39m  codex, claude-code\n  \u001b[38;2;107;114;128mDetected on disk    \u001b[39m  claude-code, codex, cursor\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [\n      \"codex\",\n      \"claude-code\"\n    ],\n    \"detected\": [\n      \"claude-code\",\n      \"codex\",\n      \"cursor\"\n    ]\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "harnesses",
+   "args": [
+    "doctor",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "{\n  \"node\": \"v24.23.0\",\n  \"native_module\": {\n    \"ok\": true,\n    \"engine\": \"better-sqlite3\"\n  },\n  \"paths\": {\n    \"home\": \"$HOME\",\n    \"harnesstap\": \"$HOME/.harnesstap\",\n    \"database\": \"$HOME/.harnesstap/harnesstap.db\"\n  },\n  \"harnesses\": {\n    \"registered\": [\n      \"codex\",\n      \"claude-code\"\n    ],\n    \"detected\": [\n      \"claude-code\",\n      \"codex\",\n      \"cursor\"\n    ]\n  }\n}\n",
    "stderr": "",
    "code": 0
   },
