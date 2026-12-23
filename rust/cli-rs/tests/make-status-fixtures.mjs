@@ -364,7 +364,7 @@ if (mirrorOnly) {
   };
   for (const state of Object.keys(states)) add("both", state, main);
   for (const state of ["set", "copy"]) add("both", state, from);
-  // Not `--from` a mirrored harness: Rust does that differently (ADR-025, tested in fixtures.rs).
+  // Not `--from` a mirrored harness: Rust does that differently (ADR-027, tested in fixtures.rs).
   add("both", "again", from.filter((args) => !args.includes("--from")));
   for (const tree of ["codex", "cursor", "surfaces"]) add(tree, "set", [...main, ...from]);
   for (const tree of ["unicode", "inner", "origin", "merged"]) add(tree, "set", main);

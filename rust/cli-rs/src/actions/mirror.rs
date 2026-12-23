@@ -6,7 +6,7 @@
 //! hands back; [`serializers_rs::mirror`] checks every file before it commits, and nothing hands
 //! back once a file may be written. A scan error, a project to move to its git origin, a refusal
 //! the original leaves its spinner running for, and an invalid `--format` (thrown past the
-//! action) hand back, unless a path leads out of the project: that ends with an error (ADR-025).
+//! action) hand back, unless a path leads out of the project: that ends with an error (ADR-027).
 
 use std::cell::Cell;
 use std::fs;
@@ -334,7 +334,7 @@ fn project_root<'a>(call: &'a ActionCall, ctx: &Ctx) -> Option<(&'a str, String)
 }
 
 /// `mirror [path]`. A run that cannot be answered ends with an error, not a hand-back, when a
-/// path leads out of the project (ADR-025).
+/// path leads out of the project (ADR-027).
 pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // An invalid format ends the original before it reads the project.
     let json_out = matches!(output_format(call).ok()?, Format::Json);

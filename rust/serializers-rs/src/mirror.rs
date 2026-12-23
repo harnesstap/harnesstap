@@ -3,7 +3,7 @@
 //!
 //! [`plan_alias_writes`] checks everything that can refuse or hold and writes nothing;
 //! [`write_alias_files`] then writes. Every path is checked before the first write, and a link
-//! that would end up pointing at itself is left alone (ADR-025).
+//! that would end up pointing at itself is left alone (ADR-027).
 
 use crate::HELD_PREFIX;
 use crate::js::{JsResult, dirname, join, relative, resolve};
