@@ -162,6 +162,22 @@ states.why = {
   ],
 };
 
+// For `show` and `versions`: dates on both sides of clock changes, names found in several ways,
+// text that drives a terminal.
+const dated = {
+  summer: "2024-07-01T12:00:00.000Z", before: "2024-03-10T06:59:59.000Z", after: "2024-03-10T07:00:00.000Z",
+  first: "2024-11-03T05:30:00.000Z", second: "2024-11-03T06:30:00.000Z", old: "1999-12-31T23:59:59.999Z",
+};
+states.show = {
+  sql: [
+    library,
+    ...Object.entries(dated).map(([name, at], i) => plugin(`D0${i}`, name).replaceAll(AT, at)),
+    plugin("LNS", "lines", { description: "First line.\nSecond line.\n\nLast." }),
+    plugin("ESC", "escape", { description: "red \u001b[31mtext", tags: ["a\u202eb"] }),
+    resource("ESC", "rule", "bad\u001b[2Jrule", "x"), ...attach("ESC", "ESC"),
+  ].flat().join("\n"),
+};
+
 // For `create --on-conflict replace` and `from-project` of a plugin the library holds.
 states.replace = {
   sql: library,
@@ -465,6 +481,14 @@ const argvs = {
     doctor("mine", "--list-checks"), doctor("mine@bogus"), doctor("mine@0123456789abcdef0123456789abcdef01234567"), doctor("nope@bogus"), diff("mine@bogus", "work"), diff("mine", "work@0123456789abcdef0123456789abcdef01234567", "--format", "json"),
     ...["Nice Kit", "nope", "dup"].flatMap((name) => [["plugin", "show", name], ["plugin", "show", name, "--format", "json"], ["profile", "show", name]]),
   ].map((one) => (Array.isArray(one) ? c(one) : one)),
+  show: [
+    ...["UTC", "Etc/UTC", "America/New_York", "Asia/Kolkata", "Pacific/Auckland", "Europe/Paris", "", "bogus"].flatMap((TZ) =>
+      ["mine", ...Object.keys(dated)].map((name) => c(["plugin", "show", name], { TZ }))),
+    ...["mine@1.0.0", "mine@bogus", "mine@9.9.9", "nope", "nope@1.0.0", "a/b", "a/b/c", "acme/internal/shared-slug", "acme/internal/shared-slug@1.2.0", "display", "MINE", "toolkit", "toolkit@market-a", "legacy", "My Tools", "iced", "caf\u00e9", P("MIN"), "01J0000000000000000PLUGZZZ", " mine ", "@", "escape"].flatMap((name) =>
+      ["show", "versions"].flatMap((verb) => [[[]], [[], on("1")], [[], on("3")], [["--format", "json"]], [["--format", "xml"]]].map(([rest, env]) => c(["plugin", verb, name, ...rest], { TZ: "UTC", ...env })))),
+    ...[undefined, on("3")].map((env) => c(["plugin", "show", "lines"], { TZ: "UTC", ...env })),
+    ...["mine", "escape"].map((name) => c(["plugin", "show", name, "--show-id"], { TZ: "UTC" })),
+  ],
   replace: [
     ...replaced.map((args) => c(args)),
     ...replaced.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
@@ -557,7 +581,9 @@ function snapshot(home, norm) {
 }
 // run-sandboxed.sh sets NO_COLOR and FORCE_COLOR, so a run's own values go through `env`.
 async function sandboxed(home, args, extra = {}) {
-  const envArgs = Object.entries(extra).flatMap(([k, v]) => (v === null ? ["-u", k] : [`${k}=${v}`]));
+  // env takes its -u options before the assignments.
+  const [unset, set] = [true, false].map((gone) => Object.entries(extra).filter(([, v]) => (v === null) === gone));
+  const envArgs = [...unset.flatMap(([k]) => ["-u", k]), ...set.map(([k, v]) => `${k}=${v}`)];
   try {
     const { stdout, stderr } = await run("bash", [sandbox, "env", ...envArgs, "node", bin, ...args], {
       timeout: 60000,

@@ -6,9 +6,9 @@
 //! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! `list --remote-only` answers a catalog lookup refused before any connection.
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, a time zone other than UTC, timestamps not in
-//! `toISOString`'s form, table text other than printable ASCII and a `show` the original would
-//! report to telemetry.
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, a `TZ` that names no
+//! zone file, timestamps not in `toISOString`'s form, table text other than printable ASCII and a
+//! `show` the original would report to telemetry.
 
 use std::path::Path;
 
@@ -522,9 +522,14 @@ pub(super) fn show_named(
 ) -> Option<Printed> {
     let host = ctx.host;
     let env = |n: &str| host.var(n);
-    let plugin = match get_plugin(mctx, name).ok()? {
-        Some(p) => p,
-        None => match find_local(mctx, name, false)? {
+    let plugin = match get_plugin(mctx, name) {
+        // `mine@bogus`: the original throws the resolver's message.
+        Err(e) => {
+            let message = undriven_lines(&plugin_check::selector_message(e)?);
+            return Some(super::thrown(&message));
+        }
+        Ok(Some(p)) => p,
+        Ok(None) => match find_local(mctx, name, false)? {
             Local::Found(p) => *p,
             Local::Missing => {
                 return Some(fail(
@@ -532,7 +537,9 @@ pub(super) fn show_named(
                     &[SHOW_HINT],
                 ));
             }
-            Local::Ambiguous(message, hint) => return Some(fail(&message, &[hint.as_str()])),
+            Local::Ambiguous(message, hint) => {
+                return Some(fail(&undriven_lines(&message), &[hint.as_str()]));
+            }
         },
     };
     // trackPluginUsed sends an event when telemetry is on.
@@ -647,7 +654,7 @@ fn render_show(
         .collect();
     let dependencies = list_dependencies(mctx, &plugin.id).ok()?;
     let configured = configured(mctx, selector, plugin)?;
-    let clock = Clock::now(host)?;
+    let clock = Clock::local(host, mctx.db)?;
     let updated = parse_iso_ms(&plugin.updated_at)?;
 
     // summarizeResourceTypes
@@ -731,6 +738,9 @@ fn render_show(
 
     let theme = theme();
     let label = format!("{}@{}", plugin.name, version_label(plugin));
+    // Stored text is printed in escaped form.
+    let label = undriven(&label);
+    let rows: Vec<(&str, String)> = rows.iter().map(|(k, v)| (*k, undriven_lines(v))).collect();
     let rows: Vec<(&str, &str)> = rows.iter().map(|(k, v)| (*k, v.as_str())).collect();
     let mut lines = vec![
         render_panel(&theme, &["PLUGIN", &label], &rows),
@@ -738,7 +748,7 @@ fn render_show(
     ];
     let cells: Vec<[String; 3]> = resources
         .iter()
-        .map(|r| [shorten_id(&r.id), r.resource_type.clone(), r.name.clone()])
+        .map(|r| [&shorten_id(&r.id), &r.resource_type, &r.name].map(|cell| undriven(cell)))
         .collect();
     if cells.iter().flatten().any(|c| !narrow(c)) {
         return None;
@@ -777,7 +787,7 @@ fn render_show(
                     trim(constraint).to_owned()
                 };
                 let source = d.source_kind.as_str()?.to_owned();
-                Some([d.name.clone(), constraint, source])
+                Some([&d.name, &constraint, &source].map(|cell| undriven(cell)))
             })
             .collect::<Option<Vec<[String; 3]>>>()?;
         if rows.iter().flatten().any(|c| !narrow(c)) {

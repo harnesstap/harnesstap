@@ -4140,6 +4140,820 @@
     ]
    }
   },
+  "show": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true
+   },
+   "tables": {
+    "environments": [
+     {
+      "id": "01J0000000000000000000ENV1",
+      "name": "staging",
+      "description": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "01J0000000000000000PLUGWRK",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGWRK",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMIN",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMIN",
+      "resource_id": "01J00000000000000000RESDEP",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCLM",
+      "resource_id": "01J00000000000000000RESSTY",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMKT",
+      "resource_id": "01J00000000000000000RESCMD",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGMKT",
+      "resource_id": "01J00000000000000000RESLNT",
+      "order": 1,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGCAT",
+      "resource_id": "01J00000000000000000RESDEP",
+      "order": 0,
+      "harness_scope": "all"
+     },
+     {
+      "plugin_id": "01J0000000000000000PLUGESC",
+      "resource_id": "01J00000000000000000RESESC",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "01J0000000000000000PLUGWRK",
+      "name": "work",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Everyday setup",
+      "tags": "[\"profile\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGMIN",
+      "name": "mine",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Team baseline",
+      "tags": "[\"team\",\"core\"]",
+      "claude_config": "{\"marketplaces\":{\"m\":{\"source\":\"github\",\"repo\":\"acme/m\"}}}",
+      "needs_config": "[\"node\"]",
+      "default_environment_id": "01J0000000000000000000ENV1",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCLM",
+      "name": "calm",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGPLN",
+      "name": "plain",
+      "version": "0.1.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGOLD",
+      "name": "legacy",
+      "version": "dev",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGUNI",
+      "name": "café",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGMKT",
+      "name": "toolkit",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "From a marketplace",
+      "tags": "[\"tools\"]",
+      "claude_config": "{\"marketplaces\":{\"m\":{\"source\":\"github\",\"repo\":\"acme/m\"}}}",
+      "needs_config": "[\"git\"]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "toolkit@market-a",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGSPC",
+      "name": "My Tools",
+      "version": "weekly",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCAT",
+      "name": "shared",
+      "version": "1.2.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "",
+      "origin_locator": "acme/internal/shared-slug@1.2.0",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGCA2",
+      "name": "Display Name",
+      "version": "1.0.0",
+      "org_slug": "acme",
+      "catalog_slug": "internal",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "catalog",
+      "ap_name": "display",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTKN",
+      "name": "toolkit-taken",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "upstream",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGTK2",
+      "name": "toolkit-taken-fork",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGFRZ",
+      "name": "iced",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": "2024-02-01T00:00:00.000Z",
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD00",
+      "name": "summer",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-07-01T12:00:00.000Z",
+      "updated_at": "2024-07-01T12:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD01",
+      "name": "before",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-03-10T06:59:59.000Z",
+      "updated_at": "2024-03-10T06:59:59.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD02",
+      "name": "after",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-03-10T07:00:00.000Z",
+      "updated_at": "2024-03-10T07:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD03",
+      "name": "first",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-11-03T05:30:00.000Z",
+      "updated_at": "2024-11-03T05:30:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD04",
+      "name": "second",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-11-03T06:30:00.000Z",
+      "updated_at": "2024-11-03T06:30:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGD05",
+      "name": "old",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "1999-12-31T23:59:59.999Z",
+      "updated_at": "1999-12-31T23:59:59.999Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGLNS",
+      "name": "lines",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "First line.\nSecond line.\n\nLast.",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     },
+     {
+      "id": "01J0000000000000000PLUGESC",
+      "name": "escape",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "red \u001b[31mtext",
+      "tags": "[\"a‮b\"]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "01J00000000000000000RESLNT",
+      "type": "skill",
+      "name": "lint",
+      "description": "About lint",
+      "content": "---\nname: lint\ndescription: Lint\n---\nRun the linter.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESDEP",
+      "type": "skill",
+      "name": "deploy",
+      "description": "About deploy",
+      "content": "---\nname: deploy\ndescription: Deploy\n---\nShip it.\n",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESSTY",
+      "type": "rule",
+      "name": "style",
+      "description": "About style",
+      "content": "Use tabs.",
+      "metadata": "{\"globs\":[\"*.ts\"],\"alwaysApply\":false}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESCMD",
+      "type": "command",
+      "name": "review",
+      "description": "About review",
+      "content": "Review the diff.",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "01J00000000000000000RESESC",
+      "type": "rule",
+      "name": "bad\u001b[2Jrule",
+      "description": "About bad\u001b[2Jrule",
+      "content": "x",
+      "metadata": "{}",
+      "source": "manual",
+      "namespace": "",
+      "origin_kind": "manual",
+      "origin_ref": "",
+      "content_hash": "",
+      "content_blob_ref": "",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  },
   "replace": {
    "files": {
     ".claude/": true,
@@ -91051,6 +91865,4282 @@
    "stdout": "",
    "stderr": "Error: Ambiguous profile name: dup\n  beta/internal/dup@1.0.0\n  acme/internal/dup@1.0.0.\nUse the full catalog ref: ht profile show org/catalog/slug@version\n",
    "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 12:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 06:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 07:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 05:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 06:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               1999-12-31 (1999-12-31 23:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 12:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 06:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 07:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 05:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 06:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "Etc/UTC"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               1999-12-31 (1999-12-31 23:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2023-12-31 (2023-12-31 19:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 08:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 01:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 03:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 01:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 01:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "America/New_York"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               1999-12-31 (1999-12-31 18:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 05:30:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 17:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 12:29:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 12:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 11:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 12:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "Asia/Kolkata"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2000-01-01 (2000-01-01 05:29:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 13:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-02 (2024-07-02 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 19:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 20:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 18:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 19:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "Pacific/Auckland"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2000-01-01 (2000-01-01 12:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 01:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 14:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 07:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 08:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 06:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 07:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "Europe/Paris"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2000-01-01 (2000-01-01 00:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 12:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 06:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 07:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 05:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 06:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": ""
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               1999-12-31 (1999-12-31 23:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "summer"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  summer@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-07-01 (2024-07-01 12:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "before"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  before@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 06:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "after"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  after@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-03-10 (2024-03-10 07:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "first"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  first@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 05:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "second"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  second@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-11-03 (2024-11-03 06:30:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "old"
+   ],
+   "env": {
+    "TZ": "bogus"
+   },
+   "stdout": "PLUGIN  old@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               1999-12-31 (1999-12-31 23:59:59)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mmine@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  Team baseline\n  \u001b[34mTags                \u001b[39m  team, core\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  2 (2 skills)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  staging\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mmine@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Team baseline\n  \u001b[38;2;107;114;128mTags                \u001b[39m  team, core\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (2 skills)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  staging\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@1.0.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGMIN\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"About lint\",\n      \"content\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"About deploy\",\n      \"content\": \"---\\nname: deploy\\ndescription: Deploy\\n---\\nShip it.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@1.0.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: mine@1.0.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: mine@1.0.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@1.0.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@1.0.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: bogus.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: bogus.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: bogus.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@bogus",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: bogus.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@bogus",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@bogus\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: mine@bogus\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@bogus"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: mine@bogus\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@bogus",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@bogus\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@bogus",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"mine@9.9.9\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"mine@9.9.9\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"mine@9.9.9\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@9.9.9",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"mine@9.9.9\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine@9.9.9",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@9.9.9\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: mine@9.9.9\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@9.9.9"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: mine@9.9.9\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@9.9.9",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: mine@9.9.9\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "mine@9.9.9",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope@1.0.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope@1.0.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope@1.0.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope@1.0.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"nope@1.0.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "nope@1.0.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: nope@1.0.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope@1.0.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: nope@1.0.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope@1.0.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: nope@1.0.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "nope@1.0.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a/b\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: a/b\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: a/b\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a/b\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b/c\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b/c\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b/c\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b/c",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"a/b/c\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "a/b/c",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a/b/c\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: a/b/c\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b/c"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: a/b/c\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b/c",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: a/b/c\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "a/b/c",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/shared-slug\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: acme/internal/shared-slug\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: acme/internal/shared-slug\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/shared-slug\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug@1.2.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug@1.2.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug@1.2.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug@1.2.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"acme/internal/shared-slug@1.2.0\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "acme/internal/shared-slug@1.2.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/shared-slug@1.2.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: acme/internal/shared-slug@1.2.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug@1.2.0"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: acme/internal/shared-slug@1.2.0\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug@1.2.0",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: acme/internal/shared-slug@1.2.0\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "acme/internal/shared-slug@1.2.0",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"display\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"display\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"display\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "display",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"display\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "display",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: display\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: display\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "display"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: display\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "display",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: display\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "display",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mmine@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  Team baseline\n  \u001b[34mTags                \u001b[39m  team, core\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  2 (2 skills)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  staging\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mmine@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Team baseline\n  \u001b[38;2;107;114;128mTags                \u001b[39m  team, core\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (2 skills)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  staging\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "MINE",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGMIN\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"About lint\",\n      \"content\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"About deploy\",\n      \"content\": \"---\\nname: deploy\\ndescription: Deploy\\n---\\nShip it.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "MINE",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: MINE\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: MINE\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "MINE"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: MINE\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "MINE",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: MINE\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "MINE",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  toolkit@1.0.0\n  Description           From a marketplace\n  Tags                  tools\n  Origin                market-a\n  Resources             2 (1 skill, 1 command)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| command        | review                     |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mtoolkit@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  From a marketplace\n  \u001b[34mTags                \u001b[39m  tools\n  \u001b[34mOrigin              \u001b[39m  market-a\n  \u001b[34mResources           \u001b[39m  2 (1 skill, 1 command)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[36mcommand\u001b[39m        | review                     |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mtoolkit@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  From a marketplace\n  \u001b[38;2;107;114;128mTags                \u001b[39m  tools\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  market-a\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (1 skill, 1 command)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;45;212;191mcommand\u001b[39m        | review                     |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGMKT\",\n  \"name\": \"toolkit\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"From a marketplace\",\n  \"tags\": [\n    \"tools\"\n  ],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"<id>\",\n      \"type\": \"command\",\n      \"name\": \"review\",\n      \"description\": \"About review\",\n      \"content\": \"Review the diff.\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"About lint\",\n      \"content\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGMKT\",\n    \"name\": \"toolkit\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGMKT\",\n      \"name\": \"toolkit\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: market-a.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: market-a.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: market-a.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit@market-a",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid version constraint: market-a.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "toolkit@market-a",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: toolkit@market-a\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: toolkit@market-a\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit@market-a"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: toolkit@market-a\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit@market-a",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: toolkit@market-a\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "toolkit@market-a",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  legacy@dev\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mlegacy@dev\u001b[39m\n  \u001b[34mDescription         \u001b[39m  none\n  \u001b[34mTags                \u001b[39m  none\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  0 (none)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mlegacy@dev\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "legacy",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGOLD\",\n  \"name\": \"legacy\",\n  \"version\": \"dev\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGOLD\",\n    \"name\": \"legacy\",\n    \"version\": \"dev\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "legacy",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| dev          | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| dev          | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "legacy"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| dev          | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "legacy",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGOLD\",\n      \"name\": \"legacy\",\n      \"version\": \"dev\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "legacy",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  My Tools@weekly\n  Description           none\n  Tags                  none\n  Origin                upstream\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mMy Tools@weekly\u001b[39m\n  \u001b[34mDescription         \u001b[39m  none\n  \u001b[34mTags                \u001b[39m  none\n  \u001b[34mOrigin              \u001b[39m  upstream\n  \u001b[34mResources           \u001b[39m  0 (none)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mMy Tools@weekly\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  upstream\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "My Tools",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGSPC\",\n  \"name\": \"My Tools\",\n  \"version\": \"weekly\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGSPC\",\n    \"name\": \"My Tools\",\n    \"version\": \"weekly\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "My Tools",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| weekly       | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| weekly       | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "My Tools"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| weekly       | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "My Tools",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGSPC\",\n      \"name\": \"My Tools\",\n      \"version\": \"weekly\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "My Tools",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  iced@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34miced@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  none\n  \u001b[34mTags                \u001b[39m  none\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  0 (none)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128miced@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "iced",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGFRZ\",\n  \"name\": \"iced\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGFRZ\",\n    \"name\": \"iced\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "iced",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Frozen           | <ts> |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Frozen           | <ts> |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "iced"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Frozen           | <ts> |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "iced",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGFRZ\",\n      \"name\": \"iced\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": \"<ts>\",\n      \"is_head\": false,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "iced",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  café@1.0.0\n  Description           none\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mcafé@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  none\n  \u001b[34mTags                \u001b[39m  none\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  0 (none)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mcafé@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  none\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "café",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGUNI\",\n  \"name\": \"café\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"\",\n  \"tags\": [],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGUNI\",\n    \"name\": \"café\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "café",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "café"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "café",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGUNI\",\n      \"name\": \"café\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "café",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mmine@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  Team baseline\n  \u001b[34mTags                \u001b[39m  team, core\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  2 (2 skills)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  staging\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mmine@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Team baseline\n  \u001b[38;2;107;114;128mTags                \u001b[39m  team, core\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (2 skills)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  staging\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGMIN",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGMIN\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"About lint\",\n      \"content\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"About deploy\",\n      \"content\": \"---\\nname: deploy\\ndescription: Deploy\\n---\\nShip it.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGMIN",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGMIN\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: 01J0000000000000000PLUGMIN\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGMIN"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: 01J0000000000000000PLUGMIN\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGMIN",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGMIN\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGMIN",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"01J0000000000000000PLUGZZZ\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"01J0000000000000000PLUGZZZ\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"01J0000000000000000PLUGZZZ\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGZZZ",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"01J0000000000000000PLUGZZZ\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "01J0000000000000000PLUGZZZ",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGZZZ"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGZZZ",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "01J0000000000000000PLUGZZZ",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| skill          | lint                       |\n+----------------+----------------------------+\n| skill          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mmine@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  Team baseline\n  \u001b[34mTags                \u001b[39m  team, core\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  2 (2 skills)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  staging\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[36mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mmine@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  Team baseline\n  \u001b[38;2;107;114;128mTags                \u001b[39m  team, core\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  2 (2 skills)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  staging\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | lint                       |\n+----------------+----------------------------+\n| \u001b[38;2;52;211;153mskill\u001b[39m          | deploy                     |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    " mine ",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGMIN\",\n  \"name\": \"mine\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"Team baseline\",\n  \"tags\": [\n    \"team\",\n    \"core\"\n  ],\n  \"claude\": {\n    \"marketplaces\": {\n      \"m\": {\n        \"source\": \"github\",\n        \"repo\": \"acme/m\"\n      }\n    }\n  },\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"01J00000000000000000RESLNT\",\n      \"type\": \"skill\",\n      \"name\": \"lint\",\n      \"description\": \"About lint\",\n      \"content\": \"---\\nname: lint\\ndescription: Lint\\n---\\nRun the linter.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    },\n    {\n      \"id\": \"<id>\",\n      \"type\": \"skill\",\n      \"name\": \"deploy\",\n      \"description\": \"About deploy\",\n      \"content\": \"---\\nname: deploy\\ndescription: Deploy\\n---\\nShip it.\\n\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 1,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": \"staging\"\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    " mine ",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found:  mine \n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found:  mine \u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    " mine "
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found:  mine \u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    " mine ",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found:  mine \n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    " mine ",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"@\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"@\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"@\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "@",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: No plugin named \"@\".\nRun ht plugin list to see your plugins.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "@",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: @\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "",
+   "stderr": "\u001b[91m✗ Plugin not found: @\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "@"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "",
+   "stderr": "\u001b[38;2;239;68;68m✗ Plugin not found: @\u001b[39m\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "@",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "✗ Plugin not found: @\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "@",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  escape@1.0.0\n  Description           red \u001b[31mtext\n  Tags                  a‮b\n  Origin                authored\n  Resources             1 (1 rule)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+----------------+----------------------------+\n| TYPE           | NAME                       |\n+----------------+----------------------------+\n| rule           | bad\u001b[2Jrule                    |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[34mescape@1.0.0\u001b[39m\n  \u001b[34mDescription         \u001b[39m  red \u001b[31mtext\n  \u001b[34mTags                \u001b[39m  a‮b\n  \u001b[34mOrigin              \u001b[39m  authored\n  \u001b[34mResources           \u001b[39m  1 (1 rule)\n  \u001b[34mDependencies        \u001b[39m  (none)\n  \u001b[34mDefault environment \u001b[39m  none\n  \u001b[34mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[34mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[96mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[96mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[93mrule\u001b[39m           | bad\u001b[2Jrule                    |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mescape@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  red \u001b[31mtext\n  \u001b[38;2;107;114;128mTags                \u001b[39m  a‮b\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  1 (1 rule)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\n+----------------+----------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mTYPE\u001b[39m\u001b[22m           | \u001b[1m\u001b[38;2;59;130;246mNAME\u001b[39m\u001b[22m                       |\n+----------------+----------------------------+\n| \u001b[38;2;251;191;36mrule\u001b[39m           | bad\u001b[2Jrule                    |\n+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"id\": \"01J0000000000000000PLUGESC\",\n  \"name\": \"escape\",\n  \"version\": \"1.0.0\",\n  \"dirty\": false,\n  \"description\": \"red \\u001b[31mtext\",\n  \"tags\": [\n    \"a‮b\"\n  ],\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\",\n  \"resources\": [\n    {\n      \"id\": \"<id>\",\n      \"type\": \"rule\",\n      \"name\": \"bad\\u001b[2Jrule\",\n      \"description\": \"About bad\\u001b[2Jrule\",\n      \"content\": \"x\",\n      \"metadata\": {},\n      \"source\": \"manual\",\n      \"namespace\": \"\",\n      \"origin_kind\": \"manual\",\n      \"origin_ref\": \"\",\n      \"content_hash\": \"\",\n      \"content_blob_ref\": \"\",\n      \"created_at\": \"<ts>\",\n      \"updated_at\": \"<ts>\",\n      \"order\": 0,\n      \"harness_scope\": {\n        \"kind\": \"all\"\n      }\n    }\n  ],\n  \"plugin_pins\": [],\n  \"dependencies\": [],\n  \"configured_plugin\": {\n    \"id\": \"01J0000000000000000PLUGESC\",\n    \"name\": \"escape\",\n    \"version\": \"1.0.0\",\n    \"default_environment\": null\n  }\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| VERSION      | STATE            | FROZEN                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "1"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[96mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[96mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[96mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "escape"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "+--------------+------------------+--------------------------+\n| \u001b[1m\u001b[38;2;59;130;246mVERSION\u001b[39m\u001b[22m      | \u001b[1m\u001b[38;2;59;130;246mSTATE\u001b[39m\u001b[22m            | \u001b[1m\u001b[38;2;59;130;246mFROZEN\u001b[39m\u001b[22m                   |\n+--------------+------------------+--------------------------+\n| 1.0.0        | Working head     |                          |\n+--------------+------------------+--------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "escape",
+    "--format",
+    "json"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "{\n  \"versions\": [\n    {\n      \"id\": \"01J0000000000000000PLUGESC\",\n      \"name\": \"escape\",\n      \"version\": \"1.0.0\",\n      \"dirty\": false,\n      \"frozen_at\": null,\n      \"is_head\": true,\n      \"updated_at\": \"<ts>\"\n    }\n  ]\n}\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "versions",
+    "escape",
+    "--format",
+    "xml"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "",
+   "stderr": "Error: Invalid --format value: xml. Use human or json.\n",
+   "code": 1
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "lines"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  lines@1.0.0\n  Description           First line.\nSecond line.\n\nLast.\n  Tags                  none\n  Origin                authored\n  Resources             0 (none)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "lines"
+   ],
+   "env": {
+    "TZ": "UTC",
+    "NO_COLOR": null,
+    "FORCE_COLOR": "3"
+   },
+   "stdout": "\u001b[1mPLUGIN\u001b[22m  \u001b[38;2;107;114;128mlines@1.0.0\u001b[39m\n  \u001b[38;2;107;114;128mDescription         \u001b[39m  First line.\nSecond line.\n\nLast.\n  \u001b[38;2;107;114;128mTags                \u001b[39m  none\n  \u001b[38;2;107;114;128mOrigin              \u001b[39m  authored\n  \u001b[38;2;107;114;128mResources           \u001b[39m  0 (none)\n  \u001b[38;2;107;114;128mDependencies        \u001b[39m  (none)\n  \u001b[38;2;107;114;128mDefault environment \u001b[39m  none\n  \u001b[38;2;107;114;128mUpdated             \u001b[39m  2024-01-01 (2024-01-01 00:00:00)\n\u001b[38;2;107;114;128mRESOURCES\u001b[39m\nNo resources in this plugin.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "mine",
+    "--show-id"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  mine@1.0.0\n  Description           Team baseline\n  Tags                  team, core\n  Origin                authored\n  Resources             2 (2 skills)\n  Dependencies          (none)\n  Default environment   staging\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+--------------+----------------+----------------------------+\n| ID           | TYPE           | NAME                       |\n+--------------+----------------+----------------------------+\n| 01J0...SLNT  | skill          | lint                       |\n+--------------+----------------+----------------------------+\n| 01J0...SDEP  | skill          | deploy                     |\n+--------------+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "show",
+   "args": [
+    "plugin",
+    "show",
+    "escape",
+    "--show-id"
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "stdout": "PLUGIN  escape@1.0.0\n  Description           red \u001b[31mtext\n  Tags                  a‮b\n  Origin                authored\n  Resources             1 (1 rule)\n  Dependencies          (none)\n  Default environment   none\n  Updated               2024-01-01 (2024-01-01 00:00:00)\nRESOURCES\n+--------------+----------------+----------------------------+\n| ID           | TYPE           | NAME                       |\n+--------------+----------------+----------------------------+\n| 01J0...SESC  | rule           | bad\u001b[2Jrule                    |\n+--------------+----------------+----------------------------+\n",
+   "stderr": "",
+   "code": 0
   },
   {
    "state": "replace",
