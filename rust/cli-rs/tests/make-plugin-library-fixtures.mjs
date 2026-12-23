@@ -1,5 +1,6 @@
 // Records the local `plugin` subcommands that write (`delete`, `cut`, `fork`, `rollback`, `edit`,
-// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`) or explain (`why`), and `auto-update` and `catalog`, of
+// `add --to`) or check (`diff`, `doctor`, `validate`, `validate-package`) or explain (`why`), or look for newer versions (`check`, `update`)
+// or stored offers (`search`), and `auto-update` and `catalog`, of
 // dist/bin.js, built with HT_RELEASE=1, on a library in use: an active profile applied to
 // Claude Code and Cursor files, plugins cut and edited by the original itself (`setup`), a
 // marketplace and catalog plugins. For tests/fixtures.rs
@@ -39,7 +40,7 @@ const plugin = (tag, name, o = {}) => insert("plugins", {
   description: o.description ?? "", tags: JSON.stringify(o.tags ?? []), dirty: 0, frozen_at: o.frozen ?? null,
   origin: o.origin ?? "authored", origin_locator: o.locator ?? "", default_environment_id: o.env ?? null,
   ...(o.claude ? { claude_config: JSON.stringify(o.claude) } : {}), ...(o.needs ? { needs_config: JSON.stringify(o.needs) } : {}),
-  ap_name: o.apName ?? "", upstream_kind: o.follows ? "extends" : "", upstream_ref: o.follows ?? "", upstream_version_at_link: "", created_at: AT, updated_at: AT,
+  ap_name: o.apName ?? "", upstream_kind: o.follows ? "extends" : o.forks ? "fork" : "", upstream_ref: o.follows ?? o.forks ?? "", upstream_version_at_link: o.at ?? "", created_at: AT, updated_at: AT,
 });
 const resource = (tag, type, name, content, metadata = {}, namespace = "") => insert("resources", {
   id: R(tag), type, name, description: `About ${name}`, content, metadata: JSON.stringify(metadata), source: "manual",
@@ -177,6 +178,95 @@ states.show = {
     resource("ESC", "rule", "bad\u001b[2Jrule", "x"), ...attach("ESC", "ESC"),
   ].flat().join("\n"),
 };
+
+// For `check` and `update`: links to parents in the library, results stored earlier, plugins
+// without an origin to ask (`synced`), and names in a library that has some (`origin`). For
+// `search`: the stored catalogs of `origin`.
+const checked = (name, ref, o = {}) => insert("upstream_checks", {
+  plugin_name: name, ref, local_version: o.local ?? "1.0.0", latest_in_range: o.range ?? "", latest_major: o.major ?? "",
+  status: o.status ?? "current", checked_at: AT, dismissed_version: o.dismissed ?? "", message: o.message ?? "",
+});
+const FROZEN = "2024-02-01T00:00:00.000Z";
+states.synced = {
+  sql: [
+    plugin("BS1", "base", { frozen: FROZEN }), plugin("BS2", "base", { version: "1.4.0", frozen: FROZEN }), plugin("BS3", "base", { version: "2.1.0" }),
+    plugin("LEG", "legacy", { version: "dev" }),
+    plugin("FOL", "follower", { follows: "base@^1.0.0", at: "1.0.0" }), plugin("NEW", "newest", { follows: "base@^2.0.0", at: "2.0.0" }),
+    plugin("FRK", "forked", { forks: "base@^1.0.0", at: "1.0.0" }), plugin("AWY", "away", { forks: "gone@^1.0.0", at: "1.0.0" }),
+    plugin("SET", "settled", { forks: "base@^1.0.0", at: "1.0.0" }), plugin("MVD", "moved", { follows: "base@^1.0.0", at: "1.0.0" }),
+    plugin("ODD", "odd", { forks: "base@weird", at: "" }), plugin("UNV", "unversioned", { forks: "legacy@*", at: "" }), plugin("BAR", "bare", { follows: "base" }),
+    plugin("TW1", "twice", { forks: "base@^1.0.0", at: "1.0.0" }), plugin("TW2", "twice", { version: "1.1.0", forks: "base@^1.0.0", at: "1.4.0" }),
+    plugin("OLD", "stopped", { follows: "base@^1.0.0", frozen: FROZEN }),
+    plugin("UP1", "nowhere", { origin: "upstream" }), plugin("UP2", "nowhere", { origin: "upstream", version: "2.0.0" }), plugin("UP3", "held", { origin: "upstream", frozen: FROZEN }),
+    plugin("CT1", "loose", { origin: "catalog", version: "dev" }),
+    checked("vanished", "base@^1.0.0"), checked("follower", "old@^1.0.0", { status: "update", range: "1.2.0" }),
+    checked("settled", "base@^1.0.0", { status: "update", range: "1.4.0", dismissed: "1.4.0" }), checked("moved", "base@^1.0.0", { dismissed: "2.1.0" }),
+    insert("notifications", { id: "01J0000000000000000NTF0001", kind: "update_available", title: "Told", body: "", plugin_name: "forked", payload: '{"version":"1.4.0"}', created_at: AT }),
+  ].join("\n"),
+  files: { "proj/README.md": "x\n" },
+};
+states.cleared = { sql: states.synced.sql, files: { ".harnesstap/upstream-update.lock": "4000000\n" } };
+states.blank = { sql: "", files: {} };
+const offers = {
+  "market-a": [
+    { name: "web", ref: "web@market-a", version: "1.2.0", description: "Web tools for HTTP work", tags: ["http"], contents: [{ type: "skill", name: "fetcher", description: "Gets a page" }], flavor: "claude" },
+    { name: "Upper", ref: "Upper@market-a", version: "0123456789abcdef", manifestVersion: " 3.0.0 " },
+    { name: "a-plugin-with-a-rather-long-name", ref: "a-plugin-with-a-rather-long-name@market-a", description: "A description that goes on for longer than the column that holds it is wide", contents: [{ name: "bare" }] },
+  ],
+  "cursor-public": [{ name: "cursor-tool", ref: "cursor-tool@cursor-public", description: "Built in" }],
+};
+states.origin = {
+  sql: [library, plugin("TKB", "toolkit-b", { origin: "upstream", locator: "toolkit@market-a", version: "0.9.0" })].join("\n"),
+  files: {
+    ".harnesstap/config.jsonc": JSON.stringify({ plugins: { marketplaces: ["market-a", "missing"].map((name) => ({ name, url: `https://example.invalid/${name}.git`, platforms: ["claude-code"] })) } }),
+    ...Object.fromEntries(Object.entries(offers).map(([name, plugins]) => [`.harnesstap/cache/marketplaces/${name}/catalog.json`, JSON.stringify({ indexVersion: 2, plugins })])),
+  },
+};
+
+// For `editor`: plugins with resources of every type, dependencies kept inside, and names,
+// versions and metadata the package format does not take.
+const server = (tag, name, metadata) => resource(tag, "mcp_server", name, "{}", metadata);
+const change = (tag, columns) => `UPDATE plugins SET ${Object.entries(columns).map(([k, v]) => `${k} = ${sql(v)}`).join(", ")} WHERE id = '${P(tag)}';`;
+const scope = (tag, res, ...harnesses) => `UPDATE plugin_resources SET harness_scope = ${sql(JSON.stringify(harnesses))} WHERE plugin_id = '${P(tag)}' AND resource_id = '${R(res)}';`;
+const embedding = (tag, res, name, constraint) => [
+  resource(res, "plugin", name, "{}", { source_kind: "local", ...(constraint ? { version_constraint: constraint } : {}), sync_status: "never_synced", portable: "embed" }), ...attach(tag, res),
+];
+const opaque = (tag, path, content, encoding = "utf8") => insert("plugin_opaque_files", { plugin_id: P(tag), relative_path: path, encoding, content });
+states.editor = {
+  sql: [
+    library,
+    resource("S01", "skill", "My Skill", "Body.\n"), resource("S02", "skill", "my-skill", "---\nname: my-skill\ndescription: Own\n---\nOther.\n"), resource("S03", "skill", "my_skill", ""), resource("S04", "skill", "\u00c9tude", "Accents \u2603 \ud83d\ude00.\n"),
+    plugin("SKL", "skills"), ...attach("SKL", "S01", "S02", "S03", "S04", "LNT"),
+    server("M01", "local", { transport: "stdio", command: "node", args: ["a.js", "--x"], env: { API_TOKEN: "abc", MODE: "fast", REF: "${HOME_VALUE}" }, cwd: "./sub", enabled: true, mode: "required" }),
+    server("M02", "remote", { transport: "http", url: "https://example.invalid/mcp", headers: { Authorization: "Bearer abc", "X-Plain": "1" } }),
+    server("M03", "events", { transport: "http", url: "https://example.invalid/sse", http_transport: "sse" }), server("M04", "typed", { transport: "http", url: "https://example.invalid/t", connection_type: "ws" }),
+    server("M05", "10", { transport: "stdio", command: "ten" }), server("M06", "nothing", { transport: "stdio" }), server("M07", "Bad name!", { transport: "stdio", command: "x" }),
+    plugin("SRV", "servers"), ...attach("SRV", "M01", "M02", "M03", "M04", "M05"),
+    plugin("SV2", "servers-odd"), ...attach("SV2", "M06", "M07"),
+    resource("I01", "instruction", "house", "Be kind.\n", { scope: "global", order: 2 }), resource("A01", "agent", "helper", "Help.", { model: "opus", tools: ["Read", "Bash"], color: null }),
+    resource("H01", "hook", "guard", '{"x":1}', { event: "PreToolUse", matcher: "Bash", handlers: [{ type: "command", command: "echo 'hi' \"there\"", timeout: 5 }] }), resource("H02", "hook", "after", "", { event: "Stop", ratio: 1.5, big: 12345678901 }),
+    resource("P01", "permission", "allow-git", "Bash(git:*)", { action: "allow", patterns: [] }), resource("V01", "env_var", "token", "", { key: "TOKEN", value: "v\n2", required: true }), resource("V02", "env_var", "plain-var", "", { value: "" }),
+    resource("X01", "model_config", "fast", "", { model: "m-1", options: { depth: { n: 1 } } }),
+    plugin("ALL", "everything", { version: "2.3.4", description: "All \"kinds\"\nof it", tags: ["profile", "b", "a"], env: ENV, claude: { marketplaces: { m: { source: "github", repo: "acme/m" } }, enabledPlugins: { "x@m": true } }, needs: ["node", "git"], apName: "every-thing" }),
+    ...attach("ALL", "LNT", "STY", "CMD", "I01", "A01", "H01", "H02", "P01", "V01", "V02", "X01", "M01", "DEP"), scope("ALL", "LNT", "cursor", "claude-code"), scope("ALL", "STY", "cursor"),
+    change("ALL", { author_json: '{"name":"Ann","email":"a@example.invalid"}', homepage: "https://example.invalid", repository: "https://example.invalid/r", license: "MIT", opaque_extensions: '{"com.other":{"b":[1,2.5],"a":null}}' }),
+    opaque("ALL", "docs/note.md", "Kept.\n"), opaque("ALL", "logo.png", "iVBORw0KGgo=", "base64"), opaque("ALL", "plugin.json", "{}"),
+    plugin("INN", "inner", { version: "0.2.0" }), ...attach("INN", "S01", "M04"), plugin("MID", "middle"), ...attach("MID", "STY"), ...embedding("MID", "D01", "inner"),
+    plugin("OUT", "outer", { follows: "mine@^1.0.0", at: "1.0.0" }), ...attach("OUT", "CMD"), ...embedding("OUT", "D02", "middle", "^1.0.0"),
+    ...["skill:deploy", "rule:style"].map((entry) => insert("plugin_excludes", { plugin_id: P("OUT"), entry, created_at: AT })),
+    plugin("LST", "lost"), ...embedding("LST", "D03", "absent"),
+    plugin("CY1", "ring"), plugin("CY2", "gnir"), ...embedding("CY1", "D04", "gnir"), ...embedding("CY2", "D05", "ring"),
+    plugin("FRE", "refers"), resource("D06", "plugin", "calm", "{}", { source_kind: "local", sync_status: "never_synced", portable: "reference" }), ...attach("FRE", "D06"),
+    plugin("FKD", "forked", { forks: "mine@^1.0.0", at: "1.0.0" }), plugin("EXT", "gone-parent", { follows: "nowhere@^1.0.0" }),
+    resource("BD1", "rule", "a/b", "Nested."), plugin("SLA", "nested"), ...attach("SLA", "BD1"), resource("BD2", "rule", "../../../up", "Up."), plugin("UPW", "upward"), ...attach("UPW", "BD2"),
+    opaque("ODF", "../out.txt", "x"), plugin("ODF", "outside"),
+    plugin("DRT", "unsaved"), change("DRT", { dirty: 1 }), plugin("DR2", "unsaved-upstream", { origin: "upstream" }), change("DR2", { dirty: 1 }),
+    plugin("LIC", "badurl"), change("LIC", { homepage: "not a url", license: "" }), plugin("PRE", "early", { version: "1.0.0-beta.1+b" }),
+  ].flat().join("\n"),
+  files: { "proj/README.md": "x\n", ".harnesstap/plugins/calm@1.0.0.ap.json": "old\n" },
+};
+states.editorbare = { sql: "", files: {} };
+states.editorblocked = { sql: library, files: { ".harnesstap/plugins/calm@1.0.0.ap.json/x": "a folder\n" } };
 
 // For `create --on-conflict replace` and `from-project` of a plugin the library holds.
 states.replace = {
@@ -402,7 +492,38 @@ const whys = [
   why("core", "--root", "base"), why("core", "--root", "far"), why("core", "--root", "core"), why("core", "--root", "nope"), why("left", "--project", "other"), why("right", "--project", "other"), why("tie", "--project", "other"),
   why("skill:alpha", "--project", "other"), why("left", "--root", "clash"), why("core", "--root", "pair"), why("core", "--root", "deep"), why("core", "--project", "unknown"), why("core", "--project", "noroot"), why("core", "--project", "missing"), why("core", "--project", "missing", "--root", "top"),
 ];
+const asked = (...rest) => ["plugin", "check", ...rest];
+const update = (...rest) => ["plugin", "update", ...rest];
+const search = (...rest) => ["plugin", "search", ...rest];
+// Each of `list` in every format, plain and at two color levels.
+const formats = (list) => list.flatMap((args) => [c(args), c(args, on("1")), c(args, on("3")), c([...args, "--format", "json"]), c([...args, "--format", "xml"])]);
+const opened = (...rest) => ["plugin", "editor", ...rest];
 const argvs = {
+  editor: [
+    ...formats([
+      ...["skills", "servers", "servers-odd", "everything", "inner", "middle", "outer", "lost", "ring", "refers", "forked", "gone-parent", "nested", "upward", "outside", "unsaved", "unsaved-upstream", "badurl", "early",
+        "mine", "calm", "work", "legacy", "caf\u00e9", "toolkit", "My Tools", "shared", "iced", "nope", "", "mine@1.0.0", "mine@9.0.0", P("MIN"), "MINE"].map((name) => opened(name)),
+      opened(), opened("calm", "extra"), opened("calm", "--nope"),
+    ]),
+    c(["layer", "editor", "calm"]), c(opened("calm", "-v")), c(opened("calm", "--interactive")), c(opened("calm", "--no-interactive")),
+  ],
+  editorbare: formats([opened(), opened("x"), opened("")]),
+  editorblocked: formats([opened("calm"), opened("plain")]),
+  synced: [
+    ...formats([
+      asked(), ...["base", "legacy", "follower", "newest", "forked", "away", "settled", "moved", "odd", "unversioned", "bare", "twice", "stopped", "nowhere", "nowhere@1.0.0", "held", "loose", "vanished", "nope", "", P("FOL"), P("UP1"), P("ZZZ")].map((name) => asked(name)),
+      update(), update("--all"), update("nope", "--all"), update("--all", "--yes"), update("--all", "--yes", "--force"),
+      ...["base", "follower", "nowhere", "nowhere@2.0.0", "held", "loose", "nope", "", P("UP3")].map((name) => update(name)),
+    ]),
+    c(asked("--refresh")), c(asked("follower", "extra")), c(update("nowhere", "--force", "--yes")), c(update("--all", "--no-interactive")),
+  ],
+  cleared: [c(update("nowhere")), c(update("--all", "--yes")), c(update("--all"))],
+  blank: formats([asked(), asked("nope"), update("--all", "--yes"), search(), search("web")]),
+  origin: formats([
+    ...["mine", "iced", "toolkit-b", "toolkit-b@0.9.0", "toolkit-taken", "My Tools", "mine@2.0.0"].flatMap((name) => [asked(name), update(name)]),
+    ...["", "web", "WEB", " http ", "fetcher", "gets a", "bare", "market-a", "cursor", "nope", "3.0.0"].map((q) => search(q)), search(), search("web", "--no-interactive"), search("web", "--plugin", "mine"),
+    ["layer", "list"], ["layer", "show", "mine"], ["layer", "show", "nope"], ["layer", "check", "mine"], ["layer", "cut", "plain", "--version", "0.2.0"],
+  ]),
   edit: [
     ...edits.map((args) => c(args)),
     ...edits.flatMap((args) => [c(args, on("1")), c(args, on("3"))]),
