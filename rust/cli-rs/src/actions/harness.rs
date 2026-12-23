@@ -1,5 +1,5 @@
-//! `harness list`, `set`, `status`, `project set` and `project status`
-//! (`src/cli/commands/harness.ts`). `harness sync` stays in the original. Prompts and a
+//! `harness list`, `set`, `status`, `sync`, `project set` and `project status`
+//! (`src/cli/commands/harness.ts`). Prompts and a
 //! project to move to its git origin hand back to the original too.
 
 use db_rs::connection::Db;
@@ -16,9 +16,10 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::table::render_table;
-use super::{Format, Printed, Shown, output_format, print_json, theme, thrown, uncolored};
+use super::{Format, Printed, Shown, fail, output_format, print_json, theme, thrown, uncolored};
 use crate::Host;
 use crate::commander::ActionCall;
+use serializers_rs::harness_union_sync::{SyncError, SyncRequest, sync_configured};
 use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
@@ -204,6 +205,108 @@ pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option
             ("Plugin resources", &resources),
         ],
     ))
+}
+
+/// `formatCount`.
+fn count(n: usize, noun: &str) -> String {
+    format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
+}
+
+/// `harness sync`. Every hold is decided before the first write.
+pub(super) fn sync(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    let format = checked_format(call, cli.shown)?;
+    let opts = call.opts();
+    let given = |key: &str| opt(opts, key).filter(|v| !v.is_empty());
+    let mode = given("pluginResources");
+    let refused = match (&format, mode) {
+        (Err(_), _) => None,
+        (Ok(_), Some(mode)) if !settings_rs::is_plugin_resource_mode(&json!(mode)) => Some(thrown(
+            &format!("Invalid plugin resource mode: {mode}. Use symlink, copy, or clone."),
+        )),
+        _ => None,
+    };
+    let cwd = host.cwd()?;
+    let identity = given("project")
+        .filter(|_| format.is_ok() && refused.is_none())
+        .map(|p| resolve_project_identity(&cwd, &posix_resolve(&cwd, p)));
+    let db = open(host)?;
+    let format = match format {
+        Ok(format) => format,
+        Err(printed) => return Some(printed),
+    };
+    if refused.is_some() {
+        return refused;
+    }
+    let env = |name: &str| host.var(name);
+    let dry_run = opts.get("dryRun").is_some_and(emit_rs::js::truthy);
+    let mut stderr = Vec::new();
+    let answer = sync_configured(
+        &ctx(&db, &env),
+        &SyncRequest {
+            project: identity.as_ref(),
+            dry_run,
+            plugin_resource_mode: mode,
+            cwd: &cwd,
+        },
+        &mut stderr,
+    );
+    // Printed while the sync ran, so before its answer.
+    let mut before = super::Stream::default();
+    if !stderr.is_empty() {
+        before.push_str(&format!("{}\n", stderr.join("\n")));
+    }
+    let mut out = match (&answer, format) {
+        (Err(SyncError::Held), _) => return None,
+        (Err(e), _) => fail(e.message(), &["ht harness set --harnesses <slugs>"]),
+        (Ok(payload), Format::Json) => print_json(payload),
+        (Ok(payload), Format::Human) => sync_summary(payload, dry_run),
+    };
+    if !before.is_empty() {
+        before.push_str(&out.stderr);
+        out.stderr = before;
+    }
+    Some(out)
+}
+
+/// What a sync prints for people.
+fn sync_summary(payload: &Value, dry_run: bool) -> Printed {
+    let list = |value: &Value| {
+        let items = value.as_array().into_iter().flatten();
+        items
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let size = |key: &str| payload[key].as_array().map_or(0, Vec::len);
+    let mut out = Printed::styled();
+    out.success(&format!(
+        "{} {} {} {}",
+        if dry_run { "Would sync" } else { "Synced" },
+        list(&payload["platforms_synced"]),
+        icons::HINT,
+        count(
+            payload["files_written"].as_u64().unwrap_or(0) as usize,
+            "file"
+        ),
+    ));
+    if size("conflicts") > 0 {
+        out.info(&format!(
+            "{} resolved with last-write (newest on-disk copy)",
+            count(size("conflicts"), "conflict")
+        ));
+    }
+    for warning in payload["surface_warnings"].as_array().into_iter().flatten() {
+        let text = |key: &str| warning[key].as_str().unwrap_or_default();
+        out.warn(&format!(
+            "{} surface {} is not rematerialized to {}: {}",
+            text("harness"),
+            text("path"),
+            list(&warning["alias_harnesses"]),
+            text("message"),
+        ));
+    }
+    out
 }
 
 fn or_none(value: &str) -> &str {
