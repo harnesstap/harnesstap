@@ -4673,6 +4673,8 @@ fn plugin_library_runs_match_the_original() {
     let (handed_back, unsafe_runs) = replay_plugin_library(
         |state| {
             !["validate", "why", "show", "replace"].contains(&state)
+                && !ORIGIN_STATES.contains(&state)
+                && !state.starts_with("editor")
                 && !state.starts_with("catalog")
         },
         "/tmp/ht-cli-plugin-library-rs",
@@ -4835,6 +4837,103 @@ fn plugin_replace_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-replace-rs";
     let (handed_back, _) = replay_plugin_library(|state| state == "replace", base, base);
     assert_eq!(handed_back, [""; 0]);
+}
+
+/// States for `check`, `update`, `search` and the `layer` spelling.
+const ORIGIN_STATES: [&str; 4] = ["synced", "cleared", "blank", "origin"];
+
+/// The same for `check`, `update`, `search` and the `layer` spelling, on plugins whose origin
+/// is in the library or on this machine. Handed back: `update` when its lock file exists, and
+/// a list with text other than printable ASCII.
+#[test]
+fn plugin_origin_runs_match_the_original() {
+    let base = "/tmp/ht-cli-plugin-origin-rs";
+    let (handed_back, _) =
+        replay_plugin_library(|state| ORIGIN_STATES.contains(&state), base, base);
+    assert_eq!(
+        handed_back,
+        [
+            "plugin update nowhere",
+            "plugin update --all --yes",
+            "layer list",
+            "layer list",
+            "layer list",
+        ]
+    );
+}
+
+/// The same for `editor`, on plugins with resources of every type. The runs are recorded on a
+/// Linux machine without a desktop, so a `PATH` with no opener stands in for one. Handed back:
+/// `--verbose`.
+#[test]
+fn plugin_editor_runs_match_the_original() {
+    let mut fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    fixtures.runs.retain(|run| run.state.starts_with("editor"));
+    for run in &mut fixtures.runs {
+        run.env
+            .insert("PATH".into(), "/tmp/ht-no-such-folder".into());
+        if cfg!(target_os = "macos") {
+            run.stderr = run.stderr.replace("spawn xdg-open", "spawn open");
+        }
+    }
+    let (answered, failures) = replay_state_runs(
+        &fixtures.states,
+        &fixtures.runs,
+        "/tmp/ht-cli-plugin-editor-rs",
+    );
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<String> = (fixtures.runs.iter().zip(answered))
+        .filter(|(_, answered)| !answered)
+        .map(|(run, _)| run.args.join(" "))
+        .collect();
+    assert_eq!(handed_back, ["plugin editor calm -v"]);
+
+    // A version that names a folder is refused before anything is written.
+    let mut state = fixtures.states["editor"].clone();
+    let plugins = state["tables"]["plugins"].as_array_mut().unwrap();
+    let calm = plugins.iter_mut().find(|p| p["name"] == "calm").unwrap();
+    calm["version"] = "../a/b".into();
+    let run = (fixtures.runs.iter())
+        .find(|run| run.args == ["plugin", "editor", "calm"] && run.env.len() == 1)
+        .unwrap();
+    let base = "/tmp/ht-cli-plugin-editor-version-rs";
+    let (out, err, code) = on_state(&state, base, run, false, |_| {});
+    assert_eq!((out.as_str(), code), ("", 1));
+    assert_eq!(
+        err,
+        "Error: Invalid Agent Plugins manifest:\n  version \"../a/b\" is not a valid semantic version.\n"
+    );
+
+    // Where a picker would open, a run with nothing to pick from is still answered.
+    let mut run = run.clone();
+    for (name, value) in [
+        ("HARNESSTAP_FORCE_WIZARD", "1"),
+        ("CI", "0"),
+        ("HARNESSTAP_NO_INTERACTIVE", "0"),
+    ] {
+        run.env.insert(name.into(), value.into());
+    }
+    for (args, expected) in [
+        (
+            &["plugin", "search", "nothing-has-this-name"][..],
+            "Error: No plugins found. Try plugin search <query> --refresh.\n",
+        ),
+        (
+            &["plugin", "editor"],
+            "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+        ),
+    ] {
+        run.args = args.iter().map(|a| (*a).to_owned()).collect();
+        let (out, err, code) = on_state(&fixtures.states["editorbare"], base, &run, false, |_| {});
+        assert_eq!((out.as_str(), err.as_str(), code), ("", expected, 1));
+    }
 }
 
 /// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,

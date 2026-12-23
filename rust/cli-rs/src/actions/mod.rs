@@ -39,7 +39,9 @@ mod plugin_add;
 mod plugin_catalog;
 mod plugin_check;
 mod plugin_edit;
+mod plugin_editor;
 mod plugin_from_source;
+mod plugin_origin;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
@@ -148,8 +150,12 @@ pub fn run(
         ["plugin", "show"] => plugin::show(call, &Ctx { host, args, shown }),
         ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
         ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
+        ["plugin", "search"] => marketplace::search(call, &Ctx { host, args, shown }),
+        ["plugin", "check"] => plugin_origin::check(call, &Ctx { host, args, shown }),
+        ["plugin", "update"] => plugin_origin::update(call, &Ctx { host, args, shown }),
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
         ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args, shown }),
+        ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args, shown }),
         ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
         ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
         ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),

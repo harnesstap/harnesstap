@@ -119,8 +119,8 @@ pub(super) fn refuses_format(command: &str, call: &ActionCall, host: &dyn Host) 
         "validate" | "validate-package" => Some(true),
         // Without a name it may ask for one first.
         "show" if first_arg(call).is_none_or(str::is_empty) => None,
-        "check" | "cut" | "diff" | "doctor" | "fork" | "rollback" | "show" | "update"
-        | "versions" | "why" => Some(open(host).is_some()),
+        "check" | "cut" | "diff" | "doctor" | "editor" | "fork" | "rollback" | "show"
+        | "update" | "versions" | "why" => Some(open(host).is_some()),
         _ => None,
     }
 }

@@ -52,7 +52,7 @@ const DESCRIPTION_MAX: usize = 1024;
 const DEPENDENCY_SOURCE_KINDS: [&str; 4] = ["local", "marketplace", "git", "catalog"];
 
 /// `COMPONENT_LAYOUT`: resource type, path under `com.harnesstap/`, key in the TOML document.
-const COMPONENT_LAYOUT: [(&str, &str, &str); 8] = [
+pub(crate) const COMPONENT_LAYOUT: [(&str, &str, &str); 8] = [
     ("instruction", "instructions", "instructions"),
     ("rule", "rules", "rules"),
     ("agent", "agents", "agents"),

@@ -54,7 +54,7 @@ fn array_index(key: &str) -> Option<u32> {
 
 /// An object built by assigning `entries` in order: `Object.keys` lists array-index keys
 /// first, ascending, then the rest in first-assignment order; a later value wins.
-fn js_object(entries: Vec<(String, Value)>) -> Map<String, Value> {
+pub fn js_object(entries: Vec<(String, Value)>) -> Map<String, Value> {
     let mut assigned: Vec<(String, Value)> = Vec::new();
     for (k, v) in entries {
         match assigned.iter_mut().find(|(key, _)| *key == k) {
@@ -404,17 +404,20 @@ fn sort_keys_deep(value: &Value) -> Value {
     }
 }
 
+/// `formatTransportToml`.
+pub fn format_transport_toml(document: &Map<String, Value>) -> Result<String, String> {
+    let Value::Object(sorted) = sort_keys_deep(&Value::Object(document.clone())) else {
+        unreachable!("an object sorts to an object")
+    };
+    config_edit_rs::toml_stringify(&sorted).map(|text| format!("{text}\n"))
+}
+
 /// `formatMcpExtrasToml`: `formatTransportToml({ schema, servers: extras })`.
 pub fn format_mcp_extras_toml(extras: &Map<String, Value>) -> Result<String, SpecMcpError> {
     let mut doc = Map::new();
     doc.insert("schema".into(), Value::from(HT_EXTENSION_SCHEMA));
     doc.insert("servers".into(), Value::Object(extras.clone()));
-    let Value::Object(sorted) = sort_keys_deep(&Value::Object(doc)) else {
-        unreachable!("an object sorts to an object")
-    };
-    config_edit_rs::toml_stringify(&sorted)
-        .map(|text| format!("{text}\n"))
-        .map_err(SpecMcpError::Toml)
+    format_transport_toml(&doc).map_err(SpecMcpError::Toml)
 }
 
 /// `isSpecMcpDocument`.
