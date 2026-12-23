@@ -2771,8 +2771,17 @@ fn mirror_checks_the_project_before_it_hands_back() {
         let path = format!("{home}/proj/.claude-plugin/plugin.json");
         std::fs::write(path, text.to_string()).unwrap();
     };
+    let context_file = |home: &str| {
+        std::fs::create_dir_all(format!("{home}/other")).unwrap();
+        std::fs::write(format!("{home}/other/go.md"), "outside text\n").unwrap();
+        let text = json!({"name": "demo", "version": "1.0.0", "contextFileName": "../other/go.md"});
+        let path = format!("{home}/proj/gemini-extension.json");
+        std::fs::write(path, text.to_string()).unwrap();
+    };
     let plugin = ["mirror", "--reference", "plugin"];
-    let changes: [Change; 2] = [
+    let gemini = ["mirror", "--from", "gemini-cli"];
+    let changes: [Change; 3] = [
+        ("context file", &context_file, &gemini),
         ("link", &linked, &["mirror"]),
         ("parent path", &parent_path, &plugin),
     ];
