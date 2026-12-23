@@ -44,4 +44,5 @@ pub mod scan_persist;
 pub mod scanner;
 pub mod shared_emit_paths;
 mod support;
+pub mod sync_replace_guard;
 pub use support::HELD_PREFIX;
