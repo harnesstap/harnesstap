@@ -74,7 +74,7 @@ pub(super) fn login(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `loadCloudAccounts`: the store, with `accounts` as an object. `None` hands back.
-fn load_accounts(path: &str) -> Option<Map<String, Value>> {
+pub(super) fn load_accounts(path: &str) -> Option<Map<String, Value>> {
     let mut store = Map::new();
     if Path::new(path).exists() {
         let text = std::fs::read(path).ok()?;

@@ -141,3 +141,9 @@ Status: in force (2026-12-16)
 Context: Messages suggest commands to paste (`Run ht profile use "<name>"`), and a name can hold any character.
 Decision: `shell_quote` puts a name that holds `$`, a backtick or `!` in single quotes. Any other name keeps double quotes.
 Consequences: Recordings with such a name are compared with the single quotes Rust prints.
+
+## ADR-025: Completion offers bash plain words only
+Status: proposed (2026-12-23)
+Context: `ht __complete` prints names from the library and file names. zsh and fish quote the value they insert; bash takes it as it is.
+Decision: For any shell but zsh and fish, `__complete` offers only values that read back as one plain word: ASCII letters and digits, `._-/@:+,=%` and non-ASCII characters other than spaces and controls, and no leading `-`. The others are left out, not quoted, because the user may already have typed a quote. Where zsh and fish are handed back (a library or accounts file Rust cannot read, catalog names of a signed-in account, U+FFFD in the line), bash gets no candidate.
+Consequences: In bash, any other name is typed by hand, and catalog names of a signed-in account are not completed until those lookups are ported, behind the same filter. The scripts are unchanged. Windows is handed back whole.

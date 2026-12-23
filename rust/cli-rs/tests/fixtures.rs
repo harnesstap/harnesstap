@@ -6315,6 +6315,205 @@ fn small_runs_match_the_original() {
     );
 }
 
+/// `tests/fixtures/completion-runs.json` (`make-completion-fixtures.mjs`): `__complete` for every
+/// command, option and flag value on a library in use, edge cases with no library, an empty or
+/// broken one, a tracked project and cloud accounts, and `init completion`. No run writes.
+#[test]
+fn completion_matches_the_original() {
+    #[derive(serde::Deserialize)]
+    struct State {
+        files: std::collections::BTreeMap<String, String>,
+        sql: Option<String>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Runs {
+        tree: Vec<String>,
+        states: std::collections::BTreeMap<String, State>,
+        outputs: Vec<String>,
+        /// State, argv, stdout and stderr in `outputs`, exit code.
+        runs: Vec<(String, Vec<String>, usize, usize, u8)>,
+    }
+    let fixtures: Runs = serde_json::from_str(include_str!("fixtures/completion-runs.json"))
+        .expect("fixtures/completion-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-completion-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (std::collections::BTreeMap::new(), Vec::new());
+    for (state, State { files, sql }) in &fixtures.states {
+        std::fs::create_dir_all(format!("{base}/{state}/proj")).unwrap();
+        let home = real(&format!("{base}/{state}"));
+        let tree = fixtures.tree.iter().map(|f| (format!("proj/{f}"), "x"));
+        for (path, text) in tree.chain(files.iter().map(|(k, v)| (k.clone(), v.as_str()))) {
+            let path = std::path::Path::new(&home).join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        std::os::unix::fs::symlink("nowhere", format!("{home}/proj/link-broken")).unwrap();
+        std::os::unix::fs::symlink("sub", format!("{home}/proj/link-sub")).unwrap();
+        if let Some(sql) = sql {
+            std::fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
+            let path = format!("{home}/.harnesstap/harnesstap.db");
+            let db = rusqlite::Connection::open(path).unwrap();
+            db_rs::schema::initialize_schema(&db, Default::default()).unwrap();
+            db.execute_batch(&sql.replace("$HOME", &home)).unwrap();
+        }
+        // The snapshot reads the rows, which a broken database does not have.
+        let snapshot = || match state.as_str() {
+            "dbBroken" => {
+                let path = format!("{home}/.harnesstap/harnesstap.db");
+                json!(std::fs::read_to_string(path).unwrap())
+            }
+            _ => harness_snapshot(&home),
+        };
+        let before = snapshot();
+        for (_, args, stdout, stderr, code) in fixtures.runs.iter().filter(|r| r.0 == *state) {
+            let mut host = InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            };
+            let argv: Vec<String> = args.iter().map(|a| a.replace("$HOME", &home)).collect();
+            let want = (
+                fixtures.outputs[*stdout].clone(),
+                fixtures.outputs[*stderr].clone(),
+                *code,
+            );
+            match cli_rs::run(&mut host, "dist/bin.js", &argv, &version) {
+                Outcome::Answer {
+                    stdout,
+                    stderr,
+                    code,
+                }
+                | Outcome::Acted {
+                    stdout,
+                    stderr,
+                    code,
+                    ..
+                } => {
+                    let hide = |text: String| text.replace(&home, "$HOME");
+                    let got = (hide(stdout), hide(stderr), code);
+                    if got != want {
+                        failures.push(format!(
+                            "[{state}] {args:?}\n  want {want:?}\n  got  {got:?}"
+                        ));
+                    }
+                }
+                Outcome::Original => {
+                    handed_back
+                        .entry(state.as_str())
+                        .or_insert_with(Vec::new)
+                        .push(args.last().unwrap().as_str());
+                }
+            }
+        }
+        assert_eq!(snapshot(), before, "[{state}] a run wrote");
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<_> = handed_back.iter().map(|(k, v)| (*k, v.len())).collect();
+    // Accounts of another shape, a database or a snapshot Rust cannot read, `-v` on an error, and
+    // catalog lookups over the network.
+    assert_eq!(
+        handed_back,
+        [
+            ("accountsArray", 23),
+            ("dbBroken", 45),
+            ("lib", 1),
+            ("projectBadState", 3),
+            ("signedIn", 10),
+        ]
+    );
+}
+
+/// ADR-025: bash is offered plain words only, and nothing where the other shells are handed back.
+#[test]
+fn completion_offers_bash_plain_words_only() {
+    let base = "/tmp/ht-cli-completion-plain";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{base}/.harnesstap")).unwrap();
+    let home = real(base);
+    let names = [
+        "x-ok",
+        "x-\u{e9}",
+        "x-$(id)",
+        "x-`id`",
+        "x-;id",
+        "x-&id",
+        "x-|id",
+        "x->f",
+        "x-<f",
+        "x-(id)",
+        "x-!1",
+        "x- --force",
+        "x-*",
+        "x-~",
+        "x-'",
+        "x-\"",
+        "x-\\",
+        "x-{a,b}",
+        "x-#",
+        "x-[a]",
+        "x-\nid",
+        "x-\u{1b}[A",
+    ];
+    for name in names {
+        std::fs::write(format!("{home}/proj/{name}"), "").unwrap();
+    }
+    let db_path = format!("{home}/.harnesstap/harnesstap.db");
+    let db = rusqlite::Connection::open(&db_path).unwrap();
+    db_rs::schema::initialize_schema(&db, Default::default()).unwrap();
+    for name in names {
+        db.execute(
+            "INSERT INTO environments (id, name, created_at, updated_at) VALUES (?1, ?1, '', '')",
+            [name],
+        )
+        .unwrap();
+    }
+    drop(db);
+    let complete = |shell: &str, line: &str| {
+        let mut host = InHome {
+            cwd: format!("{home}/proj"),
+            home: home.clone(),
+        };
+        let argv = ["__complete", shell, "--", line].map(str::to_owned);
+        match cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version()) {
+            Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => Some(stdout),
+            Outcome::Original => None,
+        }
+    };
+    for line in ["ht environment show x-", "ht apply x-"] {
+        for shell in ["bash", "sh"] {
+            assert_eq!(
+                complete(shell, line).as_deref(),
+                Some("x-\u{e9}\nx-ok\n"),
+                "{shell} {line}"
+            );
+        }
+        for shell in ["zsh", "fish"] {
+            let found = complete(shell, line).unwrap();
+            assert!(found.contains("x-$(id)"), "{shell} {line}: {found:?}");
+        }
+    }
+    std::fs::write(&db_path, "not a database").unwrap();
+    assert_eq!(
+        complete("bash", "ht environment show x-").as_deref(),
+        Some("")
+    );
+    assert_eq!(complete("zsh", "ht environment show x-"), None);
+    // Catalog names of a signed-in account.
+    let accounts = json!({"default_account": "a", "accounts": {"a": {"accessToken": "fake"}}});
+    let path = format!("{home}/.harnesstap/cloud-accounts.json");
+    std::fs::write(path, accounts.to_string()).unwrap();
+    assert_eq!(complete("bash", "ht plugin pull ").as_deref(), Some(""));
+    assert_eq!(complete("zsh", "ht plugin pull "), None);
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// What the recordings do not show: the opener gets the real path, and the accounts file is for
 /// its owner only.
 #[test]
