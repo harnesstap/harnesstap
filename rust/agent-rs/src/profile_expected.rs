@@ -3,9 +3,7 @@
 //! file diff, the restore of one file and the apply preview. Nothing here writes.
 
 use fs_layer_rs::safe_removal::SafeRemovalSkip;
-use harness_rs::project_identity::{
-    Identity, find_project_for_root, path_project_id, resolve_project_identity,
-};
+use harness_rs::project_identity::{look_up_project, resolve_project_identity};
 use plugin_model_rs::apply_merge::merge_plugins_for_apply;
 use plugin_model_rs::profile::{collect_profile_plugin_ids, is_profile_plugin};
 use plugin_model_rs::resolve::{ResolveError, resolve_composition};
@@ -192,15 +190,7 @@ pub(crate) fn project_for_root(
     root: &str,
 ) -> Thrown<Option<models_rs::project::Project>> {
     let identity = resolve_project_identity("/", root);
-    let found = match find_project_for_root(mctx, &identity) {
-        Some(found) => found.map_err(plain)?,
-        None => {
-            debug_assert!(matches!(identity, Identity::Origin { .. }));
-            models_rs::project::get_project_by_local_id(mctx, &path_project_id("/", root))
-                .map_err(plain)?
-        }
-    };
-    match found {
+    match look_up_project(mctx, &identity).map_err(plain)? {
         Some(project) => Ok(Some(project)),
         None => models_rs::project::get_project_by_local_path(mctx, "/", root).map_err(plain),
     }
