@@ -51,6 +51,7 @@ mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
 mod plugin_origin;
+mod plugin_publish;
 mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
@@ -265,7 +266,7 @@ fn answer(
         ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args, shown }),
         ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args, shown }),
         ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
-        ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "publish"] => plugin_publish::publish(call, &Ctx { host, args, shown }),
         ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
         ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
         ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args, shown }),
@@ -275,7 +276,8 @@ fn answer(
         ["plugin", "validate-package"] => {
             plugin_validate::validate_package(call, &Ctx { host, args, shown })
         }
-        ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "publish", "plan"] => plugin_publish::plan(call, &Ctx { host, args, shown }),
+        ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
         ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),

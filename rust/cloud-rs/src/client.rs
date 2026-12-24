@@ -224,7 +224,8 @@ fn with_retries(
 /// The proxy of `url`, as Node reads it with `NODE_USE_ENV_PROXY`.
 fn proxy(url: &Url, env: &dyn Fn(&str) -> Option<String>) -> Result<Option<ureq::Proxy>, ()> {
     let set = |names: [&str; 2]| names.iter().find_map(|n| env(n).filter(|v| !v.is_empty()));
-    if env("NODE_USE_ENV_PROXY").as_deref() != Some("1") {
+    // What a loopback address is trusted with (a token over http) stays on this machine.
+    if is_loopback(url) || env("NODE_USE_ENV_PROXY").as_deref() != Some("1") {
         return Ok(None);
     }
     let names = match url.scheme() {
@@ -235,13 +236,18 @@ fn proxy(url: &Url, env: &dyn Fn(&str) -> Option<String>) -> Result<Option<ureq:
         return Ok(None);
     };
     let host = url.host_str().unwrap_or_default();
+    let with_port = format!("{host}:{}", url.port_or_known_default().unwrap_or_default());
     let direct = set(["no_proxy", "NO_PROXY"]).unwrap_or_default();
     let direct = direct
         .split([',', ' '])
         .filter(|n| !n.is_empty())
         .any(|name| {
             let name = name.trim_start_matches('*').trim_start_matches('.');
-            name.is_empty() || host == name || host.ends_with(&format!(".{name}"))
+            let under = format!(".{name}");
+            name.is_empty()
+                || [host, &with_port]
+                    .iter()
+                    .any(|host| *host == name || host.ends_with(&under))
         });
     if direct {
         return Ok(None);
@@ -663,6 +669,18 @@ mod tests {
             proxy(&url, &env("1", "a.test, .invalid")),
             Ok(None)
         ));
+        assert!(matches!(
+            proxy(&url, &env("1", "catalog.invalid:80")),
+            Ok(None)
+        ));
+        assert!(matches!(
+            proxy(&url, &env("1", "catalog.invalid:81")),
+            Ok(Some(_))
+        ));
+        for local in ["http://127.0.0.1:1/", "http://localhost/", "http://[::1]/"] {
+            let local = Url::parse(local).unwrap();
+            assert!(matches!(proxy(&local, &env("1", "")), Ok(None)), "{local}");
+        }
         let _ = send(
             &Request::new(Method::Post, url.as_str()),
             "1",

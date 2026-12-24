@@ -105,6 +105,7 @@ fn a_bare_name_is_looked_for_in_the_catalogs() {
         list("solo"): page(json!([row("tools", "solo", "1.4.0"), row("tools", "solo-two", "2.0.0")])),
         list("twin"): page(json!([row("tools", "twin", "1.4.0"), row("other", "twin", "1.4.0")])),
         list("none"): page(json!([])),
+        list("odd"): page(json!([row("tools;touch x", "odd", "1.4.0"), row("tools", "odd", "1$(touch x)")])),
         package_url("solo"): package("solo", json!({}), json!({})),
     });
     let (mut home, seen) = connected(&json!([]), &stub);
@@ -116,6 +117,9 @@ fn a_bare_name_is_looked_for_in_the_catalogs() {
         "{twin:?}"
     );
     assert!(none.1.contains("Plugin not found: none"), "{none:?}");
+    let odd = cli(&mut home, &["plugin", "pull", "odd"]).expect("answered");
+    assert_eq!(odd.2, 1);
+    assert!(!format!("{odd:?}").contains("touch"), "{odd:?}");
     assert_eq!(plugins(&home), json!([]));
     let solo = cli(&mut home, &["profile", "pull", "solo"]).expect("answered");
     assert_eq!(solo.2, 0, "{solo:?} {:?}", requests(&seen));
