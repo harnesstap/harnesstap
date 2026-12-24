@@ -305,23 +305,34 @@ pub fn approved_claude(
     let kept = merge_claude_configs_for_resolution(ctx, resolution, |p| {
         p.depth == 0.0 || trusted.contains(p.plugin_id.as_str())
     })?;
+    let home = resolve_home_root(ctx.env);
     let mut approved = HashSet::new();
     for id in enabled(kept.as_ref()) {
-        let mut packages = origins.iter().filter(|(origin, _)| origin == id).peekable();
+        let packages: Vec<bool> = origins
+            .iter()
+            .filter(|(origin, _)| origin == id)
+            .map(|(_, cleared)| *cleared)
+            .collect();
         let name = id.split('@').next().unwrap_or(id);
         let judged = |ids: &[&str]| -> Result<Vec<ExecTypeDecision>, ApplyError> {
             let judge = |t: &&'static str| evaluate_executable_type(&trust.context, ids, t);
             let decisions: Result<_, _> = EXEC_TYPES.iter().map(judge).collect();
             decisions.map_err(|e| ApplyError::error(e.to_string()))
         };
-        let accepted = if packages.peek().is_some() {
-            packages.all(|(_, cleared)| *cleared)
-        } else {
-            // A denial of the bare name counts; an approval has to name the marketplace too.
-            !denied(&judged(&[id, name])?)
-                && (every(&judged(&[id])?, ExecOutcome::Allowed)
-                    || enabled(own.as_ref()).any(|own| own == id))
-        };
+        // What the settings will name: the one that is installed under another marketplace.
+        let written = resolve_claude_enabled_plugin_ref(&FsClaudeHost, id, &home)
+            .map_err(ApplyError::error)?;
+        let named = enabled(own.as_ref()).any(|own| own == id);
+        // A denial of the bare name counts; an approval has to name the marketplace too. A package
+        // that was looked at speaks for the plugin only under its own id.
+        let accepted = !denied(&judged(&[id, &written, name])?)
+            && packages.iter().all(|cleared| *cleared)
+            && (every(&judged(&[&written])?, ExecOutcome::Allowed)
+                || if packages.is_empty() {
+                    named
+                } else {
+                    written == id
+                });
         if accepted {
             approved.insert(id.to_owned());
         }

@@ -1,7 +1,6 @@
 //! Building the Agent Plugins package of a library plugin: `buildApPackageFiles`
-//! (`src/services/agent-plugins/files.ts`) and `buildApManifest` (`manifest.ts`), as
-//! `exportPlugin` (`src/services/plugin-export.ts`) calls them without a skill source folder
-//! or vendor extensions, and the `.ap.json` text of `writeApEnvelope` (`envelope.ts`). Reads
+//! (`src/services/agent-plugins/files.ts`) and `buildApManifest` (`manifest.ts`), without a skill
+//! source folder, the package of one resource, and the `.ap.json` text of `writeApEnvelope` (`envelope.ts`). Reads
 //! the library only; writing the result is the caller's.
 //!
 //! Held where the library holds a value the original's types rule out (metadata that is not an
@@ -10,7 +9,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use apm_rs::hook_serialization::js_value_from_json;
-use apm_rs::path_containment::assert_contained_path;
+use apm_rs::path_containment::{assert_contained_path, has_parent_traversal_segment};
 use collate_rs::locale_compare;
 use frontmatter_rs::{FrontmatterError, JsValue, emit_frontmatter};
 use host_plugins_rs::ap_validate::validate_ap_manifest;
@@ -24,7 +23,7 @@ use models_rs::environment::get_environment;
 use models_rs::resource::{AttachedResource, Resource};
 use plugin_model_rs::dependency::list_dependencies;
 use plugin_model_rs::extends::{list_plugin_excludes, portable_upstream};
-use plugin_model_rs::name::{is_valid_agent_skill_name, slugify_agent_skill_name};
+use plugin_model_rs::name::{is_valid_agent_skill_name, slugify_agent_skill_name, slugify_ap_name};
 use plugin_model_rs::resolve::get_plugin_overrides;
 use plugin_model_rs::{
     Plugin, get_plugin_by_id, get_plugin_by_name, get_plugin_resources, read_opaque_files,
@@ -33,7 +32,8 @@ use plugin_model_rs::{
 use serde_json::{Map, Value, json};
 
 use crate::ap_package::{COMPONENT_LAYOUT, HT_EXTENSION_NAMESPACE};
-use crate::{AP_PACKAGE_SCHEMA, utf16_cmp};
+use crate::vendor::{VendorPlan, plan_vendor_extensions};
+use crate::{AP_PACKAGE_SCHEMA, ApEncoding, ApPackageFile, ApPackageFiles, utf16_cmp};
 
 /// The MCP fields package export carries (`exportedMcpMetadata`).
 const MCP_FIELDS: [&str; 9] = [
@@ -52,8 +52,18 @@ const MCP_FIELDS: [&str; 9] = [
 pub enum BuildError {
     /// What the original throws: its `message`.
     Thrown(String),
+    /// The manifest is not one the Agent Plugins format takes (`ManifestValidationError`).
+    Invalid(String),
     /// Where this port does not reproduce the original (see the module docs).
     Held(String),
+}
+
+impl BuildError {
+    pub fn message(&self) -> &str {
+        match self {
+            BuildError::Thrown(m) | BuildError::Invalid(m) | BuildError::Held(m) => m,
+        }
+    }
 }
 
 type R<T> = Result<T, BuildError>;
@@ -66,6 +76,11 @@ fn library(message: String) -> BuildError {
 type Files = BTreeMap<String, (String, String)>;
 
 fn put(files: &mut Files, path: String, entry: (String, String)) -> R<()> {
+    if has_parent_traversal_segment(&path) {
+        return Err(BuildError::Thrown(format!(
+            "Path escapes the package root: {path} (root: .)"
+        )));
+    }
     assert_contained_path(".", &path).map_err(|e| BuildError::Thrown(e.message))?;
     files.insert(path, entry);
     Ok(())
@@ -93,7 +108,7 @@ struct SkillPlan {
 }
 
 /// The resources of a type, by name.
-fn of_type<'a>(resources: &'a [AttachedResource], kind: &str) -> Vec<&'a Resource> {
+pub(crate) fn of_type<'a>(resources: &'a [AttachedResource], kind: &str) -> Vec<&'a Resource> {
     let mut found: Vec<&Resource> = resources
         .iter()
         .map(|attached| &attached.resource)
@@ -396,7 +411,13 @@ fn emit_resource_files(
     Ok(warnings)
 }
 
-fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<String>) -> R<Files> {
+fn build(
+    ctx: &Ctx,
+    plugin_id: &str,
+    visited: &[String],
+    vendor_home: Option<&str>,
+    warnings: &mut Vec<String>,
+) -> R<Files> {
     let mut path = visited.to_vec();
     path.push(plugin_id.to_owned());
     if visited.iter().any(|id| id == plugin_id) {
@@ -412,8 +433,13 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
     let resources = get_plugin_resources(ctx, plugin_id).map_err(library)?;
     let mut plan = plan_skill_export(&resources);
     let names = std::mem::take(&mut plan.names);
-    let manifest = manifest(ctx, &plugin, &resources, names, !visited.is_empty())?;
-    validate_ap_manifest(&manifest).map_err(|e| BuildError::Thrown(e.message()))?;
+    let mut manifest = manifest(ctx, &plugin, &resources, names, !visited.is_empty())?;
+    let vendor = match vendor_home {
+        Some(home) => plan_vendor_extensions(&plugin, &resources, &mut manifest, home)
+            .map_err(BuildError::Thrown)?,
+        None => VendorPlan::default(),
+    };
+    validate_ap_manifest(&manifest).map_err(|e| BuildError::Invalid(e.message()))?;
     put_utf8(
         &mut files,
         "plugin.json".into(),
@@ -428,6 +454,16 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
     }
     warnings.append(&mut plan.warnings);
     warnings.extend(more);
+    warnings.extend(vendor.warnings);
+    for (path, text) in vendor.files {
+        if files.contains_key(&path) {
+            warnings.push(format!(
+                "left {path} in place; vendor export does not replace an existing file"
+            ));
+        } else {
+            put_utf8(&mut files, path, text)?;
+        }
+    }
 
     if let Some(claude) = plugin.claude.as_ref().filter(|c| !c.is_null()) {
         let claude = claude
@@ -452,7 +488,7 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
                 "Cannot embed dependency \"{name}\": plugin not found in the local library"
             )));
         };
-        for (inner, entry) in build(ctx, &embedded.id, &path, warnings)? {
+        for (inner, entry) in build(ctx, &embedded.id, &path, vendor_home, warnings)? {
             put(
                 &mut files,
                 format!("{HT_EXTENSION_NAMESPACE}/embedded/{name}/{inner}"),
@@ -461,6 +497,104 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
         }
     }
     Ok(files)
+}
+
+/// The files of a package, with what to warn about.
+pub struct Built {
+    pub warnings: Vec<String>,
+    /// By path, in UTF-16 order.
+    pub files: ApPackageFiles,
+}
+
+fn sorted(files: Files) -> ApPackageFiles {
+    let mut files: ApPackageFiles = files
+        .into_iter()
+        .map(|(path, (encoding, content))| {
+            let encoding = match encoding.as_str() {
+                "base64" => ApEncoding::Base64,
+                _ => ApEncoding::Utf8,
+            };
+            (path, ApPackageFile { encoding, content })
+        })
+        .collect();
+    files.sort_by(|(a, _), (b, _)| utf16_cmp(a, b));
+    files
+}
+
+/// `buildApPackageFiles`; `vendor_home`: also write the vendor files (`--vendor-extensions`),
+/// reading `~` in a hook's command as this folder.
+pub fn plugin_files(ctx: &Ctx, plugin_id: &str, vendor_home: Option<&str>) -> R<Built> {
+    let mut warnings = Vec::new();
+    let files = build(ctx, plugin_id, &[], vendor_home, &mut warnings)?;
+    Ok(Built {
+        warnings,
+        files: sorted(files),
+    })
+}
+
+/// `buildApPackageFilesForResource`: a package of one resource, at version 0.0.0.
+pub fn resource_files(resource: &Resource) -> R<Built> {
+    let attached = [AttachedResource {
+        resource: resource.clone(),
+        order: None,
+        harness_scope: None,
+    }];
+    let mut plan = plan_skill_export(&attached);
+    let mut extension = json!({
+        "schema": HT_EXTENSION_SCHEMA,
+        "sourceName": resource.name,
+        "profile": false,
+        "dependencies": [],
+        "overrides": { "versions": {}, "resources": {} },
+        "needs": [],
+        "components": {},
+    });
+    for (kind, path, key) in COMPONENT_LAYOUT {
+        if resource.resource_type == kind {
+            extension["components"][key] = format!("{HT_EXTENSION_NAMESPACE}/{path}").into();
+        }
+    }
+    let names = std::mem::take(&mut plan.names);
+    if !names.is_empty() {
+        extension["skillNames"] = js_object(names).into();
+    }
+    let mut manifest = json!({
+        "$schema": AP_SCHEMA_URL,
+        "name": slugify_ap_name(&resource.name),
+        "version": "0.0.0",
+    });
+    if !resource.description.is_empty() {
+        manifest["description"] = resource.description.as_str().into();
+    }
+    manifest["extensions"] = json!({ HT_EXTENSION_NAMESPACE: extension });
+    validate_ap_manifest(&manifest).map_err(|e| BuildError::Invalid(e.message()))?;
+    let mut files = Files::new();
+    let text = emit_rs::json::stringify(&manifest, "  ");
+    put_utf8(&mut files, "plugin.json".into(), text)?;
+    let more = emit_resource_files(&mut files, &attached, &plan)?;
+    let mut warnings = plan.warnings;
+    warnings.extend(more);
+    Ok(Built {
+        warnings,
+        files: sorted(files),
+    })
+}
+
+/// `envelopeFromFiles`; `files` as [`Built`] orders them.
+pub fn envelope(files: &ApPackageFiles) -> Value {
+    let files = files
+        .iter()
+        .map(|(path, file)| {
+            let entry = json!({ "encoding": file.encoding.as_str(), "content": file.content });
+            (path.clone(), entry)
+        })
+        .collect();
+    json!({ "schema": AP_PACKAGE_SCHEMA, "files": js_object(files) })
+}
+
+/// What `writeApEnvelope` writes.
+pub fn envelope_text(files: &ApPackageFiles) -> String {
+    format!("{}\n", emit_rs::json::stringify(&envelope(files), "  "))
 }
 
 /// What [`plugin_envelope`] made: the original prints each warning as `warning: <text>` on
@@ -484,21 +618,10 @@ pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin) -> Result<Envelope, String> {
             )),
         });
     }
-    let text = match build(ctx, &plugin.id, &[], &mut warnings) {
-        Ok(files) => {
-            let mut files: Vec<_> = files.into_iter().collect();
-            files.sort_by(|(a, _), (b, _)| utf16_cmp(a, b));
-            let files = files
-                .into_iter()
-                .map(|(path, (encoding, content))| {
-                    (path, json!({ "encoding": encoding, "content": content }))
-                })
-                .collect();
-            let envelope = json!({ "schema": AP_PACKAGE_SCHEMA, "files": js_object(files) });
-            Ok(format!("{}\n", emit_rs::json::stringify(&envelope, "  ")))
-        }
-        Err(BuildError::Thrown(message)) => Err(message),
+    let text = match build(ctx, &plugin.id, &[], None, &mut warnings) {
+        Ok(files) => Ok(envelope_text(&sorted(files))),
         Err(BuildError::Held(reason)) => return Err(reason),
+        Err(e) => Err(e.message().to_owned()),
     };
     Ok(Envelope { warnings, text })
 }

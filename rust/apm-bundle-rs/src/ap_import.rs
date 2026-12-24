@@ -39,7 +39,7 @@ use plugin_model_rs::dependency::{AddDependencyOptions, add_dependency, parse_de
 use plugin_model_rs::extends::{assert_no_extends_cycle, write_plugin_excludes};
 use plugin_model_rs::upstream::set_plugin_upstream;
 use plugin_model_rs::{
-    CreatePluginInput, Plugin, SpecMetadata, add_resource_to_plugin, create_plugin,
+    CreatePluginInput, Plugin, SpecMetadata, add_resource_to_plugin, create_plugin, list_plugins,
     set_plugin_resource_harness_scope, set_plugin_spec_metadata,
 };
 use serde_json::{Value, json};
@@ -588,6 +588,19 @@ pub fn import_ap_package_files(
         BundleError::Held(reason) if stricter => refused(reason),
         e => e,
     })
+}
+
+/// `name@version` when the library already holds the plugin these files would be imported as.
+pub fn already_held(ctx: &Ctx, files: &ApPackageFiles) -> R<Option<String>> {
+    let package = read_package(files, None, 0)?;
+    let (name, version) = (&package.name, &package.parsed.version);
+    let found = list_plugins(ctx).map_err(held)?.into_iter().any(|p| {
+        p.name == *name
+            && p.version == *version
+            && p.org_slug.is_empty()
+            && p.catalog_slug.is_empty()
+    });
+    Ok(found.then(|| format!("{name}@{version}")))
 }
 
 /// The import of a package that is read. A failure leaves the library and the files as they were.

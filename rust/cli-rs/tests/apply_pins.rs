@@ -410,7 +410,9 @@ fn a_dependency_not_approved_sets_no_claude_settings() {
     )
     .unwrap();
     drop(db);
-    let scoped = |id: &str| json!([{"scope": "project", "installPath": home.dir.join(id), "version": "1.0.0"}]);
+    let dir = home.dir.clone();
+    let scoped =
+        |id: &str| json!([{"scope": "project", "installPath": dir.join(id), "version": "1.0.0"}]);
     let installed = json!({"version": 2, "plugins": {
         "extra@elsewhere": scoped("extra"), "dep@elsewhere": scoped("dep"),
     }});
@@ -419,7 +421,7 @@ fn a_dependency_not_approved_sets_no_claude_settings() {
         &installed.to_string(),
     );
     let all = "{hooks: true, bin: true, mcp: true}";
-    let mut apply = |allow: &str| {
+    let apply = |home: &mut Home, allow: &str| {
         home.write(
             "project/apm.yml",
             &format!("name: p\nversion: 1.0.0\ntargets: [claude]\nexecutables:\n  {allow}\n"),
@@ -437,7 +439,7 @@ fn a_dependency_not_approved_sets_no_claude_settings() {
     };
 
     for allow in ["allow: {}".into(), format!("deny:\n    dep: {all}")] {
-        let (text, settings) = apply(&allow);
+        let (text, settings) = apply(&mut home, &allow);
         for left in [
             "plugin extra@elsewhere",
             "plugin dep@elsewhere",
@@ -452,17 +454,44 @@ fn a_dependency_not_approved_sets_no_claude_settings() {
         assert!(!settings.contains("unused"), "{settings}");
     }
     // Approving the dependency does not approve what it names.
-    let (text, settings) = apply(&format!("allow:\n    dep: {all}"));
+    let (text, settings) = apply(&mut home, &format!("allow:\n    dep: {all}"));
     assert!(text.contains("plugin extra@elsewhere"), "{text}");
     assert!(text.contains("plugin dep@elsewhere"), "{text}");
     assert!(!settings.contains("extra@elsewhere"), "{settings}");
-    let (text, settings) = apply(&format!(
-        "allow:\n    dep: {all}\n    extra@elsewhere: {all}"
-    ));
+    let (text, settings) = apply(
+        &mut home,
+        &format!("allow:\n    dep: {all}\n    extra@elsewhere: {all}"),
+    );
     assert!(!text.contains("plugin extra@elsewhere"), "{text}");
     assert!(text.contains("plugin dep@elsewhere"), "{text}");
     assert!(settings.contains("extra@elsewhere"), "{text}\n{settings}");
     assert!(!settings.contains("dep@elsewhere"), "{settings}");
+    // What is approved is the plugin the settings will name.
+    let official = "extra@claude-plugins-official";
+    home.write(
+        ".claude/plugins/installed_plugins.json",
+        &json!({"version": 2, "plugins": {official: [{"scope": "user", "installPath": home.dir.join("extra"), "version": "1.0.0"}]}})
+            .to_string(),
+    );
+    let mut both = installed.clone();
+    both["plugins"][official] = scoped("extra");
+    home.write(
+        "project/.claude/plugins/installed_plugins.json",
+        &both.to_string(),
+    );
+    let (text, settings) = apply(
+        &mut home,
+        &format!("allow:\n    dep: {all}\n    extra@elsewhere: {all}"),
+    );
+    assert!(text.contains("plugin extra@elsewhere"), "{text}");
+    assert!(!settings.contains(official), "{settings}");
+    let allowed = format!("allow:\n    dep: {all}\n    {official}: {all}");
+    let (text, settings) = apply(&mut home, &allowed);
+    assert!(!text.contains("plugin extra@elsewhere"), "{text}");
+    assert!(settings.contains(official), "{text}\n{settings}");
+    let denied = format!("{allowed}\n  deny:\n    extra@elsewhere: {all}");
+    let (text, _) = apply(&mut home, &denied);
+    assert!(text.contains("plugin extra@elsewhere"), "{text}");
 }
 
 #[test]
