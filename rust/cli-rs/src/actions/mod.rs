@@ -36,6 +36,7 @@ mod mirror;
 mod pack;
 mod plugin;
 mod plugin_from_source;
+mod plugin_write;
 mod profile;
 pub(crate) mod resource;
 mod resource_show;
@@ -139,10 +140,10 @@ pub fn run(
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
         ["plugin", "edit"] => plugin::edit(call, &Ctx { host, args, shown }),
         ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
-        ["plugin", "cut"] => plugin::cut(call, &Ctx { host, args, shown }),
-        ["plugin", "fork" | "rollback"] => {
-            plugin::fork_or_rollback(call, &Ctx { host, args, shown })
-        }
+        ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
+        ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
+        ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args, shown }),
+        ["plugin", "rollback"] => plugin_write::rollback(call, &Ctx { host, args, shown }),
         ["plugin", "diff"] => plugin::diff(call, &Ctx { host, args, shown }),
         ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
