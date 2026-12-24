@@ -349,3 +349,67 @@ fn a_pulled_profile_that_cannot_be_applied_here_says_so() {
     assert_eq!(cli(&mut home, &args).expect("answered").2, 1);
     assert_eq!(requests(&seen).len(), 1);
 }
+
+#[test]
+fn apply_takes_the_url_or_the_file_of_a_package() {
+    let body = package("solo", json!({}), json!({}));
+    let stub = json!({ "GET /solo.ap.json": body });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let accounts = json!({ "default_account": "me", "accounts": { "me": {
+        "cloudBaseUrl": home.root, "accessToken": "fake-1",
+    } } });
+    let store = home.dir.join(".harnesstap/cloud-accounts.json");
+    std::fs::write(store, accounts.to_string()).unwrap();
+    let url = format!("{}/solo.ap.json", home.root);
+    let out = cli(&mut home, &["apply", &url, "--harness", "claude-code"]).expect("answered");
+    assert_eq!(out.2, 0, "{out:?}");
+    assert!(home.dir.join(".claude/skills/a/SKILL.md").exists());
+    let asked = seen.lock().unwrap()[0].clone();
+    assert!(asked.get("authorization").is_none(), "{asked}");
+    let stored = plugins(&home);
+    assert_eq!(stored.as_array().unwrap().len(), 1, "{stored}");
+
+    let (mut home, _seen) = connected(&json!([]), &json!({}));
+    let file = home.dir.join("solo.ap.json");
+    std::fs::write(&file, body[0]["body"].as_str().unwrap()).unwrap();
+    let file = file.to_str().unwrap();
+    for _ in 0..2 {
+        // The second time, the plugin of the library is used.
+        let out = cli(&mut home, &["apply", file, "--harness", "claude-code"]).expect("answered");
+        assert_eq!(out.2, 0, "{out:?}");
+    }
+    assert_eq!(plugins(&home), stored);
+    let out = cli(&mut home, &["apply", file, "solo"]).expect("answered");
+    assert!(out.2 == 1 && out.1.contains("cannot be mixed"), "{out:?}");
+}
+
+#[test]
+fn a_package_url_that_cannot_be_used_leaves_nothing() {
+    let text = json!({ "encoding": "utf8", "content": "x" });
+    let elsewhere = json!([{ "status": 302, "headers": { "location": "http://127.0.0.1:1/x" } }]);
+    let stub = json!({
+        "GET /out": package("solo", json!({}), json!({ "../x": text })),
+        "GET /text": [{ "body": "<html>" }],
+        "GET /gone": [{ "status": 404, "body": "no" }],
+        "GET /moved": elsewhere,
+    });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let root = home.root.clone();
+    let at = |path: &str| format!("{root}/{path}");
+    for (url, said) in [
+        (at("out"), ""),
+        (at("text"), ""),
+        (at("gone"), "Failed to fetch plugin export (404)"),
+        (at("moved"), "redirects somewhere else"),
+        ("http://package.invalid/x".to_owned(), "over https"),
+    ] {
+        let out = cli(&mut home, &["apply", &url, "--harness", "claude-code"]).expect("answered");
+        assert!(out.2 == 1 && out.1.contains(said), "{url}: {out:?}");
+        assert_eq!(plugins(&home), json!([]), "{url}");
+        assert_eq!(skills(&home.dir), 0, "{url}");
+    }
+    let secret = "https://me:hidden@package.invalid/x";
+    let out = cli(&mut home, &["apply", secret]).expect("answered");
+    assert!(out.2 == 1 && !out.1.contains("hidden"), "{out:?}");
+    assert_eq!(requests(&seen).len(), 4);
+}

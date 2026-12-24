@@ -53,6 +53,7 @@ mod plugin_editor;
 mod plugin_from_source;
 pub mod plugin_origin;
 mod plugin_origin_git;
+mod plugin_package;
 pub mod plugin_publish;
 pub mod plugin_pull;
 mod plugin_validate;

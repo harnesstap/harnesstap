@@ -123,7 +123,7 @@ fn export_error(path: &str, cwd: &str) -> Option<ApplyError> {
 
 /// `resolveApplyRootSelectors`, one selector after the other: the first error ends it. `cwd`
 /// (`process.cwd()`) answers a plugin export path the original fails to read; without it every
-/// plugin export is held.
+/// plugin export is held. `catalog` imports the package of the one export or URL given.
 pub fn resolve_apply_root_selectors(
     ctx: &Ctx,
     plugin_names: &[String],
@@ -141,6 +141,15 @@ pub fn resolve_apply_root_selectors(
             ctx, selector, can_prompt, catalog,
         )?);
     }
+    let root = |id: &str, roots: &mut RootSelectors| {
+        let plugin = get_plugin_by_id(ctx, id)
+            .map_err(ApplyError::error)?
+            .ok_or_else(|| ApplyError::error(format!("Plugin not found: {id}")))?;
+        let selector = format!("{}@{}", plugin.name, plugin.version);
+        roots.selectors.push(selector);
+        roots.root_plugin_ids.push(plugin.id);
+        Ok::<(), ApplyError>(())
+    };
     let mut roots = RootSelectors::default();
     for source in &sources {
         match source {
@@ -148,6 +157,11 @@ pub fn resolve_apply_root_selectors(
                 return Err(ApplyError::error(
                     "Plugin export paths and URLs cannot be mixed with plugin selectors.",
                 ));
+            }
+            ResolvedApplyPluginSource::PluginExport { path } if catalog.is_some() => {
+                let catalog = catalog.as_mut().expect("a catalog");
+                let id = catalog.import(path).map_err(SourceError::from)?;
+                root(&id, &mut roots)?;
             }
             ResolvedApplyPluginSource::PluginExport { path } => {
                 return Err(cwd
@@ -159,13 +173,7 @@ pub fn resolve_apply_root_selectors(
                     }));
             }
             ResolvedApplyPluginSource::Local { plugin_id } => {
-                let plugin = get_plugin_by_id(ctx, plugin_id)
-                    .map_err(ApplyError::error)?
-                    .ok_or_else(|| ApplyError::error(format!("Plugin not found: {plugin_id}")))?;
-                roots
-                    .selectors
-                    .push(format!("{}@{}", plugin.name, plugin.version));
-                roots.root_plugin_ids.push(plugin.id);
+                root(plugin_id, &mut roots)?;
             }
         }
     }

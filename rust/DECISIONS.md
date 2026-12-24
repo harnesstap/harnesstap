@@ -243,6 +243,7 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - `plugin update` waits up to 5 minutes for another update. A lock whose process is gone is cleared.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
 - Network commands send no telemetry event of their own.
+- `apply` of a URL downloads only over https (or from this machine), follows no redirect to another host, and sends no account.
 - `plugin publish --vendor-extensions` leaves out, with a warning, a hook whose command names a file outside the package.
 - `auth login` checks the accounts file before it asks for a code. It signs in only over https, or to a server on this machine. `auth orgs --switch --format json` prints only the organization, and an organization without an id or a slug is refused.
 - A stored marketplace catalog of an earlier index version is listed as it is and not rewritten. An entry that is no object is left out, and a field that is no text is printed as text. Attaching a plugin of such a catalog, or of one that cannot be read, asks for a refresh first.
