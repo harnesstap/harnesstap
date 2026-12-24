@@ -67,6 +67,18 @@ impl Host for Sandbox {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
+/// A recording without what only Node prints: its warning that `NO_COLOR` is ignored, and the
+/// stack `--verbose` adds under an error.
+fn recorded(json: &str) -> String {
+    static NODE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(
+            r"\(node:[^)]*\) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set\.\\n\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\\n|\\n    at (?:[^\x22\\]|\\[^n])*",
+        )
+        .unwrap()
+    });
+    NODE.replace_all(json, "").into_owned()
+}
+
 fn package_version() -> String {
     let manifest: serde_json::Value =
         serde_json::from_str(include_str!("../../../package.json")).expect("package.json");
@@ -76,7 +88,7 @@ fn package_version() -> String {
 #[test]
 fn answers_match_the_original() {
     let runs: Vec<Run> =
-        serde_json::from_str(include_str!("fixtures/runs.json")).expect("fixtures/runs.json");
+        serde_json::from_str(&recorded(include_str!("fixtures/runs.json"))).expect("fixtures/runs.json");
     let version = package_version();
     let mut answered = 0;
     let mut failures = Vec::new();
@@ -164,7 +176,7 @@ impl Host for &ColoredRun {
 
 #[test]
 fn colored_help_matches_the_original() {
-    let runs: Vec<ColoredRun> = serde_json::from_str(include_str!("fixtures/colored-runs.json"))
+    let runs: Vec<ColoredRun> = serde_json::from_str(&recorded(include_str!("fixtures/colored-runs.json")))
         .expect("fixtures/colored-runs.json");
     let version = package_version();
     let mut answered = 0;
@@ -504,7 +516,7 @@ fn run_project(
 
 #[test]
 fn project_runs_match_the_original() {
-    let runs: Vec<ProjectRun> = serde_json::from_str(include_str!("fixtures/projects.json"))
+    let runs: Vec<ProjectRun> = serde_json::from_str(&recorded(include_str!("fixtures/projects.json")))
         .expect("fixtures/projects.json");
     let mut answered = 0;
     // `pack` under `--verbose` or the root `-v`: answered unless the original prints a stack.
@@ -579,7 +591,7 @@ fn project_runs_match_the_original() {
 #[test]
 fn colored_project_runs_match_the_original() {
     let runs: Vec<ProjectRun> =
-        serde_json::from_str(include_str!("fixtures/colored-project-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/colored-project-runs.json")))
             .expect("fixtures/colored-project-runs.json");
     let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
     for run in &runs {
@@ -930,7 +942,7 @@ fn sorted(mut snapshot: Value) -> Value {
 
 #[test]
 fn harness_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/harness-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
         .expect("fixtures/harness-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-harness-rs";
@@ -1042,7 +1054,7 @@ fn mask_imports(snapshot: Value) -> Value {
 /// back must leave every file and row as it found them.
 #[test]
 fn scan_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
         .expect("fixtures/scan-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-scan-rs";
@@ -1206,11 +1218,10 @@ fn on_a_colored_terminal(cases: &[(&HarnessRun, bool)], base: &str) {
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// On a colored terminal (a spinner, conflict prompts) every `scan` goes to the original before
-/// anything is written, JSON too.
+/// On a colored terminal every `scan` is answered.
 #[test]
-fn colored_scans_on_a_terminal_hand_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/scan-runs.json"))
+fn colored_scans_on_a_terminal_are_answered() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
         .expect("fixtures/scan-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
@@ -1219,29 +1230,27 @@ fn colored_scans_on_a_terminal_hand_back_before_writing() {
     };
     on_a_colored_terminal(
         &[
-            (find("claude/fresh", &["scan"]), false),
+            (find("claude/fresh", &["scan"]), true),
             (
                 find(
                     "codexPlugin/fresh",
                     &["scan", "--global", "--dry-run", "--format", "json"],
                 ),
-                false,
+                true,
             ),
             (
                 find("codexPlugin/fresh", &["scan", "--format", "json"]),
-                false,
+                true,
             ),
         ],
         "/tmp/ht-cli-scan-color-rs",
     );
 }
 
-/// On a colored terminal, where Rust does not color, a human `harness set`, `project set`,
-/// `status` or `project status` goes to the original before the database is made or written;
-/// JSON is still answered.
+/// On a colored terminal `harness set`, `project set`, `status` and `project status` answer.
 #[test]
-fn colored_harness_on_a_terminal_hands_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/harness-runs.json"))
+fn colored_harness_on_a_terminal_is_answered() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
         .expect("fixtures/harness-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
@@ -1255,17 +1264,17 @@ fn colored_harness_on_a_terminal_hands_back_before_writing() {
                     "fresh",
                     &["harness", "set", "--harnesses", "codex,claude-code,codex"],
                 ),
-                false,
+                true,
             ),
             (
                 find(
                     "set",
                     &["harness", "project", "set", "--harnesses", "cursor"],
                 ),
-                false,
+                true,
             ),
-            (find("fresh", &["harness", "status"]), false),
-            (find("project", &["harness", "project", "status"]), false),
+            (find("fresh", &["harness", "status"]), true),
+            (find("project", &["harness", "project", "status"]), true),
             (
                 find("set", &["harness", "status", "--format", "json"]),
                 true,
@@ -1302,7 +1311,7 @@ fn mask_import_status_hashes(stdout: &str) -> String {
 /// file and row as it found them.
 #[test]
 fn status_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/status-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
         .expect("fixtures/status-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-status-rs";
@@ -1383,11 +1392,10 @@ fn status_runs_match_the_original() {
     assert_eq!(answered, 329);
 }
 
-/// On a colored terminal, where Rust does not color, a human `status` goes to the original
-/// before the database is created; JSON is still answered.
+/// On a colored terminal `status` is answered.
 #[test]
-fn colored_status_on_a_terminal_hands_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/status-runs.json"))
+fn colored_status_on_a_terminal_is_answered() {
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
         .expect("fixtures/status-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
@@ -1396,8 +1404,8 @@ fn colored_status_on_a_terminal_hands_back_before_writing() {
     };
     on_a_colored_terminal(
         &[
-            (find("claude/fresh", &["status"]), false),
-            (find("claude/fresh", &["status", "--check"]), false),
+            (find("claude/fresh", &["status"]), true),
+            (find("claude/fresh", &["status", "--check"]), true),
             (find("claude/fresh", &["status", "--format", "json"]), true),
         ],
         "/tmp/ht-cli-status-color-rs",
@@ -1410,7 +1418,7 @@ fn colored_status_on_a_terminal_hands_back_before_writing() {
 /// handed back must leave every file and row as it found them.
 #[test]
 fn resource_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
         .expect("fixtures/resource-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-resource-rs";
@@ -1491,7 +1499,7 @@ fn resource_runs_match_the_original() {
 /// On a colored terminal, where Rust does not color, a human answer that writes (and a JSON one
 /// with a deprecated selector notice) hands back before writing; a plain JSON one answers.
 #[test]
-fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
+fn colored_resource_writes_on_a_terminal_are_answered() {
     // A colored terminal: no NO_COLOR, no FORCE_COLOR, a real TERM.
     struct ColoredTty(InHome);
     impl Host for ColoredTty {
@@ -1522,7 +1530,7 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
         .expect("fixtures/resource-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
@@ -1532,10 +1540,10 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
     let base = "/tmp/ht-cli-resource-color-rs";
     let _ = std::fs::remove_dir_all(base);
     let cases = [
-        (find(&["resource", "delete", "lint"]), false),
+        (find(&["resource", "delete", "lint"]), true),
         (
             find(&["resource", "scope", "deploy", "--add", "cursor"]),
-            false,
+            true,
         ),
         // The deprecation notice is themed for a write, even after JSON.
         (
@@ -1548,7 +1556,7 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
                 "--format",
                 "json",
             ]),
-            false,
+            true,
         ),
         (
             find(&[
@@ -1586,10 +1594,9 @@ fn colored_resource_writes_on_a_terminal_hand_back_before_writing() {
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// On a TTY of unknown width a human `show` hands back (the original sizes it to the terminal);
-/// JSON still answers. `tty_runs_match_the_original` covers the known widths.
+/// On a TTY of unknown width `show` takes 80 columns. `tty_runs_match_the_original` covers the known widths.
 #[test]
-fn resource_show_on_a_tty_of_unknown_width_answers_only_json() {
+fn resource_show_answers_on_a_tty_of_unknown_width() {
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -1615,7 +1622,7 @@ fn resource_show_on_a_tty_of_unknown_width_answers_only_json() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/resource-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
         .expect("fixtures/resource-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
@@ -1625,7 +1632,7 @@ fn resource_show_on_a_tty_of_unknown_width_answers_only_json() {
     let base = "/tmp/ht-cli-resource-tty-rs";
     let _ = std::fs::remove_dir_all(base);
     let cases = [
-        (find(&["resource", "show", "lint"]), false),
+        (find(&["resource", "show", "lint"]), true),
         (
             find(&["resource", "show", "lint", "--format", "json"]),
             true,
@@ -1678,7 +1685,7 @@ fn attachments_unordered(mut snapshot: Value) -> Value {
 /// and row as it found them.
 #[test]
 fn init_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
         .expect("fixtures/init-runs.json");
     let (answered, failures) = replay_init_runs(&runs);
     let answered = answered.iter().filter(|a| **a).count();
@@ -1701,7 +1708,7 @@ fn init_runs_match_the_original() {
 #[test]
 fn colored_init_runs_match_the_original() {
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/init-colored-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/init-colored-runs.json")))
             .expect("fixtures/init-colored-runs.json");
     let (answered, mut failures) = replay_init_runs(&runs);
     let plain: Vec<HarnessRun> = runs
@@ -1867,7 +1874,7 @@ impl Host for Tweaked {
 /// and catalog prompts); with colors on, and on a TTY in CI, it answers, styled.
 #[test]
 fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
         .expect("fixtures/init-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
@@ -1965,7 +1972,7 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
 /// that may hold a lone surrogate, hands back before anything is written.
 #[test]
 fn init_reads_the_profile_pointer_like_json_parse() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/init-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
         .expect("fixtures/init-runs.json");
     let deep = format!(
         "{{\"name\":\"work\",\"x\":{}{}}}",
@@ -2033,8 +2040,8 @@ fn a_settings_file_only_json_parse_reads_hands_back() {
     std::fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
     for (text, answered) in [
         ("{}", true),
-        ("{\"x\":\"\\ud800\"}", false),
-        ("{\"x\":1e999}", false),
+        ("{\"x\":\"\\ud800\"}", true),
+        ("{\"x\":1e999}", true),
     ] {
         std::fs::write(format!("{home}/.harnesstap/config.jsonc"), text).unwrap();
         let mut host = InHome {
@@ -2073,7 +2080,7 @@ struct PluginRuns {
 /// file and row as it found them.
 #[test]
 fn plugin_runs_match_the_original() {
-    let fixtures: PluginRuns = serde_json::from_str(include_str!("fixtures/plugin-runs.json"))
+    let fixtures: PluginRuns = serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
         .expect("fixtures/plugin-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-plugin-rs";
@@ -2211,7 +2218,7 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: PluginRuns = serde_json::from_str(include_str!("fixtures/plugin-runs.json"))
+    let fixtures: PluginRuns = serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
         .expect("fixtures/plugin-runs.json");
     let run_of = |state: &str, args: &[&str]| {
         fixtures
@@ -2417,7 +2424,7 @@ fn replay_state_runs(
 /// run with colors off (no `--no-color`, the sandbox's color variables) is handed back too.
 /// Returns how many runs were answered, and how many of those in color.
 fn replay_colored_state_runs(json: &str, base: &str) -> (usize, usize) {
-    let fixtures: ColoredStateRuns = serde_json::from_str(json).expect("colored fixtures");
+    let fixtures: ColoredStateRuns = serde_json::from_str(&recorded(json)).expect("colored fixtures");
     let runs = &fixtures.runs;
     let (answered, mut failures) = replay_state_runs(&fixtures.states, runs, base);
     let plain: Vec<ColoredStateRun> = runs
@@ -2589,7 +2596,7 @@ fn mirror_with(
     vars: &[(&str, &str)],
 ) -> Vec<(String, u8, Value, Value)> {
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/mirror-runs.json")).unwrap();
+        serde_json::from_str(&recorded(include_str!("fixtures/mirror-runs.json"))).unwrap();
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let run = |terminal: bool| {
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -2946,7 +2953,7 @@ fn mirror_keeps_a_file_that_is_its_own_alias() {
 #[test]
 fn a_hostile_snapshot_label_does_not_drive_the_terminal() {
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/revert-runs.json")).unwrap();
+        serde_json::from_str(&recorded(include_str!("fixtures/revert-runs.json"))).unwrap();
     let mut state = fixtures.states["claude/twice"].clone();
     state["tables"]["snapshots"][0]["label"] = json!("\u{e9}\u{1b}[2J\u{202e}\u{9b}");
     let home = "/tmp/ht-cli-hostile-label-rs";
@@ -2999,7 +3006,7 @@ fn a_hostile_snapshot_label_does_not_drive_the_terminal() {
 #[test]
 fn a_held_revert_never_follows_a_link_out() {
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/revert-runs.json")).unwrap();
+        serde_json::from_str(&recorded(include_str!("fixtures/revert-runs.json"))).unwrap();
     let state = &fixtures.states["claude/twice"];
     let id = state["tables"]["snapshots"][0]["id"].as_str().unwrap();
     let home = "/tmp/ht-cli-revert-link-rs";
@@ -3150,7 +3157,7 @@ fn colored_scan_runs_match_the_original() {
 #[test]
 fn colored_scenario_runs_match_the_original() {
     let runs: Vec<ColoredRun> =
-        serde_json::from_str(include_str!("fixtures/scenario-colored-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/scenario-colored-runs.json")))
             .expect("fixtures/scenario-colored-runs.json");
     let version = package_version();
     let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
@@ -3235,7 +3242,7 @@ fn colored_marketplace_runs_match_the_original() {
 /// leave what the original did; a run handed back must leave every file and row untouched.
 #[test]
 fn apply_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/apply-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
         .expect("fixtures/apply-runs.json");
     let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-apply-rs");
     let answered = answered.iter().filter(|a| **a).count();
@@ -3259,7 +3266,7 @@ fn apply_runs_match_the_original() {
 #[test]
 fn colored_apply_runs_match_the_original() {
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/apply-colored-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-colored-runs.json")))
             .expect("fixtures/apply-colored-runs.json");
     let (answered, mut failures) = replay_apply_runs(&runs, "/tmp/ht-cli-apply-colored-rs");
     let plain: Vec<HarnessRun> = runs
@@ -3407,7 +3414,7 @@ fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>
 #[test]
 fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-local-runs.json")))
             .expect("fixtures/apply-local-runs.json");
     let base = "/tmp/ht-cli-apply-settings-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -3482,7 +3489,7 @@ fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
 #[test]
 fn apply_local_runs_match_the_original() {
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-local-runs.json")))
             .expect("fixtures/apply-local-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-apply-local-rs";
@@ -3568,7 +3575,7 @@ fn apply_local_runs_match_the_original() {
 #[test]
 fn manifest_apply_runs_match_the_original() {
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/manifest-apply-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/manifest-apply-runs.json")))
             .expect("fixtures/manifest-apply-runs.json");
     let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-manifest-apply-rs");
     let answered = answered.iter().filter(|a| **a).count();
@@ -3593,7 +3600,7 @@ fn manifest_apply_runs_match_the_original() {
 fn manifest_apply_hands_back_on_a_lock_it_cannot_read() {
     use std::os::unix::fs::PermissionsExt;
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/manifest-apply-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/manifest-apply-runs.json")))
             .expect("fixtures/manifest-apply-runs.json");
     let fresh = runs
         .iter()
@@ -3683,7 +3690,7 @@ fn apply_local_off_the_sandbox_hands_back_before_writing() {
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
     let runs: Vec<HarnessRun> =
-        serde_json::from_str(include_str!("fixtures/apply-local-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-local-runs.json")))
             .expect("fixtures/apply-local-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
@@ -3776,7 +3783,7 @@ impl Host for Wizard {
 /// it is JSON.
 #[test]
 fn apply_off_the_sandbox_hands_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(include_str!("fixtures/apply-runs.json"))
+    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
         .expect("fixtures/apply-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
@@ -3964,7 +3971,7 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
 #[test]
 fn environment_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/environment-runs.json")))
             .expect("fixtures/environment-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-rs-runs");
     // Tables with text whose width is not measured, and keychain secret refs.
@@ -3991,7 +3998,7 @@ fn environment_runs_match_the_original() {
 #[test]
 fn environment_write_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/environment-write-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/environment-write-runs.json")))
             .expect("fixtures/environment-write-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-write-rs");
     // A message `failCaught` rewords, tables with text whose width is not measured, and a file
@@ -4020,7 +4027,7 @@ fn environment_write_runs_match_the_original() {
 #[test]
 fn harness_sync_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/harness-sync-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/harness-sync-runs.json")))
             .expect("fixtures/harness-sync-runs.json");
     // The recorder's own folder: some hashes cover paths.
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
@@ -4068,7 +4075,7 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/environment-runs.json")))
             .expect("fixtures/environment-runs.json");
     let base = "/tmp/ht-cli-env-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -4164,7 +4171,7 @@ fn marketplace_runs_match_the_original() {
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
     let fixtures: EnvironmentRuns =
-        serde_json::from_str(include_str!("fixtures/marketplace-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/marketplace-runs.json")))
             .expect("fixtures/marketplace-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-mkt-rs-runs";
@@ -4347,7 +4354,7 @@ fn marketplace_runs_off_the_sandbox_are_answered() {
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
     let fixtures: EnvironmentRuns =
-        serde_json::from_str(include_str!("fixtures/marketplace-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/marketplace-runs.json")))
             .expect("fixtures/marketplace-runs.json");
     let base = "/tmp/ht-cli-mkt-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -4458,7 +4465,7 @@ struct ProfileRuns {
 /// untouched.
 #[test]
 fn profile_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
         .expect("fixtures/profile-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-profile-rs";
@@ -4654,7 +4661,7 @@ fn profile_runs_match_the_original() {
 #[test]
 fn catalog_lookup_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/catalog-lookup-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/catalog-lookup-runs.json")))
             .expect("fixtures/catalog-lookup-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-catalog-lookup-rs";
@@ -4900,7 +4907,7 @@ fn serve_registry(
 #[test]
 fn mcp_registry_runs_match_the_original() {
     let fixtures: RegistryRuns =
-        serde_json::from_str(include_str!("fixtures/mcp-registry-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/mcp-registry-runs.json")))
             .expect("fixtures/mcp-registry-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-mcp-registry-rs";
@@ -5105,7 +5112,7 @@ struct NameRuns {
 /// have sent at most the original's first request, and leave every file and row untouched.
 #[test]
 fn catalog_name_runs_match_the_original() {
-    let fixtures: NameRuns = serde_json::from_str(include_str!("fixtures/catalog-name-runs.json"))
+    let fixtures: NameRuns = serde_json::from_str(&recorded(include_str!("fixtures/catalog-name-runs.json")))
         .expect("fixtures/catalog-name-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-catalog-name-rs";
@@ -5291,7 +5298,7 @@ fn a_catalog_name_on_a_terminal_hands_back_before_the_request() {
 /// row untouched.
 #[test]
 fn catalog_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/catalog-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/catalog-runs.json")))
         .expect("fixtures/catalog-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-catalog-rs";
@@ -5471,7 +5478,7 @@ fn plugin_why_runs_match_the_original() {
     assert_eq!(handed_back, ["plugin why core --project broken"]);
 
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json")))
             .expect("fixtures/plugin-library-runs.json");
     let mut run = fixtures
         .runs
@@ -5501,7 +5508,7 @@ fn plugin_why_runs_match_the_original() {
 fn plugin_show_runs_match_the_original() {
     const ZONE: &str = "HT_TEST_SHOW_ZONE";
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json")))
             .expect("fixtures/plugin-library-runs.json");
     let zone = |run: &ColoredStateRun| run.env["TZ"].as_str().expect("a zone").to_owned();
     let (escapes, runs): (Vec<_>, Vec<_>) = fixtures
@@ -5600,7 +5607,7 @@ fn plugin_origin_runs_match_the_original() {
 #[test]
 fn plugin_editor_runs_match_the_original() {
     let mut fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json")))
             .expect("fixtures/plugin-library-runs.json");
     fixtures.runs.retain(|run| run.state.starts_with("editor"));
     for run in &mut fixtures.runs {
@@ -5677,7 +5684,7 @@ fn replay_plugin_library(
     unsafe_base: &str,
 ) -> (Vec<String>, usize) {
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json")))
             .expect("fixtures/plugin-library-runs.json");
     let (unsafe_runs, runs): (Vec<_>, Vec<_>) = fixtures
         .runs
@@ -5806,7 +5813,7 @@ fn on_state(
 #[test]
 fn a_package_cannot_force_a_hand_back() {
     let fixtures: ColoredStateRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json")).unwrap();
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json"))).unwrap();
     let state = &fixtures.states["check"];
     let model = fixtures.runs.iter().find(|r| r.env.is_empty()).unwrap();
     const CACHE: &str = ".harnesstap/cache/agent-plugins";
@@ -5885,7 +5892,7 @@ fn a_package_cannot_force_a_hand_back() {
 #[test]
 fn plugin_write_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/plugin-write-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-write-runs.json")))
             .expect("fixtures/plugin-write-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-plugin-write-rs";
@@ -5990,7 +5997,7 @@ fn plugin_write_runs_match_the_original() {
 /// untouched.
 #[test]
 fn create_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/create-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
         .expect("fixtures/create-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-create-rs";
@@ -6123,7 +6130,7 @@ fn create_runs_match_the_original() {
 /// untouched.
 #[test]
 fn history_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/history-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/history-runs.json")))
         .expect("fixtures/history-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-history-rs";
@@ -6227,7 +6234,7 @@ fn history_runs_match_the_original() {
 #[test]
 fn apply_export_runs_match_the_original() {
     let fixtures: ProfileRuns =
-        serde_json::from_str(include_str!("fixtures/apply-export-runs.json"))
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-export-runs.json")))
             .expect("fixtures/apply-export-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-apply-export-rs";
@@ -6342,7 +6349,7 @@ fn profile_create_hands_back_where_it_may_prompt() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/create-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
         .expect("fixtures/create-runs.json");
     let base = "/tmp/ht-cli-create-tty-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6414,7 +6421,7 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
         .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-profile-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6541,7 +6548,7 @@ fn profile_use_hands_back_before_its_first_write() {
         ("stdin tty", [false, false, true], TTY, &[]),
         ("telemetry", [false; 3], TELEMETRY, &[]),
     ];
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
         .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-use-modes-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6627,7 +6634,7 @@ fn profile_use_hands_back_before_its_first_write() {
 /// answered as a failure: handing it back would run the original over a half-written HOME.
 #[test]
 fn profile_use_that_fails_midway_is_not_handed_back() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/profile-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
         .expect("fixtures/profile-runs.json");
     let mut state = fixtures.states["go"].clone();
     let resource = state["tables"]["resources"]
@@ -6684,7 +6691,7 @@ fn profile_use_that_fails_midway_is_not_handed_back() {
 /// what the original did; a run handed back must leave every file and row untouched.
 #[test]
 fn refusal_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/refusal-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/refusal-runs.json")))
         .expect("fixtures/refusal-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-refusals-rs");
     // A profile the library holds, a registration or a pull that would write, the catalog
@@ -6770,7 +6777,7 @@ fn refusal_runs_match_the_original() {
 /// handed back must leave every file and row untouched.
 #[test]
 fn cluster_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/cluster-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/cluster-runs.json")))
         .expect("fixtures/cluster-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-clusters-rs";
@@ -7209,7 +7216,7 @@ fn of_this_binary(args: &[String], output: &str) -> String {
 #[test]
 fn small_runs_match_the_original() {
     small_tools();
-    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/small-runs.json"))
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/small-runs.json")))
         .expect("fixtures/small-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-small-rs";
@@ -7331,7 +7338,7 @@ fn completion_matches_the_original() {
         /// State, argv, stdout and stderr in `outputs`, exit code.
         runs: Vec<(String, Vec<String>, usize, usize, u8)>,
     }
-    let fixtures: Runs = serde_json::from_str(include_str!("fixtures/completion-runs.json"))
+    let fixtures: Runs = serde_json::from_str(&recorded(include_str!("fixtures/completion-runs.json")))
         .expect("fixtures/completion-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-completion-rs";
@@ -7687,7 +7694,7 @@ fn first_difference(want: &(String, u8), got: &(String, u8)) -> String {
 fn tty_runs_match_the_original() {
     small_tools();
     let settings: Vec<TtySetting> =
-        serde_json::from_str(include_str!("fixtures/tty/settings.json")).unwrap();
+        serde_json::from_str(&recorded(include_str!("fixtures/tty/settings.json"))).unwrap();
     let version = package_version();
     let base = "/tmp/ht-cli-tty";
     let _ = std::fs::remove_dir_all(base);

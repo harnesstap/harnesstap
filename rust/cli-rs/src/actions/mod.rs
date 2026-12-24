@@ -223,7 +223,7 @@ fn answer(
         return refused.then_some(refusal);
     }
     match path.as_slice() {
-        ["help"] => crate::help_theme(host, args).map(|theme| help::help(call, &theme)),
+        ["help"] => Some(help::help(call, &crate::help_theme(host, args))),
         ["help", "scenario"] => Some(help::scenario(call)),
         ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
         ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
@@ -419,6 +419,11 @@ pub(crate) fn opt_str<'a>(call: &'a ActionCall, key: &str) -> Option<&'a str> {
 
 thread_local! {
     static THEME: Cell<Option<Theme>> = const { Cell::new(None) };
+}
+
+/// Text from a file or the library, safe to show ([`mcp::undriven`]).
+pub(crate) fn shown(text: &str) -> String {
+    mcp::undriven(text)
 }
 
 /// The theme `ui` lines of this run are styled with; `None` when colors are on but Rust does

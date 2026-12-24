@@ -456,8 +456,7 @@ fn a_marketplace_is_added_once_and_removed() {
     for (name, repo) in repos.as_object().unwrap() {
         make_repo(name, json!({ "main": repo }).as_object().unwrap());
     }
-    let config =
-        r#"{"plugins":{"marketplaces":[{"name":"taken","url":"/x","platforms":["cursor"]}]}}"#;
+    let config = r#"{"plugins":{"marketplaces":[{"name":"taken","url":"/x","platforms":["cursor"]},{"name":"private","url":"https://u:secret@git.invalid/o/r","platforms":["cursor"]}]}}"#;
     let path = ".harnesstap/config.jsonc";
     let mut home = home_with(&BTreeMap::from([(path.to_string(), config.to_string())]));
     std::fs::create_dir_all(format!("{}/empty", home.0)).unwrap();
@@ -495,6 +494,11 @@ fn a_marketplace_is_added_once_and_removed() {
     }
     for (words, message) in [
         ("--name taken", "\"taken\" already points at /x."),
+        ("--name TAKEN", "\"taken\" already points at /x."),
+        (
+            "--name Cursor-Public",
+            "\"cursor-public\" already points at",
+        ),
         ("--platform codex", "Invalid --platform value: codex."),
     ] {
         let (_, stderr, code) = run(&format!("marketplace add {BASE}/repos/tools.git {words}"));
@@ -518,11 +522,15 @@ fn a_marketplace_is_added_once_and_removed() {
         );
         assert_eq!(out["refresh"]["ok"], true);
         let kept: Value = serde_json::from_str(&std::fs::read_to_string(&saved).unwrap()).unwrap();
-        assert_eq!(kept["plugins"]["marketplaces"].as_array().unwrap().len(), 2);
-        assert_eq!(kept["plugins"]["marketplaces"][1], out["entry"]);
+        assert_eq!(kept["plugins"]["marketplaces"].as_array().unwrap().len(), 3);
+        assert_eq!(kept["plugins"]["marketplaces"][2], out["entry"]);
     }
     assert!(Path::new(&format!("{cache}/tools/catalog.json")).exists());
 
+    let (stdout, _, code) = run("marketplace remove private --format json");
+    assert!(stdout.contains("https://git.invalid/o/r"), "{stdout}");
+    assert!(!stdout.contains("secret"), "{stdout}");
+    assert_eq!(code, 0);
     let (stdout, _, code) = run("marketplace remove tools");
     assert_eq!(
         (stdout.contains("Removed marketplace: tools"), code),

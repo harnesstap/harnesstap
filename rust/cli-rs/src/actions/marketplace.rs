@@ -26,7 +26,7 @@ use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 /// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
-const BUILTIN_MARKETPLACE: &str = "cursor-public";
+pub(super) const BUILTIN_MARKETPLACE: &str = "cursor-public";
 
 fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
     let dir = harnesstap_dir(ctx);

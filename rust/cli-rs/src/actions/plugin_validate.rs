@@ -4,7 +4,7 @@
 //! (ADR-021). Text a package holds is printed in escaped form.
 
 use apm_bundle_rs::ap_package::{
-    ApPackageValidation, LoadedSpecPackage, REFUSED, RejectedApPackage, load_spec_package_path,
+    ApPackageValidation, LoadedSpecPackage, RejectedApPackage, load_spec_package_path,
     validate_ap_package_path,
 };
 use serde_json::{Map, Value, json};
@@ -153,7 +153,6 @@ pub(super) fn validate_package(call: &ActionCall, ctx: &Ctx) -> Option<Printed> 
             notice(&mut out, ctx, valid.package.schema_notice.as_deref(), 2);
             out
         }
-        (Err(message), _) if verbose(ctx) && !message.starts_with(REFUSED) => return None,
         (Err(message), Format::Json) => {
             let mut out = print_json(&json!({ "ok": false, "error": message }));
             out.code = 1;

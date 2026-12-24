@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings, save_settings, settings_held};
 
 use super::environment_write::strings;
-use super::marketplace::{plugins_of, stored_catalog_at};
+use super::marketplace::{BUILTIN_MARKETPLACE as BUILTIN, plugins_of, stored_catalog_at};
 use super::mcp::undriven;
 use super::{
     Ctx, Format, Printed, clone, fail, marketplace_refresh, opt_str, output_format, print_json,
@@ -192,11 +192,19 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         |e: &&PluginMarketplaceEntry| normalized(ctx, &e.url).is_some_and(|other| other == url);
     let known = settings.marketplaces.iter().find(same_url).cloned();
     let added = known.is_none();
-    if added && let Some(taken) = settings.marketplaces.iter().find(|e| e.name == name) {
+    // The cached copies are folders, and two names in another case are one folder on macOS.
+    let taken = settings
+        .marketplaces
+        .iter()
+        .find(|e| e.name.eq_ignore_ascii_case(&name))
+        .map(|e| (e.name.clone(), e.url.clone()));
+    let builtin = (name != BUILTIN && name.eq_ignore_ascii_case(BUILTIN))
+        .then(|| (BUILTIN.to_owned(), "a built-in marketplace".to_owned()));
+    if added && let Some((taken, at)) = taken.or(builtin) {
         return Some(thrown(&format!(
             "Marketplace name conflict: \"{}\" already points at {}. Pass a different --name or remove it first.",
-            undriven(&name),
-            undriven(&clone::without_password(&taken.url))
+            undriven(&taken),
+            undriven(&clone::without_password(&at))
         )));
     }
     let branches = settings_rs::parse_tracked_branches(Some(&json!(strings(call, "branch"))));
@@ -278,7 +286,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         let status = if added { "added" } else { "already_configured" };
         return Some(print_json(
-            &json!({ "status": status, "entry": entry.to_value(), "refresh": refresh }),
+            &json!({ "status": status, "entry": shown(&entry), "refresh": refresh }),
         ));
     }
     let mut out = Printed::styled();
@@ -293,6 +301,13 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.info(&format!("Marketplace already configured: {name}"));
     }
     Some(out)
+}
+
+/// The entry as JSON output shows it: without the credentials its URL may hold.
+fn shown(entry: &PluginMarketplaceEntry) -> Value {
+    let mut value = entry.to_value();
+    value["url"] = json!(clone::without_password(&entry.url));
+    value
 }
 
 fn strings_of<'a>(object: &'a Map<String, Value>, key: &str) -> Vec<&'a str> {
@@ -328,7 +343,7 @@ pub(super) fn remove(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if json {
         return Some(print_json(
-            &json!({ "status": "removed", "entry": entry.to_value() }),
+            &json!({ "status": "removed", "entry": shown(&entry) }),
         ));
     }
     let mut out = Printed::styled();
