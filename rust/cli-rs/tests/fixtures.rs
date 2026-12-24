@@ -3911,13 +3911,19 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                 }
                 #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
                 let mut after = after;
-                // This file holds the HOME's real path, which is not the recorded one on macOS
-                // (`/tmp` is a link there), and its hash covers it.
+                // These files hold the HOME's real path, which is not the recorded one on macOS
+                // (`/tmp` is a link there), and their hashes cover it.
                 #[cfg(target_os = "macos")]
                 for side in [&mut want, &mut after] {
                     let rows = side["tables"]["resource_materializations"].as_array_mut();
                     for row in rows.into_iter().flatten() {
-                        if row["path"] == ".claude/plugins/installed_plugins.json" {
+                        if [
+                            ".claude/plugins/installed_plugins.json",
+                            ".dsh/cordis.patch.yml",
+                        ]
+                        .iter()
+                        .any(|path| row["path"] == *path)
+                        {
                             row["generated_hash"] = "<hash of a path>".into();
                         }
                     }
