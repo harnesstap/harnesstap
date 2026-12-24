@@ -915,8 +915,13 @@ fn check_tracked(payload: &Payload, json_out: bool) -> Option<Printed> {
     Some(out)
 }
 
-/// `status [path]`.
+/// `status [path]`. A run not answered refuses a plugin source that leads out of its folder.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let arg = call.args.first().and_then(Value::as_str).unwrap_or(".");
+    answer(call, ctx).or_else(|| super::scan::source_refusal(ctx, arg))
+}
+
+fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     // The original opens the database first, so before each error it prints.
     let format = match output_format(call) {

@@ -1490,33 +1490,19 @@ pub fn path_outside(source_path: &str) -> Option<String> {
     } else {
         marketplace_repo_root(source_path)
     };
-    let root = fs::canonicalize(folder).ok()?;
-    let found = entry_outside(&root, &root, &mut HashSet::new())
-        .or_else(|| manifest_outside(&root, &root, &mut Vec::new(), &mut 0))?;
+    let root = fs::canonicalize(&folder).ok()?;
+    let found = entry_outside(&root, &root, &mut HashSet::new()).or_else(|| {
+        // The paths a manifest names start from the folder as given, which may be a link.
+        let folders = [resolve(&[&folder]), root.to_string_lossy().into_owned()];
+        manifest_outside(&root, &folders, &root)
+    })?;
     let shown = found.strip_prefix(&root).unwrap_or(&found);
     Some(shown.to_string_lossy().into_owned())
 }
 
-/// The folders [`manifest_outside`] visits before it gives up and names the one it is at.
-const MAX_FOLDERS: usize = 20_000;
-
-/// The first manifest under `dir` that names a path out of `root`. Folders are walked by the
-/// path that leads to them, links included, since a manifest's paths start from that one;
-/// `above` holds the real folders the walk is in.
-fn manifest_outside(
-    root: &Path,
-    dir: &Path,
-    above: &mut Vec<PathBuf>,
-    visited: &mut usize,
-) -> Option<PathBuf> {
-    let real = fs::canonicalize(dir).ok()?;
-    if above.contains(&real) {
-        return None;
-    }
-    *visited += 1;
-    if *visited > MAX_FOLDERS {
-        return Some(dir.to_owned());
-    }
+/// The first manifest under `dir` that names a path out of `root`. Links are not followed: once
+/// [`entry_outside`] finds nothing, what they lead to is in `root` and visited there.
+fn manifest_outside(root: &Path, folders: &[String], dir: &Path) -> Option<PathBuf> {
     // Opened by name, as the scan does, so the file system decides what has that name.
     for name in ["plugin.json", "marketplace.json", "command-metadata.json"] {
         let path = dir.join(name);
@@ -1525,49 +1511,42 @@ fn manifest_outside(
         };
         match js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) {
             None => return Some(path),
-            Some(Ok(value)) if names_outside(root, dir, &value) => return Some(path),
+            Some(Ok(value)) if names_outside(root, folders, &value) => return Some(path),
             Some(_) => {}
         }
     }
-    above.push(real);
-    let found = fs::read_dir(dir).ok().and_then(|entries| {
-        entries
-            .flatten()
-            .map(|entry| entry.path())
-            .filter(|path| path.is_dir())
-            .find_map(|path| manifest_outside(root, &path, above, visited))
-    });
-    above.pop();
-    found
+    fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .find_map(|entry| manifest_outside(root, folders, &entry.path()))
 }
 
-/// Whether a text or a key of a manifest in `dir`, taken as a path from `dir` or a folder above
-/// it, is there and out of `root`.
-fn names_outside(root: &Path, dir: &Path, value: &JsonValue) -> bool {
+/// Whether a text or a key of a manifest, taken as a path, is there and out of `root`. The path
+/// may start at any depth in `folders`, since links in the plugin give a folder several.
+fn names_outside(root: &Path, folders: &[String], value: &JsonValue) -> bool {
     let text = |text: &str| {
         let text = trim(text).replace('\\', "/");
-        text.split('/').any(|part| part == "..")
-            && dir
-                .ancestors()
-                .take_while(|base| base.starts_with(root))
-                .flat_map(|base| {
-                    // A skill command names its reference file by its key.
-                    let base = base.to_string_lossy().into_owned();
-                    let command = format!("{text}.md");
-                    [
-                        join(&[&base, &text]),
-                        join(&[&base, "reference", &command]),
-                        join(&[&base, "references", &command]),
-                    ]
+        let ups = text.split('/').filter(|part| *part == "..").count();
+        // A skill command names its reference file by its key.
+        let command = format!("{text}.md");
+        ups > 0
+            && folders.iter().any(|folder| {
+                (0..ups).any(|depth| {
+                    let base = format!("{folder}{}", "/-".repeat(depth));
+                    [text.as_str(), command.as_str()].into_iter().any(|name| {
+                        fs::canonicalize(join(&[base.as_str(), name]))
+                            .is_ok_and(|real| !real.starts_with(root))
+                    })
                 })
-                .any(|path| fs::canonicalize(path).is_ok_and(|real| !real.starts_with(root)))
+            })
     };
     match value {
         JsonValue::String(s) => text(s),
-        JsonValue::Array(items) => items.iter().any(|v| names_outside(root, dir, v)),
+        JsonValue::Array(items) => items.iter().any(|v| names_outside(root, folders, v)),
         JsonValue::Object(members) => members
             .iter()
-            .any(|(k, v)| text(k) || names_outside(root, dir, v)),
+            .any(|(k, v)| text(k) || names_outside(root, folders, v)),
         _ => false,
     }
 }

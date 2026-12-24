@@ -2817,6 +2817,16 @@ fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
             assert_eq!(after, before, "{name} {args:?}");
         }
     }
+    // Runs `status` hands back before it reads the project.
+    for vars in [("TERM", "linux"), ("HARNESSTAP_THEME", "odd")] {
+        for args in [&["status"][..], &["status", "--format", "json"]] {
+            for (shown, code, before, after) in mirror_with("both/copy", inner, args, &[vars]) {
+                assert_eq!(code, 1, "{vars:?} {args:?} {shown}");
+                assert!(shown.contains("leads outside its folder"), "{shown}");
+                assert_eq!(after, before, "{vars:?} {args:?}");
+            }
+        }
+    }
 }
 
 /// The same holds for a run Rust does not answer whatever the files are (ADR-027).

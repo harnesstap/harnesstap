@@ -201,10 +201,10 @@ fn reads_a_plugin_package_with_the_scanner() {
     assert_eq!(got[0]["source"], ".agents/plugins/p/commands/c.md");
 }
 
-/// A plugin package the scanner holds (here a skills folder linked out of the package) holds
-/// Goose's scan, rather than falling back to the package's hooks file as a throw does.
+/// A plugin package refused for a link out of its folder refuses Goose's scan, rather than
+/// falling back to the package's hooks file as a throw does.
 #[test]
-fn holds_a_scan_whose_plugin_package_the_scanner_holds() {
+fn refuses_a_scan_whose_plugin_package_is_refused() {
     let home = "/tmp/ht-goose-held-plugin";
     let outside = "/tmp/ht-goose-held-plugin-out";
     build_tree(
@@ -224,7 +224,10 @@ fn holds_a_scan_whose_plugin_package_the_scanner_holds() {
     for dir in [home, outside] {
         let _ = fs::remove_dir_all(dir);
     }
-    assert!(matches!(got, Err(e) if e.starts_with(HELD_PREFIX)));
+    assert!(
+        matches!(&got, Err(e) if serializers_rs::plugin_source::is_refused(e)),
+        "{got:?}"
+    );
 }
 
 /// `scanPluginSource` returning `null`: `imports[0]` throws in the original, so the package's
