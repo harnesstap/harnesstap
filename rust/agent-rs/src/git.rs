@@ -65,7 +65,7 @@ pub(crate) struct Output {
 }
 
 impl Output {
-    fn failed(stderr: &str) -> Output {
+    pub(crate) fn failed(stderr: &str) -> Output {
         Output {
             ok: false,
             stdout: String::new(),
@@ -168,6 +168,17 @@ pub(crate) fn ls_remote_tags(env: &dyn Env, url: &str) -> Output {
         return Output::failed(&message);
     }
     let args = ["ls-remote", "--tags", "--", url];
+    git(env, Some(url), &args, LS_REMOTE_LIMIT)
+}
+
+/// The commits `refs` of a repository are at, `git ls-remote <url> <refs>`.
+pub(crate) fn ls_remote_refs(env: &dyn Env, url: &str, refs: &[String]) -> Output {
+    let checked = refs.iter().try_for_each(|reference| check_ref(reference));
+    if let Err(message) = check_url(url).and(checked) {
+        return Output::failed(&message);
+    }
+    let mut args = vec!["ls-remote", "--", url];
+    args.extend(refs.iter().map(String::as_str));
     git(env, Some(url), &args, LS_REMOTE_LIMIT)
 }
 

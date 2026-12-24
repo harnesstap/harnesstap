@@ -45,6 +45,8 @@ fn text(e: impl std::fmt::Display) -> String {
 pub type BeforeSwitch<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<bool, String>;
 /// What to do with files changed outside HarnessTap.
 pub type OnConflict<'a> = &'a mut dyn FnMut(&[String]) -> ApplyPolicy;
+/// Says yes or no to plugins that would be installed.
+pub type Agree<'a> = &'a mut dyn FnMut(&[host_pins::Missing]) -> bool;
 /// Brings a published profile into the library: the id of its plugin.
 pub type Pull<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<String, String>;
 
@@ -59,6 +61,9 @@ pub struct ProjectUse<'a> {
     pub before_switch: Option<BeforeSwitch<'a>>,
     /// `None`: `policy` decides.
     pub on_conflict: Option<OnConflict<'a>>,
+    /// Whether the plugins the profile takes from marketplaces and repositories, and that the
+    /// library does not hold, are installed. `None`: they are.
+    pub agree: Option<Agree<'a>>,
     /// `None`: a profile the library does not hold is refused.
     pub pull: Option<Pull<'a>>,
 }
@@ -78,6 +83,7 @@ pub(crate) fn execute(
         policy: ApplyPolicy::Replace,
         before_switch: None,
         on_conflict: None,
+        agree: None,
         pull: None,
     };
     execute_with(ctx, mctx, profile, project, options)
@@ -98,6 +104,7 @@ pub fn execute_with(
         policy,
         before_switch,
         on_conflict,
+        agree,
         pull,
     } = use_options;
     if profile == CLEARED_GLOBAL_PROFILE_NAME {
@@ -217,6 +224,22 @@ pub fn execute_with(
     };
     if dry_run {
         return answer(plan(&options)?);
+    }
+    {
+        // The project's own plugin is there for that time only.
+        let undone = match table {
+            Some(_) => Some(mctx.db.conn.unchecked_transaction().map_err(text)?),
+            None => None,
+        };
+        if undone.is_some() {
+            import()?;
+        }
+        if let Some(plugin) = resolve_plugin_selector(mctx, target).map_err(text)? {
+            let mut yes = |_: &[host_pins::Missing]| true;
+            let agree = agree.unwrap_or(&mut yes);
+            host_pins::prepare_agreed(ctx, mctx, &plugin.id, agree)
+                .map_err(|e| e.message().to_owned())?;
+        }
     }
     let go_on = match before_switch {
         Some(before_switch) => before_switch(mctx, &expected)?,
@@ -378,13 +401,19 @@ fn check_library_profile(held: Option<&Plugin>, entry: &ProjectProfileEntry) -> 
     }
 }
 
-/// `resolveProjectProfilePluginName` without a pull: the plugin of a profile of `apm.yml`, an
+/// Installs a profile of a catalog: the id of its plugin.
+pub type PullProfile<'a> = dyn Fn(&str) -> Done<String> + 'a;
+
+/// `resolveProjectProfilePluginName`: the plugin of a profile of `apm.yml`, an
 /// inline one stored in the library. The id of the plugin where its name finds another one, such as
 /// a newer version than the one the profile pins.
+///
+/// `pull` installs a profile of a catalog the library does not hold: the id of its plugin.
 pub fn profile_plugin(
     mctx: &models_rs::Ctx,
     resolved: &ResolvedProjectConfig,
     entry: &ProjectProfileEntry,
+    pull: Option<&PullProfile>,
 ) -> Done<String> {
     let name = resolve_expected_plugin_name(mctx, resolved, entry).map_err(|e| e.message)?;
     match entry.source {
@@ -392,7 +421,14 @@ pub fn profile_plugin(
             import_inline_plugin(mctx, &name, inline_table(&resolved.config, entry)?)?;
         }
         ProfileSource::Catalog | ProfileSource::Local => {
-            let held = library_plugin(mctx, entry.selector.as_deref().unwrap_or_default())?;
+            let selector = entry.selector.as_deref().unwrap_or_default();
+            let mut held = library_plugin(mctx, selector)?;
+            if held.is_none()
+                && entry.source == ProfileSource::Catalog
+                && let Some(pull) = pull
+            {
+                held = resolve_plugin_selector(mctx, &pull(selector)?).map_err(text)?;
+            }
             check_library_profile(held.as_ref(), entry)?;
             let named = resolve_plugin_selector(mctx, &name).map_err(text)?;
             if let Some(held) = held

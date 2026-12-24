@@ -53,7 +53,7 @@
     "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
     "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
     "f .harnesstap/blobs/sha256/24/246c1c1f29c7d4c8fe26e68b0c55db6fc88f73a3c6ecc826245a9921fca01415 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda",
-    "f .harnesstap/profile-stash.json 644 6b1d7aef82406f39c72ca1efd858cc711a7e4ee99874b8429eea054152d79dab",
+    "f .harnesstap/profile-stash.json 600 6b1d7aef82406f39c72ca1efd858cc711a7e4ee99874b8429eea054152d79dab",
     "f .harnesstap/trash/[ULID]/.claude/CLAUDE.md 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda"
   ]
 }

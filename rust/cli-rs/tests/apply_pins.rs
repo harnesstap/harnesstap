@@ -1,0 +1,462 @@
+//! What an apply takes from marketplaces and git repositories, on a home and a project of their
+//! own: shown and agreed to first, installed, written, and nothing of it after a dry run.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use cli_rs::{Host, Outcome, ProfileNames};
+use serde_json::{Value, json};
+
+struct Home {
+    dir: PathBuf,
+    /// The answers to come; `None` for a run nobody watches.
+    answers: Option<RefCell<VecDeque<(String, String)>>>,
+}
+
+impl Host for Home {
+    fn var(&self, name: &str) -> Option<String> {
+        let value = match name {
+            "HOME" => return Some(self.dir.to_string_lossy().into_owned()),
+            "PATH" => return std::env::var("PATH").ok(),
+            "NO_COLOR" | "HARNESSTAP_SKIP_UPDATE_CHECK" => "1",
+            "HARNESSTAP_TELEMETRY" => "0",
+            "TERM" => "dumb",
+            "HARNESSTAP_CLOUD_URL" | "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
+            _ => return None,
+        };
+        Some(value.to_string())
+    }
+    fn stdout_is_tty(&self) -> bool {
+        self.answers.is_some()
+    }
+    fn stderr_is_tty(&self) -> bool {
+        self.answers.is_some()
+    }
+    fn stdin_is_tty(&self) -> bool {
+        self.answers.is_some()
+    }
+    fn prompts(&self) -> bool {
+        self.answers.is_some()
+    }
+    fn answer(&self, question: &str) -> Option<String> {
+        let mut answers = self.answers.as_ref()?.borrow_mut();
+        let (expected, answer) = answers
+            .pop_front()
+            .unwrap_or_else(|| panic!("not expected: {question}"));
+        assert_eq!(question, expected);
+        Some(answer)
+    }
+    fn cwd(&self) -> Option<String> {
+        Some(self.dir.join("project").to_string_lossy().into_owned())
+    }
+    fn profile_names(&mut self) -> ProfileNames {
+        ProfileNames::Names(Vec::new())
+    }
+    fn telemetry_prologue(&mut self, _: &[String]) {}
+}
+
+/// Every file under `dir` but the library's own, git's, the caches and the contents it keeps.
+fn files(dir: &Path, out: &mut Vec<(PathBuf, String)>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if name.contains("harnesstap.db") || name == ".git" || name == "cache" || name == "blobs" {
+            continue;
+        }
+        if path.is_dir() {
+            files(&path, out);
+        } else {
+            let text = std::fs::read(&path).unwrap();
+            out.push((path, String::from_utf8_lossy(&text).into_owned()));
+        }
+    }
+    out.sort();
+}
+
+fn git(dir: &Path, args: &[&str]) -> String {
+    let out = Command::new("git")
+        .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid"])
+        .args([
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ])
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{args:?}: {stderr}");
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+fn skill(name: &str) -> String {
+    format!("---\nname: {name}\ndescription: Says {name}\n---\nSay {name}.\n")
+}
+
+impl Home {
+    fn new(name: &str) -> Home {
+        let dir = std::env::temp_dir().join(format!("ht-pins-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        let mut home = Home {
+            dir: dir.canonicalize().unwrap(),
+            answers: None,
+        };
+        git(&home.dir.join("project"), &["init", "--quiet"]);
+        home.ok(&["harness", "set", "--harnesses", "claude-code"]);
+        home
+    }
+
+    fn write(&self, path: &str, text: &str) {
+        let full = self.dir.join(path);
+        std::fs::create_dir_all(full.parent().unwrap()).unwrap();
+        std::fs::write(full, text).unwrap();
+    }
+
+    fn read(&self, path: &str) -> Option<String> {
+        std::fs::read_to_string(self.dir.join(path)).ok()
+    }
+
+    /// A git repository of the home: its commit.
+    fn repository(&self, name: &str, files: &[(&str, &str)]) -> String {
+        for (path, text) in files {
+            self.write(&format!("{name}/{path}"), text);
+        }
+        let dir = self.dir.join(name);
+        git(&dir, &["init", "--quiet", "--initial-branch=main"]);
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "--quiet", "-m", "c"]);
+        git(&dir, &["rev-parse", "HEAD"])
+    }
+
+    fn run(&mut self, args: &[&str]) -> (String, u8) {
+        let argv: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        match cli_rs::run(self, "ht", &argv, "0.0.0") {
+            Outcome::Original => panic!("{args:?} is not answered"),
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+                ..
+            } => (stdout + &stderr, code),
+        }
+    }
+
+    fn ok(&mut self, args: &[&str]) -> String {
+        let (text, code) = self.run(args);
+        assert_eq!(code, 0, "{args:?}\n{text}");
+        text
+    }
+
+    fn json(&mut self, args: &[&str]) -> Value {
+        let text = self.ok(&[args, &["--format", "json"]].concat());
+        // The document comes first, the warnings of the error output after it.
+        let mut documents = serde_json::Deserializer::from_str(&text).into_iter();
+        documents
+            .next()
+            .unwrap()
+            .unwrap_or_else(|e| panic!("{e}: {text}"))
+    }
+
+    /// Runs `args` on a terminal, where exactly these questions are asked.
+    fn asked(&mut self, args: &[&str], answers: &[(&str, &str)]) -> (String, u8) {
+        let answers = answers.iter().map(|(q, a)| (q.to_string(), a.to_string()));
+        self.answers = Some(RefCell::new(answers.collect()));
+        let done = self.run(args);
+        let left = self.answers.take().unwrap().into_inner();
+        assert!(left.is_empty(), "{args:?} did not ask {left:?}\n{done:?}");
+        done
+    }
+
+    /// The rows of the library that an install or an import adds to, and the files.
+    fn state(&self) -> (Vec<String>, Vec<(PathBuf, String)>) {
+        let db = rusqlite::Connection::open(self.dir.join(".harnesstap/harnesstap.db")).unwrap();
+        let mut rows = Vec::new();
+        for query in [
+            "SELECT 'plugin ' || name || ' ' || version FROM plugins ORDER BY 1",
+            "SELECT type || ' ' || name || ' ' || metadata FROM resources ORDER BY 1",
+        ] {
+            let mut query = db.prepare(query).unwrap();
+            let found = query.query_map([], |row| row.get(0)).unwrap();
+            rows.extend(found.map(Result::unwrap));
+        }
+        let mut found = Vec::new();
+        files(&self.dir, &mut found);
+        (rows, found)
+    }
+
+    /// Runs what must change nothing and says so.
+    fn unchanged(&mut self, args: &[&str], code: u8, says: &[&str]) -> String {
+        let before = self.state();
+        let (text, ended) = self.run(args);
+        assert_eq!(ended, code, "{args:?}\n{text}");
+        for says in says {
+            assert!(text.contains(says), "{args:?} lacks {says:?}\n{text}");
+        }
+        assert_eq!(self.state(), before, "{args:?}\n{text}");
+        text
+    }
+
+    /// The profile `work`, which takes `tool` of the marketplace `market` it declares.
+    fn with_pin(name: &str) -> Home {
+        let mut home = Home::new(name);
+        let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+            {"name": "tool", "source": "./plugins/tool", "version": "1.0.0"}
+        ]});
+        let plugin = json!({"name": "tool", "version": "1.0.0"}).to_string();
+        home.repository(
+            "market-repo",
+            &[
+                (".claude-plugin/marketplace.json", &list.to_string()),
+                ("plugins/tool/.claude-plugin/plugin.json", &plugin),
+                ("plugins/tool/skills/one/SKILL.md", &skill("one")),
+            ],
+        );
+        home.ok(&["profile", "create", "work"]);
+        home.ok(&["plugin", "edit", "work", "--add", "plugin:tool@market"]);
+        let path = home.dir.join("market-repo").display().to_string();
+        let claude = json!({"marketplaces": {
+            "market": {"source": {"source": "directory", "path": path}},
+            "other": {"source": {"source": "git", "url": "https://nowhere.invalid/a.git"}},
+        }});
+        let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+        db.execute(
+            "UPDATE plugins SET claude_config = ?1 WHERE name = 'work'",
+            [claude.to_string()],
+        )
+        .unwrap();
+        home
+    }
+
+    fn marketplaces(&mut self) -> String {
+        self.ok(&["marketplace", "list"])
+    }
+}
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+const INSTALL: &str = "Install them?";
+
+#[test]
+fn a_profile_installs_its_marketplace_plugin_once_that_is_agreed_to() {
+    let mut home = Home::with_pin("profile");
+    let refusal = [
+        "Pass --yes to install pinned plugins without a prompt.",
+        "tool@market",
+        "adds its marketplace /",
+        "ht profile use work --yes",
+    ];
+    home.unchanged(&["profile", "use", "work"], 1, &refusal);
+    home.unchanged(&["profile", "use", "work", "--format", "json"], 1, &[]);
+    // Which version it would be is only known from the marketplace, which a dry run does not add.
+    home.unchanged(
+        &["profile", "use", "work", "--dry-run"],
+        1,
+        &["Run without --dry-run to install it."],
+    );
+
+    let before = home.state();
+    let (text, code) = home.asked(&["profile", "use", "work"], &[(INSTALL, "no")]);
+    assert_eq!(code, 1, "{text}");
+    assert!(text.contains("the plugins were not installed"), "{text}");
+    assert_eq!(home.state(), before);
+
+    let (text, code) = home.asked(&["profile", "use", "work"], &[(INSTALL, "yes")]);
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        text.contains("Installed plugin tool@market 1.0.0"),
+        "{text}"
+    );
+    let settings = home.read(".claude/settings.json").unwrap();
+    assert!(
+        settings.contains("tool@market"),
+        "{settings}\n{:#?}",
+        home.state().1
+    );
+    let known = home.marketplaces();
+    assert!(
+        known.contains("market") && !known.contains("nowhere"),
+        "{known}"
+    );
+
+    // It is there now: nothing to ask, nor to install again.
+    let text = home.ok(&["profile", "use", "work"]);
+    assert!(!text.contains("Installed plugin"), "{text}");
+}
+
+#[test]
+fn a_dry_run_says_what_it_would_install_and_installs_nothing() {
+    let mut home = Home::with_pin("dry");
+    let url = format!("file://{}", home.dir.join("market-repo").display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let would = ["Would install plugin tool@market 1.0.0"];
+    home.unchanged(&["profile", "use", "work", "--dry-run"], 0, &would);
+    home.unchanged(&["apply", "work", "--dry-run"], 0, &would);
+    home.unchanged(&["apply", "work", "--global", "--dry-run"], 0, &would);
+
+    home.unchanged(&["apply", "work"], 1, &["ht apply work --yes"]);
+    home.unchanged(
+        &["apply", "work", "--global"],
+        1,
+        &["ht apply work --global --yes"],
+    );
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Installed plugin tool@market 1.0.0"),
+        "{text}"
+    );
+    // A project takes note of it; only an apply to the home writes outside the project.
+    let lock = home.read("project/apm.lock.yaml").unwrap();
+    assert!(lock.contains("tool@market"), "{lock}");
+    assert!(!home.dir.join(".claude").exists());
+}
+
+#[test]
+fn a_git_package_of_the_manifest_is_applied_and_locked() {
+    let mut home = Home::new("package");
+    let commit = home.repository("pkg", &[("skills/one/SKILL.md", &skill("one"))]);
+    let url = format!("file://{}", home.dir.join("pkg").display());
+    let manifest = format!(
+        "name: demo\nversion: 1.0.0\ntargets: [claude]\ndependencies:\n  apm:\n    - git: {url}\n      ref: main\n"
+    );
+    home.write("project/apm.yml", &manifest);
+
+    let shown = home.unchanged(
+        &["apply", "--dry-run"],
+        0,
+        &["Dry run. Nothing was changed."],
+    );
+    assert!(shown.contains("SKILL.md"), "{shown}");
+    home.ok(&["apply"]);
+    let written = home.read("project/.claude/skills/one/SKILL.md").unwrap();
+    assert!(written.contains("Say one."));
+    let lock = home.read("project/apm.lock.yaml").unwrap();
+    assert!(lock.contains(&commit), "{lock}");
+
+    home.write(
+        "project/apm.yml",
+        &manifest.replace("ref: main", "ref: gone"),
+    );
+    home.unchanged(&["apply", "--update"], 1, &["gone"]);
+}
+
+#[test]
+fn a_plugin_is_applied_to_the_home() {
+    let mut home = Home::new("home");
+    home.write("project/.claude/skills/one/SKILL.md", &skill("one"));
+    home.ok(&["scan"]);
+    home.ok(&["plugin", "create", "kit"]);
+    home.ok(&["plugin", "edit", "kit", "--add", "skill:one"]);
+    let one = ".claude/skills/one/SKILL.md";
+
+    for (args, why) in [
+        (
+            &["apply", "--global"][..],
+            "Provide exactly one plugin name",
+        ),
+        (
+            &["apply", "kit", "b", "--global"],
+            "accepts exactly one plugin",
+        ),
+        (&["apply", "nope", "--global"], "Plugin not found: nope"),
+    ] {
+        home.unchanged(args, 1, &[why]);
+    }
+    home.unchanged(
+        &["apply", "kit", "--global", "--dry-run"],
+        0,
+        &["machine home"],
+    );
+    // A file that was there before is asked about, or left alone when nobody can be asked.
+    home.write(one, "mine");
+    home.unchanged(
+        &["apply", "kit", "--global"],
+        1,
+        &["Apply cancelled", "--on-conflict replace"],
+    );
+    let question = "What should HarnessTap do?";
+    let (text, code) = home.asked(&["apply", "kit", "--global"], &[(question, "Cancel")]);
+    assert_eq!(
+        (code, home.read(one).as_deref()),
+        (1, Some("mine")),
+        "{text}"
+    );
+    // A file HarnessTap did not write is never overwritten, whatever the answer.
+    let replace = [(question, "Replace it")];
+    let (text, _) = home.asked(&["apply", "kit", "--global"], &replace);
+    assert_eq!(home.read(one).as_deref(), Some("mine"), "{text}");
+    assert!(text.contains("kit is not a profile plugin"), "{text}");
+    // Nor is one it wrote that was changed since.
+    std::fs::remove_file(home.dir.join(one)).unwrap();
+    home.ok(&["apply", "kit", "--global"]);
+    assert!(home.read(one).unwrap().contains("Say one."));
+    home.write(one, "changed");
+    let text = home.ok(&["apply", "kit", "--global", "--on-conflict", "replace"]);
+    assert!(text.contains("you changed it"), "{text}");
+    assert_eq!(home.read(one).as_deref(), Some("changed"));
+    assert!(home.read(".harnesstap/active-profile.json").is_none());
+
+    let payload = home.json(&["apply", "kit", "--global", "--explain"]);
+    assert_eq!(payload["scope"], "global", "{payload}");
+    assert_eq!(payload["explain"]["root"]["name"], "kit", "{payload}");
+}
+
+#[test]
+fn a_conflict_in_the_project_is_asked_about() {
+    let mut home = Home::new("conflict");
+    let one = ".claude/skills/one/SKILL.md";
+    let there = format!("project/{one}");
+    home.write(&there, &skill("one"));
+    home.ok(&["scan"]);
+    home.ok(&["plugin", "create", "kit"]);
+    home.ok(&["plugin", "edit", "kit", "--add", "skill:one"]);
+    home.write(&there, "mine");
+
+    home.unchanged(&["apply", "kit"], 1, &["Apply cancelled"]);
+    let question = "What should HarnessTap do?";
+    let keep = [(question, "Keep it as it is")];
+    let (text, _) = home.asked(&["apply", "kit"], &keep);
+    assert_eq!(home.read(&there).as_deref(), Some("mine"), "{text}");
+    // A file HarnessTap did not write is never overwritten, whatever the answer.
+    let (text, _) = home.asked(&["apply", "kit"], &[(question, "Replace it")]);
+    assert_eq!(home.read(&there).as_deref(), Some("mine"), "{text}");
+    std::fs::remove_file(home.dir.join(&there)).unwrap();
+    home.ok(&["apply", "kit"]);
+    assert!(home.read(&there).unwrap().contains("Say one."));
+}
+
+#[test]
+fn a_server_is_added_to_the_manifest_only_when_the_apply_goes_through() {
+    let mut home = Home::new("mcp");
+    home.write(
+        "project/apm.yml",
+        "name: demo\nversion: 1.0.0\ntargets: [claude]\n",
+    );
+    // The registry does not answer here.
+    let manifest = home.read("project/apm.yml");
+    let install = ["install", "--mcp", "io.example/server"];
+    for args in [&install[..], &[&install[..], &["--dry-run"]].concat()] {
+        let (text, code) = home.run(args);
+        assert_eq!(
+            (code, home.read("project/apm.yml")),
+            (1, manifest.clone()),
+            "{text}"
+        );
+        assert!(home.read("project/apm.lock.yaml").is_none());
+    }
+}

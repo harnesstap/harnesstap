@@ -72,8 +72,9 @@ pub(crate) fn handle(request: &Request, path: &str, ctx: &Ctx) -> Response {
     };
     let mctx = model(&db, ctx.env);
     let done = if from_git {
-        github_source(&source)
-            .and_then(|(url, reference)| from_repository(ctx, &mctx, &url, reference.as_deref()))
+        github_source(&source).and_then(|(url, reference)| {
+            from_repository(ctx, &mctx, &url, reference.as_deref(), None)
+        })
     } else {
         from_marketplace(ctx, &mctx, &marketplace, &name, &text("as"))
     };
@@ -242,23 +243,27 @@ pub(crate) fn from_git_dependency(
     mctx: &Model,
     source: &str,
     constraint: Option<&str>,
+    expected: &str,
 ) -> Result<Plugin, String> {
     let (url, reference) =
         github_source(source).unwrap_or_else(|_| match split_git_locator(source) {
             OriginLocator::Git { url, git_ref } => (trim(&url).to_owned(), git_ref),
             _ => (source.to_owned(), None),
         });
-    from_repository(ctx, mctx, &url, constraint.or(reference.as_deref()))
+    let reference = constraint.or(reference.as_deref());
+    from_repository(ctx, mctx, &url, reference, Some(expected))
         .map(|imported| imported.plugin)
         .map_err(|(_, message)| message)
 }
 
 /// `importPluginFromGitHub` once the URL is known.
+/// `expected`: the name the plugin must have, or nothing of it is stored.
 fn from_repository(
     ctx: &Ctx,
     mctx: &Model,
     url: &str,
     reference: Option<&str>,
+    expected: Option<&str>,
 ) -> Result<Imported, Failure> {
     let failed = |message: String| ("import_failed", message);
     let (fetched, kept) = pinned(ctx, url, reference)?;
@@ -282,6 +287,11 @@ fn from_repository(
         Some(name) if !name.is_empty() => name,
         _ => return Err(missing()),
     };
+    if let Some(expected) = expected.filter(|expected| *expected != name) {
+        return Err(failed(format!(
+            "the repository holds the plugin {name}, not {expected}"
+        )));
+    }
     let held = existing(
         mctx,
         name,
@@ -493,7 +503,13 @@ mod tests {
         home.with(&Default::default(), |ctx| {
             let db = open_library(ctx.env).unwrap();
             let mctx = model(&db, ctx.env);
-            from_repository(ctx, &mctx, &format!("file://{}", url.display()), reference)
+            from_repository(
+                ctx,
+                &mctx,
+                &format!("file://{}", url.display()),
+                reference,
+                None,
+            )
         })
     }
 
@@ -508,6 +524,17 @@ mod tests {
         let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
         let sha = repository(&repo, &files);
         run(&repo, &["tag", "v1.0.0"]);
+        // Asked for under another name, nothing of it is stored.
+        home.with(&Default::default(), |ctx| {
+            let db = open_library(ctx.env).unwrap();
+            let url = format!("file://{}", repo.display());
+            let refused = from_git_dependency(ctx, &model(&db, ctx.env), &url, None, "other");
+            let message = refused.map(|plugin| plugin.name).unwrap_err();
+            assert_eq!(message, "the repository holds the plugin tool, not other");
+        });
+        assert_eq!(home.count("SELECT COUNT(*) FROM plugins"), 0);
+        assert_eq!(home.count("SELECT COUNT(*) FROM resources"), 0);
+
         let first = from_url(&home, &repo, Some("^1.0.0")).unwrap();
         assert!(first.created);
         assert_eq!(first.fingerprint, sha);

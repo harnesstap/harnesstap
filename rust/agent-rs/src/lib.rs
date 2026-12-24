@@ -10,6 +10,7 @@
 //! [`handle_with`]. Its `tests/replay.rs` replays the requests recorded from the original by
 //! `record/record.sh` (cases in `cases/<group>/`).
 
+pub mod apm_fetch;
 pub mod auth;
 pub mod body;
 pub mod boot;

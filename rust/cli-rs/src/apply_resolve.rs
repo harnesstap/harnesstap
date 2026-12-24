@@ -17,6 +17,9 @@ use apm_rs::targets::{
 };
 use models_rs::Ctx;
 use models_rs::resource::AttachedResource;
+use plugin_model_rs::claude_pins::{
+    FsClaudeHost, resolve_claude_enabled_plugin_ref, resolve_home_root,
+};
 use plugin_model_rs::composition::find_plugin_resource_by_pin;
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::resolve::resolve_composition;
@@ -478,6 +481,27 @@ pub fn resolve_plugin_install_scope(project_root: &str, has_git_origin: bool) ->
     } else {
         "user"
     }
+}
+
+/// What an error of the ported services says: `Held: what` names something not done here.
+pub fn told(message: &str) -> String {
+    match message.strip_prefix("Held: ") {
+        Some(what) => format!("HarnessTap cannot do this yet: {what}"),
+        None => message.to_owned(),
+    }
+}
+
+/// The Claude configuration with each plugin under the name Claude Code has it installed as.
+pub fn resolved_claude(env: &dyn db_rs::paths::Env, config: &Value) -> Result<Value, String> {
+    let mut config = config.clone();
+    let home = resolve_home_root(env);
+    let plugins = config.get_mut("plugins").and_then(Value::as_array_mut);
+    for plugin in plugins.into_iter().flatten() {
+        if let Some(id) = plugin["id"].as_str() {
+            plugin["id"] = resolve_claude_enabled_plugin_ref(&FsClaudeHost, id, &home)?.into();
+        }
+    }
+    Ok(config)
 }
 
 #[cfg(test)]

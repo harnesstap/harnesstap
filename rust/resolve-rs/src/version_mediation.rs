@@ -118,6 +118,28 @@ pub fn select_version(input: &SelectInput) -> Result<(String, SelectionReason), 
         return Ok((root_override.to_owned(), SelectionReason::RootOverride));
     }
 
+    // A git package without a version has its commit for one, which no range can name: it is asked
+    // for as it is written.
+    let wanted: Vec<&str> = input
+        .constraints
+        .iter()
+        .map(|record| js_trim(&record.constraint))
+        .filter(|c| !matches!(*c, "" | ANY | "latest"))
+        .collect();
+    if let Some(version) = non_semver.iter().find(|v| wanted.contains(&v.as_str()))
+        && wanted.iter().all(|c| *c == version.as_str())
+    {
+        let root = input.constraints.iter().any(|record| {
+            record.path.len() == 1 && js_trim(&record.constraint) == version.as_str()
+        });
+        let reason = if root {
+            SelectionReason::RootConstraint
+        } else {
+            SelectionReason::Mediation
+        };
+        return Ok((version.clone(), reason));
+    }
+
     let mut root_declared = Vec::new();
     for record in &input.constraints {
         if record.path.len() == 1

@@ -44,6 +44,7 @@ mod mirror;
 mod notifications;
 mod open;
 mod pack;
+mod pins;
 mod plugin;
 mod plugin_add;
 pub mod plugin_catalog;

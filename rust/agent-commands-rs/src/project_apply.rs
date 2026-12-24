@@ -2,40 +2,32 @@
 //! `apm.yml` declares, written into a project.
 //!
 //! Every refusal comes before the first file is written, and then the library keeps no trace of
-//! the run; neither does it after a dry run. Refused: packages of `dependencies.apm` and servers of
-//! the MCP registry (nothing is fetched here), plugins of a marketplace or a git repository, and a
-//! Claude plugin configuration for Claude Code.
+//! the run; neither does it after a dry run. What the plugins need from marketplaces and git
+//! repositories is installed; a published profile is not.
 
 use std::collections::HashMap;
 use std::path::Path;
 
 use agent_rs::boot::{model, open_library};
 use agent_rs::switch::cwd;
-use agent_rs::{Ctx, Response, project_use};
-use apm_import_rs::git_import::{PluginSourceScanner, ScannedPluginSource};
-use apm_import_rs::graph::{ApmGraphHost, FetchedApmGit};
+use agent_rs::{Ctx, Response, host_pins};
 use apm_import_rs::project_plugin::{
-    ManifestApplyOptions, ProfilePullOptions, ProjectPluginHost, ResolvedMcpDependency,
-    resolve_apply_selectors_from_project_manifest,
+    ManifestApplyOptions, ManifestApplyResolution, resolve_apply_selectors_from_project_manifest,
 };
-use apm_import_rs::{ApmError, Result as ApmResult};
 use apm_rs::apply_gate::{
     ApplyPolicyInput, ExecutableTrustApplyResult, TrustGateInput, apply_executable_trust_gate,
     evaluate_apply_policy, overlapping_deployed_hashes,
 };
-use apm_rs::dependencies::{ParsedApmDependency, ParsedMcpDependency};
 use apm_rs::deploy_gate::{DeployGateError, DeployGateOptions, gate_deploy_files};
 use apm_rs::plugin_lookup::ModelLookup;
 use apm_rs::policy::assert_policy_allows_apply;
-use apm_rs::project_config::{ProjectProfileEntry, ResolvedProjectConfig, find_project_config};
-use cli_rs::actions::apply_local::{
-    declares_marketplaces, deployed, encoding, mcp_dependency_needs_registry, metadata_from_inline,
-    owned_file,
-};
+use apm_rs::project_config::find_project_config;
+use cli_rs::actions::apply_local::{deployed, encoding, owned_file};
 use cli_rs::apply_resolve::{
-    ApplyError, collect_plugin_pins_for_prepare, resolve_apply_harness_targets,
-    resolve_apply_plugins, resolve_apply_root_selectors,
+    ApplyError, resolve_apply_harness_targets, resolve_apply_plugins, resolve_apply_root_selectors,
+    resolved_claude, told,
 };
+use cli_rs::manifest_host::ManifestHost;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
 use fs_layer_rs::capture::{
     CaptureInput, GeneratedFile, GeneratedPlatform, capture_managed_snapshot_state,
@@ -48,8 +40,8 @@ use harness_rs::project_identity::{
     Identity, ensure_project_for_root, look_up_project, move_to_origin, resolve_project_identity,
 };
 use lockfile_rs::{
-    LockError, Lockfile, LockfileExtras, lock_is_usable, locked_versions_from,
-    lockfile_from_resolution, read_lockfile, write_lockfile,
+    LockError, LockfileExtras, lock_is_usable, locked_versions_from, lockfile_from_resolution,
+    read_lockfile, write_lockfile,
 };
 use models_rs::resource::Resource;
 use plugin_model_rs::resolve_plugin_selector;
@@ -71,69 +63,6 @@ const NO_PLUGINS: &str =
 const NO_TARGETS: &str =
     "No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.";
 
-/// What `apm.yml` may ask for while its plugin is built: nothing here goes to the network.
-struct Local;
-
-fn not_yet(what: &str) -> ApmError {
-    ApmError::new("Error", format!("HarnessTap cannot do this yet: {what}"))
-}
-
-impl PluginSourceScanner for Local {
-    fn is_plugin_install_root(&self, _: &str) -> bool {
-        false
-    }
-    fn scan_plugin_source(&self, _: &models_rs::Ctx, _: &str) -> ApmResult<ScannedPluginSource> {
-        Err(not_yet("reading a package of dependencies.apm"))
-    }
-}
-
-impl ApmGraphHost for Local {
-    fn fetch_git(
-        &self,
-        _: &ParsedApmDependency,
-        _: &str,
-        _: bool,
-        _: Option<&Lockfile>,
-    ) -> ApmResult<FetchedApmGit> {
-        Err(not_yet("fetching the packages of dependencies.apm"))
-    }
-}
-
-impl ProjectPluginHost for Local {
-    fn resolve_mcp_dependencies(
-        &self,
-        deps: &[ParsedMcpDependency],
-    ) -> ApmResult<Vec<ResolvedMcpDependency>> {
-        if deps.iter().any(mcp_dependency_needs_registry) {
-            return Err(not_yet("asking the MCP registry for a server of apm.yml"));
-        }
-        let resolved = |dep: &ParsedMcpDependency| ResolvedMcpDependency {
-            name: dep.name.clone(),
-            registry_id: dep.registry_id.clone(),
-            metadata: metadata_from_inline(dep),
-        };
-        Ok(deps.iter().map(resolved).collect())
-    }
-    fn import_project_config_environments(
-        &self,
-        mctx: &models_rs::Ctx,
-        config: &ResolvedProjectConfig,
-    ) -> ApmResult<()> {
-        project_use::import_environments(mctx, &config.config)
-            .map_err(|message| ApmError::new("Error", &message))
-    }
-    fn resolve_project_profile_plugin_name(
-        &self,
-        mctx: &models_rs::Ctx,
-        config: &ResolvedProjectConfig,
-        entry: &ProjectProfileEntry,
-        _: ProfilePullOptions,
-    ) -> ApmResult<String> {
-        project_use::profile_plugin(mctx, config, entry)
-            .map_err(|message| ApmError::new("Error", &message))
-    }
-}
-
 fn thrown(e: ApplyError) -> Response {
     match e {
         ApplyError::Thrown { message, .. } => refused(message),
@@ -141,12 +70,9 @@ fn thrown(e: ApplyError) -> Response {
     }
 }
 
-/// An error of the ported services, whose holds say `Held: what`.
+/// An error of the ported services.
 fn held(message: &str) -> Response {
-    match message.strip_prefix("Held: ") {
-        Some(what) => refused(format!("HarnessTap cannot do this yet: {what}")),
-        None => refused(message),
-    }
+    refused(told(message))
 }
 
 fn failed(e: impl std::fmt::Display) -> Response {
@@ -204,23 +130,28 @@ pub(crate) fn run(ctx: &Ctx, asked: &Asked, project: &str) -> Result<Response, R
     answer
 }
 
-/// The selectors `apm.yml` yields.
+/// The selectors `apm.yml` yields, and the git packages it takes.
 fn from_manifest(
+    ctx: &Ctx,
     mctx: &models_rs::Ctx,
     asked: &Asked,
     root: &str,
-) -> Result<Vec<String>, Response> {
+) -> Result<ManifestApplyResolution, Response> {
     let options = ManifestApplyOptions {
         dry_run: asked.dry_run,
         update: asked.update,
         ..Default::default()
     };
-    let found = resolve_apply_selectors_from_project_manifest(mctx, &Local, root, options)
+    let host = ManifestHost {
+        env: ctx.env,
+        mctx,
+        pull: None,
+    };
+    let found = resolve_apply_selectors_from_project_manifest(mctx, &host, root, options)
         .map_err(|e| held(&e.message))?;
-    match found {
-        Some(found) if !found.selectors.is_empty() => Ok(found.selectors),
-        _ => Err(error(400, "invalid_plugins", NO_PLUGINS)),
-    }
+    found
+        .filter(|found| !found.selectors.is_empty())
+        .ok_or_else(|| error(400, "invalid_plugins", NO_PLUGINS))
 }
 
 /// `{ path, content, encoding? }` of the generated files, for the snapshot.
@@ -247,11 +178,16 @@ fn apply(
     (root, cwd, identity): (&str, &str, &Identity),
     writing: &mut bool,
 ) -> Result<Response, Response> {
-    let selectors = if asked.plugins.is_empty() {
-        from_manifest(mctx, asked, root)?
+    let (selectors, git_locks) = if asked.plugins.is_empty() {
+        let found = from_manifest(ctx, mctx, asked, root)?;
+        (found.selectors, found.git_locks)
     } else {
-        asked.plugins.clone()
+        (asked.plugins.clone(), Vec::new())
     };
+    let repositories: Vec<(String, String)> = git_locks
+        .iter()
+        .map(|lock| (lock.name.clone(), lock.repo_url.clone()))
+        .collect();
     for selector in &selectors {
         if resolve_plugin_selector(mctx, selector)
             .map_err(failed)?
@@ -272,17 +208,18 @@ fn apply(
         usable.map(|lock| locked_versions_from(lock).into_iter().collect());
 
     let roots = resolve_apply_root_selectors(mctx, &selectors, false, None, Some(cwd));
-    let bundle =
-        resolve_apply_plugins(mctx, roots.map_err(thrown)?, locked.as_ref()).map_err(thrown)?;
-    let pins =
-        collect_plugin_pins_for_prepare(mctx, &bundle.configured_plugin_ids).map_err(thrown)?;
-    if !pins.is_empty() {
-        let pins: Vec<&str> = pins.iter().map(|pin| pin.reference.as_str()).collect();
-        return Err(refused(format!(
-            "HarnessTap cannot install the plugins of a marketplace or a git repository into a project here yet: {}",
-            pins.join(", ")
-        )));
+    let roots = roots.map_err(thrown)?;
+    let mode = if asked.dry_run {
+        host_pins::Mode::Plan
+    } else {
+        host_pins::Mode::Install
+    };
+    let mut pins = Vec::new();
+    for id in &roots.root_plugin_ids {
+        let ready = host_pins::prepare(ctx, mctx, id, mode);
+        pins.extend(ready.map_err(|e| held(e.message()))?);
     }
+    let bundle = resolve_apply_plugins(mctx, roots, locked.as_ref()).map_err(thrown)?;
     let Some(primary) = bundle.plugins.first() else {
         return Err(refused("No plugin resolved for apply"));
     };
@@ -293,13 +230,8 @@ fn apply(
         return Err(refused(NO_TARGETS));
     }
     let claude = bundle.claude.as_ref();
-    if claude.is_some_and(declares_marketplaces)
-        || (claude.is_some_and(emit_rs::js::truthy) && platforms.iter().any(|p| p == "claude-code"))
-    {
-        return Err(refused(
-            "HarnessTap cannot apply a Claude plugin configuration to a project here yet",
-        ));
-    }
+    let claude = claude.map(|config| resolved_claude(ctx.env, config));
+    let claude = claude.transpose().map_err(|e| held(&e))?;
 
     let environment = resolve_environment_cascade_for_apply(mctx, &bundle.configured_plugin_ids)
         .map_err(failed)?;
@@ -329,25 +261,25 @@ fn apply(
         resources: &typed,
         apm_dependencies: manifest.as_ref().map_or(&[], |m| &m.apm_dependencies),
         mcp_dependencies: manifest.as_ref().map_or(&[], |m| &m.mcp_dependencies),
-        git_locks: &[],
+        git_locks: &repositories,
         pin: manifest.as_ref().and_then(|m| m.policy_pin.clone()),
     };
     let evaluation = evaluate_apply_policy(mctx, policy)
-        .map_err(|e| refused(format!("The project's policy could not be read: {e:?}")))?;
+        .map_err(|e| refused(format!("The project's policy could not be read: {e}")))?;
     assert_policy_allows_apply(&evaluation)
         .map_err(|e| error(400, "policy_blocked", &e.message))?;
     let trust = TrustGateInput {
         project_root: root,
         resolution: &bundle.resolution,
         resources: &typed,
-        git_locks: &[],
+        git_locks: &repositories,
         loaded: None,
         harnesstap_dir: &harnesstap_dir(ctx.env),
         cwd,
     };
     let trust = apply_executable_trust_gate(mctx, trust).map_err(|e| {
         refused(format!(
-            "The project's executable trust could not be read: {e:?}"
+            "The project's executable trust could not be read: {e}"
         ))
     })?;
     let resources: Vec<Value> = trust
@@ -370,7 +302,7 @@ fn apply(
         &platforms,
         root,
         &GenerateFilesOptions {
-            claude_config: claude,
+            claude_config: claude.as_ref(),
             resolved_environment: Some(&environment.to_value()),
             skill_source_root: Some(root),
             skill_cursor_mode: config.as_ref().and_then(|c| c.cursor_skill_mode.as_deref()),
@@ -435,7 +367,7 @@ fn apply(
         };
         let mut answer = answer(generated.iter().map(platform).collect());
         answer["would_remove"] = json!(stale.removed);
-        answer["would_install_plugins"] = json!([]);
+        answer["would_install_plugins"] = pins.iter().map(|pin| json!(pin.reference)).collect();
         answer["would_keep"] = stale
             .skipped
             .iter()
@@ -453,6 +385,7 @@ fn apply(
         let extras = LockfileExtras {
             environment: default_environment.filter(|name| !name.is_empty()),
             deployed_files: Some(files),
+            git_locks: Some(git_locks),
             exec_statuses: trust
                 .opted_in
                 .then(|| trust.exec_statuses.iter().cloned().collect()),
