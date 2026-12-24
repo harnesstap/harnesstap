@@ -1022,8 +1022,16 @@ fn mask_hashes(text: &str, hashes: &[(String, String)]) -> String {
     })
 }
 
+/// A snapshot whose library backups are named without their time.
+fn mask_backups(snapshot: &Value) -> Value {
+    let stamp = regex::Regex::new(r"backups/harnesstap-\d{8}T\d{6}Z-").unwrap();
+    let text = snapshot.to_string();
+    serde_json::from_str(&stamp.replace_all(&text, "backups/harnesstap-<ts>-")).unwrap()
+}
+
 /// A snapshot with its import hashes masked, without the blob folders they name.
 fn mask_imports(snapshot: Value) -> Value {
+    let snapshot = mask_backups(&snapshot);
     let hashes = import_hashes(&snapshot);
     let mut masked: Value =
         serde_json::from_str(&mask_hashes(&snapshot.to_string(), &hashes)).unwrap();
@@ -3920,6 +3928,7 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                         }
                     }
                 }
+                let (after, want) = (mask_backups(&after), mask_backups(&want));
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -4016,17 +4025,8 @@ fn harness_sync_runs_match_the_original() {
             .expect("fixtures/harness-sync-runs.json");
     // The recorder's own folder: some hashes cover paths.
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
-    // A project to move to the git origin it now has.
-    assert_eq!(
-        handed_back,
-        [
-            "[project-moved] harness sync --project .",
-            "[project-moved] harness sync --project . --format json",
-            "[project-moved] harness sync --project . --dry-run --format json",
-            "[project-moved] harness sync --project . --plugin-resources copy --format json",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
+    assert_eq!(handed_back, [""; 0]);
+    assert_eq!(fixtures.runs.len(), 242, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -6157,7 +6157,7 @@ fn history_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A project to move to its git origin (`migratePathProjectToOrigin`), the human table of a project with
+    // The human table of a project with
     // snapshots (`formatRelativeTime`), and the runs where Node
     // warns that `NO_COLOR` is ignored.
     assert_eq!(
@@ -6167,23 +6167,12 @@ fn history_runs_match_the_original() {
             "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[origin] history",
-            "[origin] history . --format json",
-            "[origin] harness project status",
-            "[origin] harness project status --format json",
-            "[origin] harness project set --harnesses cursor,claude-code",
-            "[origin] harness project set --harnesses bogus",
-            "[originTree] scan .",
-            "[originTree] status",
-            "[originTree] status --check --format json",
-            "[originTree] mirror",
-            "[originTree] mirror --reference plugin",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[source] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 126, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 137, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
