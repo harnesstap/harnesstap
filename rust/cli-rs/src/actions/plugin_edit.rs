@@ -613,7 +613,7 @@ mod tests {
         assert_eq!(hint("$(id)"), "ht plugin edit '$(id)' --add x --type skill");
         let frozen = "Plugin \u{1b}]0;x\u{7}@1.0.0 is frozen and cannot be marked dirty";
         assert_eq!(
-            step_error(frozen, "kit").stderr,
+            &*step_error(frozen, "kit").stderr,
             "Error: Plugin \\u{1b}]0;x\\u{7}@1.0.0 is frozen and cannot be marked dirty.\n"
         );
     }

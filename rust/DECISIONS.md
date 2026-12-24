@@ -4,6 +4,12 @@ Architecture decision records for the Rust port of the HarnessTap CLI and the
 Desktop sidecar agent. Numbered in order and never renumbered; a changed
 decision gets a new ADR that supersedes the old one.
 
+## ADR-0XX: `ht doctor` reports the Rust binary, not Node
+Status: proposed (2026-12-23). The number is assigned at merge.
+Context: `ht doctor` prints Node's version and whether the `better-sqlite3` module loads. The Rust CLI uses neither. The Node found on `PATH` would say nothing about it, and running it means executing a program for a diagnostic.
+Decision: Same keys, order and layout, two values changed. `node` is always `null` (human: `(not used)`). `native_module` is `{ "ok": true, "engine": "rusqlite" }`, where `ok` comes from opening an in-memory SQLite database; when that fails, `ok` is false, `detail` has the reason and the exit code is 1.
+Consequences: In JSON, `node` goes from a string to null, which can break users' own scripts that read it. Nothing in this repository reads it but `test/cli/help-vocabulary.test.ts:65-66`, which expects a version: that assertion changes at the cutover.
+
 ## ADR-001: Pure Rust core shared by CLI and Desktop
 Status: accepted (2026-11-22)
 Context: The CLI runs on Node (npm `dist/bin.js`) and the Desktop sidecar runs as a Bun-compiled binary (`ht-agent`). Two JS runtimes ship today.
@@ -153,6 +159,12 @@ Status: in force (2026-12-23)
 Context: A snapshot belongs to one folder.
 Decision: A revert writes, links and removes only inside the snapshot's root, once links are followed. Any other path is skipped with a warning, and the check is repeated right before each write. When the check cannot be made, or the run cannot be answered, the revert ends with an error.
 Consequences: Files outside the root are not reverted, and the warning names their paths.
+
+## ADR-025: Completion offers bash plain words only
+Status: proposed (2026-12-23)
+Context: `ht __complete` prints names from the library and file names. zsh and fish quote the value they insert; bash takes it as it is.
+Decision: For any shell but zsh and fish, `__complete` offers only values that read back as one plain word: ASCII letters and digits, `._-/@:+,=%` and non-ASCII characters other than spaces and controls, and no leading `-`. The others are left out, not quoted, because the user may already have typed a quote. Where zsh and fish are handed back (a library or accounts file Rust cannot read, catalog names of a signed-in account, a settings file Rust cannot read, a line that is not UTF-8, Windows), bash gets no candidate.
+Consequences: In bash, any other name is typed by hand, and catalog names of a signed-in account are not completed until those lookups are ported, behind the same filter. The scripts are unchanged. On Windows, bash completes nothing for now.
 
 ## ADR-026: Plugin doctor only reads
 Status: proposed (2026-12-23)

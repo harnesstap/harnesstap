@@ -19,6 +19,7 @@ use host_plugins_rs::resource_path::{
 use js_json_rs::JsonValue;
 use models_rs::resource::{ResolveMode, ResourceLookup};
 use serde_json::json;
+use serializers_rs::open_path::resolve_openable_filesystem_path;
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
@@ -141,52 +142,14 @@ fn open_selector(
     }
 }
 
-/// `realExistingPath`. `Some(None)`: it does not exist; `None`: a real path that is not UTF-8.
-fn real_existing_path(path: &str) -> Option<Option<String>> {
-    match fs::canonicalize(path) {
-        Ok(real) => real.into_os_string().into_string().ok().map(Some),
-        Err(_) => Some(None),
-    }
-}
-
 /// `resolveOpenableFilesystemPath(path)`: its refusals, else `None`.
 fn reveal_refusal(path: &str, home: &str, cwd: &str, ctx: &Ctx) -> Option<Response> {
-    let not_openable = || failed(format!("Path is not an openable file or directory: {path}"));
-    let Some(real) = real_existing_path(&expand(path, home, cwd))? else {
-        return not_openable();
-    };
-    if !fs::metadata(&real).is_ok_and(|m| m.is_file() || m.is_dir()) {
-        return not_openable();
-    }
-    // `collectAllowedOpenRoots`: the harnesstap folder, HOME, the projects and the tracked
-    // directories (HOME, then the custom ones).
-    let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let projects = models_rs::project::list_projects(&mctx).ok()?;
-    // `None` where the original's listing throws (home detection, resource count).
-    let tracked = serializers_rs::resource_tracked_directories::list_resource_tracked_directories(
-        &mctx,
-        cwd,
-        home,
-        &harnesstap_dir,
-    )?;
-    let mut candidates = vec![harnesstap_dir.clone(), home.to_owned()];
-    candidates.extend(projects.into_iter().map(|p| p.local_path));
-    candidates.extend(tracked.into_iter().map(|t| t.path));
-    // `existsSync("")` is false: an empty path is no root.
-    for candidate in candidates.into_iter().filter(|c| !c.is_empty()) {
-        // `isNestedOrEqual` on two real paths. `posix_resolve` before `canonicalize` is
-        // deliberate: like Bun, it folds `..` lexically before any symlink is followed.
-        if let Some(root) = real_existing_path(&db_rs::paths::posix_resolve(cwd, &candidate))?
-            && (root == "/"
-                || real == root
-                || real.strip_prefix(&root).is_some_and(|r| r.starts_with('/')))
-        {
-            return None;
-        }
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    match resolve_openable_filesystem_path(&model(&db, ctx.env), path, home, cwd, &dir)? {
+        Ok(_) => None,
+        Err(message) => failed(message),
     }
-    failed(format!("Path is outside allowed roots: {real}"))
 }
 
 #[cfg(test)]

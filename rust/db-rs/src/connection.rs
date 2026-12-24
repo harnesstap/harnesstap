@@ -50,6 +50,13 @@ pub fn open(env: &dyn Env) -> Result<Db, String> {
     })
 }
 
+/// Whether the bundled SQLite opens a database, in memory, and answers.
+pub fn check_sqlite() -> Result<(), String> {
+    Connection::open_in_memory()
+        .and_then(|conn| conn.query_row("SELECT 1", [], |_| Ok(())))
+        .map_err(|e| e.to_string())
+}
+
 impl Db {
     /// Wrap a connection that is already open (tests use an in-memory one).
     pub fn from_connection(conn: Connection, path: impl Into<String>) -> Db {

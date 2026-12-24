@@ -53,6 +53,10 @@ pub trait Host {
     fn cwd(&self) -> Option<String> {
         None
     }
+    /// `process.ppid`; `None` sends actions that need it to the original.
+    fn parent_id(&self) -> Option<u32> {
+        None
+    }
     /// Opens the database (creating and migrating it like `getDb` + `initializeSchema`) and
     /// lists the profile plugin names (`listProfilePluginsCommand`).
     fn profile_names(&mut self) -> ProfileNames;
@@ -141,7 +145,9 @@ fn fail(message: &str, hint: &str) -> Outcome {
 
 const ROOT_VERSION_FLAGS: &[&str] = &["-V", "--version", "--harnesstap-version"];
 /// The actions that read verbose themselves and hand back the errors it prints a stack for.
-const VERBOSE_ACTIONS: [&[&str]; 3] = [
+/// `__complete` has no error to print.
+const VERBOSE_ACTIONS: [&[&str]; 4] = [
+    &["__complete"],
     &["pack"],
     &["plugin", "validate"],
     &["plugin", "validate-package"],
@@ -411,6 +417,23 @@ pub(crate) fn package_version() -> String {
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
+    match run_or_hand_back(host, program, args, version) {
+        Outcome::Original if completes_for_bash(args) => answer_out(String::new()),
+        outcome => outcome,
+    }
+}
+
+/// Whether these are the arguments of `__complete` for a shell other than zsh and fish. It is
+/// never handed back: it gets no candidate instead (ADR-025).
+pub fn completes_for_bash(args: &[String]) -> bool {
+    let Some(at) = first_positional_index(args).filter(|&i| args[i] == "__complete") else {
+        return false;
+    };
+    let shell = args[at + 1..].iter().find(|a| !a.starts_with('-'));
+    !shell.is_some_and(|s| s == "zsh" || s == "fish")
+}
+
+fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
     PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
     // src/bin.ts
     if is_root_version_request(args) || node_warns_about_color(host) {
@@ -480,11 +503,6 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
     // ensureCommandsForArgv
     let positionals = positional_tokens(args);
     let first = positionals.first().copied();
-    if first == Some("__complete")
-        || (first == Some("init") && positionals.get(1) == Some(&"completion"))
-    {
-        return Outcome::Original;
-    }
     let root = data.root_with(first.and_then(|f| data.catalog_loader(f)));
     settle(
         host,
@@ -533,8 +551,10 @@ fn layer_alias(
     );
     match &mut outcome {
         Outcome::Original => {}
-        Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => {
+        Outcome::Answer { stdout, .. } => stdout.insert_str(0, &format!("{warning}\n")),
+        Outcome::Acted { stdout, order, .. } => {
             stdout.insert_str(0, &format!("{warning}\n"));
+            order.insert(0, (false, warning.len() + 1));
         }
     }
     outcome

@@ -10,7 +10,7 @@ use crate::tree::Node;
 
 /// What an action handler receives: its arguments (`processedArgs`) and the option values
 /// of the command and each ancestor (`opts()` from the root down, for `optsWithGlobals`).
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ActionCall {
     pub path: Vec<String>,
     pub args: Vec<Value>,
@@ -20,10 +20,10 @@ pub struct ActionCall {
 }
 
 impl ActionCall {
-    /// `optsWithGlobals()`: ancestors first, the command's own values win.
+    /// `optsWithGlobals()`: an ancestor's value wins over the command's own.
     pub fn opts_with_globals(&self) -> Map<String, Value> {
         let mut all = Map::new();
-        for level in &self.opts {
+        for level in self.opts.iter().rev() {
             for (k, v) in level {
                 all.insert(k.clone(), v.clone());
             }

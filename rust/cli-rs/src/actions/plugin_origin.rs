@@ -28,15 +28,12 @@ fn requires_yes(ctx: &Ctx) -> bool {
 
 /// `ui.table.print`, or `None` where the table is the original's to print.
 fn table<const N: usize>(
-    ctx: &Ctx,
     columns: [(&str, usize); N],
     rows: &[[String; N]],
     summary: &str,
     empty: &str,
 ) -> Option<String> {
-    if !rows.is_empty() && ctx.host.stdout_is_tty()
-        || !rows.iter().flatten().all(|cell| printable(cell))
-    {
+    if !rows.iter().flatten().all(|cell| printable(cell)) {
         return None;
     }
     Some(render_table(columns, rows, Some(summary), empty))
@@ -90,7 +87,6 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 })
                 .collect();
             out.stdout.push_str(&table(
-                ctx,
                 [
                     ("NAME", 22),
                     ("ORIGIN", 28),
@@ -120,7 +116,6 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     summary.push_str(". A major version is never installed automatically.");
                 }
                 out.stdout.push_str(&table(
-                    ctx,
                     [
                         ("NAME", 18),
                         ("UPSTREAM", 30),
@@ -199,7 +194,6 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .collect();
         let mut out = Printed::styled();
         out.stdout.push_str(&table(
-            ctx,
             [("NAME", 22), ("STATUS", 12), ("LOCAL", 12), ("MESSAGE", 40)],
             &cells,
             &count(rows.len(), "plugin"),

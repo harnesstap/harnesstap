@@ -130,7 +130,9 @@ pub(super) fn validate(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// What `withDefaultedApSchema` writes to stderr under `--verbose`, each time it is called.
 fn notice(out: &mut Printed, ctx: &Ctx, line: Option<&str>, times: usize) {
     if let Some(line) = line.filter(|_| verbose(ctx)) {
-        out.stderr.insert_str(0, &format!("{line}\n").repeat(times));
+        let after = std::mem::take(&mut out.stderr);
+        out.stderr.push_str(&format!("{line}\n").repeat(times));
+        out.stderr.push_str(&after);
     }
 }
 

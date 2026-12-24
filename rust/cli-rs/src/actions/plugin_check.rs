@@ -649,9 +649,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mut out = if json {
             report_json(&plugin.name, valid, &checks, &results, &counts)
         } else {
-            let report = (!host.stdout_is_tty())
-                .then(|| report_text(&plugin.name, valid, &checks, &results, &counts));
-            match report.flatten() {
+            match report_text(&plugin.name, valid, &checks, &results, &counts) {
                 Some(report) => report,
                 None => return hold(),
             }

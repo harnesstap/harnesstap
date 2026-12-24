@@ -1,25 +1,22 @@
 //! `POST /v1/harness/sync` (`src/agent/harness-sync-handlers.ts`, with
 //! `syncConfiguredHarnesses` from `src/services/harness-union-sync.ts`): the body checks, the
-//! two refusals (`no_registered_harnesses`, `need_two_harnesses`), the dry run
-//! (`serializers_rs::harness_union_sync::dry_run`), which writes nothing, and the sync (`sync`),
-//! which writes through the apply's ownership checks, for the home or a project folder (the
-//! project's own harness set and Cursor skill mode when it has one; the project registered and
-//! a snapshot saved before the writes). An error once its writes have started is the original's
+//! two refusals (`no_registered_harnesses`, `need_two_harnesses`), the dry run, which writes
+//! nothing, and the sync (`serializers_rs::harness_union_sync::sync_configured`), which writes
+//! through the apply's ownership checks, for the home or a project folder (the project's own
+//! harness set and Cursor skill mode when it has one; the project registered and a snapshot
+//! saved before the writes). An error once its writes have started is the original's
 //! `500 harness_sync_failed`.
 //!
-//! Held (`None`, the original answers): a sync that would remove files, or replace anything
-//! with an instruction link, a plugin skill folder or a translation marker (see
-//! `serializers_rs::harness_sync_material`), a sync any step of which holds or throws before
-//! it writes, a project path that is not absolute (the original resolves it against its own
-//! working folder), a project folder with a git `origin` (the original may move path-keyed
-//! rows), and a library that cannot be read.
+//! Held (`None`, the original answers): a sync any step of which holds or throws before it
+//! writes (what holds is in `serializers_rs::harness_sync_material` and `materialize`), a
+//! project path that is not absolute (the original resolves it against its own working folder),
+//! a project folder with a git `origin` (the original may move path-keyed rows), and a library
+//! that cannot be read.
 
-use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
-use models_rs::harness::{get_harness_preference, get_project_harness_config};
+use harness_rs::project_identity::{Identity, resolve_project_identity};
 use models_rs::js_trim;
 use serde_json::json;
-use serializers_rs::base::SerializerTarget;
-use serializers_rs::harness_union_sync::SyncScope;
+use serializers_rs::harness_union_sync::{SyncError, SyncRequest, sync_configured};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
@@ -27,17 +24,6 @@ use crate::{Ctx, Request, Response};
 
 fn error(status: u16, code: &str, message: &str) -> Response {
     Response::json(status, &json!({ "error": code, "message": message }))
-}
-
-/// `uniqueHarnessTargets`: no empties, first occurrence wins.
-fn unique_harness_targets(harnesses: &[String]) -> Vec<&str> {
-    let mut out: Vec<&str> = Vec::new();
-    for harness in harnesses {
-        if !harness.is_empty() && !out.contains(&harness.as_str()) {
-            out.push(harness);
-        }
-    }
-    out
 }
 
 /// What the handler reads from the body.
@@ -104,84 +90,37 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
     };
     let db = open_library(ctx.env).ok()?;
     let model = model(&db, ctx.env);
-    // `resolveConfiguredSelection`: the project's own set when it has one.
-    let mut registered = Vec::new();
-    let mut skill_cursor_mode = None;
-    if let Some(identity) = &identity
-        && let Some(project) = find_project_for_root(&model, identity)?.ok()?
-        && let Some(config) = get_project_harness_config(&model, &project.id).ok()?
-        && !unique_harness_targets(&config.registered_harnesses).is_empty()
-    {
-        registered = config.registered_harnesses;
-        skill_cursor_mode = config.cursor_skill_mode;
-    }
-    if registered.is_empty() {
-        registered = get_harness_preference(&model)
-            .ok()?
-            .map(|p| p.registered_harnesses)
-            .unwrap_or_default();
-    }
-    let platforms = unique_harness_targets(&registered);
-    if platforms.is_empty() {
-        return Some(error(
-            400,
-            "no_registered_harnesses",
-            "No harnesses configured. Run ht harness set --harnesses <slugs>.",
-        ));
-    }
-    if platforms.len() < 2 {
-        return Some(error(
-            400,
-            "need_two_harnesses",
-            "Add another harness to sync.",
-        ));
-    }
-    let platforms: Vec<String> = platforms.into_iter().map(str::to_owned).collect();
-    let mode = body.plugin_resource_mode.unwrap_or_else(|| {
-        settings_rs::load_settings(&db_rs::paths::harnesstap_dir(ctx.env)).plugin_resources
-    });
-    let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
     let cwd = std::env::current_dir().ok()?.to_string_lossy().into_owned();
-    let project_root = match &identity {
-        Some(Identity::Path { root, .. }) => Some(root.clone()),
-        _ => None,
-    };
-    let scope = match &project_root {
-        Some(root) => SyncScope {
-            target: SerializerTarget::Project,
-            root_path: root,
-            home_root: &home_root,
-            skill_cursor_mode: skill_cursor_mode.as_deref(),
+    let mut stderr = Vec::new();
+    let answer = sync_configured(
+        &model,
+        &SyncRequest {
+            project: identity.as_ref(),
+            dry_run: body.dry_run,
+            plugin_resource_mode: body.plugin_resource_mode.as_deref(),
+            cwd: &cwd,
         },
-        None => SyncScope::global(&home_root),
+        &mut stderr,
+    );
+    for line in stderr {
+        eprintln!("{line}");
+    }
+    let refused = match answer {
+        Ok(payload) => return Some(Response::json(200, &payload)),
+        Err(refused) => refused,
     };
-    if body.dry_run {
-        let payload =
-            serializers_rs::harness_union_sync::dry_run(&model, &platforms, scope, &mode, &cwd)
-                .ok()?;
-        return Some(Response::json(200, &payload));
-    }
-    match serializers_rs::harness_union_sync::sync(&model, &platforms, scope, &mode, &cwd) {
-        Ok(payload) => Some(Response::json(200, &payload)),
-        Err(e) if e.starts_with(serializers_rs::HELD_PREFIX) => None,
-        // `error.message`: the thrown error's text without its `Error: ` name.
-        Err(e) => Some(error(
-            500,
-            "harness_sync_failed",
-            e.strip_prefix("Error: ").unwrap_or(&e),
-        )),
-    }
+    let (status, code) = match &refused {
+        SyncError::NoHarnesses => (400, "no_registered_harnesses"),
+        SyncError::NeedTwoHarnesses => (400, "need_two_harnesses"),
+        SyncError::Failed(_) => (500, "harness_sync_failed"),
+        SyncError::Held => return None,
+    };
+    Some(error(status, code, refused.message()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn targets_drop_empties_and_repeats() {
-        let list = ["a", "", "b", "a"].map(String::from);
-        assert_eq!(unique_harness_targets(&list), ["a", "b"]);
-    }
 
     #[test]
     fn bodies_parse_as_the_handler_reads_them() {
@@ -216,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn syncs_are_answered_and_removals_held() {
+    fn syncs_and_removals_are_answered() {
         let root = std::env::temp_dir().join(format!("agent-rs-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let home = root.join("home").to_string_lossy().into_owned();
@@ -271,7 +210,7 @@ mod tests {
             Some(200)
         );
 
-        // A legacy Roo emit the repair would forget (its file is gone): held, as removals are.
+        // A legacy Roo emit whose file is gone: the repair forgets its row.
         let write = |path: &str, content: &str| {
             let full = std::path::Path::new(&home).join(path);
             std::fs::create_dir_all(full.parent().unwrap()).unwrap();
@@ -286,9 +225,17 @@ mod tests {
              INSERT INTO resource_materializations (id, resource_id, scope, project_id, root_path, platform_id, path, action, ownership_key, generated_hash, managed_container, created_at, updated_at) \
              VALUES ('m-roo', 'r-roo', 'global', NULL, '{home}', 'roo', '.roomodes', 'edit-file', 'rule:roo', 'sha256:00', 0, 'x', 'x');"
         ));
-        assert_eq!(sync("{}"), None);
-        legacy("DELETE FROM resource_materializations WHERE id = 'm-roo';");
         assert_eq!(sync("{}"), Some(200));
+        let left: i64 = open_library(&env)
+            .unwrap()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM resource_materializations WHERE id = 'm-roo'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(left, 0);
 
         // A write that fails once the writes have started: the original's 500.
         write(

@@ -933,8 +933,10 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let refused = |message: &str, hints: Option<&[&str]>| {
         let mut out = Printed::styled();
-        out.stderr
-            .push_str(&format!("{}\n", render_danger(&theme(), message, None, hints)));
+        out.stderr.push_str(&format!(
+            "{}\n",
+            render_danger(&theme(), message, None, hints)
+        ));
         out.code = 1;
         Some(out)
     };

@@ -37,6 +37,11 @@ fn scenarios() -> &'static [Scenario] {
     })
 }
 
+/// `listScenarioIds`.
+pub(super) fn scenario_ids() -> impl Iterator<Item = u32> {
+    scenarios().iter().map(|scenario| scenario.id)
+}
+
 /// `plainTerminalText` (`src/copy/cli.ts`): markdown links to `label (url)` or `label`.
 fn plain_terminal_text(value: &str) -> String {
     static LINK: OnceLock<Regex> = OnceLock::new();

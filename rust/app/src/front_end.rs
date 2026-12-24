@@ -31,6 +31,10 @@ impl Host for ProcessHost {
             .ok()
             .and_then(|p| p.to_str().map(str::to_string))
     }
+    #[cfg(unix)]
+    fn parent_id(&self) -> Option<u32> {
+        Some(std::os::unix::process::parent_id())
+    }
     /// `getDb` + `initializeSchema` + `listProfilePluginsCommand` (`src/cli/runtime.ts`).
     fn profile_names(&mut self) -> ProfileNames {
         profile_names().map_or(ProfileNames::Failed, ProfileNames::Names)
@@ -197,14 +201,21 @@ pub fn run(argv: &[OsString]) -> Option<ExitCode> {
     if std::env::var("RUST_ANYTHING_UNIT_CLI").is_ok_and(|v| v == "original") {
         return None;
     }
-    // Arguments that are not UTF-8 go to the original.
-    let args: Vec<String> = argv
+    // Arguments that are not UTF-8 go to the original, except a bash completion (ADR-025).
+    let args: Option<Vec<String>> = argv
         .get(1..)?
         .iter()
         .map(|a| a.to_str().map(str::to_string))
-        .collect::<Option<_>>()?;
+        .collect();
+    let version = package_version().ok();
+    let (Some(args), Some(version)) = (args, version) else {
+        let lossy: Vec<String> = argv[1..]
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        return cli_rs::completes_for_bash(&lossy).then_some(ExitCode::SUCCESS);
+    };
     let program = argv.first().and_then(|p| p.to_str()).unwrap_or_default();
-    let version = package_version().ok()?;
     match cli_rs::run(&mut ProcessHost, program, &args, &version) {
         Outcome::Original => None,
         Outcome::Answer {
@@ -280,6 +291,21 @@ mod tests {
         write_in_order("one\n", "", &[], &mut Tty(&screen), &mut Tty(&screen));
         write_in_order("abcd", "123", &order, &mut Tty(&screen), &mut Tty(&screen));
         assert_eq!(*screen.borrow(), "one\n12abc3d");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_line_that_is_not_utf8_gives_bash_no_candidate() {
+        use std::os::unix::ffi::OsStringExt;
+        let run_for = |shell: &str| {
+            let mut argv = ["ht", "__complete", shell, "--"]
+                .map(OsString::from)
+                .to_vec();
+            argv.push(OsString::from_vec(b"ht show \xff".to_vec()));
+            run(&argv)
+        };
+        assert_eq!(run_for("bash"), Some(ExitCode::SUCCESS));
+        assert_eq!(run_for("zsh"), None);
     }
 
     #[test]

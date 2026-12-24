@@ -346,9 +346,6 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.muted(EMPTY);
         return Some(out);
     }
-    if ctx.host.stdout_is_tty() {
-        return None;
-    }
     let mut rows = Vec::new();
     for plugin in &plugins {
         let plugin = plugin.as_object()?;
@@ -366,7 +363,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     {
         return None;
     }
-    out.stdout = super::table::render_table(
+    out.stdout.push_str(&super::table::render_table(
         [
             ("NAME", 24),
             ("REF", 32),
@@ -376,6 +373,6 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         &rows,
         Some(&count(rows.len(), "plugin")),
         EMPTY,
-    );
+    ));
     Some(out)
 }

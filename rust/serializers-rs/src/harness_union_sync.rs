@@ -1,8 +1,8 @@
-//! `syncConfiguredHarnesses` (`src/services/harness-union-sync.ts`) at the global scope: the dry
+//! `syncConfiguredHarnesses` (`src/services/harness-union-sync.ts`): the dry
 //! run (what a harness sync would write, and how many resources it would add, remove or change
-//! per harness; nothing is written) and the real sync (`global_sync`), which writes the files
-//! through the apply, rescans and records what it wrote, holding first on any removal,
-//! instruction link or plugin material it would write. Shared configs (MCP configs, Claude
+//! per harness; nothing is written) and the real sync (`sync`), which writes the files
+//! through the apply, makes the instruction links and plugin material
+//! (`harness_sync_material`), rescans and records what it wrote. Shared configs (MCP configs, Claude
 //! settings, `CLAUDE.md` and `AGENTS.md` sections, plugin registries) are merged key by key by
 //! the apply, which backs up what it replaces; host plugin folders are written file by file.
 //! Unmanaged or modified files are skipped with a warning.
@@ -36,23 +36,27 @@ use fs_layer_rs::materialization_ownership::{
     OwnedFile, PlatformWriteResult, ResourceOwnership, persist_written_materializations,
 };
 use fs_layer_rs::safe_removal::{Ownership, classify_managed_path_ownership};
-use harness_rs::project_identity::{Identity, ensure_project_for_root, resolve_project_identity};
+use harness_rs::project_identity::{
+    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+};
+use models_rs::harness::{get_harness_preference, get_project_harness_config};
 use models_rs::resource::{ConflictPolicy as ModelConflictPolicy, find_resource_by_key};
 use models_rs::snapshot::create_snapshot;
 
 use crate::HELD_PREFIX;
 use crate::applier::{ApplyResult, GenerateFilesOptions, generate_files};
 use crate::base::SerializerTarget;
-use crate::harness_sync_material::{MaterialInput, MaterialPlan, plan_material, write_material};
+use crate::harness_sync_material::{
+    MaterialInput, MaterialPlan, check_project_links, plan_material, write_material,
+};
 use crate::host_plugin_extract::{Extracted, extract_host_plugin_material};
 use crate::host_plugin_material::{
     ExtractedSkill, SkillHubPlan, plan_plugin_skill_hub, portable_harnesses_for_plugin_fanout,
 };
 use crate::js::join;
-use crate::legacy_emit_repair::plan_legacy_emit_repair;
 use crate::materialize::{
-    MaterializationResult, MaterializeOptions, claude_settings_only_json_parse_reads,
-    materialize_files, prune_managed_cursor_local_plugins, semantically_matches_existing,
+    MaterializationResult, MaterializeOptions, check_materialize_files,
+    claude_settings_only_json_parse_reads, materialize_files, semantically_matches_existing,
 };
 use crate::platform_serializers::get_platform_serializer;
 use crate::scan_persist::{PersistScanOptions, check_scan_results, persist_scan_results};
@@ -62,6 +66,7 @@ use crate::shared_emit_paths::{
     collect_managed_skill_placements, flatten_unique_files, pin_skill_emits_to_existing_live_paths,
     prefer_shared_skill_emits,
 };
+use crate::sync_replace_guard::{LeftAlone, left_alone_message};
 
 fn held(what: &str) -> String {
     format!("{HELD_PREFIX}harness sync dry run {what}")
@@ -164,10 +169,6 @@ struct Planned {
     skill_cursor_mode: Option<String>,
 }
 
-/// `syncConfiguredHarnesses({ scope: "global", dryRun: true })` once the selection has at
-/// least two harnesses: the payload the original answers with. `platforms` are the unique
-/// registered harnesses, `plugin_resource_mode` the request's or the settings' mode, `cwd` the
-/// working folder relative plugin refs resolve against.
 /// Where a sync writes: the home (`global`) or a project folder with its own Cursor skill mode.
 #[derive(Debug, Clone, Copy)]
 pub struct SyncScope<'a> {
@@ -188,23 +189,118 @@ impl<'a> SyncScope<'a> {
     }
 }
 
-pub fn global_dry_run(
-    ctx: &Ctx,
-    platforms: &[String],
-    home_root: &str,
-    plugin_resource_mode: &str,
-    cwd: &str,
-) -> Result<Value, String> {
-    dry_run(
-        ctx,
-        platforms,
-        SyncScope::global(home_root),
-        plugin_resource_mode,
-        cwd,
-    )
+/// `uniqueHarnessTargets`: no empties, first occurrence wins.
+fn unique_harness_targets(harnesses: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for harness in harnesses {
+        if !harness.is_empty() && !out.contains(harness) {
+            out.push(harness.clone());
+        }
+    }
+    out
 }
 
-/// The dry run of either scope: what the sync would write; nothing is written.
+/// What a caller asks of [`sync_configured`].
+pub struct SyncRequest<'a> {
+    /// The project to sync; `None` for the home.
+    pub project: Option<&'a Identity>,
+    pub dry_run: bool,
+    /// The request's mode; `None` for the settings'.
+    pub plugin_resource_mode: Option<&'a str>,
+    /// The working folder relative plugin refs resolve against.
+    pub cwd: &'a str,
+}
+
+/// Why [`sync_configured`] has no payload.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SyncError {
+    /// `HarnessUnionSyncError("no_registered_harnesses")`.
+    NoHarnesses,
+    /// `HarnessUnionSyncError("need_two_harnesses")`.
+    NeedTwoHarnesses,
+    /// Nothing was written, and only the original can answer.
+    Held,
+    /// `error.message` of what the original throws.
+    Failed(String),
+}
+
+impl SyncError {
+    pub fn message(&self) -> &str {
+        match self {
+            SyncError::NoHarnesses => {
+                "No harnesses configured. Run ht harness set --harnesses <slugs>."
+            }
+            SyncError::NeedTwoHarnesses => "Add another harness to sync.",
+            SyncError::Held => "",
+            SyncError::Failed(message) => message,
+        }
+    }
+}
+
+/// `syncConfiguredHarnesses` with its `resolveConfiguredSelection`: the project's own harness
+/// set and Cursor skill mode when it has one, else the global preference. What the steps print
+/// goes to `stderr`.
+pub fn sync_configured(
+    ctx: &Ctx,
+    request: &SyncRequest,
+    stderr: &mut Vec<String>,
+) -> Result<Value, SyncError> {
+    let held = |_| SyncError::Held;
+    let mut platforms = Vec::new();
+    let mut skill_cursor_mode = None;
+    if let Some(identity) = request.project
+        && let Some(project) = find_project_for_root(ctx, identity)
+            .ok_or(SyncError::Held)?
+            .map_err(held)?
+        && let Some(config) = get_project_harness_config(ctx, &project.id).map_err(held)?
+    {
+        platforms = unique_harness_targets(&config.registered_harnesses);
+        if !platforms.is_empty() {
+            skill_cursor_mode = config.cursor_skill_mode;
+        }
+    }
+    if platforms.is_empty() {
+        platforms = get_harness_preference(ctx)
+            .map_err(held)?
+            .map(|p| unique_harness_targets(&p.registered_harnesses))
+            .unwrap_or_default();
+    }
+    match platforms.len() {
+        0 => return Err(SyncError::NoHarnesses),
+        1 => return Err(SyncError::NeedTwoHarnesses),
+        _ => {}
+    }
+    let mode = request.plugin_resource_mode.map_or_else(
+        || settings_rs::load_settings(&db_rs::paths::harnesstap_dir(ctx.env)).plugin_resources,
+        str::to_owned,
+    );
+    let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
+    let scope = match request.project {
+        Some(Identity::Path { root, .. } | Identity::Origin { root, .. }) => SyncScope {
+            target: SerializerTarget::Project,
+            root_path: root,
+            home_root: &home_root,
+            skill_cursor_mode: skill_cursor_mode.as_deref(),
+        },
+        None => SyncScope::global(&home_root),
+    };
+    if request.dry_run {
+        // Nothing is written: any error is the original's to word.
+        return dry_run(ctx, &platforms, scope, &mode, request.cwd).map_err(|_| SyncError::Held);
+    }
+    sync(ctx, &platforms, scope, &mode, request.cwd, stderr).map_err(|e| {
+        if e.starts_with(HELD_PREFIX) {
+            SyncError::Held
+        } else {
+            // The thrown error's text without its `Error: ` name.
+            SyncError::Failed(e.strip_prefix("Error: ").unwrap_or(&e).to_owned())
+        }
+    })
+}
+
+/// The dry run of either scope: the payload the original answers with; nothing is written.
+/// `platforms` are the unique registered harnesses (two or more), `cwd` the working folder
+/// relative plugin refs resolve against.
 pub fn dry_run(
     ctx: &Ctx,
     platforms: &[String],
@@ -404,11 +500,9 @@ fn held_write(what: &str) -> String {
     format!("{HELD_PREFIX}harness sync {what}")
 }
 
-/// The holds a real sync checks before it writes anything: the links and plugin material
-/// [`plan_material`] does not port, and every removal the apply would make (the Cursor local
-/// plugin prune, the legacy emit repair). `Ok` is what to write beside the files.
-fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<MaterialPlan, String> {
-    let planned_paths: Vec<String> = planned
+/// Every path `materializeFiles` may write, relative with `/`.
+fn planned_paths(planned: &Planned) -> Vec<String> {
+    planned
         .files
         .iter()
         .map(|f| {
@@ -417,8 +511,15 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<Materia
                 .unwrap_or_default()
                 .replace('\\', "/")
         })
-        .collect();
-    let material = plan_material(&MaterialInput {
+        .collect()
+}
+
+fn material_input<'a>(
+    root_path: &'a str,
+    planned: &'a Planned,
+    planned_paths: &'a [String],
+) -> MaterialInput<'a> {
+    MaterialInput {
         root_path,
         mode: planned.mode,
         links: &planned.links,
@@ -428,31 +529,48 @@ fn check_writes(ctx: &Ctx, root_path: &str, planned: &Planned) -> Result<Materia
         portable_platforms: &planned.portable_platforms,
         target: planned.target,
         skill_cursor_mode: planned.skill_cursor_mode.as_deref(),
-        planned_paths: &planned_paths,
-    })?;
-    if claude_settings_only_json_parse_reads(root_path, &planned.files) {
+        planned_paths,
+    }
+}
+
+/// The holds a real sync checks before it writes anything: those of [`plan_material`] and of
+/// `materializeFiles`. `Ok` is what to write beside the files.
+fn check_writes(
+    ctx: &Ctx,
+    planned: &Planned,
+    material: &MaterialInput,
+) -> Result<MaterialPlan, String> {
+    let plan = plan_material(material)?;
+    if claude_settings_only_json_parse_reads(material.root_path, &planned.files) {
         return Err(held_write(
             "where the Claude settings file is one only JSON.parse reads",
         ));
     }
-    if !prune_managed_cursor_local_plugins(root_path, &planned.files).is_empty() {
-        return Err(held_write(
-            "where the Cursor local plugin prune would remove files",
-        ));
-    }
-    let desired: Vec<&str> = planned
-        .files
-        .iter()
-        .map(|f| f.get("path").and_then(Value::as_str).unwrap_or_default())
-        .collect();
-    let repair = plan_legacy_emit_repair(ctx, root_path, &desired, &mut |_, _| Ok(()))
-        .map_err(|_| held_write("where the legacy emit repair would throw"))?;
-    if !repair.is_empty() {
-        return Err(held_write(
-            "where the legacy emit repair would remove or rewrite files",
-        ));
-    }
-    Ok(material)
+    check_materialize_files(ctx, &planned.files, material.root_path)?;
+    Ok(plan)
+}
+
+/// `leftAloneWarnings`: one warning per link or skill folder the sync left as it was.
+fn left_alone_warnings(left: &[LeftAlone], results: &[ApplyResult]) -> Vec<Value> {
+    left.iter()
+        .map(|item| {
+            let harness = results
+                .iter()
+                .find(|r| {
+                    r.files
+                        .iter()
+                        .any(|f| f.get("path").and_then(Value::as_str) == Some(item.path.as_str()))
+                })
+                .map_or("", |r| r.platform_id.as_str());
+            json!({
+                "harness": harness,
+                "path": item.path,
+                "category": "unowned-file",
+                "message": left_alone_message(item),
+                "alias_harnesses": [],
+            })
+        })
+        .collect()
 }
 
 /// `skippedUnownedWarnings`: one warning per file the apply left alone because HarnessTap does
@@ -630,35 +748,17 @@ fn scan_results(slices: &[ScanSlice]) -> Vec<ScanResult> {
         .collect()
 }
 
-/// `syncConfiguredHarnesses({ scope: "global" })`, the real sync: the dry run's payload, then
-/// `materializeFiles` (replace, through the apply's ownership checks: a file HarnessTap does not
-/// own is skipped and warned about, never overwritten), a rescan persisted over the library, and
-/// the written files recorded under their resource rows.
+/// The real sync of either scope: the dry run's payload, then `materializeFiles` (replace,
+/// through the apply's ownership checks: a file HarnessTap does not own is skipped and warned
+/// about, never overwritten), the links and plugin material, a rescan persisted over the
+/// library, and the written files recorded under their resource rows.
 ///
-/// Held before anything is written: every hold of the dry run, and what `check_writes` holds
-/// (links, plugin material, shared config merges, removals), and a rescan the library would not
-/// store, and any error before the writes. `materializeFiles` holds only before it writes; any
-/// other error from the writes on is the original's, its message as `Error: <message>`. A hold
-/// after the writes (none is expected: the rescan was checked on the same harnesses) is turned
-/// into such an error, since handing the request back then would run the original on a
-/// half-written home.
-pub fn global_sync(
-    ctx: &Ctx,
-    platforms: &[String],
-    home_root: &str,
-    plugin_resource_mode: &str,
-    cwd: &str,
-) -> Result<Value, String> {
-    sync(
-        ctx,
-        platforms,
-        SyncScope::global(home_root),
-        plugin_resource_mode,
-        cwd,
-    )
-}
-
-/// The real sync of either scope. A project sync first registers the project
+/// Held before anything is written: every hold of the dry run, what `check_writes` holds, a
+/// rescan the library would not store, and any error before the writes. A project whose
+/// instruction link would land outside it is refused. `stderr` gets the lines the original
+/// prints there on the way. From the writes on, an error is the original's, its message as
+/// `Error: <message>`; a hold there (none is expected) is answered as a failure, never handed
+/// back. A project sync first registers the project
 /// (`ensureProjectForRoot`) and saves a snapshot of what it is about to change; both come after
 /// every hold, so a held sync leaves the library as it found it.
 pub fn sync(
@@ -667,6 +767,7 @@ pub fn sync(
     scope: SyncScope,
     plugin_resource_mode: &str,
     cwd: &str,
+    stderr: &mut Vec<String>,
 ) -> Result<Value, String> {
     let root_path = scope.root_path;
     let target = scope.target;
@@ -686,28 +787,32 @@ pub fn sync(
         }
     };
     let mut planned = plan(ctx, platforms, scope, plugin_resource_mode, cwd).map_err(as_held)?;
-    let material = check_writes(ctx, root_path, &planned).map_err(as_held)?;
+    let paths = planned_paths(&planned);
+    let material = material_input(root_path, &planned, &paths);
+    check_project_links(&material)?;
+    let material_plan = check_writes(ctx, &planned, &material).map_err(as_held)?;
     check_scan_results(&scan_results(&planned.slices), persist).map_err(as_held)?;
     // Checked here so that it holds before the writes; read again after the rescan below, which
     // creates the rows a first project sync records under (the original reads them there).
-    with_resource_row_ids(ctx, &planned.results, &planned.emit_resources).map_err(as_held)?;
+    let emitted: Vec<Value> = planned
+        .emit_resources
+        .iter()
+        .cloned()
+        .chain(
+            to_portable_emit_resources(&planned.extracted.resources)
+                .map_err(|_| held_write("where the portable form would throw"))?,
+        )
+        .collect();
+    with_resource_row_ids(ctx, &planned.results, &emitted).map_err(as_held)?;
 
-    let project = match target {
-        SerializerTarget::Global => None,
-        SerializerTarget::Project => {
-            let identity = resolve_project_identity("/", root_path);
-            if matches!(identity, Identity::Origin { .. }) {
-                return Err(held_write("for a project folder with a git origin"));
-            }
-            Some(identity)
-        }
-    };
+    let project =
+        (target == SerializerTarget::Project).then(|| resolve_project_identity("/", root_path));
     if let Some(identity) = &project {
         // The project (an idempotent upsert) and its snapshot are the first writes: a failure
         // here hands the request back, whose wording this port does not model.
         let failed = |e: String| held_write(&format!("where the snapshot step fails ({e})"));
         let project = ensure_project_for_root(ctx, identity)
-            .expect("a path identity")
+            .ok_or_else(|| held_write("for a project to move to its git origin"))?
             .map_err(failed)?;
         // A project sync extracts no plugin material, so its results are the original's
         // `preferred`.
@@ -731,24 +836,27 @@ pub fn sync(
 
     // No policy is the original's `conflictPolicy: "replace"` (`plan_materialization`'s default).
     let mut options = MaterializeOptions::default();
-    let materialized = materialize_files(ctx, &planned.files, root_path, &mut options, None)?;
-    let mut after = || -> Result<(), String> {
-        let warnings = skipped_unowned_warnings(ctx, root_path, &materialized, &planned.results);
-        if let Some(Value::Array(list)) = planned.payload.get_mut("surface_warnings") {
-            list.extend(warnings);
-        }
+    let materialized = materialize_files(ctx, &planned.files, root_path, &mut options, None);
+    stderr.append(&mut options.stderr);
+    let materialized = materialized?;
+    let after = || -> Result<Vec<Value>, String> {
+        let mut warnings =
+            skipped_unowned_warnings(ctx, root_path, &materialized, &planned.results);
         let scope_name = match target {
             SerializerTarget::Global => "global",
             SerializerTarget::Project => "project",
         };
-        write_material(ctx, scope_name, root_path, &material)?;
+        let apply_id = ctx.ids.ulid();
+        let made = write_material(ctx, scope_name, &material, &material_plan, &apply_id)?;
+        warnings.extend(left_alone_warnings(&made.left, &planned.results));
         let after_slices = scan_slices(ctx, platforms, target, root_path)?;
         persist_scan_results(ctx, &scan_results(&after_slices), persist)?;
-        let row_files = with_resource_row_ids(ctx, &planned.results, &planned.emit_resources)?;
+        let row_files = with_resource_row_ids(ctx, &planned.results, &emitted)?;
         let written: Vec<String> = materialized
             .written_files
             .iter()
             .map(|p| p.replace('\\', "/"))
+            .chain(made.linked)
             .collect();
         let platform_results: Vec<PlatformWriteResult> = row_files
             .into_iter()
@@ -763,11 +871,17 @@ pub fn sync(
                 unchanged_paths: Vec::new(),
             })
             .collect();
-        persist_written_materializations(ctx, scope_name, None, root_path, &platform_results)
+        persist_written_materializations(ctx, scope_name, None, root_path, &platform_results)?;
+        Ok(warnings)
     };
     // A hold past this point would hand the original a half-written home: answer as a failure.
-    after().map_err(|e| e.strip_prefix(HELD_PREFIX).map_or(e.clone(), str::to_owned))?;
-    Ok(Value::Object(planned.payload))
+    let warnings =
+        after().map_err(|e| e.strip_prefix(HELD_PREFIX).map_or(e.clone(), str::to_owned))?;
+    let mut payload = std::mem::take(&mut planned.payload);
+    if let Some(Value::Array(list)) = payload.get_mut("surface_warnings") {
+        list.extend(warnings);
+    }
+    Ok(Value::Object(payload))
 }
 
 #[cfg(test)]
@@ -865,11 +979,14 @@ mod tests {
     }
 
     fn held_for(ctx: &Ctx, root: &str, planned: &Planned) -> Option<String> {
-        check_writes(ctx, root, planned).err().map(|e| {
-            e.strip_prefix(&format!("{HELD_PREFIX}harness sync "))
-                .unwrap()
-                .to_owned()
-        })
+        let paths = planned_paths(planned);
+        check_writes(ctx, planned, &material_input(root, planned, &paths))
+            .err()
+            .map(|e| {
+                e.strip_prefix(&format!("{HELD_PREFIX}harness sync "))
+                    .unwrap()
+                    .to_owned()
+            })
     }
 
     #[test]
@@ -887,17 +1004,14 @@ mod tests {
             );
             assert_eq!(held_for(ctx, &root, &plain), None);
 
-            // A link over a file that is already there is held; over nothing, it is written.
+            // A link is written over nothing, and looks at what is there when it gets to it.
             let link = |path: &str| InstructionLink {
                 path: path.to_owned(),
                 target: ".codex/AGENTS.md".to_owned(),
             };
             let mut linked = planned(Vec::new(), LinkMode::Symlink);
             linked.links = vec![link(".claude/CLAUDE.md")];
-            assert_eq!(
-                held_for(ctx, &root, &linked).as_deref(),
-                Some("that would replace an instruction file with a link")
-            );
+            assert_eq!(held_for(ctx, &root, &linked), None);
             linked.mode = LinkMode::Copy;
             assert_eq!(held_for(ctx, &root, &linked), None);
             linked.mode = LinkMode::Symlink;

@@ -22,9 +22,13 @@ mod apply_local;
 mod audit;
 mod auth;
 mod clone;
+mod completion;
 mod config;
 mod create;
+mod doctor;
 mod environment;
+mod environment_write;
+mod github;
 mod harness;
 mod help;
 mod history;
@@ -34,6 +38,8 @@ mod marketplace;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;
+mod notifications;
+mod open;
 mod pack;
 mod plugin;
 mod plugin_add;
@@ -231,6 +237,8 @@ fn answer(
         ["resource", "scope"] => {
             with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
+        ["init", "completion"] => Some(completion::script(call)),
         ["init"] => init::init(call, &Ctx { host, args, shown }),
         ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
         ["plugin", "list"] => plugin::list(call, &Ctx { host, args, shown }),
@@ -294,9 +302,12 @@ fn answer(
         ["plugin", "catalog", "bindings"] => {
             plugin_catalog::bindings(call, &Ctx { host, args, shown })
         }
-        ["environment", "edit"] => environment::edit(call, &Ctx { host, args, shown }),
-        ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),
-        ["environment", "use"] => environment::use_environment(call, &Ctx { host, args, shown }),
+        ["environment", "edit"] => environment_write::edit(call, &Ctx { host, args, shown }),
+        ["environment", "create"] => environment_write::create(call, &Ctx { host, args, shown }),
+        ["environment", "delete"] => environment_write::delete(call, &Ctx { host, args, shown }),
+        ["environment", "use"] => {
+            environment_write::use_environment(call, &Ctx { host, args, shown })
+        }
         ["use"] => config::use_project(call, &Ctx { host, args, shown }),
         ["mcp", "search"] => mcp::search(call, &Ctx { host, args, shown }),
         ["mcp", "list"] => mcp::list(call, &Ctx { host, args, shown }),
@@ -304,10 +315,21 @@ fn answer(
         ["mcp", "install"] => mcp::install(call, &Ctx { host, args, shown }),
         ["auth", "login"] => auth::login(call, &Ctx { host, args, shown }),
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
+        ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
+        ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
+        ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
+        ["notifications"] | ["notifications", "list"] => {
+            notifications::list(call, &Ctx { host, args, shown })
+        }
+        ["notifications", "read"] => notifications::read(call, &Ctx { host, args, shown }),
+        ["notifications", "prune"] => notifications::prune(call, &Ctx { host, args, shown }),
+        ["open"] => open::open(call, &Ctx { host, args, shown }),
+        ["doctor"] => doctor::doctor(call, &Ctx { host, args, shown }),
         ["harness", "list"] => harness::list(call),
         ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
         ["harness", "status"] => harness::status(call, host, shown),
+        ["harness", "sync"] => harness::sync(call, &Ctx { host, args, shown }),
         ["harness", "project", "set"] => harness::project_set(call, &Ctx { host, args, shown }),
         ["harness", "project", "status"] => harness::project_status(call, host, shown),
         _ => None,

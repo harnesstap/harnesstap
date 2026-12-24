@@ -776,7 +776,7 @@ pub fn materialize_files(
 
 /// An error from `fs-layer-rs` as the original throws it (`Error: ...`), or held when this port
 /// does not know Node's wording for it.
-fn layer_error(message: String) -> String {
+pub(crate) fn layer_error(message: String) -> String {
     const KNOWN: [&str; 16] = [
         "ENOENT:",
         "EACCES:",
@@ -1003,6 +1003,43 @@ fn write_planned_files(
     stderr: &mut Vec<String>,
 ) -> JsResult<MaterializationResult> {
     // Everything that can hold, before anything is written.
+    let CheckedWrites {
+        full_paths,
+        undesired,
+        repair,
+    } = check_planned_files(ctx, files, root_path, &plan)?;
+
+    // The writes start here. Handing back now would have the original run over a half-written
+    // root, so a failure this port cannot word as Node does stays a failure.
+    write_checked_files(
+        ctx, files, root_path, plan, full_paths, &undesired, repair, stderr,
+    )
+    .map_err(|e| match e.strip_prefix(HELD_PREFIX) {
+        Some(message) => format!("Error: {message}"),
+        None => e,
+    })
+}
+
+/// What [`write_planned_files`] settles before its first write.
+struct CheckedWrites {
+    full_paths: Vec<Option<String>>,
+    undesired: Vec<String>,
+    repair: Result<LegacyEmitRepairPlan, String>,
+}
+
+/// Every hold of a `materializeFiles` that replaces, for a caller that writes something of its
+/// own before it. Nothing is written.
+pub fn check_materialize_files(ctx: &Ctx, files: &[Value], root_path: &str) -> JsResult<()> {
+    let plan = plan_materialization(ctx, files, root_path, &mut MaterializeOptions::default())?;
+    check_planned_files(ctx, files, root_path, &plan).map(|_| ())
+}
+
+fn check_planned_files(
+    ctx: &Ctx,
+    files: &[Value],
+    root_path: &str,
+    plan: &Plan,
+) -> JsResult<CheckedWrites> {
     let mut full_paths = Vec::with_capacity(files.len());
     for file in files {
         let path = path_of(file);
@@ -1044,14 +1081,10 @@ fn write_planned_files(
         return Err(e.clone());
     }
 
-    // The writes start here. Handing back now would have the original run over a half-written
-    // root, so a failure this port cannot word as Node does stays a failure.
-    write_checked_files(
-        ctx, files, root_path, plan, full_paths, &undesired, repair, stderr,
-    )
-    .map_err(|e| match e.strip_prefix(HELD_PREFIX) {
-        Some(message) => format!("Error: {message}"),
-        None => e,
+    Ok(CheckedWrites {
+        full_paths,
+        undesired,
+        repair,
     })
 }
 

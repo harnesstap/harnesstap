@@ -705,12 +705,16 @@ fn real(path: &str) -> String {
         .into_owned()
 }
 
-/// The recorder's normalization: `$HOME`, then (`all`) `<ts>` and `<id>`.
+/// The parent process of the runs that name a session's folder after it.
+const PARENT_ID: u32 = 4242;
+
+/// The recorder's normalization: `$HOME`, then (`all`) `<ts>`, `<id>` and `<ppid>`.
 fn norm(text: &str, home: &str, all: bool) -> String {
     let text = text.replace(&real(home), "$HOME").replace(home, "$HOME");
     if !all {
         return text;
     }
+    let text = text.replace(&format!("/sessions/{PARENT_ID}/"), "/sessions/<ppid>/");
     let ts = regex::Regex::new(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z").unwrap();
     let id = regex::Regex::new(r"\b[0-9A-HJKMNP-TV-Z]{26}\b").unwrap();
     let text = ts.replace_all(&text, "<ts>");
@@ -763,6 +767,17 @@ fn rebuild(home: &str, before: &Value) {
                 None => std::os::unix::fs::symlink(o["$link"].as_str().unwrap(), &full).unwrap(),
             },
             _ => {}
+        }
+    }
+    // Dated in order, as the last write wins a sync's conflict.
+    for (n, (path, content)) in before["files"].as_object().unwrap().iter().enumerate() {
+        if content.as_str().is_some_and(|c| c != "<db>") {
+            let at =
+                std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000 + n as u64);
+            let file = std::fs::File::options()
+                .append(true)
+                .open(format!("{home}/{path}"));
+            file.unwrap().set_modified(at).unwrap();
         }
     }
     let tables = before["tables"].as_object().unwrap();
@@ -969,12 +984,7 @@ fn harness_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Everything but `harness sync` is answered in this sandbox.
-    let sync = runs
-        .iter()
-        .filter(|r| r.args.contains(&"sync".to_string()))
-        .count();
-    assert_eq!(answered, runs.len() - sync);
+    assert_eq!(answered, runs.len());
 }
 
 /// The content hashes of plugin imports: their metadata carries `imported_at`, so the hash (and
@@ -2476,7 +2486,7 @@ fn colored_environment_runs_match_the_original() {
         include_str!("fixtures/environment-colored-runs.json"),
         "/tmp/ht-cli-env-colored-rs",
     );
-    assert_eq!(counts, (796, 141));
+    assert_eq!(counts, (831, 147));
 }
 
 /// `tests/fixtures/resource-show-colored-runs.json` (`make-resource-fixtures.mjs
@@ -3314,6 +3324,9 @@ impl Host for InHomeWith<'_> {
     fn cwd(&self) -> Option<String> {
         self.in_home.cwd()
     }
+    fn parent_id(&self) -> Option<u32> {
+        Some(PARENT_ID)
+    }
     fn profile_names(&mut self) -> ProfileNames {
         ProfileNames::Names(Vec::new())
     }
@@ -3845,60 +3858,33 @@ struct EnvironmentRuns {
     runs: Vec<EnvironmentRun>,
 }
 
-/// `tests/fixtures/environment-runs.json` (`make-environment-fixtures.mjs`): `environment
-/// list`, `show` and `status` with no database, an empty one, a library of environments (env
-/// vars, model configs, permissions, secret refs, plugin references), the same with non-ASCII
-/// names, and active environments set globally, by `HARNESSTAP_LOCAL_ENVIRONMENT` and by
-/// session files, with and without the variables they expect. An answered run must print and
-/// leave what the original did; a run handed back must leave every file and row as it found
-/// them.
-#[test]
-fn environment_runs_match_the_original() {
-    struct WithEnv<'a>(InHome, &'a BTreeMap<String, String>);
-    impl Host for WithEnv<'_> {
-        fn var(&self, name: &str) -> Option<String> {
-            self.1.get(name).cloned().or_else(|| self.0.var(name))
-        }
-        fn stdout_is_tty(&self) -> bool {
-            false
-        }
-        fn stderr_is_tty(&self) -> bool {
-            false
-        }
-        fn stdin_is_tty(&self) -> bool {
-            false
-        }
-        fn cwd(&self) -> Option<String> {
-            self.0.cwd()
-        }
-        fn profile_names(&mut self) -> ProfileNames {
-            ProfileNames::Names(Vec::new())
-        }
-        fn telemetry_prologue(&mut self, _: &[String]) {}
-    }
-    let fixtures: EnvironmentRuns =
-        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
-            .expect("fixtures/environment-runs.json");
+/// Replays runs recorded from named states, each in a HOME of its own under `base`: the runs
+/// handed back. An answered run must print and leave what the original did; a run handed back
+/// must leave every file and row as it found them.
+fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
     let version = package_version();
-    let base = "/tmp/ht-cli-env-rs-runs";
     let _ = std::fs::remove_dir_all(base);
-    let no_vars = BTreeMap::new();
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[&run.state]);
         let before = harness_snapshot(&home);
-        let mut host = WithEnv(
-            InHome {
+        let mut host = InHomeWith {
+            in_home: InHome {
                 cwd: real(&format!("{home}/proj")),
                 home: home.clone(),
             },
-            run.env.as_ref().unwrap_or(&no_vars),
-        );
+            env: &run.env,
+        };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
         let after = harness_snapshot(&home);
-        let label = format!("[{}] {}", run.state, run.args.join(" "));
+        let env = if run.env.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", Value::Object(run.env.clone()))
+        };
+        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
         match outcome {
             Outcome::Answer {
                 stdout,
@@ -3918,14 +3904,20 @@ fn environment_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // Written by the telemetry prologue, which this host leaves out.
+                if let Some(files) = want["files"].as_object_mut() {
+                    files.remove(".harnesstap/telemetry-state.json");
+                }
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
             }
             Outcome::Original => {
                 if after != before {
-                    failures.push(format!("{label} handed back after writing"));
+                    failures.push(format!(
+                        "{label} handed back after writing\n  before {before}\n  after  {after}"
+                    ));
                 }
                 handed_back.push(label);
             }
@@ -3940,28 +3932,90 @@ fn environment_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // What the original throws past the action (an unknown plugin, an invalid `--format`),
-    // `show --plugin` of an environment it finds, tables with text whose width is not measured,
-    // a session file named by `process.ppid`, and keychain secret refs.
+    handed_back
+}
+
+/// `tests/fixtures/environment-runs.json` (`make-environment-fixtures.mjs`): `environment
+/// list`, `show` and `status` with no database, an empty one, a library of environments (env
+/// vars, model configs, permissions, secret refs, plugin references), the same with non-ASCII
+/// names, and active environments set globally, by `HARNESSTAP_LOCAL_ENVIRONMENT` and by
+/// session files, with and without the variables they expect. An answered run must print and
+/// leave what the original did; a run handed back must leave every file and row as it found
+/// them.
+#[test]
+fn environment_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/environment-runs.json"))
+            .expect("fixtures/environment-runs.json");
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-rs-runs");
+    // Tables with text whose width is not measured, and keychain secret refs.
     assert_eq!(
         handed_back,
         [
-            "[nodb] environment status --plugins x",
-            "[ascii] environment show staging --format xml",
-            "[ascii] environment show staging --plugin alpha-plug",
-            "[ascii] environment show staging --plugin alpha-plug --format json",
             "[uni] environment list",
             "[uni] environment list -s caf\u{e9}",
             "[uni] environment show caf\u{e9}",
             "[uni] environment status",
-            "[active] environment status --plugins nope",
-            "[active] environment status --format xml",
-            "[sessions] environment status",
             "[keyed] environment status",
             "[keyed] environment status --format json",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 110, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 117, "answered");
+}
+
+/// `tests/fixtures/environment-write-runs.json` (`make-environment-fixtures.mjs --write`):
+/// `environment create`, `edit`, `delete`, `use` and `show --plugin` with no database, an empty
+/// one, and a library whose plugins need env keys, declare MCP servers and agents and depend on
+/// each other (a cycle, a missing plugin, conflicting versions), from a tracked project with its
+/// plugin applied, an untracked one, a harness set, preferred or found on disk, and with the
+/// files `use` writes blocked.
+#[test]
+fn environment_write_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/environment-write-runs.json"))
+            .expect("fixtures/environment-write-runs.json");
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-write-rs");
+    // A message `failCaught` rewords, tables with text whose width is not measured, and a file
+    // `use` cannot write.
+    assert_eq!(
+        handed_back,
+        [
+            "[nodb] environment status --plugins fatal: x",
+            "[empty] environment status --plugins fatal: x",
+            "[work] environment edit blank --var A=1 --var fatal: x",
+            "[uni] environment edit caf\u{e9} --var A=1",
+            "[uni] environment edit staging --var K=\u{e9}t\u{e9}",
+            "[blocked] environment use staging",
+            "[blocked] environment use staging --format json",
+            "[blocked] environment use staging --local",
+            "[blocked] environment use staging --local --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 267, "answered");
+}
+
+/// `tests/fixtures/harness-sync-runs.json` (`make-sync-fixtures.mjs`): `harness sync` of homes
+/// never synced, synced and then edited by the user, holding files of the user's where it
+/// writes, with host plugins, applied profiles and up to twelve harnesses, and of projects with
+/// and without a git origin or their own harness set, in every plugin resource mode and dry.
+#[test]
+fn harness_sync_runs_match_the_original() {
+    let fixtures: ProfileRuns =
+        serde_json::from_str(include_str!("fixtures/harness-sync-runs.json"))
+            .expect("fixtures/harness-sync-runs.json");
+    // The recorder's own folder: some hashes cover paths.
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
+    // A project to move to the git origin it now has.
+    assert_eq!(
+        handed_back,
+        [
+            "[project-moved] harness sync --project .",
+            "[project-moved] harness sync --project . --format json",
+            "[project-moved] harness sync --project . --dry-run --format json",
+            "[project-moved] harness sync --project . --plugin-resources copy --format json",
+        ]
+    );
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -3994,7 +4048,7 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: EnvironmentRuns =
+    let fixtures: ProfileRuns =
         serde_json::from_str(include_str!("fixtures/environment-runs.json"))
             .expect("fixtures/environment-runs.json");
     let base = "/tmp/ht-cli-env-hosts-rs";
@@ -5722,6 +5776,7 @@ fn on_state(
             stdout,
             stderr,
             code,
+            ..
         } => (stdout, stderr, code),
         Outcome::Original => panic!("{:?} handed back", run.args),
     }
@@ -6612,77 +6667,9 @@ fn profile_use_that_fails_midway_is_not_handed_back() {
 fn refusal_runs_match_the_original() {
     let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/refusal-runs.json"))
         .expect("fixtures/refusal-runs.json");
-    let version = package_version();
-    let base = "/tmp/ht-cli-refusals-rs";
-    let _ = std::fs::remove_dir_all(base);
-    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
-    for (i, run) in fixtures.runs.iter().enumerate() {
-        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
-        let home = real(&format!("{base}/{i}"));
-        rebuild(&home, &fixtures.states[&run.state]);
-        let before = harness_snapshot(&home);
-        let mut host = InHomeWith {
-            in_home: InHome {
-                cwd: real(&format!("{home}/proj")),
-                home: home.clone(),
-            },
-            env: &run.env,
-        };
-        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
-        let after = harness_snapshot(&home);
-        let env = if run.env.is_empty() {
-            String::new()
-        } else {
-            format!(" {}", Value::Object(run.env.clone()))
-        };
-        let label = format!("[{}] {}{env}", run.state, run.args.join(" "));
-        match outcome {
-            Outcome::Answer {
-                stdout,
-                stderr,
-                code,
-            }
-            | Outcome::Acted {
-                stdout,
-                stderr,
-                code,
-                ..
-            } => {
-                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
-                    failures.push(format!(
-                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
-                    ));
-                }
-                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
-                // Written by the telemetry prologue, which this host leaves out.
-                if let Some(files) = want["files"].as_object_mut() {
-                    files.remove(".harnesstap/telemetry-state.json");
-                }
-                if after != want {
-                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
-                }
-            }
-            Outcome::Original => {
-                if after != before {
-                    failures.push(format!("{label} handed back after writing"));
-                }
-                handed_back.push(label);
-            }
-        }
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-    let _ = std::fs::remove_dir_all(base);
-    eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // A missing name where the original may prompt, an environment or profile the library
-    // holds, a run that would write (a blank or project environment, a pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
+    let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-refusals-rs");
+    // A profile the library holds, a registration or a pull that would write, the catalog
+    // past a refused lookup, a message `failCaught` rewords, an invalid
     // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
     // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
     // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
@@ -6690,13 +6677,8 @@ fn refusal_runs_match_the_original() {
     assert_eq!(
         handed_back,
         [
-            "[nodb] environment edit",
             "[nodb] environment edit fatal: x --var A=1",
-            "[nodb] environment create work",
-            "[nodb] environment create work --blank",
-            "[nodb] environment create work --from-plugin nope --interactive",
             "[nodb] environment create work --from-plugin UNIQUE constraint failed",
-            "[nodb] environment use nope --format xml",
             "[nodb] environment use fatal: x",
             "[nodb] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -6716,13 +6698,8 @@ fn refusal_runs_match_the_original() {
             "[nodb] use --profile empty",
             "[nodb] use --format xml",
             "[nodb] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] environment edit",
             "[empty] environment edit fatal: x --var A=1",
-            "[empty] environment create work",
-            "[empty] environment create work --blank",
-            "[empty] environment create work --from-plugin nope --interactive",
             "[empty] environment create work --from-plugin UNIQUE constraint failed",
-            "[empty] environment use nope --format xml",
             "[empty] environment use fatal: x",
             "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -6737,19 +6714,8 @@ fn refusal_runs_match_the_original() {
             "[empty] use --profile empty",
             "[empty] use --format xml",
             "[empty] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] environment edit",
-            "[lib] environment edit staging --var A=1",
-            "[lib] environment edit staging",
             "[lib] environment edit fatal: x --var A=1",
-            "[lib] environment edit café --var A=1",
-            "[lib] environment create work --from-plugin mine",
-            "[lib] environment create staging --from-plugin nope",
-            "[lib] environment create work",
-            "[lib] environment create work --blank",
-            "[lib] environment create work --from-plugin nope --interactive",
             "[lib] environment create work --from-plugin UNIQUE constraint failed",
-            "[lib] environment use staging",
-            "[lib] environment use nope --format xml",
             "[lib] environment use fatal: x",
             "[lib] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -6772,7 +6738,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 289, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 310, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
@@ -7181,6 +7147,427 @@ fn mirror_on_a_tty_hands_back() {
     let _ = std::fs::remove_dir_all(base);
 }
 
+/// The fake `gh`, `open` and `xdg-open` of `make-small-fixtures.mjs`, in the folder its runs
+/// name in `PATH`. A shell writes them, so no other test's child can hold one open for writing.
+fn small_tools() {
+    static MADE: std::sync::Once = std::sync::Once::new();
+    MADE.call_once(|| {
+        let script = r##"
+            t=/tmp/ht-cli-small-tools
+            rm -rf "$t" && mkdir -p "$t/none" "$t/gh" "$t/ghout" "$t/opener" || exit 1
+            printf '#!/bin/sh\n[ "$*" = "auth token" ] && echo fake-gh-token\n' > "$t/gh/gh"
+            printf '#!/bin/sh\nexit 1\n' > "$t/ghout/gh"
+            printf '#!/bin/sh\nprintf %%s "$1" > "$HT_OPENED.part" && /bin/mv "$HT_OPENED.part" "$HT_OPENED"\n' > "$t/opener/xdg-open"
+            cp "$t/opener/xdg-open" "$t/opener/open"
+            chmod 755 "$t"/*/*
+        "##;
+        let made = std::process::Command::new("sh")
+            .args(["-c", script])
+            .status();
+        assert!(made.unwrap().success());
+    });
+}
+
+/// ADR-0XX: `doctor` answers for this binary, so its Node version and SQLite module are the only
+/// two values that differ from the original's.
+fn of_this_binary(args: &[String], output: &str) -> String {
+    if args.first().is_none_or(|a| a != "doctor") {
+        return output.to_owned();
+    }
+    let version = regex::Regex::new(r#""v\d+\.\d+\.\d+""#).unwrap();
+    let output = version.replace(output, "null");
+    let version = regex::Regex::new(r"v\d+\.\d+\.\d+").unwrap();
+    version
+        .replace(&output, "(not used)")
+        .replacen("better-sqlite3", "rusqlite", 1)
+}
+
+/// `tests/fixtures/small-runs.json` (`make-small-fixtures.mjs`): `notifications`, `github status`
+/// and `logout`, `auth logout`, `open` and `doctor`, with no database, a library in use, GitHub sessions
+/// and cloud account stores (whole, expired, broken), for formats, refusals and colors. An
+/// answered run must print and leave what the original did; a run handed back must leave every
+/// file and row untouched.
+#[test]
+fn small_runs_match_the_original() {
+    small_tools();
+    let fixtures: ProfileRuns = serde_json::from_str(include_str!("fixtures/small-runs.json"))
+        .expect("fixtures/small-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-small-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let found = std::sync::Mutex::new((std::collections::BTreeMap::new(), Vec::new()));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let one = |i: usize, run: &ProfileRun| {
+        std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
+        let home = real(&format!("{base}/{i}"));
+        rebuild(&home, &fixtures.states[&run.state]);
+        let before = harness_snapshot(&home);
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            },
+            env: &run.env,
+        };
+        let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        let after = harness_snapshot(&home);
+        let mut found = found.lock().unwrap();
+        let (handed_back, failures) = &mut *found;
+        let label = format!(
+            "[{}] {} {}",
+            run.state,
+            run.args.join(" "),
+            Value::Object(run.env.clone())
+        );
+        match outcome {
+            Outcome::Answer {
+                stdout,
+                stderr,
+                code,
+            }
+            | Outcome::Acted {
+                stdout,
+                stderr,
+                code,
+                ..
+            } => {
+                // macOS's opener has another name than the recorded one.
+                let stderr = stderr.replace("spawn open ENOENT", "spawn xdg-open ENOENT");
+                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                let stdout = of_this_binary(&run.args, &run.stdout);
+                if got != (stdout.clone(), run.stderr.clone(), run.code) {
+                    failures.push(format!(
+                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
+                        run.code, stdout, run.stderr, got.2, got.0, got.1
+                    ));
+                }
+                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                if after != want {
+                    failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
+                }
+            }
+            Outcome::Original => {
+                if after != before {
+                    failures.push(format!("{label} handed back after writing"));
+                }
+                let command = run.args[..run.args.len().min(2)].join(" ");
+                *handed_back
+                    .entry(format!("[{}] {command}", run.state))
+                    .or_insert(0) += 1;
+            }
+        }
+        std::fs::remove_dir_all(&home).unwrap();
+    };
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get()) {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(run) = fixtures.runs.get(i) else {
+                        break;
+                    };
+                    one(i, run);
+                }
+            });
+        }
+    });
+    let (handed_back, failures) = found.into_inner().unwrap();
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // A refresh over the network, a session or a store of another shape, and a
+    // time that is not one.
+    let handed_back: Vec<_> = handed_back.iter().map(|(k, n)| (k.as_str(), *n)).collect();
+    assert_eq!(
+        handed_back,
+        [
+            ("[accountsArray] auth logout", 9),
+            ("[accountsText] auth logout", 9),
+            ("[expiredRefresh] github status", 1),
+            ("[odd] notifications", 1),
+            ("[sessionOdd] github status", 13),
+        ]
+    );
+}
+
+/// `tests/fixtures/completion-runs.json` (`make-completion-fixtures.mjs`): `__complete` for every
+/// command, option and flag value on a library in use, edge cases with no library, an empty or
+/// broken one, a tracked project and cloud accounts, and `init completion`. No run writes.
+#[test]
+fn completion_matches_the_original() {
+    #[derive(serde::Deserialize)]
+    struct State {
+        files: std::collections::BTreeMap<String, String>,
+        sql: Option<String>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Runs {
+        tree: Vec<String>,
+        states: std::collections::BTreeMap<String, State>,
+        outputs: Vec<String>,
+        /// State, argv, stdout and stderr in `outputs`, exit code.
+        runs: Vec<(String, Vec<String>, usize, usize, u8)>,
+    }
+    let fixtures: Runs = serde_json::from_str(include_str!("fixtures/completion-runs.json"))
+        .expect("fixtures/completion-runs.json");
+    let version = package_version();
+    let base = "/tmp/ht-cli-completion-rs";
+    let _ = std::fs::remove_dir_all(base);
+    let (mut handed_back, mut failures) = (std::collections::BTreeMap::new(), Vec::new());
+    for (state, State { files, sql }) in &fixtures.states {
+        std::fs::create_dir_all(format!("{base}/{state}/proj")).unwrap();
+        let home = real(&format!("{base}/{state}"));
+        let tree = fixtures.tree.iter().map(|f| (format!("proj/{f}"), "x"));
+        for (path, text) in tree.chain(files.iter().map(|(k, v)| (k.clone(), v.as_str()))) {
+            let path = std::path::Path::new(&home).join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        std::os::unix::fs::symlink("nowhere", format!("{home}/proj/link-broken")).unwrap();
+        std::os::unix::fs::symlink("sub", format!("{home}/proj/link-sub")).unwrap();
+        if let Some(sql) = sql {
+            std::fs::create_dir_all(format!("{home}/.harnesstap")).unwrap();
+            let path = format!("{home}/.harnesstap/harnesstap.db");
+            let db = rusqlite::Connection::open(path).unwrap();
+            db_rs::schema::initialize_schema(&db, Default::default()).unwrap();
+            db.execute_batch(&sql.replace("$HOME", &home)).unwrap();
+        }
+        // The snapshot reads the rows, which a broken database does not have.
+        let snapshot = || match state.as_str() {
+            "dbBroken" => {
+                let path = format!("{home}/.harnesstap/harnesstap.db");
+                json!(std::fs::read_to_string(path).unwrap())
+            }
+            _ => harness_snapshot(&home),
+        };
+        let before = snapshot();
+        for (_, args, stdout, stderr, code) in fixtures.runs.iter().filter(|r| r.0 == *state) {
+            let mut host = InHome {
+                cwd: real(&format!("{home}/proj")),
+                home: home.clone(),
+            };
+            let argv: Vec<String> = args.iter().map(|a| a.replace("$HOME", &home)).collect();
+            let want = (
+                fixtures.outputs[*stdout].clone(),
+                fixtures.outputs[*stderr].clone(),
+                *code,
+            );
+            match cli_rs::run(&mut host, "dist/bin.js", &argv, &version) {
+                Outcome::Answer {
+                    stdout,
+                    stderr,
+                    code,
+                }
+                | Outcome::Acted {
+                    stdout,
+                    stderr,
+                    code,
+                    ..
+                } => {
+                    let hide = |text: String| text.replace(&home, "$HOME");
+                    let got = (hide(stdout), hide(stderr), code);
+                    if got != want {
+                        failures.push(format!(
+                            "[{state}] {args:?}\n  want {want:?}\n  got  {got:?}"
+                        ));
+                    }
+                }
+                Outcome::Original => {
+                    handed_back
+                        .entry(state.as_str())
+                        .or_insert_with(Vec::new)
+                        .push(args.last().unwrap().as_str());
+                }
+            }
+        }
+        assert_eq!(snapshot(), before, "[{state}] a run wrote");
+    }
+    let _ = std::fs::remove_dir_all(base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<_> = handed_back.iter().map(|(k, v)| (*k, v.len())).collect();
+    // Accounts of another shape, a database or a snapshot Rust cannot read, `-v` on an error, and
+    // catalog lookups over the network.
+    assert_eq!(
+        handed_back,
+        [
+            ("accountsArray", 23),
+            ("dbBroken", 45),
+            ("lib", 1),
+            ("projectBadState", 3),
+            ("signedIn", 10),
+        ]
+    );
+}
+
+/// ADR-025: bash is offered plain words only, and nothing where the other shells are handed back.
+#[test]
+fn completion_offers_bash_plain_words_only() {
+    let base = "/tmp/ht-cli-completion-plain";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{base}/.harnesstap")).unwrap();
+    let home = real(base);
+    let names = [
+        "x-ok",
+        "x-\u{e9}",
+        "x-$(id)",
+        "x-`id`",
+        "x-;id",
+        "x-&id",
+        "x-|id",
+        "x->f",
+        "x-<f",
+        "x-(id)",
+        "x-!1",
+        "x- --force",
+        "x-*",
+        "x-~",
+        "x-'",
+        "x-\"",
+        "x-\\",
+        "x-{a,b}",
+        "x-#",
+        "x-[a]",
+        "x-\nid",
+        "x-\u{1b}[A",
+    ];
+    for name in names {
+        std::fs::write(format!("{home}/proj/{name}"), "").unwrap();
+    }
+    let db_path = format!("{home}/.harnesstap/harnesstap.db");
+    let db = rusqlite::Connection::open(&db_path).unwrap();
+    db_rs::schema::initialize_schema(&db, Default::default()).unwrap();
+    for name in names {
+        db.execute(
+            "INSERT INTO environments (id, name, created_at, updated_at) VALUES (?1, ?1, '', '')",
+            [name],
+        )
+        .unwrap();
+    }
+    drop(db);
+    let complete = |shell: &str, line: &str| {
+        let mut host = InHome {
+            cwd: format!("{home}/proj"),
+            home: home.clone(),
+        };
+        let argv = ["__complete", shell, "--", line].map(str::to_owned);
+        match cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version()) {
+            Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => Some(stdout),
+            Outcome::Original => None,
+        }
+    };
+    for line in ["ht environment show x-", "ht apply x-"] {
+        for shell in ["bash", "sh"] {
+            assert_eq!(
+                complete(shell, line).as_deref(),
+                Some("x-\u{e9}\nx-ok\n"),
+                "{shell} {line}"
+            );
+        }
+        for shell in ["zsh", "fish"] {
+            let found = complete(shell, line).unwrap();
+            assert!(found.contains("x-$(id)"), "{shell} {line}: {found:?}");
+        }
+    }
+    std::fs::write(&db_path, "not a database").unwrap();
+    assert_eq!(
+        complete("bash", "ht environment show x-").as_deref(),
+        Some("")
+    );
+    assert_eq!(complete("zsh", "ht environment show x-"), None);
+    // Catalog names of a signed-in account.
+    let accounts = json!({"default_account": "a", "accounts": {"a": {"accessToken": "fake"}}});
+    let path = format!("{home}/.harnesstap/cloud-accounts.json");
+    std::fs::write(path, accounts.to_string()).unwrap();
+    assert_eq!(complete("bash", "ht plugin pull ").as_deref(), Some(""));
+    assert_eq!(complete("zsh", "ht plugin pull "), None);
+    // Runs handed back before the command is read.
+    let env = json!({ "NO_COLOR": "1", "FORCE_COLOR": "1" });
+    let colors = |shell: &str| {
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: format!("{home}/proj"),
+                home: home.clone(),
+            },
+            env: env.as_object().unwrap(),
+        };
+        let argv = ["__complete", shell, "--", "ht "].map(str::to_owned);
+        cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version())
+    };
+    let nothing = Outcome::Answer {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    assert_eq!(colors("bash"), nothing);
+    assert_eq!(colors("zsh"), Outcome::Original);
+    let settings = format!("{home}/.harnesstap/config.json");
+    std::fs::write(settings, r#"{"a": "\ud800"}"#).unwrap();
+    assert_eq!(complete("bash", "ht ").as_deref(), Some(""));
+    assert_eq!(complete("zsh", "ht "), None);
+    let _ = std::fs::remove_dir_all(base);
+}
+
+/// What the recordings do not show: the opener gets the real path, and the accounts file is for
+/// its owner only.
+#[test]
+fn open_starts_the_opener_and_logout_keeps_the_store_private() {
+    use std::os::unix::fs::PermissionsExt;
+    small_tools();
+    let base = "/tmp/ht-cli-small-effects-rs";
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    std::fs::create_dir_all(format!("{base}/.harnesstap")).unwrap();
+    let home = real(base);
+    let store = format!("{home}/.harnesstap/cloud-accounts.json");
+    std::fs::write(&store, r#"{"default_account":"me","accounts":{"me":{}}}"#).unwrap();
+    std::fs::set_permissions(&store, std::fs::Permissions::from_mode(0o644)).unwrap();
+    std::os::unix::fs::symlink(format!("{home}/proj"), format!("{home}/link")).unwrap();
+    let env = json!({ "PATH": "/tmp/ht-cli-small-tools/opener" });
+    let run = |args: [&str; 2]| {
+        let mut host = InHomeWith {
+            in_home: InHome {
+                cwd: home.clone(),
+                home: home.clone(),
+            },
+            env: env.as_object().unwrap(),
+        };
+        let args = args.map(str::to_string);
+        cli_rs::run(&mut host, "dist/bin.js", &args, &package_version())
+    };
+    assert!(matches!(
+        run(["auth", "logout"]),
+        Outcome::Acted { code: 0, .. }
+    ));
+    let mode = std::fs::metadata(&store).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600);
+    let opened = format!("{home}/opened");
+    // SAFETY: no other test reads or writes this variable; the opener inherits it.
+    unsafe { std::env::set_var("HT_OPENED", &opened) };
+    assert!(matches!(
+        run(["open", "link"]),
+        Outcome::Acted { code: 0, .. }
+    ));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !std::path::Path::new(&opened).exists() && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert_eq!(
+        std::fs::read_to_string(&opened).unwrap(),
+        format!("{home}/proj")
+    );
+    let _ = std::fs::remove_dir_all(base);
+}
+
 /// A run of tests/fixtures/tty/<name>.json: run `run` of <name>-runs.json on a terminal.
 #[derive(Deserialize)]
 struct TtyRun {
@@ -7229,6 +7616,9 @@ impl Host for OnTerminal<'_> {
     fn cwd(&self) -> Option<String> {
         self.inner.cwd()
     }
+    fn parent_id(&self) -> Option<u32> {
+        self.inner.parent_id()
+    }
     fn profile_names(&mut self) -> ProfileNames {
         ProfileNames::Names(Vec::new())
     }
@@ -7273,6 +7663,7 @@ fn first_difference(want: &(String, u8), got: &(String, u8)) -> String {
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "the recorded paths are Linux's")]
 fn tty_runs_match_the_original() {
+    small_tools();
     let settings: Vec<TtySetting> =
         serde_json::from_str(include_str!("fixtures/tty/settings.json")).unwrap();
     let version = package_version();
@@ -7283,7 +7674,12 @@ fn tty_runs_match_the_original() {
     let failures = std::sync::Mutex::new(Vec::new());
     let handed_back =
         std::sync::Mutex::new(std::collections::BTreeMap::<String, (usize, usize)>::new());
+    // `TTY_ONLY=small` replays one group.
+    let only = std::env::var("TTY_ONLY").ok();
     for (name, plain, tty) in TTY_GROUPS {
+        if only.as_deref().is_some_and(|only| only != name) {
+            continue;
+        }
         let source: Value = serde_json::from_str(plain).unwrap();
         let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
         let runs: Vec<TtyRun> = serde_json::from_str(tty).unwrap();
@@ -7356,7 +7752,8 @@ fn tty_runs_match_the_original() {
                         mask_hashes(&mask_import_status_hashes(text), &import_hashes(state))
                     };
                     let got = (shown(&norm(&output, &home, true), &after), code);
-                    let want = (shown(&run.output, left), run.code);
+                    let output = of_this_binary(&args, &run.output);
+                    let want = (shown(&output, left), run.code);
                     if run.prompted {
                         fail(format!("answered, but the original prompts: {got:?}"));
                     } else if got != want {
@@ -7433,7 +7830,7 @@ fn tty_runs_match_the_original() {
     );
 }
 
-const TTY_GROUPS: [(&str, &str, &str); 19] = tty_groups![
+const TTY_GROUPS: [(&str, &str, &str); 22] = tty_groups![
     "plugin",
     "environment",
     "marketplace",
@@ -7453,4 +7850,7 @@ const TTY_GROUPS: [(&str, &str, &str); 19] = tty_groups![
     "status-tracked",
     "revert",
     "mirror",
+    "small",
+    "environment-write",
+    "harness-sync",
 ];
