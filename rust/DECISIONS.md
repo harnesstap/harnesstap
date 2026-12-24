@@ -165,3 +165,9 @@ Status: in force (2026-12-23)
 Context: A plugin source is a folder with a plugin manifest, or a marketplace with several plugins. Its links and the paths its manifests name can lead anywhere.
 Decision: `scan` and `plugin from-project` read a plugin source only inside its folder, once links are followed. A link or a manifest path that leads out ends the run with an error before anything is stored, also when the run could not be answered for another reason: it is not handed back. `serializers_rs::plugin_source` gives the error (`is_refused`), `refusal` for a run about to be handed back before it read the source, and `take_refusal` for the refusal any read met: every CLI action checks it before it hands a run back. A path in a manifest may start at any depth of the source, as given or once links are followed. `status` counts such a source as no plugin, and `init` skips the harness with a warning that names the path.
 Consequences: A plugin that shares files through links to a folder next to it has to be scanned from the folder that holds both, or hold its own copy.
+
+## ADR-029: An ordinary project scan follows the links of a harness folder
+Status: proposed (2026-12-23)
+Context: ADR-028 covers plugin sources. An ordinary project or home folder is the user's own, and dotfiles setups keep harness files in another folder and link to them.
+Decision: By default, a scan of a project that is not a plugin source follows its harness links as the original does, also when they lead to another folder. ADR-028 does not apply to it.
+Consequences: Dotfiles setups keep working unchanged. A later choice to limit such links would change this ADR and the scan only.
