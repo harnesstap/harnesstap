@@ -1,0 +1,1 @@
+{"name":"bare-copy","version":"1.0.0","mode":"inherit","linked_to":"bare@0.1.0","upstream":{"kind":"extends","ref":"bare@^0.1.0","version_at_link":"0.1.0"}}

@@ -2,8 +2,10 @@
 //! heads, creating a plugin, and one plugin's detail, versions, rollback, cut, edit, hidden
 //! items and deletion.
 //!
+//! `/fork`, `/duplicate` and `/detach` are in [`library_plugin_copy`].
+//!
 //! Held (`None`, the original answers), always before the first write: the imports,
-//! `/attachments`, `/doctor`, `/fork`, `/duplicate` and `/detach`; a selector
+//! `/attachments` and `/doctor`; a selector
 //! `decodeURIComponent` rejects; a library that cannot be read; a detail that would send
 //! telemetry; and a detail that would scan an installed package's tree
 //! (`ensureUpstreamPluginResources`).
@@ -23,7 +25,7 @@ use crate::boot::{model, open_library};
 use crate::library_inventory::plugin_format_label_for_name;
 use crate::library_resource_files::decode_uri_component;
 use crate::profile_detail::{dependency_views, direct_resource_views, extends_detail};
-use crate::{Ctx, Request, Response};
+use crate::{Ctx, Request, Response, library_plugin_copy};
 
 const COLLECTION: &str = "/v1/library/plugins";
 
@@ -62,6 +64,18 @@ pub(crate) fn handle_library_plugins(
         ("PATCH", "") => authorized(request, ctx, || patch(request, selector, ctx)),
         ("DELETE", "") => authorized(request, ctx, || delete(selector, ctx)),
         ("POST", "/cut") => authorized(request, ctx, || cut(request, selector, ctx)),
+        ("POST", "/fork") => authorized(request, ctx, || {
+            library_plugin_copy::fork(request, selector, ctx)
+        }),
+        ("POST", "/duplicate") => authorized(request, ctx, || {
+            library_plugin_copy::duplicate(request, selector, ctx)
+        }),
+        ("POST", "/detach") => {
+            authorized(request, ctx, || library_plugin_copy::detach(selector, ctx))
+        }
+        ("POST", "/detach/undo") => authorized(request, ctx, || {
+            library_plugin_copy::detach_undo(request, selector, ctx)
+        }),
         ("PUT", "/excludes") => authorized(request, ctx, || excludes(request, selector, ctx)),
         _ => None,
     }
@@ -75,20 +89,20 @@ fn authorized(
     require_agent_bearer_auth(request, ctx.token).or_else(answer)
 }
 
-fn error(status: u16, code: &str, message: &str) -> Response {
+pub(crate) fn error(status: u16, code: &str, message: &str) -> Response {
     Response::json(status, &json!({"error": code, "message": message}))
 }
 
-fn invalid_body() -> Response {
+pub(crate) fn invalid_body() -> Response {
     Response::json(400, &json!({"error": "invalid_body"}))
 }
 
-fn not_found(selector: &str) -> Response {
+pub(crate) fn not_found(selector: &str) -> Response {
     error(404, "not_found", &format!("Plugin not found: {selector}"))
 }
 
 /// `provenanceResponse` for a plugin that is not authored here.
-fn provenance(plugin: &Plugin, message: &str) -> Response {
+pub(crate) fn provenance(plugin: &Plugin, message: &str) -> Response {
     Response::json(
         400,
         &json!({
@@ -100,12 +114,20 @@ fn provenance(plugin: &Plugin, message: &str) -> Response {
 }
 
 /// The body as an object, or the answer for one that is not.
-fn object_body(request: &Request) -> Result<JsonValue, Response> {
+pub(crate) fn object_body(request: &Request) -> Result<JsonValue, Response> {
     match request_json(request) {
         None => Err(Response::json(400, &json!({"error": "invalid_json"}))),
         Some(body @ JsonValue::Object(_)) => Ok(body),
         Some(_) => Err(invalid_body()),
     }
+}
+
+/// `readOptionalJson`: a blank body reads as `{}`.
+pub(crate) fn optional_json(request: &Request) -> Result<JsonValue, Response> {
+    if emit_rs::js::trim(&crate::body::request_text(request)).is_empty() {
+        return Ok(JsonValue::Object(Vec::new()));
+    }
+    request_json(request).ok_or_else(|| Response::json(400, &json!({"error": "invalid_json"})))
 }
 
 /// The body's `version`, trimmed.
@@ -257,7 +279,7 @@ fn create(request: &Request, ctx: &Ctx) -> Option<Response> {
     }
 }
 
-fn plugin_exists(name: &str) -> Response {
+pub(crate) fn plugin_exists(name: &str) -> Response {
     error(
         409,
         "plugin_exists",
@@ -336,7 +358,7 @@ fn attached_resources(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Vec<Atta
 }
 
 /// `buildPluginDetail`.
-fn plugin_detail(mctx: &models_rs::Ctx, ctx: &Ctx, plugin: &Plugin) -> Option<Value> {
+pub(crate) fn plugin_detail(mctx: &models_rs::Ctx, ctx: &Ctx, plugin: &Plugin) -> Option<Value> {
     let attached = attached_resources(mctx, plugin)?;
     let origin = get_plugin_origin(mctx, &plugin.id).ok()?;
     let diagnostics =

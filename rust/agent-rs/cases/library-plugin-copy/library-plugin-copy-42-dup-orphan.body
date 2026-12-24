@@ -1,0 +1,1 @@
+{"name":"orphan-child","version":"1.0.0","mode":"inherit","linked_to":"orphan@1.0.0","upstream":{"kind":"extends","ref":"orphan@^1.0.0","version_at_link":"1.0.0"}}

@@ -1,0 +1,72 @@
+{"name": "library-plugin-copy-01-fork-no-token", "method": "POST", "path": "/v1/library/plugins/work/fork"}
+{"name": "library-plugin-copy-02-duplicate-no-token", "method": "POST", "path": "/v1/library/plugins/work/duplicate"}
+{"name": "library-plugin-copy-03-detach-no-token", "method": "POST", "path": "/v1/library/plugins/work/detach"}
+{"name": "library-plugin-copy-04-detach-undo-no-token", "method": "POST", "path": "/v1/library/plugins/work/detach/undo"}
+{"name": "library-plugin-copy-05-fork-bad-json", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "library-plugin-copy-06-fork-array", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "library-plugin-copy-07-fork-string", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "library-plugin-copy-08-fork-number-name", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": 1}"}
+{"name": "library-plugin-copy-09-fork-null-name", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": null}"}
+{"name": "library-plugin-copy-10-fork-nope", "method": "POST", "path": "/v1/library/plugins/nope/fork", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-11-fork-encoded", "method": "POST", "path": "/v1/library/plugins/a%2Fb/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "  "}
+{"name": "library-plugin-copy-12-duplicate-bad-json", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "library-plugin-copy-13-duplicate-array", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "library-plugin-copy-14-duplicate-string", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "library-plugin-copy-15-duplicate-number-name", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": 1}"}
+{"name": "library-plugin-copy-16-duplicate-null-name", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": null}"}
+{"name": "library-plugin-copy-17-duplicate-nope", "method": "POST", "path": "/v1/library/plugins/nope/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-18-duplicate-encoded", "method": "POST", "path": "/v1/library/plugins/a%2Fb/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "  "}
+{"name": "library-plugin-copy-19-duplicate-bad-mode", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"x\"}"}
+{"name": "library-plugin-copy-20-duplicate-null-mode", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": null}"}
+{"name": "library-plugin-copy-21-fork-authored", "method": "POST", "path": "/v1/library/plugins/work/fork", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-22-fork-authored-as", "method": "POST", "path": "/v1/library/plugins/work/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": \"other\"}"}
+{"name": "library-plugin-copy-23-fork-taken", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": \"work\"}"}
+{"name": "library-plugin-copy-24-duplicate-taken", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"dep\"}"}
+{"name": "library-plugin-copy-25-copy-taken", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"dep\", \"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-26-copy-nope", "method": "POST", "path": "/v1/library/plugins/nope/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-27-after-refusals", "method": "GET", "path": "/__replay/state?step=after-refusals"}
+{"name": "library-plugin-copy-28-fork-null", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "library-plugin-copy-29-fork-again", "method": "POST", "path": "/v1/library/plugins/upst/fork", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-30-fork-as", "method": "POST", "path": "/v1/library/plugins/cat/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": \" my cat \"}"}
+{"name": "library-plugin-copy-31-fork-blank", "method": "POST", "path": "/v1/library/plugins/cat/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": \" \"}"}
+{"name": "library-plugin-copy-32-fork-forked", "method": "POST", "path": "/v1/library/plugins/forked/fork", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"as\": \"refork\"}"}
+{"name": "library-plugin-copy-33-after-forks", "method": "GET", "path": "/__replay/state?step=after-forks"}
+{"name": "library-plugin-copy-34-dup", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-35-dup-again", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-36-dup-null", "method": "POST", "path": "/v1/library/plugins/kit/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "library-plugin-copy-37-dup-frozen", "method": "POST", "path": "/v1/library/plugins/kit@1.0.0/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" kit-old \"}"}
+{"name": "library-plugin-copy-38-dup-blank", "method": "POST", "path": "/v1/library/plugins/bare/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" \", \"mode\": \"inherit\"}"}
+{"name": "library-plugin-copy-39-dup-upstream", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"up-child\"}"}
+{"name": "library-plugin-copy-40-dup-catalog", "method": "POST", "path": "/v1/library/plugins/cat/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"cat-child\"}"}
+{"name": "library-plugin-copy-41-dup-child", "method": "POST", "path": "/v1/library/plugins/child/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"grandchild\"}"}
+{"name": "library-plugin-copy-42-dup-orphan", "method": "POST", "path": "/v1/library/plugins/orphan/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"orphan-child\"}"}
+{"name": "library-plugin-copy-43-dup-id", "method": "POST", "path": "/v1/library/plugins/seed-p7/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-44-after-inherit", "method": "GET", "path": "/__replay/state?step=after-inherit"}
+{"name": "library-plugin-copy-45-copy", "method": "POST", "path": "/v1/library/plugins/work/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\", \"name\": \"work-full\"}"}
+{"name": "library-plugin-copy-46-copy-default", "method": "POST", "path": "/v1/library/plugins/parent/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-47-copy-default-again", "method": "POST", "path": "/v1/library/plugins/parent/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-48-copy-child", "method": "POST", "path": "/v1/library/plugins/child/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-49-copy-frozen", "method": "POST", "path": "/v1/library/plugins/iced/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-50-copy-upstream", "method": "POST", "path": "/v1/library/plugins/upst/duplicate", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"copy\"}"}
+{"name": "library-plugin-copy-51-after-copy", "method": "GET", "path": "/__replay/state?step=after-copy"}
+{"name": "library-plugin-copy-52-detach-nope", "method": "POST", "path": "/v1/library/plugins/nope/detach", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-53-detach-authored", "method": "POST", "path": "/v1/library/plugins/work/detach", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-54-detach-fork", "method": "POST", "path": "/v1/library/plugins/forked/detach", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-55-detach-orphan", "method": "POST", "path": "/v1/library/plugins/orphan/detach", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "library-plugin-copy-56-undo-none", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-57-undo-bad-json", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "library-plugin-copy-58-undo-empty", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "library-plugin-copy-59-undo-blank", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"undo_token\": \"\"}"}
+{"name": "library-plugin-copy-60-undo-number", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"undo_token\": 1}"}
+{"name": "library-plugin-copy-61-undo-array", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "library-plugin-copy-62-undo-null", "method": "POST", "path": "/v1/library/plugins/work/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "library-plugin-copy-63-undo-nope", "method": "POST", "path": "/v1/library/plugins/nope/detach/undo", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"undo_token\": \"t\"}"}
+{"name": "library-plugin-copy-64-after-detach", "method": "GET", "path": "/__replay/state?step=after-detach"}
+{"name": "library-plugin-copy-65-show-work-copy", "method": "GET", "path": "/v1/library/plugins/work-copy", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-66-show-work-full", "method": "GET", "path": "/v1/library/plugins/work-full", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-67-show-grandchild", "method": "GET", "path": "/v1/library/plugins/grandchild", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-68-show-child-copy", "method": "GET", "path": "/v1/library/plugins/child-copy", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-69-show-kit-old", "method": "GET", "path": "/v1/library/plugins/kit-old", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-70-show-upst-copy", "method": "GET", "path": "/v1/library/plugins/upst-copy", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-71-show-cat-child", "method": "GET", "path": "/v1/library/plugins/cat-child", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "library-plugin-copy-72-heads", "method": "GET", "path": "/v1/library/plugins/heads", "headers": {"Authorization": "Bearer ht-replay-token"}}

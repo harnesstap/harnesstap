@@ -1,0 +1,1 @@
+{"name":"dep-copy","version":"1.0.0","mode":"inherit","linked_to":"dep@1.4.0","upstream":{"kind":"extends","ref":"dep@^1.4.0","version_at_link":"1.4.0"}}
