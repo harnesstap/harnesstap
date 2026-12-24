@@ -647,7 +647,13 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let counts = resource_counts(&resources, package.as_ref());
         let valid = !results.iter().any(|f| f.error);
         let mut out = if json {
-            report_json(&plugin.name, valid, &checks, &results, &counts)
+            print_json(&report_json(
+                &plugin.name,
+                valid,
+                &checks,
+                &results,
+                &counts,
+            ))
         } else {
             match report_text(&plugin.name, valid, &checks, &results, &counts) {
                 Some(report) => report,
@@ -665,7 +671,7 @@ fn report_json(
     checks: &[&str],
     results: &[Finding],
     counts: &[(&str, usize, usize)],
-) -> Printed {
+) -> Value {
     let results: Vec<Value> = results
         .iter()
         .map(|f| {
@@ -683,13 +689,41 @@ fn report_json(
             json!({ "type": kind, "discovered": discovered, "imported": imported })
         })
         .collect();
-    print_json(&json!({
+    json!({
         "plugin": plugin,
         "valid": valid,
         "checks": checks,
         "results": results,
         "resource_counts": counts,
-    }))
+    })
+}
+
+/// `runPluginDoctor`: the report on `plugin`, of the checks `wanted` names (all when empty).
+/// Only reads (ADR-026).
+pub fn doctor_report(mctx: &ModelCtx, plugin: &Plugin, wanted: &[String]) -> Result<Value, String> {
+    let known = |id: &String| DOCTOR_CHECKS.iter().any(|(known, _)| known == id);
+    if let Some(unknown) = wanted.iter().find(|id| !known(id)) {
+        return Err(format!("Unknown doctor check: {unknown}"));
+    }
+    let checks: Vec<&str> = DOCTOR_CHECKS
+        .iter()
+        .map(|(id, _)| *id)
+        .filter(|id| wanted.is_empty() || wanted.iter().any(|w| w == id))
+        .collect();
+    let resources = get_plugin_resources(mctx, &plugin.id)?;
+    let package = installed_package(mctx, plugin)
+        .ok_or_else(|| format!("The package of {} could not be read", plugin.name))??;
+    let results: Vec<Finding> = findings(plugin, &resources, package.as_ref())
+        .ok_or_else(|| {
+            let refused = package.as_ref().and_then(unsafe_servers);
+            refused.unwrap_or_else(|| format!("The settings of {} could not be read", plugin.name))
+        })?
+        .into_iter()
+        .filter(|f| checks.contains(&f.check))
+        .collect();
+    let counts = resource_counts(&resources, package.as_ref());
+    let valid = !results.iter().any(|f| f.error);
+    Ok(report_json(&plugin.name, valid, &checks, &results, &counts))
 }
 
 fn report_text(

@@ -45,7 +45,7 @@ mod pack;
 mod plugin;
 mod plugin_add;
 mod plugin_catalog;
-mod plugin_check;
+pub mod plugin_check;
 mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
