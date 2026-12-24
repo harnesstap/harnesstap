@@ -63,6 +63,7 @@ mod profile_tag;
 mod profiles;
 mod project_config;
 mod project_history;
+mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
@@ -70,6 +71,7 @@ mod settings_updates;
 mod stash;
 pub mod state;
 mod status;
+pub mod switch;
 mod sync;
 mod telemetry;
 #[cfg(test)]
@@ -239,6 +241,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
+        ("POST", "/v1/switch") => switch::handle_switch(request, ctx),
+        ("GET", path) if switch::switch_segment(path, "events").is_some() => {
+            switch::handle_switch_events(switch::switch_segment(path, "events")?, ctx)
+        }
+        ("POST", path) if switch::switch_segment(path, "cancel").is_some() => {
+            switch::handle_switch_cancel(request, switch::switch_segment(path, "cancel")?, ctx)
+        }
         ("POST", "/v1/bootstrap") => bootstrap::handle_bootstrap(request, ctx)?,
         ("GET", "/v1/discover/search") => {
             discover_search::handle_discover_search(request, &target, ctx)?

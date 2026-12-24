@@ -6,7 +6,10 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// The state one running sidecar shares between its requests.
 #[derive(Default)]
-pub struct AgentState {}
+pub struct AgentState {
+    /// The profile switches: the running one, and the last finished ones.
+    pub(crate) switches: crate::switch::Registry,
+}
 
 /// The lock of a state field. A request that panicked while holding it left a whole value (every
 /// change under these locks is one assignment or one push), so the next one goes on with it.

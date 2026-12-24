@@ -1,0 +1,295 @@
+//! `executeProjectUse` (`src/services/project-config-use.ts`) as the sidecar calls it: no
+//! prompts, no pull, conflicts replaced. A profile of the project's `apm.yml` becomes the active
+//! profile.
+//!
+//! Every refusal that needs no write comes first; the original imports the project's environments
+//! before some of them.
+
+use std::path::Path;
+
+use apm_import_rs::project_plugin::resolve_expected_plugin_name;
+use apm_rs::executable_trust as trust;
+use apm_rs::project_config::{
+    ProfileSource, ProjectConfig, ProjectProfileEntry, find_project_config, get_profile_entry,
+    resolve_profile_environment,
+};
+use db_rs::paths::harnesstap_dir;
+use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
+use models_rs::environment as env_model;
+use models_rs::resource::{ConflictPolicy, UpsertResourceInput, UpsertResult, upsert_resource};
+use plugin_model_rs::profile::is_profile_plugin;
+use plugin_model_rs::{
+    CreatePluginInput, add_resource_to_plugin, create_plugin, resolve_plugin_selector,
+};
+use serde_json::{Map, Value, json};
+use serializers_rs::global_profile_drift::load_global_drift;
+
+use crate::switch::{apply_error, cwd, lock_error, replace_options, use_unlocked};
+use crate::{Ctx, environments};
+
+type Done<T> = Result<T, String>;
+
+fn text(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+/// `ProjectUseResult`.
+pub(crate) fn execute(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    profile: &str,
+    project: &str,
+    harness: Option<&str>,
+) -> Done<Value> {
+    if profile == "empty" {
+        return Err("Switching a project to the empty profile is not supported yet".to_owned());
+    }
+    let resolved = find_project_config(Path::new(project))
+        .map_err(|e| e.message)?
+        .ok_or("No project config found. Run `ht config init` to create `apm.yml`.")?;
+    let config = &resolved.config;
+    let entry = get_profile_entry(config, profile).map_err(|e| e.message)?;
+    let environment = resolve_profile_environment(config, entry);
+    let expected = resolve_expected_plugin_name(mctx, &resolved, entry).map_err(|e| e.message)?;
+    let cwd = cwd();
+
+    let drift = load_global_drift(mctx, harness, &cwd, &mut Vec::new()).map_err(apply_error)?;
+    let head = |skipped: bool, plugin: &str| {
+        let mut out = Map::new();
+        out.insert("skipped".to_owned(), json!(skipped));
+        out.insert("profile_key".to_owned(), json!(profile));
+        out.insert("plugin_name".to_owned(), json!(plugin));
+        if let Some(name) = environment {
+            out.insert("environment_name".to_owned(), json!(name));
+        }
+        out
+    };
+    if drift.active_profile.as_deref() == Some(&expected)
+        && environments::global_active_name(ctx).as_deref() == environment
+        && !drift.has_drift
+        && (drift.stack_in_sync || drift.applied)
+    {
+        return Ok(Value::Object(head(true, &expected)));
+    }
+
+    let table = match entry.source {
+        ProfileSource::Inline => Some(inline_table(config, entry)?),
+        ProfileSource::Catalog | ProfileSource::Local => {
+            check_library_profile(mctx, entry)?;
+            None
+        }
+    };
+    if drift.active_profile.is_some()
+        && drift.active_profile.as_deref() != Some(&expected)
+        && drift.changes.iter().any(|c| !is_host_plugin_view(&c.path))
+    {
+        return Err("Profile switch cancelled.".to_owned());
+    }
+    if let Some(name) = environment
+        && !config.environments.iter().any(|e| e.name == name)
+        && env_model::get_environment_by_name(mctx, name)
+            .map_err(text)?
+            .is_none()
+    {
+        return Err(format!("Environment not found: {name}"));
+    }
+
+    let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
+    let tx = mctx.db.conn.unchecked_transaction().map_err(text)?;
+    import_environments(mctx, config)?;
+    if let Some(table) = table {
+        import_inline_plugin(mctx, &expected, table)?;
+    }
+    tx.commit().map_err(text)?;
+    if let Some(name) = environment {
+        environments::write_active(ctx, name)
+            .ok_or("active-environment.json could not be written")?;
+    }
+    let run = use_unlocked(ctx, mctx, &expected, &replace_options(harness, false, &cwd))?;
+    let mut out = head(false, &expected);
+    if let Value::Object(applied) = run.to_value(false) {
+        out.extend(applied);
+    }
+    Ok(Value::Object(out))
+}
+
+/// `isHostPluginViewPath`: a file inside `.claude/plugins/cache/<market>/<name>/<version>/`.
+fn is_host_plugin_view(path: &str) -> bool {
+    path.strip_prefix(".claude/plugins/cache/")
+        .is_some_and(|rest| {
+            let mut parts = rest.splitn(4, '/');
+            parts.by_ref().take(3).filter(|p| !p.is_empty()).count() == 3 && parts.next().is_some()
+        })
+}
+
+fn not_a_profile(plugin: &str, entry: &ProjectProfileEntry) -> String {
+    format!(
+        "Plugin \"{plugin}\" is not tagged as a profile ({} profile {})",
+        entry.source.as_str(),
+        entry.name
+    )
+}
+
+/// `resolveProjectProfilePluginName` for a profile that names a plugin of the library.
+fn check_library_profile(mctx: &models_rs::Ctx, entry: &ProjectProfileEntry) -> Done<()> {
+    let selector = entry.selector.as_deref().unwrap_or_default();
+    match resolve_plugin_selector(mctx, selector).map_err(text)? {
+        Some(plugin) if is_profile_plugin(&plugin) => Ok(()),
+        Some(plugin) => Err(not_a_profile(&plugin.name, entry)),
+        None if entry.source == ProfileSource::Catalog => Err(format!(
+            "Profile plugin not found locally: {selector}. Re-run with pull enabled or install the plugin first."
+        )),
+        None => Err(format!("Profile plugin not found locally: {selector}")),
+    }
+}
+
+/// `findInlinePluginTable`, tagged as a profile.
+fn inline_table<'a>(
+    config: &'a ProjectConfig,
+    entry: &ProjectProfileEntry,
+) -> Done<&'a Map<String, Value>> {
+    let key = entry.plugin.as_deref().unwrap_or_default();
+    let table = config
+        .plugins
+        .iter()
+        .find(|p| p.get("name").and_then(Value::as_str) == Some(key))
+        .ok_or_else(|| format!("Inline profile references unknown plugin: {key}"))?;
+    let tagged = table
+        .get("tags")
+        .and_then(Value::as_array)
+        .is_some_and(|tags| tags.iter().any(|t| t == "profile"));
+    if !tagged {
+        return Err(not_a_profile(key, entry));
+    }
+    Ok(table)
+}
+
+/// `importProjectConfigEnvironments`: a key that is a secret reference is never stored as text.
+fn import_environments(mctx: &models_rs::Ctx, config: &ProjectConfig) -> Done<()> {
+    for environment in &config.environments {
+        let name = &environment.name;
+        let id = match env_model::get_environment_by_name(mctx, name).map_err(text)? {
+            Some(existing) => existing.id,
+            None => {
+                let description = format!("imported environment {name}");
+                env_model::create_environment(mctx, name, Some(&description))
+                    .map_err(text)?
+                    .id
+            }
+        };
+        let refs = environment.secret_refs.as_deref().unwrap_or_default();
+        for (key, value) in &environment.values {
+            if !refs.iter().any(|(k, _)| k == key) {
+                env_model::upsert_environment_env_var(mctx, &id, key, value).map_err(text)?;
+            }
+        }
+        for (key, secret) in refs {
+            env_model::add_secret_ref_to_environment(
+                mctx,
+                &id,
+                key,
+                &secret.provider,
+                &secret.reference,
+            )
+            .map_err(text)?;
+        }
+    }
+    Ok(())
+}
+
+/// `importInlinePluginTable`.
+fn import_inline_plugin(mctx: &models_rs::Ctx, name: &str, table: &Map<String, Value>) -> Done<()> {
+    let plugin = create_plugin(
+        mctx,
+        &CreatePluginInput {
+            name: name.to_owned(),
+            version: table
+                .get("version")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+            description: Some(field(table, "description", "")),
+            tags: table
+                .get("tags")
+                .and_then(Value::as_array)
+                .map(|tags| tags.iter().map(emit_rs::js::to_string).collect()),
+            claude: table.get("claude").filter(|c| c.is_object()).cloned(),
+            ..Default::default()
+        },
+    )
+    .map_err(text)?;
+    let resources = table.get("resources").and_then(Value::as_array);
+    for raw in resources.into_iter().flatten().filter_map(Value::as_object) {
+        let metadata = match (raw.get("metadata"), raw.get("metadata_json")) {
+            (Some(metadata @ Value::Object(_)), _) => metadata.clone(),
+            (_, Some(Value::String(json))) => serde_json::from_str(json).map_err(text)?,
+            _ => json!({}),
+        };
+        let input = UpsertResourceInput {
+            resource_type: field(raw, "type", ""),
+            name: field(raw, "name", ""),
+            namespace: field(raw, "namespace", ""),
+            description: field(raw, "description", ""),
+            content: field(raw, "content", ""),
+            metadata,
+            source: format!("project-inline:{name}"),
+            origin_kind: field(raw, "origin_kind", "manual"),
+            origin_ref: field(raw, "origin_ref", ""),
+        };
+        let id = match upsert_resource(mctx, &input, Some(ConflictPolicy::Overwrite), None)
+            .map_err(text)?
+        {
+            UpsertResult::Created { resource }
+            | UpsertResult::Unchanged { resource }
+            | UpsertResult::Updated { resource } => resource.id,
+            UpsertResult::Skipped { .. } => {
+                return Err(format!(
+                    "Failed to import inline resource: {}:{}",
+                    input.resource_type, input.name
+                ));
+            }
+        };
+        add_resource_to_plugin(mctx, &plugin.id, &id, None).map_err(text)?;
+    }
+    Ok(())
+}
+
+/// `String(raw[key] ?? fallback)`.
+fn field(raw: &Map<String, Value>, key: &str, fallback: &str) -> String {
+    match raw.get(key) {
+        None | Some(Value::Null) => fallback.to_owned(),
+        Some(value) => emit_rs::js::to_string(value),
+    }
+}
+
+/// `executableTrustFieldsFromProject`.
+pub(crate) fn trust_fields(ctx: &Ctx, mctx: &models_rs::Ctx, project: &str) -> Done<Value> {
+    let error = |e: trust::TrustError| match e {
+        trust::TrustError::Thrown(m) | trust::TrustError::Model(m) => m,
+        trust::TrustError::Policy(p) => p.message,
+        trust::TrustError::Io(e) => e.to_string(),
+        other => format!("The project's executable trust could not be read: {other:?}"),
+    };
+    let context =
+        trust::build_executable_trust_context(project, &harnesstap_dir(ctx.env)).map_err(error)?;
+    let mut reports = Vec::new();
+    if context.opted_in {
+        let lock = trust::read_lockfile(project).map_err(error)?;
+        reports = trust::installed_trust_reports(&context, lock.as_ref(), Some(mctx), &cwd())
+            .map_err(error)?;
+    }
+    let parked = reports
+        .iter()
+        .filter(|r| r.exec_status.as_str() == "gated_pending_approval")
+        .map(|r| json!({ "ref": r.package_ref, "types": r.gated_types }))
+        .collect::<Vec<_>>();
+    let statuses = reports
+        .iter()
+        .map(|r| (r.name.clone(), json!(r.exec_status.as_str())))
+        .collect::<Map<_, _>>();
+    Ok(json!({
+        "optedIn": context.opted_in,
+        "warnings": context.warnings,
+        "parked": parked,
+        "execStatuses": statuses,
+    }))
+}
