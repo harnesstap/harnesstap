@@ -322,6 +322,26 @@ pub fn apply_catalog_origin(
     version: &str,
     resources: &[UpsertResourceInput],
 ) -> Result<Plugin> {
+    let kind = "catalog_version";
+    apply_origin(
+        ctx,
+        plugin,
+        locator,
+        (fingerprint, kind),
+        version,
+        resources,
+    )
+}
+
+/// [`apply_catalog_origin`] of any origin, with the kind of its fingerprint.
+pub fn apply_origin(
+    ctx: &Ctx,
+    plugin: &Plugin,
+    locator: &OriginLocator,
+    (fingerprint, fingerprint_kind): (&str, &str),
+    version: &str,
+    resources: &[UpsertResourceInput],
+) -> Result<Plugin> {
     let locator = format_origin_locator(locator);
     transaction(ctx, || {
         assert_no_frozen_working_version(ctx, plugin, version)?;
@@ -329,8 +349,8 @@ pub fn apply_catalog_origin(
         bump_plugin_working_version(ctx, &plugin.id, version)?;
         let stamp = StampOrigin {
             locator: locator.clone(),
-            fingerprint: Some(fingerprint.to_owned()),
-            fingerprint_kind: Some("catalog_version".to_owned()),
+            fingerprint: Some(fingerprint.to_owned()).filter(|f| !f.is_empty()),
+            fingerprint_kind: Some(fingerprint_kind.to_owned()),
         };
         stamp_plugin_origin(ctx, &plugin.id, &stamp)?;
         get_plugin_by_id(ctx, &plugin.id)?.ok_or_else(|| format!("Plugin not found: {}", plugin.id))

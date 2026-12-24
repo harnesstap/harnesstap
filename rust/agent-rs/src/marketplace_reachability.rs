@@ -1,78 +1,141 @@
 //! `GET /v1/marketplaces/reachability` (`handleMarketplacesReachability` in
 //! `src/agent/marketplace-handlers.ts`, with `checkMarketplaceReachability` from
-//! `src/services/marketplace-reachability.ts`). Reads only.
-//!
-//! Answered when every visible marketplace is a local folder (`/` or `~/`) or a source that
-//! normalizes to nothing. Held (`None`): any other source (the original runs `git ls-remote`,
-//! so the default `cursor-public` always holds), one the original resolves against its working
-//! folder (`./`, `../`, `file:`, a Windows drive), a folder `read_dir` cannot open (the
-//! original's `access(R_OK)` may still pass), and a name or source holding U+FFFD.
+//! `src/services/marketplace-reachability.ts`). Reads only. A remote is asked with
+//! `git ls-remote`, all of them at once.
 
 use emit_rs::js::trim;
 use serde_json::{Map, Value, json};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::health::resolve_home_root_in;
-use crate::marketplaces::{list_visible_marketplaces, normalize_source};
-use crate::{Ctx, Request, Response};
+use crate::marketplaces::{
+    is_local_filesystem_source, list_visible_marketplaces, normalize_source,
+};
+use crate::{Ctx, Request, Response, git};
 
 const REQUIRED: &str = "Marketplace URL or path is required";
 
-/// `isLocalFilesystemSource`.
-fn is_local_filesystem_source(value: &str) -> bool {
-    let b = value.as_bytes();
-    ["file:", "/", "./", "../", "~/"]
-        .iter()
-        .any(|p| value.starts_with(p))
-        || (b.len() >= 3
-            && b[0].is_ascii_alphabetic()
-            && b[1] == b':'
-            && matches!(b[2], b'\\' | b'/'))
-}
-
-/// `checkLocalPath`. `None` holds.
-fn check_local_path(path: &str) -> Option<Result<(), &'static str>> {
+/// `checkLocalPath`.
+fn check_local_path(path: &str) -> Result<(), &'static str> {
     match std::fs::metadata(path) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            Some(Err("Local directory is missing"))
-        }
-        Err(_) => Some(Err("Local directory is unreachable")),
-        Ok(m) if !m.is_dir() => Some(Err("Local path is not a directory")),
-        Ok(_) => std::fs::read_dir(path).ok().map(|_| Ok(())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err("Local directory is missing"),
+        Err(_) => Err("Local directory is unreachable"),
+        Ok(m) if !m.is_dir() => Err("Local path is not a directory"),
+        Ok(_) => std::fs::read_dir(path)
+            .map(drop)
+            .map_err(|_| "Local directory is unreachable"),
     }
 }
 
-/// `checkMarketplaceReachability`. `None` holds.
-fn check(source: &str, ctx: &Ctx) -> Option<Result<(), &'static str>> {
+/// `summarizeGitError`: why git could not read a remote, in a few words.
+fn summarize(stderr: &str) -> &'static str {
+    let line = stderr
+        .lines()
+        .map(trim)
+        .find(|line| !line.is_empty() && !line.to_lowercase().starts_with("warning:"))
+        .unwrap_or("")
+        .to_lowercase();
+    let has = |needles: &[&str]| needles.iter().any(|needle| line.contains(needle));
+    if has(&[
+        "command not found",
+        "enoent",
+        "not recognized as an internal",
+    ]) {
+        "Git is not available"
+    } else if has(&["timed out", "timeout", "stalled", "signal: sigterm"]) {
+        "Remote check timed out"
+    } else if has(&[
+        "authentication failed",
+        "could not read username",
+        "access denied",
+        "permission denied",
+        "http basic",
+        "401",
+        "403",
+    ]) {
+        "Could not authenticate with the remote"
+    } else if has(&["repository not found", "remote: not found", "404"]) {
+        "Remote repository was not found"
+    } else if has(&[
+        "could not resolve host",
+        "name or service not known",
+        "temporary failure in name resolution",
+        "nodename nor servname",
+        "network is unreachable",
+        "connection refused",
+        "failed to connect",
+        "unable to access",
+        "could not access",
+    ]) {
+        "Could not reach the remote host"
+    } else {
+        "Could not reach the remote repository"
+    }
+}
+
+/// What a marketplace's source still needs: nothing, or git.
+enum Check {
+    Done(Result<(), &'static str>),
+    Remote(String),
+}
+
+/// `checkMarketplaceReachability`, up to git.
+fn check(source: &str, ctx: &Ctx) -> Check {
     let trimmed = trim(source);
-    if trimmed.is_empty() {
-        return Some(Err(REQUIRED));
-    }
-    let normalized = normalize_source(trimmed, ctx)?;
+    let normalized = normalize_source(trimmed, ctx);
     if normalized.is_empty() {
-        return Some(Err(REQUIRED));
+        return Check::Done(Err(REQUIRED));
     }
-    if !is_local_filesystem_source(trimmed) || normalized.contains('\u{fffd}') {
-        return None;
+    if is_local_filesystem_source(trimmed) && normalized.starts_with('/') {
+        return Check::Done(check_local_path(&normalized));
     }
-    check_local_path(&normalized)
+    Check::Remote(normalized)
 }
 
-pub(crate) fn handle_marketplaces_reachability(request: &Request, ctx: &Ctx) -> Option<Response> {
+/// The variables git is run with, read once: the threads cannot share the request's.
+fn snapshot(ctx: &Ctx) -> std::collections::HashMap<&'static str, String> {
+    crate::marketplace_catalog::REFRESH_ENV
+        .iter()
+        .filter_map(|key| Some((*key, ctx.env.var(key)?)))
+        .collect()
+}
+
+pub(crate) fn handle_marketplaces_reachability(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let home_root = resolve_home_root_in(ctx.env);
     let settings = settings_rs::load_settings(&harnesstap_dir);
-    let listed = list_visible_marketplaces(&settings.marketplaces, &home_root)?;
-    let mut results = Vec::with_capacity(listed.len());
-    for entry in &listed {
-        if entry.name.contains('\u{fffd}') {
-            return None;
-        }
-        results.push(check(&entry.url, ctx)?);
-    }
+    let listed = list_visible_marketplaces(&settings.marketplaces, &home_root);
+    let vars = snapshot(ctx);
+    let results: Vec<Result<(), &'static str>> = std::thread::scope(|scope| {
+        let running: Vec<_> = listed
+            .iter()
+            .map(|entry| match check(&entry.url, ctx) {
+                Check::Done(result) => Err(result),
+                Check::Remote(url) => Ok(scope.spawn(|| {
+                    let env = |name: &str| vars.get(name).cloned();
+                    let url = url;
+                    let output = git::ls_remote(&env, &url);
+                    if output.ok {
+                        Ok(())
+                    } else {
+                        Err(summarize(&output.stderr))
+                    }
+                })),
+            })
+            .collect();
+        running
+            .into_iter()
+            .map(|one| match one {
+                Err(result) => result,
+                Ok(thread) => thread
+                    .join()
+                    .unwrap_or(Err("Could not reach the remote repository")),
+            })
+            .collect()
+    });
     let marketplaces: Vec<Value> = listed
         .iter()
         .map(|entry| {
@@ -95,74 +158,83 @@ pub(crate) fn handle_marketplaces_reachability(request: &Request, ctx: &Ctx) -> 
             Value::Object(row)
         })
         .collect();
-    let mut response = Response::json(200, &Value::Null);
-    response.body =
-        emit_rs::json::stringify(&json!({ "marketplaces": marketplaces }), "").into_bytes();
-    Some(response)
+    Response::js(&json!({ "marketplaces": marketplaces }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::Home;
 
-    fn call(home: &str) -> Option<Response> {
-        let env = |name: &str| (name == "HOME").then(|| home.to_owned());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        crate::handle(
-            &Request {
-                method: "GET".into(),
-                target: "/v1/marketplaces/reachability".into(),
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                body: Vec::new(),
-            },
-            &ctx,
+    #[test]
+    fn every_source_gets_a_status() {
+        let home = Home::new("mkt-reach");
+        crate::git::tests::repository(&home.path().join("m"), &[("f", "x")]);
+        let missing = "Local directory is missing";
+        let host = "Could not reach the remote host";
+        let rows = [
+            (
+                "cursor-public",
+                "https://github.com/cursor/plugins.git",
+                Some(host),
+            ),
+            ("a", "~/m", None),
+            ("b", "~/m/f", Some("Local path is not a directory")),
+            ("c", "~/gone", Some(missing)),
+            ("d", "./no-such-folder", Some(missing)),
+            ("e", ".git", Some(REQUIRED)),
+            (
+                "f",
+                "http://host/r",
+                Some("Could not reach the remote repository"),
+            ),
+        ];
+        let entries: Vec<Value> = rows
+            .iter()
+            .map(|(name, url, _)| json!({"name": name, "url": url, "platforms": ["cursor"]}))
+            .collect();
+        std::fs::write(
+            home.dot().join("config.jsonc"),
+            json!({"plugins": {"marketplaces": entries}}).to_string(),
         )
+        .unwrap();
+        let (status, body) = home.send(
+            &Default::default(),
+            "GET",
+            "/v1/marketplaces/reachability",
+            &Value::Null,
+        );
+        assert_eq!(status, 200);
+        let expected: Vec<Value> = rows
+            .iter()
+            .map(|(name, _, reason)| match reason {
+                None => json!({"name": name, "status": "healthy"}),
+                Some(reason) => json!({"name": name, "status": "error", "reason": reason}),
+            })
+            .collect();
+        assert_eq!(body["marketplaces"], json!(expected));
     }
 
-    /// The default `cursor-public` (git), sources the original resolves against its working
-    /// folder, other remotes and U+FFFD hold; an all-local list answers.
     #[test]
-    fn sources_past_the_local_checks_hold() {
-        let home = std::env::temp_dir().join(format!("agent-rs-mkt-reach-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        std::fs::create_dir_all(home.join(".harnesstap")).unwrap();
-        std::fs::create_dir_all(home.join("m")).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        assert!(call(&home_str).is_none(), "default cursor-public");
-        let config = |extra: &str| {
-            std::fs::write(
-                home.join(".harnesstap/config.jsonc"),
-                format!(
-                    r#"{{"plugins":{{"marketplaces":[{{"name":"cursor-public","url":"~/m","platforms":["cursor"]}}{extra}]}}}}"#
-                ),
-            )
-            .unwrap();
-        };
-        config("");
-        assert_eq!(call(&home_str).map(|r| r.status), Some(200));
-        for url in [
-            "./m",
-            "../m",
-            "file:///m",
-            "c:/m",
-            "x",
-            "github.com:o/r",
-            "~/m\u{fffd}",
+    fn git_errors_in_a_few_words() {
+        for (stderr, expected) in [
+            ("git: command not found", "Git is not available"),
+            ("git timed out", "Remote check timed out"),
+            (
+                "warning: x\nfatal: could not read Username for 'https://h'",
+                "Could not authenticate with the remote",
+            ),
+            (
+                "remote: Repository not found.",
+                "Remote repository was not found",
+            ),
+            (
+                "fatal: unable to access 'u'",
+                "Could not reach the remote host",
+            ),
+            ("", "Could not reach the remote repository"),
         ] {
-            config(&format!(
-                r#",{{"name":"n","url":"{url}","platforms":["cursor"]}}"#
-            ));
-            assert!(call(&home_str).is_none(), "{url}");
+            assert_eq!(summarize(stderr), expected, "{stderr}");
         }
-        config(r#",{"name":"n\ufffd","url":"~/m","platforms":["cursor"]}"#);
-        assert!(call(&home_str).is_none(), "name");
-        let _ = std::fs::remove_dir_all(&home);
     }
 }

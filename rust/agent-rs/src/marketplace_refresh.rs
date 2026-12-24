@@ -11,16 +11,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use db_rs::paths::posix_join;
+use db_rs::paths::{Env, posix_join};
 use emit_rs::js::{trim, truthy};
 use models_rs::{Clock, SystemClock};
 use node_semver_rs::Options;
 use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
 
-use super::Ctx;
-use super::add::{Within, discover, real_within};
-use super::clone::{Staged, branch, commit_like, stage, stage_at};
+use crate::clone::{Staged, branch, commit_like, stage, stage_at};
+use crate::skill_discovery::{Within, discover, real_within};
 
 /// `MANIFEST_PATHS`: the flavor of the root manifest comes from the platforms.
 const MANIFESTS: [(&str, Option<&str>); 5] = [
@@ -39,14 +38,14 @@ const ROOT_WALK_DEPTH: usize = 6;
 type Plugin = Map<String, Value>;
 
 /// One marketplace after its refresh, before anything is written.
-pub(super) struct Prepared {
-    pub(super) name: String,
+pub struct Prepared {
+    pub name: String,
     /// Why the refresh failed; the cached catalog then stays in use.
-    pub(super) failure: Option<String>,
+    pub failure: Option<String>,
     /// The checkout to put in place, with its catalog when one was built.
     staged: Option<Staged>,
     /// Whether [`Prepared::refuse`] dropped the checkout.
-    pub(super) refused: bool,
+    pub refused: bool,
 }
 
 /// What a checkout this port cannot read as the original does is refused with.
@@ -65,7 +64,7 @@ impl Prepared {
 
     /// Drops the checkout and keeps the cached copy: what a repository holds never decides
     /// that the run is handed back.
-    pub(super) fn refuse(&mut self) {
+    pub fn refuse(&mut self) {
         self.discard();
         self.staged = None;
         self.failure = Some(UNREADABLE.into());
@@ -74,20 +73,25 @@ impl Prepared {
 
     /// The `catalog.json` that will be in the cache after [`Prepared::commit`], when one was
     /// built; `None` when it is the one already there.
-    pub(super) fn catalog(&self) -> Option<String> {
+    pub fn catalog(&self) -> Option<String> {
         let path = posix_join(&[self.staged.as_ref()?.root(), "catalog.json"]);
         Path::new(&path).exists().then_some(path)
     }
 
+    /// The commit of the checkout; empty when there is none.
+    pub fn sha(&self) -> &str {
+        self.staged.as_ref().map_or("", |staged| &staged.sha)
+    }
+
     /// Removes what [`prepare`] made: a hand-back.
-    pub(super) fn discard(&self) {
+    pub fn discard(&self) {
         if let Some(staged) = &self.staged {
             staged.discard();
         }
     }
 
     /// Replaces the cached copy. `None` when it could not, with the cached copy as it was.
-    pub(super) fn commit(&self) -> Option<()> {
+    pub fn commit(&self) -> Option<()> {
         self.staged.as_ref().map_or(Some(()), Staged::swap)
     }
 }
@@ -99,7 +103,7 @@ fn folder_name(name: &str) -> bool {
 
 /// Whether these marketplaces can be refreshed side by side, or `None`: two that share a cache
 /// folder, a name the staging folders use, or a tracked branch that reads as a commit.
-pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
+pub fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
     for (i, entry) in marketplaces.iter().enumerate() {
         let same = |other: &PluginMarketplaceEntry| other.name.eq_ignore_ascii_case(&entry.name);
         let tracked = entry.tracked_branches.as_deref().unwrap_or_default();
@@ -116,8 +120,8 @@ pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
 
 /// `refreshMarketplaceCatalogNow({ name, force: true })` up to its first write in the cache.
 /// `None` hands back, before a checkout is read and with nothing left of this one's clone.
-pub(super) fn prepare(
-    ctx: &Ctx,
+pub fn prepare(
+    env: &dyn Env,
     dir: &str,
     entry: &PluginMarketplaceEntry,
     token: Option<&str>,
@@ -132,11 +136,11 @@ pub(super) fn prepare(
         return Some(Prepared::failed(name, message, None));
     }
     let target = posix_join(&[dir, "cache", "marketplaces", name]);
-    let staged = match stage(ctx, &entry.url, &target, token)? {
+    let staged = match stage(env, &entry.url, &target, token)? {
         Ok(staged) => staged,
         Err(message) => return Some(Prepared::failed(name, message, None)),
     };
-    match index(ctx, entry, &target, token, &staged) {
+    match index(env, entry, &target, token, &staged) {
         Some(Ok(())) => Some(Prepared {
             name: name.clone(),
             failure: None,
@@ -155,7 +159,7 @@ pub(super) fn prepare(
 /// Builds the catalog of `staged` and writes it there, or says why it has none. `None` when
 /// the checkout has something this port does not read as the original does.
 fn index(
-    ctx: &Ctx,
+    env: &dyn Env,
     entry: &PluginMarketplaceEntry,
     target: &str,
     token: Option<&str>,
@@ -172,7 +176,7 @@ fn index(
         Ok(loaded) => loaded,
         Err(message) => return Some(Err(message.to_owned())),
     };
-    let main = branch(ctx, staged.root());
+    let main = branch(env, staged.root());
     let mut versions = Vec::new();
     branch_versions(&loaded.plugins, &main, &mut versions);
     let (mut plugins, mut warnings) = (loaded.plugins, loaded.warnings);
@@ -180,7 +184,7 @@ fn index(
     for name in tracked.iter().filter(|b| **b != main) {
         let failed = |message: &str| Some(Err(format!("Tracked branch \"{name}\": {message}")));
         let checkout = format!("{target}.branch-{}", std::process::id());
-        let other = match stage_at(ctx, &entry.url, &checkout, token, Some(name))? {
+        let other = match stage_at(env, &entry.url, &checkout, token, Some(name))? {
             Ok(other) => other,
             Err(message) => return failed(&message),
         };
@@ -231,6 +235,29 @@ fn index(
     }
     fs::write(&catalog, text).ok()?;
     Some(Ok(()))
+}
+
+/// The plugins of the marketplace folder `root`, which is no checkout of HarnessTap's
+/// (`listPluginsFromMarketplaceRoot`): none when it has no readable manifest. `None` when it
+/// has something this port does not read as the original does.
+pub fn plugins_in(root: &str, entry: &PluginMarketplaceEntry) -> Option<Vec<Value>> {
+    let Some(checkout) = Checkout::new(root) else {
+        return Some(Vec::new());
+    };
+    let Ok(loaded) = load(&checkout, entry)? else {
+        return Some(Vec::new());
+    };
+    merged(loaded.plugins)?
+        .into_iter()
+        .map(|plugin| enrich(&checkout, plugin).map(Value::Object))
+        .collect()
+}
+
+/// One plugin of a catalog stored before the index, read again in the marketplace folder
+/// `root` (`persistIndexedCatalog`). It needs a string `name`.
+pub fn indexed(root: &str, plugin: Map<String, Value>) -> Option<Value> {
+    plugin.get("name")?.as_str()?;
+    enrich(&Checkout::new(root)?, plugin).map(Value::Object)
 }
 
 /// A checkout, read without leaving it.

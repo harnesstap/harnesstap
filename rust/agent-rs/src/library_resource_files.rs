@@ -139,7 +139,7 @@ fn plugin_files(
         harnesstap_dir: &harnesstap_dir,
         home_harnesstap_dir: &home_harnesstap_dir,
     };
-    let extras = plugin_resource_show_extras(mctx, resource, &roots)?;
+    let extras = plugin_resource_show_extras(mctx, resource, &roots);
     let Some(install_path) = extras.install_path.filter(|p| !p.is_empty()) else {
         return Some(None);
     };

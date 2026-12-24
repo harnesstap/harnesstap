@@ -13,13 +13,13 @@
 //! rewrites it), a catalog that is not UTF-8, holds a `\ud8xx` escape or an infinite number,
 //! catalog fields that are not strings, and a table on a TTY.
 
+use agent_rs::marketplace_refresh;
 use db_rs::paths::{harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings};
 use ui_rs::{Column, TableOptions, render_table};
 
-use super::marketplace_refresh;
 use super::mcp::undriven;
 use super::resource::wizard;
 use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
@@ -336,7 +336,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     marketplace_refresh::supported(&marketplaces)?;
-    let token = super::clone::github_token(ctx)?;
+    let token = agent_rs::clone::github_token(ctx)?;
     let mut prepared: Vec<marketplace_refresh::Prepared> = Vec::new();
     for entry in &marketplaces {
         match marketplace_refresh::prepare(ctx, &dir, entry, token.as_deref()) {

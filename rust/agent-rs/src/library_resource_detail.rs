@@ -181,7 +181,7 @@ fn plugin_extras(
         harnesstap_dir: &harnesstap_dir,
         home_harnesstap_dir: &home_harnesstap_dir,
     };
-    let extras = plugin_resource_show_extras(mctx, resource, &roots)?;
+    let extras = plugin_resource_show_extras(mctx, resource, &roots);
     let files = match extras.install_path.as_deref().filter(|p| !p.is_empty()) {
         Some(install_path) if include_contained => {
             contained_plugin_files(
