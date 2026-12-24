@@ -420,6 +420,50 @@ pub fn is_mcp_config_managed_path(path: &str) -> bool {
     ) || path_matches_known_file(path, registry_mcp_file_paths())
 }
 
+/// `INSTRUCTION_FILE_BASENAMES`.
+const INSTRUCTION_FILE_BASENAMES: [&str; 13] = [
+    "claude.md",
+    "agents.md",
+    "agents.local.md",
+    "agent.md",
+    "gemini.md",
+    "amazonq.md",
+    "conventions.md",
+    "jules.md",
+    ".windsurfrules",
+    ".cursorrules",
+    ".goosehints",
+    ".rules",
+    "copilot-instructions.md",
+];
+
+/// `isSourceBoundCommitPath(path)`: a file that can hold several resources (a harness's shared
+/// config, an instruction file, a plugin registry), committed as a whole.
+pub fn is_source_bound_commit_path(path: &str) -> bool {
+    static AGGREGATES: OnceLock<Vec<String>> = OnceLock::new();
+    static INSTRUCTIONS: OnceLock<Vec<String>> = OnceLock::new();
+    let aggregates = AGGREGATES.get_or_init(|| {
+        collect_registry_file_paths(|p| {
+            let alternates = p.path_alternates.and_then(|a| a.settings);
+            [p.mcp, p.settings, p.hooks, p.permissions]
+                .into_iter()
+                .chain(alternates.unwrap_or_default().iter().map(|raw| Some(*raw)))
+                .collect()
+        })
+    });
+    let instructions = INSTRUCTIONS.get_or_init(|| {
+        collect_registry_file_paths(|p| vec![p.instructions, p.legacy_instructions])
+    });
+    let normalized = normalize_managed_path(path).to_lowercase();
+    let base = normalized.rsplit('/').next().unwrap_or_default();
+    is_mcp_config_managed_path(path)
+        || is_mergeable_host_config_path(path)
+        || path_matches_known_file(path, aggregates)
+        || path_matches_known_file(path, instructions)
+        || INSTRUCTION_FILE_BASENAMES.contains(&base)
+        || is_plugin_registry_managed_path(path)
+}
+
 /// `isPluginRegistryManagedPath(path)`.
 pub fn is_plugin_registry_managed_path(path: &str) -> bool {
     let normalized = normalize_managed_path(path);

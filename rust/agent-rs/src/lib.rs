@@ -219,6 +219,14 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     })
 }
 
+/// [`handle`] for the CLI, whose commands run the same services: folders are listed sorted, as
+/// Node does.
+pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
+    emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
+        dispatch(request, ctx)
+    })
+}
+
 fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     let method = request.method.to_uppercase();
     if method == "OPTIONS" {

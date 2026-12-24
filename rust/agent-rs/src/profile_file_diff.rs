@@ -11,12 +11,13 @@
 //! `permission`, `hook` or `env_var` resource picks the shared config file and cuts it down to
 //! that resource (`applyResourceScope`); the original scopes JSON only, other text is unchanged.
 //!
-//! Held (`None`, the original answers): the home scope for a profile and for `empty`
-//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a `resource` whose name holds
+//! The home scope takes the files the dry run of `applyProfilePlugin` would write; `empty` has none.
+//!
+//! Held (`None`): what that dry run holds, a `resource` whose name holds
 //! U+FFFD when a harness is detected, a scoped config nested past `js_json_rs::MAX_DEPTH`, with a
 //! non-finite number in what is kept, or whose kept text holds U+FFFD, a hook name other than
 //! ASCII or a hooks file `serde_json` refuses, what `generateFiles` holds or throws, a relative project
-//! path, a project folder with a git `origin` or a stored snapshot, a name `decodeURIComponent`
+//! path, a name `decodeURIComponent`
 //! rejects, a path or project path holding U+FFFD, and a library that cannot be read.
 
 use apm_rs::hook_serialization::parse_hooks_json_content;
@@ -27,6 +28,8 @@ use js_json_rs::JsonValue;
 use serde_json::Value;
 use serde_json::json;
 use serializers_rs::managed_paths::resource_key_from_managed_path;
+use serializers_rs::materialize::ConflictPolicy;
+use serializers_rs::profile_apply::{ProfileApplyError, ProfileApplyOptions, dry_run_profile};
 use serializers_rs::profile_owned_paths::normalize_managed_path;
 
 use crate::auth::require_agent_bearer_auth;
@@ -149,7 +152,7 @@ pub(crate) fn handle_profile_file_diff(
     // `process.cwd()`, for `installedPackageForResource` on the MCP servers the profile links.
     // Without a readable UTF-8 cwd those servers hold, as before; the rest still answers.
     let cwd = crate::library_resource_files::process_cwd();
-    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
+    let (root, expected) = match expected_files(&parsed, ctx, cwd.as_deref())? {
         Ok(found) => found,
         Err(message) => return failed("file_diff_failed", message),
     };
@@ -164,7 +167,9 @@ pub(crate) fn handle_profile_file_diff(
     let one_to_one =
         resource.is_some_and(|(kind, _)| ONE_TO_ONE_DIFF_TYPES.contains(&kind.as_str()));
     let live_absolute = resolve_live_absolute(&parsed.path, &root);
-    if let Some((path, content)) = find_expected_managed_file(&expected, &parsed, &root) {
+    if let Some(ExpectedFile { path, content, .. }) =
+        find_expected_managed_file(&expected, &parsed, &root)
+    {
         // `resolveCurrentAbsolute`.
         let relative = normalize_managed_path(path, Some(&root));
         let absolute = if !one_to_one && std::path::Path::new(&live_absolute).exists() {
@@ -227,15 +232,15 @@ fn find_expected_managed_file<'a>(
 ) -> Option<&'a ExpectedFile> {
     let by_path = expected
         .iter()
-        .find(|(path, _)| paths_refer_to_same_managed_file(path, &parsed.path, root));
+        .find(|file| paths_refer_to_same_managed_file(&file.path, &parsed.path, root));
     let Some((kind, name)) = &parsed.resource else {
         return by_path;
     };
     // The aggregate configs: the requested file if it is one, else the first expected one.
     let aggregate = |is_config: &dyn Fn(&str) -> bool| {
         by_path
-            .filter(|file| is_config(&file.0))
-            .or_else(|| expected.iter().find(|(path, _)| is_config(path)))
+            .filter(|file| is_config(&file.path))
+            .or_else(|| expected.iter().find(|file| is_config(&file.path)))
             .or(by_path)
     };
     if kind == "mcp_server" {
@@ -250,11 +255,11 @@ fn find_expected_managed_file<'a>(
     };
     if ONE_TO_ONE_DIFF_TYPES.contains(&kind.as_str())
         && let Some(file) = by_path
-        && matches(&file.0)
+        && matches(&file.path)
     {
         return Some(file);
     }
-    expected.iter().find(|(path, _)| matches(path)).or(by_path)
+    expected.iter().find(|file| matches(&file.path)).or(by_path)
 }
 
 /// `pathsReferToSameManagedFile`.
@@ -297,7 +302,106 @@ pub(crate) fn parse_request(
 }
 
 /// An expected file: its path as `generateFiles` gives it, and its content.
-pub(crate) type ExpectedFile = (String, String);
+pub(crate) struct ExpectedFile {
+    pub(crate) path: String,
+    pub(crate) content: String,
+    /// The content is base64: the file is not text.
+    pub(crate) base64: bool,
+}
+
+impl ExpectedFile {
+    pub(crate) fn bytes(&self) -> Vec<u8> {
+        if self.base64 {
+            return fs_layer_rs::js_bytes::from_base64(&self.content);
+        }
+        self.content.clone().into_bytes()
+    }
+}
+
+/// The expected files of the request's scope (`collectExpectedManagedFiles`): see
+/// [`project_expected_files`] and [`home_expected_files`]. Nothing here writes.
+pub(crate) fn expected_files(
+    parsed: &Parsed,
+    ctx: &Ctx,
+    cwd: Option<&str>,
+) -> Option<Result<(String, Vec<ExpectedFile>), String>> {
+    if parsed.project {
+        return project_expected_files(parsed, ctx, cwd);
+    }
+    home_expected_files(parsed, ctx, cwd)
+}
+
+/// `collectHomeExpectedManagedFiles`: the files the dry run of the profile would write under
+/// the home folder.
+fn home_expected_files(
+    parsed: &Parsed,
+    ctx: &Ctx,
+    cwd: Option<&str>,
+) -> Option<Result<(String, Vec<ExpectedFile>), String>> {
+    if parsed.path.contains('\u{FFFD}') {
+        return None;
+    }
+    let root = crate::health::resolve_home_root_in(ctx.env);
+    let profile = parsed.profile.as_str();
+    // Clearing the global profile only removes files.
+    if profile == CLEARED_GLOBAL_PROFILE_NAME {
+        return Some(Ok((root, Vec::new())));
+    }
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, profile).ok()? else {
+        return Some(Err(missing(profile)));
+    };
+    if !is_profile(&plugin) {
+        return Some(Err(not_a_profile(&plugin)));
+    }
+    let options = ProfileApplyOptions {
+        harness: parsed.harness.as_deref(),
+        conflict_policy: ConflictPolicy::Replace,
+        pull: Some(false),
+        any_plugin: false,
+        force_unicode: false,
+        force_remove: false,
+        pin_skill_emits: Some(false),
+        merge_live_skill_markdown: Some(false),
+        plan_plugin_folders: false,
+        cwd: cwd?,
+    };
+    match dry_run_profile(&mctx, profile, &options, &mut Vec::new()) {
+        Ok(run) => Some(Ok((root, unique_files(run.expected_files.iter())?))),
+        Err(ProfileApplyError::Thrown { message, .. }) => Some(Err(message)),
+        Err(ProfileApplyError::Held(_)) => None,
+    }
+}
+
+fn missing(profile: &str) -> String {
+    format!("missing plugin \"{profile}\"")
+}
+
+fn is_profile(plugin: &plugin_model_rs::Plugin) -> bool {
+    plugin.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG)
+}
+
+fn not_a_profile(plugin: &plugin_model_rs::Plugin) -> String {
+    format!("plugin \"{}\" is not tagged as a profile", plugin.name)
+}
+
+/// `uniqueExpectedFiles`: the first file for each path.
+fn unique_files<'a>(generated: impl Iterator<Item = &'a Value>) -> Option<Vec<ExpectedFile>> {
+    let mut files: Vec<ExpectedFile> = Vec::new();
+    for file in generated {
+        let text = |key: &str| file.get(key).and_then(Value::as_str);
+        let (path, content) = (text("path")?, text("content")?);
+        if !files.iter().any(|f| f.path == path) {
+            files.push(ExpectedFile {
+                path: path.to_owned(),
+                content: content.to_owned(),
+                base64: text("encoding") == Some("base64"),
+            });
+        }
+    }
+    Some(files)
+}
 
 /// The expected files of a project (`collectExpectedManagedFiles`, project scope): `Ok((root,
 /// files))`, none where no harness is detected (or `harness` filters them all out) or for
@@ -316,43 +420,17 @@ pub(crate) fn project_expected_files(
     }
     let profile = parsed.profile.as_str();
     let is_empty_builtin = profile == CLEARED_GLOBAL_PROFILE_NAME;
-    // The home scope ignores `projectPath`; the project scope always has one.
-    let root = match (parsed.project, &parsed.project_path) {
-        // `collectHomeExpectedManagedFiles`: the `empty` dry run is held.
-        (false, _) if is_empty_builtin => return None,
-        (false, _) => None,
-        (true, Some(path)) if path.starts_with('/') => Some(db_rs::paths::posix_resolve("/", path)),
-        (true, _) => return None,
+    let root = match &parsed.project_path {
+        Some(path) if path.starts_with('/') => db_rs::paths::posix_resolve("/", path),
+        _ => return None,
     };
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
     let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, profile).ok()? else {
-        return Some(Err(format!("missing plugin \"{profile}\"")));
+        return Some(Err(missing(profile)));
     };
-    let is_profile = plugin.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
-    if !is_profile && (root.is_none() || !is_empty_builtin) {
-        return Some(Err(format!(
-            "plugin \"{}\" is not tagged as a profile",
-            plugin.name
-        )));
-    }
-    // The home scope's `applyProfilePlugin` dry run is held.
-    let root = root?;
-    // `snapshotPreviousPaths` runs on every project branch and can throw; a stored snapshot holds.
-    let identity = resolve_project_identity("/", &root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
-    let project = match find_project_for_root(&mctx, &identity)?.ok()? {
-        Some(project) => Some(project),
-        None => models_rs::project::get_project_by_local_path(&mctx, "/", &root).ok()?,
-    };
-    if let Some(project) = project
-        && models_rs::snapshot::get_latest_snapshot(&mctx, &project.id)
-            .ok()?
-            .is_some()
-    {
-        return None;
+    if !is_profile(&plugin) && !is_empty_builtin {
+        return Some(Err(not_a_profile(&plugin)));
     }
     let platforms: Vec<String> = harness_rs::scanner::detect_platforms(&root)
         .into_iter()
@@ -387,15 +465,7 @@ pub(crate) fn project_expected_files(
     let generated =
         serializers_rs::applier::generate_files(&mctx, &material, &platforms, &root, &options)
             .ok()?;
-    // `uniqueExpectedFiles`: the first file for each path.
-    let mut files: Vec<ExpectedFile> = Vec::new();
-    for file in generated.iter().flat_map(|result| &result.files) {
-        let text = |key: &str| file.get(key).and_then(serde_json::Value::as_str);
-        let (path, content) = (text("path")?, text("content")?);
-        if !files.iter().any(|(p, _)| p == path) {
-            files.push((path.to_owned(), content.to_owned()));
-        }
-    }
+    let files = unique_files(generated.iter().flat_map(|result| &result.files))?;
     Some(Ok((root, files)))
 }
 
@@ -412,6 +482,9 @@ pub(crate) fn project_root_without_expected_files(
         Err(warning) if warning.starts_with("Missing local plugin dependency ") => return None,
         Err(warning) => return Some(Err(warning)),
     };
+    if has_stored_snapshot(&root, ctx)? {
+        return None;
+    }
     let detected = harness_rs::scanner::detect_platforms(&root)
         .into_iter()
         .any(|id| parsed.harness.as_deref().is_none_or(|h| h == id));
@@ -419,6 +492,26 @@ pub(crate) fn project_root_without_expected_files(
         return None;
     }
     Some(Ok(root))
+}
+
+/// Whether `snapshotPreviousPaths` has a snapshot to read for the project at `root`. A project
+/// folder with a git `origin` holds.
+fn has_stored_snapshot(root: &str, ctx: &Ctx) -> Option<bool> {
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let identity = resolve_project_identity("/", root);
+    if matches!(identity, Identity::Origin { .. }) {
+        return None;
+    }
+    let project = match find_project_for_root(&mctx, &identity)?.ok()? {
+        Some(project) => Some(project),
+        None => models_rs::project::get_project_by_local_path(&mctx, "/", root).ok()?,
+    };
+    let Some(project) = project else {
+        return Some(false);
+    };
+    let snapshot = models_rs::snapshot::get_latest_snapshot(&mctx, &project.id).ok()?;
+    Some(snapshot.is_some())
 }
 
 /// `applyResourceScope`: the expected and current text cut down to the resource when the file

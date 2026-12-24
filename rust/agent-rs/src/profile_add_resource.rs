@@ -11,10 +11,8 @@
 //! skill mirror of a commit).
 //!
 //! Held (`None`, the original answers), all before the first write or inside a transaction that a
-//! hold rolls back: a skill mirror file that does not open for writing, a commit by `path` alone that `resourceKeyFromManagedPath` does not map (the
-//! aggregate config commit is not ported), a `path` the map would lower with a code point whose
-//! lowercase may differ from the original's, a commit whose scan finds nothing
-//! for an instruction named by `path` (the file fallback), a stack or composition that fails
+//! hold rolls back: a skill mirror file that does not open for writing, a `path` the map would
+//! lower with a code point whose lowercase may differ from the original's, a stack or composition that fails
 //! other than a missing local dependency, a relative project path or HOME, a name
 //! `decodeURIComponent` rejects, U+FFFD in a string the request sends or the scan finds, a scan,
 //! `profileOwnedPaths` or `persistScanResults` that holds, metadata the not-staged fingerprint
@@ -245,11 +243,13 @@ pub(crate) fn handle_profile_commit_resource(
     if (kind.is_empty() || name.is_empty()) && lowercase_may_differ(&path) {
         return None;
     }
-    // `commitManagedPathFromLive` maps the path before anything else; an unmapped one goes to
-    // the aggregate config commit or its refusal (not ported).
+    // `commitManagedPathFromLive` maps the path before anything else; an unmapped one is a file
+    // that holds several resources, or refused.
     let path_alone = kind.is_empty() && name.is_empty();
     let (kind, name) = if path_alone {
-        let (kind, name) = resource_key_from_managed_path(&path, "")?;
+        let Some((kind, name)) = resource_key_from_managed_path(&path, "") else {
+            return commit_file_response(&input, ctx, &path);
+        };
         // A cut inside a surrogate pair: the original keeps the lone surrogate.
         if name.contains('\u{FFFD}') {
             return None;
@@ -289,6 +289,163 @@ pub(crate) fn handle_profile_commit_resource(
             Some(Response::json(200, &body))
         }
         Err(message) => Some(bad_request("commit_resource_failed", Some(&message))),
+    }
+}
+
+/// The answer to a commit of a whole file, in one transaction.
+fn commit_file_response(input: &Input, ctx: &Ctx, path: &str) -> Option<Response> {
+    if !serializers_rs::materialize::is_source_bound_commit_path(path) {
+        let message = format!("Cannot map path to a resource for commit: {path}");
+        return Some(bad_request("commit_resource_failed", Some(&message)));
+    }
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let tx = db.conn.unchecked_transaction().ok()?;
+    let resources = match commit_file(input, ctx, &mctx, path)? {
+        Ok(resources) => resources,
+        // Dropping the transaction leaves the library as it was.
+        Err(message) => return Some(bad_request("commit_resource_failed", Some(&message))),
+    };
+    tx.commit().ok()?;
+    Some(Response::json(
+        200,
+        &json!({ "resource": resources.first(), "resources": resources }),
+    ))
+}
+
+/// `commitAggregateConfigFromLive`: every resource the live file holds goes into the library and
+/// the profile, and the profile drops those bound to the file that it no longer holds.
+fn commit_file(
+    input: &Input,
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    path: &str,
+) -> Option<Thrown<Vec<Value>>> {
+    let profile = match profile_for(input, mctx)? {
+        Ok(profile) => profile,
+        Err(message) => return Some(Err(message)),
+    };
+    let origin = match origin_for(input, ctx)? {
+        Ok(origin) => origin,
+        Err(message) => return Some(Err(message)),
+    };
+    let scanned = match scan(input, mctx, &origin, None)? {
+        Ok(scanned) => scanned,
+        Err(message) => return Some(Err(message)),
+    };
+    let bound = |source: Option<&str>| {
+        serializer_services_rs::mcp_target::source_matches_managed_path(source, path, &origin)
+    };
+    let committable = |kind: &str| is_material(kind) || kind == "plugin";
+    let live_key = |r: &Resource| {
+        if r.resource_type != "plugin" {
+            return format!("{}:{}:{}", r.resource_type, r.namespace, r.name);
+        }
+        if r.origin_ref.is_empty() {
+            return format!("plugin:{}:{}", r.namespace, r.name);
+        }
+        format!("plugin:{}", r.origin_ref)
+    };
+    let matching = filter_results(scanned, |r| bound(r.get("source").and_then(Value::as_str)));
+    if has_fffd([Some(Value::Array(flat(&matching)).to_string().as_str())]) {
+        return None;
+    }
+    let mut stack = match stack_resources(mctx, &profile)? {
+        Ok(stack) => stack,
+        Err(message) => return Some(Err(message)),
+    };
+    let mut live = Vec::new();
+    let mut committed = Vec::new();
+    if !matching.is_empty() {
+        let resolved = persist(mctx, &matching, &origin)?;
+        if let Err(message) = mark_dirty(mctx, &profile.id)? {
+            return Some(Err(message));
+        }
+        for resource in resolved {
+            if !committable(&resource.resource_type) {
+                continue;
+            }
+            live.push(live_key(&resource));
+            let attached = stack.iter().any(|r| {
+                r.resource_type == resource.resource_type
+                    && r.name == resource.name
+                    && r.namespace == resource.namespace
+            });
+            if !attached {
+                attach(mctx, &profile.id, &resource)?;
+            }
+            committed.push(contents(mctx, ctx, resource)?);
+        }
+        if committed.is_empty() {
+            return Some(Err(format!("Could not commit resources from: {path}")));
+        }
+        stack = match stack_resources(mctx, &profile)? {
+            Ok(stack) => stack,
+            Err(message) => return Some(Err(message)),
+        };
+    }
+    let gone = stack.iter().filter(|r| {
+        committable(&r.resource_type)
+            && bound(Some(r.source.as_str()))
+            && !live.contains(&live_key(r))
+    });
+    for (i, resource) in gone.enumerate() {
+        if i == 0
+            && let Err(message) = mark_dirty(mctx, &profile.id)?
+        {
+            return Some(Err(message));
+        }
+        plugin_model_rs::remove_resource_from_plugin(mctx, &profile.id, &resource.id).ok()?;
+    }
+    Some(Ok(committed))
+}
+
+/// The attached instruction with new content, as a local snapshot.
+fn update_instruction(
+    mctx: &models_rs::Ctx,
+    attached: Resource,
+    content: String,
+    origin: &str,
+) -> Option<Resource> {
+    let origin_ref = match attached.origin_ref.as_str() {
+        "" => origin.to_owned(),
+        origin_ref => origin_ref.to_owned(),
+    };
+    let input = models_rs::resource::UpsertResourceInput {
+        resource_type: attached.resource_type,
+        name: attached.name,
+        namespace: attached.namespace,
+        description: attached.description,
+        content,
+        metadata: attached.metadata,
+        source: attached.source,
+        origin_kind: "local_snapshot".to_owned(),
+        origin_ref,
+    };
+    models_rs::resource::upsert_resource(mctx, &input, Some(ConflictPolicy::Overwrite), None)
+        .ok()?;
+    models_rs::resource::find_resource_by_key(
+        mctx,
+        &input.resource_type,
+        &input.name,
+        &input.namespace,
+    )
+    .ok()?
+}
+
+/// The instruction file at `path`, which must be inside `origin` once links are followed.
+fn read_instruction(origin: &str, path: &str) -> Thrown<String> {
+    let full = db_rs::paths::posix_resolve(origin, &normalize_managed_path(path, Some(origin)));
+    let Ok(real) = std::fs::canonicalize(&full) else {
+        return Err(format!("Live file not found: {path}"));
+    };
+    let inside = std::fs::canonicalize(origin).is_ok_and(|root| real.starts_with(root));
+    if !inside {
+        return Err(format!("Path is outside the scope: {path}"));
+    }
+    match std::fs::read(&real) {
+        Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
+        Err(e) => Err(fs_layer_rs::node_error(&e, "open", &full)),
     }
 }
 
@@ -360,9 +517,17 @@ fn commit(
                 ))
     });
     if matching.is_empty() {
-        // The instruction fallback reads the file at `path` (not ported).
+        // An instruction the scan names otherwise: the file at `path` is its content.
         if !path.is_empty() && attached.resource_type == "instruction" {
-            return None;
+            let content = match read_instruction(&origin, path) {
+                Ok(content) => content,
+                Err(message) => return Some(Err(message)),
+            };
+            if let Err(message) = mark_dirty(mctx, &profile.id)? {
+                return Some(Err(message));
+            }
+            let updated = update_instruction(mctx, attached, content, &origin)?;
+            return Some(Ok((contents(mctx, ctx, updated)?, Vec::new())));
         }
         return Some(Err(format!("Resource not found on disk: {kind}:{name}")));
     }
@@ -850,13 +1015,6 @@ mod tests {
                 "add-all-resources",
                 r#"{"scope":"project","projectPath":"rel"}"#,
             ),
-            // Unmapped: the aggregate config commit or its refusal.
-            post(
-                "work",
-                "commit-resource",
-                r#"{"scope":"home","path":"~/.claude/CLAUDE.md"}"#,
-            ),
-            post("work", "commit-resource", r#"{"scope":"home","path":"x"}"#),
             // Lowercase the original may compute otherwise.
             post(
                 "work",
@@ -882,6 +1040,13 @@ mod tests {
         ];
         for (i, request) in held.iter().enumerate() {
             assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
+        }
+        assert_eq!(rows(&db), before);
+        // A path no resource is bound to, one that holds none, and one outside the home.
+        for (path, status) in [("x", 400), ("~/.claude/CLAUDE.md", 200), ("../x.md", 400)] {
+            let body = format!(r#"{{"scope":"home","path":"{path}"}}"#);
+            let answered = crate::handle(&post("work", "commit-resource", &body), &ctx).unwrap();
+            assert_eq!(answered.status, status, "{path}");
         }
         assert_eq!(rows(&db), before);
         let added = crate::handle(

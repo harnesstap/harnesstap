@@ -19,7 +19,7 @@ use std::path::Path;
 use serde_json::json;
 use serializers_rs::profile_owned_paths::normalize_managed_path;
 
-use crate::profile_file_diff::{failed, not_managed, parse_request, project_expected_files};
+use crate::profile_file_diff::{expected_files, failed, not_managed, parse_request};
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/restore-file$`: the still-encoded name.
@@ -41,18 +41,18 @@ pub(crate) fn handle_profile_restore_file(
     };
     // `process.cwd()` for the MCP server lookup in `generateFiles`, as `profile_file_diff` does.
     let cwd = crate::library_resource_files::process_cwd();
-    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
+    let (root, expected) = match expected_files(&parsed, ctx, cwd.as_deref())? {
         Ok(found) => found,
         Err(message) => return failed("restore_file_failed", message),
     };
     let requested = normalize_managed_path(&parsed.path, None);
-    let Some((path, content)) = expected.iter().find(|(path, _)| {
-        normalize_managed_path(path, Some(&root)) == requested
-            || normalize_managed_path(path, None) == requested
+    let Some(file) = expected.iter().find(|file| {
+        normalize_managed_path(&file.path, Some(&root)) == requested
+            || normalize_managed_path(&file.path, None) == requested
     }) else {
         return failed("restore_file_failed", not_managed(&parsed.path));
     };
-    let relative = normalize_managed_path(path, Some(&root));
+    let relative = normalize_managed_path(&file.path, Some(&root));
     let absolute = serializers_rs::js::join(&[&root, &relative]);
     if let Some(parent) = Path::new(&absolute).parent()
         && let Err(e) = std::fs::create_dir_all(parent)
@@ -60,7 +60,7 @@ pub(crate) fn handle_profile_restore_file(
         let message = fs_layer_rs::node_error(&e, "mkdir", &parent.to_string_lossy());
         return failed("restore_file_failed", message);
     }
-    if let Err(e) = std::fs::write(&absolute, content) {
+    if let Err(e) = std::fs::write(&absolute, file.bytes()) {
         let message = fs_layer_rs::node_error(&e, "open", &absolute);
         return failed("restore_file_failed", message);
     }
@@ -184,8 +184,6 @@ mod tests {
             format!(r#"{{"scope":"project","projectPath":"{dir}","path":"{path}"}}"#)
         };
         let held = [
-            post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
             // An MCP server of an installed plugin whose data folder would have to be made.
             post("pkg", &in_project(&claude, ".mcp.json")),
             // A stacked plugin's Claude Code plugin config with a `__proto__` plugin id.
@@ -193,8 +191,6 @@ mod tests {
             // Managed entry records rusqlite cannot read (a blob cell).
             post("mcp", &in_project(&blob, ".mcp.json")),
             post("mcp", &in_project(&lone, ".mcp.json")),
-            post("work", &in_project(&snap, "CLAUDE.md")),
-            post("work", &in_project(&origin, "CLAUDE.md")),
             post("work", &in_project("rel", "CLAUDE.md")),
             post("work", &in_project(&bare, "\u{FFFD}")),
             post(
@@ -207,11 +203,17 @@ mod tests {
             assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
         }
         // A detected harness with nothing in the profile has no expected files either.
-        for dir in [&bare, &claude] {
+        for dir in [&bare, &claude, &snap, &origin] {
             let answered =
                 crate::handle(&post("work", &in_project(dir, "CLAUDE.md")), &ctx).unwrap();
             assert_eq!(answered.status, 400);
         }
+        for name in ["work", "empty"] {
+            let body = r#"{"scope":"home","path":"../out.md"}"#;
+            let answered = crate::handle(&post(name, body), &ctx).unwrap();
+            assert_eq!(answered.status, 400, "{name}");
+        }
+        assert!(!root.join("out.md").exists());
         assert_eq!(
             std::fs::read_to_string(root.join("claude/CLAUDE.md")).unwrap(),
             "mine\n"
