@@ -400,7 +400,7 @@ fn holds_plugin(path: &str) -> JsResult<bool> {
 }
 
 /// `resolveMarketplacePluginDirectory(cacheDir, pluginName)`.
-fn marketplace_plugin_directory(cache: &str, plugin: &str) -> JsResult<Option<String>> {
+pub fn marketplace_plugin_directory(cache: &str, plugin: &str) -> JsResult<Option<String>> {
     for direct in [join(&[cache, "plugins", plugin]), join(&[cache, plugin])] {
         if is_dir(&direct) {
             return Ok(Some(direct));

@@ -1,7 +1,8 @@
 //! `checkPluginOrigins` and `updatePluginOrigins` (`services/plugin-origin-update.ts`) around
 //! their requests: [`plan_origins`] gives the rows that need none and the origins to ask,
-//! [`catalog_rows`] the rows of a catalog's answer, [`update_step`] what an update does with
-//! each row, and [`apply_catalog_origin`] stores a package (`services/plugin-origin-apply.ts`).
+//! [`catalog_rows`] the rows of a catalog's answer, [`fetched_rows`] those of a checkout,
+//! [`update_step`] what an update does with each row, and [`apply_origin`] stores a package
+//! (`services/plugin-origin-apply.ts`).
 
 use models_rs::Ctx;
 use models_rs::resource::{
@@ -228,13 +229,34 @@ pub fn catalog_rows(
     ask: &OriginAsk,
     latest: std::result::Result<&str, &str>,
 ) -> (Vec<OriginCheckRow>, Option<StampOrigin>) {
+    let latest = latest.map_err(|message| catalog_error(message, "check"));
+    let same = |latest: &str| ask.target.version == latest;
+    origin_rows(ask, latest, "catalog_version", same)
+}
+
+/// `compareGitSha`, then the rows of the plugins that share the origin: `sha` is the commit of
+/// the checkout, or why there is none, and `same` whether the checkout holds what the plugin
+/// does. It is asked only of a plugin without a stored commit.
+pub fn fetched_rows(
+    ask: &OriginAsk,
+    sha: std::result::Result<&str, String>,
+    same: impl FnOnce() -> bool,
+) -> (Vec<OriginCheckRow>, Option<StampOrigin>) {
+    origin_rows(ask, sha, "git_sha", |_| same())
+}
+
+fn origin_rows(
+    ask: &OriginAsk,
+    latest: std::result::Result<&str, String>,
+    kind: &str,
+    same: impl FnOnce(&str) -> bool,
+) -> (Vec<OriginCheckRow>, Option<StampOrigin>) {
     let locator = format_origin_locator(&ask.locator);
     let row =
         |plugin: &Plugin, status, message| check_row(plugin, locator.clone(), status, message);
     let latest = match latest {
         Ok(latest) => latest,
         Err(message) => {
-            let message = catalog_error(message, "check");
             let plugins = std::iter::once(&ask.target).chain(&ask.skipped);
             let rows = plugins.map(|p| row(p, "error", Some(&message))).collect();
             return (rows, None);
@@ -242,14 +264,14 @@ pub fn catalog_rows(
     };
     let stored = ask.target.origin_fingerprint.as_deref().unwrap_or("");
     let status = match stored {
-        "" if ask.target.version == latest => "current",
+        "" if same(latest) => "current",
         stored if stored == latest => "current",
         _ => "outdated",
     };
     let stamp = (stored.is_empty() && status == "current").then(|| StampOrigin {
         locator: locator.clone(),
         fingerprint: Some(latest.to_owned()),
-        fingerprint_kind: Some("catalog_version".to_owned()),
+        fingerprint_kind: Some(kind.to_owned()),
     });
     let mut rows = vec![OriginCheckRow {
         origin_version: Some(latest.to_owned()),
@@ -311,28 +333,21 @@ pub fn apply_failure_row(plugin: &Plugin, message: &str) -> OriginUpdateRow {
     update_row(plugin, "failed", Some(catalog_error(message, "update")))
 }
 
-/// `applyCheckedPluginOrigin` once the package of a catalog is read: the plugin holds
-/// `resources`, has the package's `version`, and `fingerprint`, the catalog's version of it. One
-/// savepoint: a failure leaves the plugin as it was. Returns the plugin as stored.
-pub fn apply_catalog_origin(
+/// `applyCheckedPluginOrigin` once the package is read: the plugin holds `resources`, has the
+/// package's `version`, and the origin of `stamp`. One savepoint: a failure leaves the plugin as
+/// it was. Returns the plugin as stored.
+pub fn apply_origin(
     ctx: &Ctx,
     plugin: &Plugin,
-    locator: &OriginLocator,
-    fingerprint: &str,
+    stamp: &StampOrigin,
     version: &str,
     resources: &[UpsertResourceInput],
 ) -> Result<Plugin> {
-    let locator = format_origin_locator(locator);
     transaction(ctx, || {
         assert_no_frozen_working_version(ctx, plugin, version)?;
-        replace_attachments(ctx, plugin, resources, &locator)?;
+        replace_attachments(ctx, plugin, resources, &stamp.locator)?;
         bump_plugin_working_version(ctx, &plugin.id, version)?;
-        let stamp = StampOrigin {
-            locator: locator.clone(),
-            fingerprint: Some(fingerprint.to_owned()),
-            fingerprint_kind: Some("catalog_version".to_owned()),
-        };
-        stamp_plugin_origin(ctx, &plugin.id, &stamp)?;
+        stamp_plugin_origin(ctx, &plugin.id, stamp)?;
         get_plugin_by_id(ctx, &plugin.id)?.ok_or_else(|| format!("Plugin not found: {}", plugin.id))
     })
 }

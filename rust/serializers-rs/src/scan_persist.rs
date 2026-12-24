@@ -103,6 +103,13 @@ fn normalized(
     })
 }
 
+/// The resources of one scan, as the update of a plugin's origin stores them.
+pub fn scanned_resources(scan: &Value) -> JsResult<Vec<UpsertResourceInput>> {
+    let resources = scan.get("resources").and_then(Value::as_array);
+    let input = |r| normalized(r, "", "marketplace_link", &|| Ok(String::new()));
+    resources.into_iter().flatten().map(input).collect()
+}
+
 /// `resourceDedupKey`.
 fn dedup_key(resource_type: &str, name: &str, namespace: &str) -> String {
     format!("{resource_type}:{name}:{namespace}")

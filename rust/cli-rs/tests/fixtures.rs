@@ -5564,17 +5564,13 @@ fn plugin_replace_runs_match_the_original() {
 const ORIGIN_STATES: [&str; 4] = ["synced", "cleared", "blank", "origin"];
 
 /// The same for `check`, `update`, `search` and the `layer` spelling, on plugins whose origin
-/// is in the library or on this machine. Handed back: `update` when its lock file exists, and
-/// a list with text other than printable ASCII.
+/// is in the library or on this machine.
 #[test]
 fn plugin_origin_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-origin-rs";
     let (handed_back, _) =
         replay_plugin_library(|state| ORIGIN_STATES.contains(&state), base, base);
-    assert_eq!(
-        handed_back,
-        ["plugin update nowhere", "plugin update --all --yes",]
-    );
+    assert_eq!(handed_back, [""; 0]);
 }
 
 /// The same for `editor`, on plugins with resources of every type. The runs are recorded on a
@@ -6780,7 +6776,14 @@ fn cluster_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // A checkout replaces the cached one as it is (ADR-033): the original leaves
+                // the `catalog.json` an earlier version had.
+                if matches!(run.state.as_str(), "gitcache" | "gitcreatecache")
+                    && let Some(files) = want["files"].as_object_mut()
+                {
+                    files.remove(".harnesstap/cache/sources/acme/skills/catalog.json");
+                }
                 let (want, after) = if hashes {
                     (without_hashes(&want), without_hashes(&after))
                 } else {

@@ -50,6 +50,7 @@ mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
 mod plugin_origin;
+mod plugin_origin_git;
 mod plugin_publish;
 mod plugin_pull;
 mod plugin_validate;
