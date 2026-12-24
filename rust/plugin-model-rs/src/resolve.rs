@@ -103,7 +103,30 @@ pub fn set_plugin_resource_override(
     overrides
         .resources
         .insert(resource_key.to_owned(), json!(winning_plugin_name));
-    let text = serde_json::to_string(&overrides).map_err(|e| e.to_string())?;
+    write_plugin_overrides(ctx, plugin_id, &overrides)
+}
+
+/// `setPluginVersionOverride`, or `clearPluginVersionOverride` for no `version`: a name without
+/// an override is then left as it is.
+pub fn set_plugin_version_override(
+    ctx: &Ctx,
+    plugin_id: &str,
+    name: &str,
+    version: Option<&str>,
+) -> Result<()> {
+    let mut overrides = get_plugin_overrides(ctx, plugin_id)?;
+    match version {
+        Some(version) => {
+            overrides.versions.insert(name.to_owned(), json!(version));
+        }
+        None if overrides.versions.shift_remove(name).is_none() => return Ok(()),
+        None => {}
+    }
+    write_plugin_overrides(ctx, plugin_id, &overrides)
+}
+
+fn write_plugin_overrides(ctx: &Ctx, plugin_id: &str, overrides: &PluginOverrides) -> Result<()> {
+    let text = serde_json::to_string(overrides).map_err(|e| e.to_string())?;
     ctx.db.run(
         "UPDATE plugins SET overrides = ?, updated_at = ? WHERE id = ?",
         [&text, &ctx.clock.now_iso(), plugin_id],
