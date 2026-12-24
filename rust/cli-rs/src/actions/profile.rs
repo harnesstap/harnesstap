@@ -48,7 +48,7 @@ use super::apply::on_conflict_error;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
-use super::mcp::{undriven, undriven_lines};
+use super::mcp::{shell_safe, undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::plugin::{Local, filter_local, find_local, show_named, strict_format, version_label};
 use super::plugin_pull::pull_profile;
@@ -531,6 +531,22 @@ struct Pulled<'a> {
     source: &'a str,
 }
 
+/// The answer to a run that pulled its profile and could not go on.
+fn not_applied(pulled: &Pulled, switch: bool) -> Printed {
+    let name = undriven(pulled.plugin_name);
+    let message = format!(
+        "Pulled profile {name} from {}, but did not apply it.",
+        undriven(pulled.source)
+    );
+    let verb = if switch { "switch" } else { "use" };
+    let next = format!("Run it again: ht profile {verb} {name}");
+    let hints: Vec<&str> = Some(next.as_str())
+        .filter(|_| shell_safe(pulled.plugin_name))
+        .into_iter()
+        .collect();
+    fail(&message, &hints)
+}
+
 /// `pullCommand` (`src/services/profile-use-target.ts`).
 fn pull_command(selector: &str) -> String {
     if selector.chars().any(emit_rs::js::is_space) {
@@ -595,7 +611,10 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
                         plugin_name: &profile.name,
                         source: &source,
                     };
-                    return use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
+                    let used =
+                        use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
+                    // The library holds it from here on: a run this port cannot finish says so.
+                    return used.or_else(|| Some(not_applied(&pulled, switch)));
                 }
                 Err((step, refusal)) => {
                     hints = refusal.hints.iter().map(|h| undriven_lines(h)).collect();

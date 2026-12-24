@@ -324,3 +324,33 @@ fn an_apply_that_is_handed_back_leaves_nothing_of_what_it_installed() {
     assert!(cli(&mut home, &args).is_some());
     assert!(skills(&home.dir) > 1);
 }
+
+#[test]
+fn a_pulled_profile_that_cannot_be_applied_here_says_so() {
+    let pinned = json!({ "name": "linter@market", "constraint": "*", "source": "marketplace" });
+    let needs = json!({ "extensions": { "com.harnesstap": { "dependencies": [pinned] } } });
+    let stub = json!({ package_url("solo"): package("solo", needs, json!({})) });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let args = ["profile", "use", "acme/tools/solo@1.4.0", "--harness"];
+    let args = [&args[..], &["claude-code"]].concat();
+    let out = cli(&mut home, &args).expect("answered: the library has changed");
+    assert!(
+        out.2 == 1
+            && out
+                .1
+                .contains("Pulled profile solo from acme/tools/solo@1.4.0, but")
+            && out.1.contains("ht profile use solo"),
+        "{out:?}"
+    );
+    assert_eq!(plugins(&home).as_array().unwrap().len(), 1);
+    assert_eq!(requests(&seen), [package_url("solo")]);
+    // Asked again, it is a profile of the library: nothing is pulled.
+    assert!(
+        cli(
+            &mut home,
+            &["profile", "use", "solo", "--harness", "claude-code"]
+        )
+        .is_none()
+    );
+    assert_eq!(requests(&seen).len(), 1);
+}
