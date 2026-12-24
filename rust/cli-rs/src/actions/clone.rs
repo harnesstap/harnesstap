@@ -7,7 +7,7 @@
 use std::env::VarError;
 use std::ffi::OsString;
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::channel;
@@ -356,6 +356,20 @@ impl Staged {
         &self.staging
     }
 
+    /// Copies the `catalog.json` of `target` into the checkout, which gets its own only when its
+    /// marketplace could be read. Only a file is copied, and only where the checkout has nothing.
+    pub(super) fn keep_catalog(&self) -> Option<()> {
+        let previous = Path::new(&self.target).join("catalog.json");
+        let next = Path::new(&self.staging).join("catalog.json");
+        let is_file = fs::symlink_metadata(&previous).is_ok_and(|m| m.is_file());
+        if !is_file || fs::symlink_metadata(&next).is_ok() {
+            return Some(());
+        }
+        let text = fs::read(&previous).ok()?;
+        let mut file = fs::File::create_new(&next).ok()?;
+        file.write_all(&text).ok()
+    }
+
     /// A hand-back: the staging folder, then each folder `mkdirSync` made, while it is empty.
     pub(super) fn discard(&self) {
         let staged = Path::new(&self.staging);
@@ -369,8 +383,7 @@ impl Staged {
         }
     }
 
-    /// The checkout replaces `target` through `.previous`, keeping the old `catalog.json`. The
-    /// catalog is copied into the staged checkout first, so nothing can fail once `target` has
+    /// The checkout replaces `target` through `.previous`: nothing can fail once `target` has
     /// moved but its rename back.
     pub(super) fn swap(&self) -> Option<()> {
         let (staged, target) = (Path::new(&self.staging), Path::new(&self.target));
@@ -378,11 +391,6 @@ impl Staged {
         let backup = Path::new(&backup);
         if backup.exists() {
             let _ = fs::remove_dir_all(backup).or_else(|_| fs::remove_file(backup));
-        }
-        let previous_catalog = target.join("catalog.json");
-        let next_catalog = staged.join("catalog.json");
-        if previous_catalog.exists() && !next_catalog.exists() {
-            fs::copy(&previous_catalog, &next_catalog).ok()?;
         }
         let moved = target.exists();
         if moved {

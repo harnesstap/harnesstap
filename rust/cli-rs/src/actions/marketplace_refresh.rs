@@ -93,7 +93,11 @@ impl Prepared {
 
     /// Replaces the cached copy. `None` when it could not, with the cached copy as it was.
     pub(super) fn commit(&self) -> Option<()> {
-        self.staged.as_ref().map_or(Some(()), Staged::swap)
+        let Some(staged) = &self.staged else {
+            return Some(());
+        };
+        staged.keep_catalog()?;
+        staged.swap()
     }
 }
 

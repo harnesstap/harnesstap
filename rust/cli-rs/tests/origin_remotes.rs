@@ -278,3 +278,59 @@ fn a_marketplace_that_is_not_known_is_an_error() {
         assert_eq!(failed["message"], message, "{failed}");
     }
 }
+
+#[test]
+fn a_checkout_is_put_in_place_as_it_is() {
+    let mut home = home();
+    let repo = repository(&home);
+    plugin(&repo, "1.1.0", "one");
+    write(repo.join("catalog.json"), "of the first commit");
+    commit(&repo);
+    hold(&home, &url(&repo));
+    assert_eq!(update(&mut home)["status"], "updated");
+
+    let outside = home.dir.join("outside.json");
+    std::fs::remove_file(repo.join("catalog.json")).unwrap();
+    symlink(&outside, repo.join("catalog.json")).unwrap();
+    plugin(&repo, "1.2.0", "two");
+    commit(&repo);
+    update(&mut home);
+    assert!(std::fs::symlink_metadata(&outside).is_err());
+}
+
+/// The cached package keeps its content when a link of the new one is not kept inside it.
+#[test]
+fn a_cached_package_only_gets_links_that_stay_in_it() {
+    for (link, kept) in [
+        ("a/SKILL.md", true),
+        ("nowhere", false),
+        ("../../../x", false),
+    ] {
+        let mut home = home();
+        let repo = repository(&home);
+        let source = repo.join("plugins/solo");
+        plugin(&source, "1.1.0", "one");
+        symlink(link, source.join("skills/link.md")).unwrap();
+        let listed =
+            json!({ "name": "shop", "plugins": [{ "name": "solo", "source": "./plugins/solo" }] });
+        let manifest = repo.join(".claude-plugin/marketplace.json");
+        write(manifest, &listed.to_string());
+        commit(&repo);
+        let entry = json!({ "name": "shop", "url": url(&repo), "platforms": ["claude-code"] });
+        let config = json!({ "plugins": { "marketplaces": [entry] } }).to_string();
+        write(home.dir.join(".harnesstap/config.jsonc"), &config);
+        hold(&home, "solo@shop");
+        let package = home
+            .dir
+            .join(".harnesstap/cache/packages/host-plugin/shop/solo/1.1.0");
+        plugin(&package, "1.1.0", "stale");
+
+        let done = update(&mut home);
+        let skill = std::fs::read_to_string(package.join("skills/a/SKILL.md")).unwrap();
+        assert_eq!(skill.contains("one"), kept, "{link}: {done}");
+        let linked = std::fs::symlink_metadata(package.join("skills/link.md"));
+        assert_eq!(linked.is_ok(), kept, "{link}: {done}");
+        let beside = std::fs::read_dir(package.parent().unwrap()).unwrap();
+        assert_eq!(beside.count(), 1, "{link}");
+    }
+}

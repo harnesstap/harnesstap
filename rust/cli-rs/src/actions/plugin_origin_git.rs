@@ -394,6 +394,7 @@ fn refresh_host_copy(
     let (next, previous) = (beside(""), beside(".previous"));
     let _ = fs::remove_dir_all(&next);
     let swapped = copy_tree(source, &next)
+        .and_then(|()| links_stay_inside(&fs::canonicalize(&next)?, &next))
         .and_then(|()| fs::rename(cached, &previous))
         .and_then(|()| {
             fs::rename(&next, cached).inspect_err(|_| {
@@ -439,6 +440,24 @@ fn same_tree(a: &Path, b: &Path) -> std::io::Result<bool> {
         }
     }
     Ok(true)
+}
+
+/// An error when a link under `dir` is absolute, leads nowhere or leads out of `root`.
+fn links_stay_inside(root: &Path, dir: &Path) -> std::io::Result<()> {
+    for entry in package_entries(dir)? {
+        let (kind, path) = (entry.file_type()?, entry.path());
+        if kind.is_dir() {
+            links_stay_inside(root, &path)?;
+        } else if kind.is_symlink()
+            && (fs::read_link(&path)?.is_absolute()
+                || !fs::canonicalize(&path).is_ok_and(|to| to.starts_with(root)))
+        {
+            let name = entry.file_name();
+            let message = format!("the link {} leaves the package", name.to_string_lossy());
+            return Err(std::io::Error::other(message));
+        }
+    }
+    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
