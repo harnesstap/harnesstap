@@ -10,8 +10,8 @@ use std::path::Path;
 use apm_import_rs::project_plugin::resolve_expected_plugin_name;
 use apm_rs::executable_trust as trust;
 use apm_rs::project_config::{
-    ProfileSource, ProjectConfig, ProjectProfileEntry, ResolvedProjectConfig, find_project_config, get_profile_entry,
-    resolve_profile_environment,
+    ProfileSource, ProjectConfig, ProjectProfileEntry, ResolvedProjectConfig, find_project_config,
+    get_profile_entry, resolve_profile_environment,
 };
 use db_rs::paths::harnesstap_dir;
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
