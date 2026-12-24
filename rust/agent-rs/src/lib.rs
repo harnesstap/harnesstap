@@ -546,9 +546,8 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
             library_resource_edit::handle_library_resource_edit(request, path, ctx)?
         }
         ("POST", "/v1/migrate/resolve-order") => resolve_order::handle_resolve_order(request, ctx)?,
-        (_, path) if path.starts_with("/v1/updates") => {
-            updates::handle_updates(request, path, ctx)?
-        }
+        (_, path) if path.starts_with("/v1/updates") => updates::handle_updates(request, path, ctx)
+            .unwrap_or_else(|| Response::json(404, &json!({ "error": "not_found" }))),
         ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx),
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx),
         ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx),

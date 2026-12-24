@@ -20,6 +20,7 @@ use crate::library_resource_files::decode_uri_component;
 use crate::status::upstream_check_summary;
 use crate::{Ctx, Request, Response};
 
+/// `None` for a path or a method that is not one of these routes.
 pub(crate) fn handle_updates(request: &Request, pathname: &str, ctx: &Ctx) -> Option<Response> {
     let rest = pathname.strip_prefix("/v1/updates")?;
     let auth = || require_agent_bearer_auth(request, ctx.token);
@@ -191,6 +192,19 @@ fn list_updates(mctx: &models_rs::Ctx) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use crate::test_support::Home;
+
+    #[test]
+    fn other_update_paths_are_not_found() {
+        let home = crate::test_support::Home::new("updates-paths");
+        for (method, path) in [
+            ("GET", "/v1/updates/other"),
+            ("GET", "/v1/updates/check/"),
+            ("POST", "/v1/updates"),
+            ("DELETE", "/v1/updates/check"),
+        ] {
+            assert_eq!(home.call(method, path, ""), Some(404), "{method} {path}");
+        }
+    }
 
     #[test]
     fn a_requested_check_is_one_job_until_it_ends() {
