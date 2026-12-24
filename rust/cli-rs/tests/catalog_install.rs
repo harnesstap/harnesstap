@@ -75,7 +75,7 @@ fn a_plugin_is_pulled_with_what_it_depends_on() {
     let (mut home, seen) = connected(&json!([]), &stub);
     let out = cli(&mut home, &args).expect("answered");
     assert_eq!(out.2, 0, "{out:?}");
-    let line = "Installed plugin solo from acme/tools/solo\n";
+    let line = "Installed plugin solo from acme/tools/solo@1.4.0\n";
     assert!(out.0.contains(line), "{out:?}");
     assert_eq!(
         plugins(&home),
@@ -266,7 +266,8 @@ fn a_missing_profile_is_pulled_before_it_is_used() {
     .expect("answered");
     assert_eq!(out.2, 0, "{out:?}");
     assert!(
-        out.0.contains("Pulled profile solo from acme/tools/solo\n"),
+        out.0
+            .contains("Pulled profile solo from acme/tools/solo@1.4.0\n"),
         "{out:?}"
     );
     assert!(
@@ -277,7 +278,7 @@ fn a_missing_profile_is_pulled_before_it_is_used() {
     );
     let out = cli(&mut home, &["profile", "use", "acme/tools/gone@1.4.0"]).expect("answered");
     assert!(
-        out.2 == 1 && out.1.contains("pulling acme/tools/gone failed"),
+        out.2 == 1 && out.1.contains("pulling acme/tools/gone@1.4.0 failed"),
         "{out:?}"
     );
 }

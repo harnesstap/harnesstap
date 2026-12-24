@@ -144,6 +144,9 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         None,
         "No profile plugins found.",
     ));
+    if let Some(remote) = remote {
+        remote.print(ctx, &mut out, Some(profiles.len()));
+    }
     Some(out)
 }
 

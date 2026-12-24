@@ -4,6 +4,7 @@
 //! one transaction. A dependency that fails leaves the plugins stored before it: the next pull
 //! goes on from there. Several matches for a bare name are an error on a terminal too.
 
+use std::cmp::Reverse;
 use std::collections::{HashSet, VecDeque};
 
 use apm_bundle_rs::ap_import::{ImportApPackageOptions, import_ap_package_files};
@@ -32,6 +33,7 @@ use super::harness::ctx as model_ctx;
 use super::mcp::{shell_safe, undriven, undriven_lines};
 use super::plugin_write::danger;
 use super::remote::{public_enabled, scope_orgs, with_catalog};
+use super::resource::parse_iso_ms;
 use super::scan::library;
 use super::{Ctx, Format, Printed, opt_str, output_format, print_json};
 use crate::catalog_config::CatalogConfig;
@@ -137,6 +139,8 @@ fn published(selector: &str, given: &Given) -> Result<Remote, String> {
 struct Row {
     remote: Remote,
     name: String,
+    /// When it was last updated, 0 when unknown.
+    updated: i64,
     /// How private the catalog is: the more private one of two equal rows is kept.
     rank: usize,
 }
@@ -166,6 +170,7 @@ fn row(plugin: &Value) -> Option<Row> {
     let kind = text("visibility").unwrap_or("public");
     Some(Row {
         name: text("name").unwrap_or(&slug).to_owned(),
+        updated: text("updatedAt").and_then(parse_iso_ms).unwrap_or(0),
         remote: Remote {
             org: text("orgSlug")?.to_owned(),
             catalog: text("catalogSlug").unwrap_or("default").to_owned(),
@@ -176,7 +181,8 @@ fn row(plugin: &Value) -> Option<Row> {
     })
 }
 
-/// The one plugin of `rows` whose slug or name is `name`.
+/// The one plugin of `rows` whose slug or name is `name`, in any case. Several are listed with the
+/// closest slug first, then the latest updated.
 fn pick(
     selector: &str,
     name: &str,
@@ -184,7 +190,7 @@ fn pick(
     rows: &[Value],
 ) -> Result<Remote, Refusal> {
     let wanted = trim(name).to_lowercase();
-    let same = |text: &str| trim(text).to_lowercase() == wanted;
+    let same = |text: &str| text.to_lowercase() == wanted;
     let mut found: Vec<Row> = Vec::new();
     for row in rows.iter().filter_map(row) {
         if !same(&row.remote.slug) && !same(&row.name) {
@@ -199,7 +205,14 @@ fn pick(
             None => found.push(row),
         }
     }
-    found.sort_by_key(|r| (!same(&r.remote.slug), r.remote.key()));
+    found.sort_by_cached_key(|r| {
+        let slug = r.remote.slug.to_lowercase();
+        let far = [slug == wanted, slug.starts_with(&wanted)];
+        let far = far.iter().position(|near| *near).unwrap_or(2);
+        // As localeCompare does: lower case first.
+        let cased = Reverse(r.remote.slug.clone());
+        (far, Reverse(r.updated), slug, cased)
+    });
     match found.as_slice() {
         [] => Err(Refusal {
             message: format!("Plugin not found: {selector}"),
@@ -540,10 +553,6 @@ pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .iter()
         .find(|a| !a.starts_with('-'))
         .is_some_and(|a| a == "profile");
-    let format = match output_format(call) {
-        Ok(format) => format,
-        Err(printed) => return Some(printed),
-    };
     let selector = call
         .args
         .first()
@@ -555,12 +564,17 @@ pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         catalog: option("catalog"),
         version: option("version"),
     };
-    // Refused before the catalog is asked.
-    if let Err(message) = parse_plugin_selector(selector) {
-        return Some(refused(&message.into()));
-    }
     let env = |n: &str| ctx.host.var(n);
     library(ctx, |db| {
+        let Ok(format) = output_format(call) else {
+            let given = opt_str(call, "format").unwrap_or_default();
+            let message = format!("Invalid --format value: {given}. Use human or json.");
+            return Some(refused(&message.into()));
+        };
+        // Refused before the catalog is asked.
+        if let Err(message) = parse_plugin_selector(selector) {
+            return Some(refused(&message.into()));
+        }
         let mctx = model_ctx(db, &env);
         let mut left_out = Vec::new();
         let mut refusal = None;
@@ -754,18 +768,24 @@ pub(super) fn pull_profile(
             left_out: Vec::new(),
         };
         let plugin = install(&mut source, &remote, None, true).map_err(|message| {
-            let hint = format!("Pull it first: ht profile pull {}", remote.short());
+            // formatCanonicalPublishedSelectorWithVersion
+            let asked = match &remote.version {
+                Some(version) => format!("{}@{version}", remote.key()),
+                None => remote.key(),
+            };
+            let hint = format!("Pull it first: ht profile pull {asked}");
             let refusal = Refusal {
                 message,
                 hints: Some(hint)
-                    .filter(|_| shell_safe(&remote.short()))
+                    .filter(|_| shell_safe(&asked))
                     .into_iter()
                     .collect(),
             };
-            failure = Some((format!("pulling {}", remote.short()), refusal));
+            failure = Some((format!("pulling {asked}"), refusal));
             String::new()
         })?;
-        Ok((plugin, remote.short()))
+        let source = label(&plugin);
+        Ok((plugin, source))
     });
     done.map_err(|message| failure.unwrap_or_else(|| (lookup(), message.into())))
 }
