@@ -332,10 +332,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 ctx,
             )
         }
-        ("POST", "/v1/migrate/export") => migrate::handle_migrate_export(request, ctx)?,
-        ("POST", "/v1/migrate/import") => migrate::handle_migrate_import(request, ctx)?,
+        ("POST", "/v1/migrate/export") => migrate::handle_migrate_export(request, ctx),
+        ("POST", "/v1/migrate/import") => migrate::handle_migrate_import(request, ctx),
         ("POST", "/v1/migrate/detect-import-scope") => {
-            migrate::handle_migrate_detect_import_scope(request, ctx)?
+            migrate::handle_migrate_detect_import_scope(request)
         }
         ("POST", "/v1/open-path") => open_path::handle_open_path(request, ctx),
         ("POST", "/v1/recovery/run") => recovery_run::handle_recovery_run(request, ctx)?,

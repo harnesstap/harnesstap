@@ -153,6 +153,21 @@ fn project_child_tables(ctx: &Ctx) -> rusqlite::Result<Vec<(String, Vec<String>)
     Ok(tables)
 }
 
+/// Copies the database to `backups/` and answers the copy's path. Not inside a transaction
+/// (`VACUUM`).
+pub fn back_up_library(ctx: &Ctx, reason: &str) -> Result<String> {
+    let dir = db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(ctx.env), "backups"]);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't create {dir}: {e}"))?;
+    let stamp = ctx.clock.now_iso().replace(['-', ':'], "");
+    let stamp = stamp.split('.').next().unwrap_or("");
+    let file = format!("{dir}/harnesstap-{stamp}Z-{}-{reason}.db", ctx.ids.ulid());
+    ctx.db
+        .conn
+        .execute("VACUUM INTO ?", [&file])
+        .map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
 /// `migratePathProjectToOrigin`: the history of a folder that has a git origin by now goes to
 /// the origin's project. The database is copied to `backups/` first; without a copy, or with an
 /// error, nothing changes. Not for a call inside a transaction (`VACUUM`).
@@ -166,18 +181,7 @@ pub fn move_project_to_origin(
     if git_origin.is_empty() || get_project_by_local_id(ctx, local_id)?.is_none() {
         return Ok(());
     }
-    let dir = db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(ctx.env), "backups"]);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't create {dir}: {e}"))?;
-    let stamp = ctx.clock.now_iso().replace(['-', ':'], "");
-    let stamp = stamp.split('.').next().unwrap_or("");
-    let file = format!(
-        "{dir}/harnesstap-{stamp}Z-{}-before-project-origin.db",
-        ctx.ids.ulid()
-    );
-    ctx.db
-        .conn
-        .execute("VACUUM INTO ?", [&file])
-        .map_err(|e| e.to_string())?;
+    back_up_library(ctx, "before-project-origin")?;
     let tx = ctx
         .db
         .conn

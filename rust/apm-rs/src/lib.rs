@@ -19,6 +19,7 @@ pub mod plugin_lookup;
 pub mod policy;
 pub mod project_config;
 pub mod skill_auxiliary;
+pub mod tar_archive;
 pub mod targets;
 pub mod unicode_scan;
 pub mod zip_archive;

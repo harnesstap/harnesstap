@@ -192,7 +192,7 @@ fn write_json(path: &str, data: &Value) -> std::io::Result<()> {
 }
 
 /// `mkdtempSync(prefix)`: six random characters, mode 0700.
-fn mkdtemp(prefix: &str) -> std::io::Result<String> {
+pub(crate) fn mkdtemp(prefix: &str) -> std::io::Result<String> {
     use std::hash::{BuildHasher, RandomState};
     use std::os::unix::fs::DirBuilderExt;
     const CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

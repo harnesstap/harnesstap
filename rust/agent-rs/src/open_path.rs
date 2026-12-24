@@ -137,7 +137,12 @@ pub(crate) fn handle_open_path(request: &Request, ctx: &Ctx) -> Response {
         _ => None,
     };
     let reveal = matches!(body.get("reveal"), Some(JsonValue::Bool(true)));
-    let (selector, hint, path) = (string("selector"), string("pathHint"), string("path"));
+    let (selector, path) = (string("selector"), string("path"));
+    // As it came: a message shows it.
+    let hint = match body.get("pathHint") {
+        Some(JsonValue::String(hint)) if !trim(hint).is_empty() => Some(hint.as_str()),
+        _ => None,
+    };
     if selector.is_none() && path.is_none() {
         return Response::json(
             400,
@@ -191,7 +196,7 @@ fn resolve(
                     return Err(format!("Ambiguous resource selector: {selector}"));
                 }
             };
-            resource_file(&mctx, &resource, hint, (&home, &cwd, &dir))?
+            resource_file(&mctx, &resource, hint.map(trim), (&home, &cwd, &dir))?
         }
         (None, Some(path)) if reveal || Path::new(&expand(path, &home, &cwd)).is_dir() => {
             path.to_owned()

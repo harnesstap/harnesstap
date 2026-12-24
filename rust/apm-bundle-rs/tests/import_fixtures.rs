@@ -273,6 +273,7 @@ fn imports_match_the_original() {
                         rename: step["opts"]["as"].as_str(),
                         origin: step["opts"]["origin"].as_str(),
                         skip_install: step["opts"]["installPackage"] == false,
+                        ..Default::default()
                     };
                     let before = state(false);
                     let got = import_ap_package_files(&ctx, &package(&step["files"]), &options);

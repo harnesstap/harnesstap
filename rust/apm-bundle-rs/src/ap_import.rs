@@ -55,6 +55,8 @@ pub struct ImportApPackageOptions<'a> {
     pub origin: Option<&'a str>,
     /// `installPackage: false`: no copy in the install cache.
     pub skip_install: bool,
+    /// An embedded package whose name and version the library has is left as it is there.
+    pub keep_existing: bool,
 }
 
 /// What [`import_ap_package_files`] did.
@@ -141,6 +143,8 @@ struct Package {
     install: InstallPlan,
     /// By folder name under `com.harnesstap/embedded/`.
     embedded: Vec<(String, Package)>,
+    /// The library has it: not written.
+    kept: bool,
 }
 
 impl Package {
@@ -149,10 +153,31 @@ impl Package {
         self.parsed.stricter || self.embedded.iter().any(|(_, child)| child.stricter())
     }
 
+    /// Marks the embedded packages that the library or this import has already.
+    fn keep_existing(&mut self, seen: &mut Vec<(String, String)>) {
+        seen.push((self.name.clone(), self.parsed.version.clone()));
+        for (_, child) in &mut self.embedded {
+            child.kept = seen
+                .iter()
+                .any(|(name, version)| *name == child.name && *version == child.parsed.version);
+            if !child.kept {
+                child.keep_existing(seen);
+            }
+        }
+    }
+
+    /// The embedded packages to write.
+    fn new_embedded(&self) -> impl Iterator<Item = &Package> {
+        self.embedded
+            .iter()
+            .map(|(_, child)| child)
+            .filter(|child| !child.kept)
+    }
+
     /// Refuses a link in the way of any install of this import. Before [`Self::plan_installs`],
     /// so a hold there cannot hide one from the caller.
     fn check_links(&self, ctx: &Ctx) -> R<()> {
-        for (_, child) in &self.embedded {
+        for child in self.new_embedded() {
             child.check_links(ctx)?;
         }
         let (name, version) = (&self.name, &self.parsed.version);
@@ -172,7 +197,7 @@ impl Package {
 
     /// Plans the install of this package, after those of the packages embedded in it.
     fn plan_installs(&mut self, ctx: &Ctx) -> R<()> {
-        for (_, child) in &mut self.embedded {
+        for (_, child) in self.embedded.iter_mut().filter(|(_, child)| !child.kept) {
             child.plan_installs(ctx)?;
         }
         self.install = plan_install(ctx, &self.name, &self.parsed.version, &self.files)?;
@@ -412,6 +437,7 @@ fn read_package(files: &ApPackageFiles, rename: Option<&str>, depth: usize) -> R
         parsed,
         install: InstallPlan::default(),
         embedded,
+        kept: false,
     })
 }
 
@@ -526,7 +552,7 @@ fn fill(
             set_plugin_resource_harness_scope(ctx, &plugin.id, &resource.id, &scope)?;
         }
     }
-    for (_, child) in &package.embedded {
+    for child in package.new_embedded() {
         let row = create(ctx, child, origin).map_err(|e| e.message())?;
         fill(ctx, &row, child, origin, true)?;
     }
@@ -566,9 +592,8 @@ fn write_installs(package: &Package, created: &mut CreatedFiles) -> Result<(), S
             .map_err(|e| format!("{}: {e}", file.path))?;
     }
     package
-        .embedded
-        .iter()
-        .try_for_each(|(_, child)| write_installs(child, created))
+        .new_embedded()
+        .try_for_each(|child| write_installs(child, created))
 }
 
 /// `importApPackageFiles(files, options)`. Works inside a caller's transaction too; a caller
@@ -584,6 +609,11 @@ pub fn import_ap_package_files(
         e => e,
     })?;
     let stricter = package.stricter();
+    if options.keep_existing {
+        let plugins = plugin_model_rs::list_plugins(ctx).map_err(held)?;
+        let mut seen = plugins.into_iter().map(|p| (p.name, p.version)).collect();
+        package.keep_existing(&mut seen);
+    }
     write_package(ctx, &mut package, options).map_err(|e| match e {
         BundleError::Held(reason) if stricter => refused(reason),
         e => e,
