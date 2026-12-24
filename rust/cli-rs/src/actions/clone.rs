@@ -48,13 +48,13 @@ const CHILD_ENV: &[&str] = &[
 ];
 
 /// `resolveGithubAccessToken().token`: the environment, a usable `github-session.json`, then
-/// `gh auth token`. `None` hands back (a session file `JSON.parse` reads differently).
-pub(super) fn github_token(ctx: &Ctx) -> Option<Option<String>> {
+/// `gh auth token`.
+pub(super) fn github_token(ctx: &Ctx) -> Option<String> {
     for name in ["HARNESSTAP_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"] {
         if let Some(value) = ctx.host.var(name) {
             let value = trim(&value);
             if !value.is_empty() {
-                return Some(Some(value.to_owned()));
+                return Some(value.to_owned());
             }
         }
     }
@@ -62,7 +62,7 @@ pub(super) fn github_token(ctx: &Ctx) -> Option<Option<String>> {
     let path = db_rs::paths::posix_join(&[&dir, "github-session.json"]);
     if let Ok(bytes) = fs::read(&path) {
         let text = String::from_utf8_lossy(&bytes);
-        if let Ok(session) = js_json_rs::parse_bounded(&text)? {
+        if let Some(Ok(session)) = js_json_rs::parse_bounded(&text) {
             // `isSession`, then `sessionTokenUsable`.
             let token = match (session.get("clientId"), session.get("accessToken")) {
                 (Some(JsonValue::String(_)), Some(JsonValue::String(t))) if !t.is_empty() => {
@@ -76,11 +76,11 @@ pub(super) fn github_token(ctx: &Ctx) -> Option<Option<String>> {
                 .as_secs() as f64;
             let expired = matches!(session.get("accessTokenExpiresAt"), Some(JsonValue::Number(at)) if *at <= now + 30.0);
             if let Some(token) = token.filter(|_| !expired) {
-                return Some(Some(token.clone()));
+                return Some(token.clone());
             }
         }
     }
-    Some(gh_token(ctx))
+    gh_token(ctx)
 }
 
 /// `readGhCliToken`: `gh auth token` within 3 s.

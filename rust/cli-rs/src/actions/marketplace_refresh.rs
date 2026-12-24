@@ -45,8 +45,6 @@ pub(super) struct Prepared {
     pub(super) failure: Option<String>,
     /// The checkout to put in place, with its catalog when one was built.
     staged: Option<Staged>,
-    /// Whether [`Prepared::refuse`] dropped the checkout.
-    pub(super) refused: bool,
 }
 
 /// What a checkout this port cannot read as the original does is refused with.
@@ -54,29 +52,20 @@ const UNREADABLE: &str =
     "The marketplace has content that cannot be read. Its cached copy is kept.";
 
 impl Prepared {
-    fn failed(name: &str, message: impl Into<String>, staged: Option<Staged>) -> Self {
+    pub(super) fn failed(name: &str, message: impl Into<String>, staged: Option<Staged>) -> Self {
         Prepared {
             name: name.to_owned(),
             failure: Some(message.into()),
             staged,
-            refused: false,
         }
     }
 
     /// Drops the checkout and keeps the cached copy: what a repository holds never decides
     /// that the run is handed back.
-    pub(super) fn refuse(&mut self) {
+    fn refuse(&mut self) {
         self.discard();
         self.staged = None;
         self.failure = Some(UNREADABLE.into());
-        self.refused = true;
-    }
-
-    /// The `catalog.json` that will be in the cache after [`Prepared::commit`], when one was
-    /// built; `None` when it is the one already there.
-    pub(super) fn catalog(&self) -> Option<String> {
-        let path = posix_join(&[self.staged.as_ref()?.root(), "catalog.json"]);
-        Path::new(&path).exists().then_some(path)
     }
 
     /// The commit of the checkout to put in place.
@@ -106,57 +95,49 @@ pub(super) fn folder_name(name: &str) -> bool {
     !matches!(name, "" | "." | "..") && !name.contains(['/', '\0'])
 }
 
-/// Whether these marketplaces can be refreshed side by side, or `None`: two that share a cache
-/// folder, a name the staging folders use, or a tracked branch that reads as a commit.
-pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
-    for (i, entry) in marketplaces.iter().enumerate() {
-        let same = |other: &PluginMarketplaceEntry| other.name.eq_ignore_ascii_case(&entry.name);
-        let tracked = entry.tracked_branches.as_deref().unwrap_or_default();
-        if marketplaces[..i].iter().any(same)
-            || entry.name.ends_with(".incoming")
-            || entry.name.ends_with(".previous")
-            || tracked.iter().any(|b| commit_like(b))
-        {
-            return None;
-        }
-    }
-    Some(())
-}
-
 /// `refreshMarketplaceCatalogNow({ name, force: true })` up to its first write in the cache.
-/// `None` hands back, before a checkout is read and with nothing left of this one's clone.
 pub(super) fn prepare(
     ctx: &Ctx,
     dir: &str,
     entry: &PluginMarketplaceEntry,
     token: Option<&str>,
-) -> Option<Prepared> {
+) -> Prepared {
     let name = &entry.name;
-    if !folder_name(name) {
+    // The staging folders end so.
+    let staging = [".incoming", ".previous"];
+    if !folder_name(name) || staging.iter().any(|end| name.ends_with(end)) {
         let message = "The marketplace name is not a folder name.";
-        return Some(Prepared::failed(name, message, None));
+        return Prepared::failed(name, message, None);
+    }
+    let tracked = entry.tracked_branches.as_deref().unwrap_or_default();
+    if let Some(branch) = tracked.iter().find(|b| commit_like(b)) {
+        let message = format!("Tracked branch \"{branch}\": the name reads as a commit.");
+        return Prepared::failed(name, message, None);
     }
     if entry.platforms == ["goose"] {
         let message = "Marketplace catalog refresh is not supported for Goose-only marketplaces.";
-        return Some(Prepared::failed(name, message, None));
+        return Prepared::failed(name, message, None);
     }
     let target = posix_join(&[dir, "cache", "marketplaces", name]);
-    let staged = match stage(ctx, &entry.url, &target, token)? {
-        Ok(staged) => staged,
-        Err(message) => return Some(Prepared::failed(name, message, None)),
+    let staged = match stage(ctx, &entry.url, &target, token) {
+        Some(Ok(staged)) => staged,
+        Some(Err(message)) => return Prepared::failed(name, message, None),
+        None => {
+            let message = "The folder of the checkout cannot be made.";
+            return Prepared::failed(name, message, None);
+        }
     };
     match index(ctx, entry, &target, token, &staged) {
-        Some(Ok(())) => Some(Prepared {
+        Some(Ok(())) => Prepared {
             name: name.clone(),
             failure: None,
             staged: Some(staged),
-            refused: false,
-        }),
-        Some(Err(message)) => Some(Prepared::failed(name, message, Some(staged))),
+        },
+        Some(Err(message)) => Prepared::failed(name, message, Some(staged)),
         None => {
             let mut refused = Prepared::failed(name, UNREADABLE, Some(staged));
             refused.refuse();
-            Some(refused)
+            refused
         }
     }
 }

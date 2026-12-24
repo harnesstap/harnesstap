@@ -74,9 +74,7 @@ impl<'a> Remotes<'a> {
 
     fn token(&mut self) -> Option<String> {
         let ctx = self.ctx;
-        self.token
-            .get_or_insert_with(|| github_token(ctx).flatten())
-            .clone()
+        self.token.get_or_insert_with(|| github_token(ctx)).clone()
     }
 
     /// The checkout of `locator`. `force`: a marketplace is fetched even when its cached copy is
@@ -125,7 +123,7 @@ impl<'a> Remotes<'a> {
         let root = posix_join(&[&self.dir, "cache", "marketplaces", name]);
         if !force
             && self.recent(&posix_join(&[&root, "catalog.json"]))
-            && let Some(Some(stored)) = stored_catalog(&self.dir, name)
+            && let Some(stored) = stored_catalog(&self.dir, name)
             && let Some(sha) = stored.get("sha").and_then(Value::as_str)
             && !sha.is_empty()
         {
@@ -133,8 +131,7 @@ impl<'a> Remotes<'a> {
             return Ok(Fetched { root, sha });
         }
         let token = self.token();
-        let prepared = prepare(self.ctx, &self.dir, &entry, token.as_deref())
-            .ok_or("The folder of the checkout cannot be made.")?;
+        let prepared = prepare(self.ctx, &self.dir, &entry, token.as_deref());
         if let Some(failure) = &prepared.failure {
             prepared.discard();
             return Err(failure.clone());

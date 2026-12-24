@@ -234,3 +234,7 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - `plugin update` waits up to 5 minutes for another update. A lock whose process is gone is cleared.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
 - Network commands send no telemetry event of their own.
+- A stored marketplace catalog of an earlier index version is listed as it is and not rewritten. An entry that is no object is left out, and a field that is no text is printed as text. Attaching a plugin of such a catalog, or of one that cannot be read, asks for a refresh first.
+- `marketplace show --refresh` and `plugin search --refresh` refuse a tracked branch whose name reads as a commit, and two marketplaces that share a cache folder.
+- The MCP Registry's unreadable JSON is one clear error. A next page whose cursor a shell would read is left to `--format json`. `--limit` that is no whole number is refused.
+- A refused URL is shown without its user and password.

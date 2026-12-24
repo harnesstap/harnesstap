@@ -31,7 +31,7 @@ use serde_json::{Value, json};
 use ui_rs::{Token, icons};
 
 use super::harness::ctx as model_ctx;
-use super::marketplace::{plugins_of, stored_catalog};
+use super::marketplace::{checked_catalog, plugins_of};
 use super::mcp::undriven;
 use super::plugin::first_arg;
 use super::plugin_write::{danger, fork_hint, label, quoted_name};
@@ -58,23 +58,16 @@ impl Catalogs {
 
 impl CompositionHost for Catalogs {
     fn marketplace_catalog_warnings(&self, dir: &str, name: &str) -> Result<Vec<String>, String> {
-        let Some(stored) = stored_catalog(dir, name) else {
-            return self.hold();
-        };
-        match stored.as_ref().and_then(|raw| raw.get("warnings")) {
-            None | Some(Value::Null) => Ok(Vec::new()),
-            Some(Value::Array(warnings)) => Ok(warnings
-                .iter()
-                .filter_map(|w| w.as_str().map(str::to_owned))
-                .collect()),
-            Some(_) => self.hold(),
-        }
+        let stored = checked_catalog(dir, name)?;
+        let warnings = stored.as_ref().and_then(|raw| raw.get("warnings"));
+        let warnings = warnings.and_then(Value::as_array).into_iter().flatten();
+        Ok(warnings
+            .filter_map(|w| w.as_str().map(str::to_owned))
+            .collect())
     }
 
     fn catalog_plugin_names(&self, dir: &str, name: &str) -> Result<Vec<String>, String> {
-        let Some(stored) = stored_catalog(dir, name) else {
-            return self.hold();
-        };
+        let stored = checked_catalog(dir, name)?;
         Ok(plugins_of(stored.as_ref())
             .iter()
             .filter_map(|plugin| plugin.get("name")?.as_str().map(str::to_owned))

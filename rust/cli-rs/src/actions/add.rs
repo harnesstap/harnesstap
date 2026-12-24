@@ -123,7 +123,7 @@ pub(super) fn root_locale(ctx: &Ctx) -> bool {
 
 /// `resolveSkillPackageCheckout` of a GitHub shorthand: the skills, or what it throws.
 fn checkout(ctx: &Ctx, owner: &str, repo: &str) -> Option<Result<Vec<Skill>, Printed>> {
-    let token = github_token(ctx)?;
+    let token = github_token(ctx);
     let (url, target) = source_paths(ctx, owner, repo);
     let inspect = |root: &str| classify(root, repo);
     Some(
@@ -145,7 +145,7 @@ fn source_paths(ctx: &Ctx, owner: &str, repo: &str) -> (String, String) {
 }
 
 /// A clone that fails.
-fn unreachable(message: &str) -> Printed {
+pub(super) fn unreachable(message: &str) -> Printed {
     fail(
         message,
         &["Check the URL, or sign in with ht github login if it's private."],
@@ -166,7 +166,7 @@ pub(super) fn staged_checkout(
     owner: &str,
     repo: &str,
 ) -> Option<Result<(Staged, Vec<Skill>), Printed>> {
-    let token = github_token(ctx)?;
+    let token = github_token(ctx);
     let (url, target) = source_paths(ctx, owner, repo);
     let staged = match stage(ctx, &url, &target, token.as_deref())? {
         Ok(staged) => staged,
