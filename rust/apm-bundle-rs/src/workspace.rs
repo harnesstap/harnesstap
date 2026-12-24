@@ -393,10 +393,26 @@ pub struct Imported {
     pub kept: Vec<String>,
 }
 
+/// Copies the library to `backups/` and answers the copy's path. Not inside a transaction
+/// (`VACUUM`).
+fn back_up_library(ctx: &Ctx) -> Result<String, String> {
+    let dir = posix_join(&[&db_rs::paths::harnesstap_dir(ctx.env), "backups"]);
+    fs::create_dir_all(&dir).map_err(|e| format!("Couldn't create {dir}: {e}"))?;
+    let stamp = ctx.clock.now_iso().replace(['-', ':'], "");
+    let stamp = stamp.split('.').next().unwrap_or("");
+    let id = ctx.ids.ulid();
+    let file = format!("{dir}/harnesstap-{stamp}Z-{id}-before-workspace-import.db");
+    ctx.db
+        .conn
+        .execute("VACUUM INTO ?", [&file])
+        .map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
 /// Stores `workspace`. The copy of the library in `backups/` is made first; a failure leaves the
 /// library, the settings and the active profile as they were.
 pub fn import(ctx: &Ctx, harnesstap_dir: &str, workspace: &Workspace) -> Result<Imported, String> {
-    let backup = models_rs::project::back_up_library(ctx, "before-workspace-import")?;
+    let backup = back_up_library(ctx)?;
     let config = settings_rs::settings_path(harnesstap_dir);
     let pointer = posix_join(&[harnesstap_dir, "active-profile.json"]);
     let mut before = Vec::new();
