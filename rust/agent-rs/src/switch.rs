@@ -247,7 +247,7 @@ fn failed_step(name: &str, profile: &str, error: &str) -> Value {
 }
 
 /// What a client reads of a failed apply. A case the Rust apply does not cover says so.
-pub(crate) fn apply_error(e: ProfileApplyError) -> String {
+pub fn apply_error(e: ProfileApplyError) -> String {
     match e {
         ProfileApplyError::Thrown { message, .. } => message,
         ProfileApplyError::Held(message) => {
@@ -259,7 +259,7 @@ pub(crate) fn apply_error(e: ProfileApplyError) -> String {
     }
 }
 
-pub(crate) fn lock_error(e: LockRefused) -> String {
+pub fn lock_error(e: LockRefused) -> String {
     match e {
         LockRefused::Busy(message) => message,
         LockRefused::Io(e) => e.to_string(),
@@ -267,14 +267,14 @@ pub(crate) fn lock_error(e: LockRefused) -> String {
 }
 
 /// `process.cwd()`.
-pub(crate) fn cwd() -> String {
+pub fn cwd() -> String {
     std::env::current_dir()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| "/".to_owned())
 }
 
 /// `useProfileCommandUnlocked`: the apply, then the active profile recorded.
-pub(crate) fn use_unlocked(
+pub fn use_unlocked(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     selector: &str,
@@ -294,7 +294,7 @@ pub(crate) fn use_unlocked(
     Ok(run)
 }
 
-pub(crate) fn replace_options<'a>(
+pub fn replace_options<'a>(
     harness: Option<&'a str>,
     force_remove: bool,
     cwd: &'a str,
@@ -315,6 +315,18 @@ pub(crate) fn replace_options<'a>(
 
 fn error(status: u16, code: &str, message: &str) -> Response {
     Response::json(status, &json!({ "error": code, "message": message }))
+}
+
+/// The refusal of an apply that would replace files another apply owns.
+pub fn confirmation_required(conflicts: &Value) -> Response {
+    Response::json(
+        409,
+        &json!({
+            "error": "owned_overwrite_confirmation_required",
+            "message": "Owned-path conflicts would be replaced. Set confirmOwnedOverwrite to proceed.",
+            "conflicts": conflicts,
+        }),
+    )
 }
 
 /// `parseSwitchRequest`.
@@ -369,20 +381,31 @@ fn parse(body: &JsonValue) -> Result<SwitchRequest, Response> {
     })
 }
 
-/// `detectProfileOwnedOverwriteConflicts`, with the original's key order; `None` without any.
+/// [`owned_overwrite`] for a switch.
 fn owned_conflicts(ctx: &Ctx, request: &SwitchRequest) -> Result<Option<Value>, String> {
     let db = boot::open_library(ctx.env)?;
     let mctx = boot::model(&db, ctx.env);
     let cwd = cwd();
+    let options = replace_options(request.harness.as_deref(), false, &cwd);
+    owned_overwrite(ctx, &mctx, &request.profile, options)
+}
+
+/// `detectProfileOwnedOverwriteConflicts`, with the original's key order; `None` without any.
+pub fn owned_overwrite(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    selector: &str,
+    options: ProfileApplyOptions,
+) -> Result<Option<Value>, String> {
     let options = ProfileApplyOptions {
         conflict_policy: ConflictPolicy::Prompt,
         plan_plugin_folders: true,
-        ..replace_options(request.harness.as_deref(), false, &cwd)
+        ..options
     };
     let preview =
-        dry_run_profile(&mctx, &request.profile, &options, &mut Vec::new()).map_err(apply_error)?;
+        dry_run_profile(mctx, selector, &options, &mut Vec::new()).map_err(apply_error)?;
     let home = crate::health::resolve_home_root_in(ctx.env);
-    let conflicts: Vec<_> = plan_materialization_conflicts(&mctx, &preview.expected_files, &home)
+    let conflicts: Vec<_> = plan_materialization_conflicts(mctx, &preview.expected_files, &home)
         .map_err(|e| e.to_string())?
         .into_iter()
         .filter(|c| !c.owners.is_empty())
@@ -441,14 +464,7 @@ pub fn handle_switch(request: &Request, ctx: &Ctx) -> Response {
         }
         Ok(Some(conflicts)) => {
             registry.release();
-            Response::json(
-                409,
-                &json!({
-                    "error": "owned_overwrite_confirmation_required",
-                    "message": "Owned-path conflicts would be replaced. Set confirmOwnedOverwrite to proceed.",
-                    "conflicts": conflicts,
-                }),
-            )
+            confirmation_required(&conflicts)
         }
         Err(message) => {
             registry.release();

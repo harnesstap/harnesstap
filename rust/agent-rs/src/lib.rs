@@ -65,7 +65,7 @@ mod profile_tag;
 mod profiles;
 mod project_config;
 mod project_history;
-mod project_use;
+pub mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;

@@ -192,13 +192,14 @@ impl Home {
 
     /// [`Home::json`], checked to leave every file and every library row as it was.
     pub fn unchanged(&self, method: &str, target: &str, body: &str) -> (u16, serde_json::Value) {
+        self.still(|| self.json(method, target, body))
+    }
+
+    /// `f`, checked to leave every file and every library row as it was.
+    pub fn still<T>(&self, f: impl FnOnce() -> T) -> T {
         let before = (tree(&self.0), self.rows());
-        let answer = self.json(method, target, body);
-        assert_eq!(
-            (tree(&self.0), self.rows()),
-            before,
-            "{method} {target} {body}"
-        );
+        let answer = f();
+        assert_eq!((tree(&self.0), self.rows()), before);
         answer
     }
 
