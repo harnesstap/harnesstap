@@ -152,7 +152,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    let plugins = filter_local(list_plugins(&model_ctx(&db, &env)).ok()?, call);
+    let plugins = filter_local(given!(list_plugins(&model_ctx(&db, &env))), call);
     let remote = match flag("remote").then(|| collect(call, ctx, opt_str(call, "tag"))) {
         Some(Err(message)) => return Some(fail(&undriven_lines(&message), &[])),
         remote => remote.and_then(Result::ok),

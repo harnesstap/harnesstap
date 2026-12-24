@@ -199,11 +199,11 @@ fn ask(
     }
     let (name, version) = named(call);
     let model = super::harness::ctx(db, ctx);
-    if options.policy.is_some()
-        || get_plugin_by_name(&model, name, Some(version))
-            .ok()?
-            .is_none()
-    {
+    let existing = match get_plugin_by_name(&model, name, Some(version)) {
+        Ok(existing) => existing,
+        Err(error) => return Some(Err(thrown(&undriven_lines(&error.to_string())))),
+    };
+    if options.policy.is_some() || existing.is_none() {
         return Some(Ok(()));
     }
     let message =

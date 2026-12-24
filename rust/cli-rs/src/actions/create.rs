@@ -110,7 +110,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if let Some(existing) = existing {
             given!(delete_plugin(&mctx, &existing.id));
         }
-        let plugin = create_plugin(
+        let plugin = given!(create_plugin(
             &mctx,
             &CreatePluginInput {
                 name: name.to_owned(),
@@ -119,8 +119,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 tags: Some(tags),
                 ..Default::default()
             },
-        )
-        .ok()?;
+        ));
         let out = match format {
             Format::Json => print_json(&serde_json::to_value(&plugin).ok()?),
             Format::Human => {
@@ -251,15 +250,14 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let description = opt_str(call, "description")
             .map_or_else(|| format!("Inferred from {root}"), str::to_owned);
-        let plugin = create_plugin(
+        let plugin = given!(create_plugin(
             &mctx,
             &CreatePluginInput {
                 name: name.to_owned(),
                 description: Some(description),
                 ..Default::default()
             },
-        )
-        .ok()?;
+        ));
         for resource in &resources {
             given!(add_resource_to_plugin(
                 &mctx,

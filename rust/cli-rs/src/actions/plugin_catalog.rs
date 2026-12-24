@@ -93,7 +93,7 @@ pub(super) fn choices(ctx: &Ctx, name: &str) -> Option<(Vec<(String, bool)>, boo
     let env = |n: &str| host.var(n);
     let db = super::harness::open(host)?;
     let allowed = match get_plugin(&model_ctx(&db, &env), name).ok()? {
-        Some(plugin) => targets(&db, &plugin.id)?,
+        Some(plugin) => targets(&db, &plugin.id).ok()?,
         None => Vec::new(),
     };
     let held = |c: &RegisteredCatalog| {
@@ -580,7 +580,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mut error = None;
         let mut save = false;
         if clear {
-            clear_targets(db, &plugin.id)?;
+            given!(clear_targets(db, &plugin.id));
             out.success(&format!(
                 "Plugin {} will publish to all registered catalogs.",
                 accent(&undriven(&plugin.name))
@@ -604,7 +604,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
             }
             if error.is_none() {
-                set_targets(db, &plugin.id, &targets, &mctx.clock.now_iso())?;
+                given!(set_targets(db, &plugin.id, &targets, &mctx.clock.now_iso()));
                 let names: Vec<String> = targets.iter().map(shown).collect();
                 out.success(&format!(
                     "Plugin {} publish targets: {}",
@@ -620,12 +620,11 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                         break;
                     }
                     Ok(target) => {
-                        tx.execute(
+                        given!(tx.execute(
                             "DELETE FROM plugin_publish_targets
                              WHERE plugin_id = ?1 AND org_slug = ?2 AND catalog_slug = ?3",
                             [&plugin.id, &target.org, &target.catalog],
-                        )
-                        .ok()?;
+                        ));
                     }
                 }
             }
@@ -643,7 +642,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             let view = Bindings {
                 plugin: &plugin.name,
                 registered: &config.settings.registered,
-                allowed: targets(db, &plugin.id)?,
+                allowed: given!(targets(db, &plugin.id)),
             };
             out = if json { view.json() } else { view.text() };
         }
@@ -664,14 +663,11 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `listPluginPublishTargets`.
-pub fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
-    let mut statement = db
-        .conn
-        .prepare(
-            "SELECT org_slug, catalog_slug FROM plugin_publish_targets
+pub fn targets(db: &Db, plugin_id: &str) -> rusqlite::Result<Vec<RegisteredCatalog>> {
+    let mut statement = db.conn.prepare(
+        "SELECT org_slug, catalog_slug FROM plugin_publish_targets
              WHERE plugin_id = ?1 ORDER BY org_slug, catalog_slug",
-        )
-        .ok()?;
+    )?;
     let rows = statement.query_map([plugin_id], |row| {
         Ok(RegisteredCatalog {
             org: row.get(0)?,
@@ -679,7 +675,7 @@ pub fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
             account: None,
         })
     });
-    rows.ok()?.collect::<Result<_, _>>().ok()
+    rows?.collect()
 }
 
 /// `resolvePublishTargets` for a plugin: where it is published, and what it names that is not
@@ -688,7 +684,7 @@ pub(super) fn publish_targets(
     db: &Db,
     plugin_id: &str,
     registered: &[RegisteredCatalog],
-) -> Option<(Vec<RegisteredCatalog>, Vec<String>)> {
+) -> rusqlite::Result<(Vec<RegisteredCatalog>, Vec<String>)> {
     let bindings = Bindings {
         plugin: "",
         registered,
@@ -702,17 +698,16 @@ pub(super) fn publish_targets(
     };
     let skipped = bindings.allowed.iter().filter(unregistered);
     let skipped = skipped.map(RegisteredCatalog::selector).collect();
-    Some((effective, skipped))
+    Ok((effective, skipped))
 }
 
 /// `clearPluginPublishTargets`.
-pub fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
+pub fn clear_targets(db: &Db, plugin_id: &str) -> rusqlite::Result<()> {
     db.conn
         .execute(
             "DELETE FROM plugin_publish_targets WHERE plugin_id = ?1",
             [plugin_id],
         )
-        .ok()
         .map(|_| ())
 }
 
@@ -722,19 +717,17 @@ pub fn set_targets(
     plugin_id: &str,
     targets: &[RegisteredCatalog],
     now: &str,
-) -> Option<()> {
+) -> rusqlite::Result<()> {
     clear_targets(db, plugin_id)?;
     for (i, target) in targets.iter().enumerate() {
         if targets[..i].iter().any(|seen| seen.same(target)) {
             continue;
         }
-        db.conn
-            .execute(
-                "INSERT INTO plugin_publish_targets (plugin_id, org_slug, catalog_slug, created_at)
+        db.conn.execute(
+            "INSERT INTO plugin_publish_targets (plugin_id, org_slug, catalog_slug, created_at)
              VALUES (?1, ?2, ?3, ?4)",
-                [plugin_id, &target.org, &target.catalog, now],
-            )
-            .ok()?;
+            [plugin_id, &target.org, &target.catalog, now],
+        )?;
     }
-    Some(())
+    Ok(())
 }

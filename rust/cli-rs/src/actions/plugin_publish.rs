@@ -124,7 +124,7 @@ fn targets_of(
         );
     }
     let (targets, skipped) = publish_targets(db, &plugin.id, registered)
-        .ok_or("The publish catalogs of this plugin cannot be read")?;
+        .map_err(|_| "The publish catalogs of this plugin cannot be read")?;
     if targets.is_empty() {
         return Err("No effective publish catalogs for this plugin. Update bindings with `ht plugin catalog bindings <plugin>`.".to_owned());
     }
