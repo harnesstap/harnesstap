@@ -21,10 +21,13 @@ harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 js-json-rs = { path = "../js-json-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
+libc = "0.2"
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
+package-cache-paths-rs = { path = "../package-cache-paths-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+plugin-semver-rs = { path = "../plugin-semver-rs" }
 resolve-rs = { path = "../resolve-rs" }
 settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }

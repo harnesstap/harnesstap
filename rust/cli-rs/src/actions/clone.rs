@@ -16,6 +16,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
+use plugin_model_rs::git_constraint::GitDependencyPin;
 
 use super::Ctx;
 
@@ -164,18 +165,8 @@ pub(super) fn stage(
     stage_at(ctx, url, target, token, None)
 }
 
-/// [`stage`] at a branch or tag (`ref`). A `reference` that reads as a commit
-/// ([`commit_like`]) hands back: the original fetches it another way.
-pub(super) fn stage_at(
-    ctx: &Ctx,
-    url: &str,
-    target: &str,
-    token: Option<&str>,
-    reference: Option<&str>,
-) -> Option<Result<Staged, String>> {
-    if reference.is_some_and(commit_like) {
-        return None;
-    }
+/// The empty folder a checkout of `target` is made in, and the first folder made for it.
+fn staging(target: &str) -> Option<(String, Option<PathBuf>)> {
     let staging = format!("{target}.incoming");
     let staged = Path::new(&staging);
     if !staged.is_absolute() {
@@ -192,6 +183,124 @@ pub(super) fn stage_at(
             .ok()?;
     }
     fs::create_dir_all(staged).ok()?;
+    Some((staging, made))
+}
+
+/// [`stage`] at what a git origin pins: a tag, a branch, a commit, or the highest tag of a range.
+pub(super) fn stage_pinned(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+    pin: &GitDependencyPin,
+) -> Result<Staged, String> {
+    let tag;
+    let reference = match pin {
+        GitDependencyPin::None => None,
+        GitDependencyPin::Ref { reference } => Some(reference.as_str()),
+        GitDependencyPin::Semver { range } => {
+            tag = matching_tag(ctx, url, token, range)?;
+            Some(tag.as_str())
+        }
+        GitDependencyPin::Commit { sha } => return stage_commit(ctx, url, target, token, sha),
+    };
+    stage_at(ctx, url, target, token, reference).unwrap_or_else(|| Err(NO_FOLDER.to_owned()))
+}
+
+const NO_FOLDER: &str = "The folder of the checkout cannot be made.";
+
+/// The highest tag of `url` in `range`.
+fn matching_tag(ctx: &Ctx, url: &str, token: Option<&str>, range: &str) -> Result<String, String> {
+    let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
+    let args = ["ls-remote", "--tags", "--", &remote];
+    let shown = without_password(url);
+    let Some((true, listed)) = git(ctx, token, &args, timeout(ctx), None) else {
+        return Err(format!("Couldn't reach {shown}."));
+    };
+    let refs = apm_rs::git_resolve::parse_ls_remote(&listed);
+    let tags: Vec<&str> = refs.iter().map(|r| r.name.as_str()).collect();
+    apm_rs::git_resolve::select_semver_tag(range, &tags)
+        .map(|found| found.tag)
+        .ok_or_else(|| format!("No git tag satisfies {range} for {shown}"))
+}
+
+/// [`stage`] at a commit: fetched alone, else found in a full clone (a server may refuse the
+/// first, and it needs the whole sha).
+fn stage_commit(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+    commit: &str,
+) -> Result<Staged, String> {
+    let shown = without_password(url);
+    let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
+    let (folder, made) = staging(target).ok_or(NO_FOLDER)?;
+    let mut staged = Staged {
+        target: target.to_owned(),
+        staging: folder,
+        made,
+        sha: String::new(),
+    };
+    let limit = timeout(ctx);
+    let run = |args: &[&str]| -> Option<String> {
+        let mut all = vec!["-C", staged.root()];
+        all.extend(args);
+        let done = git(ctx, token, &all, limit, None);
+        done.filter(|(ok, _)| *ok)
+            .map(|(_, out)| trim(&out).to_owned())
+    };
+    let alone = run(&["init", "--quiet"])
+        .and_then(|_| run(&["remote", "add", "--", "origin", &remote]))
+        .and_then(|_| run(&["fetch", "--depth", "1", "origin", commit]))
+        .and_then(|_| run(&["checkout", "--quiet", "--detach", "FETCH_HEAD"]));
+    let found = if alone.is_some() {
+        Ok(())
+    } else if staging(target).is_none() {
+        Err(NO_FOLDER.to_owned())
+    } else if run(&["clone", "--quiet", "--no-checkout", "--", &remote, "."]).is_none() {
+        Err(format!("Couldn't reach {shown}."))
+    } else {
+        run(&["rev-parse", "--verify", &format!("{commit}^{{commit}}")])
+            .and_then(|sha| run(&["checkout", "--quiet", "--detach", &sha]))
+            .map(|_| ())
+            .ok_or_else(|| format!("Commit {commit} was not found in {shown}"))
+    };
+    let sha = found.and_then(|()| {
+        let sha = run(&["rev-parse", "HEAD"]).unwrap_or_default();
+        if sha.starts_with(commit) {
+            return Ok(sha);
+        }
+        Err(format!(
+            "Checked out {sha} instead of pinned commit {commit} from {shown}"
+        ))
+    });
+    match sha {
+        Ok(sha) => {
+            staged.sha = sha;
+            Ok(staged)
+        }
+        Err(message) => {
+            staged.discard();
+            Err(message)
+        }
+    }
+}
+
+/// [`stage`] at a branch or tag (`ref`). A `reference` that reads as a commit
+/// ([`commit_like`]) hands back: the original fetches it another way.
+pub(super) fn stage_at(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+    reference: Option<&str>,
+) -> Option<Result<Staged, String>> {
+    if reference.is_some_and(commit_like) {
+        return None;
+    }
+    let (staging, made) = staging(target)?;
+    let staged = Path::new(&staging);
     let limit = timeout(ctx);
     let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
     let mut args = vec!["clone", "--depth", "1"];
@@ -360,9 +469,9 @@ fn git(
         .args(args)
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GCM_INTERACTIVE", "never");
-    // Only `rev-parse` output is read: a helper a clone leaves running with its stdout would
+    // Only the output of these two is read: a helper a clone leaves running with its stdout would
     // keep the reader waiting past `limit`.
-    if args.contains(&"rev-parse") {
+    if args.contains(&"rev-parse") || args.contains(&"ls-remote") {
         command.stdout(Stdio::piped());
     } else {
         command.stdout(Stdio::null());

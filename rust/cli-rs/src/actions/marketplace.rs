@@ -34,6 +34,32 @@ fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
     (dir, marketplaces)
 }
 
+/// The marketplace every install has.
+fn builtin() -> PluginMarketplaceEntry {
+    PluginMarketplaceEntry {
+        name: BUILTIN_MARKETPLACE.into(),
+        url: "https://github.com/cursor/plugins.git".into(),
+        platforms: vec!["cursor".into(), "claude-code".into()],
+        tracked_branches: None,
+    }
+}
+
+/// The marketplace of `name`: registered, else the built-in one, else a well-known one.
+pub(super) fn known(ctx: &Ctx, name: &str) -> Option<PluginMarketplaceEntry> {
+    let (_, marketplaces) = registered(ctx);
+    let registered = marketplaces.into_iter().find(|m| m.name == name);
+    registered
+        .or_else(|| Some(builtin()).filter(|m| m.name == name))
+        .or_else(|| {
+            Some(PluginMarketplaceEntry {
+                name: name.to_owned(),
+                url: plugin_model_rs::resolve::well_known_marketplace_url(name)?.to_owned(),
+                platforms: vec!["claude-code".into()],
+                tracked_branches: None,
+            })
+        })
+}
+
 /// `readStoredCatalog`, then `persistIndexedCatalog`'s check: `Some(None)` when there is no
 /// readable catalog, `None` (hand back) when the original would rewrite it or read it
 /// differently.
@@ -321,12 +347,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let (dir, mut marketplaces) = registered(ctx);
     if !marketplaces.iter().any(|m| m.name == BUILTIN_MARKETPLACE) {
-        marketplaces.push(PluginMarketplaceEntry {
-            name: BUILTIN_MARKETPLACE.into(),
-            url: "https://github.com/cursor/plugins.git".into(),
-            platforms: vec!["cursor".into(), "claude-code".into()],
-            tracked_branches: None,
-        });
+        marketplaces.push(builtin());
     }
     if !call.opts().get("refresh").is_some_and(truthy) {
         let stored = |name: &str| stored_catalog(&dir, name);

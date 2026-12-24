@@ -79,6 +79,11 @@ impl Prepared {
         Path::new(&path).exists().then_some(path)
     }
 
+    /// The commit of the checkout to put in place.
+    pub(super) fn sha(&self) -> Option<&str> {
+        self.staged.as_ref().map(|staged| staged.sha.as_str())
+    }
+
     /// Removes what [`prepare`] made: a hand-back.
     pub(super) fn discard(&self) {
         if let Some(staged) = &self.staged {
@@ -93,7 +98,7 @@ impl Prepared {
 }
 
 /// Whether `name` is one folder name.
-fn folder_name(name: &str) -> bool {
+pub(super) fn folder_name(name: &str) -> bool {
     !matches!(name, "" | "." | "..") && !name.contains(['/', '\0'])
 }
 

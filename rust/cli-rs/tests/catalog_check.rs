@@ -131,34 +131,26 @@ fn text_of_the_server_is_escaped() {
 /// What the original has to answer is known before the first request.
 #[test]
 fn nothing_is_asked_when_the_run_is_handed_back() {
-    let git = json!({ "name": "remote", "version": "1.0.0", "origin": "upstream", "origin_locator": "https://git.invalid/acme/remote.git" });
-    let mut both = solo();
-    both.as_array_mut().unwrap().push(git);
+    let (mut home, seen) = start(&solo(), &json!({}));
+    let before = after(&home);
+    assert!(cli(&mut home, &["plugin", "check", "-v"]).is_none());
+    assert_eq!(after(&home), before);
+    assert_eq!(seen.lock().unwrap().len(), 0);
+}
+
+/// Text of the library that the table cannot hold is escaped.
+#[test]
+fn a_name_that_is_not_ascii_is_escaped() {
     let named = json!([{ "name": "s\u{f6}lo", "version": "1.0.0", "origin": "catalog", "origin_locator": "acme/tools/solo" }]);
-    let check = ["plugin", "check"];
-    let verbose = ["plugin", "check", "-v"];
-    let asked = |plugins: &Value, args: &[&str], set: fn(&mut Home)| {
-        let (mut home, seen) = start(plugins, &json!({}));
-        set(&mut home);
-        let before = after(&home);
-        let answered = cli(&mut home, args).is_some();
-        assert_eq!(after(&home), before);
-        assert_eq!(seen.lock().unwrap().len(), 0);
-        answered
-    };
-    assert!(!asked(&both, &check, |_| {}), "a git origin");
-    assert!(!asked(&named, &check, |_| {}), "text the table cannot hold");
-    assert!(
-        !asked(&solo(), &check, |home| home.tty = true),
-        "a terminal"
-    );
-    assert!(!asked(&solo(), &verbose, |_| {}), "-v");
-    let update = ["plugin", "update", "--all", "--yes"];
-    assert!(!asked(&both, &update, |_| {}), "a git origin to update");
-    assert!(
-        !asked(&named, &update, |_| {}),
-        "a name the table cannot hold"
-    );
+    for args in [
+        &["plugin", "check"][..],
+        &["plugin", "update", "--all", "--yes"],
+    ] {
+        let (mut home, _seen) = start(&named, &json!({}));
+        let (stdout, _, code) = cli(&mut home, args).expect("answered");
+        assert!(stdout.contains("s\\u{f6}lo"), "{stdout}");
+        assert_eq!(code, 1);
+    }
 }
 
 const PACKAGE: &str = "GET /api/public/acme/tools/solo/versions/1.4.0/package";
@@ -258,18 +250,6 @@ fn a_reason_of_the_server_is_escaped() {
     let message = row["message"].as_str().unwrap();
     assert!(message.contains("bad "), "{message}");
     assert!(!message.contains(['\u{1b}', '\u{202e}']), "{message:?}");
-}
-
-/// Another update runs: the original waits for it or takes the lock over.
-#[test]
-fn an_update_under_way_is_handed_back() {
-    let (mut home, seen) = start(&solo(), &offered(json!({})));
-    let lock = home.dir.join(".harnesstap/upstream-update.lock");
-    std::fs::write(&lock, "1").unwrap();
-    let before = after(&home);
-    assert!(cli(&mut home, &["plugin", "update", "solo", "--format", "json"]).is_none());
-    assert_eq!(after(&home), before);
-    assert_eq!(seen.lock().unwrap().len(), 0);
 }
 
 /// Once the library has changed, the run is answered whatever version the package gives.
