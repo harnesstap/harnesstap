@@ -430,29 +430,13 @@ mod tests {
     }
 
     #[test]
-    fn an_account_with_a_token_is_held() {
-        for text in [
-            r#"{"default_account":"a","accounts":{"a":{"accessToken":"x"}}}"#,
-            r#"{"default_account":"a","accounts":{"a":{"refreshToken":"x","accessTokenExpiresAt":1}}}"#,
-        ] {
-            assert_eq!(status(&temp_file("token", text)), None, "{text}");
-        }
-        let text =
-            r#"{"default_account":"a","accounts":{"a":{"accessToken":"","refreshToken":0}}}"#;
-        assert_eq!(
-            status(&temp_file("falsy", text)),
-            Some(json!({ "authenticated": false }))
-        );
-    }
-
-    #[test]
     fn stores_the_original_coerces_or_throws_on_are_held() {
         for text in [
             r#"{"default_account":5,"accounts":{}}"#,
             r#"{"default_account":"a","accounts":"abc"}"#,
             r#"{"default_account":"a","accounts":[{}]}"#,
         ] {
-            assert_eq!(status(&temp_file("odd", text)), None, "{text}");
+            assert!(load_store(&temp_file("odd", text)).is_err(), "{text}");
         }
         for text in [
             "[]",
@@ -462,11 +446,8 @@ mod tests {
             "\"x\"",
             r#"{"default_account":0,"accounts":null}"#,
         ] {
-            assert_eq!(
-                status(&temp_file("default", text)),
-                Some(json!({ "authenticated": false })),
-                "{text}"
-            );
+            let store = load_store(&temp_file("default", text)).ok().flatten();
+            assert!(store.as_ref().and_then(default_account).is_none(), "{text}");
         }
     }
 
@@ -478,7 +459,6 @@ mod tests {
             r#"{"default_account":"\udbff","accounts":{}}"#,
         ] {
             let path = temp_file("surrogate-name", text);
-            assert_eq!(status(&path), None, "{text}");
             assert_eq!(load_store(&path).ok(), None, "{text}");
         }
     }

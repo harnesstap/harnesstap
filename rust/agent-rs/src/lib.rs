@@ -79,6 +79,7 @@ mod sync;
 mod telemetry;
 #[cfg(test)]
 mod test_support;
+pub mod update_jobs;
 mod updates;
 
 pub use library_resource_files::decode_uri_component;

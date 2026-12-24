@@ -344,11 +344,21 @@ fn notify(ctx: &Ctx, row: &UpstreamCheckRow, extends: bool, before: Option<&str>
     );
 }
 
-/// `notifySafely`: the same version is notified once, and a failure is not the check's.
 fn add_notification(
     ctx: &Ctx,
     kind: &str,
     row: &UpstreamCheckRow,
+    title: &str,
+    body: &str,
+    payload: &serde_json::Value,
+) {
+    notify_safely(ctx, (kind, &row.plugin_name), title, body, payload);
+}
+
+/// `notifySafely`: the same version is notified once, and a failure is not the caller's.
+pub fn notify_safely(
+    ctx: &Ctx,
+    (kind, plugin_name): (&str, &str),
     title: &str,
     body: &str,
     payload: &serde_json::Value,
@@ -361,7 +371,7 @@ fn add_notification(
             kind,
             title,
             body,
-            row.plugin_name,
+            plugin_name,
             payload.to_string(),
             ctx.clock.now_iso()
         ],

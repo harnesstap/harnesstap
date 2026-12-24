@@ -4,13 +4,16 @@
 //!
 //! [`handle`] answers every route of the sidecar: these ones, and `agent-rs`'s.
 
+mod auto_install;
 mod catalogs;
 mod command;
 mod orgs;
+mod origins;
 mod publish;
 mod pull;
 #[cfg(test)]
 mod test_support;
+pub mod update_check;
 
 use agent_rs::{Ctx, Request, Response, Target};
 use serde_json::json;
@@ -36,6 +39,8 @@ fn route(method: &str, (request, target): (&Request, &Target), ctx: &Ctx) -> Opt
     let answer = match (method, path) {
         ("GET", "/v1/cloud/auth/orgs") => orgs::list(ctx),
         ("POST", "/v1/cloud/auth/orgs/switch") => orgs::switch(request, ctx),
+        ("GET", "/v1/plugins/check") => origins::check(target, ctx),
+        ("POST", "/v1/plugins/update") => origins::update(request, ctx),
         ("GET", "/v1/catalogs/scope") => catalogs::scope(ctx),
         ("GET", "/v1/catalogs/registered") => catalogs::registered(ctx),
         ("POST", "/v1/catalogs/registered") => catalogs::register(request, ctx),

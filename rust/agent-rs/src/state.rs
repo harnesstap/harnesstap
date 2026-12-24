@@ -9,6 +9,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 pub struct AgentState {
     /// The profile switches: the running one, and the last finished ones.
     pub(crate) switches: crate::switch::Registry,
+    /// The checks for plugin updates.
+    pub update_jobs: crate::update_jobs::Jobs,
     pub(crate) cloud_login: crate::device_login::Login,
     pub(crate) github_login: crate::device_login::Login,
     /// GitHub's servers.
