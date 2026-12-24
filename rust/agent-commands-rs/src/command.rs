@@ -37,7 +37,6 @@ pub(crate) fn with_command<T>(ctx: &Ctx, go: impl FnOnce(&cli_rs::actions::Ctx) 
     go(&cli_rs::actions::Ctx {
         host: &Agent(ctx.env),
         args: &[],
-        shown: &|_, _| true,
     })
 }
 

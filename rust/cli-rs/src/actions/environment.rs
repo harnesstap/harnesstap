@@ -32,9 +32,7 @@ use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
 use super::table::{print, render_table};
-use super::{
-    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 pub(super) fn db_exists(ctx: &Ctx) -> bool {
@@ -86,10 +84,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let json = matches!(format, Format::Json);
     let search = opt_str(call, "search").filter(|s| !s.is_empty());
-    // shouldUseInteractiveEnvironmentList.
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
@@ -323,9 +317,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // Without a database nothing is found.
     if !db_exists(ctx) {
         return not_found(ctx, name);
-    }
-    if !json && !ctx.answers(uncolored()) {
-        return None;
     }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
@@ -568,9 +559,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let selectors: Vec<&str> = match call.opts().get("plugins") {
         None | Some(Value::Null) => Vec::new(),
         Some(Value::Array(items)) => items.iter().map(Value::as_str).collect::<Option<_>>()?,

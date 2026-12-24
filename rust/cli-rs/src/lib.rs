@@ -585,8 +585,7 @@ fn settle(
                 return layer_alias(host, root, theme, args, name, version);
             }
             actions::set_theme(Some(theme));
-            let shown = |_code: u8, _themed: bool| true;
-            let Some(printed) = actions::run(&call, host, args, &shown) else {
+            let Some(printed) = actions::run(&call, host, args) else {
                 return Outcome::Original;
             };
             let code = printed.code;

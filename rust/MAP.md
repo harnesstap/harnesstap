@@ -24,6 +24,11 @@ There is no cargo workspace: each folder has its own `Cargo.lock`. Build and tes
 | Network | `cloud-rs`, `telemetry-rs`, `self-update-rs` |
 | Formats | `yaml-rs`, `emit-rs`, `js-json-rs`, `frontmatter-rs`, `config-edit-rs`, `collate-rs`, `picomatch-rs`, `node-semver-rs`, `version-rs` |
 
+## "Hands back" in comments
+
+Where a comment says a run "hands back", the action returns `None` before it writes anything, and
+`cli_rs::unanswered` ends the run with an error. Nothing else runs the command.
+
 ## Data edited by hand
 
 - `cli-rs/data/tree.json`: every command, option and help text. `bun run

@@ -46,9 +46,7 @@ use super::remote_list::collect;
 use super::resource::{quote_name, wizard};
 use super::sidecar::{Reply, call as request, encoded, with_service};
 use super::table::render_styled;
-use super::{
-    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::apply_resolve::resolve_apply_conflict_policy;
 use crate::apply_summary::{ApplyPayload, HostPluginView, SkippedRemoval, apply_payload};
 use crate::commander::ActionCall;
@@ -71,9 +69,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let profiles = filter_local(list_profile_plugins(&model_ctx(&db, &env)).noted()?, call);

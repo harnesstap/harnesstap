@@ -49,9 +49,6 @@ fn unsaved(config: &CatalogConfig, error: &std::io::Error) -> Printed {
 
 /// Saves `config`, then answers `out`, if `out` is printed.
 fn saved(ctx: &Ctx, config: &CatalogConfig, out: Printed) -> Option<Printed> {
-    if !ctx.answers(out.themed) {
-        return None;
-    }
     if !has_home(ctx, &db_rs::paths::harnesstap_dir(ctx)) {
         return Some(fail(
             &format!(
@@ -153,9 +150,6 @@ pub(super) fn auto_update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     if changed {
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         has_home(ctx, &dir);
         patch.insert("prompted".into(), json!(true));
         if let Err(message) = settings_rs::save_update_settings(&dir, &patch) {
@@ -648,9 +642,6 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         if used.is_empty() {
             return Some(out);
-        }
-        if !ctx.answers(out.themed) {
-            return None;
         }
         if save && let Err(error) = config.save() {
             return Some(unsaved(&config, &error));

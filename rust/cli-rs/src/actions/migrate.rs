@@ -247,9 +247,6 @@ pub(super) fn resolve_order(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         } else {
             resolve_order_lines(&report, dry_run)
         };
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         tx.commit().noted()?;
         Some(out)
     })

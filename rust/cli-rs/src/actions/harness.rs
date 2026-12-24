@@ -16,9 +16,7 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::table::render_table;
-use super::{
-    Format, Noted, Printed, Shown, fail, output_format, print_json, theme, thrown, uncolored,
-};
+use super::{Format, Noted, Printed, fail, output_format, print_json, theme, thrown};
 use crate::Host;
 use crate::commander::ActionCall;
 use serializers_rs::harness_union_sync::{SyncRequest, sync_configured};
@@ -149,7 +147,7 @@ fn prompts(call: &ActionCall, cli: &super::Ctx) -> bool {
 /// `harness set`. Hands back when the wizard prompts or when its success would not be printed.
 pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
     let host = cli.host;
-    if prompts(call, cli) || !cli.answers(uncolored()) {
+    if prompts(call, cli) {
         return None;
     }
     let db = open(host)?;
@@ -177,19 +175,9 @@ pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
     ))
 }
 
-/// The format, or the error to print once the database is open (the original opens it
-/// first). `None` when a success would not be printed.
-fn checked_format(call: &ActionCall, shown: Shown) -> Option<Result<Format, Printed>> {
-    let format = output_format(call);
-    match &format {
-        Ok(f) if !shown(0, matches!(f, Format::Human) && uncolored()) => None,
-        _ => Some(format),
-    }
-}
-
 /// `harness status`.
-pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    let format = checked_format(call, shown)?;
+pub(super) fn status(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
+    let format = output_format(call);
     let db = open(host)?;
     let format = match format {
         Ok(format) => format,
@@ -226,7 +214,7 @@ fn count(n: usize, noun: &str) -> String {
 /// `harness sync`. Every hold is decided before the first write.
 pub(super) fn sync(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
     let host = cli.host;
-    let format = checked_format(call, cli.shown)?;
+    let format = output_format(call);
     let opts = call.opts();
     let given = |key: &str| opt(opts, key).filter(|v| !v.is_empty());
     let mode = given("pluginResources");
@@ -334,7 +322,7 @@ fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Ident
 /// `harness project set`.
 pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
     let host = cli.host;
-    if prompts(call, cli) || !cli.answers(uncolored()) {
+    if prompts(call, cli) {
         return None;
     }
     let (root, identity) = project_identity(call, host)?;
@@ -387,8 +375,8 @@ pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed
 }
 
 /// `harness project status`.
-pub(super) fn project_status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    let format = checked_format(call, shown)?;
+pub(super) fn project_status(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
+    let format = output_format(call);
     let format = match format {
         Ok(format) => format,
         Err(printed) => {

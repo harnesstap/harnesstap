@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 
 use super::harness::open;
 use super::mcp::visible;
-use super::{Ctx, Format, Noted, Printed, output_format, print_json, thrown, uncolored};
+use super::{Ctx, Format, Noted, Printed, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 
 /// The table's columns, in the order `SELECT *` gives them.
@@ -196,7 +196,6 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(format, Format::Json);
     let id = call.args.first().and_then(Value::as_str);
     let id = id.filter(|id| !id.is_empty());
-    let answers = || ctx.answers(!json && uncolored());
     let mut out = Printed::styled();
     let id = match (is_set(call, "all"), id) {
         (true, Some(_)) => {
@@ -209,9 +208,6 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         (false, Some(id)) => id,
         (true, None) => {
-            if !answers() {
-                return None;
-            }
             let sql = "UPDATE notifications SET read_at = ? WHERE read_at IS NULL";
             let marked = match db.run(sql, [SystemClock.now_iso()]) {
                 Ok(marked) => marked,
@@ -234,9 +230,6 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let Some(mut item) = found.pop() else {
         return Some(thrown(&format!("No notification {id}.")));
     };
-    if !answers() {
-        return None;
-    }
     if item["read_at"].is_null() {
         let now = SystemClock.now_iso();
         let sql = "UPDATE notifications SET read_at = ? WHERE id = ? AND read_at IS NULL";
@@ -324,9 +317,6 @@ pub(super) fn prune(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         out.info(&format!("No read notifications older than {older_than}."));
         return Some(out);
-    }
-    if !ctx.answers(!json && uncolored()) {
-        return None;
     }
     if !is_set(call, "yes") {
         let what = format!(

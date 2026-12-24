@@ -11,7 +11,7 @@ use super::plugin::{count, first_arg};
 use super::prompt::{Asked, confirm, left};
 use super::resource::wizard;
 use super::sidecar::{Reply, call as request, encoded};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, uncolored};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 
 /// `missingRequiredArg(name, command)`.
@@ -103,9 +103,6 @@ fn run(
         && let Err(printed) = gate(call, ctx, json, &question)?
     {
         return Some(printed);
-    }
-    if !ctx.answers(!json && uncolored()) {
-        return None;
     }
     if matches!(name, "." | "..") {
         return Some(fail(&format!("Profile not found: {name}"), &[]));

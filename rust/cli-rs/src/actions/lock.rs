@@ -174,9 +174,6 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             });
         }
     };
-    if !ctx.answers(false) {
-        return None;
-    }
     let path = ctx.resolve(output)?;
     if let Some(dir) = std::path::Path::new(&path).parent() {
         given!(std::fs::create_dir_all(dir));

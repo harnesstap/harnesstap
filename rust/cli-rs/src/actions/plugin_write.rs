@@ -87,7 +87,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         if let Some(refusal) = refusal {
-            return ctx.answers(refusal.themed).then_some(refusal);
+            return Some(refusal);
         }
         let name = name?;
         let mctx = model_ctx(db, &env);
@@ -96,9 +96,6 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let mut out = Printed::styled();
         out.success(&format!("Deleted plugin {}", label(&plugin)));
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         let tx = given!(db.conn.unchecked_transaction());
         if !given!(delete_plugin(&mctx, &plugin.id)) {
             return Some(fail(&format!("Plugin not found: {name}"), &[]));
@@ -136,9 +133,6 @@ pub(super) fn cut(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         };
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         given!(tx.commit());
         Some(out)
     })
@@ -173,7 +167,7 @@ pub(super) fn fork(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     ),
                     ForkError::Database(message) => thrown(&undriven(&message)),
                 };
-                return ctx.answers(out.themed).then_some(out);
+                return Some(out);
             }
         };
         let plugin = &result.plugin;
@@ -196,9 +190,6 @@ pub(super) fn fork(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         };
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         given!(tx.commit());
         Some(out)
     })
@@ -227,10 +218,9 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
-        let answer = |out: Printed| ctx.answers(out.themed).then_some(out);
         let mctx = model_ctx(db, &env);
         let Some(head) = given!(resolve_plugin_selector(&mctx, selector)) else {
-            return answer(danger(&format!("Plugin not found: {selector}"), &[]));
+            return Some(danger(&format!("Plugin not found: {selector}"), &[]));
         };
         if !yes && !requires_yes(ctx) {
             let question = format!("Restore {}@{to} onto {}?", head.name, version_label(&head));
@@ -239,7 +229,7 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 Asked::Answer(false) | Asked::Left => return Some(left()),
             }
         } else if !yes {
-            return answer(danger("Pass --yes to restore without a prompt.", &[]));
+            return Some(danger("Pass --yes to restore without a prompt.", &[]));
         }
         let tx = given!(db.conn.unchecked_transaction());
         let rolled = match rollback_plugin_version(&mctx, selector, to) {
@@ -248,9 +238,9 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 if assert_authored(&mctx, &head.id, AuthoredCapability::Edit)
                     .is_err_and(|refusal| refusal == message)
                 {
-                    return answer(danger(&undriven(&message), &[&fork_hint(&head.name)]));
+                    return Some(danger(&undriven(&message), &[&fork_hint(&head.name)]));
                 }
-                return answer(danger(&undriven(&message), &[]));
+                return Some(danger(&undriven(&message), &[]));
             }
         };
         let out = match format {
@@ -265,9 +255,6 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         };
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         given!(tx.commit());
         Some(out)
     })

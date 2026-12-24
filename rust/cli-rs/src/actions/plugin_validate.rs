@@ -125,7 +125,7 @@ pub(super) fn validate(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     notice(&mut out, ctx, line.as_deref(), 1);
-    ctx.answers(out.themed).then_some(out)
+    Some(out)
 }
 
 /// What `withDefaultedApSchema` writes to stderr under `--verbose`, each time it is called.
@@ -167,7 +167,7 @@ pub(super) fn validate_package(call: &ActionCall, ctx: &Ctx) -> Option<Printed> 
         }
         (Err(message), Format::Human) => fail(&undriven_lines(&message), &[]),
     };
-    ctx.answers(out.themed).then_some(out)
+    Some(out)
 }
 
 fn valid_package(valid: &ApPackageValidation, format: Format) -> Printed {

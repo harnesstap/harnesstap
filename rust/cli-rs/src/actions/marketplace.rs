@@ -260,9 +260,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let mut refresh = None;
     if call.opts().get("refresh").is_some_and(truthy) {
-        if !ctx.answers(!json) {
-            return None;
-        }
         match refreshed(ctx, &dir, entry) {
             Ok(done) => refresh = Some(done),
             Err(printed) => return Some(printed),
@@ -358,7 +355,7 @@ fn haystack(plugin: &Value) -> Vec<String> {
 pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = match output_format(call) {
         Ok(format) => matches!(format, Format::Json),
-        Err(printed) => return ctx.answers(printed.themed).then_some(printed),
+        Err(printed) => return Some(printed),
     };
     let (dir, mut marketplaces) = registered(ctx);
     if !marketplaces.iter().any(|m| m.name == BUILTIN_MARKETPLACE) {
@@ -367,9 +364,6 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !call.opts().get("refresh").is_some_and(truthy) {
         let stored = |name: &str| stored_catalog(&dir, name);
         return search_in(call, json, &marketplaces, stored);
-    }
-    if !ctx.answers(!json) {
-        return None;
     }
     let token = agent_rs::clone::github_token(ctx);
     let mut prepared: Vec<marketplace_refresh::Prepared> = Vec::new();

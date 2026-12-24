@@ -7,7 +7,7 @@ use super::mcp::undriven;
 use super::plugin::{count, first_arg};
 use super::sidecar::{Reply, call as request};
 use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 const ROUTE: &str = "/v1/library/resource-directories";
@@ -25,9 +25,6 @@ fn run(
         Err(printed) => return Some(printed),
     };
     let as_json = matches!(format, Format::Json);
-    if !ctx.answers(!as_json && uncolored()) {
-        return None;
-    }
     Some(match request(ctx, method, target, body.as_ref())? {
         Reply::Refused { message, .. } => fail(&undriven(&message), &[]),
         Reply::Ok(answer) if as_json => print_json(&json(&answer)),

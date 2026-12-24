@@ -12,9 +12,7 @@ use cloud_rs::device_login::{Github, github_client_id, github_client_secret, sav
 use serde_json::{Map, Value};
 
 use super::mcp::visible;
-use super::{
-    Ctx, Format, Noted, Printed, device_prompt, output_format, print_json, thrown, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, device_prompt, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 
 fn env_trimmed(ctx: &Ctx, name: &str) -> Option<String> {
@@ -120,9 +118,6 @@ fn token_source(ctx: &Ctx, session: Option<&Value>) -> Option<&'static str> {
 
 /// `github login`.
 pub(super) fn login(ctx: &Ctx) -> Option<Printed> {
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     Some(sign_in(ctx, &Github::default()).unwrap_or_else(|e| thrown(&visible(&e))))
 }
 
@@ -157,10 +152,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(format) => format,
         Err(printed) => return Some(printed),
     };
-    let themed = matches!(format, Format::Human) && uncolored();
-    if !ctx.answers(themed) {
-        return None;
-    }
     let stored = load_session(&session_path(ctx));
     let session = match &stored {
         Some(session) if !usable(session) => renewed(ctx, session),
@@ -205,9 +196,6 @@ pub(super) fn logout(ctx: &Ctx) -> Option<Printed> {
     if load_session(&path).is_none() {
         out.warn("No GitHub session stored.");
         return Some(out);
-    }
-    if !ctx.answers(uncolored()) {
-        return None;
     }
     // `clearGithubSession`: a link is removed, not its target.
     if let Err(e) = std::fs::remove_file(&path) {

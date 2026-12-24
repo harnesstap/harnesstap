@@ -8,9 +8,7 @@ use serde_json::{Map, Value, json};
 
 use super::pack::shell_quote;
 use super::table::render_table;
-use super::{
-    ActionCall, Ctx, Format, Printed, fail, opt_str, output_format, print_json, uncolored,
-};
+use super::{ActionCall, Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::manifest_host::registry_get;
 use crate::mcp_registry::{parse_list, parse_server, server_metadata};
 
@@ -232,9 +230,6 @@ fn request(
     url: &str,
     answer: impl FnOnce(&Value, Result<Format, Printed>) -> Printed,
 ) -> Option<Printed> {
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     Some(match registry_get(ctx, url) {
         Ok(payload) => answer(&payload, output_format(call)),
         Err(message) => fail(&undriven(&message), &[]),

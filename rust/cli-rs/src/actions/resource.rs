@@ -98,9 +98,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&message, &[]));
     }
     let json = matches!(format, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let resource_type = match resolve_type(positional, flag) {
         TypeFilter::One(t) => Some(t),
         _ => None,
@@ -254,9 +251,6 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Some(out)
         }
         ResourceLookup::Found { resource } => {
-            if !ctx.answers(uncolored()) {
-                return None;
-            }
             if !delete_resource(&mctx, &resource.id).noted()? {
                 return Some(not_found());
             }
@@ -352,9 +346,6 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let mut out = out;
     super::selector_notices(&mut out, true);
-    if !ctx.answers(out.themed) {
-        return None;
-    }
     let tx = db.conn.unchecked_transaction().noted()?;
     for (plugin_id, scope) in &scopes {
         plugin_model_rs::set_plugin_resource_harness_scope(&mctx, plugin_id, &resource.id, scope)
@@ -852,12 +843,10 @@ mod tests {
             stdout: tty.1,
         };
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-        let shown = |_: u8, _: bool| true;
         wizard(
             &Ctx {
                 host: &host,
                 args: &args,
-                shown: &shown,
             },
             json,
         )

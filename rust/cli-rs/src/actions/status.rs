@@ -48,7 +48,7 @@ use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
 use super::table::render_table;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, theme};
 use crate::apply_resolve::{PluginConstraintPin, validate_plugin_pins_against_inventory};
 use crate::commander::ActionCall;
 use ui_rs::{Token, render_kv, render_panel, render_subheader};
@@ -938,9 +938,6 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // Special characters end the run with an error, whatever holds below (ADR-023).
     let held =
         || refusal(&root, json_out).or_else(|| (!json_out).then(|| hostile_names(ctx)).flatten());
-    if !ctx.answers(!json_out && uncolored()) {
-        return held();
-    }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
         let tracked = find_project_for_root(&model, &identity).noted()?;

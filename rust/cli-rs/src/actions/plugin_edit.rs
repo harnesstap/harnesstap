@@ -142,13 +142,12 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
-        let answer = |out: Printed| ctx.answers(out.themed).then_some(out);
         let Some(name) = name else {
-            return answer(danger("Name the profile to edit.", &[]));
+            return Some(danger("Name the profile to edit.", &[]));
         };
         let mctx = model_ctx(db, &env);
         let Some(plugin) = given!(get_plugin(&mctx, name)) else {
-            return answer(danger(&format!("Plugin not found: {name}"), &[]));
+            return Some(danger(&format!("Plugin not found: {name}"), &[]));
         };
         let mut next = given!(list_plugin_excludes(&mctx, &plugin.id));
         for entry in hide.iter().map(|e| emit_rs::js::trim(e)) {
@@ -167,9 +166,7 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
                 let known = message.starts_with("Invalid hidden item ")
                     || message.starts_with("A profile can hide at most ")
                     || message.ends_with(" so it has nothing to hide.");
-                return known
-                    .then(|| danger(&undriven(&message), &[]))
-                    .and_then(answer);
+                return known.then(|| danger(&undriven(&message), &[]));
             }
         };
         // The original parses --format after the write, and keeps the write when it is invalid.
@@ -192,7 +189,7 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
                 out
             }
         };
-        let out = answer(out)?;
+        let out = Some(out)?;
         given!(tx.commit());
         Some(out)
     })
@@ -599,10 +596,6 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             applied,
         };
         let synced = script.synced();
-        // Nothing is fetched for a run whose answer cannot be printed.
-        if !synced.is_empty() && !ctx.answers(true) {
-            return None;
-        }
         with_service(ctx, |service| {
             with_synced(service, &mctx, &synced, |sync, unfetched| {
                 let mut out = Printed::styled();
@@ -624,9 +617,6 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
                 // Nothing colored in what a refusal or a JSON run prints.
                 out.themed = out.themed && !out.stdout.is_empty();
-                if !ctx.answers(out.themed) {
-                    return None;
-                }
                 given!(tx.commit());
                 Some(out)
             })

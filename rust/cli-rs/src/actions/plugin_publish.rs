@@ -31,7 +31,7 @@ use super::plugin_catalog::publish_targets;
 use super::plugin_write::{danger, fork_hint};
 use super::remote::{settings, with_run};
 use super::scan::library;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::catalog_config::{RegisteredCatalog, parse_publish_selector, slug};
 use crate::commander::ActionCall;
 use emit_rs::js::truthy;
@@ -264,9 +264,6 @@ pub(super) fn publish_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
     let name = first_arg(call)?;
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let host = ctx.host;
     let env = |n: &str| host.var(n);
@@ -453,9 +450,6 @@ pub(super) fn plan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     *asked.opts.last_mut()? = call.opts_with_globals();
     let call = &asked;
     let name = first_arg(call)?;
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     library(ctx, |db| {

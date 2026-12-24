@@ -64,7 +64,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx, source: &str, json: bool) -> Opt
     let named = request.all || request.names.is_some();
     let settled = flag("list") || flag("yes") || (scoped && named);
     let asks = !settled && wizard(ctx, json);
-    if !ctx.answers(!json) || (asks && !ctx.host.prompts()) {
+    if asks && !ctx.host.prompts() {
         return None;
     }
     let package = match skill_source::open(ctx, source) {

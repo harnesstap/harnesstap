@@ -12,7 +12,7 @@ use serializers_rs::open_path::resolve_openable_filesystem_path;
 
 use super::harness::{ctx as model_ctx, open as open_library};
 use super::mcp::visible;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, uncolored};
+use super::{Ctx, Format, Printed, fail, output_format, print_json};
 use crate::commander::ActionCall;
 
 /// `openPathInSystemEditor`. `Ok(Some(..))`: the line the original prints when the opener is not
@@ -81,9 +81,6 @@ pub(super) fn open(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         Err(printed) => printed,
     };
-    if !(ctx.shown)(out.code, out.themed && uncolored()) {
-        return None;
-    }
     if let Some(line) = start_opener(ctx, &real)? {
         out.stderr.push_str(&line);
     }

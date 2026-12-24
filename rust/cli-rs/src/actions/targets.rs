@@ -19,9 +19,7 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Value, json};
 
 use super::table::render_table;
-use super::{
-    Format, Noted, Printed, Shown, fail, opt_str, output_format, print_json, thrown, uncolored,
-};
+use super::{Format, Noted, Printed, fail, opt_str, output_format, print_json, thrown};
 use crate::Host;
 use crate::commander::ActionCall;
 
@@ -65,7 +63,7 @@ pub(crate) fn preference_harnesses(
 }
 
 /// `targets`.
-pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
+pub(super) fn targets(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
     let cwd = host.cwd()?;
     let env = |name: &str| host.var(name);
     let arg = opt_str(call, "project").unwrap_or(".");
@@ -83,10 +81,6 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
             Err(printed) => return Some(printed),
         }
     };
-    let human = matches!(format, Format::Human);
-    if !shown(0, human && uncolored()) {
-        return None;
-    }
 
     let manifest = match find_project_config(Path::new(&root)) {
         Ok(m) => m,

@@ -32,7 +32,7 @@ use super::prompt::{Asked, confirm, left};
 use super::remote::with_catalog;
 use super::scan::library;
 use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, print_json, uncolored};
+use super::{Ctx, Format, Printed, fail, print_json};
 use crate::catalog_config::CatalogConfig;
 use crate::commander::ActionCall;
 
@@ -221,16 +221,13 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 &format!("Plugin not found: {}", undriven(name.unwrap_or_default())),
                 &[],
             );
-            return ctx.answers(out.themed).then_some(out);
+            return Some(out);
         };
         let asked = !plan.asks.is_empty() || !given!(catalog_queries(&mctx, name)).is_empty();
         let failed = |message: String| fail(&undriven(&message), &[]);
         let mut results = plan.rows;
         let mut links = Vec::new();
         if asked {
-            if !ctx.answers(!json && uncolored()) {
-                return None;
-            }
             match ask_catalog(ctx, db, &mctx, name, &plan.asks) {
                 Ok((rows, answers)) => {
                     results.extend(rows);
@@ -307,9 +304,6 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
             out
         };
-        if !asked && !ctx.answers(out.themed) {
-            return None;
-        }
         if let Err(error) = tx.commit() {
             return Some(failed(error.to_string()));
         }
@@ -432,15 +426,14 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
-        let answer = |out: Printed| ctx.answers(out.themed).then_some(out);
         match (name, all) {
-            (None, false) => return answer(danger("pass a name or --all", &[])),
-            (Some(_), true) => return answer(danger("pass a name or --all, not both", &[])),
+            (None, false) => return Some(danger("pass a name or --all", &[])),
+            (Some(_), true) => return Some(danger("pass a name or --all, not both", &[])),
             _ => {}
         }
         if all && !set("yes") {
             if requires_yes(ctx) {
-                return answer(danger("Pass --yes to update without a prompt.", &[]));
+                return Some(danger("Pass --yes to update without a prompt.", &[]));
             }
             match confirm(ctx, "Update every plugin that has a newer version?", false)? {
                 Asked::Answer(true) => {}
@@ -448,9 +441,6 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
         }
         let dir = db_rs::paths::harnesstap_dir(ctx);
-        if !ctx.answers(!json && uncolored()) {
-            return None;
-        }
         let lock = db_rs::paths::posix_join(&[&dir, "upstream-update.lock"]);
         let (_lock, waited) = match UpdateLock::take(lock, LOCK_WAIT) {
             Ok(taken) => taken,
@@ -459,7 +449,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mctx = model_ctx(db, &env);
         let Some(plan) = given!(plan_origins(&mctx, name)) else {
             let name = undriven(name.unwrap_or_default());
-            return answer(danger(&format!("Plugin not found: {name}"), &[]));
+            return Some(danger(&format!("Plugin not found: {name}"), &[]));
         };
         let asked = !plan.asks.is_empty();
         let rows = if asked {
@@ -529,7 +519,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             "{updated} updated · {skipped} skipped · {failed} failed"
         ));
         out.code = code;
-        if asked { Some(out) } else { answer(out) }
+        Some(out)
     })
 }
 
