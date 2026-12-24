@@ -1,7 +1,6 @@
 //! `plugin check [name]` and `plugin update [name]`
 //! (`src/cli/handlers/plugin-origin-update.ts`). The origins in a marketplace or a git repository
-//! are in `plugin_origin_git`. Hands back the prompts and output for a terminal it does not draw,
-//! before any request and any write. In a table, text other than printable ASCII is escaped.
+//! are in `plugin_origin_git`. In a table, text other than printable ASCII is escaped.
 
 use std::io::{ErrorKind, Write};
 use std::time::{Duration, Instant};
@@ -29,6 +28,7 @@ use super::mcp::{undriven, undriven_lines};
 use super::plugin::{count, first_arg, strict_format};
 use super::plugin_origin_git::{Remotes, holds};
 use super::plugin_write::danger;
+use super::prompt::{Asked, confirm, left};
 use super::remote::with_catalog;
 use super::scan::library;
 use super::table::render_table;
@@ -216,14 +216,14 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plan) = plan_origins(&mctx, name).ok()? else {
+        let Some(plan) = given!(plan_origins(&mctx, name)) else {
             let out = fail(
                 &format!("Plugin not found: {}", undriven(name.unwrap_or_default())),
                 &[],
             );
             return ctx.answers(out.themed).then_some(out);
         };
-        let asked = !plan.asks.is_empty() || !catalog_queries(&mctx, name).ok()?.is_empty();
+        let asked = !plan.asks.is_empty() || !given!(catalog_queries(&mctx, name)).is_empty();
         let failed = |message: String| fail(&undriven(&message), &[]);
         let mut results = plan.rows;
         let mut links = Vec::new();
@@ -245,8 +245,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let (tx, upstream) = match store() {
             Ok(stored) => stored,
-            Err(message) if asked => return Some(failed(message)),
-            Err(_) => return None,
+            Err(message) => return Some(failed(message)),
         };
         let mut out = if json {
             print_json(&json!({ "results": results, "upstream": upstream }))
@@ -312,7 +311,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return None;
         }
         if let Err(error) = tx.commit() {
-            return asked.then(|| failed(error.to_string()));
+            return Some(failed(error.to_string()));
         }
         if results.iter().any(|r| r.status == "error") {
             out.code = 1;
@@ -440,16 +439,15 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             _ => {}
         }
         if all && !set("yes") {
-            if !requires_yes(ctx) {
-                return None;
+            if requires_yes(ctx) {
+                return answer(danger("Pass --yes to update without a prompt.", &[]));
             }
-            return answer(danger("Pass --yes to update without a prompt.", &[]));
+            match confirm(ctx, "Update every plugin that has a newer version?", false)? {
+                Asked::Answer(true) => {}
+                Asked::Answer(false) | Asked::Left => return Some(left()),
+            }
         }
         let dir = db_rs::paths::harnesstap_dir(ctx);
-        // `maybePromptKeepUpToDate` asks once, on a terminal.
-        if all && !json && !requires_yes(ctx) && !settings_rs::load_update_settings(&dir).prompted {
-            return None;
-        }
         if !ctx.answers(!json && uncolored()) {
             return None;
         }
@@ -459,7 +457,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Err(message) => return Some(danger(&undriven(&message), &[])),
         };
         let mctx = model_ctx(db, &env);
-        let Some(plan) = plan_origins(&mctx, name).ok()? else {
+        let Some(plan) = given!(plan_origins(&mctx, name)) else {
             let name = undriven(name.unwrap_or_default());
             return answer(danger(&format!("Plugin not found: {name}"), &[]));
         };
@@ -483,14 +481,16 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
         } else {
             let frozen = match name.filter(|_| plan.rows.is_empty()) {
-                Some(name) => frozen_row(&mctx, name).ok()?,
+                Some(name) => given!(frozen_row(&mctx, name)),
                 None => None,
             };
             let mut rows: Vec<OriginUpdateRow> = frozen.into_iter().collect();
             for check in &plan.rows {
-                match update_step(&mctx, check, false).ok()? {
+                match given!(update_step(&mctx, check, false)) {
                     UpdateStep::Done(row) => rows.push(row),
-                    UpdateStep::Apply(_) => return None,
+                    UpdateStep::Apply(plugin) => {
+                        rows.push(apply_failure_row(&plugin, "Its origin was not read."));
+                    }
                 }
             }
             rows

@@ -32,7 +32,7 @@ use plugin_model_rs::{
 use serde_json::{Map, Value, json};
 
 use crate::ap_package::{COMPONENT_LAYOUT, HT_EXTENSION_NAMESPACE};
-use crate::vendor::{VendorPlan, plan_vendor_extensions};
+use crate::vendor::{Vendor, VendorPlan, plan_vendor_extensions};
 use crate::{AP_PACKAGE_SCHEMA, ApEncoding, ApPackageFile, ApPackageFiles, utf16_cmp};
 
 /// The MCP fields package export carries (`exportedMcpMetadata`).
@@ -66,7 +66,7 @@ impl BuildError {
     }
 }
 
-type R<T> = Result<T, BuildError>;
+pub(crate) type R<T> = Result<T, BuildError>;
 
 fn library(message: String) -> BuildError {
     BuildError::Held(message)
@@ -275,7 +275,7 @@ fn manifest(
     Ok(manifest.into())
 }
 
-fn markdown(entries: Vec<(String, Value)>, content: &str) -> R<String> {
+pub(crate) fn markdown(entries: Vec<(String, Value)>, content: &str) -> R<String> {
     let data: Vec<(String, JsValue)> = js_object(entries)
         .iter()
         .map(|(key, value)| (key.clone(), js_value_from_json(value)))
@@ -415,7 +415,7 @@ fn build(
     ctx: &Ctx,
     plugin_id: &str,
     visited: &[String],
-    vendor_home: Option<&str>,
+    vendor: Vendor,
     warnings: &mut Vec<String>,
 ) -> R<Files> {
     let mut path = visited.to_vec();
@@ -434,10 +434,10 @@ fn build(
     let mut plan = plan_skill_export(&resources);
     let names = std::mem::take(&mut plan.names);
     let mut manifest = manifest(ctx, &plugin, &resources, names, !visited.is_empty())?;
-    let vendor = match vendor_home {
-        Some(home) => plan_vendor_extensions(&plugin, &resources, &mut manifest, home)
+    let vendor_plan = match vendor {
+        Vendor::None => VendorPlan::default(),
+        vendor => plan_vendor_extensions(&plugin, &resources, &mut manifest, vendor.home())
             .map_err(BuildError::Thrown)?,
-        None => VendorPlan::default(),
     };
     validate_ap_manifest(&manifest).map_err(|e| BuildError::Invalid(e.message()))?;
     put_utf8(
@@ -454,8 +454,8 @@ fn build(
     }
     warnings.append(&mut plan.warnings);
     warnings.extend(more);
-    warnings.extend(vendor.warnings);
-    for (path, text) in vendor.files {
+    warnings.extend(vendor_plan.warnings);
+    for (path, text) in vendor_plan.files {
         if files.contains_key(&path) {
             warnings.push(format!(
                 "left {path} in place; vendor export does not replace an existing file"
@@ -488,7 +488,7 @@ fn build(
                 "Cannot embed dependency \"{name}\": plugin not found in the local library"
             )));
         };
-        for (inner, entry) in build(ctx, &embedded.id, &path, vendor_home, warnings)? {
+        for (inner, entry) in build(ctx, &embedded.id, &path, vendor, warnings)? {
             put(
                 &mut files,
                 format!("{HT_EXTENSION_NAMESPACE}/embedded/{name}/{inner}"),
@@ -525,7 +525,8 @@ fn sorted(files: Files) -> ApPackageFiles {
 /// reading `~` in a hook's command as this folder.
 pub fn plugin_files(ctx: &Ctx, plugin_id: &str, vendor_home: Option<&str>) -> R<Built> {
     let mut warnings = Vec::new();
-    let files = build(ctx, plugin_id, &[], vendor_home, &mut warnings)?;
+    let vendor = vendor_home.map_or(Vendor::None, Vendor::Scripts);
+    let files = build(ctx, plugin_id, &[], vendor, &mut warnings)?;
     Ok(Built {
         warnings,
         files: sorted(files),
@@ -606,8 +607,8 @@ pub struct Envelope {
 }
 
 /// The `.ap.json` envelope of a plugin: `exportToFile(id, path, { singleFile: true })` up to
-/// the write. The error is why the port does not answer.
-pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin) -> Result<Envelope, String> {
+/// the write; `vendor` is its `vendorExtensions`. The error is why the port does not answer.
+pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin, vendor: bool) -> Result<Envelope, String> {
     let mut warnings = Vec::new();
     if plugin.dirty {
         return Ok(Envelope {
@@ -618,7 +619,12 @@ pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin) -> Result<Envelope, String> {
             )),
         });
     }
-    let text = match build(ctx, &plugin.id, &[], None, &mut warnings) {
+    // What is shared holds the library's content only, never a file of this computer.
+    let vendor = match vendor {
+        true => Vendor::Library,
+        false => Vendor::None,
+    };
+    let text = match build(ctx, &plugin.id, &[], vendor, &mut warnings) {
         Ok(files) => Ok(envelope_text(&sorted(files))),
         Err(BuildError::Held(reason)) => return Err(reason),
         Err(e) => Err(e.message().to_owned()),

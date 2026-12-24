@@ -3,8 +3,7 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
-//! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
-//! checks the original runs before its lookup pass; a plugin it finds goes to the original.
+//! (`handlers/plugin-why.ts`).
 //! Hands back: wizards and prompts, a `TZ` that names no zone file, timestamps not in
 //! `toISOString`'s form and a `show` the original would report to telemetry.
 
@@ -153,7 +152,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    let plugins = filter_local(list_plugins(&model_ctx(&db, &env)).ok()?, call);
+    let plugins = filter_local(given!(list_plugins(&model_ctx(&db, &env))), call);
     let remote = match flag("remote").then(|| collect(call, ctx, opt_str(call, "tag"))) {
         Some(Err(message)) => return Some(fail(&undriven_lines(&message), &[])),
         remote => remote.and_then(Result::ok),
@@ -463,11 +462,10 @@ pub(super) fn show_named(
     active: Option<bool>,
 ) -> Option<Printed> {
     let host = ctx.host;
-    let env = |n: &str| host.var(n);
     let plugin = match get_plugin(mctx, name) {
         // `mine@bogus`: the original throws the resolver's message.
         Err(e) => {
-            let message = undriven_lines(&plugin_check::selector_message(e)?);
+            let message = undriven_lines(&e.to_string());
             return Some(super::thrown(&message));
         }
         Ok(Some(p)) => p,
@@ -484,11 +482,6 @@ pub(super) fn show_named(
             }
         },
     };
-    // trackPluginUsed sends an event when telemetry is on.
-    let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-    if telemetry_rs::is_telemetry_enabled(&env, &harnesstap_dir) {
-        return None;
-    }
     let exact =
         plugin.name == name || plugin.id == name || name.starts_with(&format!("{}@", plugin.name));
     if json {
@@ -754,9 +747,10 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
-    let versions =
-        plugin_model_rs::versioning::list_plugin_version_history(&model_ctx(&db, &env), name)
-            .ok()?;
+    let versions = given!(plugin_model_rs::versioning::list_plugin_version_history(
+        &model_ctx(&db, &env),
+        name
+    ));
     if versions.is_empty() {
         let mut out = Printed::styled();
         out.danger(&format!("Plugin not found: {name}"));
@@ -779,10 +773,8 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 v.frozen_at.clone().unwrap_or_default(),
             ]
         })
+        .map(|row: [String; 3]| row.map(|cell| undriven(&cell)))
         .collect();
-    if rows.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     let mut out = Printed::styled();
     out.stdout.push_str(&render_table(
         [("VERSION", 12), ("STATE", 16), ("FROZEN", 24)],
@@ -825,8 +817,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form. Hands back
-/// a lockfile that isn't readable YAML.
+/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form.
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let format = strict_format(call)?;
     let target = first_arg(call)?;
@@ -842,12 +833,12 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let message = undriven_lines(message);
         let hints: Vec<String> = hints.iter().map(|hint| undriven(hint)).collect();
         let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-        (!super::reworded(&message)).then(|| fail(&message, &hints))
+        Some(fail(&message, &hints))
     };
     let lock = match lockfile_rs::read_lockfile(&project) {
         Ok(lock) => lock,
         Err(LockError::Invalid(message)) => return told(&message, &[]),
-        Err(_) => return None,
+        Err(error) => return Some(fail(&super::lock::described(&error, &project), &[])),
     };
     let refused = |message: &str, hints: Option<&[&str]>| {
         let mut out = Printed::styled();
@@ -873,7 +864,9 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(error) => {
             return match ApplyError::from(error) {
                 ApplyError::Thrown { message, hints, .. } => told(&message, &hints),
-                ApplyError::Held(_) => None,
+                ApplyError::Held(reason) => {
+                    told(reason.strip_prefix("Held: ").unwrap_or(&reason), &[])
+                }
             };
         }
     };

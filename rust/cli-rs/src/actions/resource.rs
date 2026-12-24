@@ -8,7 +8,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use agent_rs::dependency_sync::{Sync, SyncError, sync as sync_library};
-use agent_rs::host_pins::shown;
 use emit_rs::js::{trim, truthy, utf16_len};
 use models_rs::resource::{
     ConflictPolicy, LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup,
@@ -19,7 +18,7 @@ use ui_rs::{Column, TableOptions, Token};
 
 use super::audit::count as counted;
 use super::harness::{ctx as model_ctx, open};
-use super::mcp::{undriven, visible};
+use super::mcp::visible;
 use super::profile::failed;
 use super::sidecar::with_service;
 use super::table::printable;
@@ -747,12 +746,6 @@ pub(super) fn sync(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return Some(out);
         }
         let mut out = Printed::styled();
-        for (name, url) in &report.added {
-            out.info(&undriven(&format!(
-                "Added marketplace {name} ({})",
-                shown(url)
-            )));
-        }
         let sentence = |reason: &str| visible(reason).trim_end_matches('.').to_owned();
         if report.checked == 0 && !report.failed.is_empty() {
             let lines = report.failed.iter().map(|f| {

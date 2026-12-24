@@ -723,6 +723,12 @@ impl Installs for Installer<'_> {
         self.fetched.push(label(&plugin));
         Ok(plugin.id)
     }
+
+    fn import(&mut self, source: &str) -> Result<String, Refusal> {
+        let (id, created) = super::plugin_package::import(self.ctx, self.mctx, source)?;
+        self.created.extend(created);
+        Ok(id)
+    }
 }
 
 /// `sourceLabel`: `org/slug@version`.

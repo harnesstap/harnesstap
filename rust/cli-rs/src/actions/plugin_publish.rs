@@ -124,7 +124,7 @@ fn targets_of(
         );
     }
     let (targets, skipped) = publish_targets(db, &plugin.id, registered)
-        .ok_or("The publish catalogs of this plugin cannot be read")?;
+        .map_err(|_| "The publish catalogs of this plugin cannot be read")?;
     if targets.is_empty() {
         return Err("No effective publish catalogs for this plugin. Update bindings with `ht plugin catalog bindings <plugin>`.".to_owned());
     }
@@ -262,7 +262,7 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             let message = format!("Plugin not found: {}", undriven(name));
             return Some(match profile {
                 true => fail(&message, &[]),
@@ -273,12 +273,9 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             Ok(format) => format,
             Err(printed) => return Some(printed),
         };
-        if flag("vendorExtensions") {
-            return None;
-        }
         let mut out = Printed::styled();
         if profile {
-            warn_profile(&mctx, &mut out, &plugin).ok()?;
+            given!(warn_profile(&mctx, &mut out, &plugin));
         }
         let refused = |mut out: Printed, message: &str, hints: &[&str]| {
             let refusal = danger(&undriven_lines(message), hints);
@@ -299,7 +296,7 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             }
             Ok(_) => {}
         }
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         let version = opt_str(call, "version").filter(|v| !v.is_empty());
         let plugin = match version {
             Some(version) => match cut_plugin_version(&mctx, &plugin.id, version) {
@@ -315,10 +312,11 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             Ok(found) => found,
             Err(message) => return refused(out, &message, &[]),
         };
-        let (package, warnings) = match packed(&mctx, &plugin, flag("strict")) {
-            Ok(packed) => packed,
-            Err(message) => return refused(out, &message, &[]),
-        };
+        let (package, warnings) =
+            match packed(&mctx, &plugin, flag("strict"), flag("vendorExtensions")) {
+                Ok(packed) => packed,
+                Err(message) => return refused(out, &message, &[]),
+            };
         let warnings = warnings.iter().map(|w| format!("warning: {w}"));
         for line in warning.into_iter().chain(warnings) {
             out.stderr.push_str(&format!("{}\n", undriven(&line)));
@@ -360,8 +358,9 @@ pub fn packed(
     mctx: &ModelCtx,
     plugin: &Plugin,
     strict: bool,
+    vendor: bool,
 ) -> Result<(Value, Vec<String>), String> {
-    let built = plugin_envelope(mctx, plugin)
+    let built = plugin_envelope(mctx, plugin, vendor)
         .map_err(|reason| format!("Plugin {} cannot be packaged: {reason}", plugin.name))?;
     let package: Value = serde_json::from_str(&built.text?).map_err(|e| e.to_string())?;
     let found = check_publishable(&package, &built.warnings, strict)?;
@@ -451,7 +450,7 @@ pub(super) fn plan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             return Some(danger(
                 &format!("Plugin not found: {}", undriven(name)),
                 &[],

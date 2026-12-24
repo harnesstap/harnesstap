@@ -1,7 +1,7 @@
 //! `plugin catalog` (`src/services/plugin-catalog.ts`, `plugin-catalog-bindings.ts` and
 //! `plugin-publish-targets.ts`) and `plugin auto-update` (`src/cli/handlers/plugin-auto-update.ts`):
-//! the user's own settings and the plugin's publish targets. Hands back the wizards, `bindings` without a database, and a first write where
-//! the original also sets up the HarnessTap folder. Everything is worked out before the first write.
+//! the user's own settings and the plugin's publish targets. `ask.rs` puts the questions.
+//! Everything is worked out before the first write.
 
 use serde_json::{Map, Value, json};
 use settings_rs::{UpdateSettings, is_update_frequency, is_update_mode};
@@ -33,21 +33,26 @@ fn accent(text: &str) -> String {
     theme().style(Token::Accent, text)
 }
 
-/// Whether the HarnessTap folder is there. Without one, telemetry or a terminal can make the
-/// original create it first: `None`.
-fn has_home(ctx: &Ctx, dir: &str) -> Option<bool> {
+/// Makes the HarnessTap folder when there is none, as a first run does. `false` where a run off a
+/// terminal and without telemetry leaves it out.
+fn has_home(ctx: &Ctx, dir: &str) -> bool {
     let env = |name: &str| ctx.host.var(name);
-    if std::path::Path::new(dir).symlink_metadata().is_ok() {
-        return Some(true);
-    }
-    let first_run = ctx.host.stdout_is_tty() || telemetry_rs::is_telemetry_enabled(&env, dir);
-    (!first_run).then_some(false)
+    std::path::Path::new(dir).symlink_metadata().is_ok()
+        || ((ctx.host.stdout_is_tty() || telemetry_rs::is_telemetry_enabled(&env, dir))
+            && std::fs::create_dir_all(dir).is_ok())
 }
 
-/// Saves `config`, then answers `out`, if `out` is printed. A folder that is not there is the
-/// original's error; any other failed write leaves the file to the original.
+/// Why `config` was not written.
+fn unsaved(config: &CatalogConfig, error: &std::io::Error) -> Printed {
+    fail(&format!("Could not save {}: {error}", config.path()), &[])
+}
+
+/// Saves `config`, then answers `out`, if `out` is printed.
 fn saved(ctx: &Ctx, config: &CatalogConfig, out: Printed) -> Option<Printed> {
-    if !has_home(ctx, &db_rs::paths::harnesstap_dir(ctx))? {
+    if !ctx.answers(out.themed) {
+        return None;
+    }
+    if !has_home(ctx, &db_rs::paths::harnesstap_dir(ctx)) {
         return Some(fail(
             &format!(
                 "ENOENT: no such file or directory, open '{}'",
@@ -56,15 +61,20 @@ fn saved(ctx: &Ctx, config: &CatalogConfig, out: Printed) -> Option<Printed> {
             &[],
         ));
     }
-    if !ctx.answers(out.themed) {
-        return None;
-    }
-    config.save().ok()?;
-    Some(out)
+    Some(match config.save() {
+        Ok(()) => out,
+        Err(error) => unsaved(config, &error),
+    })
 }
 
-fn load(ctx: &Ctx) -> Option<CatalogConfig> {
-    CatalogConfig::load(&db_rs::paths::harnesstap_dir(ctx))
+/// The user's settings, or the answer about a file that cannot be used.
+macro_rules! load {
+    ($ctx:expr) => {
+        match settings($ctx) {
+            Ok(config) => config,
+            Err(message) => return Some(fail(&message, &[])),
+        }
+    };
 }
 
 fn values(catalogs: &[RegisteredCatalog]) -> Vec<Value> {
@@ -78,12 +88,12 @@ fn shown(catalog: &RegisteredCatalog) -> String {
 /// The registered publish catalogs, as `--add` takes them, with whether the plugin `name` is
 /// published there now, and whether it names its catalogs itself (`false`: all of them).
 pub(super) fn choices(ctx: &Ctx, name: &str) -> Option<(Vec<(String, bool)>, bool)> {
-    let registered = load(ctx)?.settings.registered;
+    let registered = settings(ctx).ok()?.settings.registered;
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     let db = super::harness::open(host)?;
     let allowed = match get_plugin(&model_ctx(&db, &env), name).ok()? {
-        Some(plugin) => targets(&db, &plugin.id)?,
+        Some(plugin) => targets(&db, &plugin.id).ok()?,
         None => Vec::new(),
     };
     let held = |c: &RegisteredCatalog| {
@@ -143,12 +153,14 @@ pub(super) fn auto_update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     if changed {
-        has_home(ctx, &dir)?;
         if !ctx.answers(out.themed) {
             return None;
         }
+        has_home(ctx, &dir);
         patch.insert("prompted".into(), json!(true));
-        settings_rs::save_update_settings(&dir, &patch).ok()?;
+        if let Err(message) = settings_rs::save_update_settings(&dir, &patch) {
+            return refused(&message);
+        }
     }
     Some(out)
 }
@@ -169,7 +181,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(format) => format,
         Err(printed) => return Some(printed),
     };
-    let config = load(ctx)?;
+    let config = load!(ctx);
     let settings = &config.settings;
     let env = ctx.host.var("HARNESSTAP_CLOUD_URL");
     let base_url = config.base_url(opt_str(call, "baseUrl"), env.as_deref());
@@ -323,7 +335,7 @@ pub(super) fn disconnect(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 &[],
             ));
         }
-        config = load(ctx)?;
+        config = load!(ctx);
         config.settings.connected_orgs.retain(|org| *org != wanted);
         out.success(&format!(
             "Disconnected catalog org {}",
@@ -339,7 +351,7 @@ pub(super) fn disconnect(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Ok(wanted) => wanted,
             Err(message) => return Some(fail(&undriven(&message), &[])),
         };
-        config = load(ctx)?;
+        config = load!(ctx);
         config.settings.connected_plugins.retain(|p| *p != wanted);
         out.success(&format!(
             "Disconnected catalog plugin {}",
@@ -359,7 +371,7 @@ pub(super) fn register(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(parsed) => parsed,
         Err(message) => return Some(fail(&message, &[])),
     };
-    let mut config = load(ctx)?;
+    let mut config = load!(ctx);
     let (catalog, created, changed) = config.register(parsed);
     let out = match format {
         Format::Json => print_json(&json!({ "catalog": catalog.to_value(), "created": created })),
@@ -394,7 +406,7 @@ pub(super) fn unregister(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(parsed) => parsed,
         Err(message) => return Some(fail(&message, &[])),
     };
-    let mut config = load(ctx)?;
+    let mut config = load!(ctx);
     config.settings.registered.retain(|c| !c.same(&parsed));
     let out = match format {
         Format::Json => print_json(&json!({ "removed": parsed.to_value() })),
@@ -416,7 +428,7 @@ pub(super) fn registered(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(format) => format,
         Err(printed) => return Some(printed),
     };
-    let registered = load(ctx)?.settings.registered;
+    let registered = load!(ctx).settings.registered;
     if matches!(format, Format::Json) {
         return Some(print_json(&json!({ "registered": values(&registered) })));
     }
@@ -435,9 +447,20 @@ pub(super) fn registered(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 const NO_NAME: &str = "Plugin name is required in non-interactive mode. Pass a plugin name or use an interactive terminal.";
 
-/// `plugin catalog` on its own: the bindings wizard.
+/// `plugin catalog` without a plugin, asked for or not.
 pub(super) fn bare(ctx: &Ctx) -> Option<Printed> {
-    (!wizard(ctx, false)).then(|| fail(NO_NAME, &[]))
+    unnamed(ctx, wizard(ctx, false))
+}
+
+/// A run that could ask got here because the library has no plugin to pick.
+fn unnamed(ctx: &Ctx, asks: bool) -> Option<Printed> {
+    if !asks {
+        return Some(fail(NO_NAME, &[]));
+    }
+    ctx.host.prompts().then(|| {
+        let hint = "Create one: ht plugin create <name>";
+        fail("There is no plugin to publish yet.", &[hint])
+    })
 }
 
 /// `buildPluginCatalogBindingsView`.
@@ -533,30 +556,31 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let asks = wizard(ctx, matches!(format, Format::Json));
     let Some(name) = name else {
-        return (!asks).then(|| fail(NO_NAME, &[]));
+        return unnamed(ctx, asks);
     };
-    if used.is_empty() && flag(call, "interactive") && asks {
+    // `ask.rs` has asked by now, unless nobody can answer.
+    if used.is_empty() && flag(call, "interactive") && asks && !ctx.host.prompts() {
         return None;
     }
-    // The original makes no schema here: without a database it prints SQLite's error.
+    // Nothing is made to look for a plugin.
     if !std::path::Path::new(&db_rs::paths::db_path(ctx)).exists() {
-        return None;
+        return Some(fail(&format!("Plugin not found: {}", undriven(name)), &[]));
     }
-    let mut config = load(ctx)?;
+    let mut config = load!(ctx);
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             return Some(fail(&format!("Plugin not found: {}", undriven(name)), &[]));
         };
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         // What was printed and changed before an error stays, as in the original.
         let mut out = Printed::styled();
         let mut error = None;
         let mut save = false;
         if clear {
-            clear_targets(db, &plugin.id)?;
+            given!(clear_targets(db, &plugin.id));
             out.success(&format!(
                 "Plugin {} will publish to all registered catalogs.",
                 accent(&undriven(&plugin.name))
@@ -580,7 +604,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
             }
             if error.is_none() {
-                set_targets(db, &plugin.id, &targets, &mctx.clock.now_iso())?;
+                given!(set_targets(db, &plugin.id, &targets, &mctx.clock.now_iso()));
                 let names: Vec<String> = targets.iter().map(shown).collect();
                 out.success(&format!(
                     "Plugin {} publish targets: {}",
@@ -596,12 +620,11 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                         break;
                     }
                     Ok(target) => {
-                        tx.execute(
+                        given!(tx.execute(
                             "DELETE FROM plugin_publish_targets
                              WHERE plugin_id = ?1 AND org_slug = ?2 AND catalog_slug = ?3",
                             [&plugin.id, &target.org, &target.catalog],
-                        )
-                        .ok()?;
+                        ));
                     }
                 }
             }
@@ -619,7 +642,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             let view = Bindings {
                 plugin: &plugin.name,
                 registered: &config.settings.registered,
-                allowed: targets(db, &plugin.id)?,
+                allowed: given!(targets(db, &plugin.id)),
             };
             out = if json { view.json() } else { view.text() };
         }
@@ -629,27 +652,22 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if !ctx.answers(out.themed) {
             return None;
         }
-        if save {
-            config.save().ok()?;
+        if save && let Err(error) = config.save() {
+            return Some(unsaved(&config, &error));
         }
         match tx.commit() {
             Ok(()) => Some(out),
-            // The registrations are written: too late for the original.
-            Err(error) if save => Some(fail(&error.to_string(), &[])),
-            Err(_) => None,
+            Err(error) => Some(fail(&error.to_string(), &[])),
         }
     })
 }
 
 /// `listPluginPublishTargets`.
-pub fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
-    let mut statement = db
-        .conn
-        .prepare(
-            "SELECT org_slug, catalog_slug FROM plugin_publish_targets
+pub fn targets(db: &Db, plugin_id: &str) -> rusqlite::Result<Vec<RegisteredCatalog>> {
+    let mut statement = db.conn.prepare(
+        "SELECT org_slug, catalog_slug FROM plugin_publish_targets
              WHERE plugin_id = ?1 ORDER BY org_slug, catalog_slug",
-        )
-        .ok()?;
+    )?;
     let rows = statement.query_map([plugin_id], |row| {
         Ok(RegisteredCatalog {
             org: row.get(0)?,
@@ -657,7 +675,7 @@ pub fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
             account: None,
         })
     });
-    rows.ok()?.collect::<Result<_, _>>().ok()
+    rows?.collect()
 }
 
 /// `resolvePublishTargets` for a plugin: where it is published, and what it names that is not
@@ -666,7 +684,7 @@ pub(super) fn publish_targets(
     db: &Db,
     plugin_id: &str,
     registered: &[RegisteredCatalog],
-) -> Option<(Vec<RegisteredCatalog>, Vec<String>)> {
+) -> rusqlite::Result<(Vec<RegisteredCatalog>, Vec<String>)> {
     let bindings = Bindings {
         plugin: "",
         registered,
@@ -680,17 +698,16 @@ pub(super) fn publish_targets(
     };
     let skipped = bindings.allowed.iter().filter(unregistered);
     let skipped = skipped.map(RegisteredCatalog::selector).collect();
-    Some((effective, skipped))
+    Ok((effective, skipped))
 }
 
 /// `clearPluginPublishTargets`.
-pub fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
+pub fn clear_targets(db: &Db, plugin_id: &str) -> rusqlite::Result<()> {
     db.conn
         .execute(
             "DELETE FROM plugin_publish_targets WHERE plugin_id = ?1",
             [plugin_id],
         )
-        .ok()
         .map(|_| ())
 }
 
@@ -700,19 +717,17 @@ pub fn set_targets(
     plugin_id: &str,
     targets: &[RegisteredCatalog],
     now: &str,
-) -> Option<()> {
+) -> rusqlite::Result<()> {
     clear_targets(db, plugin_id)?;
     for (i, target) in targets.iter().enumerate() {
         if targets[..i].iter().any(|seen| seen.same(target)) {
             continue;
         }
-        db.conn
-            .execute(
-                "INSERT INTO plugin_publish_targets (plugin_id, org_slug, catalog_slug, created_at)
+        db.conn.execute(
+            "INSERT INTO plugin_publish_targets (plugin_id, org_slug, catalog_slug, created_at)
              VALUES (?1, ?2, ?3, ?4)",
-                [plugin_id, &target.org, &target.catalog, now],
-            )
-            .ok()?;
+            [plugin_id, &target.org, &target.catalog, now],
+        )?;
     }
-    Some(())
+    Ok(())
 }

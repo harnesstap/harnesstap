@@ -19,8 +19,13 @@ use resolve_rs::plugin_constraints::satisfies_constraint;
 /// `ResolvedApplyPluginSource`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResolvedApplyPluginSource {
-    Local { plugin_id: String },
-    PluginExport { path: String },
+    Local {
+        plugin_id: String,
+    },
+    /// A path, or a URL for a caller with an [`Installs`].
+    PluginExport {
+        path: String,
+    },
 }
 
 /// An error, with what to try next.
@@ -43,6 +48,14 @@ impl From<String> for Refusal {
 pub trait Installs {
     /// The id of the plugin `selector` names.
     fn install(&mut self, selector: &str) -> Result<String, Refusal>;
+    /// The id of the plugin in the package at `source`, a URL or a path.
+    fn import(&mut self, source: &str) -> Result<String, Refusal>;
+}
+
+impl From<Refusal> for SourceError {
+    fn from(Refusal { message, hints }: Refusal) -> Self {
+        SourceError::Resolve { message, hints }
+    }
 }
 
 /// What the original throws, or a held case.
@@ -73,7 +86,7 @@ fn installed(
     };
     match catalog.install(selector) {
         Ok(plugin_id) => Ok(ResolvedApplyPluginSource::Local { plugin_id }),
-        Err(Refusal { message, hints }) => Err(SourceError::Resolve { message, hints }),
+        Err(refusal) => Err(refusal.into()),
     }
 }
 
@@ -217,10 +230,10 @@ pub fn resolve_apply_plugin_source(
     can_prompt: bool,
     catalog: Option<&mut dyn Installs>,
 ) -> Result<ResolvedApplyPluginSource, SourceError> {
-    if is_plugin_url(selector) {
+    if is_plugin_url(selector) && catalog.is_none() {
         return Err(held(selector, "downloads the plugin export"));
     }
-    if is_plugin_export_file_path(selector) {
+    if is_plugin_url(selector) || is_plugin_export_file_path(selector) {
         return Ok(ResolvedApplyPluginSource::PluginExport {
             path: selector.to_owned(),
         });

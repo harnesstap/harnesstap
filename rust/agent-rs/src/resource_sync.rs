@@ -243,7 +243,7 @@ fn local_plugin(mctx: &Ctx, pin: &Resource) -> Result<Option<plugin_model_rs::Pl
     }
     let plugin = get_plugin_by_name(mctx, &pin.name, None)?;
     if plugin.is_none() && !pin.origin_ref.is_empty() {
-        return Ok(get_plugin_by_name(mctx, &pin.origin_ref, None)?);
+        return get_plugin_by_name(mctx, &pin.origin_ref, None);
     }
     Ok(plugin)
 }
@@ -445,6 +445,14 @@ pub(crate) fn switch_version(
     Ok((path, synced))
 }
 
+/// The selector of a plugin without its type.
+pub(crate) fn bare(selector: &str) -> &str {
+    selector
+        .strip_prefix("plugin:")
+        .or_else(|| selector.strip_prefix("plugin_pin:"))
+        .unwrap_or(selector)
+}
+
 /// What the attachment services ask of the sidecar. They run in a transaction, so the network is
 /// used before it: see [`SidecarHost::prepare`].
 pub(crate) struct SidecarHost<'a> {
@@ -456,18 +464,15 @@ pub(crate) struct SidecarHost<'a> {
 
 impl SidecarHost<'_> {
     /// Fetches the marketplace plugin of an attachment with `sync`. As in the original a failed
-    /// install is no error: the sync finds what there is.
-    pub(crate) fn prepare(&self, selector: &str, version: Option<&str>) {
-        let reference = selector
-            .strip_prefix("plugin:")
-            .or_else(|| selector.strip_prefix("plugin_pin:"))
-            .unwrap_or(selector);
-        if parse_dependency_ref(reference).source_kind == "marketplace"
-            && let Ok((_, path)) = self.host.install_pin(self.mctx, reference, version)
-        {
+    /// install does not stop the attachment: the sync finds what there is.
+    pub(crate) fn prepare(&self, selector: &str, version: Option<&str>) -> Result<(), String> {
+        let reference = bare(selector);
+        if parse_dependency_ref(reference).source_kind == "marketplace" {
+            let (_, path) = self.host.install_pin(self.mctx, reference, version)?;
             let plugin = parse_dependency_ref(reference).origin_ref;
             self.fetched.borrow_mut().insert(plugin, path);
         }
+        Ok(())
     }
 }
 

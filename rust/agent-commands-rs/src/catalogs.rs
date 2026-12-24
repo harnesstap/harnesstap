@@ -199,7 +199,8 @@ pub(crate) fn allow_list(
     db: &db_rs::connection::Db,
     plugin_id: &str,
 ) -> Result<Vec<RegisteredCatalog>, String> {
-    let mut list = targets(db, plugin_id).ok_or("The plugin's publish catalogs cannot be read")?;
+    let mut list =
+        targets(db, plugin_id).map_err(|_| "The plugin's publish catalogs cannot be read")?;
     for entry in &mut list {
         entry.org = slug(&entry.org);
         entry.catalog = slug(&entry.catalog);
@@ -262,10 +263,10 @@ pub(crate) fn bindings(change: Option<&Request>, segment: &str, ctx: &Ctx) -> Re
             let failed = || internal("The plugin's publish catalogs could not be saved");
             let tx = db.conn.unchecked_transaction().map_err(|_| failed())?;
             if wanted.is_empty() {
-                clear_targets(&db, &plugin.id).ok_or_else(failed)?;
+                clear_targets(&db, &plugin.id).map_err(|_| failed())?;
             } else {
                 let now = mctx.clock.now_iso();
-                set_targets(&db, &plugin.id, &wanted, &now).ok_or_else(failed)?;
+                set_targets(&db, &plugin.id, &wanted, &now).map_err(|_| failed())?;
             }
             tx.commit().map_err(|_| failed())?;
         }

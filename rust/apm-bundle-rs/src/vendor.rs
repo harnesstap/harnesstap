@@ -3,7 +3,8 @@
 //!
 //! A hook may run a script that lives outside the package. It is copied into the package only
 //! when it is a script (it starts with `#!` or is executable), and the copy is reported; a hook
-//! naming any other outside file is left out (`rust/DECISIONS.md`, ADR-033).
+//! naming any other outside file is left out (`rust/DECISIONS.md`, ADR-033). A package made to
+//! be shared takes no outside file at all.
 
 use std::path::Path;
 
@@ -16,6 +17,25 @@ use serde_json::{Map, Value, json};
 
 const COPILOT: &str = "com.github.copilot";
 const OPENAI: &str = "com.openai";
+
+/// Whether a package gets the vendor files, and what its hooks may bring along.
+#[derive(Clone, Copy)]
+pub(crate) enum Vendor<'a> {
+    None,
+    /// Only what the library holds.
+    Library,
+    /// Also the scripts its hooks run, reading `~` as this folder.
+    Scripts(&'a str),
+}
+
+impl<'a> Vendor<'a> {
+    pub fn home(self) -> Option<&'a str> {
+        match self {
+            Vendor::Scripts(home) => Some(home),
+            Vendor::None | Vendor::Library => None,
+        }
+    }
+}
 
 /// Files to add to a package, as `(path, text)`, and what to tell the user.
 #[derive(Default)]
@@ -84,7 +104,8 @@ struct Bundler<'a> {
     plan: &'a mut VendorPlan,
     dir: String,
     hook: String,
-    home: &'a str,
+    /// `None`: no outside file is copied.
+    home: Option<&'a str>,
 }
 
 impl Bundler<'_> {
@@ -114,14 +135,12 @@ impl Bundler<'_> {
                 continue;
             }
             let named = bare(token);
-            let absolute = match named.strip_prefix("~/") {
-                Some(rest) => format!("{}/{rest}", self.home),
-                None => named.to_owned(),
+            let absolute = match (self.home, named.strip_prefix("~/")) {
+                (Some(home), Some(rest)) => format!("{home}/{rest}"),
+                _ => named.to_owned(),
             };
-            let text = Path::new(&absolute)
-                .is_absolute()
-                .then(|| read_script(&absolute))
-                .flatten();
+            let copied = self.home.is_some() && Path::new(&absolute).is_absolute();
+            let text = copied.then(|| read_script(&absolute)).flatten();
             let Some(text) = text else {
                 self.plan.warnings.push(format!(
                     "Skipped hook \"{}\": {named} is outside the package and was not bundled.",
@@ -171,7 +190,7 @@ fn hooks_document(
     plan: &mut VendorPlan,
     hooks: &[(String, Map<String, Value>)],
     namespace: &str,
-    home: &str,
+    home: Option<&str>,
 ) -> Option<String> {
     let mut kept = Vec::new();
     for (name, metadata) in hooks {
@@ -241,7 +260,7 @@ pub(crate) fn plan_vendor_extensions(
     plugin: &Plugin,
     resources: &[AttachedResource],
     manifest: &mut Value,
-    home: &str,
+    home: Option<&str>,
 ) -> Result<VendorPlan, String> {
     let mut plan = VendorPlan::default();
     let mut copied = false;
@@ -359,7 +378,7 @@ mod tests {
             plan: &mut plan,
             dir: "hooks".into(),
             hook: "guard".into(),
-            home: &home,
+            home: Some(&home),
         };
         let copied = bundler.command("sh ~/check.sh --all");
         assert_eq!(copied.as_deref(), Some("sh ./hooks/check.sh --all"));
@@ -377,6 +396,16 @@ mod tests {
         );
         assert_eq!(plan.warnings.len(), 5, "{:?}", plan.warnings);
         assert!(plan.warnings[0].starts_with("Copied ~/check.sh into the package"));
+        let script = dir.join("check.sh");
+        let mut plan = VendorPlan::default();
+        let mut shared = Bundler {
+            plan: &mut plan,
+            dir: "hooks".into(),
+            hook: "guard".into(),
+            home: None,
+        };
+        assert_eq!(shared.command(script.to_str().unwrap()), None);
+        assert!(plan.files.is_empty());
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

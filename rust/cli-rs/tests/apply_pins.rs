@@ -239,6 +239,11 @@ impl Home {
         home
     }
 
+    fn add_marketplace(&mut self) {
+        let url = format!("file://{}", self.dir.join("market-repo").display());
+        self.ok(&["marketplace", "add", &url, "--name", "market"]);
+    }
+
     fn marketplaces(&mut self) -> String {
         self.ok(&["marketplace", "list"])
     }
@@ -642,7 +647,7 @@ fn a_sync_installs_what_a_plugin_depends_on() {
     );
     for (selector, says) in [
         ("plugin:x@nowhere", "marketplace nowhere is not configured."),
-        ("plugin:x@market", "no plugin depends on x@market"),
+        ("plugin:x@market", "marketplace market is not configured."),
         ("skill:none", "Resource not found: \"skill:none\"."),
     ] {
         home.unchanged(&["resource", "sync", selector], 1, &[says]);
@@ -658,8 +663,14 @@ fn a_sync_installs_what_a_plugin_depends_on() {
         &["Invalid --format"],
     );
 
+    // A marketplace a plugin declares is named, never added.
+    home.unchanged(
+        &sync,
+        1,
+        &["marketplace market is not configured (", " says it is at /"],
+    );
+    home.add_marketplace();
     let text = home.ok(&sync);
-    assert!(text.contains("Added marketplace market (/"), "{text}");
     assert!(text.contains("Checked 2 resources"), "{text}");
     let known = home.marketplaces();
     assert!(!known.contains("nowhere"), "{known}");
@@ -676,6 +687,7 @@ fn a_sync_installs_what_a_plugin_depends_on() {
 #[test]
 fn a_sync_replaces_a_definition_only_when_told() {
     let mut home = Home::with_pin("sync-changed");
+    home.add_marketplace();
     home.ok(&["resource", "sync", "plugin:tool@market"]);
     let db = home.dir.join(".harnesstap/harnesstap.db");
     let content = || -> String {

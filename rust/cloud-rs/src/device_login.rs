@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 use url::Url;
 
 use crate::account::{self, Account, Run};
-use crate::client::{Answer, Method, Request, Token, send};
+use crate::client::{Answer, Method, Request, Token, may_receive, send};
 use crate::encode_uri_component;
 
 /// What one more "slow down" adds to the wait between two polls.
@@ -114,9 +114,19 @@ fn cloud_error(body: &Value, raw: &str) -> Option<String> {
     }
 }
 
+/// The address of `path` on the server to sign in to: a code and the tokens it gives travel only
+/// over https, or to this machine.
+fn sign_in_url(base_url: &str, path: &str) -> Result<String, String> {
+    let url = format!("{base_url}{path}");
+    match Url::parse(&url).is_ok_and(|u| may_receive(&u, base_url)) {
+        true => Ok(url),
+        false => Err(format!("Signing in needs an https address: {base_url}")),
+    }
+}
+
 /// `requestDeviceCode(baseUrl)`.
 pub fn cloud_device(base_url: &str, run: &Run) -> Result<Device, String> {
-    let url = format!("{base_url}/api/cli/device/code");
+    let url = sign_in_url(base_url, "/api/cli/device/code")?;
     let scopes = json!({ "scopes": ["read", "publish"] });
     let request = Request {
         json: Some(&scopes),
@@ -157,7 +167,7 @@ pub fn cloud_poll(
     interval_ms: u64,
     run: &Run,
 ) -> Result<Poll, String> {
-    let url = format!("{base_url}/api/cli/device/token");
+    let url = sign_in_url(base_url, "/api/cli/device/token")?;
     let code = json!({ "device_code": device_code });
     let request = Request {
         json: Some(&code),
@@ -549,6 +559,16 @@ mod tests {
                 .unwrap_err()
                 .contains("temporarily unavailable")
         );
+    }
+
+    #[test]
+    fn a_code_is_only_asked_for_over_https_or_on_this_machine() {
+        // Nothing resolves `.invalid`: a request would fail with another message.
+        for base in ["http://cloud.invalid", "ftp://cloud.invalid", "nowhere"] {
+            let refused = format!("Signing in needs an https address: {base}");
+            assert_eq!(cloud_device(base, &RUN), Err(refused.clone()));
+            assert_eq!(cloud_poll(base, "d", 5000, &RUN), Err(refused));
+        }
     }
 
     #[test]

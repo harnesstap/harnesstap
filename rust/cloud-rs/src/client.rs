@@ -220,6 +220,11 @@ pub(crate) fn may_receive(url: &Url, base_url: &str) -> bool {
         && (url.scheme() == "https" || is_loopback(url))
 }
 
+/// Whether what `url` answers cannot be changed on its way here.
+pub fn over_https_or_local(url: &str) -> bool {
+    Url::parse(url).is_ok_and(|url| url.scheme() == "https" || is_loopback(&url))
+}
+
 /// The same server, or its `https:` side on the default ports.
 fn same_host_no_downgrade(from: &Url, to: &Url) -> bool {
     let upgraded = from.scheme() == "http"

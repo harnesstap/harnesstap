@@ -161,7 +161,7 @@ pub(crate) fn publish(segment: &str, ctx: &Ctx) -> Response {
             return Err(Response::json(409, &body));
         }
         let targets = targets_of(ctx, &db, &plugin)?;
-        let (package, _) = packed(&mctx, &plugin, false).map_err(internal)?;
+        let (package, _) = packed(&mctx, &plugin, false, false).map_err(internal)?;
         let results: Vec<_> = targets
             .iter()
             .map(|target| {

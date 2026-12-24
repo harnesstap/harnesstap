@@ -81,7 +81,7 @@ impl EditRow {
     }
 
     /// `resolveAttachmentSelector`.
-    fn selector(&self) -> String {
+    pub fn selector(&self) -> String {
         if self.dependency || self.namespace.is_empty() {
             self.name.clone()
         } else {

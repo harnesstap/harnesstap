@@ -2,6 +2,9 @@
 //! resources read again from what is installed. A plugin another one depends on is installed
 //! first when it is not there yet.
 //!
+//! It only installs from a marketplace the user has already added. When a plugin declares another
+//! one, the refusal names its source, and adding it stays the user's step.
+//!
 //! Every plugin is synced on its own: one that cannot be is reported and the others go on.
 
 use models_rs::Ctx as Model;
@@ -10,15 +13,14 @@ use models_rs::resource::{
     list_resources, resolve_resource,
 };
 use plugin_model_rs::composition::format_plugin_ref;
-use plugin_model_rs::dependency::parse_dependency_ref;
+use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::list_plugins;
 use serde_json::{Value, json};
 
-use crate::Ctx;
 use crate::host_pins::{declared, wanted};
 use crate::host_plugin_source::Host;
-use crate::marketplaces;
 use crate::resource_sync::{Options, Synced, installed, is_authored, sync_linked, sync_plugin};
+use crate::{Ctx, git};
 
 /// What to sync, and how.
 pub struct Sync<'a> {
@@ -47,8 +49,6 @@ pub struct Report {
     pub unchanged: Vec<Resource>,
     pub skipped: Vec<Resource>,
     pub failed: Vec<Failure>,
-    /// The marketplaces added to the settings, with their source.
-    pub added: Vec<(String, String)>,
 }
 
 pub enum SyncError {
@@ -113,7 +113,6 @@ fn dependency(selector: &str) -> Option<&str> {
 }
 
 struct Run<'a> {
-    ctx: &'a Ctx<'a>,
     mctx: &'a Model<'a>,
     host: Host<'a>,
     sync: &'a Sync<'a>,
@@ -140,22 +139,37 @@ impl Run<'_> {
         }
     }
 
-    /// Where a plugin of the library says the marketplace `name` is.
-    fn declared(&self, name: &str) -> Result<Option<String>, String> {
-        Ok(list_plugins(self.mctx)?
-            .iter()
-            .find_map(|plugin| declared(&self.host, plugin.claude.as_ref(), name)))
+    /// Why nothing can be installed from a marketplace that was not added: the plugins that depend
+    /// on `reference` may say where it is.
+    fn unknown(&self, reference: &str) -> Result<String, String> {
+        let marketplace = parse_dependency_ref(reference).namespace;
+        let mut said: Vec<String> = Vec::new();
+        for plugin in list_plugins(self.mctx)? {
+            let Some(url) = declared(&self.host, plugin.claude.as_ref(), &marketplace) else {
+                continue;
+            };
+            let depends = list_dependencies(self.mctx, &plugin.id)?
+                .iter()
+                .any(|d| parse_dependency_ref(&d.reference).origin_ref == reference);
+            let line = format!("{} says it is at {}", plugin.name, git::shown(&url));
+            if depends && !said.contains(&line) {
+                said.push(line);
+            }
+        }
+        let said = match said.is_empty() {
+            true => String::new(),
+            false => format!(" ({})", said.join("; ")),
+        };
+        Ok(format!(
+            "marketplace {marketplace} is not configured{said}. Add it with ht marketplace add <git-url> --name {marketplace}, then run this command again"
+        ))
     }
 
     /// The version of `reference` that `pin` asks for, installed: its folder.
     fn install(&mut self, reference: &str, pin: &Resource) -> Result<String, String> {
         let marketplace = parse_dependency_ref(reference).namespace;
         if !self.host.knows(&marketplace) {
-            let Some(url) = self.declared(&marketplace)? else {
-                return Err(unknown(&marketplace));
-            };
-            marketplaces::register(self.ctx, &self.host.dir, &marketplace, &url)?;
-            self.report.added.push((marketplace, url));
+            return Err(self.unknown(reference)?);
         }
         let constraint = pin.metadata["version_constraint"].as_str();
         self.host
@@ -188,9 +202,9 @@ impl Run<'_> {
         let parsed = parse_dependency_ref(reference);
         let (name, marketplace) = (&parsed.name, &parsed.namespace);
         let known = self.host.knows(marketplace);
-        let reason = if !known && self.declared(marketplace)?.is_none() {
-            unknown(marketplace)
-        } else if known && self.host.lists(marketplace, name, !self.sync.dry_run) == Some(false) {
+        let reason = if !known {
+            self.unknown(reference)?
+        } else if self.host.lists(marketplace, name, !self.sync.dry_run) == Some(false) {
             format!("Plugin {name} not found in marketplace {marketplace}")
         } else if self.report.checked == 0 {
             format!(
@@ -229,13 +243,13 @@ impl Run<'_> {
             }
         }
         let found = resolve_resource(self.mctx, selector, ResolveMode::Compose);
-        match (found.map_err(String::from)?, reference) {
+        match (found?, reference) {
             (ResourceLookup::Found { resource }, _) if resource.resource_type == "plugin" => {
                 self.plugin(&resource, None);
             }
             (found, reference) => {
                 let linked = list_linked_resources(self.mctx, Some(selector));
-                if !linked.map_err(String::from)?.is_empty() {
+                if !linked?.is_empty() {
                     self.linked(Some(selector))?;
                 } else if reference.is_none() {
                     return Err(match found {
@@ -253,25 +267,18 @@ impl Run<'_> {
     }
 }
 
-fn unknown(marketplace: &str) -> String {
-    format!(
-        "marketplace {marketplace} is not configured. Add it with ht marketplace add <git-url> --name {marketplace}, then run this command again"
-    )
-}
-
 fn plugins(mctx: &Model) -> Result<Vec<Resource>, String> {
     let filters = ListFilters {
         resource_type: Some("plugin"),
         include_composition: true,
         ..ListFilters::default()
     };
-    Ok(list_resources(mctx, &filters)?)
+    list_resources(mctx, &filters)
 }
 
 /// `syncResourcesInstallingDependencies`.
 pub fn sync(ctx: &Ctx, mctx: &Model, sync: &Sync) -> Result<Report, SyncError> {
     let mut run = Run {
-        ctx,
         mctx,
         host: Host::of(ctx),
         sync,

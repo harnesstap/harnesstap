@@ -2218,11 +2218,10 @@ fn plugin_runs_match_the_original() {
     );
 }
 
-/// Paths the sandbox cannot record: with telemetry on, a `show` that finds its plugin (the
-/// original sends `plugin_used`) hands back; with colors on (off a terminal), answers are
-/// styled; on a TTY only JSON answers. Each hand-back leaves files and rows as they were.
+/// Paths the sandbox cannot record are answered too: with telemetry on, with colors on off a
+/// terminal, and on a terminal of unknown width.
 #[test]
-fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
+fn plugin_runs_off_the_sandbox_are_answered() {
     struct Telemetry(InHome);
     impl Host for Telemetry {
         fn var(&self, name: &str) -> Option<String> {
@@ -2285,39 +2284,28 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
     };
     let base = "/tmp/ht-cli-plugin-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
-    // (state, argv, host kind, answered): 0 telemetry, 1 colors, 2 TTY of unknown width.
-    let cases: [(&str, &[&str], u8, bool); 14] = [
-        ("lib", &["plugin", "show", "team"], 0, false),
-        (
-            "lib",
-            &["plugin", "show", "team", "--format", "json"],
-            0,
-            false,
-        ),
-        ("lib", &["plugin", "show", "nope"], 0, true),
-        ("lib", &["plugin", "list", "-s", "TEAM"], 0, true),
-        ("ascii", &["plugin", "list"], 1, true),
-        ("lib", &["plugin", "show", "team"], 1, true),
-        ("lib", &["plugin", "versions", "multi"], 1, true),
-        ("nodb", &["plugin", "doctor", "--list-checks"], 1, true),
-        ("lib", &["plugin", "why", "base"], 1, true),
-        (
-            "lib",
-            &["plugin", "show", "team", "--format", "json"],
-            1,
-            true,
-        ),
-        ("ascii", &["plugin", "list"], 2, false),
-        ("lib", &["plugin", "show", "team"], 2, false),
-        ("lib", &["plugin", "versions", "multi"], 2, false),
-        ("lib", &["plugin", "ls", "--format", "json"], 2, true),
+    // (state, argv, host kind): 0 telemetry, 1 colors, 2 TTY of unknown width.
+    let cases: [(&str, &[&str], u8); 14] = [
+        ("lib", &["plugin", "show", "team"], 0),
+        ("lib", &["plugin", "show", "team", "--format", "json"], 0),
+        ("lib", &["plugin", "show", "nope"], 0),
+        ("lib", &["plugin", "list", "-s", "TEAM"], 0),
+        ("ascii", &["plugin", "list"], 1),
+        ("lib", &["plugin", "show", "team"], 1),
+        ("lib", &["plugin", "versions", "multi"], 1),
+        ("nodb", &["plugin", "doctor", "--list-checks"], 1),
+        ("lib", &["plugin", "why", "base"], 1),
+        ("lib", &["plugin", "show", "team", "--format", "json"], 1),
+        ("ascii", &["plugin", "list"], 2),
+        ("lib", &["plugin", "show", "team"], 2),
+        ("lib", &["plugin", "versions", "multi"], 2),
+        ("lib", &["plugin", "ls", "--format", "json"], 2),
     ];
-    for (i, (state, args, kind, answered)) in cases.into_iter().enumerate() {
+    for (i, (state, args, kind)) in cases.into_iter().enumerate() {
         let run = run_of(state, args);
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[state]);
-        let before = harness_snapshot(&home);
         let in_home = InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
@@ -2342,14 +2330,7 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
                 &package_version(),
             ),
         };
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "{kind} {args:?}"
-        );
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "{kind} {args:?} wrote");
-        }
+        assert!(!matches!(outcome, Outcome::Original), "{kind} {args:?}");
     }
     let _ = std::fs::remove_dir_all(base);
 }
@@ -2534,7 +2515,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (673, 180));
+    assert_eq!(counts, (768, 180));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -5412,7 +5393,7 @@ fn plugin_show_runs_match_the_original() {
         let (answered, failures) = replay_state_runs(&fixtures.states, &runs, &base);
         settle("plugin_show_runs_match_the_original", "differs", &failures);
         for (run, answered) in runs.iter().zip(answered) {
-            assert_eq!(answered, mine != "bogus", "{:?} {:?}", run.env, run.args);
+            assert!(answered, "{:?} {:?}", run.env, run.args);
         }
         return;
     }
@@ -5553,16 +5534,20 @@ fn plugin_editor_runs_match_the_original() {
     for (args, expected) in [
         (
             &["plugin", "search", "nothing-has-this-name"][..],
-            "Error: No plugins found. Try plugin search <query> --refresh.\n",
+            ("No plugins matched your search.\n", "", 0),
         ),
         (
             &["plugin", "editor"],
-            "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+            (
+                "",
+                "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+                1,
+            ),
         ),
     ] {
         run.args = args.iter().map(|a| (*a).to_owned()).collect();
         let (out, err, code) = on_state(&fixtures.states["editorbare"], base, &run, false, |_| {});
-        assert_eq!((out.as_str(), err.as_str(), code), ("", expected, 1));
+        assert_eq!((out.as_str(), err.as_str(), code), expected);
     }
 }
 
@@ -5722,27 +5707,17 @@ fn a_package_cannot_force_a_hand_back() {
         std::os::unix::fs::symlink("/etc/hosts", format!("{home}/{CACHE}/nicekit/1.0.0/x"))
             .unwrap();
     };
-    // Arguments, on a terminal, what is done to the HOME, and what stderr must hold.
+    // Arguments, on a terminal, what is done to the HOME, and what it must print.
     type Case<'a> = (&'a str, bool, &'a dyn Fn(&str), &'a str);
     let cases: [Case; 7] = [
-        (
-            "doctor kit",
-            true,
-            &nothing,
-            "Package refused: MCP server up: ",
-        ),
+        ("doctor kit", true, &nothing, "skills/other/SKILL.md"),
         (
             "diff kit ./kit",
             true,
             &nothing,
             "Package refused: MCP server up: ",
         ),
-        (
-            "doctor kit",
-            false,
-            &wide,
-            "Package refused: MCP server up: ",
-        ),
+        ("doctor kit", false, &wide, "skills/\u{e9}t\u{e9}/SKILL.md"),
         ("doctor nicekit", false, &nested, "Package refused: "),
         (
             "doctor nowhere",
@@ -5763,7 +5738,10 @@ fn a_package_cannot_force_a_hand_back() {
         };
         let base = format!("/tmp/ht-cli-package-hold-rs/{i}");
         let (out, err, code) = on_state(state, &base, &run, tty, change);
-        assert!(err.contains(message), "{args} (tty {tty}): {out}{err}");
+        assert!(
+            (out.clone() + &err).contains(message),
+            "{args} (tty {tty}): {out}{err}"
+        );
         assert_eq!(code, 1, "{args}");
     }
 }

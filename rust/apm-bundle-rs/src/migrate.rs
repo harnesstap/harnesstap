@@ -488,7 +488,8 @@ pub fn detect_import_scope(resolved: &str) -> R<Scope> {
     if is_ap_envelope_path(resolved) || is_zip_bundle_path(resolved) {
         return Ok(Scope::Plugin);
     }
-    if is_workspace_path(resolved) {
+    // The manifest of a package is no workspace: its folder is what can be imported.
+    if is_workspace_path(resolved) && !resolved.ends_with("/plugin.json") {
         return Ok(Scope::Workspace);
     }
     if is_legacy_toml_transport_path(resolved) {

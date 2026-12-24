@@ -1,1 +1,1 @@
-{"error":"export_failed","message":"Plugin not found: nope"}
+{"error":"export_failed","message":"A package holds one plugin. Choose only one to export."}
