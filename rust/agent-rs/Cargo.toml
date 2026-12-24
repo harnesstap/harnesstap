@@ -27,6 +27,7 @@ platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 plugin-semver-rs = { path = "../plugin-semver-rs" }
 resolve-rs = { path = "../resolve-rs" }
+rusqlite = { version = "0.37", features = ["bundled"] }
 serializer-services-rs = { path = "../serializer-services-rs" }
 serializers-rs = { path = "../serializers-rs" }
 settings-rs = { path = "../settings-rs" }
@@ -36,7 +37,6 @@ url = "2"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-rusqlite = { version = "0.37", features = ["bundled"] }
 regex = "1"
 sha2 = "0.10"
 toml = "0.8"

@@ -1,9 +1,8 @@
 //! `src/agent/telemetry-handlers.ts` (`GET` and `PUT /v1/telemetry`) with
 //! `getTelemetryConsentStatus` and `setTelemetryConsent` (`src/telemetry/consent.ts`).
 //!
-//! Held (the original answers): a `PUT` that leaves telemetry enabled, since the original then
-//! sends `trackDesktopStartup`'s event, and a `PUT` over a config file the original would
-//! replace because it cannot read it as an object.
+//! Turning telemetry on saves the choice; no startup event is sent from here. A config file that
+//! cannot be read as an object, or cannot be written, is a 500 and stays as it is.
 
 use std::path::Path;
 
@@ -11,8 +10,7 @@ use js_json_rs::JsonValue;
 use serde_json::{Map, Value, json};
 use telemetry_rs::{
     TELEMETRY_NOT_TRACKED_LINES, TELEMETRY_SCOPE_SUMMARY, TELEMETRY_TRACKED_LINES,
-    is_telemetry_enabled, read_telemetry_config_preference, resolve_posthog_project_api_key,
-    telemetry_env_flag,
+    is_telemetry_enabled, read_telemetry_config_preference, telemetry_env_flag,
 };
 
 use crate::auth::require_agent_bearer_auth;
@@ -53,7 +51,7 @@ fn consent_status(env: telemetry_rs::Env, harnesstap_dir: &str) -> Value {
 }
 
 /// `readToolkitConfigRecord` for a write: `None` when the file exists but is not a JSON
-/// object, which the original would replace with `{}` and its one key.
+/// object: writing would lose what it holds.
 fn config_record_for_write(path: &str) -> Option<Map<String, Value>> {
     let text = match std::fs::read(path) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
@@ -98,52 +96,50 @@ pub(crate) fn handle_telemetry_get(request: &Request, ctx: &Ctx) -> Response {
     Response::json(200, &consent_status(&env, &dir))
 }
 
-/// `None`: held, the original answers.
-pub(crate) fn handle_telemetry_put(request: &Request, ctx: &Ctx) -> Option<Response> {
+fn refused(status: u16, error: &str, message: &str) -> Response {
+    Response::json(status, &json!({ "error": error, "message": message }))
+}
+
+pub(crate) fn handle_telemetry_put(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let Some(body) = request_json(request) else {
-        return Some(Response::json(
-            400,
-            &json!({ "error": "invalid_json", "message": "Request body must be JSON" }),
-        ));
+        return refused(400, "invalid_json", "Request body must be JSON");
     };
     // `!body || typeof body !== "object"`: arrays pass, and have no `enabled`.
     let enabled = match &body {
         JsonValue::Object(_) => body.get("enabled"),
         JsonValue::Array(_) => None,
         _ => {
-            return Some(Response::json(
-                400,
-                &json!({ "error": "invalid_body", "message": "Request body must be an object" }),
-            ));
+            return refused(400, "invalid_body", "Request body must be an object");
         }
     };
     let enabled = match enabled {
         Some(JsonValue::Null) => None,
         Some(JsonValue::Bool(b)) => Some(*b),
         _ => {
-            return Some(Response::json(
-                400,
-                &json!({ "error": "invalid_enabled", "message": "enabled must be a boolean or null" }),
-            ));
+            return refused(400, "invalid_enabled", "enabled must be a boolean or null");
         }
     };
     let env = |name: &str| ctx.env.var(name);
-    // `isTelemetryEnabled` once the preference is written: then the original tracks a
-    // Desktop startup, which is not ported.
-    let allowed = telemetry_env_flag(&env).unwrap_or(enabled == Some(true));
-    if allowed && resolve_posthog_project_api_key(&env).is_some() {
-        return None;
-    }
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
     let path = telemetry_config_path(&dir);
-    let record = config_record_for_write(&path)?;
+    let Some(record) = config_record_for_write(&path) else {
+        return refused(
+            500,
+            "settings_unreadable",
+            "The settings file cannot be read, so it was left as it is",
+        );
+    };
     if write_preference(&dir, &path, record, enabled).is_err() {
-        return None;
+        return refused(
+            500,
+            "settings_unwritable",
+            "The settings file cannot be written",
+        );
     }
-    Some(Response::json(200, &consent_status(&env, &dir)))
+    Response::json(200, &consent_status(&env, &dir))
 }
 
 #[cfg(test)]
@@ -194,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    fn a_config_that_is_not_an_object_is_held() {
+    fn a_config_that_is_not_an_object_is_not_rewritten() {
         let dir = temp_dir("held");
         let path = Path::new(&dir).join("config.jsonc");
         std::fs::create_dir_all(&path).unwrap();
@@ -234,7 +230,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    fn put(home: &str, telemetry_env: Option<&str>, body: &str) -> Option<Response> {
+    fn put(home: &str, telemetry_env: Option<&str>, body: &str) -> u16 {
         let env = |name: &str| match name {
             "HOME" => Some(home.to_owned()),
             "HARNESSTAP_TELEMETRY" => telemetry_env.map(str::to_owned),
@@ -254,28 +250,27 @@ mod tests {
             headers: vec![("Authorization".into(), "Bearer t".into())],
             body: body.as_bytes().to_vec(),
         };
-        handle_telemetry_put(&request, &ctx)
+        handle_telemetry_put(&request, &ctx).status
     }
 
     #[test]
-    fn a_put_that_turns_telemetry_on_is_held_before_any_write() {
+    fn a_put_saves_the_choice_and_leaves_an_unreadable_config_alone() {
         let home = temp_dir("put");
         let config = Path::new(&home).join(".harnesstap/config.jsonc");
-        assert!(put(&home, None, r#"{"enabled":true}"#).is_none());
-        assert!(put(&home, Some("1"), r#"{"enabled":false}"#).is_none());
-        assert!(!config.exists());
-        assert_eq!(
-            put(&home, None, r#"{"enabled":false}"#).map(|r| r.status),
-            Some(200)
-        );
-        assert_eq!(
-            std::fs::read_to_string(&config).unwrap(),
-            "{\n  \"telemetry\": {\n    \"enabled\": false\n  }\n}\n"
-        );
-        assert_eq!(
-            put(&home, Some("0"), r#"{"enabled":true}"#).map(|r| r.status),
-            Some(200)
-        );
+        for (body, saved) in [
+            (r#"{"enabled":true}"#, "true"),
+            (r#"{"enabled":false}"#, "false"),
+        ] {
+            assert_eq!(put(&home, None, body), 200);
+            assert_eq!(
+                std::fs::read_to_string(&config).unwrap(),
+                format!("{{\n  \"telemetry\": {{\n    \"enabled\": {saved}\n  }}\n}}\n")
+            );
+        }
+        assert_eq!(put(&home, Some("0"), r#"{"enabled":true}"#), 200);
+        std::fs::write(&config, "[1]").unwrap();
+        assert_eq!(put(&home, None, r#"{"enabled":true}"#), 500);
+        assert_eq!(std::fs::read_to_string(&config).unwrap(), "[1]");
         let _ = std::fs::remove_dir_all(&home);
     }
 }

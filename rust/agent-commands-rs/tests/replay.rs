@@ -1,5 +1,5 @@
 //! Replays the requests recorded from the original sidecar (`record/record.sh`, one folder per
-//! route group under `cases/`) against `agent_rs::handle`, the way `rust-anything app replay`
+//! route group under `cases/`) against `agent_commands_rs::handle`, the way `rust-anything app replay`
 //! replays a server: one fresh HOME per group, the requests in case-name order, then status,
 //! the recorded headers and the body. A body that parses as JSON on both sides is compared as a
 //! tree: the same keys in the same order, the same array items, equal scalars, where a recorded
@@ -32,8 +32,9 @@ struct Case {
     body: Option<String>,
 }
 
+/// The crate that holds the recordings.
 fn crate_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../agent-rs")
 }
 
 /// The version an `HT_RELEASE=1` build bakes: package.json's.
@@ -712,7 +713,7 @@ fn replay_group(dir: &Path) -> Vec<String> {
                 .into_bytes(),
             })
         } else {
-            agent_rs::handle(&case.request, &ctx)
+            agent_commands_rs::handle(&case.request, &ctx)
         };
         let Some(response) = response else {
             failures.push(format!("{}: not answered by Rust", case.name));

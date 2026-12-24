@@ -9,7 +9,7 @@
 pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
-mod catalog_config;
+pub mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;
 mod mcp_registry;
@@ -21,6 +21,12 @@ use tree::{Node, tree};
 use ui_rs::Theme;
 use ui_rs::color::node_color_depth;
 use ui_rs::theme::strip_color;
+
+/// `text` from a server or the library, each of its lines with the characters that drive a terminal
+/// escaped: safe to store and print later.
+pub fn safe_text(text: &str) -> String {
+    actions::mcp::undriven_lines(text)
+}
 
 /// `GLOBAL_DEFAULT_PROFILE_NAME` and `LEGACY_DEFAULT_PROFILE_NAME` (`src/constants/profile.ts`).
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
@@ -394,6 +400,11 @@ pub(crate) fn package_version() -> String {
     PACKAGE_VERSION.with(|v| v.borrow().clone())
 }
 
+/// Sets [`package_version`] for a caller of the actions that does not go through [`run`].
+pub fn set_package_version(version: &str) {
+    PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
+}
+
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
@@ -414,7 +425,7 @@ pub fn completes_for_bash(args: &[String]) -> bool {
 }
 
 fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
-    PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
+    set_package_version(version);
     // src/bin.ts
     if is_root_version_request(args) {
         return answer_out(format!("{version}\n"));

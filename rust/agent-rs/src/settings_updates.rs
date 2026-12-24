@@ -3,9 +3,7 @@
 //! the settings file as plain JSON (comments dropped, a file that does not parse replaced), as
 //! the original does.
 //!
-//! Held (`None`, nothing written): a settings file only `JSON.parse` reads (`dispatch` checks
-//! it), a body with an infinite number, an unknown key holding U+FFFD (it may be a lone
-//! surrogate), and a file that cannot be written.
+//! A number out of range in the body is a 400, a settings file that cannot be written a 500.
 
 use serde_json::{Map, Value, json};
 use settings_rs::{is_update_frequency, is_update_mode};
@@ -14,20 +12,20 @@ use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::{Ctx, Request, Response};
 
-/// `parseUpdateSettingsPatch`: the patch or the error message. `None` holds.
-fn parse_patch(body: &Value) -> Option<Result<&Map<String, Value>, String>> {
+/// `parseUpdateSettingsPatch`: the patch or the error message.
+fn parse_patch(body: &Value) -> Result<&Map<String, Value>, String> {
     let Value::Object(patch) = body else {
-        return Some(Err("body must be an object".into()));
+        return Err("body must be an object".into());
     };
     let unknown = emit_rs::js::ordered_entries(patch)
         .into_iter()
         .map(|(key, _)| key)
         .find(|key| !matches!(key.as_str(), "mode" | "frequency" | "prompted"));
     if let Some(key) = unknown {
-        return (!key.contains('\u{fffd}')).then(|| Err(format!("unknown key: {key}")));
+        return Err(format!("unknown key: {key}"));
     }
     let bad = |key: &str, valid: fn(&Value) -> bool| patch.get(key).is_some_and(|v| !valid(v));
-    Some(if bad("mode", is_update_mode) {
+    if bad("mode", is_update_mode) {
         Err("mode must be off, notify or install".into())
     } else if bad("frequency", is_update_frequency) {
         Err("frequency must be hourly, daily or weekly".into())
@@ -35,39 +33,41 @@ fn parse_patch(body: &Value) -> Option<Result<&Map<String, Value>, String>> {
         Err("prompted must be true or false".into())
     } else {
         Ok(patch)
-    })
+    }
 }
 
 /// `tryHandle`.
-pub(crate) fn handle_settings_updates(request: &Request, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_settings_updates(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let error = |status: u16, error: &str, message: &str| {
+        Response::json(status, &json!({ "error": error, "message": message }))
+    };
     match request.method.as_str() {
-        "GET" => Some(Response::json(
-            200,
-            &settings_rs::load_update_settings(&dir).to_value(),
-        )),
+        "GET" => Response::json(200, &settings_rs::load_update_settings(&dir).to_value()),
         "PUT" => {
             let Some(body) = request_json(request) else {
-                return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+                return Response::json(400, &json!({ "error": "invalid_json" }));
             };
-            match parse_patch(&body.to_value()?)? {
-                Ok(patch) => {
-                    let saved = settings_rs::save_update_settings(&dir, patch).ok()?;
-                    Some(Response::json(200, &saved.to_value()))
-                }
-                Err(message) => Some(Response::json(
-                    400,
-                    &json!({ "error": "invalid_body", "message": message }),
-                )),
+            let Some(body) = body.to_value() else {
+                return error(400, "invalid_body", "body holds a number out of range");
+            };
+            let patch = match parse_patch(&body) {
+                Ok(patch) => patch,
+                Err(message) => return error(400, "invalid_body", &message),
+            };
+            match settings_rs::save_update_settings(&dir, patch) {
+                Ok(saved) => Response::json(200, &saved.to_value()),
+                Err(_) => error(
+                    500,
+                    "settings_unwritable",
+                    "The settings file cannot be written",
+                ),
             }
         }
-        _ => Some(Response::json(
-            405,
-            &json!({ "error": "method_not_allowed" }),
-        )),
+        _ => Response::json(405, &json!({ "error": "method_not_allowed" })),
     }
 }
 
@@ -76,7 +76,7 @@ mod tests {
     use crate::test_support::Home;
 
     #[test]
-    fn holds_touch_nothing() {
+    fn refusals_touch_nothing() {
         let home = Home::new("settings-updates");
         let path = "/v1/settings/updates";
         let config = home.dot().join("config.jsonc");
@@ -90,13 +90,13 @@ mod tests {
         }
         std::fs::write(&config, "{}").unwrap();
         for body in [r#"{"mode":1e999}"#, r#"{"\ud800":1}"#] {
-            assert_eq!(home.held("PUT", path, body), None, "{body}");
+            assert_eq!(home.held("PUT", path, body), Some(400), "{body}");
         }
         assert_eq!(home.held("HEAD", path, ""), Some(404));
         // A settings path that cannot be written.
         std::fs::remove_file(&config).unwrap();
         std::fs::create_dir(&config).unwrap();
-        assert_eq!(home.held("PUT", path, valid), None);
+        assert_eq!(home.held("PUT", path, valid), Some(500));
         assert!(!home.library().exists());
     }
 }

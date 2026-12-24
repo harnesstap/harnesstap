@@ -10,8 +10,8 @@ use std::path::Path;
 use apm_import_rs::project_plugin::resolve_expected_plugin_name;
 use apm_rs::executable_trust as trust;
 use apm_rs::project_config::{
-    ProfileSource, ProjectConfig, ProjectProfileEntry, find_project_config, get_profile_entry,
-    resolve_profile_environment,
+    ProfileSource, ProjectConfig, ProjectProfileEntry, ResolvedProjectConfig, find_project_config,
+    get_profile_entry, resolve_profile_environment,
 };
 use db_rs::paths::{harnesstap_dir, posix_join};
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
@@ -370,6 +370,33 @@ fn check_library_profile(held: Option<&Plugin>, entry: &ProjectProfileEntry) -> 
     }
 }
 
+/// `resolveProjectProfilePluginName` without a pull: the plugin of a profile of `apm.yml`, an
+/// inline one stored in the library. The id of the plugin where its name finds another one, such as
+/// a newer version than the one the profile pins.
+pub fn profile_plugin(
+    mctx: &models_rs::Ctx,
+    resolved: &ResolvedProjectConfig,
+    entry: &ProjectProfileEntry,
+) -> Done<String> {
+    let name = resolve_expected_plugin_name(mctx, resolved, entry).map_err(|e| e.message)?;
+    match entry.source {
+        ProfileSource::Inline => {
+            import_inline_plugin(mctx, &name, inline_table(&resolved.config, entry)?)?;
+        }
+        ProfileSource::Catalog | ProfileSource::Local => {
+            let held = library_plugin(mctx, entry.selector.as_deref().unwrap_or_default())?;
+            check_library_profile(held.as_ref(), entry)?;
+            let named = resolve_plugin_selector(mctx, &name).map_err(text)?;
+            if let Some(held) = held
+                && named.is_none_or(|named| named.id != held.id)
+            {
+                return Ok(held.id);
+            }
+        }
+    }
+    Ok(name)
+}
+
 /// `findInlinePluginTable`, tagged as a profile.
 fn inline_table<'a>(
     config: &'a ProjectConfig,
@@ -392,7 +419,7 @@ fn inline_table<'a>(
 }
 
 /// `importProjectConfigEnvironments`: a key that is a secret reference is never stored as text.
-fn import_environments(mctx: &models_rs::Ctx, config: &ProjectConfig) -> Done<()> {
+pub fn import_environments(mctx: &models_rs::Ctx, config: &ProjectConfig) -> Done<()> {
     for environment in &config.environments {
         let name = &environment.name;
         let id = match env_model::get_environment_by_name(mctx, name).map_err(text)? {

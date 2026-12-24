@@ -6,8 +6,9 @@
 //! way: `None`, so the original answers it. No server binds here yet; the Desktop keeps
 //! starting the original sidecar until the cutover (wave 4).
 //!
-//! `tests/replay.rs` replays the requests recorded from the original by
-//! `record/record.sh` (cases in `cases/<group>/`) against [`handle`].
+//! The routes that share their work with the CLI are in `agent-commands-rs`, which goes through
+//! [`handle_with`]. Its `tests/replay.rs` replays the requests recorded from the original by
+//! `record/record.sh` (cases in `cases/<group>/`).
 
 pub mod auth;
 pub mod body;
@@ -15,7 +16,6 @@ pub mod boot;
 mod bootstrap;
 pub mod clone;
 mod cloud_auth;
-mod cloud_signed_out;
 pub mod cors;
 mod device_login;
 mod discover_search;
@@ -60,7 +60,6 @@ mod process;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
-mod profile_cloud;
 mod profile_contents;
 mod profile_create;
 mod profile_cut;
@@ -79,7 +78,7 @@ mod profile_tag;
 mod profiles;
 mod project_config;
 mod project_history;
-mod project_use;
+pub mod project_use;
 pub use project_use::{ProjectUse, execute_with as use_project, is_host_plugin_view};
 pub use switch::{apply_error, lock_error};
 mod recovery_run;
@@ -98,7 +97,10 @@ mod sync;
 mod telemetry;
 #[cfg(test)]
 mod test_support;
+pub mod update_jobs;
 mod updates;
+
+pub use library_resource_files::decode_uri_component;
 
 use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
@@ -146,7 +148,7 @@ impl Response {
     }
 
     /// A 200 printed as `JSON.stringify` prints it: key order and numbers included.
-    pub(crate) fn js(body: &Value) -> Response {
+    pub fn js(body: &Value) -> Response {
         let mut response = Response::json(200, &Value::Null);
         response.body = emit_rs::json::stringify(body, "").into_bytes();
         response
@@ -183,7 +185,7 @@ pub struct Ctx<'a> {
 }
 
 /// The parts of the request URL the routes read (`new URL(request.url)`).
-pub(crate) struct Target {
+pub struct Target {
     pub pathname: String,
     url: url::Url,
 }
@@ -219,13 +221,6 @@ impl Target {
 /// it is; HEAD and any other method are unknown routes (404).
 const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
-/// Whether `path` is absolute and `join` and `resolve` leave it as it is, a trailing slash aside.
-pub(crate) fn is_normalized(path: &str) -> bool {
-    path.starts_with('/')
-        && !path.contains("//")
-        && !path.split('/').any(|part| matches!(part, "." | ".."))
-}
-
 /// Whether a switch, an apply or a stash is running, here or in another process.
 pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
     fs_layer_rs::profile_apply_lock::is_held(ctx.env)
@@ -238,8 +233,17 @@ pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
 /// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
 /// Node's sorted order, the default).
 pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
+    handle_with(request, ctx, &|_, _, _| None)
+}
+
+/// Routes another crate answers: the method in upper case, the request with its address, and the
+/// context. `None`: not one of them.
+pub type Routes<'a> = &'a dyn Fn(&str, (&Request, &Target), &Ctx) -> Option<Response>;
+
+/// [`handle`], which asks `routes` first once the request passed the checks every route has.
+pub fn handle_with(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Disk, || {
-        dispatch(request, ctx)
+        dispatch(request, ctx, routes)
     })
 }
 
@@ -247,7 +251,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
 /// Node does.
 pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
-        dispatch(request, ctx)
+        dispatch(request, ctx, &|_, _, _| None)
     })
 }
 
@@ -289,7 +293,7 @@ pub fn is_canonical(request: &Request, path: &str) -> bool {
         && Target::parse(&request.target).is_some_and(|t| t.pathname == path)
 }
 
-fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
+fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
     let method = request.method.to_uppercase();
     if method == "OPTIONS" {
         return Some(cors::with_cors(request, Response::empty(204)));
@@ -322,6 +326,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             "HarnessTap cannot read its settings file. Fix or remove config.jsonc",
         );
     }
+    if let Some(response) = routes(&method, (request, &target), ctx) {
+        return Some(cors::with_cors(request, response));
+    }
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
@@ -336,7 +343,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/discover/search") => {
             discover_search::handle_discover_search(request, &target, ctx)
         }
-        ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx),
         (method, path) if environments::owns(method, path) => {
             environments::handle_environments(request, &target, ctx)?
         }
@@ -408,26 +415,20 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
         }
-        ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
-        ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
         ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_restore(request, ctx, true),
         ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_restore(request, ctx, false),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
-            profile_create::handle_profile_create_preview(request, ctx)?
+            profile_create::handle_profile_create_preview(request, ctx)
         }
-        ("POST", "/v1/profiles") => profile_create::handle_profile_create(request, ctx)?,
+        ("POST", "/v1/profiles") => profile_create::handle_profile_create(request, ctx),
         ("POST", "/v1/profiles/apply-preview") => {
             profile_apply_preview::handle_profile_apply_preview(request, ctx)?
         }
         ("PATCH", path) if profile_detail::detail_segment(path).is_some() => {
-            profile_patch::handle_profile_patch(
-                request,
-                profile_detail::detail_segment(path)?,
-                ctx,
-            )?
+            profile_patch::handle_profile_patch(request, profile_detail::detail_segment(path)?, ctx)
         }
         ("POST", path) if profile_file_diff::file_diff_segment(path).is_some() => {
             profile_file_diff::handle_profile_file_diff(
@@ -448,7 +449,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_plugin_add::plugins_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_cut::cut_segment(path).is_some() => {
             profile_cut::handle_profile_cut(request, profile_cut::cut_segment(path)?, ctx)?
@@ -458,7 +459,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_rename::rename_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::add_all_segment(path).is_some() => {
             profile_add_resource::handle_profile_add_all_resources(
@@ -510,7 +511,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
-            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
+            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)
         }
         ("POST", path) if profile_attachments::attachments_segment(path).is_some() => {
             profile_attachments::handle_profile_attach(
@@ -544,7 +545,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/github/auth") => github_auth::handle_github_auth_status(request, ctx),
         ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx),
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
-        ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
+        ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx),
         // `tryParityRoutes`: the original tries these once the routes above answered 404. A
         // request without a token gets its 401 from either side.
         ("GET" | "PATCH", path)
@@ -557,14 +558,11 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         // These compare `request.method` as it is: another case is handed back.
-        (_, path) if cloud_signed_out::owns(&request.method, path) => {
-            cloud_signed_out::handle_signed_out(request, &target, ctx)?
-        }
         ("POST", "/v1/approve") if request.method == "POST" => {
-            executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
+            executable_grant::handle_grant(request, GrantSide::Allow, ctx)
         }
         ("POST", "/v1/deny") if request.method == "POST" => {
-            executable_grant::handle_grant(request, GrantSide::Deny, ctx)?
+            executable_grant::handle_grant(request, GrantSide::Deny, ctx)
         }
         ("PATCH", path)
             if request.method == "PATCH" && marketplace_remove::name_segment(path).is_some() =>
@@ -591,7 +589,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_detail::detail_segment(path)?,
                 ctx,
-            )?
+            )
         }
         (_, path) if library_plugins::owns(path) => {
             library_plugins::handle_library_plugins(request, path, ctx)
@@ -600,12 +598,11 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             library_resource_edit::handle_library_resource_edit(request, path, ctx)?
         }
         ("POST", "/v1/migrate/resolve-order") => resolve_order::handle_resolve_order(request, ctx)?,
-        (_, path) if path.starts_with("/v1/updates") => {
-            updates::handle_updates(request, path, ctx)?
-        }
-        ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
-        ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
-        ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx)?,
+        (_, path) if path.starts_with("/v1/updates") => updates::handle_updates(request, path, ctx)
+            .unwrap_or_else(|| Response::json(404, &json!({ "error": "not_found" }))),
+        ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx),
+        ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx),
+        ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx),
         ("GET", "/v1/project/history") if request.method == "GET" => {
             project_history::handle_history(&target, ctx)
         }
@@ -616,12 +613,12 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             project_history::handle_revert(request, ctx)
         }
         (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
-            settings_updates::handle_settings_updates(request, ctx)?
+            settings_updates::handle_settings_updates(request, ctx)
         }
         (_, path)
             if notifications::owns(path) && PARITY_METHODS.contains(&request.method.as_str()) =>
         {
-            notifications::handle_notifications(request, &target, ctx)?
+            notifications::handle_notifications(request, &target, ctx)
         }
         _ => Response::json(404, &json!({ "error": "not_found" })),
     };

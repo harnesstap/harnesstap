@@ -267,7 +267,8 @@ pub fn whoami(path: &Path, account: &Account, run: &Run) -> Result<Value, String
     };
     let mut answer = ask(account)?;
     if answer.status == 401
-        && let Some(renewed) = account::force_refresh(path, Some(&account.name), &account.access_token, run)?
+        && let Some(renewed) =
+            account::force_refresh(path, Some(&account.name), &account.access_token, run)?
     {
         answer = ask(&renewed)?;
     }

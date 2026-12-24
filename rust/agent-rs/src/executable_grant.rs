@@ -1,13 +1,9 @@
 //! `POST /v1/approve` and `POST /v1/deny` (`src/agent/parity-handlers/approve.ts`), on
 //! `apm_rs::executable_trust::write_project_executable_grant`.
 //!
-//! Held (`None`, nothing written): `profile-apply.lock` present (a switch or an apply may be
-//! running, and the original then answers 409), a project path that is not absolute and
-//! normalized, a path or ref holding U+FFFD (it may be a lone surrogate), and what the writer
-//! holds or cannot read or write (YAML and file system messages are the original's).
-//!
-//! The switch registry and the apply flag live in the original sidecar's memory (#846): without
-//! that lock, these answer as if neither were running, a wave 4 cutover gate.
+//! `profile-apply.lock` present or a switch running is a 409, a project path that is not absolute
+//! a 400 `invalid_project_path`, and what the writer cannot read, write or rewrite as it was a
+//! 400 `grant_failed`, with nothing written.
 
 use apm_rs::executable_trust::{GrantSide, TrustError, write_project_executable_grant};
 use emit_rs::js::trim;
@@ -16,10 +12,26 @@ use serde_json::json;
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
+use crate::project_config::absolute_project_path;
 use crate::{Ctx, Request, Response};
 
 fn refused(error: &str, message: &str) -> Response {
     Response::json(400, &json!({ "error": error, "message": message }))
+}
+
+/// Why nothing was granted.
+fn failure(error: TrustError, side: GrantSide) -> String {
+    match error {
+        TrustError::Thrown(message) | TrustError::Model(message) => message,
+        TrustError::Policy(e) => e.message,
+        TrustError::Yaml(e) => format!("apm.yml cannot be read: {e}"),
+        TrustError::Lock(e) => format!("The lockfile cannot be read: {e}"),
+        TrustError::Io(e) => format!("apm.yml cannot be read or written: {e}"),
+        TrustError::Held(_) => format!(
+            "apm.yml holds comments, aliases or values that cannot be rewritten as they are. Add the refs under executables.{} by hand.",
+            side.as_str()
+        ),
+    }
 }
 
 /// `parseBody`: the trimmed project path and refs.
@@ -52,27 +64,26 @@ fn parse_body(body: &JsonValue) -> Result<(&str, Vec<String>), Response> {
 }
 
 /// `tryHandle`.
-pub(crate) fn handle_grant(request: &Request, side: GrantSide, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_grant(request: &Request, side: GrantSide, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let Some(body) = request_json(request) else {
-        return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+        return Response::json(400, &json!({ "error": "invalid_json" }));
     };
     let (project, refs) = match parse_body(&body) {
         Ok(parsed) => parsed,
-        Err(response) => return Some(response),
+        Err(response) => return response,
     };
-    let lossy = |s: &str| s.contains('\u{fffd}');
-    if crate::apply_lock_held(ctx)
-        || !crate::is_normalized(project)
-        || lossy(project)
-        || refs.iter().any(|r| lossy(r))
-    {
-        return None;
+    if crate::apply_lock_held(ctx) || crate::switch::in_progress(ctx) {
+        return crate::switch::busy();
     }
-    match write_project_executable_grant(project, side, &refs, None) {
-        Ok(()) => Some(Response::json(
+    let root = match absolute_project_path(project) {
+        Ok(root) => root,
+        Err(response) => return response,
+    };
+    match write_project_executable_grant(&root, side, &refs, None) {
+        Ok(()) => Response::json(
             200,
             &json!({
                 "written": "project",
@@ -80,9 +91,8 @@ pub(crate) fn handle_grant(request: &Request, side: GrantSide, ctx: &Ctx) -> Opt
                 "refs": refs,
                 "project_path": project,
             }),
-        )),
-        Err(TrustError::Thrown(message)) => Some(refused("grant_failed", &message)),
-        Err(_) => None,
+        ),
+        Err(error) => refused("grant_failed", &failure(error, side)),
     }
 }
 
@@ -92,7 +102,7 @@ mod tests {
     use crate::test_support::Home;
 
     #[test]
-    fn holds_touch_nothing() {
+    fn refusals_touch_nothing() {
         let home = Home::new("grant");
         let project = home.dot().join("project");
         std::fs::create_dir(&project).unwrap();
@@ -102,33 +112,40 @@ mod tests {
             |path: &str, refs: &str| format!(r#"{{"projectPath":"{path}","refs":[{refs}]}}"#);
         let valid = body(&dir, r#""a/b""#);
         for path in ["/v1/approve", "/v1/deny"] {
-            for held in [
+            for refused in [
                 body("project", r#""a/b""#),
                 body("~/project", r#""a/b""#),
-                body(&format!("{dir}/../project"), r#""a/b""#),
-                body(&format!("{dir}//"), r#""a/b""#),
-                body(&format!("{dir}/\\ud800"), r#""a/b""#),
                 body(&format!("{dir}/missing"), r#""a/b""#),
-                body(&dir, r#""a\ud800""#),
                 body(&dir, r#""__proto__""#),
             ] {
-                assert_eq!(home.held("POST", path, &held), None, "{held}");
+                assert_eq!(home.held("POST", path, &refused), Some(400), "{refused}");
             }
             assert_eq!(home.held("GET", path, ""), Some(404));
             assert_eq!(home.held("post", path, &valid), Some(404));
         }
         for text in ["name: a # note\n", "name: [\n", "a: &x 1\nb: *x\n"] {
             std::fs::write(&manifest, text).unwrap();
-            assert_eq!(home.held("POST", "/v1/approve", &valid), None, "{text}");
+            assert_eq!(
+                home.held("POST", "/v1/approve", &valid),
+                Some(400),
+                "{text}"
+            );
         }
         std::fs::remove_file(&manifest).unwrap();
-        // A switch or an apply may be running. The original checks the body first.
+        // A switch or an apply may be running. The body is checked first.
         let lock = home.dot().join("profile-apply.lock");
         std::fs::write(&lock, "1\n").unwrap();
-        assert_eq!(home.held("POST", "/v1/approve", &valid), None);
+        assert_eq!(home.held("POST", "/v1/approve", &valid), Some(409));
         assert_eq!(home.held("POST", "/v1/approve", "{}"), Some(400));
         std::fs::remove_file(&lock).unwrap();
         assert_eq!(home.call("POST", "/v1/approve", &valid), Some(200));
         assert!(manifest.exists());
+        let around = body(&format!("{dir}/../project//"), r#""a/c""#);
+        let (status, answer) = home.json("POST", "/v1/approve", &around);
+        assert_eq!(
+            (status, &answer["project_path"]),
+            (200, &serde_json::json!(format!("{dir}/../project//")))
+        );
+        assert!(std::fs::read_to_string(&manifest).unwrap().contains("a/c"));
     }
 }

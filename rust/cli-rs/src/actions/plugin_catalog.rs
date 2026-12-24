@@ -642,7 +642,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `listPluginPublishTargets`.
-fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
+pub fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
     let mut statement = db
         .conn
         .prepare(
@@ -684,7 +684,7 @@ pub(super) fn publish_targets(
 }
 
 /// `clearPluginPublishTargets`.
-fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
+pub fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
     db.conn
         .execute(
             "DELETE FROM plugin_publish_targets WHERE plugin_id = ?1",
@@ -695,7 +695,12 @@ fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
 }
 
 /// `setPluginPublishTargets`.
-fn set_targets(db: &Db, plugin_id: &str, targets: &[RegisteredCatalog], now: &str) -> Option<()> {
+pub fn set_targets(
+    db: &Db,
+    plugin_id: &str,
+    targets: &[RegisteredCatalog],
+    now: &str,
+) -> Option<()> {
     clear_targets(db, plugin_id)?;
     for (i, target) in targets.iter().enumerate() {
         if targets[..i].iter().any(|seen| seen.same(target)) {
