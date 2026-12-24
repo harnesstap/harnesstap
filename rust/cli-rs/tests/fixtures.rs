@@ -1716,7 +1716,12 @@ fn replay_init_runs(runs: &[HarnessRun]) -> (Vec<bool>, Vec<String>) {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let version = package_version();
-    let base = "/tmp/ht-cli-init";
+    // The recorder's HOME is a real path of this length: `/tmp` is a link on macOS.
+    let base = if cfg!(target_os = "macos") {
+        "/private/tmp/hti"
+    } else {
+        "/tmp/ht-cli-init"
+    };
     let _ = std::fs::remove_dir_all(base);
     let (mut answered, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in runs.iter().enumerate() {
