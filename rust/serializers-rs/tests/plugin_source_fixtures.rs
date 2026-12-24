@@ -288,7 +288,35 @@ fn finds_a_manifest_path_out_of_the_plugin_behind_an_inner_link() {
     };
     assert_eq!(
         reads("../../../../../../other/go").as_deref(),
-        Some("skills/g/h/foo/scripts/command-metadata.json")
+        Some("z/scripts/command-metadata.json")
+    );
+    // From the folder the loop leads to, one level deeper than any folder of the plugin.
+    assert_eq!(
+        reads("../../../../../../../../other/go").as_deref(),
+        Some("z/scripts/command-metadata.json")
     );
     assert_eq!(reads("go"), None);
+    assert_eq!(reads("../go"), None);
+}
+
+/// A manifest's paths start from the source as given, here a link to the plugin's folder.
+#[test]
+fn finds_a_manifest_path_out_of_a_plugin_given_by_a_link() {
+    let base = "/tmp/ht-plugin-source-given-link";
+    let _ = fs::remove_dir_all(base);
+    let manifest = r#"{"name":"p","skills":["../skills-out"]}"#;
+    tree(
+        &format!("{base}/a/b/plug"),
+        &[(".claude-plugin/plugin.json", manifest)],
+    );
+    tree(
+        &format!("{base}/given/skills-out"),
+        &[("SKILL.md", "Outside\n")],
+    );
+    symlink("../a/b/plug", format!("{base}/given/plug")).unwrap();
+    let by_link = path_outside(&format!("{base}/given/plug"));
+    let direct = path_outside(&format!("{base}/a/b/plug"));
+    fs::remove_dir_all(base).unwrap();
+    assert_eq!(by_link.as_deref(), Some(".claude-plugin/plugin.json"));
+    assert_eq!(direct, None);
 }
