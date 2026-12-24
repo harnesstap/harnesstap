@@ -2,6 +2,8 @@
 //! `hostPluginSourceRoot` by tests/make-source-root-fixtures.mjs: each case's
 //! home is rebuilt at its recorded path and removed after.
 
+mod common;
+
 use host_plugins_rs::install_root::host_plugin_source_root;
 use serde_json::{Value, json};
 use std::fs;
@@ -55,6 +57,9 @@ fn recorded_message(e: &str) -> &str {
 
 #[test]
 fn replays_host_plugin_source_root() {
+    if !common::case_sensitive("ht-source_root") {
+        return;
+    }
     let fixture: Value = serde_json::from_str(include_str!("fixtures/source-root.json")).unwrap();
     let cwd = fixture["cwd"].as_str().unwrap();
     let cases = fixture["cases"].as_array().unwrap();

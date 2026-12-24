@@ -1,5 +1,5 @@
 //! `doctor` (`src/cli/commands/doctor.ts`). Two fields describe this binary instead of Node
-//! (ADR-0XX): `node` is null and `native_module` is the bundled SQLite.
+//! (ADR-030): `node` is null and `native_module` is the bundled SQLite.
 
 use db_rs::paths::{db_path, harnesstap_dir};
 use harness_rs::scanner::detect_platforms;

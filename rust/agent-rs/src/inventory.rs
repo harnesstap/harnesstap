@@ -1474,7 +1474,9 @@ mod tests {
 
     #[test]
     fn lookup_roots_add_an_existing_origin_folder_and_the_hub() {
-        let root = std::env::temp_dir().join(format!("agent-rs-roots-{}", std::process::id()));
+        // The real path: macOS's temporary folder sits behind a link, and answers are resolved.
+        let temp = fs::canonicalize(std::env::temp_dir()).unwrap();
+        let root = temp.join(format!("agent-rs-roots-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let home = root.join("home");
         let origin = root.join("origin");

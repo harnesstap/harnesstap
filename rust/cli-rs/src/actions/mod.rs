@@ -35,6 +35,7 @@ mod history;
 mod init;
 mod lock;
 mod marketplace;
+mod marketplace_refresh;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;
@@ -119,6 +120,14 @@ impl Stream {
 
     fn push(&mut self, c: char) {
         self.push_str(c.encode_utf8(&mut [0; 4]));
+    }
+
+    fn prepend(&mut self, text: &str) {
+        for (_, start) in &mut self.writes {
+            *start += text.len();
+        }
+        self.writes.insert(0, (0, 0));
+        self.text.insert_str(0, text);
     }
 }
 

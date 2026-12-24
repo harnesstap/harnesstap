@@ -7,6 +7,9 @@
 //! original does; a call marked `mayHold` (a pin whose `origin_ref` is there but not a string)
 //! may fail with a `Held:` error instead.
 
+mod macos;
+
+use macos::on_this_system;
 use serde_json::Value;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
 use serializers_rs::cursor::CursorSerializer;
@@ -67,7 +70,7 @@ fn replays_the_recorded_cursor_calls() {
         "/tests/fixtures/cursor.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "cursor");
     let home = fixture["home"].as_str().unwrap();
     // HarnessTap's own files are the fixture home's, as the recorder ran it.
     // SAFETY: this test binary runs this one test, on one thread.

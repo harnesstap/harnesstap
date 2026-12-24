@@ -3,6 +3,8 @@
 //! case's home is rebuilt at its recorded path with a fresh database holding
 //! its package cache entries.
 
+mod common;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use host_plugins_rs::install_root::{list_existing_install_roots, resolve_install_root};
@@ -70,6 +72,9 @@ fn recorded_message(e: &str) -> &str {
 
 #[test]
 fn replays_list_existing_install_roots() {
+    if !common::case_sensitive("ht-existing_roots") {
+        return;
+    }
     let fixture: Value =
         serde_json::from_str(include_str!("fixtures/existing-roots.json")).unwrap();
     let cwd = fixture["cwd"].as_str().unwrap();

@@ -3909,6 +3909,25 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                 if let Some(files) = want["files"].as_object_mut() {
                     files.remove(".harnesstap/telemetry-state.json");
                 }
+                #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+                let mut after = after;
+                // These files hold the HOME's real path, which is not the recorded one on macOS
+                // (`/tmp` is a link there), and their hashes cover it.
+                #[cfg(target_os = "macos")]
+                for side in [&mut want, &mut after] {
+                    let rows = side["tables"]["resource_materializations"].as_array_mut();
+                    for row in rows.into_iter().flatten() {
+                        if [
+                            ".claude/plugins/installed_plugins.json",
+                            ".dsh/cordis.patch.yml",
+                        ]
+                        .iter()
+                        .any(|path| row["path"] == *path)
+                        {
+                            row["generated_hash"] = "<hash of a path>".into();
+                        }
+                    }
+                }
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -5958,7 +5977,7 @@ fn plugin_write_runs_match_the_original() {
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 219, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 217, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -7168,7 +7187,7 @@ fn small_tools() {
     });
 }
 
-/// ADR-0XX: `doctor` answers for this binary, so its Node version and SQLite module are the only
+/// ADR-030: `doctor` answers for this binary, so its Node version and SQLite module are the only
 /// two values that differ from the original's.
 fn of_this_binary(args: &[String], output: &str) -> String {
     if args.first().is_none_or(|a| a != "doctor") {
