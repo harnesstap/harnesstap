@@ -349,6 +349,9 @@ Decision: the first one.
 - `prepublishOnly` refuses a package with a missing binary or another version. The release
   workflow builds each binary on its own runner and publishes only once it has them all.
 - `ht-agent` is not in the npm package: the Desktop bundle carries it.
+- Windows: the Rust code does not build there yet. `main` switches without it and CI does
+  not test it for now. Windows is ported before the next published version, and until then
+  `prepublishOnly` refuses to publish.
 
 Consequences: a download of about 40 MB for four platforms, instead of a small package and
 its dependencies. The JavaScript library entry point is gone with the bundle; the package
