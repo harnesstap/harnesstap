@@ -203,7 +203,7 @@ mod tests {
         for path in ["/v1/revert", "/v1/project/revert"] {
             let body = r#"{"snapshotId":"a\ud800","projectPath":"/x"}"#;
             assert_eq!(home.held("POST", path, body), None, "{path}");
-            assert_eq!(home.held("post", path, "{"), None, "{path}");
+            assert_eq!(home.held("post", path, "{"), Some(404), "{path}");
         }
         home.sql(&format!(
             r#"INSERT INTO projects (id, local_id, name, local_path, created_at)

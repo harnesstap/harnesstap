@@ -42,7 +42,7 @@ fn outcome(result: &Result<ResolvedApplyPluginSource, SourceError>) -> Value {
         Err(SourceError::Resolve { message, hints }) => {
             json!({ "error": { "name": "PluginResolveError", "message": message, "hints": hints } })
         }
-        Err(SourceError::Thrown(message) | SourceError::Refused(message)) => {
+        Err(SourceError::Thrown(message)) => {
             json!({ "error": { "name": "Error", "message": message, "hints": [] } })
         }
         Err(SourceError::Held(message)) => json!({ "held": message }),

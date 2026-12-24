@@ -9,7 +9,6 @@
 pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
-pub mod catalog;
 mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;

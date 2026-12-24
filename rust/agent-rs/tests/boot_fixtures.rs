@@ -199,7 +199,7 @@ fn boots_match_the_original() {
 }
 
 #[test]
-fn a_legacy_default_profile_is_held_and_nothing_is_written() {
+fn a_legacy_default_profile_is_renamed_and_stays_active() {
     let home = format!("/tmp/ht-boot-rs-legacy-{}", std::process::id());
     write_files(&home, &[]);
     assert_eq!(boot(&home), Ok(true));
@@ -210,14 +210,16 @@ fn a_legacy_default_profile_is_held_and_nothing_is_written() {
         [],
     )
     .unwrap();
-    conn.execute("DELETE FROM environments", []).unwrap();
     drop(conn);
-    let error = boot(&home).unwrap_err();
-    assert!(error.starts_with("Held: "), "{error}");
+    let pointer = Path::new(&home).join(".harnesstap/active-profile.json");
+    std::fs::write(&pointer, r#"{"name":"default"}"#).unwrap();
+    assert_eq!(boot(&home), Ok(false));
     let conn = rusqlite::Connection::open(&db).unwrap();
-    let environments: i64 = conn
-        .query_row("SELECT COUNT(*) FROM environments", [], |r| r.get(0))
+    let names: String = conn
+        .query_row("SELECT group_concat(name) FROM plugins", [], |r| r.get(0))
         .unwrap();
-    assert_eq!(environments, 0, "the boot's rows are rolled back");
+    assert_eq!(names, "global default");
+    let active = std::fs::read_to_string(&pointer).unwrap();
+    assert!(active.contains("\"global default\""), "{active}");
     let _ = std::fs::remove_dir_all(&home);
 }

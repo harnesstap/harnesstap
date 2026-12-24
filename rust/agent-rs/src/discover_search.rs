@@ -274,6 +274,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let call = |query: &str| {

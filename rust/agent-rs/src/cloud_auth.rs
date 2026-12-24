@@ -1,27 +1,19 @@
-//! `GET /v1/cloud/auth` and `POST /v1/cloud/auth/logout` (`handleStatus` and `handleLogout` in
-//! `src/agent/cloud-auth-handlers.ts`), over `cloud-accounts.json` (`src/config/cloud-accounts.ts`)
-//! and `ensureCloudAccountAccess` (`src/services/cloud-account-auth.ts`).
+//! `/v1/cloud/auth` with its login, poll, cancel and logout (`src/agent/cloud-auth-handlers.ts`),
+//! over `cloud-accounts.json` (`src/config/cloud-accounts.ts`).
 //!
-//! Answered: the states where `ensureCloudAccountAccess` finds no usable account without the
-//! network (no file, a file that does not parse or is not an object, no default account, a
-//! default naming a missing account, an account with neither token), all
-//! `{"authenticated":false}`; and the logout of the default account, which rewrites the file
-//! without it. The original's `client.revokeRefreshToken()` sends no request: it drops the
-//! client's own copy, so a logout is local whatever tokens the account has.
-//!
-//! Held (the original answers), before anything is written: status on an account with either
-//! token (it refreshes or calls `whoami`), a file it cannot read, an `accounts` that is truthy but not an object, a default account that
-//! is truthy but not a string (JavaScript coercion), a `default_account` or account name holding
-//! U+FFFD (lone surrogate escapes such as `\ud800` and `\udbff` read alike, so the wrong account
-//! could be picked), and a logout rewrite holding U+FFFD (the original writes the escape back).
-//!
-//! The device login (`pendingLogin`) lives in the original's process: these answers are the
-//! original's with no login pending, and a Rust logout does not clear one.
+//! A logout is local: it removes the account from the file and tells the server nothing, as the
+//! original does. An accounts file this reader cannot use answers an error and is left as it is.
+//! The original also counts logins with its telemetry; this one does not.
 
+use std::path::Path;
+
+use cloud_rs::account;
+use cloud_rs::device_login as cloud;
 use js_json_rs::JsonValue;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::auth::require_agent_bearer_auth;
+use crate::device_login::{Words, with_run};
 use crate::{Ctx, Request, Response};
 
 /// `loadCloudAccounts`, read for `getCloudAccount()`. `Ok(None)`: the default store (no file,
@@ -125,12 +117,7 @@ fn remove_account(path: &str, store: &JsonValue, name: &str) -> Option<()> {
     if text.contains('\u{FFFD}') {
         return None;
     }
-    std::fs::write(path, text).ok()?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
-    }
+    cloud::write_private(Path::new(path), &text).ok()?;
     Some(())
 }
 
@@ -157,27 +144,160 @@ pub(crate) fn no_accounts(ctx: &Ctx) -> bool {
     }
 }
 
-/// `handleStatus`.
-pub(crate) fn handle_cloud_auth_status(request: &Request, ctx: &Ctx) -> Option<Response> {
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+/// `resolveCloudBaseUrl()`: the environment's, then the settings', then the default.
+fn base_url(ctx: &Ctx) -> String {
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let settings = std::fs::read_to_string(settings_rs::settings_path(&dir)).ok();
+    let settings = settings.and_then(|text| settings_rs::parse_jsonc(&text).ok());
+    let from_settings = settings
+        .as_ref()
+        .and_then(|s| s.get("catalog")?.get("cloudBaseUrl")?.as_str());
+    cloud_rs::resolve_cloud_base_url(
+        ctx.env.var("HARNESSTAP_CLOUD_URL").as_deref(),
+        from_settings,
+    )
+}
+
+fn field(value: Option<&Value>, key: &str) -> Option<String> {
+    let text = emit_rs::js::trim(value?.get(key)?.as_str()?);
+    (!text.is_empty()).then(|| text.to_owned())
+}
+
+/// `buildStatus`.
+fn build_status(ctx: &Ctx) -> Result<Map<String, Value>, String> {
+    let path = accounts_path(ctx);
+    let path = Path::new(&path);
+    let mut out = Map::new();
+    out.insert("authenticated".into(), false.into());
+    with_run(ctx, |run| {
+        let Some(account) = account::ensure(path, None, run)? else {
+            return Ok(());
+        };
+        out.insert("accountName".into(), account.name.clone().into());
+        if let Ok(me) = cloud::whoami(path, &account, run) {
+            out.insert("authenticated".into(), true.into());
+            let own = |key: &str| {
+                let text = emit_rs::js::trim(account.text(key)?);
+                (!text.is_empty()).then(|| text.to_owned())
+            };
+            let user = me.get("user");
+            let email = field(user, "email")
+                .or_else(|| field(Some(&me), "user_email"))
+                .or_else(|| own("userEmail"));
+            let name = field(user, "name")
+                .or_else(|| field(Some(&me), "user_name"))
+                .or_else(|| own("userName"));
+            let org = own("orgSlug")
+                .or_else(|| field(me.get("activeOrg"), "slug"))
+                .or_else(|| field(Some(&me), "org_slug"));
+            for (key, value) in [("email", email), ("name", name), ("orgSlug", org)] {
+                if let Some(value) = value {
+                    out.insert(key.into(), value.into());
+                }
+            }
+        }
+        out.insert("cloudBaseUrl".into(), account.base_url.clone().into());
+        Ok::<_, String>(())
+    })?;
+    ctx.state.cloud_login.add_to(&mut out);
+    Ok(out)
+}
+
+fn answer(status: Result<Map<String, Value>, String>) -> Response {
+    match status {
+        Ok(status) => Response::json(200, &Value::Object(status)),
+        Err(message) => unusable(&message),
     }
-    Some(Response::json(200, &status(&accounts_path(ctx))?))
+}
+
+fn unusable(message: &str) -> Response {
+    Response::json(
+        500,
+        &json!({ "error": "cloud_accounts_unusable", "message": message }),
+    )
+}
+
+/// `handleStatus`.
+pub(crate) fn handle_cloud_auth_status(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    answer(build_status(ctx))
+}
+
+/// `handleLogin`.
+pub(crate) fn handle_login(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    let base = base_url(ctx);
+    match with_run(ctx, |run| cloud::cloud_device(&base, run)) {
+        Ok(device) => {
+            ctx.state.cloud_login.start(&base, device);
+            answer(build_status(ctx))
+        }
+        Err(message) => Response::json(
+            502,
+            &json!({ "error": "cloud_login_failed", "message": message }),
+        ),
+    }
+}
+
+/// `handleLoginPoll`.
+pub(crate) fn handle_login_poll(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    let words = Words {
+        none: "No cloud login in progress",
+        expired: "Cloud login code expired",
+    };
+    let unfinished = with_run(ctx, |run| {
+        ctx.state.cloud_login.poll(
+            &words,
+            |p| cloud::cloud_poll(&p.base_url, &p.device.device_code, p.interval_ms, run),
+            |p, token| {
+                let account = cloud::cloud_account(&p.base_url, &token, run.now);
+                cloud::save_cloud_account(Path::new(&accounts_path(ctx)), "default", account)
+            },
+        )
+    });
+    unfinished.unwrap_or_else(|| match build_status(ctx) {
+        Ok(auth) => Response::json(200, &json!({ "status": "complete", "auth": auth })),
+        Err(message) => unusable(&message),
+    })
+}
+
+/// `handleLoginCancel`.
+pub(crate) fn handle_login_cancel(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    ctx.state.cloud_login.clear();
+    answer(build_status(ctx))
 }
 
 /// `handleLogout`.
-pub(crate) fn handle_cloud_auth_logout(request: &Request, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_cloud_auth_logout(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
+    ctx.state.cloud_login.clear();
     let path = accounts_path(ctx);
-    let store = load_store(&path).ok()?;
-    if let Some(store) = &store
-        && let Some((name, _)) = default_account(store)
-    {
-        remove_account(&path, store, name)?;
+    let removed = match load_store(&path) {
+        Err(()) => None,
+        Ok(store) => match store
+            .as_ref()
+            .and_then(|s| Some((s, default_account(s)?.0)))
+        {
+            Some((store, name)) => remove_account(&path, store, name),
+            None => Some(()),
+        },
+    };
+    match removed {
+        Some(()) => answer(build_status(ctx)),
+        None => unusable(&format!("The accounts file cannot be used: {path}")),
     }
-    Some(Response::json(200, &status(&path)?))
 }
 
 #[cfg(test)]
@@ -192,6 +312,154 @@ mod tests {
         let path = dir.join("cloud-accounts.json");
         std::fs::write(&path, text).unwrap();
         path.to_string_lossy().into_owned()
+    }
+
+    /// A server that answers each request with the next of `answers`, and the requests' first
+    /// lines.
+    fn stub(answers: Vec<(u16, Value)>) -> (String, std::thread::JoinHandle<Vec<String>>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let served = std::thread::spawn(move || {
+            let mut lines = Vec::new();
+            for (status, body) in answers {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut seen = Vec::new();
+                let mut part = [0; 4096];
+                loop {
+                    let n = stream.read(&mut part).unwrap();
+                    seen.extend(&part[..n]);
+                    let text = String::from_utf8_lossy(&seen).to_lowercase();
+                    let length = text
+                        .split("content-length: ")
+                        .nth(1)
+                        .and_then(|l| l.split("\r\n").next()?.parse().ok())
+                        .unwrap_or(0);
+                    if n == 0
+                        || text
+                            .split_once("\r\n\r\n")
+                            .is_some_and(|(_, body)| body.len() >= length)
+                    {
+                        break;
+                    }
+                }
+                let seen = String::from_utf8_lossy(&seen).into_owned();
+                lines.push(seen.lines().next().unwrap_or_default().to_owned());
+                let body = body.to_string();
+                let head = format!(
+                    "HTTP/1.1 {status} X\r\nConnection: close\r\nContent-Length: {}\r\n\r\n",
+                    body.len()
+                );
+                stream.write_all((head + &body).as_bytes()).unwrap();
+            }
+            lines
+        });
+        (url, served)
+    }
+
+    fn device_code() -> (u16, Value) {
+        let body = json!({ "device_code": "d", "user_code": "AB-CD", "interval": 1 });
+        (200, body)
+    }
+
+    #[test]
+    fn a_cloud_login_goes_from_its_code_to_an_account_and_out() {
+        let pending = json!({ "error": { "code": "authorization_pending" } });
+        let me = json!({ "user": { "email": "someone@example.com" }, "org_slug": "acme" });
+        let (url, served) = stub(vec![
+            device_code(),
+            (400, pending),
+            (200, json!({ "access_token": "t", "expires_in": 3600 })),
+            (200, me),
+        ]);
+        let home = crate::test_support::Home::new("cloud-login");
+        let settings = json!({ "catalog": { "cloudBaseUrl": url } }).to_string();
+        std::fs::write(home.dot().join("config.jsonc"), settings).unwrap();
+        let state = Default::default();
+        let post = |path: &str| home.send(&state, "POST", path, &json!({}));
+        assert_eq!(post("/v1/cloud/auth/login/poll").0, 409);
+        let (status, body) = post("/v1/cloud/auth/login");
+        assert_eq!((status, &body["authenticated"]), (200, &json!(false)));
+        assert_eq!(body["pendingLogin"]["user_code"], "AB-CD");
+        assert_eq!(
+            post("/v1/cloud/auth/login/poll"),
+            (200, json!({ "status": "pending", "intervalMs": 1000 }))
+        );
+        let (status, body) = post("/v1/cloud/auth/login/poll");
+        assert_eq!(
+            (status, body),
+            (
+                200,
+                json!({ "status": "complete", "auth": {
+                    "authenticated": true, "accountName": "default",
+                    "email": "someone@example.com", "orgSlug": "acme", "cloudBaseUrl": url,
+                } })
+            )
+        );
+        assert_eq!(
+            post("/v1/cloud/auth/logout"),
+            (200, json!({ "authenticated": false }))
+        );
+        let stored = std::fs::read_to_string(home.dot().join("cloud-accounts.json")).unwrap();
+        assert!(!stored.contains("accessToken"), "{stored}");
+        assert_eq!(served.join().unwrap().len(), 4);
+    }
+
+    #[test]
+    fn a_cancelled_login_stores_no_token() {
+        let state = crate::state::AgentState::default();
+        let (url, _served) = stub(vec![device_code()]);
+        let run = account::Run {
+            cli_version: "1",
+            env: &|_| None,
+            now: 0,
+        };
+        let device = cloud::cloud_device(&url, &run).unwrap();
+        state.cloud_login.start(&url, device);
+        let words = Words {
+            none: "none",
+            expired: "expired",
+        };
+        let answer = state.cloud_login.poll(
+            &words,
+            |_| {
+                state.cloud_login.clear();
+                Ok(cloud::Poll::Authorized(json!({ "access_token": "t" })))
+            },
+            |_, _| panic!("the token of a cancelled login is stored"),
+        );
+        assert_eq!(answer.map(|r| r.status), Some(409));
+    }
+
+    #[test]
+    fn a_github_login_goes_from_its_code_to_a_session() {
+        let (url, served) = stub(vec![
+            device_code(),
+            (200, json!({ "access_token": "t", "token_type": "bearer" })),
+            (200, json!({ "login": "octo", "id": 7 })),
+        ]);
+        let state = crate::state::AgentState {
+            github: cloud::Github {
+                web: url.clone(),
+                api: url,
+            },
+            ..Default::default()
+        };
+        let home = crate::test_support::Home::new("github-login");
+        let post = |path: &str| home.send(&state, "POST", path, &json!({}));
+        let (status, body) = post("/v1/github/auth/login");
+        assert_eq!((status, &body["authenticated"]), (200, &json!(false)));
+        assert_eq!(
+            body["pendingLogin"]["verification_uri"],
+            "https://github.com/login/device"
+        );
+        let (status, body) = post("/v1/github/auth/login/poll");
+        assert_eq!((status, &body["auth"]["login"]), (200, &json!("octo")));
+        let session = home.dot().join("github-session.json");
+        assert!(session.exists());
+        assert_eq!(post("/v1/github/auth/logout").1["authenticated"], false);
+        assert!(!session.exists());
+        assert_eq!(served.join().unwrap().len(), 3);
     }
 
     #[test]

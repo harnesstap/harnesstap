@@ -51,12 +51,15 @@ mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
 mod plugin_origin;
+mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
 mod profile_copy;
 mod profile_live;
 mod prompt;
+mod remote;
+mod remote_list;
 pub(crate) mod resource;
 mod resource_show;
 mod scan;
@@ -320,11 +323,13 @@ fn answer(
         ["profile", "preview"] => profile::preview(call, &Ctx { host, args, shown }),
         ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
-        ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),
+        ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args, shown }),
         ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
         ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args, shown }),
         ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args, shown }),
-        ["plugin", "catalog", "connect"] => plugin_catalog::connect(call),
+        ["plugin", "catalog", "connect"] => {
+            plugin_catalog::connect(call, &Ctx { host, args, shown })
+        }
         ["plugin", "catalog", "disconnect"] => {
             plugin_catalog::disconnect(call, &Ctx { host, args, shown })
         }

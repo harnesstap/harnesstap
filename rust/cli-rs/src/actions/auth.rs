@@ -64,12 +64,14 @@ pub(super) fn login(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if telemetry_rs::is_telemetry_enabled(&env, &dir) {
         return None;
     }
-    let catalog = crate::catalog::catalog(ctx.host, &dir, opt_str(call, "baseUrl"))?;
+    let config = super::remote::settings(ctx).ok()?;
+    let given = opt_str(call, "baseUrl");
+    let root = config.base_url(given, env("HARNESSTAP_CLOUD_URL").as_deref());
     // fetch_refused waits out the retry delays: only for an output that is printed.
     if !ctx.answers(false) {
         return None;
     }
-    let url = format!("{}/api/cli/device/code", catalog.base_url);
+    let url = format!("{}/api/cli/device/code", root.trim_end_matches('/'));
     Some(fail(&cloud_rs::fetch_refused(&url)?, &[]))
 }
 

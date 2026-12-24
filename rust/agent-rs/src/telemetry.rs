@@ -245,6 +245,7 @@ mod tests {
             port: 0,
             version: "",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = Request {

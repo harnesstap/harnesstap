@@ -53,6 +53,7 @@ pub(super) fn call(ctx: &Ctx, method: &str, target: &str, body: Option<&Value>) 
             version: "",
             first_run: false,
             env: ctx,
+            state: &agent_rs::state::AgentState::default(),
         },
     )?;
     // The handler has answered, so it may have written: from here on nothing is handed back.

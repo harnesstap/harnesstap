@@ -78,10 +78,15 @@ function readErrorBody(body: {
 
 export async function fetchProjectHistory(
   baseUrl: string,
+  token: string | null,
   projectPath: string,
 ): Promise<ProjectHistoryResponse> {
   const params = new URLSearchParams({ projectPath });
-  const response = await fetch(`${baseUrl}/v1/project/history?${params.toString()}`);
+  const response = await agentFetch(
+    baseUrl,
+    token,
+    `/v1/project/history?${params.toString()}`,
+  );
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as {
       message?: string;

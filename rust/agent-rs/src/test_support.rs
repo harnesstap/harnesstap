@@ -60,6 +60,7 @@ impl Home {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = Request {
@@ -69,6 +70,45 @@ impl Home {
             body: body.into(),
         };
         crate::handle(&request, &ctx).map(|r| r.status)
+    }
+
+    /// The home folder.
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
+    /// Runs `f` with a context whose memory is `state`.
+    pub fn with<T>(&self, state: &crate::state::AgentState, f: impl FnOnce(&Ctx) -> T) -> T {
+        let env = self.env();
+        f(&Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            state,
+            env: &env,
+        })
+    }
+
+    /// The status and JSON body answered with a valid token.
+    pub fn send(
+        &self,
+        state: &crate::state::AgentState,
+        method: &str,
+        target: &str,
+        body: &serde_json::Value,
+    ) -> (u16, serde_json::Value) {
+        let request = Request {
+            method: method.into(),
+            target: target.into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: body.to_string().into_bytes(),
+        };
+        let response = self
+            .with(state, |ctx| crate::handle(&request, ctx))
+            .expect("the route answers");
+        let body = serde_json::from_slice(&response.body).unwrap_or_default();
+        (response.status, body)
     }
 
     /// [`Home::call`], checked to leave every file and every library row as it was.

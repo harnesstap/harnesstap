@@ -692,6 +692,7 @@ fn replay_group(dir: &Path) -> Vec<String> {
         port: 7474,
         version: &version,
         first_run,
+        state: &Default::default(),
         env: &env,
     };
     let mut failures = Vec::new();

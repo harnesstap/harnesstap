@@ -2,6 +2,9 @@
 method = "GET"
 path = "/v1/profiles?projectpath=/tmp/ht-agent-projects/profiles/p1"
 
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
 [response]
 status = 200
 

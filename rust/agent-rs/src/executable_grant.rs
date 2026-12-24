@@ -114,9 +114,8 @@ mod tests {
             ] {
                 assert_eq!(home.held("POST", path, &held), None, "{held}");
             }
-            // Other methods belong to the original's 404.
-            assert_eq!(home.held("GET", path, ""), None);
-            assert_eq!(home.held("post", path, &valid), None);
+            assert_eq!(home.held("GET", path, ""), Some(404));
+            assert_eq!(home.held("post", path, &valid), Some(404));
         }
         for text in ["name: a # note\n", "name: [\n", "a: &x 1\nb: *x\n"] {
             std::fs::write(&manifest, text).unwrap();

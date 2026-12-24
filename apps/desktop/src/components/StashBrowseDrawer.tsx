@@ -148,7 +148,7 @@ export function StashBrowseDrawer({
       return;
     }
     let cancelled = false;
-    void fetchStatus(resolvedBaseUrl, "fast")
+    void fetchStatus(resolvedBaseUrl, resolvedToken, "fast")
       .then((status) => {
         if (!cancelled) {
           setSwitchingLive(Boolean(status.switching));
@@ -160,7 +160,7 @@ export function StashBrowseDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, resolvedBaseUrl]);
+  }, [open, resolvedBaseUrl, resolvedToken]);
 
   useEffect(() => {
     if (!open) {

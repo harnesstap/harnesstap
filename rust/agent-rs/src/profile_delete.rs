@@ -136,7 +136,7 @@ mod tests {
         );
         let path = "/v1/profiles/work";
         let delete = r#"{"deletePlugin":true}"#;
-        assert_eq!(home.held("delete", path, ""), None);
+        assert_eq!(home.held("delete", path, ""), Some(404));
         let lock = home.dot().join("profile-apply.lock");
         std::fs::write(&lock, "1\n").unwrap();
         assert_eq!(home.held("DELETE", path, ""), None);

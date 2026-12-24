@@ -183,8 +183,7 @@ mod tests {
             home.held("PATCH", path, r#"{"defaultEnvironment":null}"#),
             None
         );
-        // The other methods belong to the original's 404.
-        assert_eq!(home.held("POST", path, set), None);
+        assert_eq!(home.held("POST", path, set), Some(404));
         std::fs::remove_file(&active).unwrap();
         // The second write fails: the first one is rolled back too.
         home.sql(

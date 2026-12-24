@@ -1,37 +1,17 @@
-//! `GET /v1/github/auth` and `POST /v1/github/auth/logout` (`handleStatus` and `handleLogout` in
-//! `src/agent/github-auth-handlers.ts`), over `github-session.json`
-//! (`src/config/github-session.ts`), `ensureGithubSessionAccess`
-//! (`src/services/github-credentials.ts`) and `resolveGithubAppClientId`
-//! (`src/config/github-app.ts`). Neither reads `GH_TOKEN`, `GITHUB_TOKEN` or the `gh` CLI.
-//!
-//! Held (the original answers), before anything is removed: an expired session with a refresh
-//! token while `HARNESSTAP_GITHUB_APP_CLIENT_SECRET` is set (the original refreshes it over the
-//! network), a `login` or `name` that is truthy but not a string, and a logout whose session
-//! path is a folder or cannot be removed.
-//!
-//! The device login (`pendingLogin`) lives in the original's process: these answers are the
-//! original's with no login pending, and a Rust logout does not clear one.
+//! `/v1/github/auth` with its login, poll, cancel and logout
+//! (`src/agent/github-auth-handlers.ts`), over `github-session.json`
+//! (`src/config/github-session.ts`). None of them reads `GH_TOKEN`, `GITHUB_TOKEN` or the `gh`
+//! CLI.
 
+use std::path::Path;
+
+use cloud_rs::device_login::{Poll, github_client_id, save_github_session};
 use js_json_rs::JsonValue;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::auth::require_agent_bearer_auth;
-use crate::cloud_auth::truthy;
+use crate::device_login::{Words, with_run};
 use crate::{Ctx, Request, Response};
-
-const DEFAULT_GITHUB_APP_CLIENT_ID: &str = "Iv23liiaeCAUoGKe2uUx";
-
-fn env_trimmed(ctx: &Ctx, name: &str) -> Option<String> {
-    let value = ctx.env.var(name)?;
-    let value = emit_rs::js::trim(&value);
-    (!value.is_empty()).then(|| value.to_owned())
-}
-
-/// `resolveGithubAppClientId`.
-fn client_id(ctx: &Ctx) -> String {
-    env_trimmed(ctx, "HARNESSTAP_GITHUB_APP_CLIENT_ID")
-        .unwrap_or_else(|| DEFAULT_GITHUB_APP_CLIENT_ID.to_owned())
-}
 
 fn session_path(ctx: &Ctx) -> String {
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
@@ -39,91 +19,132 @@ fn session_path(ctx: &Ctx) -> String {
 }
 
 /// `loadGithubSession`: the session when it reads, parses and has a `clientId` string and a
-/// non-empty `accessToken` string. `None` holds.
-fn load_session(path: &str) -> Option<Option<JsonValue>> {
-    let Ok(bytes) = std::fs::read(path) else {
-        return Some(None);
-    };
-    let Ok(session) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
-        return Some(None);
-    };
+/// non-empty `accessToken` string.
+fn load_session(path: &str) -> Option<Value> {
+    let bytes = std::fs::read(path).ok()?;
+    let session = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok()?;
     let valid = matches!(session.get("clientId"), Some(JsonValue::String(_)))
         && matches!(session.get("accessToken"), Some(JsonValue::String(t)) if !t.is_empty());
-    Some(valid.then_some(session))
+    session.to_value().filter(|_| valid)
 }
 
-fn now_seconds() -> f64 {
-    let since = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default();
-    since.as_secs() as f64
+/// `ensureGithubSessionAccess`: the session while its token is valid, or renewed.
+fn usable_session(ctx: &Ctx) -> Option<Value> {
+    let path = session_path(ctx);
+    let session = load_session(&path)?;
+    with_run(ctx, |run| {
+        let expires = session.get("accessTokenExpiresAt").and_then(Value::as_f64);
+        if expires.is_none_or(|at| at > run.now as f64 + 30.0) {
+            return Some(session);
+        }
+        let renewed = ctx.state.github.renew(&session, run)?;
+        save_github_session(Path::new(&path), &renewed).ok()?;
+        Some(renewed)
+    })
 }
 
-/// `buildStatus`; `None` where `ensureGithubSessionAccess` would refresh over the network.
-fn status(ctx: &Ctx) -> Option<Value> {
+/// `buildStatus`.
+fn status(ctx: &Ctx) -> Map<String, Value> {
+    let session = ctx.state.github_login.alone(|| usable_session(ctx));
     let mut out = Map::new();
-    let Some(session) = load_session(&session_path(ctx))? else {
-        out.insert("authenticated".into(), false.into());
-        out.insert("clientId".into(), client_id(ctx).into());
-        return Some(Value::Object(out));
+    out.insert("authenticated".into(), session.is_some().into());
+    let told = |key: &str| {
+        let text = session.as_ref()?.get(key)?.as_str()?;
+        (!text.is_empty()).then(|| text.to_owned())
     };
-    // `sessionTokenUsable`.
-    let expired = matches!(session.get("accessTokenExpiresAt"), Some(JsonValue::Number(at)) if *at <= now_seconds() + 30.0);
-    if expired {
-        let refresh = session.get("refreshToken").is_some_and(truthy);
-        if refresh && env_trimmed(ctx, "HARNESSTAP_GITHUB_APP_CLIENT_SECRET").is_some() {
-            return None;
-        }
-        out.insert("authenticated".into(), false.into());
-        out.insert("clientId".into(), client_id(ctx).into());
-        return Some(Value::Object(out));
-    }
-    out.insert("authenticated".into(), true.into());
     for key in ["login", "name"] {
-        match session.get(key) {
-            // A lone surrogate escape reads as U+FFFD; the original echoes the escape.
-            Some(JsonValue::String(s)) if s.contains('\u{FFFD}') => return None,
-            Some(JsonValue::String(s)) if !s.is_empty() => {
-                out.insert(key.into(), s.clone().into());
-            }
-            // A truthy non-string is echoed as is; not modelled.
-            Some(v) if truthy(v) => return None,
-            _ => {}
+        if let Some(value) = told(key) {
+            out.insert(key.into(), value.into());
         }
     }
-    let session_client = match session.get("clientId") {
-        Some(JsonValue::String(s)) if s.contains('\u{FFFD}') => return None,
-        Some(JsonValue::String(s)) if !s.is_empty() => s.clone(),
-        _ => client_id(ctx),
-    };
-    out.insert("clientId".into(), session_client.into());
-    Some(Value::Object(out))
+    let client = told("clientId").unwrap_or_else(|| github_client_id(&|n| ctx.env.var(n)));
+    out.insert("clientId".into(), client.into());
+    ctx.state.github_login.add_to(&mut out);
+    out
 }
 
 /// `handleStatus`.
-pub(crate) fn handle_github_auth_status(request: &Request, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_github_auth_status(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
-    Some(Response::json(200, &status(ctx)?))
+    Response::json(200, &Value::Object(status(ctx)))
 }
 
-/// `handleLogout`: `clearGithubSession` removes `github-session.json` when it exists (a link is
-/// removed, not its target), then `buildStatus`.
-pub(crate) fn handle_github_auth_logout(request: &Request, ctx: &Ctx) -> Option<Response> {
+/// `handleLogin`.
+pub(crate) fn handle_login(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
-    let path = session_path(ctx);
-    // `existsSync` follows links: a dangling link is left alone.
-    if std::path::Path::new(&path).exists() {
-        // `rmSync` refuses a folder, and the original's fallback then throws.
-        if std::fs::symlink_metadata(&path).ok()?.is_dir() {
-            return None;
+    match with_run(ctx, |run| ctx.state.github.device(run)) {
+        Ok(device) => {
+            ctx.state.github_login.start("", device);
+            Response::json(200, &Value::Object(status(ctx)))
         }
-        std::fs::remove_file(&path).ok()?;
+        Err(message) => Response::json(
+            502,
+            &json!({ "error": "github_login_failed", "message": message }),
+        ),
     }
-    Some(Response::json(200, &status(ctx)?))
+}
+
+/// `handleLoginPoll`.
+pub(crate) fn handle_login_poll(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    let words = Words {
+        none: "No GitHub login in progress",
+        expired: "GitHub login code expired",
+    };
+    let github = &ctx.state.github;
+    let unfinished = with_run(ctx, |run| {
+        ctx.state.github_login.poll(
+            &words,
+            |p| {
+                let answer = github.poll(&p.device.device_code, p.interval_ms, run)?;
+                Ok(match answer {
+                    Poll::Authorized(token) => Poll::Authorized(github.session(&token, run)),
+                    other => other,
+                })
+            },
+            |_, session| save_github_session(Path::new(&session_path(ctx)), &session),
+        )
+    });
+    unfinished.unwrap_or_else(|| {
+        Response::json(200, &json!({ "status": "complete", "auth": status(ctx) }))
+    })
+}
+
+/// `handleLoginCancel`.
+pub(crate) fn handle_login_cancel(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    ctx.state.github_login.clear();
+    Response::json(200, &Value::Object(status(ctx)))
+}
+
+/// `handleLogout`: the session file is removed (a link is removed, not its target).
+pub(crate) fn handle_github_auth_logout(request: &Request, ctx: &Ctx) -> Response {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
+    ctx.state.github_login.clear();
+    let removed = ctx
+        .state
+        .github_login
+        .alone(|| std::fs::remove_file(session_path(ctx)));
+    match removed {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Response::json(
+            500,
+            &json!({
+                "error": "github_logout_failed",
+                "message": "The GitHub session file could not be removed",
+            }),
+        ),
+        _ => Response::json(200, &Value::Object(status(ctx))),
+    }
 }
 
 #[cfg(test)]
@@ -163,79 +184,45 @@ mod tests {
             port: 0,
             version: "",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         check(&ctx, &path);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    fn signed_in(ctx: &Ctx) -> bool {
+        status(ctx)["authenticated"] == true
+    }
+
     #[test]
-    fn an_expired_session_is_held_only_when_it_could_refresh() {
+    fn an_expired_session_is_signed_out_when_it_cannot_be_renewed() {
         let text =
             r#"{"clientId":"c","accessToken":"a","accessTokenExpiresAt":1,"refreshToken":"r"}"#;
-        let secret = [("HARNESSTAP_GITHUB_APP_CLIENT_SECRET", "s")];
-        with_session("refresh", Some(text), &secret, |ctx, _| {
-            assert_eq!(status(ctx), None);
+        with_session("no-secret", Some(text), &[], |ctx, path| {
+            assert!(!signed_in(ctx));
+            assert_eq!(std::fs::read_to_string(path).unwrap(), text);
         });
-        with_session("no-secret", Some(text), &[], |ctx, _| {
-            assert_eq!(status(ctx).unwrap()["authenticated"], false);
-        });
-        with_session(
-            "blank-secret",
-            Some(text),
-            &[("HARNESSTAP_GITHUB_APP_CLIENT_SECRET", " ")],
-            |ctx, _| {
-                assert_eq!(status(ctx).unwrap()["authenticated"], false);
-            },
-        );
-    }
-
-    #[test]
-    fn a_logout_removes_the_session_file_then_answers_unauthenticated() {
-        // The original removes the file first, so after it the status needs no refresh.
-        let text =
-            r#"{"clientId":"c","accessToken":"a","accessTokenExpiresAt":1,"refreshToken":"r"}"#;
-        let secret = [("HARNESSTAP_GITHUB_APP_CLIENT_SECRET", "s")];
-        with_session("logout", Some(text), &secret, |ctx, path| {
-            let request = Request {
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                ..Request::default()
-            };
-            let response = handle_github_auth_logout(&request, ctx).unwrap();
-            assert_eq!(response.status, 200);
-            assert!(!std::path::Path::new(path).exists());
+        let text = r#"{"clientId":"c","accessToken":"a","login":"octo","name":7}"#;
+        with_session("valid", Some(text), &[], |ctx, _| {
+            assert_eq!(
+                Value::Object(status(ctx)),
+                json!({ "authenticated": true, "login": "octo", "clientId": "c" })
+            );
         });
     }
 
     #[test]
-    fn a_lone_surrogate_in_an_echoed_string_is_held() {
-        for text in [
-            r#"{"clientId":"c","accessToken":"a","login":"\ud800"}"#,
-            r#"{"clientId":"c","accessToken":"a","name":"x\udbff"}"#,
-            r#"{"clientId":"\ud800","accessToken":"a"}"#,
-        ] {
-            with_session("surrogate", Some(text), &[], |ctx, _| {
-                assert_eq!(status(ctx), None, "{text}");
-            });
-        }
-    }
-
-    #[test]
-    fn a_folder_or_odd_identity_is_held() {
+    fn a_session_path_that_is_a_folder_is_left_and_reported() {
         with_session("folder", None, &[], |ctx, path| {
             std::fs::create_dir(path).unwrap();
             let request = Request {
                 headers: vec![("Authorization".into(), "Bearer t".into())],
                 ..Request::default()
             };
-            assert_eq!(handle_github_auth_logout(&request, ctx), None);
-            assert!(std::path::Path::new(path).is_dir());
-            // `loadGithubSession` catches the read error: no session.
-            assert_eq!(status(ctx).unwrap()["authenticated"], false);
-        });
-        let text = r#"{"clientId":"","accessToken":"a","login":7,"name":0}"#;
-        with_session("login-number", Some(text), &[], |ctx, _| {
-            assert_eq!(status(ctx), None);
+            assert_eq!(handle_github_auth_logout(&request, ctx).status, 500);
+            assert!(Path::new(path).is_dir());
+            assert!(!signed_in(ctx));
         });
     }
 }
