@@ -1,5 +1,6 @@
 //! The listening side of the sidecar (`src/agent/serve.ts`): it binds the loopback address only,
-//! refuses a request whose `Host` is not a loopback name, and answers through [`agent_rs::handle`].
+//! refuses a request whose `Host` is not a loopback name, and answers through
+//! [`agent_commands_rs::handle`], which holds every route.
 //!
 //! Requests that read run side by side. Those that change something run one at a time, and a
 //! profile switch counts as one of them until its last step. A switch can still be cancelled and
@@ -230,7 +231,8 @@ async fn respond(request: hyper::Request<Incoming>, path: &str, sidecar: Arc<Sid
     let done = tokio::task::spawn_blocking(move || {
         let _slot = slot.then(|| worker.write_slot());
         worker.with_ctx(|ctx| {
-            agent_rs::handle(&request, ctx).unwrap_or_else(|| agent_rs::unanswered(&request, ctx))
+            agent_commands_rs::handle(&request, ctx)
+                .unwrap_or_else(|| agent_rs::unanswered(&request, ctx))
         })
     })
     .await;

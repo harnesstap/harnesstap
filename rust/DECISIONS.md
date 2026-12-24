@@ -287,3 +287,43 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - A plugin that exists already is pointed to `ht plugin edit`.
 - Opt-in telemetry sends the start-up events only.
 - The sidecar asks for its token on `GET /v1/status` and `GET /v1/project/history` too, and the Desktop app sends it.
+
+## ADR-034: How the Rust sidecar serves requests (proposed)
+
+Context: `ht-agent` listens in place of the original sidecar, with the same token, port
+file and routes (ADR-011). Some choices concern only the listening process.
+
+Decision:
+- It listens on the loopback address only and refuses a `Host` that is not a loopback
+  name. Every route but the health check needs the token, `GET /v1/status` and
+  `GET /v1/project/history` included; the token is compared in constant time.
+- `agent-token` and `agent-port` are readable by their owner only.
+- A request body is at most 32 MiB.
+- Reads run side by side. Changes run one at a time, a profile switch counting as one of
+  them until its last step; cancel, events and device logins do not wait for it.
+- The last finished switches are kept, not all of them. A device login that was cancelled
+  or replaced drops a token that arrives late.
+- The apply lock of a process that is gone is taken over.
+- On SIGINT, SIGTERM or the end of the parent, a running switch stops after its current
+  step and a change gets 5 seconds to finish.
+- A request log line holds the method, path, status and time, never the query.
+- A request no route can answer gets an error that says nothing was changed.
+
+Differences from the original seen by `record/cross-check.ts` (all 149 routes, signed out
+and signed in):
+- A login whose server cannot be reached says so in other words, after one attempt.
+- The profile stash file is readable by its owner only.
+- Importing a plugin the library holds at that version says so.
+- An update job's id is a UUID.
+- Removing an organization that was not connected writes no settings.
+- Two refusals are worded differently: a version download for a plugin with no
+  marketplace, and an app update when the latest release cannot be read.
+
+Other differences:
+- The apply preview records a file the library does not know, as the original does. A status
+  only counts such files and records nothing.
+- In a project laid out as a plugin source, the preview lists the harness files, not the
+  package's own resources.
+
+Consequences: the Desktop app already sends the token on every call. Packaging and
+launching `ht-agent` is a separate change.

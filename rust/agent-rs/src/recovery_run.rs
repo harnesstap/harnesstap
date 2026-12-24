@@ -2,60 +2,26 @@
 //! `src/agent/constraint-recovery-handlers.ts`, `runConstraintRecovery` in
 //! `src/services/constraint-recovery.ts`): runs one recovery action a constraint error offered.
 //!
-//! Answered: the token check, every body refusal, `Plugin not found` for the root, and as
-//! `recovery_failed` or `{ ok: true }`: `detach-dependency` (`removeDependency`, a frozen root
-//! included), `create-plugin`, `tag-as-profile`, `clear-override` when the name has no override
-//! (nothing is written), and every `sync-install` that throws before it reaches the network (a
-//! local or missing source kind, no or several catalog matches, no marketplace or git pin).
-//! Only library rows change; neither the original nor this takes the apply lock.
-//!
-//! Held (`None`, the original answers): `override-version`, `override-resource` and a
-//! `clear-override` that removes an override (the overrides writes are not ported), a
-//! `sync-install` that installs (one catalog match, marketplace or git pins: the network), a
-//! root or `pluginName` holding U+FFFD (maybe a lone surrogate the original echoes) or NUL,
-//! an overrides cell the port does not read as the original does, and a library that cannot be
-//! read or written. Every hold comes before the first write, but for a library error between
-//! `removeDependency`'s dirty mark and its detach (the original's own two steps, idempotent when
-//! it runs again).
+//! Only library rows and HarnessTap's package cache change. A catalog or git dependency is not
+//! fetched from here: the answer names the way to get it.
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
+use plugin_model_rs::resolve::{set_plugin_resource_override, set_plugin_version_override};
 use serde_json::json;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
+use crate::host_plugin_source::Host;
+use crate::library_plugins::library_unavailable;
 use crate::open_path::unechoable;
 use crate::{Ctx, Request, Response};
 
 /// `DEPENDENCY_SOURCE_KINDS`.
 const DEPENDENCY_SOURCE_KINDS: [&str; 4] = ["local", "marketplace", "git", "catalog"];
 
-/// The names `in` finds on every plain object (`Object.prototype`).
-const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
-    "constructor",
-    "__defineGetter__",
-    "__defineSetter__",
-    "hasOwnProperty",
-    "__lookupGetter__",
-    "__lookupSetter__",
-    "isPrototypeOf",
-    "propertyIsEnumerable",
-    "toString",
-    "valueOf",
-    "__proto__",
-    "toLocaleString",
-];
-
-fn bad_request(error: &str, message: &str) -> Option<Response> {
-    Some(Response::json(
-        400,
-        &json!({ "error": error, "message": message }),
-    ))
-}
-
-fn failed(message: String) -> Option<Response> {
-    bad_request("recovery_failed", &message)
+fn bad_request(error: &str, message: &str) -> Response {
+    Response::json(400, &json!({ "error": error, "message": message }))
 }
 
 /// A non-blank string, trimmed.
@@ -71,11 +37,14 @@ fn required<'a>(value: &'a JsonValue, key: &str) -> Option<&'a str> {
 struct Action<'a> {
     id: &'a str,
     plugin_name: &'a str,
+    /// `key` and the winner of `override-resource`, empty for the others.
+    key: &'a str,
+    winner: &'a str,
     source_kind: Option<&'a str>,
 }
 
 /// `parseRecoveryAction`: the action, or its refusal.
-fn parse_action(value: Option<&JsonValue>) -> Result<Action<'_>, Option<Response>> {
+fn parse_action(value: Option<&JsonValue>) -> Result<Action<'_>, Response> {
     let invalid = |message: &str| Err(bad_request("invalid_action", message));
     let Some(value @ JsonValue::Object(_)) = value else {
         return invalid("action must be an object");
@@ -126,19 +95,20 @@ fn parse_action(value: Option<&JsonValue>) -> Result<Action<'_>, Option<Response
     Ok(Action {
         id,
         plugin_name: required(value, "pluginName").unwrap_or(""),
+        key: required(value, "key").unwrap_or(""),
+        winner: required(value, "winnerResourceId")
+            .or_else(|| required(value, "winnerPluginName"))
+            .unwrap_or(""),
         source_kind,
     })
 }
 
-pub(crate) fn handle_recovery_run(request: &Request, ctx: &Ctx) -> Option<Response> {
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_recovery_run(request: &Request, ctx: &Ctx) -> Response {
     let Some(body) = request_json(request) else {
-        return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+        return Response::json(400, &json!({ "error": "invalid_json" }));
     };
     if !matches!(body, JsonValue::Object(_)) {
-        return Some(Response::json(400, &json!({ "error": "invalid_body" })));
+        return Response::json(400, &json!({ "error": "invalid_body" }));
     }
     let Some(root) = required(&body, "root") else {
         return bad_request("invalid_root", "root is required");
@@ -164,101 +134,84 @@ pub(crate) fn handle_recovery_run(request: &Request, ctx: &Ctx) -> Option<Respon
         return bad_request("invalid_project_path", "projectPath must be a string");
     }
 
-    if unechoable(root) || unechoable(action.plugin_name) {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let Some(root_plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, root).ok()? else {
-        return failed(format!("Plugin not found: {root}"));
+    let Ok(db) = open_library(ctx.env) else {
+        return library_unavailable();
     };
-    let ok = || Some(Response::json(200, &json!({ "ok": true })));
-    let plugin_name = action.plugin_name;
-    match action.id {
-        "detach-dependency" => {
-            match plugin_model_rs::dependency::remove_dependency(
-                &mctx,
-                &root_plugin.id,
-                plugin_name,
-            ) {
-                Ok(true) => ok(),
-                Ok(false) => failed(format!("Dependency {plugin_name} not found on {root}")),
-                // `markPluginDirty` refuses before the first write.
-                Err(e) if e.ends_with(" is frozen and cannot be marked dirty") => failed(e),
-                Err(_) => None,
-            }
-        }
-        "clear-override" => {
-            let raw: Option<String> = db
-                .conn
-                .query_row(
-                    "SELECT overrides FROM plugins WHERE id = ?",
-                    [&root_plugin.id],
-                    |row| row.get(0),
-                )
-                .ok()?;
-            if OBJECT_PROTOTYPE_KEYS.contains(&plugin_name) {
-                return None;
-            }
-            // `getPluginOverrides`, then `name in versions`: only a missing name is answered.
-            let has_override = match raw.as_deref() {
-                None | Some("" | "{}") => false,
-                Some(text) => match js_json_rs::parse_bounded(text)?.ok()? {
-                    overrides @ JsonValue::Object(_) => match overrides.get("versions") {
-                        None | Some(JsonValue::Null) => false,
-                        Some(versions @ JsonValue::Object(_)) => {
-                            versions.get(plugin_name).is_some()
-                        }
-                        Some(_) => return None,
-                    },
-                    _ => return None,
-                },
-            };
-            if has_override {
-                return None;
-            }
-            ok()
-        }
-        "create-plugin" => {
-            let existing = plugin_model_rs::get_plugin_by_name(&mctx, plugin_name, None).ok()?;
-            if existing.is_none() {
-                plugin_model_rs::create_plugin(
-                    &mctx,
-                    &plugin_model_rs::CreatePluginInput {
-                        name: plugin_name.to_owned(),
-                        description: Some(format!("Created to satisfy {root}")),
-                        ..Default::default()
-                    },
-                )
-                .ok()?;
-            }
-            ok()
-        }
-        "tag-as-profile" => match crate::profile_tag::tag_profile_command(&mctx, plugin_name)? {
-            Ok(_) => ok(),
-            Err(message) => failed(message),
-        },
-        "sync-install" => sync_install_refusal(&mctx, &root_plugin.id, root, &action),
-        // `override-version`, `override-resource`: the overrides writes are not ported.
-        _ => None,
+    let mctx = model(&db, ctx.env);
+    match run(ctx, &mctx, root, &action, chosen_version) {
+        Ok(()) => Response::json(200, &json!({ "ok": true })),
+        Err(message) => bad_request("recovery_failed", &message),
     }
 }
 
-/// The `sync-install` throws that come before any install, else `None` (hold).
-fn sync_install_refusal(
+fn run(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    root: &str,
+    action: &Action,
+    chosen_version: Option<&str>,
+) -> Result<(), String> {
+    let name = action.plugin_name;
+    if [
+        root,
+        name,
+        action.key,
+        action.winner,
+        chosen_version.unwrap_or(""),
+    ]
+    .into_iter()
+    .any(unechoable)
+    {
+        return Err("The action holds characters HarnessTap cannot store.".to_owned());
+    }
+    let id = plugin_model_rs::resolve_plugin_selector(mctx, root)?
+        .ok_or_else(|| format!("Plugin not found: {root}"))?
+        .id;
+    match action.id {
+        "detach-dependency" => plugin_model_rs::transaction(mctx, || {
+            if plugin_model_rs::dependency::remove_dependency(mctx, &id, name)? {
+                Ok(())
+            } else {
+                Err(format!("Dependency {name} not found on {root}"))
+            }
+        }),
+        "clear-override" => set_plugin_version_override(mctx, &id, name, None),
+        "override-version" => set_plugin_version_override(mctx, &id, name, chosen_version),
+        "override-resource" => set_plugin_resource_override(mctx, &id, action.key, action.winner),
+        "create-plugin" => {
+            if plugin_model_rs::get_plugin_by_name(mctx, name, None)?.is_none() {
+                let input = plugin_model_rs::CreatePluginInput {
+                    name: name.to_owned(),
+                    description: Some(format!("Created to satisfy {root}")),
+                    ..Default::default()
+                };
+                plugin_model_rs::create_plugin(mctx, &input)?;
+            }
+            Ok(())
+        }
+        "tag-as-profile" => crate::profile_tag::tag_profile_command(mctx, name)
+            .unwrap_or_else(|| Err("The library cannot be read or changed.".to_owned()))
+            .map(|_| ()),
+        _ => sync_install(ctx, mctx, &id, root, action),
+    }
+}
+
+/// `sync-install`: a marketplace pin is fetched into HarnessTap's package cache.
+fn sync_install(
+    ctx: &Ctx,
     mctx: &models_rs::Ctx,
     root_id: &str,
     root: &str,
     action: &Action,
-) -> Option<Response> {
+) -> Result<(), String> {
     let name = action.plugin_name;
     let Some(kind @ ("catalog" | "marketplace" | "git")) = action.source_kind else {
-        return failed(format!(
+        return Err(format!(
             "Automated sync-install is only supported for marketplace, catalog and git dependencies. Create or import {name} first (ht plugin create {name})."
         ));
     };
-    let dependencies = plugin_model_rs::dependency::list_dependencies(mctx, root_id).ok()?;
-    let matches = dependencies
+    let dependencies = plugin_model_rs::dependency::list_dependencies(mctx, root_id)?;
+    let matches: Vec<_> = dependencies
         .iter()
         .filter(|d| {
             let reference = if kind == "git" {
@@ -270,23 +223,46 @@ fn sync_install_refusal(
             d.source_kind == kind
                 && (d.name == name || reference == name || reference.ends_with(&format!("/{name}")))
         })
-        .count();
-    match (kind, matches) {
-        ("catalog", 0) => failed(format!(
+        .collect();
+    match (kind, matches.as_slice()) {
+        ("catalog", []) => Err(format!(
             "Cannot pull {name} from catalog: no catalog dependency on {root}. Use a fully qualified selector (org/catalog/{name})."
         )),
-        ("catalog", 2..) => failed(format!(
+        ("catalog", [one]) => Err(format!(
+            "{name} is not in the library yet. Get it with ht plugin pull {}, then try again.",
+            one.reference
+        )),
+        ("catalog", _) => Err(format!(
             "Cannot pull {name}: multiple catalog dependencies match. Use ht plugin pull with org/catalog/{name}."
         )),
-        ("marketplace", 0) => failed(format!("No marketplace pin for {name} on {root}")),
-        ("git", 0) => failed(format!("No git dependency on {name} in {root}")),
-        _ => None,
+        ("marketplace", []) => Err(format!("No marketplace pin for {name} on {root}")),
+        ("marketplace", pins) => {
+            let host = Host::of(ctx);
+            for pin in pins {
+                let constraint = pin.version_constraint.as_str();
+                host.install_pin(mctx, &pin.reference, constraint)
+                    .map_err(|message| {
+                        format!(
+                            "Could not install {name} from marketplace. {}: {message}",
+                            pin.reference
+                        )
+                    })?;
+            }
+            Ok(())
+        }
+        (_, []) => Err(format!("No git dependency on {name} in {root}")),
+        _ => Err(format!(
+            "{name} is not in the library yet. Import it from its git repository, then try again."
+        )),
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use serde_json::Value;
+
     use super::*;
+    use crate::test_support::Home;
 
     /// Every row of every table, as text.
     fn rows(db: &rusqlite::Connection) -> Vec<String> {
@@ -313,54 +289,65 @@ mod tests {
         out
     }
 
-    /// The overrides writes, the installs and the strings the port cannot echo hold before
-    /// any write.
+    /// Overrides are written and cleared; what cannot be done changes nothing.
     #[test]
-    fn hand_backs_write_nothing() {
-        let home = std::env::temp_dir().join(format!("agent-rs-recovery-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        std::fs::create_dir_all(&home).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let db = open_library(&env).unwrap();
-        db.conn
+    fn overrides_are_saved_and_refusals_write_nothing() {
+        let home = Home::new("recovery-run");
+        let library = || rusqlite::Connection::open(home.library()).unwrap();
+        let env = |name: &str| (name == "HOME").then(|| home.path().to_string_lossy().into_owned());
+        open_library(&env).unwrap();
+        library()
             .execute_batch(include_str!("../cases/recovery-run/setup/seed.sql"))
             .unwrap();
-        let before = rows(&db.conn);
-        let action = |id: &str, extra: &str| {
-            format!(
-                r#"{{"root":"app","chosenVersion":"1.0.0","action":{{"id":"{id}","label":"l","rootName":"app","versions":["1.0.0"]{extra}}}}}"#
-            )
+        let state = Default::default();
+        let run = |root: &str, id: &str, extra: Value| {
+            let mut action =
+                json!({ "id": id, "label": "l", "rootName": root, "versions": ["1.0.0"] });
+            for (key, value) in extra.as_object().unwrap() {
+                action[key] = value.clone();
+            }
+            let body = json!({ "root": root, "chosenVersion": "1.0.0", "action": action });
+            home.send(&state, "POST", "/v1/recovery/run", &body)
         };
-        for body in [
-            action("override-version", r#","pluginName":"kid""#),
-            action("override-resource", r#","key":"k","winnerPluginName":"w""#),
-            action("clear-override", r#","pluginName":"toString""#),
-            action("sync-install", r#","pluginName":"cat","sourceKind":"catalog""#),
-            action("sync-install", r#","pluginName":"mk","sourceKind":"marketplace""#),
-            action("sync-install", r#","pluginName":"gt","sourceKind":"git""#),
-            action("create-plugin", r#","pluginName":"x\ud800""#),
-            action("create-plugin", r#","pluginName":"x\u0000""#),
-            r#"{"root":"ov","action":{"id":"clear-override","label":"l","rootName":"ov","pluginName":"kid"}}"#.into(),
-            r#"{"root":"app\ud800","action":{"id":"create-plugin","label":"l","pluginName":"x"}}"#.into(),
+        let overrides = || {
+            library()
+                .query_row(
+                    "SELECT overrides FROM plugins WHERE name = 'app'",
+                    [],
+                    |r| r.get::<_, String>(0),
+                )
+                .unwrap()
+        };
+        let kid = json!({ "pluginName": "kid" });
+        assert_eq!(run("app", "override-version", kid.clone()).0, 200);
+        let winner = json!({ "key": "k", "winnerPluginName": "w" });
+        assert_eq!(run("app", "override-resource", winner).0, 200);
+        assert_eq!(
+            overrides(),
+            r#"{"versions":{"kid":"1.0.0"},"resources":{"k":"w"}}"#
+        );
+        assert_eq!(run("app", "clear-override", kid).0, 200);
+        assert_eq!(overrides(), r#"{"versions":{},"resources":{"k":"w"}}"#);
+
+        let before = rows(&library());
+        for (id, extra) in [
+            (
+                "sync-install",
+                json!({ "pluginName": "cat", "sourceKind": "catalog" }),
+            ),
+            (
+                "sync-install",
+                json!({ "pluginName": "mk", "sourceKind": "marketplace" }),
+            ),
+            (
+                "sync-install",
+                json!({ "pluginName": "gt", "sourceKind": "git" }),
+            ),
+            ("create-plugin", json!({ "pluginName": "x\u{0}y" })),
         ] {
-            let request = Request {
-                method: "POST".into(),
-                target: "/v1/recovery/run".into(),
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                body: body.as_bytes().to_vec(),
-            };
-            assert_eq!(crate::handle(&request, &ctx), None, "{body}");
+            let (status, body) = run("app", id, extra);
+            assert_eq!((status, &body["error"]), (400, &json!("recovery_failed")));
         }
-        assert_eq!(rows(&db.conn), before);
-        std::fs::remove_dir_all(&home).unwrap();
+        assert_eq!(rows(&library()), before);
     }
 }

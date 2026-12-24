@@ -382,7 +382,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
             migrate::handle_migrate_detect_import_scope(request, ctx)?
         }
         ("POST", "/v1/open-path") => open_path::handle_open_path(request, ctx),
-        ("POST", "/v1/recovery/run") => recovery_run::handle_recovery_run(request, ctx)?,
+        ("POST", "/v1/recovery/run") => recovery_run::handle_recovery_run(request, ctx),
         ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,
         ("GET", "/v1/library/resource-directories") => {

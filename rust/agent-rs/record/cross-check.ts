@@ -289,7 +289,7 @@ const env = (extra: Record<string, string>) =>
 
 /** `{r:name}`, `{p:name}`: the id of that resource or plugin head; `{s:table}`: its last row's. */
 function withIds(req: Req): Req {
-  const db = new Database(`${HOME}/.harnesstap/harnesstap.db`, { readonly: true });
+  const db = new Database(`${HOME}/.harnesstap/harnesstap.db`, { readwrite: true });
   const text = JSON.stringify(req).replace(/\{([rps]):([^}]+)\}/g, (_, kind, name) => {
     if (kind === "s") {
       const last = db.query(`SELECT id FROM ${name} ORDER BY rowid DESC LIMIT 1`).get();

@@ -1,11 +1,14 @@
 //! `POST /v1/profiles/apply-preview` (`handleProfileApplyPreview` in
 //! `src/agent/profile-apply-preview-handlers.ts`, `previewProfileApply` in
-//! `src/services/profile-apply-preview.ts`): what applying a profile would change. Nothing is
-//! written: a resource on disk the library does not know is described without recording it.
+//! `src/services/profile-apply-preview.ts`): what applying a profile would change. The one write:
+//! a resource on disk the library does not know is recorded as a reference to its file.
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
-use models_rs::resource::{AttachedResource, Resource, find_resource_by_key};
+use models_rs::resource::{
+    AttachedResource, ConflictPolicy, Resource, UpsertResourceInput, create_resource,
+    find_resource_by_key, upsert_resource,
+};
 use serde_json::{Map, Value, json};
 use serializers_rs::harness_live_status::{
     DeclaredMcp, declared_mcp_from_files, harness_live_status, harnesses_value,
@@ -219,34 +222,56 @@ pub(crate) fn declared_by_name(
         .into()
 }
 
-/// `detectNotStagedProfileResources`: what is on disk and not in the profile, or not as the
-/// profile has it. Empty without such a profile.
-pub(crate) fn not_staged(mctx: &models_rs::Ctx, ctx: &Ctx, input: &Input) -> Thrown<Vec<Value>> {
+/// The scan half of `detectNotStagedProfileResources`: what is on disk and not in the profile,
+/// or not as the profile has it, once per `type:name`, each with `add` or `update`, and the
+/// folder scanned. Empty without such a profile. Reads only.
+pub(crate) fn not_staged_files(
+    mctx: &models_rs::Ctx,
+    ctx: &Ctx,
+    input: &Input,
+) -> Thrown<(String, Vec<(Value, &'static str)>)> {
     let Some(profile) = plugin_model_rs::resolve_plugin_selector(mctx, &input.selector)
         .map_err(plain)?
         .filter(plugin_model_rs::profile::is_profile_plugin)
     else {
-        return Ok(Vec::new());
+        return Ok((String::new(), Vec::new()));
     };
     let tracked = add::tracked_map(mctx, &profile)?;
     let origin = add::origin_for(input, ctx)?;
     let scanned = add::scan(input, mctx, &origin, input.harness.as_deref())?;
     let results = add::not_staged(input, mctx, &origin, scanned, &tracked, Mode::NotStaged)?;
+    let mut seen = std::collections::HashSet::new();
+    let found = results
+        .iter()
+        .flat_map(|r| &r.resources)
+        .filter_map(|live| {
+            let key = add::resource_key(live);
+            let kind = if tracked.iter().any(|(k, _)| *k == key) {
+                "update"
+            } else {
+                "add"
+            };
+            seen.insert(key).then(|| {
+                let mut live = live.clone();
+                // A project's harness files live in the `project` namespace.
+                if input.project && live["namespace"].is_null() {
+                    live["namespace"] = json!("project");
+                }
+                (live, kind)
+            })
+        })
+        .collect();
+    Ok((origin, found))
+}
+
+/// `detectNotStagedProfileResources`, each resource shown as the library's row for it.
+fn not_staged(mctx: &models_rs::Ctx, ctx: &Ctx, input: &Input) -> Thrown<Vec<Value>> {
+    let (origin, found) = not_staged_files(mctx, ctx, input)?;
     let registered =
         registered_harness_ids(mctx).ok_or_else(|| "The library cannot be read".to_owned())?;
-    let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for live in results.iter().flat_map(|r| &r.resources) {
-        let key = add::resource_key(live);
-        if !seen.insert(key.clone()) {
-            continue;
-        }
-        let kind = if tracked.iter().any(|(k, _)| *k == key) {
-            "update"
-        } else {
-            "add"
-        };
-        let row = library_row(mctx, live, &origin)?;
+    for (live, kind) in found {
+        let row = ensure_live_ref(mctx, &live, &origin)?;
         let mut view = contents_resource_now(mctx, ctx, &AttachedResource::from(row), &registered);
         view["not_staged_kind"] = json!(kind);
         out.push(view);
@@ -255,29 +280,61 @@ pub(crate) fn not_staged(mctx: &models_rs::Ctx, ctx: &Ctx, input: &Input) -> Thr
     Ok(out)
 }
 
-/// The library's row for a resource on disk, or the one importing it would make, without an id.
-fn library_row(mctx: &models_rs::Ctx, live: &Value, origin: &str) -> Thrown<Resource> {
+/// `ensureLiveLibraryRef`: the library's row for a resource on disk. A missing one is recorded
+/// as a reference to the file, without its content; the Desktop app selects the resource by
+/// that row's id. A row holding its own content is left as it is.
+fn ensure_live_ref(mctx: &models_rs::Ctx, live: &Value, origin: &str) -> Thrown<Resource> {
     let text = |key: &str| live[key].as_str().unwrap_or_default().to_owned();
     let (kind, name, namespace) = (text("type"), text("name"), text("namespace"));
-    if let Some(row) = find_resource_by_key(mctx, &kind, &name, &namespace).map_err(plain)? {
-        return Ok(row);
+    let find = || find_resource_by_key(mctx, &kind, &name, &namespace).map_err(plain);
+    let live_metadata = |metadata: &Value| {
+        let mut map = metadata.as_object().cloned().unwrap_or_default();
+        map.insert("content_status".into(), json!("live"));
+        Value::Object(map)
+    };
+    let source = text("source");
+    if let Some(row) = find()? {
+        if row.metadata.get("content_status") != Some(&json!("live")) {
+            return Ok(row);
+        }
+        let source = if source.is_empty() {
+            row.source.clone()
+        } else {
+            source
+        };
+        if origin == row.origin_ref && source == row.source {
+            return Ok(row);
+        }
+        let input = UpsertResourceInput {
+            resource_type: row.resource_type.clone(),
+            name: row.name.clone(),
+            namespace: row.namespace.clone(),
+            description: row.description.clone(),
+            content: row.content.clone(),
+            metadata: live_metadata(&row.metadata),
+            source,
+            origin_kind: "manual".to_owned(),
+            origin_ref: origin.to_owned(),
+        };
+        upsert_resource(mctx, &input, Some(ConflictPolicy::Overwrite), None).map_err(plain)?;
+        return Ok(find()?.unwrap_or(row));
     }
-    Ok(Resource {
-        id: String::new(),
-        resource_type: kind,
-        name,
+    let input = UpsertResourceInput {
+        resource_type: kind.clone(),
+        name: name.clone(),
+        namespace: namespace.clone(),
         description: text("description"),
         content: String::new(),
-        metadata: live["metadata"].clone(),
-        source: text("source"),
-        namespace,
+        metadata: live_metadata(&live["metadata"]),
+        source,
         origin_kind: "manual".to_owned(),
         origin_ref: origin.to_owned(),
-        content_hash: String::new(),
-        content_blob_ref: String::new(),
-        created_at: String::new(),
-        updated_at: String::new(),
-    })
+    };
+    // A status and a preview may record the same file at once: the row then exists already.
+    match create_resource(mctx, &input) {
+        Ok(row) => Ok(row),
+        Err(error) => find()?.ok_or_else(|| plain(error)),
+    }
 }
 
 #[cfg(test)]
@@ -332,7 +389,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_the_profile_lacks_is_listed_and_not_recorded() {
+    fn a_skill_the_profile_lacks_is_recorded_once_as_a_live_reference() {
         let home = Home::new("skill");
         let skill = home.0.join("home/.claude/skills/mine");
         std::fs::create_dir_all(&skill).unwrap();
@@ -341,13 +398,43 @@ mod tests {
             "---\nname: mine\ndescription: d\n---\ntext\n",
         )
         .unwrap();
+        let mut ids = Vec::new();
         for _ in 0..2 {
             let (status, body) = home.post(json!({"profile": "global default", "scope": "home"}));
             assert_eq!(status, 200, "{body}");
             assert_eq!(body["not_staged"][0]["name"], "mine");
             assert_eq!(body["not_staged"][0]["not_staged_kind"], "add");
-            assert_eq!(body["not_staged"][0]["id"], "", "nothing was recorded");
+            ids.push(body["not_staged"][0]["id"].as_str().unwrap().to_owned());
         }
+        assert!(!ids[0].is_empty(), "the app selects it by this id");
+        assert_eq!(ids[0], ids[1], "recorded once");
+    }
+
+    #[test]
+    fn a_skill_of_a_project_is_recorded_in_the_project_namespace() {
+        let home = Home::new("project");
+        let project = home.0.join("project");
+        let skill = project.join(".claude/skills/mine");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: mine\ndescription: d\n---\ntext\n",
+        )
+        .unwrap();
+        let (status, body) = home.post(json!({
+            "profile": "global default",
+            "scope": "project",
+            "projectPath": project.to_string_lossy(),
+        }));
+        assert_eq!(status, 200, "{body}");
+        let id = body["not_staged"][0]["id"].as_str().unwrap().to_owned();
+        let env = |n: &str| home.var(n);
+        let db = open_library(&env).unwrap();
+        let mctx = &model(&db, &env);
+        let row = find_resource_by_key(mctx, "skill", "mine", "project")
+            .unwrap()
+            .unwrap();
+        assert_eq!(row.id, id);
     }
 
     #[test]
