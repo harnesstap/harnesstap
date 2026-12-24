@@ -312,3 +312,106 @@ fn a_shared_config_is_committed_whole() {
     assert!(!shown.contains(r#""one""#), "{shown}");
     assert!(shown.contains(r#""two""#), "{shown}");
 }
+
+/// Two applied profiles, `work` active and its skill edited since.
+fn edited(name: &str) -> Home {
+    let mut home = with_profile(name);
+    home.ok(&["profile", "create", "other"]);
+    // The file is HarnessTap's only when an apply writes it.
+    std::fs::remove_file(Path::new(&home.0).join(SKILL)).unwrap();
+    home.ok(&["profile", "use", "work"]);
+    home.write(SKILL, &TEXT.replace("Say hello.", "Say hi."));
+    home
+}
+
+#[test]
+fn unsaved_changes_are_saved_to_the_profile_left() {
+    let mut home = edited("save");
+    let refusal = home.refused(&["profile", "use", "other"]);
+    assert!(
+        refusal.contains("\"work\" has 1 unsaved change."),
+        "{refusal}"
+    );
+    assert!(home.read(SKILL).contains("Say hi."));
+
+    let said = home.ok(&["profile", "use", "other", "--changes", "save"]);
+    assert!(said.contains("Saved 1 change to \"work\"."), "{said}");
+    // A changed file is not removed; the profile holds it too.
+    assert!(said.contains("Kept 1 file"), "{said}");
+    std::fs::remove_file(Path::new(&home.0).join(SKILL)).unwrap();
+    home.ok(&["profile", "use", "work"]);
+    assert!(home.read(SKILL).contains("Say hi."));
+}
+
+#[test]
+fn unsaved_changes_are_stashed_and_come_back() {
+    let mut home = edited("stash");
+    let said = home.ok(&["profile", "use", "other", "--changes", "stash"]);
+    assert!(
+        said.contains("Stashed 1 change. Bring it back with"),
+        "{said}"
+    );
+    assert!(!Path::new(&home.0).join(SKILL).exists(), "{said}");
+
+    let listed = home.ok(&["profile", "stash", "list"]);
+    assert!(listed.contains("stash@{0}: work ("), "{listed}");
+    // An option typed after the subcommand counts.
+    let would = home.ok(&["profile", "stash", "pop", "--dry-run"]);
+    assert!(would.contains(SKILL) && !Path::new(&home.0).join(SKILL).exists());
+    home.ok(&["profile", "stash", "apply"]);
+    assert!(home.read(SKILL).contains("Say hi."));
+    let popped = home.json(&["profile", "stash", "pop"]);
+    assert_eq!(popped["removed"], true);
+    assert_eq!(
+        home.json(&["profile", "stash", "ls"])["entries"],
+        serde_json::json!([])
+    );
+    assert!(
+        home.refused(&["profile", "stash", "pop"])
+            .contains("No stashed profile")
+    );
+}
+
+/// What cannot be saved or stashed stops the switch before it is replaced.
+#[test]
+fn a_change_that_cannot_be_kept_stops_the_switch() {
+    let mut home = edited("lost");
+    let path = Path::new(&home.0).join(SKILL);
+    let bytes = [TEXT.as_bytes(), &[0xff, 0xfe]].concat();
+    std::fs::write(&path, &bytes).unwrap();
+    home.refused(&["profile", "use", "other", "--changes", "stash"]);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    let shown = home.json(&["profile", "list"]).to_string();
+    assert!(shown.contains("work"), "{shown}");
+}
+
+#[test]
+fn untracked_resources_are_stashed() {
+    let mut home = with_profile("untracked");
+    assert!(
+        home.refused(&["profile", "stash"])
+            .contains("No active profile")
+    );
+    home.ok(&["profile", "use", "work"]);
+    let extra = ".claude/skills/extra/SKILL.md";
+    home.write(extra, &TEXT.replace("hello", "extra"));
+    let would = home.ok(&["profile", "stash", "--dry-run"]);
+    assert!(
+        would.contains("Would stash 1 change from \"work\"."),
+        "{would}"
+    );
+    assert!(home.read(extra).contains("extra"));
+    let said = home.ok(&["profile", "stash"]);
+    assert!(
+        said.contains("Stashed 1 untracked resource for profile work."),
+        "{said}"
+    );
+    assert!(!Path::new(&home.0).join(extra).exists() && Path::new(&home.0).join(SKILL).exists());
+    home.ok(&["profile", "stash", "pop"]);
+    assert!(home.read(extra).contains("extra"));
+    let refusal = home.refused(&["profile", "stash", "pop", "--on-conflict", "never"]);
+    assert!(
+        refusal.contains("Invalid --on-conflict value: never."),
+        "{refusal}"
+    );
+}

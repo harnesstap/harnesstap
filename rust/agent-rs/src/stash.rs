@@ -444,7 +444,8 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
 }
 
 /// `stashManagedDriftChanges`: the changed files go to the stash file, then those whose last
-/// applied content is known get it back. No path is ever removed.
+/// applied content is known get it back (the original writes what was there before that apply).
+/// No path is ever removed.
 pub fn stash_changes(ctx: &Ctx, changes: &[String]) -> Outcome<Value> {
     let _lock = lock(ctx)?;
     let db = open_library(ctx.env).map_err(failed)?;
@@ -462,16 +463,21 @@ pub fn stash_changes(ctx: &Ctx, changes: &[String]) -> Outcome<Value> {
         &mctx, &name,
     )
     .map_err(failed)?;
-    let applied = match snapshot.as_ref().and_then(|s| Some((s, s.state.as_ref()?))) {
-        Some((snapshot, state)) => {
-            fs_layer_rs::capture::flatten_live_restore_files(&mctx, state, Some(&snapshot.id))
-                .map_err(failed)?
-        }
-        None => Vec::new(),
-    };
+    // What the last apply generated: the snapshot's `disk_files` are from before it.
+    let state = snapshot.as_ref().and_then(|s| s.state.as_ref());
+    let generated: Map<String, Value> = ["platform_files", "harness_files"]
+        .into_iter()
+        .filter_map(|key| Some((key.to_owned(), state?.get(key)?.clone())))
+        .collect();
+    let applied = fs_layer_rs::capture::flatten_snapshot_files(&Value::Object(generated));
     let mut previous = Vec::new();
     for path in files.iter().map(|f| text(f, "path")) {
+        // An apply merges a shared file key by key: the user's own keys stay in place.
+        if is_shared_merged_config_path(&normalize_managed_path(path, Some(&home))) {
+            continue;
+        }
         if let Some(file) = applied.iter().find(|a| a.path == path) {
+            let file = fs_layer_rs::capture::as_restore_file(file);
             previous.push((
                 posix_resolve(&home, path),
                 file.bytes(&mctx).map_err(failed)?,

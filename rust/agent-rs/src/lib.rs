@@ -65,6 +65,7 @@ mod profiles;
 mod project_config;
 mod project_history;
 mod project_use;
+pub use project_use::is_host_plugin_view;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;

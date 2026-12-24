@@ -57,6 +57,7 @@ mod plugin_write;
 mod profile;
 mod profile_copy;
 mod profile_live;
+mod profile_stash;
 mod prompt;
 mod remote;
 mod remote_list;
@@ -321,7 +322,14 @@ fn answer(
         ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args, shown }, true),
         ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
         ["profile", "preview"] => profile::preview(call, &Ctx { host, args, shown }),
-        ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
+        ["profile", "stash"] => profile_stash::push(call, &Ctx { host, args, shown }),
+        ["profile", "stash", "list"] => profile_stash::list(call, &Ctx { host, args, shown }),
+        ["profile", "stash", "pop"] => {
+            profile_stash::restore(call, &Ctx { host, args, shown }, true)
+        }
+        ["profile", "stash", "apply"] => {
+            profile_stash::restore(call, &Ctx { host, args, shown }, false)
+        }
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
         ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args, shown }),
         ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),

@@ -32,6 +32,18 @@ pub(super) fn encoded(segment: &str) -> String {
     out
 }
 
+/// Runs a service of the sidecar in this process.
+pub(super) fn with_service<T>(ctx: &Ctx, run: impl FnOnce(&agent_rs::Ctx) -> T) -> T {
+    run(&agent_rs::Ctx {
+        token: TOKEN,
+        port: 0,
+        version: "",
+        first_run: false,
+        env: ctx,
+        state: &agent_rs::state::AgentState::default(),
+    })
+}
+
 /// Runs one request. `None`: the handler does not answer it, and has written nothing.
 pub(super) fn call(ctx: &Ctx, method: &str, target: &str, body: Option<&Value>) -> Option<Reply> {
     let body = body.map(Value::to_string).unwrap_or_default();
@@ -45,17 +57,7 @@ pub(super) fn call(ctx: &Ctx, method: &str, target: &str, body: Option<&Value>) 
         ],
         body: body.into_bytes(),
     };
-    let response = handle_sorted(
-        &request,
-        &agent_rs::Ctx {
-            token: TOKEN,
-            port: 0,
-            version: "",
-            first_run: false,
-            env: ctx,
-            state: &agent_rs::state::AgentState::default(),
-        },
-    )?;
+    let response = with_service(ctx, |ctx| handle_sorted(&request, ctx))?;
     // The handler has answered, so it may have written: from here on nothing is handed back.
     let answer: Value = serde_json::from_slice(&response.body).unwrap_or(Value::Null);
     if response.status < 400 {

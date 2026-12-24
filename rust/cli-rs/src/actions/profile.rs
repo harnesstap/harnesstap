@@ -5,8 +5,7 @@
 //! reach the global apply dry run (`detectGlobalProfileStatus` in
 //! `services/global-profile-drift.ts`: no active profile, a missing plugin, a plugin not tagged
 //! as a profile), the "Plugin not found" refusal of `publish` (`handleProfilePublishCommand`),
-//! and the refusals of `stash` before its capture (`stashProfileCommand` in
-//! `services/profile-stash.ts`: a held lock, no active profile).
+//! `stash` is in `profile_stash.rs`.
 //! `preview` (`handleProfilePreviewCommand` in `commands/profile-preview.ts`) answers a profile
 //! that is missing or not tagged as one, in the home and project scopes.
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
@@ -27,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 use apm_rs::project_config::find_project_config;
 use apm_rs::targets::unique_harness_targets;
-use db_rs::paths::{db_path, harnesstap_dir, posix_join};
+use db_rs::paths::{db_path, harnesstap_dir};
 use emit_rs::js::{trim, truthy};
 use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use plugin_model_rs::Plugin;
@@ -44,7 +43,6 @@ use serializers_rs::profile_apply::{
 };
 use serializers_rs::scanner::resolve_configured_path;
 
-use super::apply::on_conflict_error;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
@@ -52,8 +50,10 @@ use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::plugin::{Local, filter_local, find_local, show_named, strict_format, version_label};
 use super::plugin_pull::pull_profile;
+use super::prompt::{self, Asked, confirm, select};
 use super::remote_list::collect;
 use super::resource::{quote_name, wizard};
+use super::sidecar::{Reply, call as request, encoded, with_service};
 use super::table::render_table;
 use super::{
     Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, thrown,
@@ -627,16 +627,27 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
     })
 }
 
-/// `maybeSyncActiveProfileBeforeSwitch`: `Some(true)` goes on with the switch, `Some(false)` stops
-/// it with exit code 1, what to print added to `out`. Nothing is written. Hands back what a prompt
-/// would decide, `--changes save` and `stash`, and what [`load_global_drift`] holds or throws.
+/// What `maybeSyncActiveProfileBeforeSwitch` decided.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Synced {
+    /// Go on; nothing was written.
+    Go,
+    /// Go on; changes were saved or stashed, so the run is no longer handed back.
+    Wrote,
+    /// Stop with exit code 1.
+    Stop,
+}
+
+/// `maybeSyncActiveProfileBeforeSwitch`: what becomes of the unsaved changes of the active
+/// profile, what to print added to `out`. A change that cannot be saved stops the switch, which
+/// would replace the file (ADR-033). Hands back what [`load_global_drift`] holds or throws.
 fn sync_before_switch(
     call: &ActionCall,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     target: &str,
     out: &mut Printed,
-) -> Option<bool> {
+) -> Option<Synced> {
     // The full status also reads Claude Code's installed plugins, and throws on odd records.
     if status_not_ported(call, ctx, false) || !claude_installs_readable(&resolve_home_root(ctx)) {
         return None;
@@ -653,29 +664,123 @@ fn sync_before_switch(
     }
     // The original's status worker prints the stack of what it throws.
     let drift = drift.ok()?;
-    let count = drift.changes.len();
+    let changes: Vec<&DriftChange> = drift
+        .changes
+        .iter()
+        .filter(|c| !agent_rs::is_host_plugin_view(&c.path))
+        .collect();
+    let count = changes.len();
     let Some(active) = drift.active_profile.filter(|a| a != target && count > 0) else {
-        return Some(true);
+        return Some(Synced::Go);
     };
     let plural = if count == 1 { "" } else { "s" };
-    match opt_str(call, "changes").filter(|c| !c.is_empty()) {
-        Some("save" | "stash") => None,
-        Some("discard") => {
-            out.success(&format!("Discarded {count} change{plural}."));
-            Some(true)
-        }
+    let unsaved = format!(
+        "{} has {count} unsaved change{plural}.",
+        quote_name(&active)
+    );
+    let typed = opt_str(call, "changes").filter(|c| !c.is_empty());
+    let action = match typed {
+        Some(action @ ("save" | "stash" | "discard")) => action,
         Some(_) => {
             out.danger("Error: Invalid --changes. Use save, stash or discard.");
-            Some(false)
+            return Some(Synced::Stop);
         }
-        None if wizard(ctx, matches!(output_format(call).ok()?, Format::Json)) => None,
+        None if wizard(ctx, matches!(output_format(call).ok()?, Format::Json)) => {
+            if !ctx.host.prompts() {
+                return None;
+            }
+            out.warn(&unsaved);
+            prompt::show(out);
+            let choices = [
+                format!("Save them to \"{}\"", undriven(&active)),
+                "Stash them".to_owned(),
+                "Discard them".to_owned(),
+                "Cancel".to_owned(),
+            ];
+            match select(ctx, "What should HarnessTap do with them?", &choices)? {
+                Asked::Answer(0) => "save",
+                Asked::Answer(1) => "stash",
+                Asked::Answer(2) => {
+                    let question =
+                        format!("Discard {count} change{plural}? A snapshot keeps a copy.");
+                    match confirm(ctx, &question, false)? {
+                        Asked::Answer(true) => "discard",
+                        Asked::Answer(false) | Asked::Left => return Some(Synced::Stop),
+                    }
+                }
+                Asked::Answer(_) | Asked::Left => return Some(Synced::Stop),
+            }
+        }
         None => {
-            out.danger(&format!(
-                "Error: {} has {count} unsaved change{plural}.",
+            out.danger(&format!("Error: {unsaved}"));
+            out.hint("Run again with --changes save, stash or discard.");
+            return Some(Synced::Stop);
+        }
+    };
+    match action {
+        "save" => {
+            let target = format!("/v1/profiles/{}/commit-resource", encoded(&active));
+            let lost: Vec<String> = changes
+                .iter()
+                .filter(|change| {
+                    let mut body = json!({ "path": change.path, "scope": "home" });
+                    if let Some(harness) = opt_str(call, "harness").filter(|h| !h.is_empty()) {
+                        body["harness"] = harness.into();
+                    }
+                    let saved = request(ctx, "POST", &target, Some(&body));
+                    // Apply leaves a kept file as it is.
+                    !matches!(saved, Some(Reply::Ok(_))) && !change.is_kept()
+                })
+                .map(|change| undriven(&change.path))
+                .collect();
+            if !lost.is_empty() {
+                out.danger(&format!(
+                    "Error: Couldn't save to {}: {}.",
+                    quote_name(&active),
+                    lost.join(", ")
+                ));
+                out.hint(
+                    "The profile was not switched. Run again with --changes stash or discard.",
+                );
+                return Some(Synced::Stop);
+            }
+            out.success(&format!(
+                "Saved {count} change{plural} to {}.",
                 quote_name(&active)
             ));
-            out.hint("Run again with --changes save, stash or discard.");
-            Some(false)
+            Some(Synced::Wrote)
+        }
+        "stash" => {
+            let paths: Vec<String> = changes.iter().map(|c| c.path.clone()).collect();
+            match with_service(ctx, |ctx| agent_rs::stash::stash_changes(ctx, &paths)) {
+                Ok(result) => {
+                    let stashed = result["entry"]["stashed_files"].as_array();
+                    let left: Vec<String> = changes
+                        .iter()
+                        .filter(|c| c.kind != "deleted" && !c.is_kept())
+                        .filter(|c| !stashed.is_some_and(|s| s.iter().any(|f| f["path"] == c.path)))
+                        .map(|c| undriven(&c.path))
+                        .collect();
+                    if !left.is_empty() {
+                        out.danger(&format!("Error: Couldn't stash {}.", left.join(", ")));
+                        out.hint("The other changes are stashed and the profile was not switched.");
+                        return Some(Synced::Stop);
+                    }
+                    let them = if count == 1 { "it" } else { "them" };
+                    out.success(&format!(
+                        "Stashed {count} change{plural}. Bring {them} back with: ht profile stash pop"
+                    ));
+                    Some(Synced::Wrote)
+                }
+                Err(failure) => {
+                    out.danger(&format!("Error: {}", undriven_lines(failure.message())));
+                    Some(Synced::Stop)
+                }
+            }
+        }
+        _ => {
+            out.success(&format!("Discarded {count} change{plural}."));
+            Some(Synced::Go)
         }
     }
 }
@@ -756,10 +861,53 @@ fn use_local(
             undriven(pulled.source)
         ));
     }
-    if !dry_run && !sync_before_switch(call, ctx, mctx, &profile.name, &mut out)? {
-        out.code = 1;
-        return Some(out);
+    let synced = if dry_run {
+        Synced::Go
+    } else {
+        sync_before_switch(call, ctx, mctx, &profile.name, &mut out)?
+    };
+    match synced {
+        Synced::Stop => {
+            out.code = 1;
+            Some(out)
+        }
+        Synced::Go => apply_use(
+            ctx, mctx, profile, switch_to, prompts, json, pulled, &options, out,
+        ),
+        Synced::Wrote => {
+            let mut said = Printed::styled();
+            std::mem::swap(&mut said, &mut out);
+            let (stdout, stderr) = (said.stdout.to_string(), said.stderr.to_string());
+            let run = apply_use(
+                ctx, mctx, profile, switch_to, prompts, json, pulled, &options, said,
+            );
+            Some(run.unwrap_or_else(|| {
+                out.stdout.push_str(&stdout);
+                out.stderr.push_str(&stderr);
+                let message = format!(
+                    "Couldn't switch to {}. Run the command again to go on.",
+                    quote_name(&profile.name)
+                );
+                failed(out, &message, &[])
+            }))
+        }
     }
+}
+
+/// The apply of [`use_local`], once the changes of the profile before are dealt with.
+#[allow(clippy::too_many_arguments)]
+fn apply_use(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    profile: &Plugin,
+    switch_to: Option<&str>,
+    prompts: bool,
+    json: bool,
+    pulled: Option<&Pulled>,
+    options: &ProfileApplyOptions,
+    mut out: Printed,
+) -> Option<Printed> {
+    let dry_run = options.plan_plugin_folders;
     let sigint = switch_to.map(|_| Sigint::watch());
     if switch_to.is_some() && !argv_requests_json(ctx.args) {
         out.hint(
@@ -776,10 +924,10 @@ fn use_local(
         Err(LockRefused::Io(_)) => return None,
     };
     if let (Some(selector), Some(sigint)) = (switch_to, sigint) {
-        return switch_local(ctx, mctx, out, selector, &options, prompts, json, &sigint);
+        return switch_local(ctx, mctx, out, selector, options, prompts, json, &sigint);
     }
     let mut warnings = Vec::new();
-    let run = apply_or_dry_run(mctx, &profile.id, &options, &mut warnings);
+    let run = apply_or_dry_run(mctx, &profile.id, options, &mut warnings);
     // The only ways back to the original: nothing is written by a held apply or a dry run.
     let run = match run {
         Err(ProfileApplyError::Held(_)) => return None,
@@ -792,7 +940,7 @@ fn use_local(
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
-    Some(report_use(ctx, out, run, &options, dry_run, json, pulled))
+    Some(report_use(ctx, out, run, options, dry_run, json, pulled))
 }
 
 /// Whether an apply that cancels on conflicts met one, and so wrote nothing: a real one says it
@@ -1164,32 +1312,6 @@ fn print_payload(
         ..HostPluginView::default()
     };
     super::apply_local::lines(out, apply_payload(&payload, &view));
-}
-
-/// `profile stash` up to `resolveStashableActiveProfile`: the lock another apply holds
-/// (`acquireProfileApplyLock`, which opens it with `wx`) and no active profile, each through the
-/// action's `fail`. Hands back an invalid `--format` or `--on-conflict` (thrown past the action)
-/// and an active profile (the untracked capture and the removals are not ported).
-pub(super) fn stash(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    output_format(call).ok()?;
-    if on_conflict_error(opt_str(call, "onConflict")).is_some() {
-        return None;
-    }
-    let lock = posix_join(&[&harnesstap_dir(ctx), "profile-apply.lock"]);
-    let message = if std::fs::symlink_metadata(&lock).is_ok() {
-        format!(
-            "Another profile apply or switch is in progress ({lock}). Wait for it to finish, or remove the lock file if no other HarnessTap process is running."
-        )
-    } else if active_profile_name(ctx)?.is_none() {
-        "No active profile to stash. Set one with profile use <name> first.".to_owned()
-    } else {
-        return None;
-    };
-    if reworded(&message) {
-        return None;
-    }
-    open(ctx.host)?;
-    Some(fail(&message, &[]))
 }
 
 #[cfg(test)]

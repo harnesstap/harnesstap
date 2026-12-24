@@ -114,7 +114,7 @@ pub(crate) fn execute(
 }
 
 /// `isHostPluginViewPath`: a file inside `.claude/plugins/cache/<market>/<name>/<version>/`.
-fn is_host_plugin_view(path: &str) -> bool {
+pub fn is_host_plugin_view(path: &str) -> bool {
     path.strip_prefix(".claude/plugins/cache/")
         .is_some_and(|rest| {
             let mut parts = rest.splitn(4, '/');
