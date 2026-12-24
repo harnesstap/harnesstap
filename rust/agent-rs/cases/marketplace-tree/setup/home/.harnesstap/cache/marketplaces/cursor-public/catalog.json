@@ -1,0 +1,8 @@
+{
+ "indexVersion": 2,
+ "plugins": [
+  {
+   "name": "cp"
+  }
+ ]
+}

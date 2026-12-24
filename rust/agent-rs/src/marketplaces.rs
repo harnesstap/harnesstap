@@ -25,12 +25,12 @@ use crate::body::request_json;
 use crate::health::resolve_home_root_in;
 use crate::{Ctx, Request, Response, Target};
 
-const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
+pub(crate) const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
 const CURSOR_PUBLIC_GIT_URL: &str = "https://github.com/cursor/plugins.git";
 const CURSOR_PUBLIC_PLATFORMS: [&str; 2] = ["cursor", "claude-code"];
 
 /// `MANIFEST_PATHS`, every one readable for the platforms `readMarketplaceManifest` passes.
-const MANIFEST_PATHS: [&str; 5] = [
+pub(crate) const MANIFEST_PATHS: [&str; 5] = [
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
     ".github/plugin/marketplace.json",
@@ -38,13 +38,16 @@ const MANIFEST_PATHS: [&str; 5] = [
     "marketplace.json",
 ];
 
-/// `VisibleMarketplaceEntry` without `contentRoot`.
+/// `VisibleMarketplaceEntry`.
 pub(crate) struct Visible {
     pub(crate) name: String,
     pub(crate) url: String,
-    platforms: Vec<String>,
-    managed: bool,
+    pub(crate) platforms: Vec<String>,
+    pub(crate) managed: bool,
     tracked_branches: Option<Vec<String>>,
+    /// The `installLocation` Claude knows, whether it exists or not: read it with
+    /// [`content_root`].
+    install_location: Option<String>,
 }
 
 /// `url.replace(/\/+$/, "")`.
@@ -195,6 +198,7 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
             platforms: vec!["claude-code".to_owned()],
             managed: false,
             tracked_branches: None,
+            install_location: install_location.map(str::to_owned),
         });
     }
     Some(discovered)
@@ -248,6 +252,7 @@ pub(crate) fn list_visible_marketplaces(
             platforms: e.platforms.clone(),
             managed: true,
             tracked_branches: e.tracked_branches.clone(),
+            install_location: None,
         })
         .collect();
     let mut seen_names: Vec<String> = listed.iter().map(|e| e.name.clone()).collect();
@@ -290,6 +295,7 @@ pub(crate) fn list_visible_marketplaces(
             platforms: CURSOR_PUBLIC_PLATFORMS.map(str::to_owned).to_vec(),
             managed: false,
             tracked_branches: None,
+            install_location: None,
         });
     }
     Some(listed)
@@ -340,9 +346,9 @@ const TYPE_CANDIDATES: [(&str, Option<&str>); 6] = [
 ];
 
 /// The add route's `VALID_PLATFORMS`.
-const VALID_PLATFORMS: [&str; 4] = ["claude-code", "cursor", "goose", "copilot-cli"];
+pub(crate) const VALID_PLATFORMS: [&str; 4] = ["claude-code", "cursor", "goose", "copilot-cli"];
 
-fn bad_request(error: &str, message: &str) -> Response {
+pub(crate) fn bad_request(error: &str, message: &str) -> Response {
     Response::json(400, &json!({ "error": error, "message": message }))
 }
 
@@ -624,7 +630,11 @@ fn may_have_content_root(home_root: &str, name: &str) -> Option<bool> {
 /// (the original refreshes it, git over the network, ADR-016), one without `indexVersion` 2
 /// (`persistIndexedCatalog` rewrites it), and one that is not UTF-8, holds a `\ud8xx` escape or
 /// an infinite number (as `cli-rs`'s `stored_catalog`).
-fn fresh_catalog_plugins(harnesstap_dir: &str, name: &str, max_age_minutes: f64) -> Option<Value> {
+pub(crate) fn fresh_catalog_plugins(
+    harnesstap_dir: &str,
+    name: &str,
+    max_age_minutes: f64,
+) -> Option<Value> {
     let path = db_rs::paths::posix_join(&[
         harnesstap_dir,
         "cache",
@@ -704,6 +714,38 @@ pub(crate) fn handle_marketplace_plugins_list(
     let mut response = Response::json(200, &Value::Null);
     response.body = emit_rs::json::stringify(&body, "").into_bytes();
     Some(response)
+}
+
+/// The `contentRoot` of an unmanaged entry. `None` holds, as [`may_have_content_root`].
+pub(crate) fn content_root(
+    home_root: &str,
+    harnesstap_dir: &str,
+    entry: &Visible,
+) -> Option<Option<String>> {
+    if !may_have_content_root(home_root, &entry.name)? {
+        return Some(None);
+    }
+    let known = entry
+        .install_location
+        .clone()
+        .filter(|location| Path::new(location).exists());
+    Some(known.or_else(|| {
+        (entry.name == CURSOR_PUBLIC_MARKETPLACE)
+            .then(|| {
+                crate::plugin_resource_show::resolve_marketplace_root(
+                    home_root,
+                    harnesstap_dir,
+                    &entry.name,
+                )
+            })
+            .flatten()
+    }))
+}
+
+/// Whether a marketplace name, which is also the path of its cache folder, has a `.` or `..`
+/// segment.
+pub(crate) fn has_dot_segment(name: &str) -> bool {
+    name.split('/').any(|part| part == "." || part == "..")
 }
 
 #[cfg(test)]

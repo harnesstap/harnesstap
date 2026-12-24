@@ -1,0 +1,1 @@
+{"error":"name_conflict","message":"Marketplace name conflict: \"goose\" already points at https://github.com/example/goose. Pass a different --name or remove it first."}

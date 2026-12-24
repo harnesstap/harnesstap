@@ -33,6 +33,8 @@ mod library_resource_files;
 mod library_resources;
 mod marketplace_reachability;
 mod marketplace_remove;
+mod marketplace_tree;
+mod marketplace_update;
 mod marketplaces;
 mod migrate;
 mod notifications;
@@ -238,6 +240,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/marketplaces/branches") => {
             marketplaces::handle_marketplaces_branches(request, &target, ctx)?
         }
+        ("GET", path) if marketplace_tree::tree_segments(path).is_some() => {
+            marketplace_tree::handle_marketplace_tree(
+                request,
+                marketplace_tree::tree_segments(path)?,
+                &target,
+                ctx,
+            )?
+        }
         ("GET", path) if marketplaces::plugins_segment(path).is_some() => {
             marketplaces::handle_marketplace_plugins_list(
                 request,
@@ -428,6 +438,15 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/deny") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Deny, ctx)?
+        }
+        ("PATCH", path)
+            if request.method == "PATCH" && marketplace_remove::name_segment(path).is_some() =>
+        {
+            marketplace_update::handle_marketplace_update(
+                request,
+                marketplace_remove::name_segment(path)?,
+                ctx,
+            )?
         }
         ("DELETE", path)
             if request.method == "DELETE" && marketplace_remove::name_segment(path).is_some() =>

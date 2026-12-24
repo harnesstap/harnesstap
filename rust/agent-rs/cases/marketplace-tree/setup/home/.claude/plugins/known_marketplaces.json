@@ -1,0 +1,50 @@
+{
+ "local": {
+  "source": {
+   "source": "directory",
+   "path": "/tmp/ht-agent-projects/marketplace-tree/local"
+  },
+  "installLocation": "/tmp/ht-agent-projects/marketplace-tree/local"
+ },
+ "broken": {
+  "source": {
+   "source": "directory",
+   "path": "/tmp/ht-agent-projects/marketplace-tree/broken"
+  },
+  "installLocation": "/tmp/ht-agent-projects/marketplace-tree/broken"
+ },
+ "cursoronly": {
+  "source": {
+   "source": "directory",
+   "path": "/tmp/ht-agent-projects/marketplace-tree/cursoronly"
+  },
+  "installLocation": "/tmp/ht-agent-projects/marketplace-tree/cursoronly"
+ },
+ "empty": {
+  "source": {
+   "source": "directory",
+   "path": "/tmp/ht-agent-projects/marketplace-tree/empty"
+  },
+  "installLocation": "/tmp/ht-agent-projects/marketplace-tree/empty"
+ },
+ " spaced ": {
+  "source": {
+   "source": "github",
+   "repo": "o/spaced"
+  },
+  "installLocation": " /tmp/ht-agent-projects/marketplace-tree/local "
+ },
+ "gone": {
+  "source": {
+   "source": "directory",
+   "path": "/nonexistent/x"
+  },
+  "installLocation": "/nonexistent/x"
+ },
+ "nolocation": {
+  "source": {
+   "source": "github",
+   "repo": "o/r"
+  }
+ }
+}

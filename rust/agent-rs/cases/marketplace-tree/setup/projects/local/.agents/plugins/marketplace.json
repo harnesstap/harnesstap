@@ -1,0 +1,11 @@
+{
+ "plugins": [
+  {
+   "name": "codexed",
+   "source": {
+    "source": "local",
+    "path": "./plugins/codexed"
+   }
+  }
+ ]
+}

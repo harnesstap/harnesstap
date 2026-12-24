@@ -1,0 +1,15 @@
+{
+  // dropped by the rewrite
+  "kept": { "b": 1.0, "10": true },
+  "plugins": {
+    "marketplaces": [
+      { "name": "one", "url": "https://github.com/example/one", "platforms": ["cursor"], "trackedBranches": ["main", " dev ", "main"], "extra": 1 },
+      { "name": "with space", "url": "/tmp/with-space", "platforms": ["claude-code"] },
+      { "name": "été", "url": "https://github.com/example/ete.git", "platforms": ["claude-code"] },
+      { "name": "twice", "url": "/tmp/first", "platforms": ["claude-code"] },
+      { "name": "twice", "url": "/tmp/second", "platforms": ["claude-code"] },
+      { "name": "goose", "url": "https://github.com/example/goose", "platforms": ["goose"] },
+      { "name": "Name Conflict", "url": "/tmp/nc", "platforms": ["goose"] },
+    ],
+  },
+}

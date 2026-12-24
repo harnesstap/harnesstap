@@ -640,16 +640,22 @@ fn resolve_marketplace_root_from(
 }
 
 /// `resolveMarketplaceRoot(homeRoot, marketplace)`.
-fn resolve_marketplace_root(home: &str, harnesstap_dir: &str, marketplace: &str) -> Option<String> {
+pub(crate) fn resolve_marketplace_root(
+    home: &str,
+    harnesstap_dir: &str,
+    marketplace: &str,
+) -> Option<String> {
     let known = read_known_marketplace(home, harnesstap_dir, marketplace);
     resolve_marketplace_root_from(known.as_ref(), home, marketplace)
 }
 
 /// The fields of `MarketplacePluginSource` the reads use.
 #[derive(Debug, PartialEq)]
-struct MarketplacePluginSource {
+pub(crate) struct MarketplacePluginSource {
     version: Option<String>,
-    path: Option<String>,
+    /// Whether `url` is set.
+    pub(crate) has_url: bool,
+    pub(crate) path: Option<String>,
 }
 
 /// `readMarketplacePluginSource(homeRoot, marketplace, pluginName)`.
@@ -682,25 +688,41 @@ fn read_marketplace_plugin_source(
     Some(parse_marketplace_plugin_source(entry))
 }
 
-/// `parseMarketplacePluginSource(entry)`, its `version` and `path`.
-fn parse_marketplace_plugin_source(entry: &Map<String, Value>) -> MarketplacePluginSource {
+/// `parseMarketplacePluginSource(entry)`, its `version`, whether it has a `url`, and `path`.
+pub(crate) fn parse_marketplace_plugin_source(
+    entry: &Map<String, Value>,
+) -> MarketplacePluginSource {
     let trimmed = |value: Option<&Value>| match value {
         Some(Value::String(s)) if !trim(s).is_empty() => Some(trim(s).to_owned()),
         _ => None,
     };
     let version = trimmed(entry.get("version"));
-    let path = match entry.get("source") {
+    let (has_url, path) = match entry.get("source") {
         Some(Value::String(raw)) if !trim(raw).is_empty() => {
             let raw = trim(raw);
-            (!is_git_url(raw)).then(|| raw.to_owned())
+            if is_git_url(raw) {
+                (true, None)
+            } else {
+                (false, Some(raw.to_owned()))
+            }
         }
-        Some(Value::Object(source)) => match source.get("source") {
-            Some(Value::String(kind)) if kind == "url" || kind == "github" => None,
-            _ => trimmed(source.get("path")),
-        },
-        _ => None,
+        Some(Value::Object(source)) => {
+            let url = trimmed(source.get("url")).is_some();
+            let repo = trimmed(source.get("repo")).is_some();
+            match source.get("source").and_then(Value::as_str) {
+                Some("url") => (url, None),
+                Some("github") => (repo, None),
+                Some("directory") => (false, trimmed(source.get("path"))),
+                _ => (url || repo, trimmed(source.get("path"))),
+            }
+        }
+        _ => (false, None),
     };
-    MarketplacePluginSource { version, path }
+    MarketplacePluginSource {
+        version,
+        has_url,
+        path,
+    }
 }
 
 /// `raw.includes("://") || raw.startsWith("git@") || SCP_GIT_URL.test(raw)`.
@@ -709,7 +731,7 @@ fn is_git_url(raw: &str) -> bool {
 }
 
 /// `isRelativePluginSourcePath`.
-fn is_relative_plugin_source_path(path: Option<&str>) -> bool {
+pub(crate) fn is_relative_plugin_source_path(path: Option<&str>) -> bool {
     let trimmed = trim(path.unwrap_or(""));
     !trimmed.is_empty() && !is_git_url(trimmed) && !trimmed.starts_with('/')
 }
