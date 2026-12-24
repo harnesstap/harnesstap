@@ -7168,7 +7168,7 @@ fn small_tools() {
     });
 }
 
-/// ADR-0XX: `doctor` answers for this binary, so its Node version and SQLite module are the only
+/// ADR-030: `doctor` answers for this binary, so its Node version and SQLite module are the only
 /// two values that differ from the original's.
 fn of_this_binary(args: &[String], output: &str) -> String {
     if args.first().is_none_or(|a| a != "doctor") {

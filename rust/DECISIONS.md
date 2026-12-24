@@ -4,7 +4,7 @@ Architecture decision records for the Rust port of the HarnessTap CLI and the
 Desktop sidecar agent. Numbered in order and never renumbered; a changed
 decision gets a new ADR that supersedes the old one.
 
-## ADR-0XX: `ht doctor` reports the Rust binary, not Node
+## ADR-030: `ht doctor` reports the Rust binary, not Node
 Status: proposed (2026-12-23). The number is assigned at merge.
 Context: `ht doctor` prints Node's version and whether the `better-sqlite3` module loads. The Rust CLI uses neither. The Node found on `PATH` would say nothing about it, and running it means executing a program for a diagnostic.
 Decision: Same keys, order and layout, two values changed. `node` is always `null` (human: `(not used)`). `native_module` is `{ "ok": true, "engine": "rusqlite" }`, where `ok` comes from opening an in-memory SQLite database; when that fails, `ok` is false, `detail` has the reason and the exit code is 1.

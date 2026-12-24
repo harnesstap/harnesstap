@@ -775,6 +775,11 @@ fn recorded_sidecar_cases_match() {
     let mut failures = Vec::new();
     let mut total = 0;
     for group in &groups {
+        // These groups pin the listing order of Linux's tmpfs under /dev/shm; macOS has neither.
+        if cfg!(target_os = "macos") && group.join("setup/reverse-disk-order").is_file() {
+            eprintln!("skipped on macOS (needs /dev/shm): {}", group.display());
+            continue;
+        }
         total += load_cases(group).len();
         failures.extend(replay_group(group));
     }
