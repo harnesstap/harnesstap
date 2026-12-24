@@ -20,11 +20,13 @@ node-semver-rs = { path = "../node-semver-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
 serde_json = { version = "1", features = ["preserve_order"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
+self-update-rs = { path = "../self-update-rs", features = ["http"] }
 settings-rs = { path = "../settings-rs" }
+sha2 = "0.10"
+ureq = "3"
 
 [dev-dependencies]
 regex = "1"
-sha2 = "0.10"
 toml = "0.8"
 
 [lints.clippy]

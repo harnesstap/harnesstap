@@ -4,6 +4,7 @@
 //!
 //! [`handle`] answers every route of the sidecar: these ones, and `agent-rs`'s.
 
+mod app_update;
 mod auto_install;
 mod catalogs;
 mod command;
@@ -39,6 +40,8 @@ fn route(method: &str, (request, target): (&Request, &Target), ctx: &Ctx) -> Opt
     let answer = match (method, path) {
         ("GET", "/v1/cloud/auth/orgs") => orgs::list(ctx),
         ("POST", "/v1/cloud/auth/orgs/switch") => orgs::switch(request, ctx),
+        ("GET", "/v1/app-update") => app_update::get(ctx),
+        ("POST", "/v1/app-update/apply") => app_update::post(ctx),
         ("GET", "/v1/plugins/check") => origins::check(target, ctx),
         ("POST", "/v1/plugins/update") => origins::update(request, ctx),
         ("GET", "/v1/catalogs/scope") => catalogs::scope(ctx),
