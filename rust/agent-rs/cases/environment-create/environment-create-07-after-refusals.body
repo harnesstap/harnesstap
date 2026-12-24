@@ -1,0 +1,75 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"prod\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"01JPLGBARE0000000000000000\",\"bare\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"01JPLGBASE0000000000000000\",\"base\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[\\\"BASE_KEY\\\"]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"01JPLGDEPS0000000000000000\",\"deps\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[\\\"D1\\\"]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"01JPLGK1D00000000000000000\",\"kid\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[\\\"KID_KEY\\\"]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"extends\",\"base\",\"1.0.0\",\"\"]",
+      "[\"01JPLGWEB00000000000000000\",\"web\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[\\\"NEEDED\\\", \\\"GONE_KEY\\\", \\\"FROM_PROCESS\\\"]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [
+      "[\"j1\",\"[\\\"claude-code\\\"]\",\"symlink-preferred\",\"[TS]\",null]",
+      "[\"j5\",\"[]\",\"symlink-preferred\",\"[TS]\",null]"
+    ],
+    "project_plugins": [
+      "[\"j1\",\"01JPLGK1D00000000000000000\",\"[]\",\"2026-01-02\"]",
+      "[\"j1\",\"01JPLGWEB00000000000000000\",\"[]\",\"2026-01-01\"]",
+      "[\"j3\",\"01JPLGWEB00000000000000000\",\"[]\",\"2026-01-01\"]",
+      "[\"j4\",\"01JPLGBARE0000000000000000\",\"[]\",\"2026-01-01\"]",
+      "[\"j5\",\"01JPLGK1D00000000000000000\",\"[]\",\"2026-01-01\"]"
+    ],
+    "projects": [
+      "[\"j1\",\"\",\"j1\",\"one\",\"/tmp/ht-agent-projects/environment-create/one\",\"[TS]\",\"[TS]\"]",
+      "[\"j2\",\"\",\"j2\",\"none\",\"/tmp/ht-agent-projects/environment-create/none\",\"[TS]\",\"[TS]\"]",
+      "[\"j3\",\"\",\"j3\",\"detect\",\"/tmp/ht-agent-projects/environment-create/detect\",\"[TS]\",\"[TS]\"]",
+      "[\"j4\",\"\",\"j4\",\"empty\",\"/tmp/ht-agent-projects/environment-create/empty\",\"[TS]\",\"[TS]\"]",
+      "[\"j5\",\"\",\"j5\",\"été\",\"/tmp/ht-agent-projects/environment-create/été\",\"[TS]\",\"[TS]\"]"
+    ],
+    "resource_materializations": [],
+    "resources": [
+      "[\"r-a1\",\"agent\",\"zed\",\"\",\"x\",\"{\\\"model\\\": \\\"opus\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-a2\",\"agent\",\"Alice\",\"\",\"x\",\"{\\\"model\\\": \\\"haiku\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-a3\",\"agent\",\"nomodel\",\"\",\"x\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-basemcp\",\"mcp_server\",\"basemcp\",\"\",\"x\",\"{\\\"command\\\": \\\"y\\\", \\\"env\\\": {\\\"BASE_MCP\\\": \\\"1\\\"}}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-dep\",\"plugin\",\"base\",\"\",\"x\",\"{\\\"source_kind\\\": \\\"local\\\", \\\"version_constraint\\\": \\\"^1.0.0\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-e1\",\"env_var\",\"LIB_ONLY\",\"\",\"x\",\"{\\\"key\\\": \\\"LIB_ONLY\\\", \\\"value\\\": \\\"lib\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-e2\",\"env_var\",\"KID_KEY\",\"\",\"x\",\"{\\\"key\\\": \\\"KID_KEY\\\", \\\"value\\\": \\\"kidlib\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-http\",\"mcp_server\",\"http\",\"\",\"x\",\"{\\\"url\\\": \\\"http://localhost:1/\\\", \\\"headers\\\": {\\\"Authorization\\\": \\\"Bearer ${HDR_TOKEN}\\\", \\\"X-A\\\": \\\"${env:HDR_TWO:-d} plain\\\"}}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-m1\",\"model_config\",\"Alice\",\"\",\"x\",\"{\\\"model\\\": \\\"from-library\\\"}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"r-mcp\",\"mcp_server\",\"api\",\"\",\"x\",\"{\\\"command\\\": \\\"x\\\", \\\"env\\\": {\\\"MCP_URL\\\": \\\"u\\\", \\\"PROC_TOKEN\\\": \\\"${PROC_TOKEN}\\\", \\\"10\\\": \\\"n\\\", \\\"NEEDED\\\": \\\"z\\\", \\\"SCANNED\\\": \\\"s\\\", \\\"LIB_ONLY\\\": \\\"l\\\", \\\"EMPTY_ONE\\\": \\\"e\\\"}}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

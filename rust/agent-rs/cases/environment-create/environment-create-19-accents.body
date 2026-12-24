@@ -1,0 +1,1 @@
+{"mode":"from-project","environment":{"environment":{"id":"[..]","name":"café","description":"captured environment café","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{"KID_KEY":"kidlib"},"model_configs":[],"permissions":[]},"secret_refs":{},"references":{"plugins":[]}},"missing_keys":[{"key":"BASE_MCP","sources":["mcp_env"],"mode":"warn"}],"persisted":true}

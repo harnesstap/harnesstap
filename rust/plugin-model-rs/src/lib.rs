@@ -26,6 +26,7 @@ pub mod edit;
 pub mod extends;
 pub mod fork;
 pub mod git_constraint;
+pub mod graph;
 pub mod name;
 pub mod origin;
 pub mod origin_locator;
