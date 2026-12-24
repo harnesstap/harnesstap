@@ -686,7 +686,14 @@ pub fn cloud_publish_error_message(plugin: &Plugin, error: &CloudFailure) -> Opt
             let why = detail.message.as_deref().map_or_else(String::new, |m| {
                 format!(" ({})", m.strip_suffix('.').unwrap_or(m))
             });
-            let fix = detail.entry.as_deref().map_or_else(String::new, |e| {
+            // The entry comes from the server: only a plain one goes in a command to copy.
+            let plain = |text: &str| {
+                let allowed = |b: u8| b.is_ascii_alphanumeric() || b"_./:@+=,-".contains(&b);
+                !text.starts_with('-') && text.bytes().all(allowed)
+            };
+            let fixable = detail.entry.as_deref();
+            let fixable = fixable.filter(|e| plain(e) && plain(&plugin.name));
+            let fix = fixable.map_or_else(String::new, |e| {
                 format!(
                     " Run `ht plugin edit {} --unhide {e}` and publish again.",
                     plugin.name

@@ -1016,39 +1016,7 @@ pub(super) fn first_arg(call: &ActionCall) -> Option<&str> {
     call.args.first().and_then(Value::as_str)
 }
 
-/// Opens the database (`getDb`, `initializeSchema`) and whether `getPlugin(selector)`, or
-/// `resolvePluginSelector(selector)` when `resolve`, finds nothing.
-fn missing(ctx: &Ctx, selector: &str, resolve: bool) -> Option<bool> {
-    let host = ctx.host;
-    let db = open(host)?;
-    let env = |n: &str| host.var(n);
-    let mctx = model_ctx(&db, &env);
-    let found = if resolve {
-        resolve_plugin_selector(&mctx, selector).ok()?
-    } else {
-        get_plugin(&mctx, selector).ok()?
-    };
-    Some(found.is_none())
-}
-
 /// `shouldUseInteractivePluginListBrowse` of a human run: a search prints a list instead.
 pub(super) fn browses(call: &ActionCall, ctx: &Ctx) -> bool {
     opt_str(call, "search").is_none_or(|q| trim(q).is_empty()) && wizard(ctx, false)
-}
-
-/// `ui.danger("Plugin not found: <selector>")`, exit code 1.
-fn danger_not_found(selector: &str) -> Printed {
-    let mut out = Printed::styled();
-    out.danger(&format!("Plugin not found: {selector}"));
-    out.code = 1;
-    out
-}
-
-/// `plugin publish <plugin>` (`handlePluginPublishCommand`) for a plugin not in the library.
-pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let name = first_arg(call)?;
-    if !ctx.answers(uncolored()) || !missing(ctx, name, false)? {
-        return None;
-    }
-    Some(danger_not_found(name))
 }

@@ -45,6 +45,16 @@ impl Host for ProcessHost {
     fn telemetry_prologue(&mut self, args: &[String]) {
         telemetry_prologue(args);
     }
+    fn ask(&self, question: &str) -> Option<String> {
+        self.show_now(question);
+        let mut line = String::new();
+        let read = std::io::stdin().read_line(&mut line).ok()?;
+        (read > 0).then(|| line.trim().to_owned())
+    }
+    fn show_now(&self, text: &str) {
+        let mut out = std::io::stdout();
+        let _ = out.write_all(text.as_bytes()).and_then(|()| out.flush());
+    }
 }
 
 /// The window size libuv reads for `process.stdout.columns`. A terminal that says 0 (some CI

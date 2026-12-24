@@ -15,7 +15,7 @@ use std::path::Path;
 use db_rs::paths::{posix_join, posix_resolve};
 use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use fs_layer_rs::safe_removal::{
-    RemovalMode, SafeFileRemovalOptions, is_shared_merged_config_path,
+    RemovalMode, SafeFileRemovalOptions, apply_trash_root, is_shared_merged_config_path,
 };
 use js_json_rs::JsonValue;
 use serde_json::{Map, Value, json};
@@ -33,6 +33,7 @@ use crate::profile_add_resource::{
     contents, filter_results, persist, scan_targets, untracked_scan,
 };
 use crate::profile_discard::{Input, is_material, is_merged_container, text};
+use crate::profile_restore_file::restore_file;
 use crate::scope_path::{outside, stays_inside};
 use crate::{Ctx, Request, Response};
 
@@ -349,18 +350,16 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
         project_path: None,
         harness: harness.filter(|h| !h.is_empty()).map(str::to_owned),
     };
-    let harnesses = scan_targets(&mctx, input.harness.as_deref(), &home)
-        .ok_or_else(unread)?
-        .map_err(Failure::Refused)?;
-    let untracked = untracked_scan(&input, ctx, &mctx, &profile)
-        .ok_or_else(unread)?
-        .map_err(Failure::Refused)?;
+    let harnesses =
+        scan_targets(&mctx, input.harness.as_deref(), &home).map_err(Failure::Refused)?;
+    let (origin, tracked, scanned) =
+        untracked_scan(&input, ctx, &mctx, &profile).map_err(Failure::Refused)?;
     // A resource the profile has is never stashed, and one inside a shared file has no file of
     // its own to take away.
-    let results = filter_results(untracked.results, |r| {
+    let results = filter_results(scanned, |r| {
         let key = format!("{}:{}", text(r, "type"), text(r, "name"));
         let source = text(r, "source");
-        !untracked.tracked.iter().any(|(k, _)| *k == key)
+        !tracked.iter().any(|(k, _)| *k == key)
             && !is_merged_container(text(r, "type"), source, &home)
             && !is_shared_merged_config_path(&normalize_managed_path(source, Some(&home)))
             && !is_cursor_host_managed_skills_path(source)
@@ -369,8 +368,8 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
         return refused(NOTHING);
     }
     let tx = db.conn.unchecked_transaction().map_err(failed)?;
-    let material: Vec<_> = persist(&mctx, &results, &untracked.origin)
-        .ok_or_else(unread)?
+    let material: Vec<_> = persist(&mctx, &results, &origin)
+        .map_err(failed)?
         .into_iter()
         .filter(|r| is_material(&r.resource_type))
         .collect();
@@ -424,8 +423,8 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
     let resources = material
         .into_iter()
         .map(|r| contents(&mctx, ctx, r))
-        .collect::<Option<Vec<Value>>>()
-        .ok_or_else(unread)?;
+        .collect::<Result<Vec<Value>, String>>()
+        .map_err(failed)?;
     let entry = stash_entry(&mctx, &name, contents_of(resources), &files, dry_run);
     let paths: Vec<String> = files.iter().map(|f| text(f, "path").to_owned()).collect();
     if dry_run {
@@ -485,13 +484,12 @@ pub fn stash_changes(ctx: &Ctx, changes: &[String]) -> Outcome<Value> {
         }
     }
     let resources = crate::profile_add_resource::stack_resources(&mctx, &profile)
-        .ok_or_else(unread)?
         .map_err(Failure::Refused)?
         .into_iter()
         .filter(|r| is_material(&r.resource_type))
         .map(|r| contents(&mctx, ctx, r))
-        .collect::<Option<Vec<Value>>>()
-        .ok_or_else(unread)?;
+        .collect::<Result<Vec<Value>, String>>()
+        .map_err(failed)?;
     let entry = stash_entry(&mctx, &name, contents_of(resources), &files, false);
     push_entry(ctx, &entry)?;
     for (full, bytes) in previous {
@@ -552,8 +550,16 @@ pub fn restore(ctx: &Ctx, remove: bool, dry_run: bool) -> Outcome<Value> {
     let mut rest = kept(&raw)?;
     rest.remove(at);
     if !dry_run {
+        let db = open_library(ctx.env).map_err(failed)?;
+        let mctx = model(&db, ctx.env);
+        let backup = format!("{}/{}", apply_trash_root(&mctx), mctx.ids.ulid());
         for (path, full, content, mode) in &targets {
-            put_back(Path::new(full), content, *mode)
+            let target = Path::new(full);
+            let written = match target.exists() {
+                true => restore_file(&backup, path, target, content.as_bytes()),
+                false => put_back(target, content, *mode),
+            };
+            written
                 .map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
         }
         if remove {

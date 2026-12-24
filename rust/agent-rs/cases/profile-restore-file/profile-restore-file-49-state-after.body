@@ -37,7 +37,7 @@
     "project_harnesses": [],
     "project_plugins": [],
     "projects": [
-      "[\"seed-bare\",\"\",\"path:/tmp/ht-agent-projects/profile-restore-file/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-restore-file/bare\",\"\",\"[TS]\"]"
+      "[\"seed-bare\",\"\",\"path:/private/tmp/ht-agent-projects/profile-restore-file/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-restore-file/bare\",\"\",\"[TS]\"]"
     ],
     "resource_materializations": [],
     "resources": [
@@ -60,8 +60,19 @@
   },
   "home": [
     "d .harnesstap",
+    "d .harnesstap/trash",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]/.claude",
+    "d .harnesstap/trash/[ULID]/.claude/agents",
+    "d .harnesstap/trash/[ULID]/.cursor",
+    "d .harnesstap/trash/[ULID]/.cursor/rules",
     "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
-    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/trash/[ULID]/.claude/agents/helper.md 644 c0973d71e20f50cee5bc50cb003567f84aa0b4ababbb47e6be36b3ebdaec6d7f",
+    "f .harnesstap/trash/[ULID]/.cursor/rules/kidrule.mdc 644 c2324d94c4044100f2c5f66d45ffe8b68fcfa18ccced50b551464d871db41acb",
+    "f .harnesstap/trash/[ULID]/CLAUDE.md 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda"
   ],
   "projects": [
     "d bare",

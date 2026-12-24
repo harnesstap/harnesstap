@@ -29,7 +29,7 @@ use resolve_rs::plugin_constraints::{
 use serde_json::{Value, json};
 
 use super::harness::ctx as model_ctx;
-use super::mcp::{undriven, undriven_lines};
+use super::mcp::{shell_safe, undriven, undriven_lines};
 use super::plugin_write::danger;
 use super::remote::{public_enabled, scope_orgs, with_catalog};
 use super::scan::library;
@@ -142,8 +142,25 @@ struct Row {
 }
 
 /// `normalizeCatalogPlugin`; `None` for a row that cannot be installed.
+///
+/// `None` as well when a part of its selector is more than letters, digits and `._+-`: it ends
+/// up in commands the user is told to run.
 fn row(plugin: &Value) -> Option<Row> {
     let text = |key: &str| plugin.get(key).and_then(Value::as_str);
+    let plain = |key: &str| {
+        text(key).is_none_or(|part| {
+            !part.starts_with('-')
+                && part
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "._+-".contains(c))
+        })
+    };
+    if !["slug", "orgSlug", "catalogSlug", "latestVersion"]
+        .into_iter()
+        .all(plain)
+    {
+        return None;
+    }
     let slug = text("slug")?.to_owned();
     let kinds = ["public", "shared", "organization"];
     let kind = text("visibility").unwrap_or("public");
@@ -740,7 +757,10 @@ pub(super) fn pull_profile(
             let hint = format!("Pull it first: ht profile pull {}", remote.short());
             let refusal = Refusal {
                 message,
-                hints: vec![hint],
+                hints: Some(hint)
+                    .filter(|_| shell_safe(&remote.short()))
+                    .into_iter()
+                    .collect(),
             };
             failure = Some((format!("pulling {}", remote.short()), refusal));
             String::new()

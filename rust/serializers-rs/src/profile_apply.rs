@@ -64,6 +64,11 @@ use plugin_model_rs::{Plugin, merge_plugins_by_id, resolve_plugin_selector};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 
+/// `CLEARED_GLOBAL_PROFILE_NAME`.
+pub const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
+/// `CLEARED_GLOBAL_PROFILE_PLUGIN_ID`.
+const CLEARED_GLOBAL_PROFILE_PLUGIN_ID: &str = "builtin:empty";
+
 /// What the original throws, or a case this port does not run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileApplyError {
@@ -197,25 +202,7 @@ impl ProfileApply {
         let Some(removal) = &self.removal else {
             return o;
         };
-        if !removal.removed_files.is_empty() {
-            o["removed_files"] = json!(removal.removed_files);
-        }
-        if !removal.skipped_removals.is_empty() {
-            o["skipped_removals"] = removal
-                .skipped_removals
-                .iter()
-                .map(SafeRemovalSkip::to_value)
-                .collect();
-        }
-        if let Some(backup) = &removal.removal_backup {
-            o["removal_backup"] = json!(backup);
-        }
-        let groups = &removal.removals;
-        o["removals"] = json!({
-            "owned_unmodified": groups.owned_unmodified,
-            "owned_modified": groups.owned_modified,
-            "unmanaged": groups.unmanaged,
-        });
+        removal.write_to(&mut o);
         o
     }
 }
@@ -228,6 +215,29 @@ pub struct RemovalFields {
     pub skipped_removals: Vec<SafeRemovalSkip>,
     pub removal_backup: Option<String>,
     pub removals: PlannedRemovals,
+}
+
+impl RemovalFields {
+    fn write_to(&self, o: &mut Value) {
+        if !self.removed_files.is_empty() {
+            o["removed_files"] = json!(self.removed_files);
+        }
+        if !self.skipped_removals.is_empty() {
+            o["skipped_removals"] = self
+                .skipped_removals
+                .iter()
+                .map(SafeRemovalSkip::to_value)
+                .collect();
+        }
+        if let Some(backup) = &self.removal_backup {
+            o["removal_backup"] = json!(backup);
+        }
+        o["removals"] = json!({
+            "owned_unmodified": self.removals.owned_unmodified,
+            "owned_modified": self.removals.owned_modified,
+            "unmanaged": self.removals.unmanaged,
+        });
+    }
 }
 
 /// `removalFields(result, extraSkips)`.
@@ -711,6 +721,112 @@ pub fn apply_profile(
             hints: Vec::new(),
         },
         thrown => thrown,
+    })
+}
+
+/// What [`clear_global_profile_apply`] did, or would do.
+#[derive(Debug, Clone)]
+pub struct ClearedApply {
+    pub harnesses: Vec<String>,
+    /// The snapshot a real run took.
+    pub snapshot_id: Option<String>,
+    pub removal: RemovalFields,
+    /// The `ui.info` line (stdout) of a real run that removed files.
+    pub removal_notice: Option<String>,
+}
+
+impl ClearedApply {
+    /// The payload as the original builds it, key for key.
+    pub fn to_value(&self) -> Value {
+        let mut o = json!({
+            "profile_name": CLEARED_GLOBAL_PROFILE_NAME,
+            "profile_plugin_id": CLEARED_GLOBAL_PROFILE_PLUGIN_ID,
+            "configured_plugin_ids": [],
+            "harnesses": self.harnesses,
+            "dry_run": self.snapshot_id.is_none(),
+        });
+        if let Some(id) = &self.snapshot_id {
+            o["snapshot_id"] = json!(id);
+        }
+        o["cancelled"] = json!(false);
+        for key in ["files", "written_files", "skipped_files", "conflicts"] {
+            o[key] = json!([]);
+        }
+        if self.snapshot_id.is_none() {
+            o["expected_files"] = json!([]);
+        }
+        self.removal.write_to(&mut o);
+        o
+    }
+}
+
+/// `clearGlobalProfileApply`: takes away what the profiles applied before left in the home.
+/// Recording the active profile and the apply lock are the caller's. The whole removal is
+/// planned first, so what it holds or throws on comes before the first write.
+pub fn clear_global_profile_apply(
+    ctx: &Ctx,
+    options: &ProfileApplyOptions,
+    dry_run: bool,
+    warnings: &mut Vec<String>,
+) -> Applied<ClearedApply> {
+    let harnesses = resolve_registered_global_apply_harnesses(ctx, options.harness)?;
+    let home = resolve_home_root(ctx.env);
+    let previous =
+        resolve_previous_tracked_files(ctx, CLEARED_GLOBAL_PROFILE_NAME, options, warnings)?;
+    let remove = |snapshot_id: Option<&str>| {
+        remove_stale_global_profile_files(
+            ctx,
+            &home,
+            &[],
+            &previous,
+            &harnesses,
+            &SafeFileRemovalOptions {
+                dry_run: snapshot_id.is_none(),
+                force_remove: options.force_remove,
+                apply_id: snapshot_id.map(str::to_owned),
+                snapshot_id: snapshot_id.map(str::to_owned),
+                ..Default::default()
+            },
+        )
+        .map_err(named)
+    };
+    let planned = remove(None)?;
+    if dry_run {
+        return Ok(ClearedApply {
+            harnesses,
+            snapshot_id: None,
+            removal: removal_fields(planned, &[]),
+            removal_notice: None,
+        });
+    }
+    let snapshot =
+        create_global_apply_snapshot(ctx, CLEARED_GLOBAL_PROFILE_NAME, &json!([]), None, None)
+            .map_err(error)?;
+    let removed = remove(Some(&snapshot.id))?;
+    // `warnSkippedRemovals`: what the summary lists as skipped is not warned about.
+    let listed: HashSet<&str> = removed.skipped.iter().map(|s| s.message.as_str()).collect();
+    warnings.extend(
+        removed
+            .warnings
+            .iter()
+            .filter(|w| !listed.contains(w.as_str()))
+            .cloned(),
+    );
+    let removal_notice = format_removal_backup_notice(&removed, &home);
+    reconcile_marketplace_plugin_trees(
+        ctx,
+        &home,
+        &TreeReconcileOptions {
+            apply_id: Some(snapshot.id.clone()),
+            snapshot_id: Some(snapshot.id.clone()),
+        },
+    )
+    .map_err(|e| error(e.to_string()))?;
+    Ok(ClearedApply {
+        harnesses,
+        snapshot_id: Some(snapshot.id),
+        removal: removal_fields(removed, &[]),
+        removal_notice,
     })
 }
 

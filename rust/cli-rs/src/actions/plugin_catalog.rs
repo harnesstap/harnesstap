@@ -639,6 +639,29 @@ fn targets(db: &Db, plugin_id: &str) -> Option<Vec<RegisteredCatalog>> {
     rows.ok()?.collect::<Result<_, _>>().ok()
 }
 
+/// `resolvePublishTargets` for a plugin: where it is published, and what it names that is not
+/// registered.
+pub(super) fn publish_targets(
+    db: &Db,
+    plugin_id: &str,
+    registered: &[RegisteredCatalog],
+) -> Option<(Vec<RegisteredCatalog>, Vec<String>)> {
+    let bindings = Bindings {
+        plugin: "",
+        registered,
+        allowed: targets(db, plugin_id)?,
+    };
+    let effective = bindings.effective();
+    let unregistered = |target: &&RegisteredCatalog| {
+        !effective
+            .iter()
+            .any(|c| slug(&target.org) == c.org && slug(&target.catalog) == c.catalog)
+    };
+    let skipped = bindings.allowed.iter().filter(unregistered);
+    let skipped = skipped.map(RegisteredCatalog::selector).collect();
+    Some((effective, skipped))
+}
+
 /// `clearPluginPublishTargets`.
 fn clear_targets(db: &Db, plugin_id: &str) -> Option<()> {
     db.conn

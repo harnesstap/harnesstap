@@ -282,7 +282,7 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// What `profile status` prints of an active profile.
 fn print_drift(out: &mut Printed, active: &str, drift: &GlobalDrift, missing: &[MissingRow]) {
     if let Some(warning) = &drift.warning {
-        out.warn(warning);
+        out.warn(&undriven_lines(warning));
         return;
     }
     let name = theme().style(Token::Accent, active);
@@ -520,21 +520,6 @@ pub(super) fn preview(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     }
     Some(out)
-}
-
-/// `profile publish <name>` (`handleProfilePublishCommand`) for a plugin not in the library.
-pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let name = call.args.first().and_then(Value::as_str)?;
-    let host = ctx.host;
-    let db = open(host)?;
-    let env = |n: &str| host.var(n);
-    if plugin_model_rs::get_plugin(&model_ctx(&db, &env), name)
-        .ok()?
-        .is_some()
-    {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
 
 /// A profile the command pulled first, and from where.
@@ -964,7 +949,13 @@ fn apply_or_dry_run(
 }
 
 /// `fail(message, { hints })` after what the run already printed.
-fn failed(mut out: Printed, message: &str, hints: &[String]) -> Printed {
+fn failed(out: Printed, message: &str, hints: &[String]) -> Printed {
+    let hints: Vec<String> = hints.iter().map(|hint| undriven_lines(hint)).collect();
+    failed_as_is(out, &undriven_lines(message), &hints)
+}
+
+/// [`failed`] with a text that is already safe to print.
+fn failed_as_is(mut out: Printed, message: &str, hints: &[String]) -> Printed {
     let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
     let failed = fail(message, &hints);
     out.stderr.push_str(&failed.stderr);
@@ -1049,7 +1040,7 @@ fn record_use(
     dry_run: bool,
 ) -> Result<(), ProfileApplyError> {
     if let Some(notice) = &run.removal_notice {
-        out.info(notice);
+        out.info(&undriven_lines(notice));
     }
     if dry_run || run.cancelled {
         return Ok(());
@@ -1170,7 +1161,7 @@ fn switch_local(
                 return Some(out);
             }
             if let Some(name) = run.default_environment_name.as_ref().filter(|_| !dry_run) {
-                out.info(&format!("Default environment: {name}"));
+                out.info(&format!("Default environment: {}", undriven(name)));
             }
             print_payload(&mut out, &run, options, dry_run);
             return Some(out);
@@ -1210,11 +1201,12 @@ fn switch_local(
         out.stdout.push_str(&print_json(&result).stdout);
         return Some(out);
     }
-    let mut out = failed(
+    let mut out = failed_as_is(
         out,
         &format!(
-            "Failed to switch to profile {}: {error}",
-            theme().style(Token::Accent, selector)
+            "Failed to switch to profile {}: {}",
+            theme().style(Token::Accent, &undriven(selector)),
+            undriven_lines(&error)
         ),
         &[],
     );
@@ -1270,7 +1262,7 @@ fn report_use(
         return out;
     }
     if let Some(name) = &run.default_environment_name {
-        out.info(&format!("Default environment: {name}"));
+        out.info(&format!("Default environment: {}", undriven(name)));
     }
     print_payload(&mut out, &run, options, dry_run);
     out
