@@ -270,7 +270,9 @@ pub(super) fn lines(out: &mut Printed, lines: Vec<Line>) {
 
 /// `fail(message, { hints })` added to what was printed, exit code `code`.
 fn failed(mut out: Printed, message: &str, hints: &[&str], code: u8) -> Printed {
-    let f = fail(message, hints);
+    let hints: Vec<String> = hints.iter().map(|hint| undriven_lines(hint)).collect();
+    let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+    let f = fail(&undriven_lines(message), &hints);
     out.stderr.push_str(&f.stderr);
     out.code = code;
     out
@@ -473,7 +475,7 @@ fn from_manifest(
             .iter()
             .flat_map(|m| &m.warnings)
         {
-            out.warn(warning);
+            out.warn(&undriven_lines(warning));
         }
     }
     if opts.both_version_flags {
@@ -526,7 +528,7 @@ fn run(
             Err(e) => return reported(out, e),
         };
     if let Err(message) = catalog.dependencies(&roots.root_plugin_ids) {
-        return Some(failed(out, &undriven_lines(&message), &[], 1));
+        return Some(failed(out, &message, &[], 1));
     }
     if !json {
         for source in &catalog.fetched {
@@ -560,7 +562,7 @@ fn run(
         return None;
     }
     for warning in &bundle.resolution.warnings {
-        out.warn(warning);
+        out.warn(&undriven_lines(warning));
     }
     let primary = bundle
         .plugins
@@ -575,7 +577,7 @@ fn run(
         match resolve_apply_harness_targets(mctx, cwd, root, opts.target, opts.all, opts.harness) {
             Ok((platforms, warnings)) => {
                 for warning in &warnings {
-                    out.warn(warning);
+                    out.warn(&undriven_lines(warning));
                 }
                 platforms
             }
@@ -666,13 +668,14 @@ fn run(
     .ok()?;
     if !json {
         for warning in evaluation.warnings.iter().chain(&trust.warnings) {
-            out.warn(warning);
+            out.warn(&undriven_lines(warning));
         }
         for violation in &evaluation.violations {
             if evaluation.blocks {
-                out.stderr.push_str(&fail(&violation.message, &[]).stderr);
+                out.stderr
+                    .push_str(&fail(&undriven_lines(&violation.message), &[]).stderr);
             } else if evaluation.enforcement != Enforcement::Off {
-                out.warn(&violation.message);
+                out.warn(&undriven_lines(&violation.message));
             }
         }
     }
@@ -754,7 +757,7 @@ fn run(
         Ok(findings) => {
             if !json {
                 for warning in unicode_gate_warnings(&findings, opts.force) {
-                    out.warn(&warning);
+                    out.warn(&undriven_lines(&warning));
                 }
             }
         }
@@ -1035,7 +1038,7 @@ fn run(
         Err(e) => return Some(failed(out, &e, &[], 1)),
     };
     for warning in &stale.warnings {
-        out.warn(warning);
+        out.warn(&undriven_lines(warning));
     }
     let kept_files = kept(&stale.skipped);
     let unchanged = unique_desired.saturating_sub(written_total);
