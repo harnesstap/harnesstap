@@ -3,6 +3,7 @@
 //! in `validate-package --verbose`, the errors of the package itself (a stack, or `$schema` lines before them; the original refuses that package too). What this port refuses is an error here, verbose or not
 //! (ADR-021). Text a package holds is printed in escaped form.
 
+use agent_rs::plugin_doctor::unsafe_servers;
 use apm_bundle_rs::ap_package::{
     ApPackageValidation, LoadedSpecPackage, RejectedApPackage, load_spec_package_path,
     validate_ap_package_path,
@@ -11,7 +12,7 @@ use serde_json::{Map, Value, json};
 
 use super::mcp::{undriven, undriven_lines};
 use super::plugin::{first_arg, strict_format};
-use super::plugin_check::{refusal, unsafe_servers};
+use super::plugin_check::refusal;
 use super::{Ctx, Format, Printed, fail, opt_str, print_json};
 use crate::commander::ActionCall;
 

@@ -15,14 +15,13 @@ use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success,
 use crate::Host;
 use crate::commander::ActionCall;
 
-mod add;
+pub mod add;
 mod add_install;
 mod apply;
 mod apply_local;
 mod ask;
 mod audit;
 mod auth;
-mod clone;
 mod completion;
 mod config;
 mod create;
@@ -39,7 +38,6 @@ mod init;
 mod lock;
 mod marketplace;
 mod marketplace_edit;
-mod marketplace_refresh;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;

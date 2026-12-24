@@ -8,6 +8,7 @@
 //! Hands back: wizards and prompts, a `TZ` that names no zone file, timestamps not in
 //! `toISOString`'s form and a `show` the original would report to telemetry.
 
+use agent_rs::plugin_doctor::{DOCTOR_CHECKS, has_install_rows};
 use std::path::Path;
 
 use apm_bundle_rs::ap_import::plugin_install_root_path;
@@ -41,30 +42,6 @@ use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
-
-/// `listPluginDoctorChecks`: id and description, in registration order.
-pub(super) const DOCTOR_CHECKS: [(&str, &str); 5] = [
-    (
-        "empty-plugin",
-        "Detect plugins that do not contain any resources",
-    ),
-    (
-        "duplicate-resources",
-        "Detect duplicate resource type/name entries in a plugin",
-    ),
-    (
-        "empty-content",
-        "Detect resources whose definition is empty or incomplete",
-    ),
-    (
-        "plugin-metadata",
-        "Validate plugin refs, versions, and Claude plugin metadata",
-    ),
-    (
-        "skipped-files",
-        "Detect package files that import skipped (bad frontmatter, unsupported dirs)",
-    ),
-];
 
 /// Text whose width this port measures like `renderTable`: printable ASCII and the profile
 /// mark `◎` (one column for cli-table3, one UTF-16 unit for the widths).
@@ -431,18 +408,6 @@ fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Optio
         _ => None,
     };
     Some(name.map(str::to_owned))
-}
-
-/// Whether `recordedPluginInstallRoot` may find this plugin's install folder.
-pub(super) fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
-    mctx.db
-        .conn
-        .query_row(
-            "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
-            [&plugin.name, &plugin.version],
-            |r| r.get(0),
-        )
-        .ok()
 }
 
 /// `resolveConfiguredPlugin(selector, plugin)`.

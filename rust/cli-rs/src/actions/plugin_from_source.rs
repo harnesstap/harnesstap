@@ -16,6 +16,8 @@
 //! frontmatter or a category it does not read, a link path it would not make), a message
 //! `failCaught` rewords, and a plugin `getPlugin` does not find again.
 
+use agent_rs::clone::Staged;
+use agent_rs::skill_discovery::Skill;
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::composition::{AddAttachment, add_plugin_attachment};
 use plugin_model_rs::{
@@ -28,12 +30,11 @@ use ui_rs::Token;
 use apm_rs::targets::assert_supported_harness_targets;
 use db_rs::connection::Db;
 
-use super::add::{Skill, staged_checkout};
+use super::add::staged_checkout;
 use super::add_install::{
     Held, make_links, plan_install, raise, read_import, record_install, select,
 };
 use super::audit::count;
-use super::clone::Staged;
 use super::pack::shell_quote;
 use super::resource::wizard;
 use super::{Ctx, Printed, print_json, reworded, theme, thrown};

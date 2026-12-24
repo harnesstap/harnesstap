@@ -11,6 +11,9 @@ use std::fs;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
+use agent_rs::clone::{github_token, stage_pinned};
+use agent_rs::marketplace_refresh::{folder_name, prepare};
+use agent_rs::skill_discovery::real_within;
 use apm_bundle_rs::ap_package::parse_ap_package_files;
 use db_rs::paths::posix_join;
 use host_plugins_rs::install_root::is_plugin_install_root;
@@ -28,10 +31,7 @@ use serializers_rs::plugin_source::{is_refused, path_outside, scan_plugin_source
 use serializers_rs::scan_persist::scanned_resources;
 
 use super::Ctx;
-use super::add::real_within;
-use super::clone::{github_token, stage_pinned};
 use super::marketplace::{known, stored_catalog};
-use super::marketplace_refresh::{folder_name, prepare};
 
 /// Where a manifest that lists plugins can be, in the original's order.
 const MANIFESTS: [&str; 5] = [

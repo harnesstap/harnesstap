@@ -11,13 +11,13 @@
 //! that is no object is left out, and a field that is no string is printed as `String` writes it
 //! (ADR-033). Hands back the browse picker.
 
+use agent_rs::marketplace_refresh;
 use db_rs::paths::{harnesstap_dir, posix_join};
 use emit_rs::js::{trim, truthy};
 use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings};
 use ui_rs::{Column, TableOptions, render_table};
 
-use super::marketplace_refresh;
 use super::mcp::undriven;
 use super::{Ctx, Format, Printed, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
@@ -221,7 +221,7 @@ fn display_version(plugin: &Value) -> String {
 
 /// `refreshMarketplaceCatalog({ name, force: true })`: its result, or what `show` throws.
 fn refreshed(ctx: &Ctx, dir: &str, entry: &PluginMarketplaceEntry) -> Result<Value, Printed> {
-    let token = super::clone::github_token(ctx);
+    let token = agent_rs::clone::github_token(ctx);
     let prepared = marketplace_refresh::prepare(ctx, dir, entry, token.as_deref());
     if prepared.commit().is_none() {
         prepared.discard();
@@ -371,7 +371,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !ctx.answers(!json) {
         return None;
     }
-    let token = super::clone::github_token(ctx);
+    let token = agent_rs::clone::github_token(ctx);
     let mut prepared: Vec<marketplace_refresh::Prepared> = Vec::new();
     for (i, entry) in marketplaces.iter().enumerate() {
         let same = |other: &PluginMarketplaceEntry| other.name.eq_ignore_ascii_case(&entry.name);

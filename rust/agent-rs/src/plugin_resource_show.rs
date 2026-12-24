@@ -1,7 +1,8 @@
 //! A plugin resource's install folder, versions and files (`pluginResourceShowExtras` and
 //! `listContainedPluginFiles` in `src/services/plugin-resource-show.ts`, `listHostPluginVersions`
 //! and `hostPluginPullUnavailableReason` in `src/services/host-plugin-versions.ts`, the reads of
-//! `src/services/host-plugin-source.ts`). Reads only. `None` hands back to the original.
+//! `src/services/host-plugin-source.ts`). Reads only. A file that cannot be read
+//! counts as absent.
 
 use emit_rs::js::{trim, truthy};
 use host_plugins_rs::claude_installed::{
@@ -22,36 +23,14 @@ use host_plugins_rs::manifest::parse_plugin_ref;
 use models_rs::resource::Resource;
 use serde_json::{Map, Value, json};
 
-thread_local! {
-    /// Set by [`read_json_file`] on a file nested too deep to read; the extras then hold.
-    // ponytail: a flag, not a hold threaded through every reader where `None` means absent.
-    static NESTED_TOO_DEEP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
 const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
-const SNAPSHOT_FILE: &str = "host-plugin-source-versions.json";
+pub(crate) const SNAPSHOT_FILE: &str = "host-plugin-source-versions.json";
 const MARKETPLACE_MANIFEST_RELATIVE_PATHS: [&str; 5] = [
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
     ".github/plugin/marketplace.json",
     ".agents/plugins/marketplace.json",
     "marketplace.json",
-];
-
-/// The keys a plain object finds on `Object.prototype`.
-const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
-    "constructor",
-    "__proto__",
-    "toString",
-    "toLocaleString",
-    "valueOf",
-    "hasOwnProperty",
-    "isPrototypeOf",
-    "propertyIsEnumerable",
-    "__defineGetter__",
-    "__defineSetter__",
-    "__lookupGetter__",
-    "__lookupSetter__",
 ];
 
 /// JavaScript's `\s`.
@@ -162,42 +141,33 @@ pub(crate) fn plugin_resource_show_extras(
     mctx: &models_rs::Ctx,
     resource: &Resource,
     roots: &Roots,
-) -> Option<PluginExtras> {
-    NESTED_TOO_DEEP.set(false);
-    let extras = show_extras(mctx, resource, roots);
-    if NESTED_TOO_DEEP.take() {
-        return None;
-    }
-    extras
-}
-
-fn show_extras(mctx: &models_rs::Ctx, resource: &Resource, roots: &Roots) -> Option<PluginExtras> {
+) -> PluginExtras {
     let origin_ref = plugin_origin_ref(resource);
     let home = roots.home;
     let cursor_install =
         host_plugins_rs::cursor_installed::get_installed_cursor_plugin_install_path(
             home, origin_ref,
         )
-        .ok()?;
+        .unwrap_or_default();
     let prefer_cursor_install = resource.source.contains(".cursor/plugins");
     let install_path = match cursor_install {
         Some(path) if prefer_cursor_install => Some(path),
         _ if prefer_cursor_install => {
-            resolve_native_install_root(origin_ref, home, roots.cwd).ok()?
+            resolve_native_install_root(origin_ref, home, roots.cwd).unwrap_or_default()
         }
-        _ => resolve_install_root(mctx, origin_ref, home, roots.cwd).ok()?,
+        _ => resolve_install_root(mctx, origin_ref, home, roots.cwd).unwrap_or_default(),
     };
     let marketplace_url = if resource.origin_kind == "marketplace_link" {
         match marketplace_name(resource, origin_ref) {
             None => None,
             Some(name) => {
-                crate::marketplaces::visible_marketplace_url(roots.harnesstap_dir, home, &name)?
+                crate::marketplaces::visible_marketplace_url(roots.harnesstap_dir, home, &name)
             }
         }
     } else {
         None
     };
-    let versions = list_host_plugin_versions(origin_ref, roots)?;
+    let versions = list_host_plugin_versions(origin_ref, roots);
     let pull_unavailable_reason = host_plugin_pull_unavailable_reason(origin_ref, roots);
     let current_version = match versions.current_version {
         Some(version) => Value::String(version),
@@ -206,14 +176,14 @@ fn show_extras(mctx: &models_rs::Ctx, resource: &Resource, roots: &Roots) -> Opt
             Some(value) => value.clone(),
         },
     };
-    Some(PluginExtras {
+    PluginExtras {
         install_path,
         marketplace_url,
         current_version,
         advertised_version: versions.advertised_version,
         available_versions: versions.available_versions,
         pull_unavailable_reason,
-    })
+    }
 }
 
 /// `metadata.marketplace_name || parseDependencyRef(originRef).namespace ||
@@ -319,10 +289,10 @@ fn contained_file(install_path: &str, source: &str, cwd: &str) -> Option<(String
     Some((absolute, relative))
 }
 
-struct VersionInfo {
-    current_version: Option<String>,
-    advertised_version: Option<String>,
-    available_versions: Vec<Value>,
+pub(crate) struct VersionInfo {
+    pub(crate) current_version: Option<String>,
+    pub(crate) advertised_version: Option<String>,
+    pub(crate) available_versions: Vec<Value>,
 }
 
 struct CacheRow {
@@ -332,7 +302,7 @@ struct CacheRow {
 }
 
 /// `listHostPluginVersions(originRef)`.
-fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionInfo> {
+pub(crate) fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> VersionInfo {
     let home = roots.home;
     let (name, marketplace) = parse_plugin_ref(origin_ref);
     let snapshot = read_host_plugin_source_snapshot(origin_ref, roots.home_harnesstap_dir);
@@ -342,7 +312,7 @@ fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionI
         let catalog = read_marketplace_plugin_source(home, roots.harnesstap_dir, marketplace, name)
             .and_then(|live| live.version);
         let checkout =
-            checkout_plugin_manifest_version(home, roots.harnesstap_dir, marketplace, name)?;
+            checkout_plugin_manifest_version(home, roots.harnesstap_dir, marketplace, name);
         let mut candidates: Vec<String> = catalog.into_iter().chain(checkout).collect();
         candidates.extend(snapshot.iter().flat_map(|refs| refs.keys().cloned()));
         let candidates: Vec<String> = candidates
@@ -353,20 +323,15 @@ fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionI
             .into_iter()
             .next()
     };
-    let record = get_installed_plugin_record(home, origin_ref).ok()?;
-    let installed_path = match &record {
-        Some(record) => Some(resolve_installed_record_path(home, record.get("installPath")).ok()?),
-        None => None,
-    };
-    let record_version = match record.as_ref().and_then(|r| r.get("version")) {
-        None | Some(Value::Null) => None,
-        Some(Value::String(version)) => Some(version.as_str()),
-        Some(_) => return None,
-    };
+    let record = get_installed_plugin_record(home, origin_ref).unwrap_or_default();
+    let installed_path = record
+        .as_ref()
+        .and_then(|record| resolve_installed_record_path(home, record.get("installPath")).ok());
+    let record_version = record.as_ref().and_then(|r| r.get("version")?.as_str());
     let cache_rows = if marketplace.is_empty() {
         Vec::new()
     } else {
-        list_cache_version_dirs(home, roots.home_harnesstap_dir, marketplace, name)?
+        list_cache_version_dirs(home, roots.home_harnesstap_dir, marketplace, name)
     };
     let installed = installed_path.filter(|path| exists(path));
     let current_version = if let Some(path) = &installed {
@@ -389,7 +354,7 @@ fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionI
     // The installed copy when no cache row has its version. A row for a version already
     // listed is never read: the list keeps the first row of each version.
     if let (Some(current), Some(path)) = (&current_version, &installed) {
-        let manifest = manifest_version(path)?;
+        let manifest = manifest_version(path);
         by_version.push((current.clone(), path.clone(), manifest));
     }
     let remote = advertised_version
@@ -415,40 +380,26 @@ fn list_host_plugin_versions(origin_ref: &str, roots: &Roots) -> Option<VersionI
             "manifest_version": manifest,
             "current": current_version.as_deref() == Some(version.as_str()),
             "advertised": advertised_version.as_deref() == Some(version.as_str()),
-            "git_ref": git_ref_for_version(snapshot.as_ref(), &version)?,
+            "git_ref": git_ref_for_version(snapshot.as_ref(), &version),
         }));
     }
-    Some(VersionInfo {
+    VersionInfo {
         current_version,
         advertised_version,
         available_versions,
-    })
-}
-
-/// `snapshot?.git_refs[version]?.trim() || null`. `None`: the original throws (a value that is
-/// not a string, an `Object.prototype` name the refs do not hold).
-fn git_ref_for_version(snapshot: Option<&Map<String, Value>>, version: &str) -> Option<Value> {
-    let Some(refs) = snapshot else {
-        return Some(Value::Null);
-    };
-    match refs.get(version) {
-        Some(Value::String(git_ref)) => Some(match trim(git_ref) {
-            "" => Value::Null,
-            trimmed => Value::String(trimmed.to_owned()),
-        }),
-        Some(Value::Null) => Some(Value::Null),
-        Some(_) => None,
-        None if OBJECT_PROTOTYPE_KEYS.contains(&version) => None,
-        None => Some(Value::Null),
     }
 }
 
-/// `readManifestVersion(path).version` unless `"unknown"`. `None`: a version that is not a
-/// string, which the original carries on as is, or a manifest only `JSON.parse` reads.
-fn manifest_version(path: &str) -> Option<Option<String>> {
+/// `snapshot?.git_refs[version]?.trim() || null`.
+fn git_ref_for_version(snapshot: Option<&Map<String, Value>>, version: &str) -> Option<String> {
+    let git_ref = trim(snapshot?.get(version)?.as_str()?);
+    (!git_ref.is_empty()).then(|| git_ref.to_owned())
+}
+
+/// `readManifestVersion(path).version` unless `"unknown"`.
+fn manifest_version(path: &str) -> Option<String> {
     match read_manifest_version(path).ok()?.version {
-        Value::String(version) if version == "unknown" => Some(None),
-        Value::String(version) => Some(Some(version)),
+        Value::String(version) if version != "unknown" => Some(version),
         _ => None,
     }
 }
@@ -460,7 +411,7 @@ fn list_cache_version_dirs(
     home_harnesstap_dir: &str,
     marketplace: &str,
     name: &str,
-) -> Option<Vec<CacheRow>> {
+) -> Vec<CacheRow> {
     let safe = |segment: &str| segment.replace(['/', '\\'], "_");
     let parents = [
         join(&[&claude_plugins_dir(home), "cache", marketplace, name]),
@@ -479,47 +430,37 @@ fn list_cache_version_dirs(
     ];
     let mut rows: Vec<CacheRow> = Vec::new();
     for parent in parents {
-        for row in scan_cache_parent(&parent)? {
+        for row in scan_cache_parent(&parent) {
             if !rows.iter().any(|r| r.version == row.version) {
                 rows.push(row);
             }
         }
     }
-    Some(rows)
+    rows
 }
 
 /// `scanCacheParent`: the folder itself when it holds a plugin, else its plugin subfolders. A
 /// failure past the first check lists nothing, as the original's `catch` does.
-fn scan_cache_parent(parent: &str) -> Option<Vec<CacheRow>> {
-    if !exists(parent) {
-        return Some(Vec::new());
-    }
-    if is_plugin_install_root(parent).ok()? {
-        let manifest = manifest_version(parent)?;
-        return Some(vec![CacheRow {
+fn scan_cache_parent(parent: &str) -> Vec<CacheRow> {
+    if is_plugin_install_root(parent).unwrap_or(false) {
+        let manifest = manifest_version(parent);
+        return vec![CacheRow {
             version: resolved_version_from_install_root(parent, manifest.as_deref()),
             path: parent.to_owned(),
             manifest_version: manifest,
-        }]);
+        }];
     }
-    let Ok(entries) = host_plugins_rs::js::read_dir(parent) else {
-        return Some(Vec::new());
-    };
-    let mut rows = Vec::new();
-    for entry in entries.into_iter().filter(|e| e.is_dir) {
-        let path = join(&[parent, &entry.name]);
-        match is_plugin_install_root(&path) {
-            Ok(true) => {}
-            Ok(false) => continue,
-            Err(_) => return Some(Vec::new()),
-        }
-        rows.push(CacheRow {
-            version: entry.name,
-            manifest_version: manifest_version(&path)?,
+    let entries = host_plugins_rs::js::read_dir(parent).unwrap_or_default();
+    let folders = entries.into_iter().filter(|e| e.is_dir);
+    folders
+        .map(|entry| (join(&[parent, &entry.name]), entry.name))
+        .filter(|(path, _)| is_plugin_install_root(path).unwrap_or(false))
+        .map(|(path, version)| CacheRow {
+            version,
+            manifest_version: manifest_version(&path),
             path,
-        });
-    }
-    Some(rows)
+        })
+        .collect()
 }
 
 /// `hostPluginPullUnavailableReason(originRef)`.
@@ -649,12 +590,12 @@ pub(crate) fn resolve_marketplace_root(
     resolve_marketplace_root_from(known.as_ref(), home, marketplace)
 }
 
-/// The fields of `MarketplacePluginSource` the reads use.
+/// `MarketplacePluginSource`.
 #[derive(Debug, PartialEq)]
 pub(crate) struct MarketplacePluginSource {
-    version: Option<String>,
-    /// Whether `url` is set.
-    pub(crate) has_url: bool,
+    pub(crate) version: Option<String>,
+    pub(crate) url: Option<String>,
+    pub(crate) git_ref: Option<String>,
     pub(crate) path: Option<String>,
 }
 
@@ -665,11 +606,18 @@ fn read_marketplace_plugin_source(
     marketplace: &str,
     plugin_name: &str,
 ) -> Option<MarketplacePluginSource> {
-    let root = resolve_marketplace_root(home, harnesstap_dir, marketplace)?;
+    plugin_source_at(
+        &resolve_marketplace_root(home, harnesstap_dir, marketplace)?,
+        plugin_name,
+    )
+}
+
+/// `readMarketplacePluginSourceAt(root, pluginName)`.
+pub(crate) fn plugin_source_at(root: &str, plugin_name: &str) -> Option<MarketplacePluginSource> {
     let manifest = MARKETPLACE_MANIFEST_RELATIVE_PATHS
         .iter()
         .find_map(
-            |relative| match read_cached_marketplace_json(&join(&[&root, relative]))? {
+            |relative| match read_cached_marketplace_json(&join(&[root, relative]))? {
                 Value::Object(file) => Some(file),
                 _ => None,
             },
@@ -697,32 +645,55 @@ pub(crate) fn parse_marketplace_plugin_source(
         _ => None,
     };
     let version = trimmed(entry.get("version"));
-    let (has_url, path) = match entry.get("source") {
+    let mut git_ref = None;
+    let (url, path) = match entry.get("source") {
         Some(Value::String(raw)) if !trim(raw).is_empty() => {
             let raw = trim(raw);
             if is_git_url(raw) {
-                (true, None)
+                (Some(raw.to_owned()), None)
             } else {
-                (false, Some(raw.to_owned()))
+                (None, Some(raw.to_owned()))
             }
         }
         Some(Value::Object(source)) => {
-            let url = trimmed(source.get("url")).is_some();
-            let repo = trimmed(source.get("repo")).is_some();
+            git_ref = trimmed(source.get("ref"));
+            let url = trimmed(source.get("url"));
+            let repo = trimmed(source.get("repo"));
             match source.get("source").and_then(Value::as_str) {
                 Some("url") => (url, None),
                 Some("github") => (repo, None),
-                Some("directory") => (false, trimmed(source.get("path"))),
-                _ => (url || repo, trimmed(source.get("path"))),
+                Some("directory") => (None, trimmed(source.get("path"))),
+                _ => (url.or(repo), trimmed(source.get("path"))),
             }
         }
-        _ => (false, None),
+        _ => (None, None),
     };
     MarketplacePluginSource {
         version,
-        has_url,
+        url: url.map(|url| clone_url(&url)),
+        git_ref,
         path,
     }
+}
+
+/// `githubCloneUrl(repo)`: `owner/repo` and scp remotes as an https URL.
+pub(crate) fn clone_url(source: &str) -> String {
+    let source = trim(source);
+    if source.starts_with("file:") || source.starts_with(['/', '.', '~']) {
+        return source.to_owned();
+    }
+    let stem = |url: &str| {
+        let url = url.trim_end_matches('/');
+        url.strip_suffix(".git").unwrap_or(url).to_owned()
+    };
+    if source.contains("://") {
+        return format!("{}.git", stem(source));
+    }
+    if let Some((host, path)) = source.split_once(':') {
+        let host = host.rsplit('@').next().unwrap_or(host);
+        return format!("https://{host}/{}.git", stem(path.trim_start_matches('/')));
+    }
+    format!("https://github.com/{}.git", stem(source))
 }
 
 /// `raw.includes("://") || raw.startsWith("git@") || SCP_GIT_URL.test(raw)`.
@@ -736,28 +707,20 @@ pub(crate) fn is_relative_plugin_source_path(path: Option<&str>) -> bool {
     !trimmed.is_empty() && !is_git_url(trimmed) && !trimmed.starts_with('/')
 }
 
-/// `checkoutPluginManifestVersion`. `None`: a manifest version that is not a string, which the
-/// original cannot trim.
+/// `checkoutPluginManifestVersion`.
 fn checkout_plugin_manifest_version(
     home: &str,
     harnesstap_dir: &str,
     marketplace: &str,
     name: &str,
-) -> Option<Option<String>> {
-    let live = read_marketplace_plugin_source(home, harnesstap_dir, marketplace, name);
-    let path = live.and_then(|l| l.path);
-    if !is_relative_plugin_source_path(path.as_deref()) {
-        return Some(None);
+) -> Option<String> {
+    let live = read_marketplace_plugin_source(home, harnesstap_dir, marketplace, name)?;
+    if !is_relative_plugin_source_path(live.path.as_deref()) {
+        return None;
     }
-    let Some(root) = resolve_marketplace_root(home, harnesstap_dir, marketplace) else {
-        return Some(None);
-    };
+    let root = resolve_marketplace_root(home, harnesstap_dir, marketplace)?;
     // `.` and `./` name the root, as `join` already makes them.
-    let plugin_dir = join(&[&root, trim(path.as_deref().unwrap_or(""))]);
-    if !exists(&plugin_dir) {
-        return Some(None);
-    }
-    manifest_version(&plugin_dir)
+    manifest_version(&join(&[&root, trim(&live.path?)]))
 }
 
 /// `readHostPluginSourceSnapshot(originRef)`: the plugin's `git_refs`.
@@ -783,18 +746,15 @@ fn array_index(key: &str) -> Option<usize> {
     (index.to_string() == key).then_some(index)
 }
 
-/// `readJsonFile`: `JSON.parse` behind `existsSync`, `None` on any failure. Sets
-/// [`NESTED_TOO_DEEP`] where the file nests too deep to read.
-fn read_json_file(path: &str) -> Option<Value> {
+/// `readJsonFile`: `JSON.parse` behind `existsSync`, `None` on any failure.
+pub(crate) fn read_json_file(path: &str) -> Option<Value> {
     if !exists(path) {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
-    let Some(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) else {
-        NESTED_TOO_DEEP.set(true);
-        return None;
-    };
-    parsed.ok()?.to_value()
+    js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?
+        .ok()?
+        .to_value()
 }
 
 /// `readCachedMarketplaceJson`: a regular file's JSON, `None` on any failure.
@@ -835,16 +795,25 @@ mod tests {
     }
 
     #[test]
-    fn git_refs_the_original_cannot_trim_hand_back() {
+    fn git_refs_that_are_no_text_count_as_none() {
         let refs: Map<String, Value> =
-            serde_json::from_str(r#"{"a":" r ","b":"  ","c":null,"d":1}"#).unwrap();
-        assert_eq!(git_ref_for_version(Some(&refs), "a"), Some(json!("r")));
-        assert_eq!(git_ref_for_version(Some(&refs), "b"), Some(Value::Null));
-        assert_eq!(git_ref_for_version(Some(&refs), "c"), Some(Value::Null));
-        assert_eq!(git_ref_for_version(Some(&refs), "d"), None);
-        assert_eq!(git_ref_for_version(Some(&refs), "e"), Some(Value::Null));
-        assert_eq!(git_ref_for_version(Some(&refs), "valueOf"), None);
-        assert_eq!(git_ref_for_version(None, "valueOf"), Some(Value::Null));
+            serde_json::from_str(r#"{"a":" r ","b":"  ","d":1}"#).unwrap();
+        let read = |version| git_ref_for_version(Some(&refs), version);
+        assert_eq!(read("a").as_deref(), Some("r"));
+        assert_eq!((read("b"), read("d"), read("valueOf")), (None, None, None));
+    }
+
+    #[test]
+    fn clone_urls() {
+        for (source, url) in [
+            ("o/r", "https://github.com/o/r.git"),
+            ("git@github.com:o/r.git", "https://github.com/o/r.git"),
+            ("https://host/o/r/", "https://host/o/r.git"),
+            ("file:///srv/r", "file:///srv/r"),
+            ("/srv/r", "/srv/r"),
+        ] {
+            assert_eq!(clone_url(source), url);
+        }
     }
 
     #[test]
@@ -903,15 +872,13 @@ mod tests {
             read_claude_known_marketplace(&format!("{home}/none"), "gh"),
             None
         );
-        assert!(!NESTED_TOO_DEEP.take());
-        // Nested too deep to read: flagged, so the extras hold.
+        // Nested too deep to read: absent.
         std::fs::write(
             format!("{plugins}/known_marketplaces.json"),
             format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000)),
         )
         .unwrap();
         assert_eq!(read("gh"), None);
-        assert!(NESTED_TOO_DEEP.take());
         std::fs::remove_dir_all(&home).unwrap();
     }
 

@@ -5,6 +5,7 @@
 //! change only once that worked, so a refusal leaves nothing to undo.
 //! Hands back a settings file Rust cannot read, before anything else.
 
+use agent_rs::{clone, marketplace_refresh};
 use std::path::Path;
 
 use db_rs::paths::{harnesstap_dir, posix_resolve};
@@ -17,10 +18,7 @@ use super::marketplace::{
     BUILTIN_MARKETPLACE as BUILTIN, BUILTIN_URL, plugins_of, stored_catalog_at,
 };
 use super::mcp::undriven;
-use super::{
-    Ctx, Format, Printed, clone, fail, marketplace_refresh, opt_str, output_format, print_json,
-    thrown, uncolored,
-};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown, uncolored};
 use crate::commander::ActionCall;
 
 const PLATFORMS: [&str; 4] = ["claude-code", "cursor", "goose", "copilot-cli"];
