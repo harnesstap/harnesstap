@@ -298,9 +298,7 @@ pub fn plan_alias_writes(
             )));
         }
         if only_json_parse_reads_settings(&root, path) {
-            return Err(held(format!(
-                "mirror would record the keys of {path}, which only JSON.parse reads"
-            )));
+            return Err(held(format!("{path} holds JSON HarnessTap cannot read")));
         }
         semantically_matches_existing(&full_path, &write.file)?;
         // The original repairs older emits before each copy, with that one file as what is wanted.

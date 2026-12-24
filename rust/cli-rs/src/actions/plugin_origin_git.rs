@@ -6,6 +6,7 @@
 //! be inside the checkout, a plugin that links out of its folder is refused (ADR-028), and what
 //! cannot be read is an error of its row. Nothing here is handed back.
 
+use super::Noted;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
@@ -230,8 +231,8 @@ fn plugin_folder(root: &str, name: &str) -> Option<String> {
     if !name.split('/').all(folder_name) {
         return None;
     }
-    let found = marketplace_plugin_directory(root, name).ok()??;
-    let real = real_within(&found, &fs::canonicalize(root).ok()?)?;
+    let found = marketplace_plugin_directory(root, name).noted()??;
+    let real = real_within(&found, &fs::canonicalize(root).noted()?)?;
     real.to_str().map(str::to_owned)
 }
 
@@ -281,8 +282,8 @@ fn scan(path: &str, name: &str) -> Result<Option<Source>, String> {
 
 /// An Agent Plugins package, which the scan does not read. `None` when `path` is not one.
 fn agent_plugin(path: &str) -> Option<Result<Source, String>> {
-    let manifest = fs::read_to_string(posix_join(&[path, "plugin.json"])).ok()?;
-    let manifest: Value = serde_json::from_str(&manifest).ok()?;
+    let manifest = fs::read_to_string(posix_join(&[path, "plugin.json"])).noted()?;
+    let manifest: Value = serde_json::from_str(&manifest).noted()?;
     let schema = manifest.get("$schema").and_then(Value::as_str);
     if schema != Some(host_plugins_rs::schema_registry::AP_SCHEMA_URL) {
         return None;
@@ -335,7 +336,7 @@ pub(super) fn holds(mctx: &models_rs::Ctx, plugin: &Plugin, fetched: &Fetched) -
 
 /// `scanOriginTree`.
 fn origin_tree(root: &str, name: &str) -> Option<Source> {
-    let real = fs::canonicalize(root).ok()?;
+    let real = fs::canonicalize(root).noted()?;
     for manifest in MANIFESTS {
         let path = posix_join(&[root, manifest]);
         if real_within(&path, &real).is_some()
@@ -362,8 +363,8 @@ fn refresh_host_copy(
     let declared = [".claude-plugin/plugin.json", "plugin.json"]
         .iter()
         .find_map(|manifest| {
-            let text = fs::read_to_string(posix_join(&[source, manifest])).ok()?;
-            let manifest: Value = serde_json::from_str(&text).ok()?;
+            let text = fs::read_to_string(posix_join(&[source, manifest])).noted()?;
+            let manifest: Value = serde_json::from_str(&text).noted()?;
             let version = emit_rs::js::trim(manifest.get("version")?.as_str()?).to_owned();
             (!version.is_empty()).then_some(version)
         });

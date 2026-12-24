@@ -446,7 +446,7 @@ fn collect_hooks(
         if js_json_rs::only_json_parse_reads(&raw) {
             return Err(OverlayError {
                 name: "Unsupported".into(),
-                message: format!("Held: would read {relative_path}, which only JSON.parse reads"),
+                message: format!("Held: {relative_path} holds JSON HarnessTap cannot read"),
             });
         }
         let parsed = parse_hooks_json_content(&raw, &relative_path);

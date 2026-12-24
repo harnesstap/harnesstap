@@ -33,9 +33,8 @@ use super::environment::{
 };
 use super::harness::{ctx as model_ctx, open};
 use super::resource::{quote_name, wizard};
-use super::table::printable;
 use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, uncolored,
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
 };
 use crate::commander::ActionCall;
 
@@ -52,15 +51,9 @@ fn flag(call: &ActionCall, key: &str) -> bool {
     call.opts().get(key).is_some_and(truthy)
 }
 
-/// An error the original throws inside the action, or `None` when it would reword it.
+/// An error the action ends with.
 fn refused(message: &str) -> Option<Printed> {
-    (!reworded(message)).then(|| fail(message, &[]))
-}
-
-/// Whether a message quoting one of these would be reworded: checked before the database is
-/// opened, which creates it.
-fn rewords(quoted: &[&str]) -> bool {
-    quoted.iter().any(|text| reworded(text))
+    Some(fail(message, &[]))
 }
 
 /// A database error once writing has begun: shown, since a hand-back would run it all again.
@@ -90,7 +83,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         && wizard(ctx, json)
         && (flag(call, "interactive") || name.is_none())
         && !(force && name.is_some());
-    if prompts || rewords(name.as_slice()) {
+    if prompts {
         return None;
     }
     let Some(name) = name else {
@@ -107,11 +100,11 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
     let EnvironmentLookup::Found { environment } =
-        resolve_environment_selector(&mctx, name).ok()?
+        resolve_environment_selector(&mctx, name).noted()?
     else {
         return not_found(ctx, name);
     };
-    let references = list_environment_references(&mctx, &environment.id).ok()?;
+    let references = list_environment_references(&mctx, &environment.id).noted()?;
     if !force && !references.plugins.is_empty() {
         return refused(&format!(
             "Environment \"{}\" is still referenced by configured plugins",
@@ -150,18 +143,6 @@ enum Edit<'a> {
 }
 
 impl Edit<'_> {
-    /// Whether the tables can show what this change adds.
-    fn printable(&self) -> bool {
-        let added: &[&str] = match self {
-            Edit::Var(key, value) => &[key, value],
-            Edit::Model(model, provider) => &[model, provider.unwrap_or_default()],
-            Edit::Permission(action, pattern) => &[action, pattern],
-            Edit::Secret(key, provider, reference) => &[key, provider, reference],
-            _ => &[],
-        };
-        added.iter().all(|text| printable(text))
-    }
-
     fn run(&self, ctx: &ModelCtx, id: &str) -> models_rs::Result<()> {
         match *self {
             Edit::Var(key, value) => upsert_environment_env_var(ctx, id, key, value).map(drop),
@@ -280,7 +261,7 @@ fn edits<'a>(
 fn edit_rows(ctx: &ModelCtx, environment_id: &str) -> Option<Vec<Value>> {
     // (kind order, sort key, row)
     let mut rows: Vec<(u8, String, Value)> = Vec::new();
-    for attached in get_environment_resources(ctx, environment_id).ok()? {
+    for attached in get_environment_resources(ctx, environment_id).noted()? {
         let r = attached.resource;
         let text = |key: &str| r.metadata.get(key).and_then(Value::as_str);
         match r.resource_type.as_str() {
@@ -311,7 +292,7 @@ fn edit_rows(ctx: &ModelCtx, environment_id: &str) -> Option<Vec<Value>> {
             _ => {}
         }
     }
-    for r in get_environment_secret_refs(ctx, environment_id).ok()? {
+    for r in get_environment_secret_refs(ctx, environment_id).noted()? {
         let row = json!({
             "kind": "secret_ref", "key": r.key, "provider": r.provider, "ref": r.reference,
         });
@@ -360,9 +341,6 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         || !secrets.is_empty();
     let prompts = !flag(call, "yes") && wizard(ctx, json);
     let name = call.args.first().and_then(Value::as_str);
-    if rewords(name.as_slice()) {
-        return None;
-    }
     if !scripting && prompts && name != Some("") {
         // The name is looked up before the editor opens.
         let name = name?;
@@ -387,7 +365,7 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return missing_name(&mctx, scripting);
     };
     let EnvironmentLookup::Found { environment } =
-        resolve_environment_selector(&mctx, name).ok()?
+        resolve_environment_selector(&mctx, name).noted()?
     else {
         return not_found(ctx, name);
     };
@@ -405,15 +383,12 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if invalid.is_none() {
         // What the changes leave is what is there now and what they add.
-        let current = payload(&mctx, get_environment(&mctx, &environment.id).ok()??)?;
+        let current = payload(&mctx, get_environment(&mctx, &environment.id).noted()??)?;
         if !json {
             render_show(&mctx, &current, None)?;
-            if !edits.iter().all(Edit::printable) {
-                return None;
-            }
         }
     }
-    let tx = db.conn.unchecked_transaction().ok()?;
+    let tx = db.conn.unchecked_transaction().noted()?;
     for edit in &edits {
         if let Err(message) = edit.run(&mctx, &environment.id) {
             return failed(&message);
@@ -423,7 +398,7 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         printed
     } else {
         // The original reads the environment again after each change.
-        let shown = payload(&mctx, get_environment(&mctx, &environment.id).ok()??)?;
+        let shown = payload(&mctx, get_environment(&mctx, &environment.id).noted()??)?;
         if json {
             print_json(&shown.to_value())
         } else {
@@ -452,7 +427,7 @@ fn find(ctx: &Ctx, selector: &str) -> Option<Option<Environment>> {
     let db = open(ctx.host)?;
     let env = |name: &str| ctx.host.var(name);
     Some(
-        match resolve_environment_selector(&model_ctx(&db, &env), selector).ok()? {
+        match resolve_environment_selector(&model_ctx(&db, &env), selector).noted()? {
             EnvironmentLookup::Found { environment } => Some(environment),
             _ => None,
         },
@@ -521,7 +496,6 @@ pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         // A taken name is refused before the wizard opens.
         let taken = !flag(call, "refresh")
             && !flag(call, "dryRun")
-            && !rewords(&[name])
             && find(ctx, name)?.is_some_and(|environment| environment.name == name);
         return taken.then(|| already_exists(name));
     }
@@ -530,17 +504,10 @@ pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         None => None,
     };
     let plugins = strings(call, "plugins");
-    if rewords(&[name])
-        || rewords(root.as_deref().as_slice())
-        || rewords(&given)
-        || rewords(&plugins)
-    {
-        return None;
-    }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
-    let existing = get_environment_by_name(&mctx, name).ok()?;
+    let existing = get_environment_by_name(&mctx, name).noted()?;
     if !flag(call, "refresh") && !flag(call, "dryRun") && existing.is_some() {
         return Some(already_exists(name));
     }
@@ -559,7 +526,7 @@ pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         strict: flag(call, "strict"),
         dry_run: flag(call, "dryRun"),
     };
-    let tx = db.conn.unchecked_transaction().ok()?;
+    let tx = db.conn.unchecked_transaction().noted()?;
     let out = match root {
         Some(root) => run.capture(&mctx, &root, &plugins)?,
         None if !given.is_empty() => run.derive(&mctx, &given)?,
@@ -598,7 +565,7 @@ impl Create<'_> {
             ));
         }
         let description = opt_str(self.call, "description");
-        let environment = create_environment(mctx, self.name, description).ok()?;
+        let environment = create_environment(mctx, self.name, description).noted()?;
         if self.json {
             return Some(print_json(&json!(environment)));
         }
@@ -801,7 +768,7 @@ pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if rewords(&[name]) || (!json && !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let local = flag(call, "local");
@@ -813,7 +780,7 @@ pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let EnvironmentLookup::Found { environment } =
-        resolve_environment_selector(&model_ctx(&db, &env), name).ok()?
+        resolve_environment_selector(&model_ctx(&db, &env), name).noted()?
     else {
         return not_found(ctx, name);
     };
@@ -823,8 +790,8 @@ pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !text.ends_with('\n') {
         text.push('\n');
     }
-    std::fs::create_dir_all(Path::new(&path).parent()?).ok()?;
-    std::fs::write(&path, text).ok()?;
+    std::fs::create_dir_all(Path::new(&path).parent()?).noted()?;
+    std::fs::write(&path, text).noted()?;
     if json {
         return Some(print_json(&json!({
             "environment_id": environment.id,

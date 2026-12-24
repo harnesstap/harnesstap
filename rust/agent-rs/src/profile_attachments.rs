@@ -113,7 +113,7 @@ fn probe_resource_path(
 /// which [`held_plugin_ref`] holds first, so every method holds.
 pub(crate) struct HeldHost;
 
-pub(crate) const HELD: &str = "held: not ported";
+pub(crate) const HELD: &str = "This attachment is not available here.";
 
 /// A plugin attachment selector the port holds: one typed as a material resource (a name with a
 /// colon, through `normalizeAttachmentSelector`, `resolveAttachmentType` and `stripTypePrefix`)

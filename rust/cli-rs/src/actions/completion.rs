@@ -26,7 +26,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::harness::{NATIVE_HARNESS_IDS, ctx as model_ctx};
-use super::{Ctx, Printed, fail};
+use super::{Ctx, Noted, Printed, fail};
 use crate::commander::ActionCall;
 
 /// `GLOBAL_FLAG_NAMES`.
@@ -449,12 +449,12 @@ fn paths(ctx: &Ctx, prefix: &str, keep: fn(&str, bool) -> bool) -> Option<Vec<Ca
         return Some(vec![]);
     };
     let found = entries.filter_map(|entry| {
-        let name = entry.ok()?.file_name().into_string().ok()?;
+        let name = entry.noted()?.file_name().into_string().ok()?;
         if !name.starts_with(base) {
             return None;
         }
         let full = posix_join(&[directory, &name]);
-        let is_directory = std::fs::metadata(&full).ok()?.is_dir();
+        let is_directory = std::fs::metadata(&full).noted()?.is_dir();
         keep(&name, is_directory).then(|| {
             let value = if directory == cwd { name } else { full };
             candidate(value, "")
@@ -519,12 +519,12 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
     if !Path::new(&db_rs::paths::db_path(&env)).exists() {
         return Some(vec![]);
     }
-    let db: Db = db_rs::connection::open(&env).ok()?;
+    let db: Db = db_rs::connection::open(&env).noted()?;
     let model = &model_ctx(&db, &env);
     let mut found = Vec::new();
     match source {
         Source::Plugins => {
-            for plugin in list_plugins(model).ok()? {
+            for plugin in list_plugins(model).noted()? {
                 let selector = format!("{}@{}", plugin.name, plugin.version);
                 found.push(candidate(plugin.name, plugin.version));
                 found.push(candidate(selector, plugin.description));
@@ -532,23 +532,24 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
         }
         Source::Profiles => {
             // `listProfilePlugins` of src/constants/profile.ts: any version tagged a profile.
-            let plugins = list_plugins(model).ok()?;
+            let plugins = list_plugins(model).noted()?;
             let profiles = plugins.into_iter().filter(is_profile_plugin);
             found.extend(profiles.map(|plugin| candidate(plugin.name, "")));
         }
         Source::Resources => {
-            for resource in list_resources(model, &ListFilters::default()).ok()? {
+            for resource in list_resources(model, &ListFilters::default()).noted()? {
                 found.push(described(&resource, false, &resource.resource_type));
             }
         }
         Source::Environments => {
-            for environment in models_rs::environment::list_environments(model).ok()? {
+            for environment in models_rs::environment::list_environments(model).noted()? {
                 found.push(candidate(environment.name, environment.description));
             }
         }
         Source::Snapshots => {
             let cwd = ctx.host.cwd()?;
-            let project = models_rs::project::get_project_by_local_path(model, &cwd, &cwd).ok()?;
+            let project =
+                models_rs::project::get_project_by_local_path(model, &cwd, &cwd).noted()?;
             let mut push = |id: String, label: String, created_at: String| {
                 found.push(candidate(
                     id,
@@ -556,17 +557,17 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
                 ));
             };
             if let Some(project) = project {
-                for snapshot in list_snapshots(model, &project.id).ok()? {
+                for snapshot in list_snapshots(model, &project.id).noted()? {
                     push(snapshot.id, snapshot.label, snapshot.created_at);
                 }
             } else {
                 let sql = "SELECT id, label, created_at FROM snapshots ORDER BY created_at DESC";
-                let mut statement = db.conn.prepare(sql).ok()?;
+                let mut statement = db.conn.prepare(sql).noted()?;
                 let rows = statement
                     .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
-                    .ok()?;
+                    .noted()?;
                 for row in rows {
-                    let (id, label, created_at) = row.ok()?;
+                    let (id, label, created_at) = row.noted()?;
                     push(id, label, created_at);
                 }
             }
@@ -575,7 +576,7 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
             let Some(selector) = request.positionals.first() else {
                 return Some(vec![]);
             };
-            let Some(plugin) = get_plugin(model, selector).ok()? else {
+            let Some(plugin) = get_plugin(model, selector).noted()? else {
                 return Some(vec![]);
             };
             if let Source::Addable = source {
@@ -583,16 +584,16 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
                     include_composition: true,
                     ..ListFilters::default()
                 };
-                let resources = list_resources(model, &filters).ok()?;
+                let resources = list_resources(model, &filters).noted()?;
                 found.extend(resources.iter().map(attachment));
-                for other in list_plugins(model).ok()? {
+                for other in list_plugins(model).noted()? {
                     if other.id != plugin.id {
                         let value = format!("plugin:{}", other.name);
                         found.push(candidate(value, other.version));
                     }
                 }
             } else {
-                for attached in get_plugin_resources(model, &plugin.id).ok()? {
+                for attached in get_plugin_resources(model, &plugin.id).noted()? {
                     let resource = &attached.resource;
                     found.push(if resource.resource_type == "plugin" {
                         described(resource, true, &format_plugin_ref(resource))
@@ -600,7 +601,7 @@ fn library(ctx: &Ctx, request: &Request, source: Source) -> Option<Vec<Candidate
                         attachment(resource)
                     });
                 }
-                for pin in list_attached_plugin_refs(model, &plugin.id).ok()? {
+                for pin in list_attached_plugin_refs(model, &plugin.id).noted()? {
                     let value = format!("plugin:{}", pin.dependency_name);
                     found.push(candidate(value, pin.version_constraint));
                 }
@@ -710,10 +711,10 @@ pub(super) fn complete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let described = matches!(shell, "zsh" | "fish");
     if line.contains(['\u{FFFD}', '\0']) {
-        return None;
+        return Some(Printed::styled());
     }
-    // Where this is `None`, `cli_rs::run` gives bash no candidate (ADR-025).
-    let found = resolve(ctx, &parse(&line, !described))?;
+    // A completion never fails: what cannot be looked up gives no candidate (ADR-025).
+    let found = resolve(ctx, &parse(&line, !described)).unwrap_or_default();
     let mut out = Printed::styled();
     for found in found {
         out.stdout.push_str(&found.value);

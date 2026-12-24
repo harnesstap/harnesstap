@@ -612,9 +612,8 @@ fn lock_held(text: &str) -> Option<String> {
     if yaml_rs::has_alias(text) {
         return Some(format!("{PACK_LOCKFILE_NAME} uses YAML aliases"));
     }
-    yaml_rs::may_hold_non_finite(text).then(|| {
-        format!("{PACK_LOCKFILE_NAME} may hold a non-finite number, which yaml-rs reads as null")
-    })
+    yaml_rs::may_hold_non_finite(text)
+        .then(|| format!("{PACK_LOCKFILE_NAME} may hold a number HarnessTap cannot read"))
 }
 
 fn lock_document(project_root: &str) -> R<Option<Map<String, Value>>> {
@@ -626,9 +625,9 @@ fn lock_document(project_root: &str) -> R<Option<Map<String, Value>>> {
     let text = utf8_lossy(&read(&path)?);
     let parsed = yaml_rs::parse(&text).map_err(|e| match e {
         yaml_rs::YamlError::Parse { message, .. } => PackError::Yaml(message),
-        yaml_rs::YamlError::Unsupported(m) => {
-            PackError::Held(format!("unsupported YAML in {PACK_LOCKFILE_NAME}: {m}"))
-        }
+        yaml_rs::YamlError::Unsupported(m) => PackError::Held(format!(
+            "YAML HarnessTap cannot read in {PACK_LOCKFILE_NAME}: {m}"
+        )),
     })?;
     let Value::Object(parsed) = parsed else {
         return Err(PackError::Pack(format!(
@@ -754,17 +753,78 @@ fn embed_lockfile(lock: Option<Map<String, Value>>, files: &mut Files, packed_at
     files.put(PACK_LOCKFILE_NAME, yaml.into_bytes(), None)
 }
 
-/// Writes the packed files to `output_path`, which must not exist yet.
+/// `output_path` holds only what a previous pack wrote: the files its lockfile lists, and the
+/// lockfile. Replacing anything else could lose the user's work, so it is an error.
+fn check_previous_bundle(output_path: &str) -> R<()> {
+    let refused = |what: &str| {
+        PackError::Pack(format!(
+            "{output_path} already exists and {what}. Remove it, or pack to another folder with --output."
+        ))
+    };
+    if !fs::symlink_metadata(output_path).is_ok_and(|m| m.is_dir()) {
+        return Err(refused("is not a folder"));
+    }
+    let lock = fs::symlink_metadata(join(output_path, PACK_LOCKFILE_NAME))
+        .is_ok_and(|m| m.is_file())
+        .then(|| lock_document(output_path).ok().flatten())
+        .flatten();
+    let mut listed: Vec<String> = lock
+        .as_ref()
+        .and_then(|lock| lock.get("pack")?.get("bundle_files")?.as_object())
+        .ok_or_else(|| refused("is not a packed bundle"))?
+        .keys()
+        .cloned()
+        .collect();
+    listed.push(PACK_LOCKFILE_NAME.to_owned());
+    fn walk(root: &str, folder: &str, found: &mut Vec<String>) -> std::io::Result<()> {
+        for entry in fs::read_dir(join(root, folder))? {
+            let entry = entry?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let path = if folder.is_empty() {
+                name
+            } else {
+                format!("{folder}/{name}")
+            };
+            if entry.file_type()?.is_dir() {
+                walk(root, &path, found)?;
+            } else {
+                found.push(path);
+            }
+        }
+        Ok(())
+    }
+    let mut found = Vec::new();
+    walk(output_path, "", &mut found)
+        .map_err(|e| PackError::Fs(fs_layer_rs::node_error(&e, "scandir", output_path)))?;
+    if let Some(other) = found.iter().find(|path| !listed.contains(path)) {
+        return Err(refused(&format!(
+            "holds {other}, which a pack did not write"
+        )));
+    }
+    Ok(())
+}
+
+/// Writes the packed files to `output_path`, in place of what a previous pack wrote there.
 fn write_output(
     output_root: &str,
     output_path: &str,
     archive: bool,
     packed: &[&PackedFile],
 ) -> R<()> {
-    if fs::symlink_metadata(output_path).is_ok() {
-        return Err(PackError::Held(format!(
-            "{output_path} already exists; the original replaces it"
+    if !posix_resolve(&[output_path]).starts_with(&format!("{output_root}/")) {
+        return Err(PackError::Pack(format!(
+            "The plugin name or version leads out of {output_root}."
         )));
+    }
+    let existing = fs::symlink_metadata(output_path).ok();
+    if let Some(existing) = &existing {
+        if !archive {
+            check_previous_bundle(output_path)?;
+        } else if !existing.is_file() {
+            return Err(PackError::Pack(format!(
+                "{output_path} already exists and is not a file. Remove it, or pack to another folder with --output."
+            )));
+        }
     }
     if !archive {
         for file in packed {
@@ -802,6 +862,11 @@ fn write_output(
     };
     if let Some(bytes) = archive_bytes {
         return write(output_path, &bytes);
+    }
+    if existing.is_some() {
+        // Only a previous pack's files, checked above.
+        fs::remove_dir_all(output_path)
+            .map_err(|e| PackError::Fs(fs_layer_rs::node_error(&e, "rm", output_path)))?;
     }
     fs::create_dir_all(output_path)
         .map_err(|e| PackError::Fs(fs_layer_rs::node_error(&e, "mkdir", output_path)))?;

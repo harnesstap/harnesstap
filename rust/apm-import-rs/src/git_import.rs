@@ -272,7 +272,7 @@ pub fn peek_apm_package_identity(package_root: &str) -> Result<PeekedIdentity> {
         if js_json_rs::only_json_parse_reads(&text) {
             return Err(ApmError::new(
                 "Error",
-                format!("Held: would read {plugin_json}, which only JSON.parse reads"),
+                format!("Held: {plugin_json} holds JSON HarnessTap cannot read"),
             ));
         }
         if let Ok(Value::Object(parsed)) = serde_json::from_str::<Value>(&text) {

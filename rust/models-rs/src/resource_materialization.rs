@@ -163,7 +163,7 @@ fn parse_record(raw: Option<&str>) -> Result<Option<KeyedHashes>> {
                 .any(|m| e.to_string().contains(m)) =>
         {
             return Err(format!(
-                "managed_entries that only JSON.parse may read ({e})"
+                "managed_entries hold JSON HarnessTap cannot read ({e})"
             ));
         }
         Err(_) => return Ok(None),

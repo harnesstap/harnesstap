@@ -738,7 +738,7 @@ pub fn backup_and_rewrite_file(
             .is_some_and(|c| js_json_rs::only_json_parse_reads(&String::from_utf8_lossy(c)))
     {
         return Err(format!(
-            "Held: would record the keys of {relative_path}, which only JSON.parse reads"
+            "Held: {relative_path} holds JSON HarnessTap cannot read"
         ));
     }
     if fs::metadata(&full_path).is_err() {

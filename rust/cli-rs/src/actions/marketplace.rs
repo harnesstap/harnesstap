@@ -19,7 +19,7 @@ use settings_rs::{PluginMarketplaceEntry, load_settings};
 use ui_rs::{Column, TableOptions, render_table};
 
 use super::mcp::undriven;
-use super::{Ctx, Format, Printed, output_format, print_json, theme, thrown};
+use super::{Ctx, Format, Noted, Printed, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 /// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
@@ -91,8 +91,8 @@ pub(super) fn checked_catalog(dir: &str, name: &str) -> Result<Option<Map<String
 }
 
 pub(super) fn stored_catalog_at(path: &str) -> Option<Map<String, Value>> {
-    let bytes = std::fs::read(path).ok()?;
-    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok()?;
+    let bytes = std::fs::read(path).noted()?;
+    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.noted()?;
     match parsed.to_value()? {
         Value::Object(raw) if raw.get("plugins").is_some_and(Value::is_array) => Some(raw),
         _ => None,

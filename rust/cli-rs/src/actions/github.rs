@@ -12,7 +12,9 @@ use cloud_rs::device_login::{Github, github_client_id, github_client_secret, sav
 use serde_json::{Map, Value};
 
 use super::mcp::visible;
-use super::{Ctx, Format, Printed, device_prompt, output_format, print_json, thrown, uncolored};
+use super::{
+    Ctx, Format, Noted, Printed, device_prompt, output_format, print_json, thrown, uncolored,
+};
 use crate::commander::ActionCall;
 
 fn env_trimmed(ctx: &Ctx, name: &str) -> Option<String> {
@@ -42,8 +44,8 @@ fn session_path(ctx: &Ctx) -> String {
 /// `loadGithubSession`: the session when it reads, parses and has a `clientId` string and a
 /// non-empty `accessToken` string.
 fn load_session(path: &str) -> Option<Value> {
-    let bytes = std::fs::read(path).ok()?;
-    let session = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok()?;
+    let bytes = std::fs::read(path).noted()?;
+    let session = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.noted()?;
     let session = session.to_value()?;
     let valid = session["clientId"].is_string()
         && session["accessToken"]

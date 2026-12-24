@@ -276,7 +276,7 @@ pub fn json_values_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
 
 /// The error of a JSON read the original makes differently: a lone surrogate escape, a number
 /// past `f64` or nesting past 128. Nothing is written; the original answers.
-pub const HELD_JSONC: &str = "Held: only the original reads this JSON file identically";
+pub const HELD_JSONC: &str = "Held: a settings file holds JSON HarnessTap cannot read";
 
 /// `parseJsonObject(raw)`: the object, or `None` when the text has any JSONC error or is not
 /// an object. Errors with [`HELD_JSONC`] where the original reads the text differently.

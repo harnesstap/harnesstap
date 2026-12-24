@@ -28,6 +28,47 @@ macro_rules! given {
     };
 }
 
+thread_local! {
+    /// The last error that kept this run from an answer of its own.
+    static UNANSWERED: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Notes why there is no value, for a run that then ends without an answer.
+pub(crate) trait Noted<T> {
+    fn noted(self) -> Option<T>;
+}
+
+impl<T, E: std::fmt::Display> Noted<T> for Result<T, E> {
+    fn noted(self) -> Option<T> {
+        self.map_err(|e| UNANSWERED.set(Some(e.to_string()))).ok()
+    }
+}
+
+/// Notes that a run stops for values nobody gave, for a run that then ends without an answer.
+fn note_missing_values() {
+    UNANSWERED.set(Some(
+        "This command needs more values. Pass them as arguments (see --help), or run it in a terminal to be asked"
+            .to_owned(),
+    ));
+}
+
+/// What a run without an answer of its own ends with: the error it met, if it noted one.
+pub(crate) fn unanswered() -> Printed {
+    let message = UNANSWERED.take();
+    let message = message.filter(|m| !emit_rs::js::trim(m).is_empty());
+    thrown(&match message {
+        Some(message) => {
+            let message = match message.strip_prefix(serializers_rs::HELD_PREFIX) {
+                Some(reason) => format!("This cannot be done: {reason}"),
+                None => message,
+            };
+            mcp::undriven_lines(&message)
+        }
+        None => "This command could not be completed".to_owned(),
+    })
+}
+
 pub mod add;
 mod add_install;
 mod apply;
@@ -221,6 +262,7 @@ pub fn run(
     shown: Shown,
 ) -> Option<Printed> {
     take_refusal();
+    UNANSWERED.take();
     let next = ask::fill(call, &Ctx { host, args, shown });
     let mut args = args.to_vec();
     let asked = match next {
@@ -235,7 +277,7 @@ pub fn run(
     };
     let printed = answer(asked.as_ref().unwrap_or(call), host, &args, shown);
     let Some(refusal) = take_refusal() else {
-        return printed;
+        return printed.or_else(|| output_format(call).err());
     };
     let answered = printed.filter(|out| shown(out.code, out.themed));
     Some(answered.unwrap_or_else(|| thrown(&mcp::visible(&refusal))))
@@ -663,22 +705,6 @@ pub(crate) fn fail(message: &str, hints: &[&str]) -> Printed {
         code: 1,
         themed: false,
     }
-}
-
-/// Whether `failCaught` (`mapUserFacingError`) rewords this message: a SQLite UNIQUE failure
-/// or a git failure. An action checks it before its first write and hands back when it does.
-pub(crate) fn reworded(message: &str) -> bool {
-    let lower = message.to_lowercase();
-    message.contains("UNIQUE constraint failed")
-        || message.starts_with("Couldn't reach")
-        || [
-            "could not read username",
-            "terminal prompts disabled",
-            "authentication failed",
-            "fatal:",
-        ]
-        .iter()
-        .any(|s| lower.contains(s))
 }
 
 /// `failCaught` of a plain `Error` thrown by an action (no hint).

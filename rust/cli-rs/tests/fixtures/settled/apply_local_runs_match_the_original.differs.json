@@ -1,0 +1,4 @@
+[
+  "[conflict/edited] [\"apply\", \"demo\", \"--target\", \"claude-code\"]\n  want (1) \"→ project $HOME/proj\\n\" \"Error: Apply cancelled. These files would change: .claude/commands/fix.md, .claude/skills/review/SKILL.md.\\nUse --on-conflict replace to replace it.\\n\"\n  got  (1) \"→ project $HOME/proj\\n\" \"Error: Apply cancelled. These files would change: .claude/commands/fix.md, .claude/skills/review/SKILL.md.\\nUse --on-conflict replace to replace them.\\n\"",
+  "[conflict/edited] [\"apply\", \"demo\"]\n  want (1) \"→ project $HOME/proj\\n\" \"Error: Apply cancelled. These files would change: .claude/commands/fix.md, .claude/skills/review/SKILL.md.\\nUse --on-conflict replace to replace it.\\n\"\n  got  (1) \"→ project $HOME/proj\\n\" \"Error: Apply cancelled. These files would change: .claude/commands/fix.md, .claude/skills/review/SKILL.md.\\nUse --on-conflict replace to replace them.\\n\""
+]

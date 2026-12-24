@@ -155,7 +155,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
 - ADR-012: on-disk compatibility.
 - ADR-016: network effects.
 - ADR-018 and ADR-019: invocation name, hand-back rules, telemetry and update notice.
-- ADR-020 (proposed, not accepted): one real GET, then hand back what Rust cannot answer.
+- ADR-020: one real GET; a request that fails is an error.
+- ADR-033: rare cases get a correct answer, and the list of differences.
 - ADR-021: package import refuses what the original accepts when it is unsafe.
 
 All are in `DECISIONS.md`.

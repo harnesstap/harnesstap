@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 use super::harness::{ctx as model_ctx, open};
 use super::prompt::{Asked, confirm, left, multi_select, select, text};
 use super::resource::wizard;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format};
 use crate::commander::ActionCall;
 
 /// How a run goes on after the questions.
@@ -63,14 +63,14 @@ fn rows(ctx: &Ctx, kind: &Kind) -> Option<Vec<Row>> {
     let env = |name: &str| ctx.host.var(name);
     let mctx = model_ctx(&db, &env);
     Some(match kind {
-        Kind::Plugin => plugin_rows(plugin_model_rs::list_plugins(&mctx).ok()?),
+        Kind::Plugin => plugin_rows(plugin_model_rs::list_plugins(&mctx).noted()?),
         Kind::Profile => {
-            let mut plugins = plugin_model_rs::list_plugins(&mctx).ok()?;
+            let mut plugins = plugin_model_rs::list_plugins(&mctx).noted()?;
             plugins.retain(is_profile_plugin);
             plugin_rows(plugins)
         }
         Kind::Resource => list_resources(&mctx, &ListFilters::default())
-            .ok()?
+            .noted()?
             .iter()
             .map(|r| {
                 let selector =
@@ -79,7 +79,7 @@ fn rows(ctx: &Ctx, kind: &Kind) -> Option<Vec<Row>> {
             })
             .collect(),
         Kind::Environment => list_environments(&mctx)
-            .ok()?
+            .noted()?
             .into_iter()
             .map(|e| (e.name.clone(), e.name))
             .collect(),
@@ -254,7 +254,7 @@ fn harnesses(ctx: &Ctx, mut call: ActionCall) -> Option<Next> {
     let current = {
         let db = open(ctx.host)?;
         let env = |name: &str| ctx.host.var(name);
-        get_harness_preference(&model_ctx(&db, &env)).ok()?
+        get_harness_preference(&model_ctx(&db, &env)).noted()?
     };
     let current = current.map(|c| c.registered_harnesses).unwrap_or_default();
     let known = super::harness::native();

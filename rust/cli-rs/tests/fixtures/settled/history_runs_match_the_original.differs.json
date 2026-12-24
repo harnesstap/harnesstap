@@ -1,0 +1,3 @@
+[
+  "[files] plugin from-project mine\n  want (1) \"\" \"Error: Plugin \\\"mine\\\" already exists with 3 new resources. Use --interactive to resolve conflicts.\\n\"\n  got  (1) \"\" \"Error: Plugin \\\"mine\\\" already exists with 3 new resources.\\nChange it with ht plugin edit mine\\n\""
+]

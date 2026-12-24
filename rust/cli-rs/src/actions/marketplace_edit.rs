@@ -11,14 +11,14 @@ use std::path::Path;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
 use emit_rs::js::trim;
 use serde_json::{Map, Value, json};
-use settings_rs::{PluginMarketplaceEntry, load_settings, save_settings, settings_held};
+use settings_rs::{PluginMarketplaceEntry, load_settings, save_settings};
 
 use super::environment_write::strings;
 use super::marketplace::{
     BUILTIN_MARKETPLACE as BUILTIN, BUILTIN_URL, plugins_of, stored_catalog_at,
 };
 use super::mcp::undriven;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 
 const PLATFORMS: [&str; 4] = ["claude-code", "cursor", "goose", "copilot-cli"];
@@ -72,7 +72,7 @@ fn file_path(url: &str) -> Option<String> {
         let hex = tail
             .get(..2)
             .filter(|h| h.iter().all(u8::is_ascii_hexdigit))?;
-        let byte = u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?;
+        let byte = u8::from_str_radix(std::str::from_utf8(hex).noted()?, 16).noted()?;
         if matches!(byte, b'/' | 0) {
             return None;
         }
@@ -157,9 +157,6 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(printed) => return Some(printed),
     };
     let dir = harnesstap_dir(ctx);
-    if !ctx.answers(!json && uncolored()) || settings_held(&dir) {
-        return None;
-    }
     let source = trim(super::plugin::first_arg(call)?);
     let url = normalized(ctx, source)?;
     if url.is_empty() {
@@ -319,9 +316,6 @@ pub(super) fn remove(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(printed) => return Some(printed),
     };
     let dir = harnesstap_dir(ctx);
-    if !ctx.answers(!json && uncolored()) || settings_held(&dir) {
-        return None;
-    }
     let name = super::plugin::first_arg(call)?;
     let mut settings = load_settings(&dir);
     let Some(entry) = settings.marketplaces.iter().find(|e| e.name == name) else {

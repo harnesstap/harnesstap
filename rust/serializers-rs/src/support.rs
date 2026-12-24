@@ -242,7 +242,7 @@ pub(crate) fn parse_user_json(text: &str, path: &str) -> JsResult<Option<Value>>
     match serde_json::from_str(text) {
         Ok(value) => Ok(Some(value)),
         Err(_) if js_json_rs::only_json_parse_reads(text) => Err(format!(
-            "{HELD_PREFIX}scan would read {path}, which only JSON.parse reads"
+            "{HELD_PREFIX}{path} holds JSON HarnessTap cannot read"
         )),
         Err(_) => Ok(None),
     }

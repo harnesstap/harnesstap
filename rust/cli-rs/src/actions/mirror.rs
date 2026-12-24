@@ -3,10 +3,9 @@
 //! and written again for the other registered harnesses, as links or copies.
 //!
 //! The database rows (project, `--from`, snapshot) are one transaction, rolled back when the run
-//! hands back; [`serializers_rs::mirror`] checks every file before it commits, and nothing hands
-//! back once a file may be written. A scan error, a project to move to its git origin, a refusal
-//! the original leaves its spinner running for, and an invalid `--format` (thrown past the
-//! action) hand back, unless a path leads out of the project: that ends with an error (ADR-027).
+//! fails; [`serializers_rs::mirror`] checks every file before it commits, and nothing fails that
+//! early once a file may be written. A path that leads out of the project ends with an error
+//! (ADR-027).
 
 use std::cell::Cell;
 use std::fs;
@@ -38,11 +37,11 @@ use serializers_rs::scanner::{has_plugin_source_layout, scan_platform};
 use ui_rs::theme::Token;
 
 use super::audit::count;
-use super::harness::{ctx as model_ctx, open};
+use super::harness::ctx as model_ctx;
 use super::mcp::visible;
 use super::scan::library;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 const NO_HARNESSES: &str = "No harnesses configured. Run ht harness project set or ht harness set.";
@@ -64,15 +63,6 @@ const AGENTS_PLATFORMS: [&str; 14] = [
     "kiro",
     "pi",
 ];
-
-/// `fail` after the database is opened, as the original does first.
-fn refuse(ctx: &Ctx, message: &str) -> Option<Printed> {
-    if !ctx.answers(false) {
-        return None;
-    }
-    open(ctx.host)?;
-    Some(fail(message, &[]))
-}
 
 /// What a step found, or the message to fail with.
 type Found<T> = Result<T, String>;
@@ -112,14 +102,13 @@ fn sync_resources(inputs: Vec<Value>) -> Option<Vec<Value>> {
         .collect()
 }
 
-/// What a scan found; `None` on an error, noted in `held` when it is a hold or a refusal: files that are not
-/// read, as when they lead out of the project.
+/// What a scan found; `None` on an error, noted in `held` when it is a hold or a refusal: files
+/// that are not read, as when they lead out of the project.
 fn scanned<T>(result: Result<T, String>, held: &Cell<bool>) -> Option<T> {
-    result
-        .map_err(|message| {
-            held.set(held.get() || message.starts_with(HELD_PREFIX) || is_refused(&message))
-        })
-        .ok()
+    if let Err(message) = &result {
+        held.set(held.get() || message.starts_with(HELD_PREFIX) || is_refused(message));
+    }
+    result.noted()
 }
 
 /// `scanPluginReferenceResources`; `None` on an error.
@@ -337,88 +326,62 @@ fn project_root<'a>(call: &'a ActionCall, ctx: &Ctx) -> Option<(&'a str, String)
     Some((arg, resolve_user_path(arg, &home, &ctx.host.cwd()?)))
 }
 
-/// `mirror [path]`. A run that cannot be answered ends with an error, not a hand-back, when a
-/// path leads out of the project (ADR-027).
+/// `mirror [path]`. A run that a path leading out of the project stops says so (ADR-027).
 pub(super) fn mirror(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    // An invalid format ends the original before it reads the project.
+    // An invalid format ends the run before it reads the project.
     let json_out = matches!(output_format(call).ok()?, Format::Json);
-    let checks = Checks::default();
-    let printed = answer(call, ctx, json_out, &checks);
-    if printed.is_some() || checks.ends_without_writing.get() {
-        return printed;
+    let held = Cell::default();
+    if let Some(printed) = answer(call, ctx, json_out, &held) {
+        return Some(printed);
     }
     let (_, root) = project_root(call, ctx)?;
     let message = match harness_path_outside(&root) {
         Some(path) => format!("Cannot mirror: {path} leads outside the project."),
-        None => {
-            // A run held before its scan has not noted anything yet.
-            if matches!(opt_str(call, "reference"), Some("plugin" | "auto")) {
-                let _ = plugin_resources(&root, &checks.held);
-            }
-            if !checks.held.get() {
-                return None;
-            }
+        None if held.get() => {
             "Cannot mirror: a harness file cannot be read, or leads outside the project.".to_owned()
         }
+        None => return None,
     };
     let dry_run = call.opts().get("dryRun").is_some_and(truthy);
-    let plain = json_out || dry_run || !ctx.draws_progress() || !ctx.answers(uncolored());
-    Some(failed(ctx, plain, &message))
+    Some(failed(ctx, json_out || dry_run, &message))
 }
 
-/// What [`answer`] notes for the run it hands back.
-#[derive(Default)]
-struct Checks {
-    /// A scan was held.
-    held: Cell<bool>,
-    /// The original refuses this run too.
-    ends_without_writing: Cell<bool>,
-}
-
-fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Option<Printed> {
+fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, held: &Cell<bool>) -> Option<Printed> {
     let host = ctx.host;
     let dry_run = call.opts().get("dryRun").is_some_and(truthy);
     let cwd = host.cwd()?;
     let env = |name: &str| host.var(name);
     let (arg, root) = project_root(call, ctx)?;
     if !Path::new(&root).exists() {
-        checks.ends_without_writing.set(true);
-        return refuse(ctx, &format!("Directory not found: {arg}."));
+        return Some(fail(&format!("Directory not found: {arg}."), &[]));
     }
     // `parseReferenceStrategy`.
     let strategy = match opt_str(call, "reference") {
         None | Some("main" | "disk") => "disk",
         Some(s @ ("plugin" | "agents" | "auto")) => s,
         Some(other) => {
-            checks.ends_without_writing.set(true);
-            return refuse(
-                ctx,
+            return Some(fail(
                 &format!(
                     "Invalid --reference value: {other}. Expected disk, plugin, agents, auto, or main (deprecated)."
                 ),
-            );
+                &[],
+            ));
         }
     };
     // `createProgress` starts a spinner on a terminal.
     let spins = !json_out && !dry_run && host.stdout_is_tty();
-    if spins && !ctx.draws_progress() {
-        return None;
-    }
     // `opts.from ?? opts.forceShiftReference`: an empty one is kept, and refused.
     let from = opt_str(call, "from").or_else(|| opt_str(call, "forceShiftReference"));
     let identity = resolve_project_identity(&cwd, &root);
-    if !ctx.answers(false) {
-        return None;
-    }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
         // A move that fails leaves the project on its path, where it is found.
         let _ = move_to_origin(&model, &identity);
         // Rolled back when this returns before the commit.
-        let tx = db.conn.unchecked_transaction().ok()?;
-        let project = ensure_project_for_root(&model, &identity).ok()?;
+        let tx = db.conn.unchecked_transaction().noted()?;
+        let project = ensure_project_for_root(&model, &identity).noted()?;
         if let Some(from) = from.filter(|f| !f.is_empty()) {
-            let current = get_project_harness_config(&model, &project.id).ok()?;
+            let current = get_project_harness_config(&model, &project.id).noted()?;
             let mut registered = vec![from.to_owned()];
             registered.extend(
                 current
@@ -438,19 +401,12 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
                         .and_then(|c| c.cursor_skill_mode.as_deref()),
                 },
             )
-            .ok()?;
+            .noted()?;
         }
-        // A refusal the original also gives; on a terminal it leaves its spinner running.
-        let refused = |message: &str| {
-            if spins {
-                checks.ends_without_writing.set(true);
-                return None;
-            }
-            Some(fail(message, &[]))
-        };
+        let refused = |message: &str| failed(ctx, !spins, message);
 
         // `resolveSyncHarnesses`.
-        let config = get_project_harness_config(&model, &project.id).ok()?;
+        let config = get_project_harness_config(&model, &project.id).noted()?;
         let detected = || -> Vec<String> {
             detect_platforms(&root)
                 .into_iter()
@@ -464,7 +420,7 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
             .collect();
         registered.extend(match &config {
             Some(c) => c.registered_harnesses.clone(),
-            None => match get_harness_preference(&model).ok()? {
+            None => match get_harness_preference(&model).noted()? {
                 Some(p) => p.registered_harnesses,
                 None => detected(),
             },
@@ -475,27 +431,22 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
             .or_else(|| registered.first().cloned())
             .unwrap_or_default();
         if from_harness.is_empty() {
-            let printed = refused(NO_HARNESSES)?;
-            tx.commit().ok()?;
+            let printed = refused(NO_HARNESSES);
+            tx.commit().noted()?;
             return Some(printed);
         }
         if registered.is_empty() {
             registered.push(from_harness.clone());
         }
 
-        let resources =
-            match reference_resources(&model, strategy, &from_harness, &root, &checks.held)? {
-                Ok(resources) => resources,
-                Err(message) => {
-                    let printed = refused(&message)?;
-                    tx.commit().ok()?;
-                    return Some(printed);
-                }
-            };
-        // Past here the output is themed.
-        if !ctx.answers(!json_out && uncolored()) {
-            return None;
-        }
+        let resources = match reference_resources(&model, strategy, &from_harness, &root, held)? {
+            Ok(resources) => resources,
+            Err(message) => {
+                let printed = refused(&message);
+                tx.commit().noted()?;
+                return Some(printed);
+            }
+        };
         let others = |list: &[String]| -> Vec<String> {
             list.iter()
                 .filter(|id| **id != from_harness)
@@ -519,10 +470,10 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
             &root,
             &options,
         )
-        .ok()?;
+        .noted()?;
         let alias_results = match aliases.is_empty() {
             true => Vec::new(),
-            false => generate_files(&model, &resources, &aliases, &root, &options).ok()?,
+            false => generate_files(&model, &resources, &aliases, &root, &options).noted()?,
         };
         let warnings = surface_warnings(&harness_surfaces(&root)?, &aliases);
         let materialization = config
@@ -533,7 +484,7 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
         let mut synced: Vec<&str> = Vec::new();
         let files_written;
         if dry_run {
-            tx.commit().ok()?;
+            tx.commit().noted()?;
             let all = || main.iter().chain(&alias_results);
             synced.extend(all().map(|r| r.platform_id.as_str()));
             files_written = all().map(|r| r.files.len()).sum();
@@ -546,10 +497,10 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
             let links = materialization == "symlink-preferred";
             // An error here is a hold: nothing is written.
             let plan =
-                match plan_alias_writes(&model, &root, main_files, &alias_files, links).ok()? {
+                match plan_alias_writes(&model, &root, main_files, &alias_files, links).noted()? {
                     AliasPlan::Ready(plan) => plan,
                     AliasPlan::Refused(message) => {
-                        tx.commit().ok()?;
+                        tx.commit().noted()?;
                         return Some(failed(ctx, json_out, &message));
                     }
                 };
@@ -557,7 +508,7 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
             for resource in resources.iter().filter(|r| read_from_outside(&root, r)) {
                 let one = std::slice::from_ref(resource);
                 let copied = generate_files(&model, one, &aliases, &root, &options)
-                    .ok()?
+                    .noted()?
                     .iter()
                     .flat_map(|r| &r.files)
                     .filter_map(|f| f.get("path")?.as_str())
@@ -568,7 +519,7 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
                         "Refusing to copy {}: it leads outside the project.",
                         source.unwrap_or("a resource")
                     );
-                    tx.commit().ok()?;
+                    tx.commit().noted()?;
                     return Some(failed(ctx, json_out, &message));
                 }
             }
@@ -584,8 +535,8 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
                 ..Default::default()
             });
             let label = format!("Before mirror ({from_harness})");
-            create_snapshot(&model, &project.id, &label, &state).ok()?;
-            tx.commit().ok()?;
+            create_snapshot(&model, &project.id, &label, &state).noted()?;
+            tx.commit().noted()?;
             // The files. Nothing hands back from here on.
             let progress = match json_out {
                 true => super::Progress::Off,

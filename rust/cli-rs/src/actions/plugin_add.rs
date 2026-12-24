@@ -22,7 +22,7 @@ use super::plugin::first_arg;
 use super::plugin_write::quoted_name;
 use super::scan::library;
 use super::sidecar::{Reply, call as call_service};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 
 /// `MARKETPLACE_MANIFEST_RELATIVE_PATHS`.
@@ -41,8 +41,8 @@ fn stays_in_folder(name: &str) -> bool {
 
 /// `readCachedMarketplaceJson` for an object: `None` when there is none to read.
 fn read_object(path: &str) -> Option<Map<String, Value>> {
-    let bytes = std::fs::read(path).ok()?;
-    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok()?;
+    let bytes = std::fs::read(path).noted()?;
+    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.noted()?;
     match parsed.to_value()? {
         Value::Object(object) => Some(object),
         _ => None,

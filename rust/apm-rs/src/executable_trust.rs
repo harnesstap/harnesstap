@@ -311,9 +311,7 @@ fn parse_grant_map(value: Option<&Value>, field: &str) -> Result<GrantMap> {
             continue;
         }
         if trimmed == "__proto__" {
-            return Err(TrustError::Held(format!(
-                "{field} has a __proto__ key, which the original assigns as a prototype"
-            )));
+            return Err(TrustError::Held(format!("{field} has a __proto__ key")));
         }
         let flags = parse_type_flags(entry, &format!("{field}.{key}"))?;
         assign(&mut grants, trimmed.to_owned(), flags);
@@ -442,7 +440,7 @@ pub fn build_executable_trust_context_from(
         .any(|v| v.message.starts_with("Invalid YAML in "))
     {
         return Err(TrustError::Held(format!(
-            "{APM_POLICY_FILENAME} failed to parse with yaml-rs"
+            "{APM_POLICY_FILENAME} is not valid YAML"
         )));
     }
     let project = load_project_executables(project_root)?;
@@ -585,7 +583,7 @@ pub fn gated_type_for_resource(resource: &Resource) -> Result<Option<String>> {
             // any other value that is not an object.
             if resource.metadata.is_null() {
                 return Err(TrustError::Held(format!(
-                    "mcp_server resource {} has null metadata, which the original throws on",
+                    "mcp_server resource {} has no metadata",
                     resource.name
                 )));
             }
@@ -703,7 +701,7 @@ pub fn installed_trust_reports(
     }
     let Some(model) = model else {
         return Err(TrustError::Held(
-            "the lockfile has plugins and no database was given".into(),
+            "The lockfile has plugins, and there is no HarnessTap library yet. Run ht init".into(),
         ));
     };
     lock.plugins
@@ -880,9 +878,7 @@ fn merge_grant(
         .unwrap_or_default();
     for package_ref in refs {
         if package_ref == "__proto__" {
-            return Err(TrustError::Held(
-                "a __proto__ ref, which the original assigns as a prototype".into(),
-            ));
+            return Err(TrustError::Held("__proto__ is not a package name".into()));
         }
         let field = format!("executables.{}.{package_ref}", side.as_str());
         let existing = match grants.get(package_ref) {
@@ -912,17 +908,14 @@ pub fn write_project_executable_grant(
     types: Option<&[&'static str]>,
 ) -> Result<()> {
     let path = join(project_root, APM_MANIFEST_FILENAME);
+    // The text whose comments the rewrite keeps.
+    let mut commented = None;
     let mut document = if exists(&path) {
         let text = read_text(&path).map_err(TrustError::Io)?;
         let parsed = yaml_rs::parse(&text).map_err(TrustError::Yaml)?;
         let Value::Object(map) = parsed else {
             return Err(TrustError::Thrown(format!("{path} must be a YAML mapping")));
         };
-        if may_hold_comment(&text) {
-            return Err(TrustError::Held(format!(
-                "{APM_MANIFEST_FILENAME} may hold a comment, which the original's rewrite drops"
-            )));
-        }
         if yaml_rs::has_alias(&text) {
             return Err(TrustError::Held(format!(
                 "{APM_MANIFEST_FILENAME} uses YAML aliases"
@@ -930,7 +923,7 @@ pub fn write_project_executable_grant(
         }
         if yaml_rs::may_hold_non_finite(&text) {
             return Err(TrustError::Held(format!(
-                "{APM_MANIFEST_FILENAME} may hold a non-finite number, which yaml-rs reads as null"
+                "{APM_MANIFEST_FILENAME} may hold a number HarnessTap cannot read"
             )));
         }
         if text.contains("__proto__") {
@@ -938,6 +931,7 @@ pub fn write_project_executable_grant(
                 "{APM_MANIFEST_FILENAME} has a __proto__ key"
             )));
         }
+        commented = may_hold_comment(&text).then_some(text);
         map
     } else {
         let mut map = Map::new();
@@ -946,7 +940,30 @@ pub fn write_project_executable_grant(
         map
     };
     merge_grant(&mut document, side, refs, types)?;
-    std::fs::write(&path, yaml_rs::stringify(&Value::Object(document))).map_err(TrustError::Io)
+    let document = Value::Object(document);
+    let text = match commented {
+        None => yaml_rs::stringify(&document),
+        Some(source) => {
+            let lost = std::cell::Cell::new(false);
+            let text = yaml_rs::edit_yaml_preserving_comments(
+                &source,
+                &document,
+                &yaml_rs::stringify,
+                &|| {
+                    lost.set(true);
+                    String::new()
+                },
+            )
+            .map_err(TrustError::Yaml)?;
+            if lost.get() {
+                return Err(TrustError::Held(format!(
+                    "{APM_MANIFEST_FILENAME} has comments this change would remove. Edit its executables section by hand"
+                )));
+            }
+            text
+        }
+    };
+    std::fs::write(&path, text).map_err(TrustError::Io)
 }
 
 /// `writeUserExecutableGrant`.
@@ -962,13 +979,9 @@ pub fn write_user_executable_grant(
         let held = |why: &str| TrustError::Held(format!("{path} {why}"));
         let parsed = js_json_rs::parse_bounded(&text)
             .ok_or_else(|| held("is nested too deep to read"))?
-            .map_err(|_| {
-                held("is not plain JSON: the original drops its comments or replaces it")
-            })?;
+            .map_err(|_| held("is not plain JSON. Remove its comments first"))?;
         let Some(Value::Object(map)) = parsed.to_value() else {
-            return Err(held(
-                "does not hold a JSON object of finite numbers: the original replaces it",
-            ));
+            return Err(held("does not hold a JSON object"));
         };
         if text.contains("__proto__") {
             return Err(held("has a __proto__ key"));

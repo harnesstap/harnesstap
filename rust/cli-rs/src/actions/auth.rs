@@ -15,8 +15,8 @@ use serde_json::{Map, Value, json};
 use super::mcp::{undriven_lines, visible};
 use super::remote::{settings, with_run};
 use super::{
-    ActionCall, Ctx, Format, Printed, device_prompt, fail, opt_str, output_format, print_json,
-    thrown, uncolored,
+    ActionCall, Ctx, Format, Noted, Printed, device_prompt, fail, opt_str, output_format,
+    print_json, thrown, uncolored,
 };
 
 /// `CLI_ERRORS.notAuthenticated`.
@@ -172,7 +172,7 @@ fn unusable(path: &str) -> String {
 pub(super) fn load_accounts(path: &str) -> Option<Map<String, Value>> {
     let mut store = Map::new();
     if Path::new(path).exists() {
-        let text = std::fs::read(path).ok()?;
+        let text = std::fs::read(path).noted()?;
         if let Ok(value) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&text))? {
             match value.to_value()? {
                 Value::Object(object) => store = object,

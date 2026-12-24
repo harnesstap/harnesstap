@@ -123,7 +123,7 @@ mod tests {
             assert_eq!(home.held("GET", path, ""), Some(404));
             assert_eq!(home.held("post", path, &valid), Some(404));
         }
-        for text in ["name: a # note\n", "name: [\n", "a: &x 1\nb: *x\n"] {
+        for text in ["name: [\n", "a: &x 1\nb: *x\n"] {
             std::fs::write(&manifest, text).unwrap();
             assert_eq!(
                 home.held("POST", "/v1/approve", &valid),
@@ -131,6 +131,11 @@ mod tests {
                 "{text}"
             );
         }
+        // A grant keeps the comments of the manifest.
+        std::fs::write(&manifest, "name: a # note\n").unwrap();
+        assert_eq!(home.call("POST", "/v1/approve", &valid), Some(200));
+        let granted = std::fs::read_to_string(&manifest).unwrap();
+        assert!(granted.starts_with("name: a # note\n") && granted.contains("a/b"));
         std::fs::remove_file(&manifest).unwrap();
         // A switch or an apply may be running. The body is checked first.
         let lock = home.dot().join("profile-apply.lock");

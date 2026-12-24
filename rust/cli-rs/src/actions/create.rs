@@ -23,7 +23,7 @@ use super::resource::{quote_name, wizard};
 use super::scan::library;
 use super::targets::resolve_user_path;
 use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
 };
 use crate::commander::ActionCall;
 
@@ -121,7 +121,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             },
         ));
         let out = match format {
-            Format::Json => print_json(&serde_json::to_value(&plugin).ok()?),
+            Format::Json => print_json(&serde_json::to_value(&plugin).noted()?),
             Format::Human => {
                 let mut out = Printed::styled();
                 out.success(&format!(

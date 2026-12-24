@@ -80,6 +80,16 @@ pub enum ProfileApplyError {
     },
 }
 
+impl std::fmt::Display for ProfileApplyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            ProfileApplyError::Held(message) | ProfileApplyError::Thrown { message, .. } => {
+                f.write_str(message)
+            }
+        }
+    }
+}
+
 type Applied<T> = Result<T, ProfileApplyError>;
 
 fn held(message: impl std::fmt::Display) -> ProfileApplyError {
@@ -657,7 +667,9 @@ pub fn apply_profile(
         ProfileApplyError::Thrown { .. } => Ok(()),
     };
     if claude_settings_only_json_parse_reads(&home, &prepared.files) {
-        return Err(held("over Claude settings that only JSON.parse reads"));
+        return Err(held(
+            "over Claude settings with JSON HarnessTap cannot read",
+        ));
     }
     let removal = |dry_run: bool, snapshot_id: Option<&str>| SafeFileRemovalOptions {
         dry_run,

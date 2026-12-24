@@ -1,0 +1,5 @@
+[
+  "[empty] mirror . --from nope",
+  "[nodb] mirror . --from nope",
+  "[projset] mirror . --from nope"
+]

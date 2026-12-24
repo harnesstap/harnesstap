@@ -40,7 +40,7 @@ fn read_json(path: &str) -> Result<Option<Value>, String> {
                 .any(|m| message.contains(m))
             {
                 Err(format!(
-                    "{HELD_PREFIX}plugin install root check would read {path}, which JSON.parse may read where serde_json fails ({message})"
+                    "{HELD_PREFIX}{path} holds JSON HarnessTap cannot read ({message})"
                 ))
             } else {
                 Ok(None)

@@ -77,7 +77,7 @@ fn assert_home_writable(dir: &str) -> Result<(), String> {
 
 /// `migrateLegacyDefaultProfile`: renames a `default` profile to `global default` when no plugin
 /// has that name. Whether it did.
-fn rename_legacy_default_profile(model: &models_rs::Ctx) -> Result<bool, String> {
+pub fn rename_legacy_default_profile(model: &models_rs::Ctx) -> Result<bool, String> {
     let (old, new) = (LEGACY_DEFAULT_PROFILE_NAME, GLOBAL_DEFAULT_PROFILE_NAME);
     let plugins = plugin_model_rs::list_plugins(model).map_err(|e| e.to_string())?;
     let legacy = plugins

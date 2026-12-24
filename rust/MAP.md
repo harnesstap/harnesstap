@@ -7,6 +7,10 @@ The Desktop web UI stays in Tauri. See [DECISIONS.md](DECISIONS.md).
 Measured state (generated, do not edit): [PORT_MAP.md](PORT_MAP.md), from
 `rust-anything map --write .`. This file is the plan and the claims.
 
+Since ADR-033 every command answers in Rust. Rows below that say "partial", "open" or
+"held" for a command describe how its port went, not what it does now; the cleanup after
+the switch removes them.
+
 ## Decisions
 
 | ADR | Title |

@@ -1,0 +1,5 @@
+[
+  "[\"auth\", \"login\", \"日本語\"]\n  want (1) \"\" \"Error: Connection refused (3 attempts): http://127.0.0.1:9/api/cli/device/code.\\n\"\n  got  (1) \"\" \"Error: Connection refused (1 attempts): http://127.0.0.1:9/api/cli/device/code.\\n\"",
+  "[\"plugin\", \"catalog\", \"bindings\", \"日本語\"]\n  want (1) \"\" \"Error: no such table: plugins.\\n\"\n  got  (1) \"\" \"Error: Plugin not found: 日本語.\\n\"",
+  "[\"resource\", \"sync\", \"日本語\"]\n  want (0) \"✓ Checked 0 resources · 0 updated, 0 unchanged, 0 skipped, 0 stale\\n\" \"\"\n  got  (1) \"\" \"Error: Resource not found: \\\"日本語\\\".\\nRun ht resource list to see your resources.\\n\""
+]

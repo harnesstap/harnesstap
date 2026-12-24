@@ -1,0 +1,5 @@
+[
+  "[empty] environment status --plugins fatal: x\n  want (\"\", \"Error: Couldn't reach that git repository.\\nCheck the URL, or sign in with ht github login if it's private.\\n\", 1)\n  got  (\"\", \"Error: Configured plugin not found: fatal: x.\\n\", 1)",
+  "[nodb] environment status --plugins fatal: x\n  want (\"\", \"Error: Couldn't reach that git repository.\\nCheck the URL, or sign in with ht github login if it's private.\\n\", 1)\n  got  (\"\", \"Error: Configured plugin not found: fatal: x.\\n\", 1)",
+  "[work] environment edit blank --var A=1 --var fatal: x\n  want (\"\", \"Error: Couldn't reach that git repository.\\nCheck the URL, or sign in with ht github login if it's private.\\n\", 1)\n  got  (\"\", \"Error: Invalid --var entry \\\"fatal: x\\\". Expected KEY=VALUE.\\n\", 1)"
+]

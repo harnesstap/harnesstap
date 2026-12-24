@@ -64,9 +64,7 @@ impl PluginSourceScanner for ScannedPluginSources {
 }
 
 fn held_yaml(path: &str, error: &YamlError) -> String {
-    format!(
-        "{HELD_PREFIX}goose would read {path} where this port may not match the original ({error})"
-    )
+    format!("{HELD_PREFIX}goose cannot read {path} ({error})")
 }
 
 /// `a ?? b` over property reads: `null` and a missing key both fall through.

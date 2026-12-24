@@ -8,7 +8,7 @@ use plugin_model_rs::claude_pins::resolve_home_root;
 use serde_json::json;
 
 use super::harness::{ctx as model_ctx, open};
-use super::{Ctx, Format, Printed, fail, output_format, print_json, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
 const ENGINE: &str = "rusqlite";
@@ -24,7 +24,7 @@ pub(super) fn doctor(call: &ActionCall, cli: &Ctx) -> Option<Printed> {
     let db = open(cli.host)?;
     let env = |name: &str| cli.host.var(name);
     let registered = get_harness_preference(&model_ctx(&db, &env))
-        .ok()?
+        .noted()?
         .map(|p| p.registered_harnesses)
         .unwrap_or_default();
     let home = resolve_home_root(&env);

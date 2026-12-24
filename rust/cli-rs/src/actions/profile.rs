@@ -45,8 +45,10 @@ use super::prompt::{self, Asked, confirm, select};
 use super::remote_list::collect;
 use super::resource::{quote_name, wizard};
 use super::sidecar::{Reply, call as request, encoded, with_service};
-use super::table::render_table;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::table::render_styled;
+use super::{
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
+};
 use crate::apply_resolve::resolve_apply_conflict_policy;
 use crate::apply_summary::{ApplyPayload, HostPluginView, SkippedRemoval, apply_payload};
 use crate::commander::ActionCall;
@@ -74,7 +76,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    let profiles = filter_local(list_profile_plugins(&model_ctx(&db, &env)).ok()?, call);
+    let profiles = filter_local(list_profile_plugins(&model_ctx(&db, &env)).noted()?, call);
     let active = active_profile_name(ctx)?;
     let is_active = |name: &str| active.as_deref() == Some(name);
     let remote = match flag("remote").then(|| collect(call, ctx, Some("profile"))) {
@@ -85,7 +87,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let rows = profiles
             .iter()
             .map(|p| {
-                let mut row = serde_json::to_value(p).ok()?;
+                let mut row = serde_json::to_value(p).noted()?;
                 row.as_object_mut()?
                     .insert("active".into(), json!(is_active(&p.name)));
                 Some(row)
@@ -121,12 +123,12 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         &theme,
         &format!("Local profiles ({})", profiles.len()),
     ));
-    out.stdout.push_str(&render_table(
+    out.stdout.push_str(&render_styled(
         [
-            ("NAME", 24),
-            ("VERSION", 12),
-            ("ACTIVE", 8),
-            ("DESCRIPTION", 50),
+            ("NAME", 24, None),
+            ("VERSION", 12, None),
+            ("ACTIVE", 8, None),
+            ("DESCRIPTION", 50, None),
         ],
         &rows,
         None,
@@ -481,9 +483,9 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let mctx = model_ctx(&db, &env);
     let mut warnings = Vec::new();
     let harness = opt_str(call, "harness");
-    let drift = load_global_drift(&mctx, harness, &host.cwd()?, &mut warnings).ok()?;
+    let drift = load_global_drift(&mctx, harness, &host.cwd()?, &mut warnings).noted()?;
     let missing = if full {
-        missing_harness_rows(&mctx, &drift).ok()?
+        missing_harness_rows(&mctx, &drift).noted()?
     } else {
         Vec::new()
     };
@@ -1193,8 +1195,8 @@ impl Sigint {
                 use signal_hook::{consts::SIGINT, flag};
                 let pressed = Arc::new(AtomicBool::new(false));
                 let ends = Arc::new(AtomicBool::new(false));
-                flag::register_conditional_default(SIGINT, ends.clone()).ok()?;
-                flag::register(SIGINT, pressed.clone()).ok()?;
+                flag::register_conditional_default(SIGINT, ends.clone()).noted()?;
+                flag::register(SIGINT, pressed.clone()).noted()?;
                 Some((pressed, ends))
             })
             .as_ref()

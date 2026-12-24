@@ -61,9 +61,9 @@ impl std::fmt::Display for LockError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Invalid(m) | Self::Integrity(m) => f.write_str(m),
-            Self::Yaml(e) => write!(f, "{e:?}"),
+            Self::Yaml(e) => write!(f, "Invalid YAML in the lockfile: {e}"),
             Self::Type(m) => f.write_str(m),
-            Self::Io(e) => write!(f, "{e}"),
+            Self::Io(e) => write!(f, "The lockfile cannot be read or written: {e}"),
             Self::Model(m) | Self::Held(m) => f.write_str(m),
         }
     }

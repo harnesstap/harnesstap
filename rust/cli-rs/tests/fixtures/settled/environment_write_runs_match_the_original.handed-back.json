@@ -1,0 +1,6 @@
+[
+  "[blocked] environment use staging",
+  "[blocked] environment use staging --format json",
+  "[blocked] environment use staging --local",
+  "[blocked] environment use staging --local --format json"
+]

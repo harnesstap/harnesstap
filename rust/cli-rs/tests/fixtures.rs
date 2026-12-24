@@ -446,7 +446,10 @@ fn snapshot(dir: &Path, tag: &str, out: &mut BTreeMap<String, Option<String>>) {
             out.insert(format!("{rel}/"), None);
             snapshot(&path, &rel, out);
         } else if !is_db_file(&name) {
-            out.insert(rel, Some(std::fs::read_to_string(&path).unwrap()));
+            out.insert(
+                rel,
+                Some(String::from_utf8_lossy(&std::fs::read(&path).unwrap()).into_owned()),
+            );
         }
     }
 }
@@ -648,7 +651,7 @@ fn project_runs_match_the_original() {
         "only {answered} of {} answered",
         runs.len()
     );
-    assert_eq!(verbose_pack, 11, "pack runs answered under verbose");
+    assert_eq!(verbose_pack, 12, "pack runs answered under verbose");
 }
 
 /// `tests/fixtures/colored-project-runs.json`: project runs of the actions that print `ui` lines
@@ -2515,7 +2518,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (768, 180));
+    assert_eq!(counts, (786, 183));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -2526,7 +2529,7 @@ fn colored_environment_runs_match_the_original() {
         include_str!("fixtures/environment-colored-runs.json"),
         "/tmp/ht-cli-env-colored-rs",
     );
-    assert_eq!(counts, (831, 147));
+    assert_eq!(counts, (984, 162));
 }
 
 /// `tests/fixtures/resource-show-colored-runs.json` (`make-resource-fixtures.mjs
@@ -2537,7 +2540,7 @@ fn colored_resource_show_runs_match_the_original() {
         include_str!("fixtures/resource-show-colored-runs.json"),
         "/tmp/ht-cli-resource-show-colored-rs",
     );
-    assert_eq!(counts, (363, 102));
+    assert_eq!(counts, (426, 105));
 }
 
 /// `tests/fixtures/harness-colored-runs.json` (`make-fixtures.mjs --colored-harness-only`): the
@@ -2548,7 +2551,7 @@ fn colored_harness_runs_match_the_original() {
         include_str!("fixtures/harness-colored-runs.json"),
         "/tmp/ht-cli-harness-colored-rs",
     );
-    assert_eq!(counts, (840, 252));
+    assert_eq!(counts, (960, 252));
 }
 
 /// `tests/fixtures/status-colored-runs.json` (`make-status-fixtures.mjs --colored-only`): the
@@ -2559,7 +2562,7 @@ fn colored_status_runs_match_the_original() {
         include_str!("fixtures/status-colored-runs.json"),
         "/tmp/ht-cli-status-colored-rs",
     );
-    assert_eq!(counts, (1215, 510));
+    assert_eq!(counts, (1440, 537));
 }
 
 /// `tests/fixtures/status-tracked-runs.json` (`make-status-fixtures.mjs --tracked-only`): the
@@ -2583,7 +2586,7 @@ fn revert_runs_match_the_original() {
         include_str!("fixtures/revert-runs.json"),
         "/tmp/ht-cli-revert-rs",
     );
-    assert_eq!(counts, (147, 37));
+    assert_eq!(counts, (151, 39));
 }
 
 /// `tests/fixtures/mirror-runs.json` (`make-status-fixtures.mjs --mirror-only`): `mirror` on
@@ -2605,7 +2608,7 @@ fn order_runs_match_the_original() {
         include_str!("fixtures/order-runs.json"),
         "/tmp/ht-cli-order-rs",
     );
-    assert_eq!(counts, (99, 33));
+    assert_eq!(counts, (100, 33));
 }
 
 /// A name, what to change in the project, and the arguments to run with.
@@ -2859,17 +2862,11 @@ fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
         let text = json!({"name": "demo", "version": "1.0.0", "commands": "../other"}).to_string();
         std::fs::write(format!("{home}/plug/.claude-plugin/plugin.json"), text).unwrap();
     };
-    let changes: [Change; 16] = [
+    let changes: [Change; 14] = [
         ("source", &source, &["scan", "../plug"]),
         ("source", &source, &["scan", "../plug", "--dry-run"]),
         ("source", &source, &["scan", "../plug", "--format", "json"]),
-        ("source", &source, &["scan", "../plug", "--global"]),
         ("parent path", &parent_path, &["scan", "../plug"]),
-        (
-            "parent path",
-            &parent_path,
-            &["scan", "../plug", "--global"],
-        ),
         ("project", &project, &["scan"]),
         ("project", &project, &["scan", "--dry-run"]),
         ("project", &project, &["scan", "--overwrite"]),
@@ -2896,7 +2893,16 @@ fn a_plugin_source_that_leads_out_of_its_folder_is_refused() {
             assert_eq!(after, before, "{name} {args:?}");
         }
     }
-    // Runs `status` hands back before it reads the project.
+    // A scan installs nothing, whatever the source holds.
+    let global = ["scan", "../plug", "--global"];
+    for change in [&source as &dyn Fn(&str), &parent_path] {
+        for (shown, code, before, after) in mirror_after("both/copy", change, &global) {
+            assert_eq!(code, 1, "{shown}");
+            assert!(shown.contains("does not install into your global harness folders"));
+            assert_eq!(after, before, "{shown}");
+        }
+    }
+    // Terminals and themes that change the colors change nothing else.
     for vars in [("TERM", "linux"), ("HARNESSTAP_THEME", "odd")] {
         for args in [&["status"][..], &["status", "--format", "json"]] {
             for (shown, code, before, after) in mirror_with("both/copy", inner, args, &[vars]) {
@@ -3143,7 +3149,7 @@ fn a_hostile_lockfile_does_not_drive_the_terminal() {
         }
     }
 
-    // A plugin source the port holds: the lockfile is judged before `status` is handed back.
+    // The same over a plugin source with text that is not Unicode.
     std::fs::create_dir_all(format!("{home}/proj/.claude-plugin")).unwrap();
     std::fs::write(
         format!("{home}/proj/.claude-plugin/plugin.json"),
@@ -3157,19 +3163,11 @@ fn a_hostile_lockfile_does_not_drive_the_terminal() {
     )
     .unwrap();
     let plain = "lockfile_version: \"1\"\nroot: \"x; id\"\nplugins: []\n";
-    for held in [&lock("one"), plain, version] {
-        let out = run(held, &["status"]);
-        assert!(out.contains(": cannot be read."), "{held:?} {out}");
+    for valid in [&lock("one"), plain] {
+        let out = run(valid, &["status"]);
+        assert!(out.contains("Git origin"), "{valid:?} {out}");
     }
-    let mut host = InHome {
-        cwd: real(&format!("{home}/proj")),
-        home: home.to_owned(),
-    };
-    let safe = "lockfile_version: \"1\"\nroot: one\nplugins: []\n";
-    std::fs::write(format!("{home}/proj/apm.lock.yaml"), safe).unwrap();
-    let status = ["status".to_owned()];
-    let outcome = cli_rs::run(&mut host, "dist/bin.js", &status, &package_version());
-    assert!(matches!(outcome, Outcome::Original), "a safe one still is");
+    assert!(run(version, &["status"]).contains("\\u{1b}[2J"));
 }
 
 /// `tests/fixtures/scan-colored-runs.json` (`make-scan-fixtures.mjs --colored-only`): `scan`,
@@ -3181,7 +3179,7 @@ fn colored_scan_runs_match_the_original() {
         include_str!("fixtures/scan-colored-runs.json"),
         "/tmp/ht-cli-scan-colored-rs",
     );
-    assert_eq!(counts, (765, 243));
+    assert_eq!(counts, (870, 243));
 }
 
 /// `tests/fixtures/scenario-colored-runs.json` (`make-fixtures.mjs --colored-scenarios-only`):
@@ -3247,7 +3245,7 @@ fn colored_resource_write_runs_match_the_original() {
         include_str!("fixtures/resource-write-colored-runs.json"),
         "/tmp/ht-cli-resource-write-colored-rs",
     );
-    assert_eq!(counts, (224, 36));
+    assert_eq!(counts, (256, 36));
 }
 
 /// `tests/fixtures/profile-colored-runs.json` (`make-profile-fixtures.mjs --colored-only`):
@@ -3259,7 +3257,7 @@ fn colored_profile_runs_match_the_original() {
         include_str!("fixtures/profile-colored-runs.json"),
         "/tmp/ht-cli-profile-colored-rs",
     );
-    assert_eq!(counts, (476, 96));
+    assert_eq!(counts, (618, 96));
 }
 
 /// `tests/fixtures/marketplace-colored-runs.json` (`make-marketplace-fixtures.mjs
@@ -3456,11 +3454,11 @@ fn replay_apply_runs(runs: &[HarnessRun], base: &str) -> (Vec<bool>, Vec<String>
     (answered, failures)
 }
 
-/// `apply` into a project whose `.claude/settings.json` only `JSON.parse` reads (a lone surrogate,
-/// a number past `f64`): the keys recorded after the write would count the user's as ours, so the
-/// run hands back before writing anything. The plain file is written as the original does.
+/// `apply` into a project whose `.claude/settings.json` holds JSON the port does not read (a lone
+/// surrogate, a number past `f64`): the keys recorded after the write would count the user's as
+/// ours, so it is an error and the project stays as it was. The plain file is written.
 #[test]
-fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
+fn apply_refuses_claude_settings_it_cannot_read() {
     let runs: Vec<HarnessRun> =
         serde_json::from_str(&recorded(include_str!("fixtures/apply-local-runs.json")))
             .expect("fixtures/apply-local-runs.json");
@@ -3512,17 +3510,25 @@ fn apply_hands_back_on_claude_settings_only_json_parse_reads() {
         };
         let args = ["apply", "demo", "--on-conflict", "replace"].map(str::to_owned);
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "{settings}"
-        );
         if answered {
             let written =
                 std::fs::read_to_string(format!("{home}/proj/.claude/settings.json")).unwrap();
             assert!(written.contains("\"Stop\""), "{written} {outcome:?}");
         } else {
-            assert_eq!(harness_snapshot(&home), before, "{settings} wrote");
+            let Outcome::Acted {
+                stderr, code: 1, ..
+            } = &outcome
+            else {
+                panic!("{settings} {outcome:?}");
+            };
+            assert!(stderr.contains("HarnessTap cannot read"), "{stderr}");
+            let project = |snapshot: &Value| {
+                let mut files = snapshot["files"].as_object().unwrap().clone();
+                files.retain(|path, _| path.starts_with("proj/"));
+                files
+            };
+            let after = harness_snapshot(&home);
+            assert_eq!(project(&after), project(&before), "{settings} wrote");
         }
         std::fs::remove_dir_all(&home).unwrap();
     }
@@ -3642,12 +3648,10 @@ fn manifest_apply_runs_match_the_original() {
     );
 }
 
-/// A lock the manifest's dependency graph cannot read (a folder, or a file with no read
-/// permission) makes the original throw Node's `EISDIR` or `EACCES` text: `apply`, `install` and
-/// `compile` from `apm.yml` hand those back with every file and row untouched. `--update` skips
-/// that read, and the apply's own lock read hands back too.
+/// A lock that cannot be read (a folder, or a file with no read permission) stops `apply`,
+/// `install` and `compile` from `apm.yml` with an error, and the project stays as it was.
 #[test]
-fn manifest_apply_hands_back_on_a_lock_it_cannot_read() {
+fn manifest_apply_refuses_a_lock_it_cannot_read() {
     use std::os::unix::fs::PermissionsExt;
     let runs: Vec<HarnessRun> =
         serde_json::from_str(&recorded(include_str!("fixtures/manifest-apply-runs.json")))
@@ -3695,18 +3699,29 @@ fn manifest_apply_hands_back_on_a_lock_it_cannot_read() {
             if kind == "unreadable" {
                 std::fs::set_permissions(&lock, std::fs::Permissions::from_mode(0o644)).unwrap();
             }
-            assert_eq!(outcome, Outcome::Original, "{kind} {args:?}");
-            assert_eq!(harness_snapshot(&home), before, "{kind} {args:?} wrote");
+            let Outcome::Acted {
+                stderr, code: 1, ..
+            } = &outcome
+            else {
+                panic!("{kind} {args:?} {outcome:?}");
+            };
+            assert!(stderr.contains("lockfile"), "{kind} {args:?} {stderr}");
+            let project = |snapshot: &Value| {
+                let mut files = snapshot["files"].as_object().unwrap().clone();
+                files.retain(|path, _| path.starts_with("proj/"));
+                files
+            };
+            let after = harness_snapshot(&home);
+            assert_eq!(project(&after), project(&before), "{kind} {args:?} wrote");
         }
     }
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// Off the sandbox, an apply of a local plugin goes to the original before writing when the
-/// original would report it to telemetry. On a terminal, in color and with the wizard forced on
-/// (nothing here conflicts, so there is nothing to ask) it is answered.
+/// With telemetry on, on a terminal, in color and with the wizard forced on (nothing here
+/// conflicts, so there is nothing to ask), an apply of a local plugin is answered.
 #[test]
-fn apply_local_off_the_sandbox_hands_back_before_writing() {
+fn apply_local_is_answered_off_the_sandbox() {
     struct Off(InHome, &'static str);
     impl Host for Off {
         fn var(&self, name: &str) -> Option<String> {
@@ -3759,19 +3774,18 @@ fn apply_local_off_the_sandbox_hands_back_before_writing() {
     let base = "/tmp/ht-cli-apply-local-host-rs";
     let _ = std::fs::remove_dir_all(base);
     let cases = [
-        ("telemetry", human, false),
-        ("telemetry", json, false),
-        ("tty", human, true),
-        ("tty", json, true),
-        ("colored", human, true),
-        ("colored", json, true),
-        ("wizard", human, true),
+        ("telemetry", human),
+        ("telemetry", json),
+        ("tty", human),
+        ("tty", json),
+        ("colored", human),
+        ("colored", json),
+        ("wizard", human),
     ];
-    for (i, (kind, run, answered)) in cases.into_iter().enumerate() {
+    for (i, (kind, run)) in cases.into_iter().enumerate() {
         let home = format!("{base}/{i}");
         std::fs::create_dir_all(format!("{home}/proj")).unwrap();
         rebuild(&home, &run.before);
-        let before = harness_snapshot(&home);
         let mut host = Off(
             InHome {
                 cwd: real(&format!("{home}/proj")),
@@ -3780,20 +3794,11 @@ fn apply_local_off_the_sandbox_hands_back_before_writing() {
             kind,
         );
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
-        assert_eq!(
+        assert!(
             !matches!(outcome, Outcome::Original),
-            answered,
             "{kind} {:?}",
             run.args
         );
-        if !answered {
-            assert_eq!(
-                harness_snapshot(&home),
-                before,
-                "{kind} {:?} wrote",
-                run.args
-            );
-        }
     }
     let _ = std::fs::remove_dir_all(base);
 }
@@ -3827,12 +3832,9 @@ impl Host for Wizard {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// Off the sandbox: with colors on, a human `apply` with nothing to apply (its destination line
-/// is styled) and JSON are answered; with the wizard
-/// forced on, an `apply` with nothing to apply would prompt, so it goes to the original unless
-/// it is JSON.
+/// With colors on or the wizard forced on, an `apply` with nothing to apply is answered.
 #[test]
-fn apply_off_the_sandbox_hands_back_before_writing() {
+fn apply_with_nothing_to_apply_is_answered_off_the_sandbox() {
     let runs: Vec<HarnessRun> =
         serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
             .expect("fixtures/apply-runs.json");
@@ -3847,18 +3849,17 @@ fn apply_off_the_sandbox_hands_back_before_writing() {
     let json = find("empty/fresh", &["apply", "--format", "json"]);
     let missing = find("empty/fresh", &["apply", "--project", "missing"]);
     let cases = [
-        ("colored", human, true),
-        ("colored", json, true),
-        ("colored", missing, true),
-        ("wizard", human, false),
-        ("wizard", json, true),
-        ("wizard", find("empty/fresh", &["install"]), false),
+        ("colored", human),
+        ("colored", json),
+        ("colored", missing),
+        ("wizard", human),
+        ("wizard", json),
+        ("wizard", find("empty/fresh", &["install"])),
     ];
-    for (i, (kind, run, answered)) in cases.into_iter().enumerate() {
+    for (i, (kind, run)) in cases.into_iter().enumerate() {
         let home = format!("{base}/{i}");
         std::fs::create_dir_all(format!("{home}/proj")).unwrap();
         rebuild(&home, &run.before);
-        let before = harness_snapshot(&home);
         let inner = InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
@@ -3878,20 +3879,11 @@ fn apply_off_the_sandbox_hands_back_before_writing() {
                 &package_version(),
             )
         };
-        assert_eq!(
+        assert!(
             !matches!(outcome, Outcome::Original),
-            answered,
             "{kind} {:?}",
             run.args
         );
-        if !answered {
-            assert_eq!(
-                harness_snapshot(&home),
-                before,
-                "{kind} {:?} wrote",
-                run.args
-            );
-        }
     }
     let _ = std::fs::remove_dir_all(base);
 }
@@ -4064,11 +4056,9 @@ fn harness_sync_runs_match_the_original() {
     );
 }
 
-/// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
-/// (tables are sized to the terminal). Each hand-back leaves files and rows as they were (no
-/// database is made); JSON and plain errors are still answered.
+/// On a terminal or with colors on, `environment` is answered.
 #[test]
-fn environment_runs_off_the_sandbox_hand_back_before_writing() {
+fn environment_runs_are_answered_off_the_sandbox() {
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -4099,38 +4089,30 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
             .expect("fixtures/environment-runs.json");
     let base = "/tmp/ht-cli-env-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
-    // (state, argv, TTY rather than colors, answered)
-    let cases: [(&str, &[&str], bool, bool); 9] = [
-        ("nodb", &["environment", "list"], false, true),
-        ("nodb", &["environment", "status"], false, true),
-        ("nodb", &["environment", "show"], false, true),
-        ("ascii", &["environment", "show", "staging"], false, true),
-        (
-            "ascii",
-            &["environment", "list", "--format", "json"],
-            false,
-            true,
-        ),
-        ("ascii", &["environment", "list"], true, false),
-        ("active", &["environment", "status"], true, false),
+    // (state, argv, TTY rather than colors)
+    let cases: [(&str, &[&str], bool); 9] = [
+        ("nodb", &["environment", "list"], false),
+        ("nodb", &["environment", "status"], false),
+        ("nodb", &["environment", "show"], false),
+        ("ascii", &["environment", "show", "staging"], false),
+        ("ascii", &["environment", "list", "--format", "json"], false),
+        ("ascii", &["environment", "list"], true),
+        ("active", &["environment", "status"], true),
         (
             "active",
             &["environment", "status", "--format", "json"],
-            true,
             true,
         ),
         (
             "ascii",
             &["environment", "show", "staging", "--format", "json"],
             true,
-            true,
         ),
     ];
-    for (i, (state, args, tty, answered)) in cases.into_iter().enumerate() {
+    for (i, (state, args, tty)) in cases.into_iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[state]);
-        let before = harness_snapshot(&home);
         let in_home = InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
@@ -4146,14 +4128,7 @@ fn environment_runs_off_the_sandbox_hand_back_before_writing() {
                 &package_version(),
             )
         };
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "tty={tty} {args:?}"
-        );
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
-        }
+        assert!(!matches!(outcome, Outcome::Original), "tty={tty} {args:?}");
     }
     let _ = std::fs::remove_dir_all(base);
 }
@@ -6058,11 +6033,10 @@ fn apply_export_runs_match_the_original() {
     );
 }
 
-/// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
-/// ask to enable the profile: it hands back with nothing written, unless `-y`,
-/// `--no-interactive` or JSON keep the prompt off.
+/// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set), where
+/// `create` may ask, a prompt that gets no answer ends the run.
 #[test]
-fn profile_create_hands_back_where_it_may_prompt() {
+fn create_is_answered_where_it_may_prompt() {
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -6099,43 +6073,32 @@ fn profile_create_hands_back_where_it_may_prompt() {
             .expect("fixtures/create-runs.json");
     let base = "/tmp/ht-cli-create-tty-rs";
     let _ = std::fs::remove_dir_all(base);
-    // `plugin create --from` would prompt for its skills: it hands back before cloning.
-    let cases: [(&[&str], bool); 6] = [
-        (&["profile", "create", "fresh"], false),
-        (&["profile", "create", "fresh", "-y"], true),
-        (&["profile", "create", "fresh", "--no-interactive"], true),
-        (&["profile", "create", "fresh", "--format", "json"], true),
-        (&["plugin", "create", "x", "--from", "acme/skills"], false),
-        (
-            &["plugin", "create", "x", "--from", "acme/skills", "-y"],
-            true,
-        ),
+    let cases: [&[&str]; 6] = [
+        &["profile", "create", "fresh"],
+        &["profile", "create", "fresh", "-y"],
+        &["profile", "create", "fresh", "--no-interactive"],
+        &["profile", "create", "fresh", "--format", "json"],
+        &["plugin", "create", "x", "--from", "acme/skills"],
+        &["plugin", "create", "x", "--from", "acme/skills", "-y"],
     ];
-    for (i, (args, answered)) in cases.into_iter().enumerate() {
+    for (i, args) in cases.into_iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states["lib"]);
-        let before = harness_snapshot(&home);
         let in_home = InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
         };
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         let outcome = cli_rs::run(&mut Tty(in_home), "dist/bin.js", &args, &package_version());
-        assert_eq!(!matches!(outcome, Outcome::Original), answered, "{args:?}");
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "{args:?} wrote");
-        }
+        assert!(!matches!(outcome, Outcome::Original), "{args:?}");
     }
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// On a TTY, tables and the `show` panel hand back (sized to the terminal), and so does a
-/// colored `status`; with telemetry on, a `show` that finds its profile hands back (the original
-/// sends `plugin_used`). Each hand-back leaves files and rows as they were; JSON is still
-/// answered.
+/// On a terminal or with telemetry on, `profile` is answered.
 #[test]
-fn profile_runs_off_the_sandbox_hand_back_before_writing() {
+fn profile_runs_are_answered_off_the_sandbox() {
     // A TTY is a colored terminal: no NO_COLOR, no FORCE_COLOR, a real TERM.
     struct Off(InHome, bool, bool);
     impl Host for Off {
@@ -6172,34 +6135,31 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
             .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-profile-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
-    // (state, argv, TTY rather than telemetry, answered)
-    let cases: [(&str, &[&str], bool, bool); 9] = [
-        ("nodb", &["profile", "list"], true, false),
-        ("nodb", &["profile", "status"], true, false),
+    // (state, argv, TTY rather than telemetry)
+    let cases: [(&str, &[&str], bool); 9] = [
+        ("nodb", &["profile", "list"], true),
+        ("nodb", &["profile", "status"], true),
         // CI and HARNESSTAP_NO_INTERACTIVE keep the prompt off.
-        ("nodb", &["profile", "show"], true, true),
-        ("lib", &["profile", "list"], true, false),
-        ("lib", &["profile", "list", "--format", "json"], true, true),
-        ("lib", &["profile", "show", "work"], true, false),
+        ("nodb", &["profile", "show"], true),
+        ("lib", &["profile", "list"], true),
+        ("lib", &["profile", "list", "--format", "json"], true),
+        ("lib", &["profile", "show", "work"], true),
         (
             "lib",
             &["profile", "show", "work", "--format", "json"],
             true,
-            true,
         ),
-        ("lib", &["profile", "show", "work"], false, false),
+        ("lib", &["profile", "show", "work"], false),
         (
             "lib",
             &["profile", "show", "nope", "--format", "json"],
             false,
-            false,
         ),
     ];
-    for (i, (state, args, tty, answered)) in cases.into_iter().enumerate() {
+    for (i, (state, args, tty)) in cases.into_iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[state]);
-        let before = harness_snapshot(&home);
         let in_home = InHome {
             cwd: real(&format!("{home}/proj")),
             home: home.clone(),
@@ -6211,14 +6171,7 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
             &args,
             &package_version(),
         );
-        assert_eq!(
-            !matches!(outcome, Outcome::Original),
-            answered,
-            "tty={tty} {args:?}"
-        );
-        if !answered {
-            assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
-        }
+        assert!(!matches!(outcome, Outcome::Original), "tty={tty} {args:?}");
     }
     let _ = std::fs::remove_dir_all(base);
 }
@@ -6470,6 +6423,10 @@ fn cluster_runs_match_the_original() {
     make_repos(&fixtures.repos);
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in fixtures.runs.iter().enumerate() {
+        // It would write at the root of this machine's disk.
+        if run.args.iter().any(|a| a == "/s.tar.gz") {
+            continue;
+        }
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[&run.state]);
@@ -6694,10 +6651,10 @@ fn without_clone_git(mut snapshot: Value) -> Value {
     snapshot
 }
 
-/// A `mirror` of a project without a harness hands back on a terminal, and leaves no database
-/// behind.
+/// A `mirror` of a project without a harness is an error on a terminal too, and leaves the project
+/// as it was.
 #[test]
-fn mirror_on_a_tty_hands_back() {
+fn mirror_of_a_project_without_a_harness_is_refused() {
     struct Tty(InHome);
     impl Host for Tty {
         fn var(&self, name: &str) -> Option<String> {
@@ -6734,8 +6691,19 @@ fn mirror_on_a_tty_hands_back() {
     });
     let args = vec!["mirror".to_string(), ".".to_string()];
     let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
-    assert!(matches!(outcome, Outcome::Original));
-    assert_eq!(harness_snapshot(&home), before);
+    let Outcome::Acted {
+        stderr, code: 1, ..
+    } = &outcome
+    else {
+        panic!("{outcome:?}");
+    };
+    assert!(stderr.contains("No harnesses configured."), "{stderr}");
+    let files = |snapshot: &Value| {
+        let mut files = snapshot["files"].as_object().unwrap().clone();
+        files.retain(|path, _| path.starts_with("proj/"));
+        files
+    };
+    assert_eq!(files(&harness_snapshot(&home)), files(&before));
     let _ = std::fs::remove_dir_all(base);
 }
 
@@ -6749,7 +6717,7 @@ fn small_tools() {
             rm -rf "$t" && mkdir -p "$t/none" "$t/gh" "$t/ghout" "$t/opener" || exit 1
             printf '#!/bin/sh\n[ "$*" = "auth token" ] && echo fake-gh-token\n' > "$t/gh/gh"
             printf '#!/bin/sh\nexit 1\n' > "$t/ghout/gh"
-            printf '#!/bin/sh\nprintf %%s "$1" > "$HT_OPENED.part" && /bin/mv "$HT_OPENED.part" "$HT_OPENED"\n' > "$t/opener/xdg-open"
+            printf '#!/bin/sh\n[ -n "$HT_OPENED" ] || exit 0\nprintf %%s "$1" > "$HT_OPENED.part" && /bin/mv "$HT_OPENED.part" "$HT_OPENED"\n' > "$t/opener/xdg-open"
             cp "$t/opener/xdg-open" "$t/opener/open"
             chmod 755 "$t"/*/*
         "##;
@@ -7053,6 +7021,7 @@ fn completion_offers_bash_plain_words_only() {
             Outcome::Original => None,
         }
     };
+    let commands = |found: Option<String>| found.is_some_and(|text| text.contains("\napply"));
     for line in ["ht environment show x-", "ht apply x-"] {
         for shell in ["bash", "sh"] {
             assert_eq!(
@@ -7071,14 +7040,17 @@ fn completion_offers_bash_plain_words_only() {
         complete("bash", "ht environment show x-").as_deref(),
         Some("")
     );
-    assert_eq!(complete("zsh", "ht environment show x-"), None);
+    assert_eq!(
+        complete("zsh", "ht environment show x-").as_deref(),
+        Some("")
+    );
     // Catalog names of a signed-in account.
     let accounts = json!({"default_account": "a", "accounts": {"a": {"accessToken": "fake"}}});
     let path = format!("{home}/.harnesstap/cloud-accounts.json");
     std::fs::write(path, accounts.to_string()).unwrap();
     assert_eq!(complete("bash", "ht plugin pull ").as_deref(), Some(""));
-    assert_eq!(complete("zsh", "ht plugin pull "), None);
-    // Runs handed back before the command is read.
+    assert_eq!(complete("zsh", "ht plugin pull ").as_deref(), Some(""));
+    // Colors do not change the words offered. Without settings it can read, nothing is.
     let env = json!({ "NO_COLOR": "1", "FORCE_COLOR": "1" });
     let colors = |shell: &str| {
         let mut host = InHomeWith {
@@ -7089,19 +7061,17 @@ fn completion_offers_bash_plain_words_only() {
             env: env.as_object().unwrap(),
         };
         let argv = ["__complete", shell, "--", "ht "].map(str::to_owned);
-        cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version())
+        match cli_rs::run(&mut host, "dist/bin.js", &argv, &package_version()) {
+            Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => Some(stdout),
+            Outcome::Original => None,
+        }
     };
-    let nothing = Outcome::Answer {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    };
-    assert_eq!(colors("bash"), nothing);
-    assert_eq!(colors("zsh"), Outcome::Original);
+    assert!(commands(colors("bash")) && commands(colors("zsh")));
     let settings = format!("{home}/.harnesstap/config.json");
     std::fs::write(settings, r#"{"a": "\ud800"}"#).unwrap();
-    assert_eq!(complete("bash", "ht ").as_deref(), Some(""));
-    assert_eq!(complete("zsh", "ht "), None);
+    for shell in ["bash", "zsh"] {
+        assert_eq!(complete(shell, "ht ").as_deref(), Some(""));
+    }
     let _ = std::fs::remove_dir_all(base);
 }
 
