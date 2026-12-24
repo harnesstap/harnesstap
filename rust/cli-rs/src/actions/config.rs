@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use super::mcp::{undriven, undriven_lines};
 use super::prompt::{Asked, select};
 use super::table::render_table;
-use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json, uncolored};
+use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 
 const MISSING_PROJECT_CONFIG_MESSAGE: &str =
@@ -350,7 +350,6 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return None;
     }
 
-    let themed = matches!(format, Format::Human) && uncolored();
     let report = |result: Result<(String, String, Vec<String>), String>| match (result, &format) {
         (Ok((path, default, names)), Format::Json) => print_json(&json!({
             "config_path": path,
@@ -378,9 +377,6 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     // getDb on a missing database creates it, and the first query finds no table.
     let db_path = db_rs::paths::db_path(ctx);
     if !Path::new(&db_path).exists() {
-        if !ctx.answers(themed) {
-            return None;
-        }
         let db = db_rs::connection::open(ctx).noted()?;
         let error = plugin_model_rs::list_plugins(&models_ctx(&db, ctx)).err()?;
         return Some(report(Err(error)));
@@ -390,7 +386,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     rename_legacy_profile(&mctx, &db_rs::paths::harnesstap_dir(ctx)).noted()?;
     let plugins = match plugin_model_rs::list_plugins(&mctx) {
         Ok(p) => p,
-        Err(e) => return ctx.answers(themed).then(|| report(Err(e))),
+        Err(e) => return Some(report(Err(e))),
     };
     let is_profile = |p: &plugin_model_rs::Plugin| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
     let mut available: Vec<String> = plugins
@@ -466,9 +462,6 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         }
     })();
 
-    if !ctx.answers(themed) {
-        return None;
-    }
     // A write the checks above did not foresee fails: the original runs and meets it again.
     if create_profile {
         let input = plugin_model_rs::CreatePluginInput {

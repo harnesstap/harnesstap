@@ -1,5 +1,5 @@
 /**
- * Mirror of `src/copy/plurals.ts` for Desktop (W3-2 / PR-D4).
+ * Mirror of the CLI plural rules for Desktop (W3-2 / PR-D4).
  * Keep this file in sync with the CLI helper.
  */
 

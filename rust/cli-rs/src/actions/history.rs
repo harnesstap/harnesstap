@@ -26,7 +26,7 @@ use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
 use super::table::render_table;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json};
 use crate::apply_summary::DRY_RUN_NOTHING_CHANGED;
 use crate::commander::ActionCall;
 
@@ -82,7 +82,7 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 table(&snapshots, show_id, &Clock::now(host)?)?
             }
         };
-        ctx.answers(out.themed).then_some(out)
+        Some(out)
     })
     .or_else(|| match format {
         Format::Json => None,
@@ -196,7 +196,7 @@ pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json_out = matches!(format, Format::Json);
     let held = || refusal(ctx, id, json_out);
     // Before the first write: once it wrote, the answer stays here.
-    if is_folder_backup(ctx, id) != Some(false) || !ctx.answers(!json_out && uncolored()) {
+    if is_folder_backup(ctx, id) != Some(false) {
         return held();
     }
     let flag = |name: &str| call.opts().get(name).is_some_and(emit_rs::js::truthy);

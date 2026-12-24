@@ -29,9 +29,7 @@ use super::scan::library;
 use super::table::render_table;
 use ui_rs::{render_kv, render_subheader};
 
-use super::{
-    Ctx, Format, Noted, Printed, opt_str, output_format, print_json, theme, thrown, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
@@ -158,10 +156,6 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     let format = output_format(call);
-    let human = !matches!(format, Ok(Format::Json));
-    if !ctx.answers(human && uncolored()) {
-        return None;
-    }
     let seed = opts.get("defaultProfile") != Some(&Value::Bool(false));
     let env = |name: &str| host.var(name);
     let cwd = host.cwd()?;

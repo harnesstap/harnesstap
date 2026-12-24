@@ -12,7 +12,7 @@ use models_rs::{Ctx as ModelCtx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::mcp::undriven_lines;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown, uncolored};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown};
 use crate::commander::ActionCall;
 
 /// What an error the service returns prints.
@@ -155,9 +155,6 @@ pub(super) fn approve(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return Some(fail(&format!("Use only one of {}", flags.join(", ")), &[]));
     }
     let human = matches!(format, Format::Human);
-    if !ctx.answers(human && uncolored()) {
-        return None;
-    }
     let (context, reports) = match load(ctx, &root) {
         Ok(loaded) => loaded,
         Err(printed) => return printed,
@@ -255,9 +252,6 @@ pub(super) fn deny(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             &["ht deny owner/repo", "ht deny --user owner/repo"],
         ));
     }
-    if !ctx.answers(matches!(format, Format::Human) && uncolored()) {
-        return None;
-    }
     write_grant(
         ctx,
         format,
@@ -309,9 +303,6 @@ pub(super) fn explain(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let package_ref = call.args.first().and_then(Value::as_str)?;
     let root = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
     let human = matches!(format, Format::Human);
-    if !ctx.answers(human && uncolored()) {
-        return None;
-    }
     let (context, installed) = match load(ctx, &root) {
         Ok(loaded) => loaded,
         Err(printed) => return printed,

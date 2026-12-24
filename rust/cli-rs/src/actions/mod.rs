@@ -140,16 +140,9 @@ pub struct Ctx<'a> {
     pub host: &'a dyn Host,
     /// argv without the program (`process.argv.slice(2)`).
     pub args: &'a [String],
-    /// Whether `lib.rs` prints an outcome (see [`Shown`]).
-    pub shown: Shown<'a>,
 }
 
 impl Ctx<'_> {
-    /// Whether `lib.rs` prints an outcome, so its side effects may happen.
-    pub fn answers(&self, themed: bool) -> bool {
-        (self.shown)(0, themed)
-    }
-
     /// Whether what `createProgress` draws here is known: always off a terminal, else a colored
     /// or plain run of known width, not on the Linux console (ora has other symbols for it).
     pub fn draws_progress(&self) -> bool {
@@ -249,21 +242,12 @@ impl Printed {
     }
 }
 
-/// Whether `lib.rs` prints an output with this exit code and theming. An action with side
-/// effects checks it for its success before it writes anything.
-pub type Shown<'a> = &'a dyn Fn(u8, bool) -> bool;
-
 /// Runs the action at `call.path`, or `None` when it is not ported. A run about to be handed back
 /// after it refused a plugin source ends with that error instead (ADR-028).
-pub fn run(
-    call: &ActionCall,
-    host: &mut dyn Host,
-    args: &[String],
-    shown: Shown,
-) -> Option<Printed> {
+pub fn run(call: &ActionCall, host: &mut dyn Host, args: &[String]) -> Option<Printed> {
     take_refusal();
     UNANSWERED.take();
-    let next = ask::fill(call, &Ctx { host, args, shown });
+    let next = ask::fill(call, &Ctx { host, args });
     let mut args = args.to_vec();
     let asked = match next {
         None => None,
@@ -275,20 +259,14 @@ pub fn run(
             Some(call)
         }
     };
-    let printed = answer(asked.as_ref().unwrap_or(call), host, &args, shown);
+    let printed = answer(asked.as_ref().unwrap_or(call), host, &args);
     let Some(refusal) = take_refusal() else {
         return printed.or_else(|| output_format(call).err());
     };
-    let answered = printed.filter(|out| shown(out.code, out.themed));
-    Some(answered.unwrap_or_else(|| thrown(&mcp::visible(&refusal))))
+    Some(printed.unwrap_or_else(|| thrown(&mcp::visible(&refusal))))
 }
 
-fn answer(
-    call: &ActionCall,
-    host: &mut dyn Host,
-    args: &[String],
-    shown: Shown,
-) -> Option<Printed> {
+fn answer(call: &ActionCall, host: &mut dyn Host, args: &[String]) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
     if let ["plugin", command] = path[..]
         && let Err(refusal) = output_format(call)
@@ -299,169 +277,153 @@ fn answer(
     match path.as_slice() {
         ["help"] => Some(help::help(call, &crate::help_theme(host, args))),
         ["help", "scenario"] => Some(help::scenario(call)),
-        ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
-        ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
-        ["config", "init"] => config::init(call, &Ctx { host, args, shown }),
-        ["lock", "export"] => lock::export(call, &Ctx { host, args, shown }),
-        ["targets"] => targets::targets(call, host, shown),
-        ["pack"] => pack::pack(call, &Ctx { host, args, shown }),
-        ["apply"] => apply::apply(call, &Ctx { host, args, shown }),
-        ["install"] => apply::install(call, &Ctx { host, args, shown }),
-        ["compile"] => apply::compile(call, &Ctx { host, args, shown }),
-        ["add"] => init::add(call, &Ctx { host, args, shown }),
-        ["mirror"] => mirror::mirror(call, &Ctx { host, args, shown }),
-        ["migrate", "export"] => migrate::export(call, &Ctx { host, args, shown }),
-        ["migrate", "import"] => migrate::import(call, &Ctx { host, args, shown }),
-        ["migrate", "resolve-order"] => migrate::resolve_order(call, &Ctx { host, args, shown }),
+        ["config", "show"] => config::show(call, &Ctx { host, args }),
+        ["config", "validate"] => config::validate(call, &Ctx { host, args }),
+        ["config", "init"] => config::init(call, &Ctx { host, args }),
+        ["lock", "export"] => lock::export(call, &Ctx { host, args }),
+        ["targets"] => targets::targets(call, host),
+        ["pack"] => pack::pack(call, &Ctx { host, args }),
+        ["apply"] => apply::apply(call, &Ctx { host, args }),
+        ["install"] => apply::install(call, &Ctx { host, args }),
+        ["compile"] => apply::compile(call, &Ctx { host, args }),
+        ["add"] => init::add(call, &Ctx { host, args }),
+        ["mirror"] => mirror::mirror(call, &Ctx { host, args }),
+        ["migrate", "export"] => migrate::export(call, &Ctx { host, args }),
+        ["migrate", "import"] => migrate::import(call, &Ctx { host, args }),
+        ["migrate", "resolve-order"] => migrate::resolve_order(call, &Ctx { host, args }),
         ["resource", "sync"] => {
-            with_selector_notices(false, || resource::sync(call, &Ctx { host, args, shown }))
+            with_selector_notices(false, || resource::sync(call, &Ctx { host, args }))
         }
-        ["audit"] => audit::audit(call, &Ctx { host, args, shown }),
-        ["approve"] => trust::approve(call, &Ctx { host, args, shown }),
-        ["deny"] => trust::deny(call, &Ctx { host, args, shown }),
-        ["policy", "explain"] => trust::explain(call, &Ctx { host, args, shown }),
-        ["resource", "list"] => resource::list(call, &Ctx { host, args, shown }),
-        ["resource", "show"] => with_selector_notices(true, || {
-            resource_show::show(call, &Ctx { host, args, shown })
-        }),
+        ["audit"] => audit::audit(call, &Ctx { host, args }),
+        ["approve"] => trust::approve(call, &Ctx { host, args }),
+        ["deny"] => trust::deny(call, &Ctx { host, args }),
+        ["policy", "explain"] => trust::explain(call, &Ctx { host, args }),
+        ["resource", "list"] => resource::list(call, &Ctx { host, args }),
+        ["resource", "show"] => {
+            with_selector_notices(true, || resource_show::show(call, &Ctx { host, args }))
+        }
         ["resource", "delete"] => {
-            with_selector_notices(true, || resource::delete(call, &Ctx { host, args, shown }))
+            with_selector_notices(true, || resource::delete(call, &Ctx { host, args }))
         }
         ["resource", "scope"] => {
-            with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
+            with_selector_notices(true, || resource::scope(call, &Ctx { host, args }))
         }
-        ["resource", "directories", "list"] => directories::list(call, &Ctx { host, args, shown }),
-        ["resource", "directories", "add"] => directories::add(call, &Ctx { host, args, shown }),
-        ["resource", "directories", "remove"] => {
-            directories::remove(call, &Ctx { host, args, shown })
-        }
-        ["resource", "directories", "rescan"] => {
-            directories::rescan(call, &Ctx { host, args, shown })
-        }
+        ["resource", "directories", "list"] => directories::list(call, &Ctx { host, args }),
+        ["resource", "directories", "add"] => directories::add(call, &Ctx { host, args }),
+        ["resource", "directories", "remove"] => directories::remove(call, &Ctx { host, args }),
+        ["resource", "directories", "rescan"] => directories::rescan(call, &Ctx { host, args }),
         ["profile", "add-resource"] => with_selector_notices(true, || {
-            profile_live::add_resource(call, &Ctx { host, args, shown })
+            profile_live::add_resource(call, &Ctx { host, args })
         }),
         ["profile", "commit-resource"] => with_selector_notices(true, || {
-            profile_live::commit_resource(call, &Ctx { host, args, shown })
+            profile_live::commit_resource(call, &Ctx { host, args })
         }),
         ["profile", "remove-resource"] => with_selector_notices(true, || {
-            profile_live::remove_resource(call, &Ctx { host, args, shown })
+            profile_live::remove_resource(call, &Ctx { host, args })
         }),
         ["profile", "add-all-resources"] => {
-            profile_live::add_all_resources(call, &Ctx { host, args, shown })
+            profile_live::add_all_resources(call, &Ctx { host, args })
         }
-        ["profile", "restore-file"] => profile_live::restore_file(call, &Ctx { host, args, shown }),
-        ["profile", "file-diff"] => profile_live::file_diff(call, &Ctx { host, args, shown }),
-        ["profile", "duplicate"] => profile_copy::duplicate(call, &Ctx { host, args, shown }),
-        ["profile", "detach"] => profile_copy::detach(call, &Ctx { host, args, shown }),
-        ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
+        ["profile", "restore-file"] => profile_live::restore_file(call, &Ctx { host, args }),
+        ["profile", "file-diff"] => profile_live::file_diff(call, &Ctx { host, args }),
+        ["profile", "duplicate"] => profile_copy::duplicate(call, &Ctx { host, args }),
+        ["profile", "detach"] => profile_copy::detach(call, &Ctx { host, args }),
+        ["__complete"] => completion::complete(call, &Ctx { host, args }),
         ["init", "completion"] => Some(completion::script(call)),
-        ["init"] => init::init(call, &Ctx { host, args, shown }),
-        ["scan"] => scan::scan(call, &Ctx { host, args, shown }),
-        ["plugin", "list"] => plugin::list(call, &Ctx { host, args, shown }),
-        ["plugin", "show"] => plugin::show(call, &Ctx { host, args, shown }),
-        ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
-        ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
-        ["plugin", "search"] => marketplace::search(call, &Ctx { host, args, shown }),
-        ["plugin", "check"] => plugin_origin::check(call, &Ctx { host, args, shown }),
-        ["plugin", "update"] => plugin_origin::update(call, &Ctx { host, args, shown }),
-        ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
-        ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args, shown }),
-        ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args, shown }),
-        ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
-        ["plugin", "publish"] => plugin_publish::publish(call, &Ctx { host, args, shown }),
-        ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
-        ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
-        ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args, shown }),
-        ["plugin", "rollback"] => plugin_write::rollback(call, &Ctx { host, args, shown }),
-        ["plugin", "diff"] => plugin_check::diff(call, &Ctx { host, args, shown }),
-        ["plugin", "validate"] => plugin_validate::validate(call, &Ctx { host, args, shown }),
+        ["init"] => init::init(call, &Ctx { host, args }),
+        ["scan"] => scan::scan(call, &Ctx { host, args }),
+        ["plugin", "list"] => plugin::list(call, &Ctx { host, args }),
+        ["plugin", "show"] => plugin::show(call, &Ctx { host, args }),
+        ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args }),
+        ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args }),
+        ["plugin", "search"] => marketplace::search(call, &Ctx { host, args }),
+        ["plugin", "check"] => plugin_origin::check(call, &Ctx { host, args }),
+        ["plugin", "update"] => plugin_origin::update(call, &Ctx { host, args }),
+        ["plugin", "why"] => plugin::why(call, &Ctx { host, args }),
+        ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args }),
+        ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args }),
+        ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args }),
+        ["plugin", "publish"] => plugin_publish::publish(call, &Ctx { host, args }),
+        ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args }),
+        ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args }),
+        ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args }),
+        ["plugin", "rollback"] => plugin_write::rollback(call, &Ctx { host, args }),
+        ["plugin", "diff"] => plugin_check::diff(call, &Ctx { host, args }),
+        ["plugin", "validate"] => plugin_validate::validate(call, &Ctx { host, args }),
         ["plugin", "validate-package"] => {
-            plugin_validate::validate_package(call, &Ctx { host, args, shown })
+            plugin_validate::validate_package(call, &Ctx { host, args })
         }
-        ["plugin", "publish", "plan"] => plugin_publish::plan(call, &Ctx { host, args, shown }),
-        ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
-        ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
-        ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
-        ["profile", "create"] => profile_create::profile_create(call, &Ctx { host, args, shown }),
-        ["profile", "delete"] => profile_create::profile_delete(call, &Ctx { host, args, shown }),
-        ["history"] => history::history(call, &Ctx { host, args, shown }),
-        ["revert"] => history::revert(call, &Ctx { host, args, shown }),
-        ["status"] => status::status(call, &Ctx { host, args, shown }),
-        ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
-        ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
-        ["environment", "status"] => environment::status(call, &Ctx { host, args, shown }),
-        ["marketplace", "add"] => marketplace_edit::add(call, &Ctx { host, args, shown }),
-        ["marketplace", "remove"] => marketplace_edit::remove(call, &Ctx { host, args, shown }),
-        ["marketplace", "list"] => marketplace::list(call, &Ctx { host, args, shown }),
-        ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args, shown }),
-        ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),
-        ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
-        ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args, shown }, true),
-        ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
-        ["profile", "preview"] => profile_preview::preview(call, &Ctx { host, args, shown }),
-        ["profile", "stash"] => profile_stash::push(call, &Ctx { host, args, shown }),
-        ["profile", "stash", "list"] => profile_stash::list(call, &Ctx { host, args, shown }),
-        ["profile", "stash", "pop"] => {
-            profile_stash::restore(call, &Ctx { host, args, shown }, true)
-        }
-        ["profile", "stash", "apply"] => {
-            profile_stash::restore(call, &Ctx { host, args, shown }, false)
-        }
-        ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
-        ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args, shown }),
-        ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
-        ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args, shown }),
-        ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args, shown }),
-        ["plugin", "catalog", "connect"] => {
-            plugin_catalog::connect(call, &Ctx { host, args, shown })
-        }
+        ["plugin", "publish", "plan"] => plugin_publish::plan(call, &Ctx { host, args }),
+        ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args }),
+        ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args }),
+        ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args }),
+        ["profile", "create"] => profile_create::profile_create(call, &Ctx { host, args }),
+        ["profile", "delete"] => profile_create::profile_delete(call, &Ctx { host, args }),
+        ["history"] => history::history(call, &Ctx { host, args }),
+        ["revert"] => history::revert(call, &Ctx { host, args }),
+        ["status"] => status::status(call, &Ctx { host, args }),
+        ["environment", "list"] => environment::list(call, &Ctx { host, args }),
+        ["environment", "show"] => environment::show(call, &Ctx { host, args }),
+        ["environment", "status"] => environment::status(call, &Ctx { host, args }),
+        ["marketplace", "add"] => marketplace_edit::add(call, &Ctx { host, args }),
+        ["marketplace", "remove"] => marketplace_edit::remove(call, &Ctx { host, args }),
+        ["marketplace", "list"] => marketplace::list(call, &Ctx { host, args }),
+        ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args }),
+        ["profile", "list"] => profile::list(call, &Ctx { host, args }),
+        ["profile", "show"] => profile::show(call, &Ctx { host, args }),
+        ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args }, true),
+        ["profile", "status"] => profile::status(call, &Ctx { host, args }),
+        ["profile", "preview"] => profile_preview::preview(call, &Ctx { host, args }),
+        ["profile", "stash"] => profile_stash::push(call, &Ctx { host, args }),
+        ["profile", "stash", "list"] => profile_stash::list(call, &Ctx { host, args }),
+        ["profile", "stash", "pop"] => profile_stash::restore(call, &Ctx { host, args }, true),
+        ["profile", "stash", "apply"] => profile_stash::restore(call, &Ctx { host, args }, false),
+        ["profile", "use"] => profile::use_profile(call, &Ctx { host, args }),
+        ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args }),
+        ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args }),
+        ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args }),
+        ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args }),
+        ["plugin", "catalog", "connect"] => plugin_catalog::connect(call, &Ctx { host, args }),
         ["plugin", "catalog", "disconnect"] => {
-            plugin_catalog::disconnect(call, &Ctx { host, args, shown })
+            plugin_catalog::disconnect(call, &Ctx { host, args })
         }
-        ["plugin", "catalog", "register"] => {
-            plugin_catalog::register(call, &Ctx { host, args, shown })
-        }
+        ["plugin", "catalog", "register"] => plugin_catalog::register(call, &Ctx { host, args }),
         ["plugin", "catalog", "unregister"] => {
-            plugin_catalog::unregister(call, &Ctx { host, args, shown })
+            plugin_catalog::unregister(call, &Ctx { host, args })
         }
         ["plugin", "catalog", "registered"] => {
-            plugin_catalog::registered(call, &Ctx { host, args, shown })
+            plugin_catalog::registered(call, &Ctx { host, args })
         }
-        ["plugin", "catalog", "bindings"] => {
-            plugin_catalog::bindings(call, &Ctx { host, args, shown })
-        }
-        ["environment", "edit"] => environment_write::edit(call, &Ctx { host, args, shown }),
-        ["environment", "create"] => environment_write::create(call, &Ctx { host, args, shown }),
-        ["environment", "delete"] => environment_write::delete(call, &Ctx { host, args, shown }),
-        ["environment", "use"] => {
-            environment_write::use_environment(call, &Ctx { host, args, shown })
-        }
-        ["use"] => config::use_project(call, &Ctx { host, args, shown }),
-        ["mcp", "search"] => mcp::search(call, &Ctx { host, args, shown }),
-        ["mcp", "list"] => mcp::list(call, &Ctx { host, args, shown }),
-        ["mcp", "show"] => mcp::show(call, &Ctx { host, args, shown }),
-        ["mcp", "install"] => mcp::install(call, &Ctx { host, args, shown }),
-        ["auth", "login"] => auth::login(call, &Ctx { host, args, shown }),
-        ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
-        ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
-        ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
-        ["github", "login"] => github::login(&Ctx { host, args, shown }),
-        ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
-        ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
+        ["plugin", "catalog", "bindings"] => plugin_catalog::bindings(call, &Ctx { host, args }),
+        ["environment", "edit"] => environment_write::edit(call, &Ctx { host, args }),
+        ["environment", "create"] => environment_write::create(call, &Ctx { host, args }),
+        ["environment", "delete"] => environment_write::delete(call, &Ctx { host, args }),
+        ["environment", "use"] => environment_write::use_environment(call, &Ctx { host, args }),
+        ["use"] => config::use_project(call, &Ctx { host, args }),
+        ["mcp", "search"] => mcp::search(call, &Ctx { host, args }),
+        ["mcp", "list"] => mcp::list(call, &Ctx { host, args }),
+        ["mcp", "show"] => mcp::show(call, &Ctx { host, args }),
+        ["mcp", "install"] => mcp::install(call, &Ctx { host, args }),
+        ["auth", "login"] => auth::login(call, &Ctx { host, args }),
+        ["auth", "status"] => auth::status(call, &Ctx { host, args }),
+        ["auth", "logout"] => auth::logout(call, &Ctx { host, args }),
+        ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args }),
+        ["github", "login"] => github::login(&Ctx { host, args }),
+        ["github", "status"] => github::status(call, &Ctx { host, args }),
+        ["github", "logout"] => github::logout(&Ctx { host, args }),
         ["notifications"] | ["notifications", "list"] => {
-            notifications::list(call, &Ctx { host, args, shown })
+            notifications::list(call, &Ctx { host, args })
         }
-        ["notifications", "read"] => notifications::read(call, &Ctx { host, args, shown }),
-        ["notifications", "prune"] => notifications::prune(call, &Ctx { host, args, shown }),
-        ["open"] => open::open(call, &Ctx { host, args, shown }),
-        ["doctor"] => doctor::doctor(call, &Ctx { host, args, shown }),
+        ["notifications", "read"] => notifications::read(call, &Ctx { host, args }),
+        ["notifications", "prune"] => notifications::prune(call, &Ctx { host, args }),
+        ["open"] => open::open(call, &Ctx { host, args }),
+        ["doctor"] => doctor::doctor(call, &Ctx { host, args }),
         ["harness", "list"] => harness::list(call),
-        ["harness", "set"] => harness::set(call, &Ctx { host, args, shown }),
-        ["harness", "status"] => harness::status(call, host, shown),
-        ["harness", "sync"] => harness::sync(call, &Ctx { host, args, shown }),
-        ["harness", "project", "set"] => harness::project_set(call, &Ctx { host, args, shown }),
-        ["harness", "project", "status"] => harness::project_status(call, host, shown),
+        ["harness", "set"] => harness::set(call, &Ctx { host, args }),
+        ["harness", "status"] => harness::status(call, host),
+        ["harness", "sync"] => harness::sync(call, &Ctx { host, args }),
+        ["harness", "project", "set"] => harness::project_set(call, &Ctx { host, args }),
+        ["harness", "project", "status"] => harness::project_status(call, host),
         _ => None,
     }
 }

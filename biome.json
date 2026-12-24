@@ -8,11 +8,10 @@
   "files": {
     "ignoreUnknown": true,
     "includes": [
-      "src/**/*.ts",
+      "apps/desktop/src/shared/**/*.ts",
+      "scripts/**/*.ts",
       "test/**/*.ts",
       "package.json",
-      "tsconfig.json",
-      "builtin-plugins/**/*.json",
       "!dist",
       "!docs"
     ]

@@ -272,7 +272,7 @@ pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Ok(views) => views,
             Err(message) => {
                 let out = fail(&undriven_lines(&message), &[]);
-                return ctx.answers(out.themed).then_some(out);
+                return Some(out);
             }
         };
         let changes = changes(&left, &right);
@@ -281,7 +281,7 @@ pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         } else {
             diff_text(&left.label, &right.label, &changes)
         };
-        ctx.answers(out.themed).then_some(out)
+        Some(out)
     })
 }
 
@@ -330,7 +330,6 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(strict_format(call)?, Format::Json);
     let host = ctx.host;
     let env = |n: &str| host.var(n);
-    let answer = |out: Printed| ctx.answers(out.themed).then_some(out);
     let wanted: Vec<&str> = match call.opts().get("check") {
         Some(Value::Array(ids)) => ids.iter().filter_map(Value::as_str).collect(),
         _ => Vec::new(),
@@ -342,7 +341,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if first_arg(call).is_none() && wizard(ctx, json) {
                 return None;
             }
-            return answer(if given!(list_plugins(&mctx)).is_empty() {
+            return Some(if given!(list_plugins(&mctx)).is_empty() {
                 fail(
                     "No plugins found. Create one with `ht plugin create <name>` first.",
                     &[],
@@ -352,28 +351,28 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             });
         };
         let plugin = match get_plugin(&mctx, name) {
-            Err(e) => return answer(fail(&undriven_lines(&e.to_string()), &[])),
+            Err(e) => return Some(fail(&undriven_lines(&e.to_string()), &[])),
             Ok(Some(plugin)) => plugin,
             Ok(None) => match find_local(&mctx, name, false) {
-                None => return answer(fail(UNREADABLE, &[])),
+                None => return Some(fail(UNREADABLE, &[])),
                 Some(Local::Found(plugin)) => *plugin,
                 Some(Local::Missing) => {
-                    return answer(fail(&format!("Plugin not found: {name}"), &[]));
+                    return Some(fail(&format!("Plugin not found: {name}"), &[]));
                 }
                 Some(Local::Ambiguous(message, hint)) => {
                     let message = message.split('\n').map(undriven).collect::<Vec<_>>();
                     let message = message.join("\n");
                     let hint = hint.replace("ht plugin show", "ht plugin doctor");
-                    return answer(fail(&message, &[&hint]));
+                    return Some(fail(&message, &[&hint]));
                 }
             },
         };
         let resources = given!(get_plugin_resources(&mctx, &plugin.id));
         // A check does not write: it reports the library as it is (ADR-026).
         let package = match installed_package(&mctx, &plugin) {
-            None => return answer(fail(UNREADABLE, &[])),
+            None => return Some(fail(UNREADABLE, &[])),
             Some(Ok(package)) => package,
-            Some(Err(message)) => return answer(fail(&undriven(&message), &[])),
+            Some(Err(message)) => return Some(fail(&undriven(&message), &[])),
         };
         // A package with a refused server is refused with its reason (ADR-021).
         let refused = || package.as_ref().and_then(unsafe_servers);
@@ -381,7 +380,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .iter()
             .find(|id| !DOCTOR_CHECKS.iter().any(|(known, _)| known == *id))
         {
-            return answer(fail(&format!("Unknown doctor check: {unknown}"), &[]));
+            return Some(fail(&format!("Unknown doctor check: {unknown}"), &[]));
         }
         let checks: Vec<&str> = DOCTOR_CHECKS
             .iter()
@@ -390,7 +389,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .collect();
         let Some(found) = findings(&plugin, &resources, package.as_ref()) else {
             let message = refused().unwrap_or_else(|| UNREADABLE.to_owned());
-            return answer(fail(&undriven(&message), &[]));
+            return Some(fail(&undriven(&message), &[]));
         };
         let results: Vec<Finding> = found
             .into_iter()
@@ -410,7 +409,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             report_text(&plugin.name, valid, &checks, &results, &counts)
         };
         out.code = u8::from(!valid);
-        answer(out).or_else(|| answer(fail(&undriven(&refused()?), &[])))
+        Some(out).or_else(|| Some(fail(&undriven(&refused()?), &[])))
     })
 }
 

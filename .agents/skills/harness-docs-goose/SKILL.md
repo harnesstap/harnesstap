@@ -24,17 +24,15 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `goose`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/goose.ts`
-- `src/plugins/providers/goose.ts`
-- `test/platforms/goose.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `goose`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/goose.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"goose"' src test
+rg -l '"goose"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

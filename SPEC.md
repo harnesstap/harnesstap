@@ -569,7 +569,7 @@ When those conditions are not met, the CLI stays in explicit flag-and-argument m
 
 ## Human output
 
-The CLI renders human mode through `src/ui/` primitives (`table`, `panel`, `diff`, `status`, `progress`). Design goals:
+The CLI renders human mode through `rust/ui-rs` primitives (`table`, `panel`, `diff`, `status`, `progress`). Design goals:
 
 - One visual language across commands (semantic colors, `✓` / `⚠` / `✗` verdicts, boxed tables).
 - List tables use uppercase muted headers and optional summary footers.

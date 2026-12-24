@@ -14,7 +14,7 @@ use super::plugin::first_arg;
 use super::plugin_publish::{cloud_failure, cut, with_session};
 use super::plugin_write::{danger, quoted_name};
 use super::sidecar::{Reply, call as request, encoded};
-use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 fn accent(name: &str) -> String {
@@ -239,9 +239,6 @@ pub(super) fn detach(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Ok(format) => matches!(format, Format::Json),
         Err(printed) => return Some(printed),
     };
-    if !ctx.answers(!json && uncolored()) {
-        return None;
-    }
     let env = |name: &str| ctx.host.var(name);
     let mctx = model_ctx(&db, &env);
     let Some(plugin) = resolve_plugin_selector(&mctx, name).noted()? else {

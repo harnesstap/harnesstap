@@ -22,9 +22,7 @@ use super::mcp::undriven_lines;
 use super::resource::{quote_name, wizard};
 use super::scan::library;
 use super::targets::resolve_user_path;
-use super::{
-    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 pub(super) fn flag(call: &ActionCall, key: &str) -> bool {
@@ -65,14 +63,14 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         if name.is_empty() {
-            return answer(ctx, fail("Pass a plugin name.", &[]));
+            return Some(fail("Pass a plugin name.", &[]));
         }
         if !valid_plugin_name(name) {
             let message = format!(
                 "{} isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.",
                 quote_name(raw)
             );
-            return answer(ctx, fail(&message, &[]));
+            return Some(fail(&message, &[]));
         }
         let mctx = model_ctx(db, &env);
         let mut tags: Vec<String> = opt_str(call, "tags")
@@ -103,7 +101,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     &[],
                 ),
             };
-            return answer(ctx, out);
+            return Some(out);
         }
         // One transaction: when the creation fails, the plugin it replaces stays.
         let tx = given!(db.conn.unchecked_transaction());
@@ -131,9 +129,6 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         };
-        if !ctx.answers(out.themed) {
-            return None;
-        }
         given!(tx.commit());
         Some(out)
     })
@@ -191,7 +186,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             // `previewPluginFromProject`; a plugin that is there is changed with `plugin edit`.
             let (harness, plugin) = match scan_project_with_plugin_source(&mctx, &root, harness) {
                 Ok(scan) => scan,
-                Err(error) => return answer(ctx, unread(ctx, call, &error)),
+                Err(error) => return Some(unread(ctx, call, &error)),
             };
             let mut scanned: Vec<&Value> = harness.iter().flat_map(|r| &r.resources).collect();
             for result in &plugin {
@@ -212,7 +207,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
             }
             if conflicts + new == 0 {
-                return answer(ctx, thrown(&format!("Plugin already exists: {name}")));
+                return Some(thrown(&format!("Plugin already exists: {name}")));
             }
             let parts: Vec<String> = [(conflicts, "conflicting resource"), (new, "new resource")]
                 .into_iter()
@@ -227,11 +222,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 "Change it with ht plugin edit {}",
                 super::plugin_write::quoted_name(name)
             );
-            return answer(ctx, fail(&message, &[&edit]));
-        }
-        // The success line is `ui` only: a colored run Rust cannot style hands back unwritten.
-        if !ctx.answers(uncolored()) {
-            return None;
+            return Some(fail(&message, &[&edit]));
         }
         let tx = given!(db.conn.unchecked_transaction());
         let persisted = persist_merged_project_scan(
@@ -275,9 +266,4 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         given!(tx.commit());
         Some(out)
     })
-}
-
-/// The output, when Rust prints it; `None` rolls back and removes a database this run made.
-fn answer(ctx: &Ctx, out: Printed) -> Option<Printed> {
-    ctx.answers(out.themed).then_some(out)
 }

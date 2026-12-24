@@ -4,4 +4,4 @@ export {
   fileDiffHasContentChange,
   type UnifiedDiffLine,
   type UnifiedDiffLineKind,
-} from "../../../../src/utils/unified-diff.ts";
+} from "../shared/utils/unified-diff.ts";

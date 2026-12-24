@@ -34,9 +34,7 @@ use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
-use super::{
-    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::Host;
 use crate::apply_resolve::ApplyError;
 use crate::commander::ActionCall;
@@ -112,9 +110,6 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    if !ctx.answers(!json && uncolored()) {
-        return None;
-    }
     Some(match collect(call, ctx, tag) {
         Err(message) => fail(&undriven_lines(&message), &[]),
         Ok(remote) if json => print_json(&json!(remote.plugins())),
@@ -143,9 +138,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let plugins = filter_local(given!(list_plugins(&model_ctx(&db, &env))), call);
@@ -437,9 +429,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail("Pass a plugin name.", &[SHOW_HINT]));
     }
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
     show_named(call, ctx, &model_ctx(&db, &env), name, json, None)
@@ -734,10 +723,6 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let name = call.args.first().and_then(Value::as_str)?;
     let json = matches!(strict_format(call)?, Format::Json);
-    // Not found is themed in both formats.
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
     let versions = given!(plugin_model_rs::versioning::list_plugin_version_history(
@@ -785,9 +770,6 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return plugin_check::doctor(call, ctx);
     }
     let json = matches!(strict_format(call)?, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     open(host)?;
     if json {
         let checks: Vec<Value> = DOCTOR_CHECKS
@@ -814,9 +796,6 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let format = strict_format(call)?;
     let target = first_arg(call)?;
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let host = ctx.host;
     let db = open(host)?;
     let env = |n: &str| host.var(n);

@@ -1,4 +1,4 @@
-// Records the platform registry from the original for the Rust test and for
+// Records the platform registry from the shared registry for the Rust test and for
 // `gen-data.py`, which writes `src/data.rs` from it.
 // Run: bun rust/platforms-rs/tests/make-fixtures.ts
 import { writeFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import {
   getPlatformIds,
   RESOURCE_CLASSES,
   resourceClass,
-} from "../../../src/platforms/registry.ts";
+} from "../../../apps/desktop/src/shared/platforms/registry.ts";
 
 const plain = (p: object) =>
   JSON.parse(JSON.stringify(p, (_k, v) => (v instanceof Set ? [...v] : v)));

@@ -16,7 +16,7 @@ use super::mcp::{undriven_lines, visible};
 use super::remote::{settings, with_run};
 use super::{
     ActionCall, Ctx, Format, Noted, Printed, device_prompt, fail, opt_str, output_format,
-    print_json, thrown, uncolored,
+    print_json, thrown,
 };
 
 /// `CLI_ERRORS.notAuthenticated`.
@@ -47,9 +47,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    if !ctx.answers(!json && uncolored()) {
-        return None;
-    }
     let told = with_session(call, ctx, |session, accounts| {
         let Some(session) = session else {
             return Ok(None);
@@ -88,9 +85,6 @@ pub(super) fn orgs(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    if !ctx.answers(!json && uncolored()) {
-        return None;
-    }
     let wanted = opt_str(call, "switch").filter(|org| !org.is_empty());
     let printed = with_session(call, ctx, |session, accounts| {
         let Some(mut session) = session else {
@@ -132,9 +126,6 @@ pub(super) fn orgs(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 /// `auth login [account]` (`handleCloudLoginCommand`).
 pub(super) fn login(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let name = call.args.first().and_then(Value::as_str);
     let name = name.filter(|name| !name.is_empty()).unwrap_or("default");
     Some(sign_in(call, ctx, name).unwrap_or_else(|message| refused(&message)))
@@ -195,9 +186,6 @@ pub(super) fn load_accounts(path: &str) -> Option<Map<String, Value>> {
 /// `auth logout` (`handleCloudLogoutCommand`). As in the original, a name the store does not
 /// have is "logged out" too, and a store that does not parse is replaced.
 pub(super) fn logout(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
     let dir = db_rs::paths::harnesstap_dir(ctx);
     let path = db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"]);
     let Some(mut store) = load_accounts(&path) else {

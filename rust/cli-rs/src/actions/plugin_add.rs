@@ -144,9 +144,6 @@ fn import(call: &ActionCall, ctx: &Ctx, reference: &str) -> Option<Printed> {
         Ok(format) => matches!(format, Format::Json),
     };
     library(ctx, |_| Some(Printed::styled()))?;
-    if !ctx.answers(!json) {
-        return None;
-    }
     let body = json!({ "source": reference });
     let imported = match call_service(ctx, "POST", "/v1/library/plugins/import-git", Some(&body))? {
         Reply::Ok(imported) => imported,
@@ -211,7 +208,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     library(ctx, |db| {
         let answer = |printed: Printed| {
             let out = noticed(printed);
-            ctx.answers(out.themed).then_some(out)
+            Some(out)
         };
         let mctx = model_ctx(db, &env);
         let Some(plugin) = given!(get_plugin(&mctx, &target)) else {

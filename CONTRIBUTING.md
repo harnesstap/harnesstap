@@ -35,7 +35,7 @@ Common development commands:
 | `bun run preflight` | CI-equivalent lint + typecheck + tests + build |
 | `bun run desktop:check` | Desktop web-mode screenshots, visual compare, axe, reduced-motion, motion trace. CI (G8) runs this in `mcr.microsoft.com/playwright:v1.63.0-noble` on PRs that touch `apps/desktop/src/**` and nightly. Refresh baselines with `apps/desktop/scripts/update-visual-baselines.sh`. |
 | `bun run test:run` | Run the full test suite with dot output |
-| `bun run typecheck` | Run TypeScript-only validation |
+| `bun run typecheck` | Type-check the Desktop UI |
 | `bun run start -- <args>` | Build and run the Rust CLI from source |
 | `bun run start:dist -- <args>` | Run the CLI built by `bun run build`, through its npm launcher |
 | `bun run link` | Build and register global `ht` / `harnesstap` |
@@ -72,15 +72,6 @@ Re-run `bun run link` after changes when you want the global `ht` /
 in `~/.bun/bin`, so make sure that directory is on your `PATH` if the command
 is still not found. Use `bun run unlink` to remove the global link.
 
-### Watch Mode
-
-If you're making changes and want to continuously compile the TypeScript files for external CLI use or local package testing:
-
-```bash
-# Compile and watch for changes
-bun run dev
-```
-
 ## Workflow
 
 ### Changelog entries
@@ -110,7 +101,7 @@ The G7 guard (`bun run check:packaged-help`, plus the tests in `test/cli/package
 
 `.agents/skills/` holds agent skills that keep HarnessTap in step with the official docs of each supported harness. `.cursor/skills` and `.claude/skills` are symlinks to it, so Codex, Cursor, Claude Code, and other agents that read `.agents/skills/` all discover the same files. On Windows, clone with `git config core.symlinks true` (or use `.agents/skills/` directly).
 
-- `harness-docs-<id>`: one per harness id in `src/platforms/registry.ts`. Lists the upstream docs, changelog, and schema URLs and the HarnessTap files that implement that harness.
+- `harness-docs-<id>`: one per harness id in `apps/desktop/src/shared/platforms/registry.ts`. Lists the upstream docs, changelog, and schema URLs and the HarnessTap files that implement that harness.
 - `harness-docs-sync`: runs all of them or a subset and merges the results into one gap report.
 
 To run a sweep, ask your agent, for example: "Run the harness-docs-sync skill for all harnesses" or "Run harness-docs-sync for claude-code and cursor". The agent writes the report to `.harness-docs-sync/reports/` (gitignored) and updates `.agents/skills/harness-docs-sync/state.json` with the review date and the newest upstream version per harness, so the next run only looks at what changed. Commit the `state.json` update; do not commit reports. Backfill work goes in separate PRs.
@@ -126,7 +117,7 @@ When you add a harness to the registry, add a matching `harness-docs-<id>` skill
    - If the changelog is already batched and those versions already match, it only creates the missing tag.
    - If there is nothing to release, it skips (no empty tag). Dispatch is the explicit cut; merging feature work does not publish.
    - A rare manual `CHANGELOG.md` commit to `main` still runs Tag release and tags if needed.
-3. **Release** (`release.yml`) runs after Tag release succeeds (`workflow_run`, because a `GITHUB_TOKEN` tag push does not trigger `on: push: tags`): lint/typecheck/sharded tests/build (same split as CI), `npm publish` via [trusted publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC, no `NPM_TOKEN`), a GitHub release whose body comes from `.changes/vX.Y.Z.md`, and unsigned Desktop installers attached to that release (macOS DMG, Windows NSIS/MSI, Linux AppImage/deb/rpm built on Ubuntu 22.04, x64 and arm). macOS jobs reseal `HarnessTap.app` with an ad-hoc signature (`apps/desktop/scripts/reseal-macos-app.sh`) and recreate the DMG so Gatekeeper does not treat a quarantined unsigned bundle as damaged. Linux jobs build deb/rpm first, then AppImage (`APPIMAGE_EXTRACT_AND_RUN` / `NO_STRIP`; linuxdeploy is pre-extracted without FUSE and `ht-agent` is kept out of linuxdeploy's ldd scan by sidecar name). The Linux job fails if no `.AppImage` is produced. A human-pushed `v*` tag also triggers Release. Combined `bun run test:run` is not used in Release because TTY wizard mocks leak across the full suite. Re-run **Release** from Actions (`workflow_dispatch`) to attach desktop assets to an existing tag.
+3. **Release** (`release.yml`) runs after Tag release succeeds (`workflow_run`, because a `GITHUB_TOKEN` tag push does not trigger `on: push: tags`): lint/typecheck/sharded tests/build (same split as CI), `npm publish` via [trusted publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC, no `NPM_TOKEN`), a GitHub release whose body comes from `.changes/vX.Y.Z.md`, and unsigned Desktop installers attached to that release (macOS DMG, Windows NSIS/MSI, Linux AppImage/deb/rpm built on Ubuntu 22.04, x64 and arm). macOS jobs reseal `HarnessTap.app` with an ad-hoc signature (`apps/desktop/scripts/reseal-macos-app.sh`) and recreate the DMG so Gatekeeper does not treat a quarantined unsigned bundle as damaged. Linux jobs build deb/rpm first, then AppImage (`APPIMAGE_EXTRACT_AND_RUN` / `NO_STRIP`; linuxdeploy is pre-extracted without FUSE and `ht-agent` is kept out of linuxdeploy's ldd scan by sidecar name). The Linux job fails if no `.AppImage` is produced. A human-pushed `v*` tag also triggers Release. Re-run **Release** from Actions (`workflow_dispatch`) to attach desktop assets to an existing tag.
 
 After publish, the `verify-cli-surface` job in `release.yml` re-generates the snapshot from the package on npm (`bun scripts/snapshot-released-cli.ts --version vX.Y.Z --check`) and fails if it differs from the checked-in file. If it does, run `bun run snapshot:released-cli` (it reads the latest published version) and open a PR with the result.
 

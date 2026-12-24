@@ -20,7 +20,7 @@ import {
   type LibraryListEntry,
   type LibraryListKind,
 } from "../../apps/desktop/src/lib/library-list.ts";
-import { duplicatePluginNames } from "../../src/ui/resource-display.ts";
+import { duplicatePluginNames } from "../../apps/desktop/src/shared/ui/resource-display.ts";
 import { resourceDisplayName } from "../../apps/desktop/src/lib/resource-search.ts";
 import type { LibraryResource } from "../../apps/desktop/src/lib/types.ts";
 

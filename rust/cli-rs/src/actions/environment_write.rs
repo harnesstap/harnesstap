@@ -33,9 +33,7 @@ use super::environment::{
 };
 use super::harness::{ctx as model_ctx, open};
 use super::resource::{quote_name, wizard};
-use super::{
-    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
-};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 /// The strings of an array option (`collectRepeatedOption`, or a variadic one).
@@ -93,9 +91,6 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &["Run ht environment delete --help to see the options."],
         ));
     };
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
@@ -344,14 +339,11 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !scripting && prompts && name != Some("") {
         // The name is looked up before the editor opens.
         let name = name?;
-        return if ctx.answers(uncolored()) && find(ctx, name)?.is_none() {
+        return if find(ctx, name)?.is_none() {
             not_found(ctx, name)
         } else {
             None
         };
-    }
-    if scripting && !json && !ctx.answers(uncolored()) {
-        return None;
     }
     let (edits, invalid) = edits(call, secrets);
     let invalid = match invalid {
@@ -489,9 +481,6 @@ pub(super) fn create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         + usize::from(!given.is_empty());
     let prompts =
         !flag(call, "yes") && wizard(ctx, json) && (flag(call, "interactive") || modes == 0);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     if prompts {
         // A taken name is refused before the wizard opens.
         let taken = !flag(call, "refresh")
@@ -768,9 +757,6 @@ pub(super) fn use_environment(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && !ctx.answers(uncolored()) {
-        return None;
-    }
     let local = flag(call, "local");
     let path = if local {
         local_environment_path(ctx)?

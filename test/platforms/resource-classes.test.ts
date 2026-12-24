@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { RESOURCE_CLASSES, resourceClass } from "../../src/platforms/registry.ts";
-import { MATERIAL_RESOURCE_TYPES } from "../../src/types.ts";
+import { RESOURCE_CLASSES, resourceClass } from "../../apps/desktop/src/shared/platforms/registry.ts";
+import { MATERIAL_RESOURCE_TYPES } from "../../apps/desktop/src/shared/types.ts";
 
 describe("resource classes", () => {
   it("classifies every material resource type exactly once", () => {

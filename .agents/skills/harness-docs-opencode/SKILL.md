@@ -29,17 +29,15 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `opencode`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/opencode.ts`
-- `src/services/harness-surface-gaps.ts`
-- `test/platforms/opencode.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `opencode`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/opencode.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"opencode"' src test
+rg -l '"opencode"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

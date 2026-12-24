@@ -27,18 +27,17 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `codex`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/codex.ts`
-- `src/services/native-agent-plugins.ts`
-- `src/services/hook-serialization.ts`
-- `test/platforms/codex.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `codex`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/codex.rs`
+- `rust/serializers-rs/src/applier.rs`
+- `rust/apm-rs/src/hook_serialization.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"codex"' src test
+rg -l '"codex"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

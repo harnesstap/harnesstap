@@ -1,6 +1,6 @@
 # Supported harnesses
 
-HarnessTap registers **44 agent harnesses** today. Each harness declares which **resource types** it can scan, compose in plugins, and materialize on disk, plus default **project** and **global** paths. The registry in `src/platforms/registry.ts` is the source of truth; `ht harness list` prints the same set at runtime.
+HarnessTap registers **44 agent harnesses** today. Each harness declares which **resource types** it can scan, compose in plugins, and materialize on disk, plus default **project** and **global** paths. The registry in `apps/desktop/src/shared/platforms/registry.ts` is the source of truth; `ht harness list` prints the same set at runtime.
 
 For portability caveats (hooks with `${*_PLUGIN_ROOT}`, Claude Code mods, OpenCode server plugins, instruction-only skill emission, and mirror warnings), see [Portability limits](portability-limits.md).
 
@@ -126,7 +126,7 @@ Most harnesses emit skills to native skill directories. These harnesses declare 
 
 ## Agent / subagent bridging
 
-Harnesses with a delegated **subagent** model normalize into a shared canonical shape (`description`, instruction body, `model`, `reasoning_effort`, sandbox/readonly flags) via `src/services/agent-bridge.ts`:
+Harnesses with a delegated **subagent** model normalize into a shared canonical shape (`description`, instruction body, `model`, `reasoning_effort`, sandbox/readonly flags) via `rust/serializer-services-rs/src/agent_bridge.rs`:
 
 | Harness | Native format | Apply notes |
 | ------- | ------------- | ----------- |

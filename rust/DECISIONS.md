@@ -356,3 +356,22 @@ Decision: the first one.
 Consequences: a download of about 40 MB for four platforms, instead of a small package and
 its dependencies. The JavaScript library entry point is gone with the bundle; the package
 only ever documented the commands. `bin`, `engines` and the package name do not change.
+
+## ADR-036: The TypeScript CLI and sidecar are removed
+
+Context: every command and sidecar route answers in Rust, and nothing starts the
+TypeScript code any more.
+
+Decision:
+- `src/` goes, with its tests, its recorders and the CI jobs that only ran it. The recorded
+  fixtures stay and are now edited by hand.
+- The few files Desktop shares with the old code move to `apps/desktop/src/shared/`. The
+  harness registry is one of them: it stays the source `platforms-rs/src/data.rs` is
+  generated from, and a test compares the two.
+- `cli-rs/data/tree.json` is the source of the commands, options and help texts.
+- The remaining TypeScript tests run the built `ht` where they used to call the code: the
+  documented scenarios, and the exports against the official Agent Plugins schemas.
+
+Consequences: a comparison with the original needs an older tag. ADR-005 is done. The
+dependency embedded in an export has no option to ask for it, so only the crate tests
+cover its shape.

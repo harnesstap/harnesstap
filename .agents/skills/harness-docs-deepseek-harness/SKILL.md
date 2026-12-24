@@ -21,19 +21,15 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `deepseek-harness`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/deepseek-harness.ts`
-- `src/platforms/deepseek-harness-home.ts`
-- `src/plugins/providers/deepseek-harness.ts`
-- `test/platforms/deepseek-harness.test.ts`
-- `test/platforms/deepseek-harness-home.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `deepseek-harness`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/deepseek_harness.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"deepseek-harness"' src test
+rg -l '"deepseek-harness"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

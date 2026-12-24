@@ -19,16 +19,15 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `muse-code`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/muse-code.ts`
-- `test/platforms/muse-code.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `muse-code`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/muse_code.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"muse-code"' src test
+rg -l '"muse-code"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

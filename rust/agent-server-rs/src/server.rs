@@ -194,22 +194,29 @@ async fn respond(request: hyper::Request<Incoming>, path: &str, sidecar: Arc<Sid
             .collect(),
         body: Vec::new(),
     };
-    if !is_loopback_host(request.header("host")) {
-        return whole(error(
+    // The choices below read the same method and path as the routes do.
+    let refused = if !is_loopback_host(request.header("host")) {
+        Some(error(
             403,
             "forbidden_host",
             "The HarnessTap agent only answers requests to this computer",
-        ));
-    }
-    // The choices below read the same method and path as the routes do.
-    if !agent_rs::is_canonical(&request, path) {
-        return whole(error(
+        ))
+    } else if !agent_rs::is_canonical(&request, path) {
+        Some(error(
             400,
             "invalid_request",
             "The request path is not valid",
-        ));
+        ))
+    } else {
+        None
+    };
+    // Read even for a refusal: closing with an unread body resets the connection, and the
+    // client loses the answer.
+    let body = Limited::new(body, BODY_LIMIT).collect().await;
+    if let Some(refused) = refused {
+        return whole(refused);
     }
-    match Limited::new(body, BODY_LIMIT).collect().await {
+    match body {
         Ok(body) => request.body = body.to_bytes().to_vec(),
         Err(e) => {
             let refused = if e.is::<LengthLimitError>() {

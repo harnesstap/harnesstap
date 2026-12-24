@@ -13,9 +13,7 @@ use super::harness::open;
 use super::mcp::{undriven, undriven_lines};
 use super::plugin::count;
 use super::sidecar::with_service;
-use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
-};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown};
 use crate::apply_summary::apply_dry_run;
 use crate::commander::ActionCall;
 
@@ -65,9 +63,6 @@ fn run(
         Err(printed) => return Some(printed),
     };
     open(ctx.host)?;
-    if !ctx.answers(!opts.json && uncolored()) {
-        return None;
-    }
     Some(match with_service(ctx, |ctx| service(ctx, &opts)) {
         Ok(result) if opts.json => print_json(&result),
         Ok(result) => {

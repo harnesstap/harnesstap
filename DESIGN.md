@@ -11,7 +11,7 @@ The rules every UI and copy change in this repo follows: CLI (`src/`) and Deskto
 
 If the two disagree on a token, a voice rule or a UX rule, follow this file and fix `apps/desktop/DESIGN.md` in the same PR. If you cannot tell which applies, open a `design-proposal` (section 9).
 
-- `design-tokens.json` holds every hex in machine-readable form. CSS and `src/ui/theme.ts` must match it.
+- `design-tokens.json` holds every hex in machine-readable form. CSS and `rust/ui-rs/src/theme.rs` must match it.
 - `docs/design-decisions.md` is the dated log of what is Locked and what is only Proposed. Do not reopen a Locked item without a new reason.
 
 Status words used below: **Locked** (decided, build it), **Proposed** (recommended, waiting for the maintainer's yes; do not ship it on your own). Everything in this file is Locked as of 2026-11-09 unless a row says otherwise. Some Locked tokens are not in the CSS yet; they land in the order of section 2.
@@ -122,7 +122,7 @@ No `font-size`, `z-index`, hex or `rgba()` literals outside the token files. Use
 
 ## 5. CLI
 
-- Hexes live in `src/ui/theme.ts` and must match `design-tokens.json`. Respect `NO_COLOR` and non-TTY output.
+- Hexes live in `rust/ui-rs/src/theme.rs` and must match `design-tokens.json`. Respect `NO_COLOR` and non-TTY output.
 - Filled badges use `#2563EB` with white text. Text colors assume an unknown terminal background, so status text uses the brand hues, never a fill.
 - Change glyphs: `+` added, `−` removed, `~` modified. Success `✓`, warning `⚠`, failure `✗`.
 - Output style: one line, one hint, quoted names, always `ht` in examples. Apply summary reads `Wrote N, removed M, kept K, unchanged U`. Hide zero parts only in prose, never in machine output.
@@ -198,7 +198,7 @@ New icon meanings go to Design first as a `design-proposal` (section 9).
 3. Design reviews it and the maintainer decides. A decision becomes a row in `docs/design-decisions.md`.
 4. Do not ship the new pattern in the same PR as the feature. Ship the feature without it, or hold the PR until the proposal is decided.
 
-**Changing a token:** update `design-tokens.json`, the CSS token file and `src/ui/theme.ts` together, run the checks below, and update the same hex in every other HarnessTap copy (tokens are duplicated on purpose; there is no shared package).
+**Changing a token:** update `design-tokens.json`, the CSS token file and `rust/ui-rs/src/theme.rs` together, run the checks below, and update the same hex in every other HarnessTap copy (tokens are duplicated on purpose; there is no shared package).
 
 ## 10. Enforcement
 

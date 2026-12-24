@@ -1,0 +1,54 @@
+{
+  "marketplace": {
+    "message": "No local version of lint is installed.\n  required by: team-profile → lint ^1.0.0\n  fix: ht resource sync plugin:lint@acme, then re-apply",
+    "actions": [
+      {
+        "id": "sync-install",
+        "label": "ht resource sync plugin:lint@acme",
+        "pluginName": "lint",
+        "sourceKind": "marketplace"
+      },
+      {
+        "id": "detach-dependency",
+        "label": "Detach lint from team-profile",
+        "rootName": "team-profile",
+        "pluginName": "lint"
+      }
+    ]
+  },
+  "git": {
+    "message": "No local version of lint is installed.\n  required by: team-profile → lint ^1.0.0\n  fix: Apply team-profile without --dry-run to fetch lint from github.com/acme/lint",
+    "actions": [
+      {
+        "id": "sync-install",
+        "label": "Apply team-profile without --dry-run to fetch lint from github.com/acme/lint",
+        "pluginName": "lint",
+        "sourceKind": "git",
+        "rootName": "team-profile"
+      },
+      {
+        "id": "detach-dependency",
+        "label": "Detach lint from team-profile",
+        "rootName": "team-profile",
+        "pluginName": "lint"
+      }
+    ]
+  },
+  "rootOverride": {
+    "message": "Override requests lint@2.0.0, but that version is not installed.\n  available: (none)\n  fix: ht resource sync plugin:lint",
+    "actions": [
+      {
+        "id": "sync-install",
+        "label": "ht resource sync plugin:lint",
+        "pluginName": "lint",
+        "sourceKind": "marketplace"
+      },
+      {
+        "id": "clear-override",
+        "label": "Clear override for lint",
+        "rootName": "team-profile",
+        "pluginName": "lint"
+      }
+    ]
+  }
+}

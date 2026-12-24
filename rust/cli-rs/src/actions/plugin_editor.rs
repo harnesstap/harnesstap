@@ -95,10 +95,6 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         let envelope = given!(plugin_envelope(&mctx, &plugin, false));
         let mut out = Printed::styled();
-        // Nothing is written before this.
-        if !ctx.answers(out.themed) {
-            return None;
-        }
 
         let folder = posix_join(&[&harnesstap_dir(ctx), "plugins"]);
         given!(fs::create_dir_all(&folder));

@@ -1,6 +1,6 @@
 //! The CLI front end of `ht`: what `src/bin.ts` and `runHarnesstapCli` (`src/cli/runtime.ts`)
 //! do before an action runs, with commander 13's parse over the original's command tree
-//! (`data/tree.json`, dumped by `tests/dump-tree.ts`). It answers root help, the
+//! (`data/tree.json`, edited by hand). It answers root help, the
 //! `uninstall` and `version` guards, `--help` on any command, a command group's own help
 //! and every commander error, colored or not, plus the actions ported in `actions/`; for
 //! anything else (themed action output in color, errors under `--verbose`) it says so and the
@@ -585,8 +585,7 @@ fn settle(
                 return layer_alias(host, root, theme, args, name, version);
             }
             actions::set_theme(Some(theme));
-            let shown = |_code: u8, _themed: bool| true;
-            let Some(printed) = actions::run(&call, host, args, &shown) else {
+            let Some(printed) = actions::run(&call, host, args) else {
                 return Outcome::Original;
             };
             let code = printed.code;

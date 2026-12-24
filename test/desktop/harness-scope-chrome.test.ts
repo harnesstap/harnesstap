@@ -27,7 +27,7 @@ const shots = readFileSync(
   "utf8",
 );
 const srcScope = readFileSync(
-  join(import.meta.dir, "../../src/services/harness-scope.ts"),
+  join(import.meta.dir, "../../apps/desktop/src/shared/services/harness-scope.ts"),
   "utf8",
 );
 const css = readDesktopCss();

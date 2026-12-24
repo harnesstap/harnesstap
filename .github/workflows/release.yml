@@ -189,9 +189,17 @@ jobs:
             exit 1
           fi
 
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        if: steps.resolve.outputs.skip != 'true'
+        uses: dtolnay/rust-toolchain@1.90
+
       - name: Lint, typecheck, and test
         if: steps.resolve.outputs.skip != 'true'
+        env:
+          HT_BIN: ${{ github.workspace }}/rust/target/debug/ht
         run: |
+          cargo build --locked --manifest-path rust/app/Cargo.toml --target-dir rust/target
+          (cd apps/desktop && bun install --frozen-lockfile)
           bun run lint
           bun run typecheck
           bun run test:core

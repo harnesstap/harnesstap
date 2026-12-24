@@ -10,7 +10,7 @@ use models_rs::{Clock, SystemClock};
 use serde_json::{Map, Value, json};
 
 use super::mcp::undriven_lines;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, uncolored};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 
 const PACK_HINTS: [&str; 2] = ["ht config init", "ht apply"];
@@ -126,10 +126,6 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     };
     if flag("dryRun") {
         return Some(printed(format, &dry, verbose));
-    }
-    let themed = matches!(format, Format::Human) && uncolored();
-    if !ctx.answers(themed) {
-        return None;
     }
     options.dry_run = false;
     match pack_project(&options, &clock) {

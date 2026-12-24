@@ -6,9 +6,8 @@ const libRs = readFileSync(
   join(import.meta.dir, "../../apps/desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
-const entryTs = readFileSync(join(import.meta.dir, "../../src/agent/entry.ts"), "utf8");
-const parentWatchTs = readFileSync(
-  join(import.meta.dir, "../../src/agent/parent-watch.ts"),
+const sidecarRs = readFileSync(
+  join(import.meta.dir, "../../rust/agent-server-rs/src/main.rs"),
   "utf8",
 );
 const sidecarCheckTs = readFileSync(
@@ -26,11 +25,10 @@ describe("desktop sidecar lifecycle (DT-10)", () => {
     expect(libRs).toContain("ctrlc::set_handler");
     expect(libRs).toContain("tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested");
     expect(libRs).toContain("stop_managed_process");
-    expect(entryTs).toContain('process.on("SIGINT", shutdown)');
-    expect(entryTs).toContain('process.on("SIGTERM", shutdown)');
-    expect(entryTs).toContain("installAgentParentWatch");
-    expect(parentWatchTs).toContain("stdinIsParentPipe");
-    expect(parentWatchTs).toContain("isFIFO()");
+    expect(sidecarRs).toContain("SignalKind::interrupt()");
+    expect(sidecarRs).toContain("SignalKind::terminate()");
+    expect(sidecarRs).toContain("Parent::current()");
+    expect(sidecarRs).toContain("is_fifo()");
     expect(sidecarCheckTs).toContain('stdio: ["pipe", "pipe", "pipe"]');
     expect(demoHomeSh).toContain("exec dist/sidecar/ht-agent </dev/null");
   });
