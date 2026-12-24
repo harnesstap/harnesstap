@@ -1,7 +1,7 @@
 //! Building the Agent Plugins package of a library plugin: `buildApPackageFiles`
 //! (`src/services/agent-plugins/files.ts`) and `buildApManifest` (`manifest.ts`), as
 //! `exportPlugin` (`src/services/plugin-export.ts`) calls them without a skill source folder
-//! or vendor extensions, and the `.ap.json` text of `writeApEnvelope` (`envelope.ts`). Reads
+//! and, when asked, with the vendor extensions of `vendor.rs`, and the `.ap.json` text of `writeApEnvelope` (`envelope.ts`). Reads
 //! the library only; writing the result is the caller's.
 //!
 //! Held where the library holds a value the original's types rule out (metadata that is not an
@@ -56,7 +56,7 @@ pub enum BuildError {
     Held(String),
 }
 
-type R<T> = Result<T, BuildError>;
+pub(crate) type R<T> = Result<T, BuildError>;
 
 fn library(message: String) -> BuildError {
     BuildError::Held(message)
@@ -93,7 +93,7 @@ struct SkillPlan {
 }
 
 /// The resources of a type, by name.
-fn of_type<'a>(resources: &'a [AttachedResource], kind: &str) -> Vec<&'a Resource> {
+pub(crate) fn of_type<'a>(resources: &'a [AttachedResource], kind: &str) -> Vec<&'a Resource> {
     let mut found: Vec<&Resource> = resources
         .iter()
         .map(|attached| &attached.resource)
@@ -260,7 +260,7 @@ fn manifest(
     Ok(manifest.into())
 }
 
-fn markdown(entries: Vec<(String, Value)>, content: &str) -> R<String> {
+pub(crate) fn markdown(entries: Vec<(String, Value)>, content: &str) -> R<String> {
     let data: Vec<(String, JsValue)> = js_object(entries)
         .iter()
         .map(|(key, value)| (key.clone(), js_value_from_json(value)))
@@ -396,7 +396,13 @@ fn emit_resource_files(
     Ok(warnings)
 }
 
-fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<String>) -> R<Files> {
+fn build(
+    ctx: &Ctx,
+    plugin_id: &str,
+    vendor: bool,
+    visited: &[String],
+    warnings: &mut Vec<String>,
+) -> R<Files> {
     let mut path = visited.to_vec();
     path.push(plugin_id.to_owned());
     if visited.iter().any(|id| id == plugin_id) {
@@ -412,7 +418,11 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
     let resources = get_plugin_resources(ctx, plugin_id).map_err(library)?;
     let mut plan = plan_skill_export(&resources);
     let names = std::mem::take(&mut plan.names);
-    let manifest = manifest(ctx, &plugin, &resources, names, !visited.is_empty())?;
+    let mut manifest = manifest(ctx, &plugin, &resources, names, !visited.is_empty())?;
+    let vendor_plan = match vendor {
+        true => crate::vendor::plan(&plugin, &resources, &mut manifest)?,
+        false => Default::default(),
+    };
     validate_ap_manifest(&manifest).map_err(|e| BuildError::Thrown(e.message()))?;
     put_utf8(
         &mut files,
@@ -428,6 +438,16 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
     }
     warnings.append(&mut plan.warnings);
     warnings.extend(more);
+    warnings.extend(vendor_plan.warnings);
+    for (path, text) in vendor_plan.files {
+        if files.contains_key(&path) {
+            warnings.push(format!(
+                "left {path} in place; vendor export does not replace an existing file"
+            ));
+        } else {
+            put_utf8(&mut files, path, text)?;
+        }
+    }
 
     if let Some(claude) = plugin.claude.as_ref().filter(|c| !c.is_null()) {
         let claude = claude
@@ -452,7 +472,7 @@ fn build(ctx: &Ctx, plugin_id: &str, visited: &[String], warnings: &mut Vec<Stri
                 "Cannot embed dependency \"{name}\": plugin not found in the local library"
             )));
         };
-        for (inner, entry) in build(ctx, &embedded.id, &path, warnings)? {
+        for (inner, entry) in build(ctx, &embedded.id, vendor, &path, warnings)? {
             put(
                 &mut files,
                 format!("{HT_EXTENSION_NAMESPACE}/embedded/{name}/{inner}"),
@@ -472,8 +492,8 @@ pub struct Envelope {
 }
 
 /// The `.ap.json` envelope of a plugin: `exportToFile(id, path, { singleFile: true })` up to
-/// the write. The error is why the port does not answer.
-pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin) -> Result<Envelope, String> {
+/// the write; `vendor` is its `vendorExtensions`. The error is why the port does not answer.
+pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin, vendor: bool) -> Result<Envelope, String> {
     let mut warnings = Vec::new();
     if plugin.dirty {
         return Ok(Envelope {
@@ -484,7 +504,7 @@ pub fn plugin_envelope(ctx: &Ctx, plugin: &Plugin) -> Result<Envelope, String> {
             )),
         });
     }
-    let text = match build(ctx, &plugin.id, &[], &mut warnings) {
+    let text = match build(ctx, &plugin.id, vendor, &[], &mut warnings) {
         Ok(files) => {
             let mut files: Vec<_> = files.into_iter().collect();
             files.sort_by(|(a, _), (b, _)| utf16_cmp(a, b));

@@ -91,7 +91,7 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 .contains(" plugin and cannot be ")
                 .then(|| fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
         }
-        let envelope = plugin_envelope(&mctx, &plugin).ok()?;
+        let envelope = plugin_envelope(&mctx, &plugin, false).ok()?;
         let mut out = Printed::styled();
         // Nothing is written before this.
         if !ctx.answers(out.themed) {

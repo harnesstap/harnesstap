@@ -273,9 +273,6 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             Ok(format) => format,
             Err(printed) => return Some(printed),
         };
-        if flag("vendorExtensions") {
-            return None;
-        }
         let mut out = Printed::styled();
         if profile {
             warn_profile(&mctx, &mut out, &plugin).ok()?;
@@ -315,10 +312,11 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             Ok(found) => found,
             Err(message) => return refused(out, &message, &[]),
         };
-        let (package, warnings) = match packed(&mctx, &plugin, flag("strict")) {
-            Ok(packed) => packed,
-            Err(message) => return refused(out, &message, &[]),
-        };
+        let (package, warnings) =
+            match packed(&mctx, &plugin, flag("strict"), flag("vendorExtensions")) {
+                Ok(packed) => packed,
+                Err(message) => return refused(out, &message, &[]),
+            };
         let warnings = warnings.iter().map(|w| format!("warning: {w}"));
         for line in warning.into_iter().chain(warnings) {
             out.stderr.push_str(&format!("{}\n", undriven(&line)));
@@ -360,8 +358,9 @@ pub fn packed(
     mctx: &ModelCtx,
     plugin: &Plugin,
     strict: bool,
+    vendor: bool,
 ) -> Result<(Value, Vec<String>), String> {
-    let built = plugin_envelope(mctx, plugin)
+    let built = plugin_envelope(mctx, plugin, vendor)
         .map_err(|reason| format!("Plugin {} cannot be packaged: {reason}", plugin.name))?;
     let package: Value = serde_json::from_str(&built.text?).map_err(|e| e.to_string())?;
     let found = check_publishable(&package, &built.warnings, strict)?;
