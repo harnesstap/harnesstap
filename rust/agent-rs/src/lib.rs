@@ -397,7 +397,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
                 request,
                 profile_plugin_add::plugins_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_cut::cut_segment(path).is_some() => {
             profile_cut::handle_profile_cut(request, profile_cut::cut_segment(path)?, ctx)?
