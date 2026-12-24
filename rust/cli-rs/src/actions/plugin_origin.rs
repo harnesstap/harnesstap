@@ -6,12 +6,9 @@
 //! Once a catalog was asked, nothing is handed back: text it sent is escaped instead.
 
 use std::io::Write;
-use std::path::Path;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use apm_bundle_rs::ap_package::parse_ap_package_files;
 use apm_bundle_rs::parse_ap_envelope;
-use cloud_rs::account::Run;
 use cloud_rs::catalog::{Catalog, Latest, Query};
 use emit_rs::js::truthy;
 use node_semver_rs as semver;
@@ -33,6 +30,7 @@ use super::harness::ctx as model_ctx;
 use super::mcp::undriven;
 use super::plugin::{count, first_arg, strict_format};
 use super::plugin_write::danger;
+use super::remote::with_catalog;
 use super::scan::library;
 use super::table::{printable, render_table};
 use super::{Ctx, Format, Printed, fail, print_json};
@@ -72,26 +70,6 @@ fn available(row: &UpstreamCheckRow) -> String {
 
 /// What a catalog said: the rows of its origins, and an answer per link.
 type Answers = (Vec<OriginCheckRow>, Vec<(CatalogQuery, UpstreamLatest)>);
-
-/// `go` with the catalog of the run. `None`, before any request but the renewal of a token,
-/// where the original has to ask.
-fn with_catalog<T>(ctx: &Ctx, go: impl FnOnce(&mut Catalog, &CatalogConfig) -> T) -> Option<T> {
-    let host = ctx.host;
-    let env = |n: &str| host.var(n);
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    let cloud_url = host.var("HARNESSTAP_CLOUD_URL");
-    let config = CatalogConfig::load(&dir)?;
-    let root = config.base_url(None, cloud_url.as_deref());
-    let version = crate::package_version();
-    let run = Run {
-        cli_version: &version,
-        env: &env,
-        now: SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs() as i64,
-    };
-    let accounts = db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"]);
-    let mut catalog = Catalog::open(&root, Path::new(&accounts), run).ok()?;
-    Some(go(&mut catalog, &config))
-}
 
 /// The rows of `asks`, all in a catalog, once the origins it confirms are stored.
 fn ask_origins(
@@ -140,10 +118,10 @@ fn ask_catalog(
     mctx: &models_rs::Ctx,
     name: Option<&str>,
     asks: &[OriginAsk],
-) -> Option<Result<Answers, String>> {
+) -> Result<Answers, String> {
     let dir = db_rs::paths::harnesstap_dir(ctx);
     let at = |name: &str| db_rs::paths::posix_join(&[&dir, name]);
-    with_catalog(ctx, |catalog, _| {
+    with_catalog(ctx, None, None, |catalog, _| {
         let rows = ask_origins(catalog, db, mctx, asks)?;
         let queries = catalog_queries(mctx, name)?;
         if queries.is_empty() {
@@ -238,7 +216,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             {
                 return None;
             }
-            match ask_catalog(ctx, db, &mctx, name, &plan.asks)? {
+            match ask_catalog(ctx, db, &mctx, name, &plan.asks) {
                 Ok((rows, answers)) => {
                     results.extend(rows);
                     links = answers;
@@ -424,7 +402,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 return None;
             }
             let force = set("force");
-            let updated = with_catalog(ctx, |catalog, config| {
+            let updated = with_catalog(ctx, None, None, |catalog, config| {
                 let mut checks = plan.rows;
                 checks.extend(ask_origins(catalog, db, &mctx, &plan.asks)?);
                 let mut rows = Vec::new();
@@ -444,8 +422,8 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                         }
                     });
                 }
-                Ok::<_, String>(rows)
-            })?;
+                Ok(rows)
+            });
             match updated {
                 Ok(rows) => rows,
                 Err(message) => return Some(danger(&undriven(&message), &[])),

@@ -10,11 +10,10 @@
 //! `preview` (`handleProfilePreviewCommand` in `commands/profile-preview.ts`) answers a profile
 //! that is missing or not tagged as one, in the home and project scopes.
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
-//! `use` and `switch` answer a profile the library does not hold when `--no-pull` or `--dry-run`
-//! stops them, or when the catalog lookup of a bare name is refused before any connection.
+//! `use` and `switch` pull a profile the library does not hold, unless `--no-pull` or `--dry-run`
+//! stops them.
 //! `use` applies a profile the library holds, unless it pins host plugins.
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY for tables, table text
-//! other than printable ASCII, what `show` throws past the action (no database, a reserved,
+//! Hands back: wizards and prompts, what `show` throws past the action (no database, a reserved,
 //! unknown, ambiguous or untagged name, an invalid `--format`), what `plugin show` hands back,
 //! `status --format json` (the whole status payload),
 //! `--project`, an invalid `--format`, a full-depth `status` with Claude Code or Cursor plugins
@@ -49,10 +48,11 @@ use super::apply::on_conflict_error;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
-use super::plugin::{
-    Local, filter_local, find_local, narrow, show_named, strict_format, version_label,
-};
+use super::plugin::{Local, filter_local, find_local, show_named, strict_format, version_label};
+use super::plugin_pull::pull_profile;
+use super::remote_list::collect;
 use super::resource::{quote_name, wizard};
 use super::table::render_table;
 use super::{
@@ -70,9 +70,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let flag = |key: &str| opts.get(key).is_some_and(truthy);
     if flag("remoteOnly") {
         return super::plugin::remote_only(call, ctx, Some("profile"));
-    }
-    if flag("remote") {
-        return None;
     }
     let host = ctx.host;
     // The action opens the database, then parses --format inside its `try`.
@@ -92,6 +89,10 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let profiles = filter_local(list_profile_plugins(&model_ctx(&db, &env)).ok()?, call);
     let active = active_profile_name(ctx)?;
     let is_active = |name: &str| active.as_deref() == Some(name);
+    let remote = match flag("remote").then(|| collect(call, ctx, Some("profile"))) {
+        Some(Err(message)) => return Some(fail(&undriven_lines(&message), &[])),
+        remote => remote.and_then(Result::ok),
+    };
     if json {
         let rows = profiles
             .iter()
@@ -102,7 +103,13 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 Some(row)
             })
             .collect::<Option<Vec<Value>>>()?;
-        return Some(print_json(&json!({ "profiles": rows })));
+        let mut answer = json!({ "profiles": rows });
+        if let Some(remote) = remote {
+            answer["remote"] = json!(remote.plugins());
+            answer["sources"] = remote.stats();
+            answer["timedOut"] = json!(remote.timed_out());
+        }
+        return Some(print_json(&answer));
     }
     let mut rows: Vec<[String; 4]> = profiles
         .iter()
@@ -113,15 +120,13 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 if is_active(&p.name) { "yes" } else { "" }.to_owned(),
                 p.description.clone(),
             ]
+            .map(|cell| undriven(&cell))
         })
         .collect();
-    if rows.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     // formatLocalPluginListName: the profile mark is accented in the cell.
     let theme = theme();
     for (row, p) in rows.iter_mut().zip(&profiles) {
-        row[0] = format!("{} {}", theme.style(Token::Accent, "◎"), p.name);
+        row[0] = format!("{} {}", theme.style(Token::Accent, "◎"), undriven(&p.name));
     }
     let mut out = Printed::styled();
     out.log(&render_header(
@@ -532,6 +537,12 @@ pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
 
+/// A profile the command pulled first, and from where.
+struct Pulled<'a> {
+    plugin_name: &'a str,
+    source: &'a str,
+}
+
 /// `pullCommand` (`src/services/profile-use-target.ts`).
 fn pull_command(selector: &str) -> String {
     if selector.chars().any(emit_rs::js::is_space) {
@@ -580,28 +591,33 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
             Local::Missing => {}
             Local::Found(profile) => {
                 let switch_to = switch.then_some(name);
-                return use_local(call, ctx, &mctx, &profile, switch_to, policy);
+                return use_local(call, ctx, &mctx, &profile, switch_to, policy, None);
             }
             _ => return None,
         }
-        let (message, mut hints) = if stopped {
-            let message = format!("Profile {name} is not installed locally.");
-            (message, Vec::new())
+        let mut hints = Vec::new();
+        let message = if stopped {
+            format!("Profile {name} is not installed locally.")
         } else {
-            // Read only here: an account or catalog settings change nothing for a local profile.
-            let dir = db_rs::paths::harnesstap_dir(ctx);
-            let catalog = crate::catalog::catalog(host, &dir, opt_str(call, "baseUrl"))?;
-            let (reason, hints) = crate::catalog::install_selector_error(&catalog, name)?;
-            let message = format!(
-                "Profile {name} is not installed locally, and the catalog lookup failed: {reason}"
-            );
-            (message, hints)
+            let account = opt_str(call, "account");
+            match pull_profile(ctx, &mctx, name, account, opt_str(call, "baseUrl")) {
+                Ok((profile, source)) => {
+                    let switch_to = switch.then_some(profile.name.as_str());
+                    let pulled = Pulled {
+                        plugin_name: &profile.name,
+                        source: &source,
+                    };
+                    return use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
+                }
+                Err((step, refusal)) => {
+                    hints = refusal.hints.iter().map(|h| undriven_lines(h)).collect();
+                    let reason = undriven_lines(&refusal.message);
+                    format!("Profile {name} is not installed locally, and {step} failed: {reason}")
+                }
+            }
         };
         if switch {
             return Some(fail(&message, &[]));
-        }
-        if reworded(&message) {
-            return None;
         }
         if hints.is_empty() {
             hints.push(format!("Pull it first: {}", pull_command(name)));
@@ -696,6 +712,7 @@ fn claude_installs_readable(home: &str) -> bool {
 /// `useProfileCommand` or `switchProfile` under the apply lock, and its payload. Hands back,
 /// before any write, a conflict to prompt for, names `failCaught` may reword, and what
 /// [`dry_run_profile`] and [`apply_profile`] hold (host plugin pins, a dependency to pull).
+#[allow(clippy::too_many_arguments)]
 fn use_local(
     call: &ActionCall,
     ctx: &Ctx,
@@ -703,6 +720,7 @@ fn use_local(
     profile: &Plugin,
     switch_to: Option<&str>,
     policy: &str,
+    pulled: Option<&Pulled>,
 ) -> Option<Printed> {
     // Asks about a conflict only: applied as a cancel, which writes nothing and hands back.
     let prompts = policy == "prompt";
@@ -731,6 +749,13 @@ fn use_local(
         cwd: &ctx.host.cwd()?,
     };
     let json = matches!(output_format(call).ok()?, Format::Json);
+    if let Some(pulled) = pulled.filter(|_| !json) {
+        let name = theme().style(Token::Accent, &undriven(pulled.plugin_name));
+        out.info(&format!(
+            "Pulled profile {name} from {}",
+            undriven(pulled.source)
+        ));
+    }
     if !dry_run && !sync_before_switch(call, ctx, mctx, &profile.name, &mut out)? {
         out.code = 1;
         return Some(out);
@@ -767,7 +792,7 @@ fn use_local(
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
-    Some(report_use(ctx, out, run, &options, dry_run, json))
+    Some(report_use(ctx, out, run, &options, dry_run, json, pulled))
 }
 
 /// Whether an apply that cancels on conflicts met one, and so wrote nothing: a real one says it
@@ -1061,6 +1086,7 @@ fn report_use(
     options: &ProfileApplyOptions,
     dry_run: bool,
     json: bool,
+    pulled: Option<&Pulled>,
 ) -> Printed {
     let run = match run {
         Ok(run) => run,
@@ -1076,8 +1102,12 @@ fn report_use(
         out.code = 1;
     }
     if json {
-        out.stdout
-            .push_str(&print_json(&run.to_value(dry_run)).stdout);
+        let mut payload = run.to_value(dry_run);
+        if let Some(pulled) = pulled {
+            payload["pulled_profile"] =
+                json!({ "plugin_name": pulled.plugin_name, "source": pulled.source });
+        }
+        out.stdout.push_str(&print_json(&payload).stdout);
         return out;
     }
     if run.cancelled {

@@ -2,10 +2,10 @@
 //! `downloadCatalogPackage` (`src/services/catalog-client.ts`), and `defaultFetchUpstreamLatest`
 //! (`src/services/upstream-check.ts`), over [`crate::client`] and [`crate::account`].
 //!
-//! [`Catalog::open`] is the only call that hands back. A lookup always ends in an answer or a
-//! message. Messages may hold text of the server: the caller makes it safe to print.
+//! A lookup always ends in an answer or a message. Messages may hold text of the server: the caller makes it safe to print.
 
 use std::path::Path;
+use std::time::Instant;
 
 use emit_rs::js::trim;
 use emit_rs::json::stringify;
@@ -13,15 +13,14 @@ use serde_json::{Map, Value, json};
 
 use crate::account::{Account, Run, ensure, force_refresh};
 use crate::client::{
-    AP_PACKAGE_MEDIA_TYPE, Answer, Failure, MAX_PACKAGE_BYTES, Method, Request, Token, send,
+    AP_PACKAGE_MEDIA_TYPE, Answer, MAX_PACKAGE_BYTES, Method, Request, Token, send,
 };
-use crate::{
-    ListOptions, encode_uri_component, node_fetch_differs, public_plugins_url, search_params,
-};
+use crate::{ListOptions, encode_uri_component, public_plugins_url, search_params};
 
 /// `CATALOG_LIST_TIMEOUT_MESSAGE`.
 const TIMEOUT_MESSAGE: &str =
     "Catalog request timed out (30s). Try again, or list local plugins without --remote.";
+const UNREADABLE: &str = "The catalog's list of plugins cannot be read";
 /// The pages read to find one plugin. The original sets no limit.
 const MAX_PAGES: usize = 100;
 /// `UPDATES_SINCE_BATCH`.
@@ -58,33 +57,107 @@ pub struct Package {
     pub url: String,
 }
 
-/// The catalog of a run, with the default account when it is signed in.
+/// The catalog of a run, with its account when it is signed in.
 pub struct Catalog<'a> {
     root: &'a str,
     accounts: &'a Path,
+    /// `--account`, else the default account.
+    name: Option<&'a str>,
     run: Run<'a>,
     /// `Err`: why the account cannot be used.
     account: Result<Option<Account>, String>,
 }
 
 impl<'a> Catalog<'a> {
-    /// `resolveCatalogAccess()` on the server `root`, which may renew the access token.
-    /// [`Failure::Unsent`] comes before any request.
-    pub fn open(root: &'a str, accounts: &'a Path, run: Run<'a>) -> Result<Self, Failure> {
-        if node_fetch_differs(run.env) {
-            return Err(Failure::Unsent);
-        }
-        let account = match ensure(accounts, None, &run) {
-            Ok(account) => Ok(account),
-            Err(Failure::Failed(message)) => Err(message),
-            Err(Failure::Unsent) => return Err(Failure::Unsent),
-        };
-        Ok(Catalog {
+    /// `resolveCatalogAccess({ account })` on the server `root`, which may renew the access
+    /// token.
+    pub fn open(root: &'a str, accounts: &'a Path, name: Option<&'a str>, run: Run<'a>) -> Self {
+        let account = ensure(accounts, name, &run);
+        Catalog {
             root: root.trim_end_matches('/'),
             accounts,
+            name,
             run,
             account,
-        })
+        }
+    }
+
+    /// `createPublicCatalogClient(root)`: no account is read.
+    pub fn public(root: &'a str, run: Run<'a>) -> Self {
+        Catalog {
+            root: root.trim_end_matches('/'),
+            accounts: Path::new(""),
+            name: None,
+            run,
+            account: Ok(None),
+        }
+    }
+
+    /// `listPluginsInScope(options)`, unsorted: the rows as the catalog gives them. The orgs
+    /// and the selectors of `options` are the user's catalogs.
+    pub fn list_in_scope(&mut self, options: &ListOptions) -> Result<Vec<Value>, String> {
+        if self.account.as_ref().map_err(Clone::clone)?.is_some() {
+            return self.list(options);
+        }
+        let mut rows = Vec::new();
+        if !options.orgs.is_empty() {
+            rows = self.list(&ListOptions {
+                selectors: &[],
+                ..*options
+            })?;
+        }
+        let org = |selector: &str| selector.split('/').next().map(str::to_owned);
+        let alone = options.selectors.iter().copied();
+        let alone: Vec<&str> = alone
+            .filter(|s| !org(s).is_some_and(|org| options.orgs.contains(&org.as_str())))
+            .collect();
+        if !alone.is_empty() {
+            rows.extend(self.list(&ListOptions {
+                orgs: &[],
+                selectors: &alone,
+                ..*options
+            })?);
+        }
+        Ok(rows)
+    }
+
+    /// The `plugins` of one page.
+    pub fn list(&mut self, options: &ListOptions) -> Result<Vec<Value>, String> {
+        match self.page(options)?.get_mut("plugins") {
+            Some(Value::Array(rows)) => Ok(std::mem::take(rows)),
+            _ => Err(UNREADABLE.to_owned()),
+        }
+    }
+
+    /// Gives `each` page of a list until its end or `deadline`. `false`: not all were read.
+    pub fn pages(
+        &mut self,
+        options: &ListOptions,
+        deadline: Instant,
+        mut each: impl FnMut(Vec<Value>),
+    ) -> Result<bool, String> {
+        self.account.as_ref().map_err(Clone::clone)?;
+        let mut cursor: Option<String> = None;
+        for _ in 0..MAX_PAGES {
+            if Instant::now() >= deadline {
+                return Ok(false);
+            }
+            let mut page = self.page(&ListOptions {
+                cursor: cursor.as_deref(),
+                ..*options
+            })?;
+            match page.get_mut("plugins") {
+                Some(Value::Array(rows)) => each(std::mem::take(rows)),
+                _ => return Err(UNREADABLE.to_owned()),
+            }
+            match page.get("nextCursor").and_then(Value::as_str) {
+                Some(next) if !next.is_empty() && cursor.as_deref() != Some(next) => {
+                    cursor = Some(next.to_owned());
+                }
+                _ => return Ok(true),
+            }
+        }
+        Ok(false)
     }
 
     /// `fetchCatalogPlugin(...).latestVersion`.
@@ -106,7 +179,7 @@ impl<'a> Catalog<'a> {
                 ..Default::default()
             })?;
             let Some(plugins) = page.get("plugins").and_then(Value::as_array) else {
-                return Err("The catalog's list of plugins cannot be read".to_owned());
+                return Err(UNREADABLE.to_owned());
             };
             let found = plugins.iter().find_map(|plugin| {
                 let text = |name: &str| plugin.get(name).and_then(Value::as_str);
@@ -129,6 +202,16 @@ impl<'a> Catalog<'a> {
         Err(format!("Catalog plugin not found: {key}"))
     }
 
+    /// The account with a new token, after a 401 on the one it had.
+    fn renewed(&self) -> Result<Option<Account>, String> {
+        match &self.account {
+            Ok(Some(account)) => {
+                force_refresh(self.accounts, self.name, &account.access_token, &self.run)
+            }
+            _ => Ok(None),
+        }
+    }
+
     /// `listPlugins(options)` of the signed-in client, else of the public one.
     fn page(&mut self, options: &ListOptions) -> Result<Value, String> {
         let signed_in = matches!(&self.account, Ok(Some(_)));
@@ -141,13 +224,13 @@ impl<'a> Catalog<'a> {
         };
         let mut answer = self.get(&url)?;
         if signed_in && answer.status == 401 {
-            match force_refresh(self.accounts, None, &self.run) {
+            match self.renewed() {
                 Ok(Some(account)) => {
                     self.account = Ok(Some(account));
                     answer = self.get(&url)?;
                 }
                 // The next lookup starts from what the store holds now.
-                _ => self.account = ensure(self.accounts, None, &self.run).or(Ok(None)),
+                _ => self.account = ensure(self.accounts, self.name, &self.run).or(Ok(None)),
             }
         }
         if !answer.ok() {
@@ -178,7 +261,7 @@ impl<'a> Catalog<'a> {
     }
 
     fn send_plain(&self, request: &Request) -> Result<Answer, String> {
-        send(request, self.run.cli_version, self.run.env).map_err(plain)
+        send(request, self.run.cli_version, self.run.env)
     }
 
     /// `downloadCatalogPackage(...)` of `[org, catalog, slug]`. `in_scope`: whether the user's
@@ -219,8 +302,7 @@ impl<'a> Catalog<'a> {
             let url = format!("{}/api/catalog/{path}", self.root);
             let mut answer = self.package(&url, true)?;
             if answer.status == 401
-                && let Some(account) =
-                    force_refresh(self.accounts, None, &self.run).map_err(plain)?
+                && let Some(account) = self.renewed()?
             {
                 self.account = Ok(Some(account));
                 answer = self.package(&url, true)?;
@@ -345,14 +427,6 @@ impl<'a> Catalog<'a> {
             }
             Err(message) => Latest::Unreachable(message),
         }
-    }
-}
-
-fn plain(failure: Failure) -> String {
-    match failure {
-        Failure::Failed(message) => message,
-        // `open` has looked at the same environment and accounts.
-        Failure::Unsent => "The catalog request could not be sent".to_owned(),
     }
 }
 
@@ -528,10 +602,7 @@ mod tests {
             env: &|_| None,
             now: 1_800_000_000,
         };
-        match Catalog::open(root, accounts, run) {
-            Ok(mut catalog) => go(&mut catalog),
-            Err(failure) => panic!("{failure:?}"),
-        }
+        go(&mut Catalog::open(root, accounts, None, run))
     }
 
     fn no_account() -> PathBuf {

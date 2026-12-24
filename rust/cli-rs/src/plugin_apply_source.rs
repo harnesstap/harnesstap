@@ -1,9 +1,6 @@
 //! The port of `src/services/plugin-apply-source.ts`, local half: which plugin an apply
-//! selector names, from the local library or a plugin export path, and a bare name's catalog
-//! lookup (`resolveBareNameFromCatalog`) when `crate::catalog` answers it, and a published
-//! selector whose org is out of the catalog scope (refused by `downloadCatalogPackage` before
-//! any request). What reaches the network (a plugin URL, a catalog lookup or install) or would
-//! prompt is held.
+//! selector names, from the local library or a plugin export path. What the library does not
+//! hold is asked of the caller's [`Installs`]; without one it is held, as is what would prompt.
 
 use apm_bundle_rs::{
     is_ap_envelope_path, is_plugin_package_directory, is_zip_bundle_path,
@@ -11,11 +8,10 @@ use apm_bundle_rs::{
 };
 use models_rs::Ctx;
 
-use crate::catalog::Catalog;
 use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
 use plugin_model_rs::{
-    Plugin, format_published_plugin_selector, get_plugin, get_plugin_by_catalog_version,
-    get_plugin_by_name, get_plugin_by_published_identity, list_latest_published_plugins_by_slug,
+    Plugin, format_published_plugin_selector, get_plugin_by_catalog_version, get_plugin_by_name,
+    get_plugin_by_published_identity, list_latest_published_plugins_by_slug,
     resolve_plugin_selector,
 };
 use resolve_rs::plugin_constraints::satisfies_constraint;
@@ -27,6 +23,28 @@ pub enum ResolvedApplyPluginSource {
     PluginExport { path: String },
 }
 
+/// An error, with what to try next.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    pub message: String,
+    pub hints: Vec<String>,
+}
+
+impl From<String> for Refusal {
+    fn from(message: String) -> Self {
+        Refusal {
+            message,
+            hints: Vec::new(),
+        }
+    }
+}
+
+/// Installs a plugin of a catalog in the library.
+pub trait Installs {
+    /// The id of the plugin `selector` names.
+    fn install(&mut self, selector: &str) -> Result<String, Refusal>;
+}
+
 /// What the original throws, or a held case.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SourceError {
@@ -34,8 +52,6 @@ pub enum SourceError {
     Resolve { message: String, hints: Vec<String> },
     /// Any other error, by message.
     Thrown(String),
-    /// A catalog lookup refused before any connection, by the message it throws.
-    Refused(String),
     /// `Held: …`: the original goes on to the network or a prompt.
     Held(String),
 }
@@ -44,6 +60,20 @@ fn not_found(selector: &str, hints: &[&str]) -> SourceError {
     SourceError::Resolve {
         message: format!("Plugin not found: {selector}"),
         hints: hints.iter().map(|h| (*h).to_owned()).collect(),
+    }
+}
+
+/// The plugin `selector` names, once `catalog` installed it.
+fn installed(
+    selector: &str,
+    catalog: Option<&mut dyn Installs>,
+) -> Result<ResolvedApplyPluginSource, SourceError> {
+    let Some(catalog) = catalog else {
+        return Err(held(selector, "installs the plugin from the catalog"));
+    };
+    match catalog.install(selector) {
+        Ok(plugin_id) => Ok(ResolvedApplyPluginSource::Local { plugin_id }),
+        Err(Refusal { message, hints }) => Err(SourceError::Resolve { message, hints }),
     }
 }
 
@@ -141,7 +171,7 @@ fn resolve_bare(
     ctx: &Ctx,
     selector: &str,
     can_prompt: bool,
-    catalog: Option<&Catalog>,
+    catalog: Option<&mut dyn Installs>,
 ) -> Result<ResolvedApplyPluginSource, SourceError> {
     let ParsedPluginSelector::Local { name, version } =
         parse_plugin_selector(selector).map_err(SourceError::Thrown)?
@@ -174,34 +204,18 @@ fn resolve_bare(
             plugin_id: plugin.id,
         });
     }
-    // resolveBareNameFromCatalog, up to its lookup.
-    let lookup = || held(selector, "looks the name up in the plugin catalog");
-    let Some(catalog) = catalog else {
-        return Err(lookup());
-    };
-    if !catalog.public {
-        return Err(not_found(
-            selector,
-            &[
-                "Enable catalog.publicCatalog in ~/.harnesstap/config.jsonc",
-                "Or use a published selector: org/catalog/slug",
-            ],
-        ));
-    }
-    Err(catalog
-        .bare_name_lookup(selector, &name)
-        .unwrap_or_else(lookup))
+    installed(selector, catalog)
 }
 
 /// `resolveApplyPluginSource`. `can_prompt` is `shouldUseWizard({ interactive: options.interactive
 /// ?? true, noInteractive, format, missingRequiredArgs: false })`, asked only when two installed
-/// published plugins match a bare name. `catalog` answers a bare name's catalog lookup;
-/// without it the lookup is held.
+/// published plugins match a bare name. `catalog` installs what the
+/// library does not hold; without it that is held.
 pub fn resolve_apply_plugin_source(
     ctx: &Ctx,
     selector: &str,
     can_prompt: bool,
-    catalog: Option<&Catalog>,
+    catalog: Option<&mut dyn Installs>,
 ) -> Result<ResolvedApplyPluginSource, SourceError> {
     if is_plugin_url(selector) {
         return Err(held(selector, "downloads the plugin export"));
@@ -233,25 +247,5 @@ pub fn resolve_apply_plugin_source(
             ],
         ));
     }
-    // installPluginFromCatalog: assertInstallPluginNameAvailable, then downloadCatalogPackage,
-    // which refuses an org out of scope before any request when there is no account.
-    let installs = || held(selector, "installs the plugin from the catalog");
-    let (
-        Some(scope),
-        Ok(ParsedPluginSelector::Published {
-            org, catalog, name, ..
-        }),
-    ) = (catalog, parse_plugin_selector(selector))
-    else {
-        return Err(installs());
-    };
-    if get_plugin(ctx, &name)
-        .map_err(SourceError::Thrown)?
-        .is_some()
-    {
-        return Err(installs());
-    }
-    Err(scope
-        .out_of_scope(&org, &catalog, &name)
-        .map_or_else(installs, SourceError::Thrown))
+    installed(selector, catalog)
 }
