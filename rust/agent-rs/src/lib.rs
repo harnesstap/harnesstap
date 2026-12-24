@@ -369,9 +369,9 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
         ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_restore(request, ctx, false),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
-            profile_create::handle_profile_create_preview(request, ctx)?
+            profile_create::handle_profile_create_preview(request, ctx)
         }
-        ("POST", "/v1/profiles") => profile_create::handle_profile_create(request, ctx)?,
+        ("POST", "/v1/profiles") => profile_create::handle_profile_create(request, ctx),
         ("POST", "/v1/profiles/apply-preview") => {
             profile_apply_preview::handle_profile_apply_preview(request, ctx)?
         }
