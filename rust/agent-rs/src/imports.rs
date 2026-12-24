@@ -10,7 +10,7 @@ use std::path::Path;
 use db_rs::paths::{harnesstap_dir, posix_join, posix_resolve};
 use emit_rs::js::trim;
 use harness_rs::project_identity::{
-    Identity, adopt_origin, ensure_project_for_root, project_name_from_url,
+    Identity, ensure_project_for_root, move_to_origin, project_name_from_url,
     resolve_project_identity,
 };
 use harness_rs::scanner::detect_platforms;
@@ -465,7 +465,7 @@ fn package_skills(folder: &str, root: &str) -> Result<Vec<Skill>, String> {
 /// The identity of the project at `root`, whose folder history moved to its git origin.
 fn project(mctx: &Model, root: &str) -> Result<Identity, String> {
     let identity = resolve_project_identity(&crate::process::cwd(), root);
-    adopt_origin(mctx, &identity)?;
+    move_to_origin(mctx, &identity)?;
     Ok(identity)
 }
 
@@ -520,8 +520,7 @@ fn commit(ctx: &Ctx, mctx: &Model, input: &Input) -> Result<Value, String> {
         Kind::Scan { root } => {
             let ids = scan(mctx, root, input.overwrite)?;
             if let Some(identity) = &identity {
-                ensure_project_for_root(mctx, identity)
-                    .unwrap_or_else(|| Err("The project's history could not be moved.".into()))?;
+                ensure_project_for_root(mctx, identity)?;
             }
             if let Some(profile) = &profile {
                 for id in &ids {

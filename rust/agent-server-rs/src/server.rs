@@ -229,12 +229,8 @@ async fn respond(request: hyper::Request<Incoming>, path: &str, sidecar: Arc<Sid
     let worker = sidecar.clone();
     let done = tokio::task::spawn_blocking(move || {
         let _slot = slot.then(|| worker.write_slot());
-        let response = worker.with_ctx(|ctx| agent_rs::handle(&request, ctx));
-        response.unwrap_or_else(|| {
-            cors::with_cors(
-                &request,
-                error(501, "not_supported", "HarnessTap cannot do this yet"),
-            )
+        worker.with_ctx(|ctx| {
+            agent_rs::handle(&request, ctx).unwrap_or_else(|| agent_rs::unanswered(&request, ctx))
         })
     })
     .await;

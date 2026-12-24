@@ -54,7 +54,7 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let identity = resolve_project_identity(&cwd, &root);
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let project = find_project_for_root(&model, &identity)?.ok()?;
+        let project = find_project_for_root(&model, &identity).ok()?;
         let snapshots = match &project {
             Some(p) => list_snapshots(&model, &p.id).ok()?,
             None => Vec::new(),

@@ -88,7 +88,7 @@ impl<'a> HostInstalls<'a> {
     }
 
     /// `hostPluginPinIsInstalled`.
-    fn is_installed(&self, pin_ref: &str) -> JsResult<bool> {
+    pub fn is_installed(&self, pin_ref: &str) -> JsResult<bool> {
         let claude =
             find_installed_ref_for_catalog_pin(&FsClaudeHost, pin_ref, &self.home_root, None)
                 .map_err(|e| lookup_failed("looking up a Claude Code plugin", e))?;

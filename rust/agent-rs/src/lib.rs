@@ -25,6 +25,7 @@ mod git;
 mod github_auth;
 mod harness;
 mod health;
+mod host_managed;
 mod host_plugin_source;
 mod imports;
 mod inventory;
@@ -54,6 +55,7 @@ mod open_path;
 mod package_cache;
 pub mod plugin_doctor;
 mod plugin_resource_show;
+mod preview_changes;
 mod process;
 mod profile_add_resource;
 mod profile_apply_preview;
@@ -228,7 +230,7 @@ pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
 }
 
 /// `createAgentFetchHandler`'s dispatch, behind one token check. `None`: a route cannot answer
-/// this request yet (the server says so with a 501).
+/// this request (the server then answers with [`unanswered`]).
 ///
 /// The original sidecar runs on Bun, whose `readdirSync` lists folders in the file system's
 /// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
@@ -245,6 +247,36 @@ pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
         dispatch(request, ctx)
     })
+}
+
+/// The server's answer where [`handle`] has none: nothing was written, and the reason is told as
+/// far as it can be from outside the route.
+pub fn unanswered(request: &Request, ctx: &Ctx) -> Response {
+    let answer = |status, error: &str, message: &str| {
+        Response::json(status, &json!({ "error": error, "message": message }))
+    };
+    let path = Target::parse(&request.target).map(|t| t.pathname);
+    let decodes = |segment: &str| library_resource_files::decode_uri_component(segment).is_some();
+    let response = if !matches!(request.method.as_str(), "GET" | "HEAD")
+        && (switch::in_progress(ctx) || apply_lock_held(ctx))
+    {
+        switch::busy()
+    } else if !path.is_some_and(|p| p.split('/').all(decodes)) {
+        answer(400, "invalid_request", "The request address is not valid")
+    } else if boot::open_library(ctx.env).is_err() {
+        answer(
+            500,
+            "library_unreadable",
+            "HarnessTap cannot read its library",
+        )
+    } else {
+        answer(
+            422,
+            "unsupported",
+            "HarnessTap cannot do this with what was sent or stored. Nothing was changed",
+        )
+    };
+    cors::with_cors(request, response)
 }
 
 /// Whether [`handle`] routes `request` by exactly its method and `path`. It routes by the
@@ -573,13 +605,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
         ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx)?,
         ("GET", "/v1/project/history") if request.method == "GET" => {
-            project_history::handle_history(&target, ctx)?
+            project_history::handle_history(&target, ctx)
         }
         ("POST", "/v1/project/revert") if request.method == "POST" => {
-            project_history::handle_project_revert(request, ctx)?
+            project_history::handle_project_revert(request, ctx)
         }
         ("POST", "/v1/revert") if request.method == "POST" => {
-            project_history::handle_revert(request, ctx)?
+            project_history::handle_revert(request, ctx)
         }
         (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
             settings_updates::handle_settings_updates(request, ctx)?
@@ -618,6 +650,31 @@ mod tests {
             (500, &json!("settings_unreadable"))
         );
         assert_eq!(home.send(&state, "GET", "/v1/health", &Value::Null).0, 200);
+    }
+
+    #[test]
+    fn a_request_no_route_answers_gets_its_reason() {
+        let home = Home::new("unanswered");
+        let state = Default::default();
+        let of = |method: &str, target: &str| {
+            let request = Request {
+                method: method.into(),
+                target: target.into(),
+                ..Request::default()
+            };
+            home.with(&state, |ctx| crate::unanswered(&request, ctx).status)
+        };
+        assert_eq!(of("POST", "/v1/bootstrap"), 422);
+        assert_eq!(of("DELETE", "/v1/profiles/%zz"), 400);
+        home.write(
+            ".harnesstap/profile-apply.lock",
+            &format!("{}", std::process::id()),
+        );
+        assert_eq!(of("GET", "/v1/profiles"), 422);
+        assert_eq!(of("POST", "/v1/bootstrap"), 409);
+        std::fs::remove_file(home.dot().join("profile-apply.lock")).unwrap();
+        std::fs::write(home.library(), "not a library").unwrap();
+        assert_eq!(of("POST", "/v1/bootstrap"), 500);
     }
 
     #[test]

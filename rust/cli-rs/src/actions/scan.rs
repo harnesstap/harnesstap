@@ -15,7 +15,7 @@ use db_rs::connection::Db;
 
 use emit_rs::js::truthy;
 use harness_rs::project_identity::{
-    ensure_project_for_root, find_project_for_root, move_pending, resolve_project_identity,
+    ensure_project_for_root, find_project_for_root, move_to_origin, resolve_project_identity,
 };
 use harness_rs::scanner::detect_platforms;
 use models_rs::SystemClock;
@@ -205,11 +205,10 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         } else {
             ConflictPolicy::Fail
         };
-        // Before the scan, whose content blobs a rollback would leave on disk.
-        if let Some(identity) = &identity
-            && move_pending(&model, identity).ok()?
-        {
-            return None;
+        // Before the transaction, inside which the library cannot be copied. A move that fails
+        // leaves the project on its path, where it is found.
+        if let Some(identity) = &identity {
+            let _ = move_to_origin(&model, identity);
         }
         // Rolled back when dropped: on a hold, an error or a hand-back.
         let tx = db.conn.unchecked_transaction().ok()?;
@@ -257,8 +256,8 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             );
             plugin_lines(&mut out, &merged.scan_plugin, false)?;
             let identity = identity.as_ref()?;
-            let existing = find_project_for_root(&model, identity)?.ok()?;
-            let name = ensure_project_for_root(&model, identity)?.ok()?.name;
+            let existing = find_project_for_root(&model, identity).ok()?;
+            let name = ensure_project_for_root(&model, identity).ok()?.name;
             match existing {
                 None => {
                     out.log("");

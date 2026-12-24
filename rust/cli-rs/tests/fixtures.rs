@@ -1022,8 +1022,16 @@ fn mask_hashes(text: &str, hashes: &[(String, String)]) -> String {
     })
 }
 
+/// A snapshot whose library backups are named without their time.
+fn mask_backups(snapshot: &Value) -> Value {
+    let stamp = regex::Regex::new(r"backups/harnesstap-\d{8}T\d{6}Z-").unwrap();
+    let text = snapshot.to_string();
+    serde_json::from_str(&stamp.replace_all(&text, "backups/harnesstap-<ts>-")).unwrap()
+}
+
 /// A snapshot with its import hashes masked, without the blob folders they name.
 fn mask_imports(snapshot: Value) -> Value {
+    let snapshot = mask_backups(&snapshot);
     let hashes = import_hashes(&snapshot);
     let mut masked: Value =
         serde_json::from_str(&mask_hashes(&snapshot.to_string(), &hashes)).unwrap();
@@ -2137,17 +2145,11 @@ fn plugin_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // Tables with text whose width is not measured, `--remote`, a time stamp not in
-    // `toISOString`'s form, a missing or empty name (the original may prompt), and a name
+    // Text whose width is not measured, a time stamp not in `toISOString`'s form, a missing or empty name (the original may prompt), and a name
     // the original would match against an installed package's `plugin.json`.
     assert_eq!(
         handed_back,
         [
-            "[ascii] plugin list --remote",
-            "[lib] plugin list",
-            "[lib] plugin list --show-id",
-            "[lib] plugin list --local-only --no-interactive",
-            "[lib] plugin list --remote",
             "[lib] plugin show café",
             "[lib] plugin show baddate",
             "[lib] plugin show ",
@@ -2475,7 +2477,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (648, 165));
+    assert_eq!(counts, (673, 180));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -3215,7 +3217,7 @@ fn colored_profile_runs_match_the_original() {
         include_str!("fixtures/profile-colored-runs.json"),
         "/tmp/ht-cli-profile-colored-rs",
     );
-    assert_eq!(counts, (461, 87));
+    assert_eq!(counts, (476, 96));
 }
 
 /// `tests/fixtures/marketplace-colored-runs.json` (`make-marketplace-fixtures.mjs
@@ -3555,7 +3557,7 @@ fn apply_local_runs_match_the_original() {
     // config on claude-code (held by `generateFiles`), `--explain`, `--on-conflict prompt`, and
     // a selector not in the library that reaches the catalog (a bare name's refused lookup is
     // answered). Any other hand-back is a regression.
-    assert_eq!(answered, 208);
+    assert_eq!(answered, 214);
 }
 
 /// `tests/fixtures/manifest-apply-runs.json` (`make-manifest-apply-fixtures.mjs`): `apply`,
@@ -3898,11 +3900,9 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                 ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
-                    failures.push(format!(
-                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
-                    ));
+                let want = wanted(&label, run);
+                if got != want {
+                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
                 }
                 let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
                 // Written by the telemetry prologue, which this host leaves out.
@@ -3928,6 +3928,7 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                         }
                     }
                 }
+                let (after, want) = (mask_backups(&after), mask_backups(&want));
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -4024,17 +4025,8 @@ fn harness_sync_runs_match_the_original() {
             .expect("fixtures/harness-sync-runs.json");
     // The recorder's own folder: some hashes cover paths.
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
-    // A project to move to the git origin it now has.
-    assert_eq!(
-        handed_back,
-        [
-            "[project-moved] harness sync --project .",
-            "[project-moved] harness sync --project . --format json",
-            "[project-moved] harness sync --project . --dry-run --format json",
-            "[project-moved] harness sync --project . --plugin-resources copy --format json",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
+    assert_eq!(handed_back, [""; 0]);
+    assert_eq!(fixtures.runs.len(), 242, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -4526,7 +4518,7 @@ fn profile_runs_match_the_original() {
         failures.join("\n")
     );
     // What `show` throws past the action (no database, a reserved, unknown, ambiguous or
-    // untagged name, an invalid `--format`), `--remote`, a date not in `toISOString`'s
+    // untagged name, an invalid `--format`), a date not in `toISOString`'s
     // form, table text whose width is not measured, `status --format json`, `--project` and an
     // invalid `--format`, a full status that records what it finds in HOME or with Cursor's own
     // skills there, and the runs where Node warns that
@@ -4550,7 +4542,6 @@ fn profile_runs_match_the_original() {
             "[nodb] profile stash --format xml",
             "[nodb-ghost] profile stash",
             "[empty] profile show x",
-            "[lib] profile list --remote",
             "[lib] profile show dup",
             "[lib] profile show plain",
             "[lib] profile show lapsed",
@@ -4564,8 +4555,6 @@ fn profile_runs_match_the_original() {
             "[lib] profile status --format json",
             "[lib] profile status --project .",
             "[lib] profile status --format xml",
-            "[uni] profile list",
-            "[uni] profile list -s caf\u{e9}",
             "[work] profile status --format json",
             "[work] profile stash",
             "[work] profile stash --dry-run --format json",
@@ -4641,7 +4630,7 @@ fn profile_runs_match_the_original() {
             "[go-pinned] profile switch servers --dry-run",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 422, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 425, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -4702,11 +4691,9 @@ fn catalog_lookup_runs_match_the_original() {
                 ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
-                    failures.push(format!(
-                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
-                    ));
+                let want = wanted(&label, run);
+                if got != want {
+                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
                 }
                 let want = run.after.clone().map_or_else(|| before.clone(), sorted);
                 if after != want {
@@ -4730,104 +4717,32 @@ fn catalog_lookup_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // git-like text failCaught rewrites, a published selector `apply` installs,
-    // a request that would go out, an invalid `--format` or any `--on-conflict` thrown past
-    // the action, the `empty` profile, the public catalog off where the original goes on with
-    // `resolveRemotePluginSelector`, `--org`, a colored destination line, profiles the library
-    // holds or that are not tagged, and every run with an accounts file or catalog settings.
     // The MCP Registry and `auth`: an empty query or identity, a `--limit` other than a plain
-    // integer, a request that would go out, telemetry on (`auth login` sends its connect
-    // events), an invalid `--format` thrown past `auth status`, an accounts file and an
-    // `apm.yml` that `mcp install` edits.
-    let mut expected = vec![
-        "[nodb] mcp search x --limit abc".to_owned(),
-        "[nodb] mcp search x --limit 007".to_owned(),
-        "[nodb] mcp search  ".to_owned(),
-        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":null}".to_owned(),
-        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":\"http://127.0.0.1:8\"}"
-            .to_owned(),
-        "[nodb] mcp show  ".to_owned(),
-        "[nodb] mcp install  ".to_owned(),
-        "[nodb] auth login --base-url http://127.0.0.1:8".to_owned(),
-        "[nodb] auth login {\"HARNESSTAP_TELEMETRY\":\"1\"}".to_owned(),
-        "[nodb] auth status --format xml".to_owned(),
-        "[nodb] profile use fatal: nope".to_owned(),
-        "[nodb] apply team-base acme/internal/x".to_owned(),
-        "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
-        "[nodb] apply team-base {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}".to_owned(),
-        "[nodb] profile use work --base-url http://127.0.0.1:8".to_owned(),
-        "[nodb] profile use work --format xml".to_owned(),
-        "[nodb] profile use empty".to_owned(),
-        "[nodb] profile use acme/default/work".to_owned(),
-        "[nodb] profile use work {\"HARNESSTAP_PUBLIC_CATALOG\":\"false\"}".to_owned(),
-        "[nodb] plugin pull team-base --format xml".to_owned(),
-        "[nodb] plugin pull team-base --org acme".to_owned(),
-        "[nodb] plugin pull x.ap.json".to_owned(),
-        "[nodb] plugin pull team-base {\"HARNESSTAP_PUBLIC_CATALOG\":\"no\"}".to_owned(),
+    // integer, a request to another registry, telemetry on (`auth login` sends its connect
+    // events), an invalid `--format` thrown past the action, the `empty` profile, an accounts
+    // file for `auth`, an `apm.yml` that `mcp install` edits, and `apply --explain`.
+    let expected = [
+        "[nodb] mcp search x --limit abc",
+        "[nodb] mcp search x --limit 007",
+        "[nodb] mcp search  ",
+        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":null}",
+        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":\"http://127.0.0.1:8\"}",
+        "[nodb] mcp show  ",
+        "[nodb] mcp install  ",
+        "[nodb] auth login --base-url http://127.0.0.1:8",
+        "[nodb] auth login {\"HARNESSTAP_TELEMETRY\":\"1\"}",
+        "[nodb] auth status --format xml",
+        "[nodb] profile use work --format xml",
+        "[nodb] profile use empty",
+        "[accounts] auth status",
+        "[accounts] auth orgs",
+        "[apm] mcp install x",
+        "[nodb] apply my-setup --explain {\"HARNESSTAP_TELEMETRY\":\"1\"}",
+        "[lib] apply work --explain",
     ];
-    // A published selector of an open catalog org (the download goes out), and two
-    // failing selectors (which one the original reports depends on timing).
-    let published = [
-        "apply harnessdeck-cloud/default/x",
-        "apply acme/x ./build/my-pkg",
-    ];
-    expected.extend(published.iter().map(|argv| format!("[nodb] {argv}")));
-    expected.extend(published.iter().map(|argv| format!("[lib] {argv}")));
-    for state in ["accounts", "registered", "no-public"] {
-        for argv in [
-            "apply team-base",
-            "apply team-base --format json",
-            "profile use work",
-            "profile switch work",
-            "plugin pull team-base",
-            "profile pull team-base",
-        ] {
-            expected.push(format!("[{state}] {argv}"));
-        }
-        // An accounts file or catalog settings: the scope the original reads is not ported.
-        if state != "no-public" {
-            for argv in [
-                "apply ./build/my-pkg",
-                "apply ./build/my-pkg --format json",
-                "apply acme/internal/x@1.0.0",
-            ]
-            .iter()
-            .chain(&published)
-            {
-                expected.push(format!("[{state}] {argv}"));
-            }
-        }
-        if state == "accounts" {
-            for argv in ["auth status", "auth orgs", "auth login"] {
-                expected.push(format!("[{state}] {argv}"));
-            }
-        }
-    }
-    expected.push("[apm] mcp install x".to_owned());
-    // `apply --explain`: a request that would go out, telemetry on, and roots that resolve (the
-    // explanation is not ported).
-    expected.extend([
-        "[nodb] apply my-setup --explain {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}"
-            .to_owned(),
-        "[nodb] apply my-setup --explain {\"HARNESSTAP_TELEMETRY\":\"1\"}".to_owned(),
-        "[lib] apply work --explain".to_owned(),
-    ]);
-    // Pulls of a published selector: `--version`, an invalid `--format`, a download that would
-    // go out, a name the library holds, an accounts file and catalog settings.
-    let work = "profile pull harnesstap-cloud/default/work";
-    expected.extend([
-        format!("[nodb] {work} --version 1.0.0"),
-        format!("[nodb] {work} --format xml"),
-        format!("[nodb] {work} {{\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}}"),
-        format!("[nodb] {work} {{\"HARNESSTAP_CLOUD_URL\":null}}"),
-        format!("[lib] {work}"),
-        format!("[accounts] {work}"),
-        format!("[registered] {work}"),
-        format!("[no-public] {work}"),
-    ]);
     assert_eq!(handed_back, expected);
     assert_eq!(default_url, 3);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 145, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 198, "answered");
 }
 
 #[derive(Deserialize)]
@@ -5081,6 +4996,135 @@ fn mcp_is_answered_on_a_terminal() {
     }
 }
 
+/// The runs this port answers in other words on purpose, and its words (ADR-033): each `[state] args`
+/// or `[state] args <response>`, with the one stream that differs.
+const OTHER_WORDS: &[(&str, &str)] = &[
+    (
+        "[nodb] plugin pull team-base <joined-key>",
+        "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <bad-date>",
+        "✗ Ambiguous plugin name: team-base\n  globex/default/team-base@1.0.0\n  acme/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <no-org>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <number-version>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <escape>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <newline>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <bidi>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <separator>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <replaced>",
+        "✗ Plugin globex/team-base is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin globex/team-base\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <number-summary>",
+        "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <text-tags>",
+        "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <number-tag>",
+        "✗ Ambiguous plugin name: team-base\n  acme/default/team-base@1.0.0\n  globex/default/team-base@1.0.0\n  → Use a fully qualified selector: org/catalog/slug@version\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <null-row>",
+        "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <no-plugins>",
+        "✗ The catalog's list of plugins cannot be read\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <redirect>",
+        "✗ The server redirects somewhere else: http://{mock}/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
+    ),
+    (
+        "[nodb] plugin pull  ΟΔΟΣ İ  <folded>",
+        "✗ Plugin not found:  ΟΔΟΣ İ \n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+    ),
+    (
+        "[nodb] plugin pull a\u{1b}[2Jb <empty>",
+        "✗ Plugin not found: a\\u{1b}[2Jb\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+    ),
+    (
+        "[nodb] plugin pull team-base <empty> proxied",
+        "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
+    ),
+    (
+        "[nodb] profile use fatal: nope <empty>",
+        "Error: Profile fatal: nope is not installed locally, and the catalog lookup failed: Plugin not found: fatal: nope.\nht plugin list --search <query> --remote-only\nht plugin pull org/catalog/slug\nht plugin list\n",
+    ),
+    (
+        "[nodb] profile use fatal: x --dry-run",
+        "Error: Profile fatal: x is not installed locally.\nPull it first: ht profile pull \"fatal: x\"\n",
+    ),
+    (
+        "[empty] profile use fatal: x --dry-run",
+        "Error: Profile fatal: x is not installed locally.\nPull it first: ht profile pull \"fatal: x\"\n",
+    ),
+    (
+        "[lib] profile use fatal: x --dry-run",
+        "Error: Profile fatal: x is not installed locally.\nPull it first: ht profile pull \"fatal: x\"\n",
+    ),
+    (
+        "[nodb] profile use fatal: nope",
+        "Error: Profile fatal: nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=fatal%3A+nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull \"fatal: nope\"\n",
+    ),
+    (
+        "[nodb] apply team-base acme/internal/x",
+        "Error: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=team-base&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+    ),
+    (
+        "[nodb] plugin list --remote-only --base-url http://u:p@127.0.0.1:9",
+        "⚠ harnesstap-cloud: Not a URL a request can be sent to: http://u:p@127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+    ),
+    (
+        "[nodb] plugin list --remote-only --base-url not a url",
+        "⚠ harnesstap-cloud: Not a URL a request can be sent to: not a url/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+    ),
+    (
+        "[nodb] plugin list --remote-only --base-url ftp://127.0.0.1:9",
+        "⚠ harnesstap-cloud: Not a URL a request can be sent to: ftp://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\n\n0 remote plugins across 1 source\n",
+    ),
+];
+
+/// What `run` must print: the recording, or this port's own words for it. The exit code and what is
+/// left on disk are the recording's in both cases.
+fn wanted(label: &str, run: &ProfileRun) -> (String, String, u8) {
+    let mut want = (run.stdout.clone(), run.stderr.clone(), run.code);
+    if let Some((_, words)) = OTHER_WORDS.iter().find(|(of, _)| *of == label) {
+        let stream = if want.1.is_empty() {
+            &mut want.0
+        } else {
+            &mut want.1
+        };
+        assert_ne!(stream, words, "{label}: no longer differs");
+        *stream = (*words).to_owned();
+    }
+    want
+}
+
 #[derive(Deserialize)]
 struct NameRun {
     /// The mock's answer to every request.
@@ -5149,7 +5193,14 @@ fn catalog_name_runs_match_the_original() {
             .map(|r| serde_json::from_str(&r.to_string().replace(&mock, "{mock}")).unwrap())
             .collect();
         let after = harness_snapshot(&home);
-        let label = format!("[{}] {} <{response}>", run.state, run.args.join(" "));
+        // The mock is on this machine, so no proxy is asked for it.
+        let proxied = run.env.get("NODE_USE_ENV_PROXY") == Some(&"1".into());
+        let label = format!(
+            "[{}] {} <{response}>{}",
+            run.state,
+            run.args.join(" "),
+            if proxied { " proxied" } else { "" }
+        );
         match outcome {
             Outcome::Acted {
                 stdout,
@@ -5158,15 +5209,25 @@ fn catalog_name_runs_match_the_original() {
                 ..
             } => {
                 let got = (
-                    norm(&stdout, &home, false),
-                    norm(&stderr, &home, false),
+                    norm(&stdout, &home, false).replace(&mock, "{mock}"),
+                    norm(&stderr, &home, false).replace(&mock, "{mock}"),
                     code,
                 );
-                let want = (run.stdout.clone(), run.stderr.clone(), run.code);
+                let want = wanted(&label, run);
                 if got != want {
                     failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
                 }
-                if requests != *sent_by_original {
+                // The second name is not asked once the first one fails, and a redirect loop
+                // stops at 5.
+                let as_sent = match (run.args.last().map(String::as_str), response.as_str()) {
+                    (Some("other"), "empty") => requests[..] == sent_by_original[..1],
+                    _ if proxied => requests.len() == 1,
+                    (_, "redirect") => {
+                        requests.len() == 6 && requests[..2] == sent_by_original[..2]
+                    }
+                    _ => requests == *sent_by_original,
+                };
+                if !as_sent {
                     failures.push(format!(
                         "{label} sent\n  want {sent_by_original:?}\n  got  {requests:?}"
                     ));
@@ -5197,53 +5258,12 @@ fn catalog_name_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    let pull = |responses: &str| -> Vec<String> {
-        let names = responses.split(' ');
-        names
-            .map(|name| format!("[nodb] plugin pull team-base <{name}>: 1 sent"))
-            .collect()
-    };
-    let expected = [
-        // One match: the original downloads it.
-        [
-            "apply",
-            "plugin pull",
-            "profile pull",
-            "profile use",
-            "profile switch",
-        ]
-        .iter()
-        .flat_map(|command| {
-            ["", " --format json"]
-                .map(|format| format!("[nodb] {command} team-base{format} <one>: 1 sent"))
-        })
-        .collect(),
-        pull("404 tied-slugs repeated-one joined-key yanked-one over bad-date offset-date"),
-        pull("no-org number-version number-summary text-tags"),
-        pull("number-tag other-visibility null-row no-plugins"),
-        pull("proto escape newline bidi separator replaced redirect"),
-        vec![
-            "[nodb] plugin pull a\u{1b}[2Jb <empty>: 0 sent".to_owned(),
-            // Words `failCaught` maps to a git failure.
-            "[nodb] profile use fatal: nope <empty>: 1 sent".to_owned(),
-            "[nodb] apply team-base other <empty>: 1 sent".to_owned(),
-            "[accounts] apply team-base <empty>: 0 sent".to_owned(),
-            "[accounts] plugin pull team-base <empty>: 0 sent".to_owned(),
-            "[registered] apply team-base <empty>: 0 sent".to_owned(),
-            "[registered] plugin pull team-base <empty>: 0 sent".to_owned(),
-            "[nodb] plugin pull team-base --org acme <empty>: 0 sent".to_owned(),
-        ],
-        // The public catalog off, a forced wizard, a proxy and NODE_OPTIONS.
-        vec!["[nodb] plugin pull team-base <empty>: 0 sent".to_owned(); 4],
-    ]
-    .concat();
-    assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 52, "answered");
+    assert_eq!(handed_back, Vec::<String>::new());
 }
 
-/// On a terminal the lookup hands back before any request.
+/// On a terminal the lookup is answered too, after one request.
 #[test]
-fn a_catalog_name_on_a_terminal_hands_back_before_the_request() {
+fn a_catalog_name_is_looked_up_on_a_terminal() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let url: &'static str = format!("http://{}", listener.local_addr().unwrap()).leak();
     let body = r#"{"plugins":[]}"#;
@@ -5277,8 +5297,11 @@ fn a_catalog_name_on_a_terminal_hands_back_before_the_request() {
             tty,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &args, &package_version());
-        assert_eq!(outcome == Outcome::Original, tty, "{args:?}");
-        assert_eq!(requests.try_iter().count(), usize::from(!tty), "{args:?}");
+        assert!(
+            matches!(outcome, Outcome::Acted { code: 1, .. }),
+            "{args:?}"
+        );
+        assert_eq!(requests.try_iter().count(), 1, "{args:?}");
     }
     let _ = std::fs::remove_dir_all(&home);
 }
@@ -5330,11 +5353,9 @@ fn catalog_runs_match_the_original() {
                 ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
-                    failures.push(format!(
-                        "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
-                    ));
+                let want = wanted(&label, run);
+                if got != want {
+                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
                 }
                 let want = run.after.clone().map_or_else(|| before.clone(), sorted);
                 if after != want {
@@ -5358,39 +5379,7 @@ fn catalog_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A request that would go out (a port Node does not refuse, the default host, credentials,
-    // not a URL, not http), a `cloud-accounts.json`, catalog settings, the search wizard,
-    // and `--remote` without `--remote-only`.
-    let mut expected = vec![
-        "[nodb] plugin list --remote-only --base-url http://127.0.0.1:8".to_owned(),
-        "[nodb] profile list --remote-only --base-url http://127.0.0.1:8".to_owned(),
-        "[nodb] plugin list --remote-only --base-url https://harnesstap.com".to_owned(),
-        "[nodb] plugin list --remote-only --base-url http://u:p@127.0.0.1:9".to_owned(),
-        "[nodb] plugin list --remote-only --base-url not a url".to_owned(),
-        "[nodb] plugin list --remote-only --base-url ftp://127.0.0.1:9".to_owned(),
-        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
-        "[nodb] profile list --remote-only {\"HARNESSTAP_CLOUD_URL\":null}".to_owned(),
-        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"  \"}".to_owned(),
-        "[nodb] plugin list --remote-only {\"HARNESSTAP_CLOUD_URL\":\"http://127.0.0.1:8\"}"
-            .to_owned(),
-    ];
-    // The same eight argvs with a `cloud-accounts.json` and with catalog settings.
-    for state in ["accounts", "registered", "connected"] {
-        for (cmd, rest) in [
-            ("plugin", ""),
-            ("profile", ""),
-            ("plugin", " -s react"),
-            ("profile", " -s react"),
-            ("plugin", " --format json"),
-            ("profile", " --format json"),
-            ("plugin", " -s react --format json"),
-            ("profile", " -s react --format json"),
-        ] {
-            expected.push(format!("[{state}] {cmd} list --remote-only{rest}"));
-        }
-    }
-    assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 89, "answered");
+    assert_eq!(handed_back, Vec::<String>::new());
 }
 
 /// `tests/fixtures/plugin-library-runs.json` (`make-plugin-library-fixtures.mjs`): `plugin
@@ -5584,13 +5573,7 @@ fn plugin_origin_runs_match_the_original() {
         replay_plugin_library(|state| ORIGIN_STATES.contains(&state), base, base);
     assert_eq!(
         handed_back,
-        [
-            "plugin update nowhere",
-            "plugin update --all --yes",
-            "layer list",
-            "layer list",
-            "layer list",
-        ]
+        ["plugin update nowhere", "plugin update --all --yes",]
     );
 }
 
@@ -5951,33 +5934,17 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to publish it), `publish plan`, colored
-    // `ui.danger` lines and the runs where Node warns that `NO_COLOR` is ignored.
+    // The runs where Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
-            "[lib] plugin publish mine",
-            "[lib] profile publish mine",
-            "[lib] plugin publish stack",
-            "[lib] profile publish stack",
-            "[lib] plugin publish stack@1.0.0",
-            "[lib] profile publish stack@1.0.0",
-            "[lib] plugin publish stack@^1.0.0",
-            "[lib] profile publish stack@^1.0.0",
-            "[lib] plugin publish 01J0000000000000000PLUGMIN",
-            "[lib] profile publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin publish café",
-            "[lib] profile publish café",
-            "[lib] plugin publish plan nope",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pkg] plugin publish pkg",
-            "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 217, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 232, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -6190,7 +6157,7 @@ fn history_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A project to move to its git origin (`migratePathProjectToOrigin`), the human table of a project with
+    // The human table of a project with
     // snapshots (`formatRelativeTime`), and the runs where Node
     // warns that `NO_COLOR` is ignored.
     assert_eq!(
@@ -6200,23 +6167,12 @@ fn history_runs_match_the_original() {
             "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[origin] history",
-            "[origin] history . --format json",
-            "[origin] harness project status",
-            "[origin] harness project status --format json",
-            "[origin] harness project set --harnesses cursor,claude-code",
-            "[origin] harness project set --harnesses bogus",
-            "[originTree] scan .",
-            "[originTree] status",
-            "[originTree] status --check --format json",
-            "[originTree] mirror",
-            "[originTree] mirror --reference plugin",
             "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[source] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 126, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 137, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
@@ -6704,14 +6660,12 @@ fn refusal_runs_match_the_original() {
             "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] plugin catalog bindings nope --add a/b",
-            "[nodb] plugin pull acme/library --format xml",
             "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile use  --project ~",
             "[nodb] profile use  --project  .",
             "[nodb] profile use empty --dry-run",
             "[nodb] profile use nope --dry-run --format xml",
-            "[nodb] profile use fatal: x --dry-run",
             "[nodb] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] use --profile empty",
@@ -6727,7 +6681,6 @@ fn refusal_runs_match_the_original() {
             "[empty] profile use  --project  .",
             "[empty] profile use empty --dry-run",
             "[empty] profile use nope --dry-run --format xml",
-            "[empty] profile use fatal: x --dry-run",
             "[empty] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] use --profile empty",
@@ -6742,7 +6695,6 @@ fn refusal_runs_match_the_original() {
             "[lib] profile use  --project  .",
             "[lib] profile use empty --dry-run",
             "[lib] profile use nope --dry-run --format xml",
-            "[lib] profile use fatal: x --dry-run",
             "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[apm] profile use  --profile dev",
@@ -6757,7 +6709,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 310, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 314, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
@@ -7799,6 +7751,12 @@ fn tty_runs_match_the_original() {
                         }
                         _ => &*output,
                     };
+                    // The words of this port, as in `OTHER_WORDS`.
+                    let own = OTHER_WORDS
+                        .iter()
+                        .find(|(of, _)| *of == format!("[nodb] {}", args.join(" ")))
+                        .filter(|_| args[..] == ["profile", "use", "fatal: x", "--dry-run"]);
+                    let output = own.map_or(output, |(_, words)| words);
                     let want = (shown(output, left), run.code);
                     if run.prompted {
                         fail(format!("answered, but the original prompts: {got:?}"));

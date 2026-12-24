@@ -27,7 +27,6 @@ use ui_rs::Token;
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
-use super::profile::status_not_ported;
 use super::resource::{quote_name, wizard};
 use super::scan::library;
 use super::targets::resolve_user_path;
@@ -381,11 +380,7 @@ pub(super) fn profile_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(format, Format::Json);
     // maybePromptProfileEnable runs only for `--format human` (not an empty one).
     let enable = !json && opt_str(call, "format") == Some("human");
-    if refusal.is_none()
-        && enable
-        && (opt_str(call, "harness").is_some()
-            || may_prompt(call, ctx)
-            || status_not_ported(call, ctx, true))
+    if refusal.is_none() && enable && (opt_str(call, "harness").is_some() || may_prompt(call, ctx))
     {
         return None;
     }
