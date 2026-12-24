@@ -25,6 +25,7 @@ mod git;
 mod github_auth;
 mod harness;
 mod health;
+mod host_plugin_source;
 mod inventory;
 mod library;
 mod library_inventory;
@@ -36,6 +37,7 @@ mod library_resource_delete_plan;
 mod library_resource_detail;
 mod library_resource_edit;
 mod library_resource_files;
+mod library_resource_sync;
 mod library_resources;
 mod marketplace_catalog;
 mod marketplace_reachability;
@@ -47,6 +49,7 @@ mod marketplaces;
 mod migrate;
 mod notifications;
 mod open_path;
+mod package_cache;
 pub mod plugin_doctor;
 mod plugin_resource_show;
 mod process;
@@ -76,6 +79,7 @@ mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
+mod resource_sync;
 mod scope_path;
 mod settings_updates;
 pub mod skill_discovery;
@@ -357,6 +361,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/library/resources") => {
             library_resource_create::handle_library_resource_create(request, ctx)?
+        }
+        ("POST", path) if library_resource_sync::action(path).is_some() => {
+            library_resource_sync::handle_library_resource_sync(request, &target, ctx)
         }
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?

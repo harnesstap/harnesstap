@@ -34,13 +34,16 @@ pub(crate) fn owns(pathname: &str) -> bool {
 }
 
 pub(crate) fn handle_library_plugins(request: &Request, pathname: &str, ctx: &Ctx) -> Response {
-    route(request, pathname, ctx).unwrap_or_else(|| {
-        error(
-            500,
-            "library_unavailable",
-            "HarnessTap cannot read its library, or save in it.",
-        )
-    })
+    route(request, pathname, ctx).unwrap_or_else(library_unavailable)
+}
+
+/// The answer when the library cannot be opened, read or written.
+pub(crate) fn library_unavailable() -> Response {
+    error(
+        500,
+        "library_unavailable",
+        "HarnessTap cannot read its library, or save in it.",
+    )
 }
 
 fn route(request: &Request, pathname: &str, ctx: &Ctx) -> Option<Response> {

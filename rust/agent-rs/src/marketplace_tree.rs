@@ -102,7 +102,7 @@ fn resolve_plugin_directory(root: &str, plugin: &str) -> Option<String> {
 }
 
 /// `MarketplacePreviewTarget`.
-enum Preview {
+pub(crate) enum Preview {
     Dir(String),
     Remote,
     Missing,
@@ -120,7 +120,7 @@ fn entry_name(entry: &Value) -> Option<String> {
 }
 
 /// `resolvePreviewTarget`.
-fn preview_target(root: &str, plugin: &str) -> Preview {
+pub(crate) fn preview_target(root: &str, plugin: &str) -> Preview {
     // `readMarketplaceManifest`: the first manifest that exists, parsed or not.
     let entries = match MANIFEST_PATHS
         .iter()

@@ -3,8 +3,7 @@
 //!
 //! The original keeps what it wrote before a refused entry, so a refusal commits it too.
 //!
-//! Held (`None`), before the first write: a marketplace plugin (its catalog check and
-//! install), a plugin attached with `sync`, and a detail that cannot be built.
+//! A plugin attached with `sync` is fetched before the first write.
 
 use js_json_rs::JsonValue;
 use plugin_model_rs::composition::{
@@ -16,10 +15,11 @@ use plugin_model_rs::origin::{AuthoredCapability, assert_authored};
 use serde_json::json;
 
 use crate::boot::{model, open_library};
+use crate::host_plugin_source::Host;
 use crate::library_plugins::{
     error, invalid_body, not_found, object_body, plugin_detail, provenance,
 };
-use crate::profile_attachments::{HELD, HeldHost, held_plugin_ref};
+use crate::resource_sync::SidecarHost;
 use crate::{Ctx, Request, Response};
 
 /// An entry of `add` or `remove`.
@@ -105,23 +105,23 @@ pub(crate) fn patch(request: &Request, selector: &str, ctx: &Ctx) -> Option<Resp
         return Some(provenance(&plugin, &message));
     }
 
-    let plugin_typed = |entry: &&Entry| {
-        entry
-            .kind
-            .as_deref()
-            .is_some_and(|k| k.starts_with("plugin"))
-    };
-    if adds
-        .iter()
-        .filter(plugin_typed)
-        .any(|entry| entry.sync || held_plugin_ref(&entry.selector))
-    {
-        return None;
-    }
-    // A detail that cannot be built holds before the writes.
+    // A detail that cannot be built stops here, before the writes.
     plugin_detail(&mctx, ctx, &plugin)?;
+    let sources = Host::of(ctx);
+    let host = SidecarHost {
+        host: &sources,
+        mctx: &mctx,
+        fetched: Default::default(),
+    };
+    let is_plugin = |kind: Option<&str>| kind.is_some_and(|k| k.starts_with("plugin"));
+    for entry in adds
+        .iter()
+        .filter(|e| e.sync && is_plugin(e.kind.as_deref()))
+    {
+        host.prepare(&entry.selector, entry.version.as_deref());
+    }
 
-    // Dropped without a commit, it rolls back and the original answers.
+    // Dropped without a commit, it rolls back.
     let tx = db.conn.unchecked_transaction().ok()?;
     for entry in &removes {
         let refused = match remove_plugin_attachment(
@@ -155,9 +155,8 @@ pub(crate) fn patch(request: &Request, selector: &str, ctx: &Ctx) -> Option<Resp
             embed: entry.embed,
             sync: entry.sync,
         };
-        match add_plugin_attachment(&mctx, &HeldHost, &plugin, &input) {
+        match add_plugin_attachment(&mctx, &host, &plugin, &input) {
             Ok(_) => {}
-            Err(message) if message == HELD => return None,
             Err(message) => {
                 tx.commit().ok()?;
                 return Some(patch_error(&message));
@@ -165,7 +164,7 @@ pub(crate) fn patch(request: &Request, selector: &str, ctx: &Ctx) -> Option<Resp
         }
     }
     // `finalizePluginMembership`, which the scripting ends with.
-    apply_plugin_edit_scripting(&mctx, &HeldHost, &plugin, &Scripting::default()).ok()?;
+    apply_plugin_edit_scripting(&mctx, &host, &plugin, &Scripting::default()).ok()?;
     let refreshed = plugin_model_rs::get_plugin_by_id(&mctx, &plugin.id).ok()??;
     let detail = plugin_detail(&mctx, ctx, &refreshed)?;
     tx.commit().ok()?;
@@ -176,26 +175,39 @@ pub(crate) fn patch(request: &Request, selector: &str, ctx: &Ctx) -> Option<Resp
 mod tests {
     use crate::test_support::Home;
 
-    /// Each held entry follows one Rust could write.
-    #[test]
-    fn holds_write_nothing() {
-        let home = Home::new("plugin-attachments");
+    fn library(name: &str) -> Home {
+        let home = Home::new(name);
         home.sql(
             "INSERT INTO plugins (id, name, version, origin, created_at, updated_at) VALUES
                ('p1', 'kit', '1.0.0', 'authored', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-               ('p2', 'dep', '1.0.0', 'authored', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
-             INSERT INTO resources (id, type, name, content, created_at, updated_at) VALUES
-               ('r1', 'rule', 'r1', 'R', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');",
+               ('p2', 'dep', '1.0.0', 'authored', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');",
         );
-        let target = "/v1/library/plugins/kit/attachments";
-        for held in [
-            r#"{"selector":"x@market","type":"plugin"}"#,
-            r#"{"selector":"dep","type":"plugin","sync":true}"#,
-        ] {
-            let body = format!(r#"{{"add":[{{"selector":"r1","type":"rule"}},{held}]}}"#);
-            assert_eq!(home.held("PATCH", target, &body), Some(500), "{held}");
-        }
-        let body = r#"{"add":[{"selector":"r1","type":"rule"}]}"#;
-        assert_eq!(home.call("PATCH", target, body), Some(200));
+        home
+    }
+
+    const TARGET: &str = "/v1/library/plugins/kit/attachments";
+
+    #[test]
+    fn a_marketplace_plugin_is_attached_and_synced() {
+        let home = library("plugin-attachments");
+        crate::library_resource_sync::tests::marketplace(&home);
+        let body = r#"{"add":[{"selector":"tool@market","type":"plugin","sync":true}]}"#;
+        let (status, answer) = home.json("PATCH", TARGET, body);
+        assert_eq!(status, 200, "{answer}");
+        let count =
+            "SELECT COUNT(*) FROM resources WHERE origin_ref = 'tool@market' AND type = 'skill'";
+        assert_eq!(home.count(count), 1);
+        assert!(
+            home.at(".harnesstap/cache/packages/host-plugin/market/tool/1.0.0")
+                .is_dir()
+        );
+    }
+
+    #[test]
+    fn an_authored_plugin_has_nothing_to_sync() {
+        let home = library("plugin-attachments-authored");
+        let body = r#"{"add":[{"selector":"dep","type":"plugin","sync":true}]}"#;
+        let (status, answer) = home.json("PATCH", TARGET, body);
+        assert_eq!(status, 400, "{answer}");
     }
 }

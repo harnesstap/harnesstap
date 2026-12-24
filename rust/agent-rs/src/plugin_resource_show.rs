@@ -24,7 +24,7 @@ use models_rs::resource::Resource;
 use serde_json::{Map, Value, json};
 
 const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
-const SNAPSHOT_FILE: &str = "host-plugin-source-versions.json";
+pub(crate) const SNAPSHOT_FILE: &str = "host-plugin-source-versions.json";
 const MARKETPLACE_MANIFEST_RELATIVE_PATHS: [&str; 5] = [
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
@@ -747,7 +747,7 @@ fn array_index(key: &str) -> Option<usize> {
 }
 
 /// `readJsonFile`: `JSON.parse` behind `existsSync`, `None` on any failure.
-fn read_json_file(path: &str) -> Option<Value> {
+pub(crate) fn read_json_file(path: &str) -> Option<Value> {
     if !exists(path) {
         return None;
     }
