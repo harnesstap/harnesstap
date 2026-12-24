@@ -348,7 +348,7 @@ fn holders(ctx: &Ctx, resource_id: &str) -> Result<i64> {
 }
 
 /// `replacePluginAttachments`, which never writes over a resource that is neither this
-/// plugin's alone nor this origin's (ADR-ZZZ).
+/// plugin's alone nor this origin's (ADR-032).
 fn replace_attachments(
     ctx: &Ctx,
     plugin: &Plugin,

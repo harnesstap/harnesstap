@@ -13,6 +13,7 @@ name = "agent-rs"
 version = "0.1.0"
 dependencies = [
  "apm-bundle-rs",
+ "apm-import-rs",
  "apm-rs",
  "cloud-rs",
  "collate-rs",
@@ -39,6 +40,7 @@ dependencies = [
  "telemetry-rs",
  "toml 0.8.23",
  "url",
+ "uuid",
 ]
 
 [[package]]
@@ -74,6 +76,23 @@ dependencies = [
  "sha2",
  "url",
  "yaml-rs",
+]
+
+[[package]]
+name = "apm-import-rs"
+version = "0.1.0"
+dependencies = [
+ "apm-rs",
+ "db-rs",
+ "emit-rs",
+ "frontmatter-rs",
+ "indexmap",
+ "js-json-rs",
+ "lockfile-rs",
+ "models-rs",
+ "plugin-model-rs",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -803,6 +822,8 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -1689,6 +1710,17 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+
+[[package]]
+name = "uuid"
+version = "1.30.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b"
+dependencies = [
+ "getrandom 0.4.4",
+ "js-sys",
+ "wasm-bindgen",
+]
 
 [[package]]
 name = "vcpkg"

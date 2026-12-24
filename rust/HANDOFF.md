@@ -95,8 +95,8 @@ this file. Load the `rust-anything` skill and its `whole-app.md`
   and the `init` table width with a longer HOME (`cli-rs`). Use Linux CI as the gate.
 - Rust CI (`.github/workflows/rust-ci.yml`) runs fmt, clippy on 1.90, the tests and the
   replay on every pull request that touches `rust/`. `rust-check` and `rust-replay` are
-  required by `main-ci-required`; the work runs in `rust-check-run` and `rust-replay-run`
-  (60 minutes each).
+  required by `main-ci-required`; the work runs in `rust-lint`, the `rust-test` shards and `rust-replay-run`
+  (`.github/scripts/rust-ci.sh` splits the tests).
 - `cli-rs` fixture tests write to fixed `/tmp/ht-cli-*-rs` folders: run one `cli-rs` test
   suite at a time.
 

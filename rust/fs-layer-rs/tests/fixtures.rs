@@ -3,6 +3,9 @@
 //! every result as `JSON.stringify` prints it. Both use the same fixed HOME,
 //! so paths compare as is.
 
+#[path = "../../serializers-rs/tests/macos/mod.rs"]
+mod macos;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::capture::{
@@ -13,6 +16,7 @@ use fs_layer_rs::js_bytes::{from_base64, to_base64};
 use fs_layer_rs::restore_blocker::{
     RestoreKind, restore_blocked_group_message, restore_blocked_message, restore_blocker,
 };
+use macos::on_this_system;
 use models_rs::apply_removal_backup::{
     record_apply_removal_backup, record_trashed_apply_removal_backup,
 };
@@ -268,7 +272,10 @@ fn call(ctx: &Ctx, home: &str, f: &str, a: &[Value]) -> Value {
 
 #[test]
 fn fs_layer_matches_the_original() {
-    let fixture: Value = serde_json::from_str(include_str!("fixtures/fs-layer.json")).unwrap();
+    let fixture = on_this_system(
+        serde_json::from_str(include_str!("fixtures/fs-layer.json")).unwrap(),
+        "fs-layer",
+    );
     let home = s(&fixture["home"]).to_owned();
     let base = 1_767_225_600_000;
     let mut failures = Vec::new();

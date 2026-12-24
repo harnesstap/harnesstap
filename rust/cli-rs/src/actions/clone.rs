@@ -10,6 +10,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::channel;
 use std::thread::sleep;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -22,6 +23,10 @@ use super::Ctx;
 /// only changes anything for the tests' hosts.
 const CHILD_ENV: &[&str] = &[
     "HOME",
+    "LANG",
+    "LANGUAGE",
+    "LC_ALL",
+    "LC_MESSAGES",
     "XDG_CONFIG_HOME",
     "XDG_STATE_HOME",
     "GH_CONFIG_DIR",
@@ -128,6 +133,26 @@ pub(super) struct Staged {
     pub(super) sha: String,
 }
 
+/// `url` as a message shows it: without the credentials a URL may hold (`https://user:pw@`).
+fn without_password(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let Some(at) = rest[..end].rfind('@') else {
+        return url.to_owned();
+    };
+    // The user of an `ssh:` URL is part of the address (`git@`).
+    let user = match rest[..at].split_once(':') {
+        _ if scheme.to_ascii_lowercase().starts_with("http") => "",
+        Some((user, _)) => &rest[..user.len() + 1],
+        None => return url.to_owned(),
+    };
+    let user = user.trim_end_matches(':');
+    let mark = if user.is_empty() { "" } else { "@" };
+    format!("{scheme}://{user}{mark}{}", &rest[at + 1..])
+}
+
 /// The clone and `rev-parse` of `refreshGitSource`: the staged checkout, or the error message.
 /// `None` when the staging folder cannot be made.
 pub(super) fn stage(
@@ -136,6 +161,21 @@ pub(super) fn stage(
     target: &str,
     token: Option<&str>,
 ) -> Option<Result<Staged, String>> {
+    stage_at(ctx, url, target, token, None)
+}
+
+/// [`stage`] at a branch or tag (`ref`). A `reference` that reads as a commit
+/// ([`commit_like`]) hands back: the original fetches it another way.
+pub(super) fn stage_at(
+    ctx: &Ctx,
+    url: &str,
+    target: &str,
+    token: Option<&str>,
+    reference: Option<&str>,
+) -> Option<Result<Staged, String>> {
+    if reference.is_some_and(commit_like) {
+        return None;
+    }
     let staging = format!("{target}.incoming");
     let staged = Path::new(&staging);
     if !staged.is_absolute() {
@@ -153,19 +193,44 @@ pub(super) fn stage(
     }
     fs::create_dir_all(staged).ok()?;
     let limit = timeout(ctx);
-    let run = |args: &[&str], limit| git(ctx, token, args, limit).filter(|(ok, _)| *ok);
+    let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
+    let mut args = vec!["clone", "--depth", "1"];
+    if let Some(reference) = reference {
+        args.extend(["--branch", reference]);
+    }
+    // `--`: a URL is never read as an option.
+    args.extend(["--", &remote, &staging]);
+    let mut error = String::new();
+    let cloned = git(ctx, token, &args, limit, Some(&mut error)).is_some_and(|(ok, _)| ok);
     // `rev-parse` is no network call: its limit is the caller's 60 s, which
     // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`.
-    let sha = match run(&["clone", "--depth", "1", url, &staging], limit).and_then(|_| {
-        run(
-            &["-C", &staging, "rev-parse", "HEAD"],
-            Duration::from_secs(60),
-        )
-    }) {
-        Some((_, stdout)) => trim(&stdout).to_owned(),
-        None => {
+    let sha = cloned
+        .then(|| {
+            git(
+                ctx,
+                token,
+                &["-C", &staging, "rev-parse", "HEAD"],
+                Duration::from_secs(60),
+                None,
+            )
+        })
+        .flatten();
+    let sha = match sha {
+        Some((true, stdout)) => trim(&stdout).to_owned(),
+        _ => {
             let _ = fs::remove_dir_all(staged);
-            return Some(Err(format!("Couldn't reach {url}.")));
+            let error = error.to_lowercase();
+            let url = without_password(url);
+            return Some(Err(match reference {
+                // `/not found|did not match|Remote branch .* not found/i`
+                Some(reference)
+                    if !cloned
+                        && (error.contains("not found") || error.contains("did not match")) =>
+                {
+                    format!("Git ref {reference} was not found in {url}")
+                }
+                _ => format!("Couldn't reach {url}."),
+            }));
         }
     };
     Some(Ok(Staged {
@@ -227,6 +292,19 @@ impl Staged {
     }
 }
 
+/// The branch the checkout is on (`git rev-parse --abbrev-ref HEAD`), or `HEAD`.
+pub(super) fn branch(ctx: &Ctx, checkout: &str) -> String {
+    let args = ["-C", checkout, "rev-parse", "--abbrev-ref", "HEAD"];
+    git(ctx, None, &args, Duration::from_secs(60), None)
+        .filter(|(ok, name)| *ok && !trim(name).is_empty())
+        .map_or("HEAD".to_owned(), |(_, name)| trim(&name).to_owned())
+}
+
+/// `COMMIT_LIKE`.
+pub(super) fn commit_like(reference: &str) -> bool {
+    (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// `resolveCommandTimeoutMs` of a git network call: `HARNESSTAP_GIT_TIMEOUT_SECONDS`, else 60 s.
 fn timeout(ctx: &Ctx) -> Duration {
     ctx.host
@@ -260,7 +338,14 @@ fn base64(bytes: &[u8]) -> String {
 
 /// git with `githubGitConfigArgs(token)` and `gitCommandEnv()`: whether it exited 0, `None`
 /// when it could not start or was stopped at `limit`.
-fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option<(bool, String)> {
+/// `error` receives what it wrote to stderr.
+fn git(
+    ctx: &Ctx,
+    token: Option<&str>,
+    args: &[&str],
+    limit: Duration,
+    error: Option<&mut String>,
+) -> Option<(bool, String)> {
     let mut command = child(ctx, "git");
     command.args(["-c", "protocol.file.allow=always"]);
     let token: String = token.unwrap_or("").replace(['\r', '\n'], "");
@@ -290,7 +375,29 @@ fn git(ctx: &Ctx, token: Option<&str>, args: &[&str], limit: Duration) -> Option
             command.env(name, default);
         }
     }
-    wait(command.spawn().ok()?, limit)
+    let Some(error) = error else {
+        return wait(command.spawn().ok()?, limit);
+    };
+    let mut running = command.stderr(Stdio::piped()).spawn().ok()?;
+    let (send, received) = channel();
+    if let Some(mut stream) = running.stderr.take() {
+        std::thread::spawn(move || {
+            let mut chunk = [0; 4096];
+            while let Ok(n @ 1..) = stream.read(&mut chunk) {
+                if send.send(chunk[..n].to_vec()).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+    let done = wait(running, limit);
+    // A helper git leaves running keeps the stream open: what came by then is enough.
+    let mut bytes = Vec::new();
+    while let Ok(chunk) = received.recv_timeout(Duration::from_millis(500)) {
+        bytes.extend(chunk);
+    }
+    *error = String::from_utf8_lossy(&bytes).into_owned();
+    done
 }
 
 /// The original's `-c` pairs for the token, appended to `GIT_CONFIG_PARAMETERS` as git itself
@@ -378,7 +485,23 @@ fn wait(mut child: Child, limit: Duration) -> Option<(bool, String)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{base64, config_parameters, sq_quote};
+    use super::{base64, config_parameters, sq_quote, without_password};
+
+    #[test]
+    fn messages_show_a_url_without_its_password() {
+        for (url, shown) in [
+            ("https://u:pw@a.test/x.git", "https://a.test/x.git"),
+            ("https://pw@a.test/x", "https://a.test/x"),
+            ("HTTPS://u:p@w@a.test?r=a@b", "HTTPS://a.test?r=a@b"),
+            ("ssh://git:pw@a.test/x", "ssh://git@a.test/x"),
+            ("ssh://git@a.test/x", "ssh://git@a.test/x"),
+            ("git@a.test:x/y.git", "git@a.test:x/y.git"),
+            ("https://a.test/x@y", "https://a.test/x@y"),
+            ("/srv/x.git", "/srv/x.git"),
+        ] {
+            assert_eq!(without_password(url), shown);
+        }
+    }
 
     #[test]
     fn the_token_follows_inherited_parameters_like_dash_c() {
