@@ -6,7 +6,8 @@
 //! (the original throws), a body holding U+FFFD (it may be a lone surrogate) or a number JSON
 //! cannot write, `__proto__` as a key, a write to an environment `resolve_to_write` does not take, a keychain secret or one read from
 //! a variable every object inherits,
-//! a write while `profile-apply.lock` exists, creating from a project or from plugins, and a library or
+//! a write while `profile-apply.lock` exists, creating from a project or plugins it does not find
+//! or cannot read as the original does, and a library or
 //! an active environment file that cannot be read or written.
 
 use db_rs::connection::Db;
@@ -15,6 +16,7 @@ use models_rs::environment::{
     self as env_model, Environment, EnvironmentLookup, resolve_environment_selector,
 };
 use serde_json::{Map, Value, json};
+use serializers_rs::environment_capture;
 use serializers_rs::environment_cascade::{
     EnvironmentFragment, fragment_from_environment_id, js_ordered, resolve_secret_ref,
 };
@@ -455,29 +457,52 @@ fn create(request: &Request, db: &Db, mctx: &models_rs::Ctx, ctx: &Ctx) -> Optio
         let message = format!("Environment already exists: {name}");
         return Some(error(409, "environment_exists", &message));
     }
-    match mode {
+    let source = match mode {
         Some("from-project") => {
-            if !text("projectPath").starts_with('/') {
+            let root = text("projectPath");
+            if !root.starts_with('/') {
                 return Some(error(
                     400,
                     "projectPath_required",
                     "from-project requires an absolute projectPath",
                 ));
             }
-            return None;
+            // An error it throws is Bun's own 500 page: held, as every `ok()?` here.
+            let found = environment_capture::capture(mctx, "/", root, &[], false)?.ok()?;
+            Some(Source {
+                mode: "from-project",
+                description: format!("captured environment {name}"),
+                requirements: found.requirements,
+                material: found.material,
+                models: found.models,
+            })
         }
         Some("from-plugin") => {
-            let named = |p: &Value| p.as_str().is_some_and(|p| !trim(p).is_empty());
             let plugins = body.get("plugins").and_then(Value::as_array);
-            if !plugins.is_some_and(|plugins| plugins.iter().any(named)) {
+            let plugins = plugins.into_iter().flatten().filter_map(Value::as_str);
+            let plugins: Vec<&str> = plugins.filter(|p| !trim(p).is_empty()).collect();
+            if plugins.is_empty() {
                 return Some(invalid("from-plugin requires a non-empty plugins array"));
             }
-            return None;
+            let found = environment_capture::derive(mctx, &plugins)?.ok()?;
+            Some(Source {
+                mode: "from-plugin",
+                description: text("description").to_owned(),
+                requirements: found.requirements,
+                material: found.material,
+                models: found.models,
+            })
         }
-        _ => {}
-    }
+        _ => None,
+    };
     let tx = db.conn.unchecked_transaction().ok()?;
-    let created = env_model::create_environment(mctx, name, Some(text("description"))).ok()?;
+    let description = source.as_ref().map(|s| s.description.as_str());
+    let description = description.unwrap_or_else(|| text("description"));
+    let created = env_model::create_environment(mctx, name, Some(description)).ok()?;
+    if let Some(source) = &source {
+        let written = source.material.persist(mctx, &created.id, &source.models);
+        written.ok()?;
+    }
     let environment = show(mctx, &created)?;
     // The file goes before the commit: a write that fails rolls back and the original answers.
     if body.get("useAfterCreate") == Some(&Value::Bool(true)) {
@@ -493,10 +518,25 @@ fn create(request: &Request, db: &Db, mctx: &models_rs::Ctx, ctx: &Ctx) -> Optio
     } else {
         tx.commit().ok()?;
     }
-    Some(Response::json(
-        200,
-        &json!({ "mode": "blank", "environment": environment, "missing_keys": [] }),
-    ))
+    let answer = match source {
+        None => json!({ "mode": "blank", "environment": environment, "missing_keys": [] }),
+        Some(source) => json!({
+            "mode": source.mode,
+            "environment": environment,
+            "missing_keys": source.material.missing_keys(&source.requirements, false),
+            "persisted": true,
+        }),
+    };
+    Some(Response::json(200, &answer))
+}
+
+/// What `handleCreate` fills an environment with, other than a blank one.
+struct Source {
+    mode: &'static str,
+    description: String,
+    requirements: environment_capture::Requirements,
+    material: environment_capture::Material,
+    models: Vec<(String, String)>,
 }
 
 struct Permission {
@@ -868,5 +908,41 @@ mod tests {
         assert_eq!(home.call("POST", &format!("{prod}/use"), ""), Some(200));
         assert_eq!(home.held("GET", "/v1/environments/status", ""), None);
         assert_eq!(home.held("GET", "/v1/environments/list", ""), Some(200));
+    }
+
+    /// The original answers what creating from a source throws with Bun's own error page.
+    #[test]
+    fn a_source_that_fails_is_held() {
+        let home = home("environment-source");
+        home.sql(
+            "INSERT INTO plugins (id, name, version, origin, needs_config, created_at, updated_at,
+               upstream_kind, upstream_ref, upstream_version_at_link) VALUES
+               ('01HZZZZZZZZZZZZZZZZZZZZZZ2', 'orphan', '1.0.0', 'authored', '[]', '2026-01-01', '2026-01-01', 'extends', 'ghost', '1.0.0'),
+               ('01HZZZZZZZZZZZZZZZZZZZZZZ3', 'odd', '1.0.0', 'authored', '[\"constructor\"]', '2026-01-01', '2026-01-01', '', '', ''),
+               ('01HZZZZZZZZZZZZZZZZZZZZZZ4', 'two', '1.0.0', 'authored', '[]', '2026-01-01', '2026-01-01', '', '', '');
+             INSERT INTO projects (id, local_id, name, local_path, tracked_at, created_at) VALUES
+               ('j1', 'j1', 'bare', '/nonexistent/bare', '2026-01-01', '2026-01-01'),
+               ('j2', 'j2', 'none', '/nonexistent/none', '2026-01-01', '2026-01-01');
+             INSERT INTO project_plugins (project_id, plugin_id, platforms, applied_at) VALUES
+               ('j1', '01HZZZZZZZZZZZZZZZZZZZZZZ4', '[]', '2026-01-01');",
+        );
+        for source in [
+            r#""mode":"from-plugin","plugins":["two","ghost"]"#,
+            r#""mode":"from-plugin","plugins":[","]"#,
+            r#""mode":"from-plugin","plugins":["orphan"]"#,
+            r#""mode":"from-plugin","plugins":["odd"]"#,
+            r#""mode":"from-project","projectPath":"/nonexistent/untracked""#,
+            r#""mode":"from-project","projectPath":"/nonexistent/none""#,
+            r#""mode":"from-project","projectPath":"/nonexistent/bare""#,
+        ] {
+            let body = format!(r#"{{"name":"new","useAfterCreate":true,{source}}}"#);
+            assert_eq!(
+                home.held("POST", "/v1/environments", &body),
+                None,
+                "{source}"
+            );
+        }
+        let body = r#"{"name":"new","mode":"from-plugin","plugins":["two"]}"#;
+        assert_eq!(home.call("POST", "/v1/environments", body), Some(200));
     }
 }
