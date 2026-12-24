@@ -172,11 +172,19 @@ pub(crate) fn handle_profile_file_diff(
     {
         // `resolveCurrentAbsolute`.
         let relative = normalize_managed_path(path, Some(&root));
-        let absolute = if !one_to_one && std::path::Path::new(&live_absolute).exists() {
+        // The requested file is read when it is that file, or a config file of the same sort.
+        let requested = paths_refer_to_same_managed_file(path, &parsed.path, &root)
+            || is_mcp_config_path(&parsed.path, &root)
+            || is_mergeable_host_config_path(&normalize_managed_path(&parsed.path, Some(&root)));
+        let live = !one_to_one && requested && std::path::Path::new(&live_absolute).exists();
+        let absolute = if live {
             live_absolute
         } else {
             serializers_rs::js::join(&[&root, &relative])
         };
+        if crate::scope_path::leaves(&root, &absolute) {
+            return failed("file_diff_failed", crate::scope_path::outside(&parsed.path));
+        }
         let current = read_live_file(&absolute);
         let (content, current) = match resource {
             Some((kind, name)) => {
@@ -196,6 +204,8 @@ pub(crate) fn handle_profile_file_diff(
     }
     if let Some((kind, _)) = &parsed.resource
         && kind == "agent"
+        && resource_key_from_managed_path(&parsed.path, &root).is_some_and(|(k, _)| k == "agent")
+        && !crate::scope_path::leaves(&root, &live_absolute)
         && let Some(live) = read_live_file(&live_absolute)
     {
         return Some(Response::json(

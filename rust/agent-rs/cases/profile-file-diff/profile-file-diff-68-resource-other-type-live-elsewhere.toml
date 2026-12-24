@@ -1,3 +1,4 @@
+# Not the recorded answer: a path outside the scope is refused (ADR-033).
 [request]
 method = "POST"
 path = "/v1/profiles/rich/file-diff"
@@ -7,7 +8,7 @@ body = '{"scope": "project", "projectPath": "/tmp/ht-agent-projects/profile-file
 Authorization = "Bearer ht-replay-token"
 
 [response]
-status = 200
+status = 400
 
 [response.headers]
 content-type = "application/json;charset=utf-8"

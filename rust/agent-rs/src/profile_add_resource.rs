@@ -329,6 +329,14 @@ fn commit_file(
         Ok(origin) => origin,
         Err(message) => return Some(Err(message)),
     };
+    let leaves = |path: &str| {
+        let relative = normalize_managed_path(path, Some(&origin));
+        let relative = relative.strip_prefix("~/").unwrap_or(&relative);
+        crate::scope_path::leaves(&origin, &db_rs::paths::posix_resolve(&origin, relative))
+    };
+    if leaves(path) {
+        return Some(Err(crate::scope_path::outside(path)));
+    }
     let scanned = match scan(input, mctx, &origin, None)? {
         Ok(scanned) => scanned,
         Err(message) => return Some(Err(message)),
@@ -347,6 +355,13 @@ fn commit_file(
         format!("plugin:{}", r.origin_ref)
     };
     let matching = filter_results(scanned, |r| bound(r.get("source").and_then(Value::as_str)));
+    if let Some(source) = flat(&matching)
+        .iter()
+        .filter_map(|r| r.get("source").and_then(Value::as_str))
+        .find(|source| leaves(source))
+    {
+        return Some(Err(crate::scope_path::outside(source)));
+    }
     if has_fffd([Some(Value::Array(flat(&matching)).to_string().as_str())]) {
         return None;
     }
@@ -439,9 +454,8 @@ fn read_instruction(origin: &str, path: &str) -> Thrown<String> {
     let Ok(real) = std::fs::canonicalize(&full) else {
         return Err(format!("Live file not found: {path}"));
     };
-    let inside = std::fs::canonicalize(origin).is_ok_and(|root| real.starts_with(root));
-    if !inside {
-        return Err(format!("Path is outside the scope: {path}"));
+    if !crate::scope_path::stays_inside(origin, &full) {
+        return Err(crate::scope_path::outside(path));
     }
     match std::fs::read(&real) {
         Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
@@ -594,7 +608,7 @@ fn profile_for(input: &Input, mctx: &models_rs::Ctx) -> Option<Thrown<plugin_mod
 
 /// `mergePluginsForApply(collectProfilePluginIds(profile)).resources`. A missing local
 /// dependency is thrown with the original's message; any other failure holds.
-fn stack_resources(
+pub(crate) fn stack_resources(
     mctx: &models_rs::Ctx,
     profile: &plugin_model_rs::Plugin,
 ) -> Option<Thrown<Vec<Resource>>> {
@@ -645,8 +659,8 @@ fn scan(
     }
     let filter = match harness {
         None => None,
-        Some(harness) => match first_scan_target(mctx, harness, origin)? {
-            Ok(target) => Some(target),
+        Some(harness) => match scan_targets(mctx, Some(harness), origin)? {
+            Ok(targets) => targets.into_iter().next(),
             Err(message) => return Some(Err(message)),
         },
     };
@@ -661,21 +675,24 @@ fn scan(
         .collect()))
 }
 
-/// `resolveRegisteredScanTargets(harness)[0]`.
-fn first_scan_target(mctx: &models_rs::Ctx, harness: &str, home: &str) -> Option<Thrown<String>> {
+/// `resolveRegisteredScanTargets(harness)`, never empty.
+pub(crate) fn scan_targets(
+    mctx: &models_rs::Ctx,
+    harness: Option<&str>,
+    home: &str,
+) -> Option<Thrown<Vec<String>>> {
     use apm_rs::targets::{
         TargetError, assert_supported_harness_targets, parse_platform_filter,
         unique_harness_targets,
     };
-    let supported = |targets: Vec<String>| -> Option<Thrown<String>> {
+    let supported = |targets: Vec<String>| -> Option<Thrown<Vec<String>>> {
         match assert_supported_harness_targets(&targets) {
-            Ok(()) => Some(Ok(targets.into_iter().next()?)),
+            Ok(()) => Some(Ok(targets)),
             Err(TargetError::Unsupported(message)) => Some(Err(message)),
             Err(TargetError::Flag(_)) => None,
         }
     };
-    let explicit =
-        unique_harness_targets(&parse_platform_filter(Some(harness)).unwrap_or_default());
+    let explicit = unique_harness_targets(&parse_platform_filter(harness).unwrap_or_default());
     if !explicit.is_empty() {
         return supported(explicit);
     }
@@ -687,24 +704,24 @@ fn first_scan_target(mctx: &models_rs::Ctx, harness: &str, home: &str) -> Option
         return supported(registered);
     }
     let detected = serializers_rs::scanner::detect_home_platforms(home).ok()?;
-    match detected.into_iter().next() {
-        Some(platform) => Some(Ok(platform.platform_id)),
-        None => Some(Err(
+    if detected.is_empty() {
+        return Some(Err(
             "No harnesses configured. Run ht harness set or pass --harness <slugs>.".to_owned(),
-        )),
+        ));
     }
+    Some(Ok(detected.into_iter().map(|p| p.platform_id).collect()))
 }
 
 /// What `resolveUntrackedScanResults` gives: the origin, the not-staged scan results and the
 /// profile's tracked material resources (`trackedResourceMap`).
-struct Untracked {
-    origin: String,
-    results: Vec<ScanResult>,
-    tracked: Vec<(String, Resource)>,
+pub(crate) struct Untracked {
+    pub(crate) origin: String,
+    pub(crate) results: Vec<ScanResult>,
+    pub(crate) tracked: Vec<(String, Resource)>,
 }
 
 /// `trackedResourceMap`, then `resolveUntrackedScanResults` in `not-staged` mode.
-fn untracked_scan(
+pub(crate) fn untracked_scan(
     input: &Input,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
@@ -789,7 +806,10 @@ fn flat(results: &[ScanResult]) -> Vec<Value> {
     results.iter().flat_map(|r| r.resources.clone()).collect()
 }
 
-fn filter_results(results: Vec<ScanResult>, keep: impl Fn(&Value) -> bool) -> Vec<ScanResult> {
+pub(crate) fn filter_results(
+    results: Vec<ScanResult>,
+    keep: impl Fn(&Value) -> bool,
+) -> Vec<ScanResult> {
     results
         .into_iter()
         .filter_map(|result| {
@@ -884,7 +904,11 @@ fn persist_options(origin: &str) -> PersistScanOptions<'_> {
 }
 
 /// `persistScanResults(results, { conflictPolicy: "overwrite", originRef })`, checked first.
-fn persist(mctx: &models_rs::Ctx, results: &[ScanResult], origin: &str) -> Option<Vec<Resource>> {
+pub(crate) fn persist(
+    mctx: &models_rs::Ctx,
+    results: &[ScanResult],
+    origin: &str,
+) -> Option<Vec<Resource>> {
     check_scan_results(results, persist_options(origin)).ok()?;
     Some(
         persist_scan_results(mctx, results, persist_options(origin))
@@ -911,7 +935,7 @@ fn attach(mctx: &models_rs::Ctx, plugin_id: &str, resource: &Resource) -> Option
 }
 
 /// `toContentsResource(resource)`.
-fn contents(mctx: &models_rs::Ctx, ctx: &Ctx, resource: Resource) -> Option<Value> {
+pub(crate) fn contents(mctx: &models_rs::Ctx, ctx: &Ctx, resource: Resource) -> Option<Value> {
     crate::profile_detail::to_contents_resource(mctx, ctx, &AttachedResource::from(resource))
 }
 

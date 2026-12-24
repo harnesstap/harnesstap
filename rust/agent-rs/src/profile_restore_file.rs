@@ -54,6 +54,12 @@ pub(crate) fn handle_profile_restore_file(
     };
     let relative = normalize_managed_path(&file.path, Some(&root));
     let absolute = serializers_rs::js::join(&[&root, &relative]);
+    if !crate::scope_path::stays_inside(&root, &absolute) {
+        return failed(
+            "restore_file_failed",
+            crate::scope_path::outside(&parsed.path),
+        );
+    }
     if let Some(parent) = Path::new(&absolute).parent()
         && let Err(e) = std::fs::create_dir_all(parent)
     {
@@ -235,21 +241,25 @@ mod tests {
                 .unwrap()
                 .contains("\"db\"")
         );
-        // A write that fails is answered with Node's message, not held.
+        // A link that leads nowhere may lead out of the project: refused.
         let target = root.join("claude/.mcp.json");
         std::fs::remove_file(&target).unwrap();
         std::os::unix::fs::symlink("nowhere/x", &target).unwrap();
-        let answered =
-            crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
-        assert_eq!(answered.status, 400);
+        let message = || {
+            let answered =
+                crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
+            assert_eq!(answered.status, 400);
+            let body: serde_json::Value = serde_json::from_slice(&answered.body).unwrap();
+            assert_eq!(body["error"], "restore_file_failed");
+            body["message"].as_str().unwrap().to_owned()
+        };
+        assert_eq!(message(), "Path is outside the scope: .mcp.json");
+        // A write that fails is answered with Node's message, not held.
+        std::fs::remove_file(&target).unwrap();
+        std::fs::create_dir(&target).unwrap();
         assert_eq!(
-            serde_json::from_slice::<serde_json::Value>(&answered.body).unwrap(),
-            json!({
-                "error": "restore_file_failed",
-                "message": format!(
-                    "ENOENT: no such file or directory, open '{claude}/.mcp.json'"
-                ),
-            })
+            message(),
+            format!("EISDIR: illegal operation on a directory, open '{claude}/.mcp.json'")
         );
         for dir in ["bare", "snap", "origin"] {
             assert!(!root.join(dir).join("CLAUDE.md").exists());

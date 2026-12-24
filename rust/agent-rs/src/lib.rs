@@ -68,8 +68,9 @@ mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
+mod scope_path;
 mod settings_updates;
-mod stash;
+pub mod stash;
 pub mod state;
 mod status;
 pub mod switch;
@@ -353,9 +354,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
         ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
-        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
-        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
-        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
+        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
+        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_restore(request, ctx, true),
+        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_restore(request, ctx, false),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
             profile_create::handle_profile_create_preview(request, ctx)?
