@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/library/plugins/bare/attachments"
+body = '{"remove": [{"selector": "rule:pr1"}], "add": [{"selector": " ps1 ", "type": "skill"}, {"selector": "c1", "type": "command"}, {"selector": "dep", "type": "plugin"}]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
