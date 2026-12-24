@@ -173,6 +173,20 @@ pub fn move_pending(ctx: &Ctx, identity: &Identity) -> Result<bool> {
     }
 }
 
+/// `migratePathProjectToOrigin` of a folder, before the lookups below. Not in a transaction.
+pub fn adopt_origin(ctx: &Ctx, identity: &Identity) -> Result<()> {
+    match identity {
+        Identity::Path { .. } => Ok(()),
+        Identity::Origin {
+            root,
+            git_origin,
+            local_id,
+            name,
+            ..
+        } => models_rs::project::move_project_to_origin(ctx, local_id, git_origin, name, root),
+    }
+}
+
 /// `findProjectForRoot`. `None` where a path-keyed project is to be moved to its origin.
 pub fn find_project_for_root(ctx: &Ctx, identity: &Identity) -> Option<Result<Option<Project>>> {
     match identity {

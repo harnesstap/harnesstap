@@ -26,6 +26,7 @@ mod github_auth;
 mod harness;
 mod health;
 mod host_plugin_source;
+mod imports;
 mod inventory;
 mod library;
 mod library_inventory;
@@ -83,6 +84,7 @@ mod resource_sync;
 mod scope_path;
 mod settings_updates;
 pub mod skill_discovery;
+pub mod skill_package;
 pub mod stash;
 pub mod state;
 mod status;
@@ -361,6 +363,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/library/resources") => {
             library_resource_create::handle_library_resource_create(request, ctx)?
+        }
+        ("POST", "/v1/import" | "/v1/import/preview") => {
+            imports::handle_import(request, &target, ctx)
         }
         ("POST", path) if library_resource_sync::action(path).is_some() => {
             library_resource_sync::handle_library_resource_sync(request, &target, ctx)
