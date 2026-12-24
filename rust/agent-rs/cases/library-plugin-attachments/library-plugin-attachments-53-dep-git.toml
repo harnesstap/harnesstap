@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/library/plugins/notprof/attachments"
+body = '{"add": [{"selector": "git:acme/tools", "type": "plugin", "version": "main"}]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

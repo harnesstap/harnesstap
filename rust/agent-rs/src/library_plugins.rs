@@ -2,10 +2,11 @@
 //! heads, creating a plugin, and one plugin's detail, versions, rollback, cut, edit, hidden
 //! items and deletion.
 //!
-//! `/fork`, `/duplicate` and `/detach` are in [`library_plugin_copy`].
+//! `/fork`, `/duplicate` and `/detach` are in [`library_plugin_copy`], `/attachments` in
+//! [`library_plugin_attachments`].
 //!
-//! Held (`None`, the original answers), always before the first write: the imports,
-//! `/attachments` and `/doctor`; a selector
+//! Held (`None`, the original answers), always before the first write: the imports and
+//! `/doctor`; a selector
 //! `decodeURIComponent` rejects; a library that cannot be read; a detail that would send
 //! telemetry; and a detail that would scan an installed package's tree
 //! (`ensureUpstreamPluginResources`).
@@ -25,7 +26,7 @@ use crate::boot::{model, open_library};
 use crate::library_inventory::plugin_format_label_for_name;
 use crate::library_resource_files::decode_uri_component;
 use crate::profile_detail::{dependency_views, direct_resource_views, extends_detail};
-use crate::{Ctx, Request, Response, library_plugin_copy};
+use crate::{Ctx, Request, Response, library_plugin_attachments, library_plugin_copy};
 
 const COLLECTION: &str = "/v1/library/plugins";
 
@@ -75,6 +76,9 @@ pub(crate) fn handle_library_plugins(
         }
         ("POST", "/detach/undo") => authorized(request, ctx, || {
             library_plugin_copy::detach_undo(request, selector, ctx)
+        }),
+        ("PATCH", "/attachments") => authorized(request, ctx, || {
+            library_plugin_attachments::patch(request, selector, ctx)
         }),
         ("PUT", "/excludes") => authorized(request, ctx, || excludes(request, selector, ctx)),
         _ => None,
