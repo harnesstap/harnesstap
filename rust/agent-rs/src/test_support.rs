@@ -53,20 +53,20 @@ impl Home {
     }
 
     /// A path in the home.
-    pub fn path(&self, relative: &str) -> PathBuf {
+    pub fn at(&self, relative: &str) -> PathBuf {
         self.0.join(relative)
     }
 
     /// Writes a file of the home, with its folders.
     pub fn write(&self, relative: &str, text: &str) {
-        let path = self.path(relative);
+        let path = self.at(relative);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
 
     /// The text of a file of the home, `None` without one.
     pub fn read(&self, relative: &str) -> Option<String> {
-        std::fs::read_to_string(self.path(relative)).ok()
+        std::fs::read_to_string(self.at(relative)).ok()
     }
 
     /// An empty profile, made the active one if asked.
@@ -97,22 +97,13 @@ impl Home {
     }
 
     fn answer(&self, method: &str, target: &str, body: &str) -> Option<crate::Response> {
-        let env = self.env();
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
         let request = Request {
             method: method.into(),
             target: target.into(),
             headers: vec![("Authorization".into(), "Bearer t".into())],
             body: body.into(),
         };
-        crate::handle(&request, &ctx)
+        self.with(&Default::default(), |ctx| crate::handle(&request, ctx))
     }
 
     /// The home folder.

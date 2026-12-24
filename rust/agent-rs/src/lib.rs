@@ -47,6 +47,7 @@ mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
 mod profile_cloud;
+mod profile_contents;
 mod profile_create;
 mod profile_cut;
 mod profile_default_env;
@@ -320,9 +321,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
         ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
-        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
-        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
-        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
+        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
+        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx),
+        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_apply(request, ctx),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
             profile_create::handle_profile_create_preview(request, ctx)?
@@ -416,7 +418,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_detail::detail_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
             profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?

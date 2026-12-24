@@ -209,9 +209,6 @@ fn commit_path(input: &Input, ctx: &Ctx, path: &str) -> Thrown<Vec<Value>> {
 
 /// `isSourceBoundCommitPath`: a shared config, instruction or plugin registry file.
 fn is_source_bound_commit_path(path: &str) -> bool {
-    use serializers_rs::materialize::{
-        is_mcp_config_managed_path, is_plugin_registry_managed_path,
-    };
     const INSTRUCTIONS: &[&str] = &[
         "claude.md",
         "agents.md",
@@ -229,38 +226,45 @@ fn is_source_bound_commit_path(path: &str) -> bool {
     ];
     let normalized = normalize_managed_path(path, None);
     let base = normalized.rsplit('/').next().unwrap_or("").to_lowercase();
-    if is_mcp_config_managed_path(path)
+    is_shared_config_path(path)
+        || INSTRUCTIONS.contains(&base.as_str())
+        || is_platform_path(&normalized, |paths| {
+            vec![paths.instructions, paths.legacy_instructions]
+        })
+}
+
+/// The config files of [`is_source_bound_commit_path`]: they hold the settings of more than one
+/// resource, and the user's own.
+pub(crate) fn is_shared_config_path(path: &str) -> bool {
+    use serializers_rs::materialize::{
+        is_mcp_config_managed_path, is_plugin_registry_managed_path,
+    };
+    is_mcp_config_managed_path(path)
         || is_plugin_registry_managed_path(path)
         || fs_layer_rs::merged_host_config::is_mergeable_host_config_path(path)
-        || INSTRUCTIONS.contains(&base.as_str())
-    {
-        return true;
-    }
+        || is_platform_path(&normalize_managed_path(path, None), |paths| {
+            let alternates = paths.path_alternates.as_ref().and_then(|a| a.settings);
+            [paths.mcp, paths.settings, paths.hooks, paths.permissions]
+                .into_iter()
+                .chain(alternates.unwrap_or_default().iter().map(|p| Some(*p)))
+                .collect()
+        })
+}
+
+/// Whether a harness keeps one of the files `of` names at `normalized`.
+fn is_platform_path(
+    normalized: &str,
+    of: impl Fn(&platforms_rs::PlatformPaths) -> Vec<Option<&'static str>>,
+) -> bool {
     platforms_rs::get_all_platforms().iter().any(|platform| {
         [&platform.project_paths, &platform.global_paths]
             .into_iter()
-            .any(|paths| {
-                let alternates = paths
-                    .path_alternates
-                    .as_ref()
-                    .and_then(|a| a.settings)
-                    .unwrap_or_default();
-                [
-                    paths.mcp,
-                    paths.settings,
-                    paths.hooks,
-                    paths.permissions,
-                    paths.instructions,
-                    paths.legacy_instructions,
-                ]
-                .into_iter()
-                .flatten()
-                .chain(alternates.iter().copied())
-                .any(|known| {
-                    !known.is_empty()
-                        && !known.ends_with('/')
-                        && normalize_managed_path(known, None) == normalized
-                })
+            .flat_map(&of)
+            .flatten()
+            .any(|known| {
+                !known.is_empty()
+                    && !known.ends_with('/')
+                    && normalize_managed_path(known, None) == normalized
             })
     })
 }
@@ -874,7 +878,7 @@ mod tests {
                 "{target} {body}"
             );
         }
-        std::fs::write(home.path(SKILL), b"---\nname: alpha\n---\n\xff\n").unwrap();
+        std::fs::write(home.at(SKILL), b"---\nname: alpha\n---\n\xff\n").unwrap();
         let (status, body) = home.json("POST", ADD_ALL, r#"{"scope":"home"}"#);
         assert_eq!(status, 400);
         assert!(
@@ -901,14 +905,14 @@ mod tests {
              platform_id, path, action, ownership_key, generated_hash, created_at, updated_at) \
              SELECT 'm1', id, 'global', '{}', 'codex', '{mirror}', 'delete-file', 'skill:alpha', \
              'h', '', '' FROM resources WHERE type = 'skill' AND name = 'alpha'",
-            home.path("").to_string_lossy().trim_end_matches('/')
+            home.at("").to_string_lossy().trim_end_matches('/')
         ));
         home.write(SKILL, "---\nname: alpha\n---\n\nB.\n");
         let commit = r#"{"scope":"home","path":"~/.claude/skills/alpha/SKILL.md"}"#;
         let read_only = |yes: bool| {
-            let mut permissions = std::fs::metadata(home.path(mirror)).unwrap().permissions();
+            let mut permissions = std::fs::metadata(home.at(mirror)).unwrap().permissions();
             permissions.set_readonly(yes);
-            std::fs::set_permissions(home.path(mirror), permissions).unwrap();
+            std::fs::set_permissions(home.at(mirror), permissions).unwrap();
         };
         // A copy that cannot be written refuses before the library changes.
         read_only(true);

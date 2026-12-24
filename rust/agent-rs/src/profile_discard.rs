@@ -694,8 +694,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&outside);
         std::fs::create_dir_all(outside.join("beta")).unwrap();
         std::fs::write(outside.join("beta/SKILL.md"), "---\nname: beta\n---\nB\n").unwrap();
-        std::fs::remove_dir_all(home.path(".claude/skills")).unwrap();
-        std::os::unix::fs::symlink(&outside, home.path(".claude/skills")).unwrap();
+        std::fs::remove_dir_all(home.at(".claude/skills")).unwrap();
+        std::os::unix::fs::symlink(&outside, home.at(".claude/skills")).unwrap();
         home.json(
             "POST",
             "/v1/profiles/work/discard-all-resources",
