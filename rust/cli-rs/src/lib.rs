@@ -59,6 +59,17 @@ pub trait Host {
     /// Opens the database (creating and migrating it like `getDb` + `initializeSchema`) and
     /// lists the profile plugin names (`listProfilePluginsCommand`).
     fn profile_names(&mut self) -> ProfileNames;
+    /// Prints `text` to stdout while the action still runs, which a sign-in needs: every other
+    /// output waits for the action's end.
+    fn show_now(&self, _text: &str) {}
+    /// Asks `question` on the terminal and gives the line typed. `None`: nobody can answer.
+    fn ask(&self, _question: &str) -> Option<String> {
+        None
+    }
+    /// Waits before the next question to a server.
+    fn pause(&self, time: std::time::Duration) {
+        std::thread::sleep(time);
+    }
     /// `setTelemetryProduct("cli")`, `maybeWarnCliTelemetry` and `trackCliStartup`, run just
     /// before an answer that comes after them in the original.
     fn telemetry_prologue(&mut self, args: &[String]);

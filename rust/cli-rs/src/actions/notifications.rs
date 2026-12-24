@@ -1,7 +1,7 @@
 //! `notifications`, `notifications list`, `read` and `prune`
 //! (`src/cli/handlers/notifications.ts` over `src/services/notifications.ts`).
-//! Hands back, before anything is written: a `prune` that would ask, a row with a column that is
-//! not text or a payload only `JSON.parse` reads, and a time [`local_time`] does not know.
+//! A time [`local_time`] does not know is shown as it is stored, and a payload that cannot be read
+//! counts as empty.
 
 use std::path::Path;
 
@@ -12,6 +12,7 @@ use models_rs::{Clock, SystemClock, iso_from_millis};
 use serde_json::{Map, Value, json};
 
 use super::harness::open;
+use super::mcp::visible;
 use super::{Ctx, Format, Printed, output_format, print_json, thrown, uncolored};
 use crate::commander::ActionCall;
 
@@ -44,44 +45,39 @@ fn count(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
-/// `decode`'s payload: an object, or `{}` for anything else. `None` hands back.
-fn payload(text: &str) -> Option<Value> {
-    if js_json_rs::only_json_parse_reads(text) {
-        return None;
+/// `decode`'s payload: an object, or `{}` for anything else.
+fn payload(text: &str) -> Value {
+    match js_json_rs::parse_bounded(text) {
+        Some(Ok(object @ JsonValue::Object(_))) => object.to_value(),
+        _ => None,
     }
-    match js_json_rs::parse(text) {
-        Ok(object @ JsonValue::Object(_)) => object.to_value(),
-        _ => Some(json!({})),
-    }
+    .unwrap_or_else(|| json!({}))
 }
 
 /// The rows of `SELECT * FROM notifications <clause>`, decoded.
-fn rows(db: &Db, clause: &str, param: &str) -> Option<Vec<Map<String, Value>>> {
+fn rows(db: &Db, clause: &str, param: &str) -> Result<Vec<Map<String, Value>>, Printed> {
     let sql = format!("SELECT * FROM notifications {clause}");
-    let mut statement = db.conn.prepare(&sql).ok()?;
-    let cells = statement
+    let mut statement = db.conn.prepare(&sql).map_err(|e| failed(&e))?;
+    let rows = statement
         .query_map([param], |row| {
             COLUMNS
                 .iter()
-                .map(|column| Ok((*column, row.get::<_, Option<String>>(*column)?)))
-                .collect::<Result<Vec<_>, _>>()
-        })
-        .ok()?;
-    cells
-        .map(|cells| {
-            cells
-                .ok()?
-                .into_iter()
-                .map(|(column, cell)| {
-                    let value = match column {
-                        "payload" => payload(&cell?)?,
+                .map(|column| {
+                    let cell: Option<String> = row.get(*column)?;
+                    let value = match *column {
+                        "payload" => payload(cell.as_deref().unwrap_or_default()),
                         _ => json!(cell),
                     };
-                    Some((column.to_owned(), value))
+                    Ok(((*column).to_owned(), value))
                 })
                 .collect()
         })
-        .collect()
+        .map_err(|e| failed(&e))?;
+    rows.collect::<Result<_, _>>().map_err(|e| failed(&e))
+}
+
+fn failed(error: &dyn std::fmt::Display) -> Printed {
+    thrown(&format!("The notifications could not be used: {error}"))
 }
 
 /// `unreadNotificationCount`: 0 on any error.
@@ -91,7 +87,7 @@ fn unread_count(db: &Db) -> usize {
 }
 
 /// `localTime` of a `toISOString()` time, through SQLite's `localtime` (the C library's). `None`
-/// hands back: any other text, and what the C library may read otherwise than V8 (a `TZ` that is
+/// is any other text, and what the C library may read otherwise than V8 (a `TZ` that is
 /// not a zone file here, a year SQLite maps to another).
 fn local_time(db: &Db, ctx: &Ctx, iso: &str) -> Option<String> {
     let utc = match ctx.host.var("TZ") {
@@ -144,7 +140,10 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         "WHERE ?1 = 'all' OR read_at IS NULL ORDER BY created_at DESC, rowid DESC LIMIT {}",
         limit.min(500.0)
     );
-    let items = rows(&db, &clause, if all { "all" } else { "unread" })?;
+    let items = match rows(&db, &clause, if all { "all" } else { "unread" }) {
+        Ok(items) => items,
+        Err(failed) => return Some(failed),
+    };
     let unread = unread_count(&db);
     if matches!(format, Format::Json) {
         return Some(print_json(
@@ -166,11 +165,13 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             None | Some("") => "*",
             Some(_) => " ",
         };
-        let at = local_time(&db, ctx, text("created_at")?)?;
+        let shown = |key: &str| text(key).unwrap_or_default();
+        let stored = shown("created_at");
+        let at = local_time(&db, ctx, stored).unwrap_or_else(|| visible(stored));
         out.log(&format!(
             "{marker} {}  {at}  {}",
-            text("id")?,
-            text("title")?
+            shown("id"),
+            shown("title")
         ));
         if let Some(body) = text("body").filter(|b| !b.is_empty()) {
             out.log(&format!("  {body}"));
@@ -212,7 +213,10 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 return None;
             }
             let sql = "UPDATE notifications SET read_at = ? WHERE read_at IS NULL";
-            let marked = db.run(sql, [SystemClock.now_iso()]).ok()?;
+            let marked = match db.run(sql, [SystemClock.now_iso()]) {
+                Ok(marked) => marked,
+                Err(e) => return Some(failed(&e)),
+            };
             if json {
                 return Some(print_json(&json!({ "marked": marked, "unread_count": 0 })));
             }
@@ -223,8 +227,11 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return Some(out);
         }
     };
-    // Decoded before the write, so a row that is handed back is left as it was.
-    let Some(mut item) = rows(&db, "WHERE id = ?1", id)?.pop() else {
+    let mut found = match rows(&db, "WHERE id = ?1", id) {
+        Ok(found) => found,
+        Err(failed) => return Some(failed),
+    };
+    let Some(mut item) = found.pop() else {
         return Some(thrown(&format!("No notification {id}.")));
     };
     if !answers() {
@@ -233,7 +240,9 @@ pub(super) fn read(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if item["read_at"].is_null() {
         let now = SystemClock.now_iso();
         let sql = "UPDATE notifications SET read_at = ? WHERE id = ? AND read_at IS NULL";
-        db.run(sql, (&now, id)).ok()?;
+        if let Err(e) = db.run(sql, (&now, id)) {
+            return Some(failed(&e));
+        }
         item.insert("read_at".into(), now.into());
     }
     if json {
@@ -304,7 +313,10 @@ pub(super) fn prune(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         false => iso_from_millis((now - age) as i64),
     };
     let sql = format!("SELECT COUNT(*) FROM notifications WHERE {PRUNABLE}");
-    let candidates: usize = db.conn.query_row(&sql, [&cutoff], |row| row.get(0)).ok()?;
+    let candidates: usize = match db.conn.query_row(&sql, [&cutoff], |row| row.get(0)) {
+        Ok(candidates) => candidates,
+        Err(e) => return Some(failed(&e)),
+    };
     let mut out = Printed::styled();
     if candidates == 0 {
         if json {
@@ -313,20 +325,30 @@ pub(super) fn prune(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.info(&format!("No read notifications older than {older_than}."));
         return Some(out);
     }
-    if !is_set(call, "yes") {
-        if can_prompt(ctx) {
-            return None;
-        }
-        return Some(thrown(&format!(
-            "This deletes {} older than {older_than}. Pass --yes to confirm.",
-            count(candidates, "read notification")
-        )));
-    }
     if !ctx.answers(!json && uncolored()) {
         return None;
     }
+    if !is_set(call, "yes") {
+        let what = format!(
+            "{} older than {older_than}",
+            count(candidates, "read notification")
+        );
+        if !can_prompt(ctx) {
+            return Some(thrown(&format!(
+                "This deletes {what}. Pass --yes to confirm."
+            )));
+        }
+        let typed = ctx.host.ask(&format!("Delete {what}? [y/N] "));
+        if !typed.is_some_and(|t| matches!(t.to_lowercase().as_str(), "y" | "yes")) {
+            out.info("Nothing deleted.");
+            return Some(out);
+        }
+    }
     let sql = format!("DELETE FROM notifications WHERE {PRUNABLE}");
-    let deleted = db.run(&sql, [&cutoff]).ok()?;
+    let deleted = match db.run(&sql, [&cutoff]) {
+        Ok(deleted) => deleted,
+        Err(e) => return Some(failed(&e)),
+    };
     if json {
         return Some(print_json(&json!({ "deleted": deleted })));
     }

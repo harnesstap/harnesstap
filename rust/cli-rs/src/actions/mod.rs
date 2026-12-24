@@ -25,6 +25,7 @@ mod clone;
 mod completion;
 mod config;
 mod create;
+mod device_prompt;
 mod doctor;
 mod environment;
 mod environment_write;
@@ -331,6 +332,7 @@ fn answer(
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
         ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
+        ["github", "login"] => github::login(&Ctx { host, args, shown }),
         ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
         ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
         ["notifications"] | ["notifications", "list"] => {
