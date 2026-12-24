@@ -1,8 +1,9 @@
 //! Reading a package's MCP servers: `parseSpecMcpJson` (`agent-plugins/spec-mcp-parse.ts`) and
 //! the merge of `com.harnesstap/mcp.toml` (`mergeExtra` in `spec-load.ts`, the same rule as
-//! `readApMcpServers` in `spec-mcp.ts`). Pure. The checks that follow symlinks under a package
-//! root are not ported: no import passes a root.
+//! `readApMcpServers` in `spec-mcp.ts`). Pure, but for a package read from a folder (`root`): the
+//! links its `./` commands and working folders go through are followed.
 
+use apm_rs::path_containment::posix_resolve;
 use emit_rs::js::{is_space, ordered_entries};
 use serde_json::{Map, Value, json};
 
@@ -34,6 +35,51 @@ fn lexical_inside(path: &str) -> bool {
     true
 }
 
+/// `insideRoot`.
+fn inside_root(root: &str, path: &str) -> bool {
+    path == root
+        || path
+            .strip_prefix(root.trim_end_matches('/'))
+            .and_then(|rest| rest.strip_prefix('/'))
+            .is_some_and(|rest| !rest.starts_with(".."))
+}
+
+/// `escapesRoot`, which only follows the last entry of a path. A link on the way to it that
+/// leaves the folder counts here too.
+fn escapes_root(root: &str, start: &str) -> bool {
+    let real = |path: &str| std::fs::canonicalize(path).ok();
+    last_entry_escapes(root, start)
+        || real(root)
+            .zip(real(start))
+            .is_some_and(|(root, path)| !path.starts_with(root))
+}
+
+fn last_entry_escapes(root: &str, start: &str) -> bool {
+    let mut current = start.to_owned();
+    // A loop runs out of hops: it escapes, as in the original.
+    for _ in 0..16 {
+        let link = std::fs::symlink_metadata(&current).is_ok_and(|m| m.is_symlink());
+        if !link {
+            return !inside_root(root, &current);
+        }
+        let Some(target) = std::fs::read_link(&current)
+            .ok()
+            .and_then(|t| t.to_str().map(str::to_owned))
+        else {
+            return true;
+        };
+        if target.starts_with('/') {
+            return !inside_root(root, &posix_resolve(&[&target]));
+        }
+        // `windowsAbsolute`.
+        if target.starts_with('\\') || target.as_bytes().get(1) == Some(&b':') {
+            return true;
+        }
+        current = posix_resolve(&[&current, "..", &target]);
+    }
+    true
+}
+
 /// What follows `./`, `${PLUGIN_ROOT}` or `${PLUGIN_DATA}` in a `cwd`.
 fn cwd_suffix(cwd: &str) -> Option<&str> {
     if let Some(rest) = cwd.strip_prefix("./") {
@@ -56,7 +102,7 @@ pub(crate) const BACKSLASH: &str = "paths must use forward slashes";
 /// The reasons for which this port skips a server of the current `$schema` the original imports.
 pub(crate) const STRICTER: [&str; 2] = [URL_NOT_ASCII, BACKSLASH];
 
-fn cwd_problem(cwd: &str) -> Option<String> {
+fn cwd_problem(cwd: &str, root: Option<&str>) -> Option<String> {
     if cwd.contains('\\') && cwd_suffix(cwd).is_some() {
         return Some(BACKSLASH.into());
     }
@@ -67,11 +113,14 @@ fn cwd_problem(cwd: &str) -> Option<String> {
         Some(suffix) if !lexical_inside(suffix) => {
             Some(format!("cwd \"{cwd}\" resolves outside its root"))
         }
-        Some(_) => None,
+        Some(suffix) => root
+            .filter(|_| !cwd.starts_with("${PLUGIN_DATA}"))
+            .filter(|root| escapes_root(root, &posix_resolve(&[root, suffix])))
+            .map(|_| format!("cwd \"{cwd}\" resolves outside the plugin root")),
     }
 }
 
-fn command_problem(command: &str) -> Option<String> {
+fn command_problem(command: &str, root: Option<&str>) -> Option<String> {
     if command.is_empty() || command.contains(['\0', '\n']) {
         return Some("command must be a single executable token".into());
     }
@@ -79,8 +128,12 @@ fn command_problem(command: &str) -> Option<String> {
         if relative.contains('\\') {
             return Some(BACKSLASH.into());
         }
-        return (relative.is_empty() || !lexical_inside(relative))
-            .then(|| format!("command \"{command}\" escapes the plugin root"));
+        if relative.is_empty() || !lexical_inside(relative) {
+            return Some(format!("command \"{command}\" escapes the plugin root"));
+        }
+        return root
+            .filter(|root| escapes_root(root, &posix_resolve(&[root, relative])))
+            .map(|_| format!("command \"{command}\" resolves outside the plugin root"));
     }
     // Every Windows absolute path holds a slash or a backslash.
     (matches!(command, "." | "..") || command.contains(['/', '\\']) || command.contains(is_space))
@@ -165,7 +218,7 @@ fn non_empty_object(value: Option<&Value>) -> Option<&Value> {
 }
 
 /// `parseServer`: the metadata, or why the server is skipped.
-fn parse_server(entry: &Value) -> Result<Value, String> {
+fn parse_server(entry: &Value, root: Option<&str>) -> Result<Value, String> {
     let Value::Object(entry) = entry else {
         return Err("server entry must be an object".into());
     };
@@ -176,7 +229,7 @@ fn parse_server(entry: &Value) -> Result<Value, String> {
         }
     };
     if kind == "stdio" {
-        return parse_stdio(entry);
+        return parse_stdio(entry, root);
     }
     if let Some(reason) = unknown_field(entry, &["type", "url", "headers"]) {
         return Err(reason);
@@ -239,7 +292,10 @@ fn strings_problem(key: &str, value: &Value) -> Option<String> {
 /// the fields of `com.harnesstap/mcp.toml` over it) is not imported: the checks of
 /// [`parse_server`] on its metadata, and nothing but the fields HarnessTap exports. The original
 /// imports it.
-pub(crate) fn metadata_problem(metadata: &Map<String, Value>) -> Option<String> {
+pub(crate) fn metadata_problem(
+    metadata: &Map<String, Value>,
+    root: Option<&str>,
+) -> Option<String> {
     let required = match metadata.get("transport").and_then(Value::as_str) {
         Some("http") => "url",
         _ => "command",
@@ -249,18 +305,18 @@ pub(crate) fn metadata_problem(metadata: &Map<String, Value>) -> Option<String> 
     }
     ordered_entries(metadata)
         .into_iter()
-        .find_map(|(key, value)| field_problem(key, value))
+        .find_map(|(key, value)| field_problem(key, value, root))
 }
 
-fn field_problem(key: &str, value: &Value) -> Option<String> {
+fn field_problem(key: &str, value: &Value, root: Option<&str>) -> Option<String> {
     let text = |check: &dyn Fn(&str) -> Option<String>| match value {
         Value::String(text) => check(text),
         _ => Some(format!("{key} must be a string")),
     };
     match key {
-        "command" => text(&command_problem),
+        "command" => text(&|command| command_problem(command, root)),
         "url" => text(&|url| url_problem(url).map(str::to_owned)),
-        "cwd" => text(&cwd_problem),
+        "cwd" => text(&|cwd| cwd_problem(cwd, root)),
         "env_file" => text(&env_file_problem),
         "transport" | "http_transport" | "connection_type" | "mode" | "framing" => text(&|_| None),
         "args" | "enabled_tools" | "disabled_tools" => strings_problem(key, value),
@@ -287,14 +343,14 @@ fn auth_problem(auth: &Value) -> Option<String> {
         })
 }
 
-fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
+fn parse_stdio(entry: &Map<String, Value>, root: Option<&str>) -> Result<Value, String> {
     if let Some(reason) = unknown_field(entry, &["type", "command", "args", "env", "cwd"]) {
         return Err(reason);
     }
     let Some(command) = entry.get("command").and_then(Value::as_str) else {
         return Err("stdio command is required".into());
     };
-    if let Some(reason) = command_problem(command) {
+    if let Some(reason) = command_problem(command, root) {
         return Err(reason);
     }
     let mut metadata = Map::new();
@@ -316,7 +372,7 @@ fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
     }
     if let Some(cwd) = entry.get("cwd") {
         let text = cwd.as_str().ok_or("cwd must be a string")?;
-        if let Some(reason) = cwd_problem(text) {
+        if let Some(reason) = cwd_problem(text, root) {
             return Err(reason);
         }
         metadata.insert("cwd".into(), cwd.clone());
@@ -324,8 +380,8 @@ fn parse_stdio(entry: &Map<String, Value>) -> Result<Value, String> {
     Ok(Value::Object(metadata))
 }
 
-/// `parseSpecMcpJson(document)` for an object whose `$schema` is the current one.
-pub(crate) fn parse_spec_mcp_json(document: &Map<String, Value>) -> SpecMcp {
+/// `parseSpecMcpJson(document, { root })` for an object whose `$schema` is the current one.
+pub(crate) fn parse_spec_mcp_json(document: &Map<String, Value>, root: Option<&str>) -> SpecMcp {
     if let Some((key, _)) = ordered_entries(document)
         .into_iter()
         .find(|(k, _)| !matches!(k.as_str(), "$schema" | "mcpServers"))
@@ -338,7 +394,7 @@ pub(crate) fn parse_spec_mcp_json(document: &Map<String, Value>) -> SpecMcp {
     let mut servers = Map::new();
     let mut skipped = Vec::new();
     for (name, entry) in ordered_entries(entries) {
-        match parse_server(entry) {
+        match parse_server(entry, root) {
             Ok(metadata) => {
                 servers.insert(name.clone(), metadata);
             }

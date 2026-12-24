@@ -10,6 +10,7 @@ pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
 pub mod catalog;
+mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;
 mod mcp_registry;
@@ -132,6 +133,13 @@ fn fail(message: &str, hint: &str) -> Outcome {
 }
 
 const ROOT_VERSION_FLAGS: &[&str] = &["-V", "--version", "--harnesstap-version"];
+/// The actions that read verbose themselves and hand back the errors it prints a stack for.
+const VERBOSE_ACTIONS: [&[&str]; 3] = [
+    &["pack"],
+    &["plugin", "validate"],
+    &["plugin", "validate-package"],
+];
+
 const ROOT_PASSTHROUGH_FLAGS: &[&str] = &["-v", "--verbose", "--no-color", "--no-interactive"];
 
 /// `isRootVersionRequest` (`src/cli/root-flags.ts`).
@@ -475,8 +483,8 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             call,
             group_help: false,
         } => {
-            // `pack` catches its own errors and reads verbose itself (it lists the files).
-            if call.path != ["pack"] && args.iter().any(|a| a == "-v" || a == "--verbose") {
+            let reads_verbose = VERBOSE_ACTIONS.iter().any(|path| call.path == *path);
+            if !reads_verbose && args.iter().any(|a| a == "-v" || a == "--verbose") {
                 return Outcome::Original;
             }
             // Whether output is printed by the Rust answer: themed output only when it

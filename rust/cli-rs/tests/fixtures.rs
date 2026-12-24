@@ -2104,18 +2104,15 @@ fn plugin_runs_match_the_original() {
             "[lib] plugin list --show-id",
             "[lib] plugin list --local-only --no-interactive",
             "[lib] plugin list --remote",
-            "[lib] plugin show caf\u{e9}",
+            "[lib] plugin show café",
             "[lib] plugin show baddate",
             "[lib] plugin show ",
             "[lib] plugin show work --format xml",
             "[lib] plugin show",
             "[lib] plugin versions multi --format xml",
             "[lib] plugin doctor --list-checks --format xml",
-            "[lib] plugin doctor work",
             "[lib] plugin why team --root work",
             "[lib] plugin why team --format xml",
-            "[pkg] plugin show nope",
-            "[pkg] plugin show lonely",
             "[lock] plugin why team",
         ]
     );
@@ -2265,6 +2262,25 @@ struct ColoredStateRun {
     code: u8,
     /// Absent when the original left every file and row as it found them.
     after: Option<Value>,
+    /// In place of `after`, the files and tables that changed (null: gone).
+    #[serde(default)]
+    patch: Option<Value>,
+}
+
+/// `before` with a recorded `patch` applied.
+fn patched(before: &Value, patch: &Value) -> Value {
+    let mut after = before.clone();
+    for (part, changes) in patch.as_object().unwrap() {
+        let entries = after[part].as_object_mut().unwrap();
+        for (key, value) in changes.as_object().unwrap() {
+            if value.is_null() {
+                entries.remove(key);
+            } else {
+                entries.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    sorted(after)
 }
 
 #[derive(Deserialize)]
@@ -2326,7 +2342,11 @@ fn replay_state_runs(
                     ));
                 }
                 // Plugin imports carry `imported_at`, so their hashes change with the clock.
-                let want = mask_imports(run.after.clone().unwrap_or_else(|| before.clone()));
+                let want = match &run.patch {
+                    Some(patch) => patched(&before, patch),
+                    None => run.after.clone().unwrap_or_else(|| before.clone()),
+                };
+                let want = mask_imports(want);
                 let after = mask_imports(after);
                 if after != want {
                     failures.push(format!(
@@ -2413,7 +2433,7 @@ fn colored_plugin_runs_match_the_original() {
         include_str!("fixtures/plugin-colored-runs.json"),
         "/tmp/ht-cli-plugin-colored-rs",
     );
-    assert_eq!(counts, (603, 156));
+    assert_eq!(counts, (618, 162));
 }
 
 /// `tests/fixtures/environment-colored-runs.json` (`make-environment-fixtures.mjs
@@ -4640,6 +4660,282 @@ fn catalog_runs_match_the_original() {
     assert_eq!(fixtures.runs.len() - handed_back.len(), 89, "answered");
 }
 
+/// `tests/fixtures/plugin-library-runs.json` (`make-plugin-library-fixtures.mjs`): `plugin
+/// delete`, `cut`, `fork` and `rollback` on a library in use (an active profile applied to two
+/// harnesses, plugins cut and edited, marketplace and catalog plugins), in both formats and in
+/// color, then `edit`, `add --to`, `diff` and `doctor` on it. Handed back: an invalid `--format`
+/// the original throws past the action, a marketplace the original would fetch, a `doctor` table
+/// with text other than printable ASCII, and what `profile show` leaves. The package with an MCP
+/// server this port refuses and the original loads (`kit`) is answered differently on purpose.
+#[test]
+fn plugin_library_runs_match_the_original() {
+    let (handed_back, unsafe_runs) = replay_plugin_library(
+        |state| state != "validate" && !state.starts_with("catalog"),
+        "/tmp/ht-cli-plugin-library-rs",
+        "/tmp/ht-cli-plugin-unsafe-rs",
+    );
+    assert_eq!(unsafe_runs, 17);
+    assert_eq!(
+        handed_back,
+        [
+            "plugin edit mine --add plugin:iced --sync",
+            "plugin edit mine --add plugin:web@market-a --sync",
+            "plugin edit mine --apply sync.json",
+            "plugin cut mine --version 3.0.0 --format xml",
+            "plugin fork toolkit --as kit --format xml",
+            "plugin rollback mine --to 1.0.0 --yes --format xml",
+            "plugin add one@old --to mine",
+            "plugin diff mine work --format xml",
+            "plugin doctor wide",
+            "plugin doctor mine --format xml",
+            "profile show Nice Kit",
+            "profile show nope",
+            "profile show dup",
+        ]
+    );
+}
+
+/// The same for `validate` and `validate-package`, on packages of every kind. Handed back: an
+/// invalid `--format`, and the errors of `validate-package --verbose` (stacks of the original).
+#[test]
+fn plugin_validate_runs_match_the_original() {
+    let (handed_back, unsafe_runs) = replay_plugin_library(
+        |state| state == "validate",
+        "/tmp/ht-cli-plugin-validate-rs",
+        "/tmp/ht-cli-plugin-validate-unsafe-rs",
+    );
+    assert_eq!(unsafe_runs, 9);
+    assert_eq!(
+        handed_back,
+        [
+            "plugin validate-package unmarked --verbose --strict --format json",
+            "plugin validate-package badname --verbose",
+            "plugin validate-package badname --verbose --strict --format json",
+            "plugin validate-package badunmarked --verbose",
+            "plugin validate-package badunmarked --verbose --strict --format json",
+            "plugin validate a --format xml",
+            "plugin validate-package a --format xml",
+        ]
+    );
+}
+
+/// The same for `auto-update` and `catalog`, on four kinds of config.
+#[test]
+fn plugin_catalog_runs_match_the_original() {
+    let (handed_back, _) = replay_plugin_library(
+        |state| state.starts_with("catalog"),
+        "/tmp/ht-cli-plugin-catalog-rs",
+        "/tmp/ht-cli-plugin-catalog-unsafe-rs",
+    );
+    assert_eq!(handed_back, [""; 0]);
+}
+
+/// Replays the runs of plugin-library-runs.json on the states `of` picks, in HOMEs under `base`,
+/// and those that read the unsafe package under `unsafe_base`: the runs handed back, and how
+/// many read the unsafe package.
+fn replay_plugin_library(
+    of: impl Fn(&str) -> bool,
+    base: &str,
+    unsafe_base: &str,
+) -> (Vec<String>, usize) {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json"))
+            .expect("fixtures/plugin-library-runs.json");
+    let (unsafe_runs, runs): (Vec<_>, Vec<_>) = fixtures
+        .runs
+        .into_iter()
+        .filter(|run| of(&run.state))
+        .partition(reads_the_unsafe_package);
+    let (answered, failures) = replay_state_runs(&fixtures.states, &runs, base);
+    assert!(
+        failures.is_empty(),
+        "{} mismatches:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    let handed_back: Vec<String> = runs
+        .iter()
+        .zip(&answered)
+        .filter(|(_, answered)| !**answered)
+        .map(|(run, _)| run.args.join(" "))
+        .collect();
+
+    // Answered on purpose with something else than the original printed, and nothing written.
+    let reason = "MCP server up: ";
+    for (i, run) in unsafe_runs.iter().enumerate() {
+        let base = format!("{unsafe_base}/{i}");
+        let (out, err, code) = on_state(&fixtures.states[&run.state], &base, run, false, |_| {});
+        let label = format!("{:?} {:?}\n{out}{err}", run.env, run.args);
+        let check = run.args.iter().position(|a| a == "--check");
+        if run.args[1] == "validate" {
+            // The server is listed as skipped, not as loaded.
+            assert!(out.contains("command \"../../x\"") || out.contains("command \\\"../../x"));
+            assert_eq!((code, err.as_str()), (0, ""), "{label}");
+        } else if run.args[1] == "validate-package" {
+            let json = run.args.iter().any(|a| a == "json");
+            let said = if json { &out } else { &err };
+            assert!(
+                said.contains("Package refused: ") && said.contains(reason) && code == 1,
+                "{label}"
+            );
+        } else if run.args[1] == "diff" {
+            assert!(
+                err.contains("Package refused: ") && err.contains(reason),
+                "{label}"
+            );
+            assert_eq!((out.as_str(), code), ("", 1), "{label}");
+        } else if check.is_some_and(|at| run.args[at + 1] != "skipped-files") {
+            assert_eq!((code, err.as_str()), (run.code, ""), "{label}");
+        } else {
+            assert!(out.contains("mcp.json: ") && code == 1, "{label}");
+        }
+    }
+    (handed_back, unsafe_runs.len())
+}
+
+/// Runs of plugin-library-runs.json that read `kit`, a package with an MCP server outside it:
+/// the original loads the server, this port refuses it (ADR-021).
+fn reads_the_unsafe_package(run: &ColoredStateRun) -> bool {
+    let reads = ["diff", "doctor", "validate", "validate-package"];
+    reads.contains(&run.args[1].as_str())
+        && run.args[2..].iter().any(|a| a == "kit" || a == "./kit")
+}
+
+/// Runs `run` in a HOME under `base` holding `state` and what `change` does to it, on a
+/// terminal if `tty`: what was printed. It must be answered and leave the files alone.
+fn on_state(
+    state: &Value,
+    base: &str,
+    run: &ColoredStateRun,
+    tty: bool,
+    change: impl Fn(&str),
+) -> (String, String, u8) {
+    struct OnTty<'a>(InHomeWith<'a>, bool);
+    impl Host for OnTty<'_> {
+        fn var(&self, name: &str) -> Option<String> {
+            self.0.var(name)
+        }
+        fn stdout_is_tty(&self) -> bool {
+            self.1
+        }
+        fn stderr_is_tty(&self) -> bool {
+            self.1
+        }
+        fn stdin_is_tty(&self) -> bool {
+            self.1
+        }
+        fn cwd(&self) -> Option<String> {
+            self.0.cwd()
+        }
+        fn profile_names(&mut self) -> ProfileNames {
+            self.0.profile_names()
+        }
+        fn telemetry_prologue(&mut self, _: &[String]) {}
+    }
+    let _ = std::fs::remove_dir_all(base);
+    std::fs::create_dir_all(format!("{base}/proj")).unwrap();
+    let home = real(base);
+    rebuild(&home, state);
+    change(&home);
+    let before = harness_snapshot(&home);
+    let in_home = InHome {
+        cwd: real(&format!("{home}/proj")),
+        home: home.clone(),
+    };
+    let env = &run.env;
+    let mut host = OnTty(InHomeWith { in_home, env }, tty);
+    let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &package_version());
+    assert_eq!(harness_snapshot(&home), before, "{:?} wrote", run.args);
+    std::fs::remove_dir_all(&home).unwrap();
+    match outcome {
+        Outcome::Answer {
+            stdout,
+            stderr,
+            code,
+        }
+        | Outcome::Acted {
+            stdout,
+            stderr,
+            code,
+        } => (stdout, stderr, code),
+        Outcome::Original => panic!("{:?} handed back", run.args),
+    }
+}
+
+/// A package is untrusted: nothing it holds may send `plugin diff` or `plugin doctor` back to
+/// the original, which reads it without this port's checks (ADR-021).
+#[test]
+fn a_package_cannot_force_a_hand_back() {
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(include_str!("fixtures/plugin-library-runs.json")).unwrap();
+    let state = &fixtures.states["check"];
+    let model = fixtures.runs.iter().find(|r| r.env.is_empty()).unwrap();
+    const CACHE: &str = ".harnesstap/cache/agent-plugins";
+    let deep = "[".repeat(300) + &"]".repeat(300);
+    let write = |home: &str, path: &str, text: &str| {
+        let path = std::path::Path::new(home).join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    let nothing = |_: &str| {};
+    let wide = |home: &str| {
+        let path = format!("{CACHE}/kit/1.0.0/skills/\u{e9}t\u{e9}/SKILL.md");
+        write(home, &path, "No frontmatter.\n");
+    };
+    let nested = |home: &str| {
+        write(home, &format!("{CACHE}/nicekit/1.0.0/plugin.json"), &deep);
+        write(home, "proj/a/plugin.json", &deep);
+    };
+    let link = |home: &str| {
+        std::os::unix::fs::symlink("/etc/hosts", format!("{home}/{CACHE}/nicekit/1.0.0/x"))
+            .unwrap();
+    };
+    // Arguments, on a terminal, what is done to the HOME, and what stderr must hold.
+    type Case<'a> = (&'a str, bool, &'a dyn Fn(&str), &'a str);
+    let cases: [Case; 7] = [
+        (
+            "doctor kit",
+            true,
+            &nothing,
+            "Package refused: MCP server up: ",
+        ),
+        (
+            "diff kit ./kit",
+            true,
+            &nothing,
+            "Package refused: MCP server up: ",
+        ),
+        (
+            "doctor kit",
+            false,
+            &wide,
+            "Package refused: MCP server up: ",
+        ),
+        ("doctor nicekit", false, &nested, "Package refused: "),
+        (
+            "doctor nowhere",
+            false,
+            &nested,
+            "Plugin not found: nowhere",
+        ),
+        ("diff ./a ./b", false, &nested, "Package refused: "),
+        ("doctor nicekit", false, &link, "Package refused: "),
+    ];
+    for (i, (args, tty, change, message)) in cases.into_iter().enumerate() {
+        let run = ColoredStateRun {
+            args: std::iter::once("plugin")
+                .chain(args.split(' '))
+                .map(str::to_owned)
+                .collect(),
+            ..model.clone()
+        };
+        let base = format!("/tmp/ht-cli-package-hold-rs/{i}");
+        let (out, err, code) = on_state(state, &base, &run, tty, change);
+        assert!(err.contains(message), "{args} (tty {tty}): {out}{err}");
+        assert_eq!(code, 1, "{args}");
+    }
+}
+
 /// `tests/fixtures/plugin-write-runs.json` (`make-plugin-write-fixtures.mjs`): the "Plugin not
 /// found" refusal of `plugin edit`, `publish`, `cut`, `fork`, `rollback`, `diff`, `doctor <name>`
 /// and `profile publish`, with no database, an empty one, a library (a profile, frozen and head
@@ -4715,119 +5011,42 @@ fn plugin_write_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A plugin the library holds (the original goes on to edit, publish, cut, fork, roll back,
-    // diff or check it), a missing or empty name (the original may prompt), edit's
-    // `--hide`/`--unhide`, conflicting options, a `--type` outside a scripting edit or not an
-    // attachment type, `publish plan`, an invalid `--format` the original throws past the
-    // action, a `diff` side that is a package path or exists, a `doctor` name the original
-    // would match against an installed package, colored `ui.danger` lines and the runs where
-    // Node warns that `NO_COLOR` is ignored.
+    // A plugin the library holds (the original goes on to publish it), `publish plan`, an invalid
+    // `--format` the original throws past the action, colored `ui.danger`
+    // lines and the runs where Node warns that `NO_COLOR` is ignored.
     assert_eq!(
         handed_back,
         [
-            "[nodb] plugin edit  --add x --type skill",
-            "[nodb] plugin edit ",
-            "[nodb] plugin diff  other",
-            "[nodb] plugin doctor ",
             "[nodb] plugin doctor nope --format xml",
-            "[lib] plugin edit  --add x --type skill",
-            "[lib] plugin edit ",
-            "[lib] plugin diff  other",
-            "[lib] plugin doctor ",
-            "[lib] plugin edit mine --add x --type skill",
-            "[lib] plugin edit mine",
             "[lib] plugin publish mine",
-            "[lib] plugin cut mine --version 9.0.0",
-            "[lib] plugin fork mine",
-            "[lib] plugin rollback mine --to 1.0.0",
-            "[lib] plugin diff mine other",
-            "[lib] plugin doctor mine",
             "[lib] profile publish mine",
-            "[lib] plugin edit stack --add x --type skill",
-            "[lib] plugin edit stack",
             "[lib] plugin publish stack",
-            "[lib] plugin cut stack --version 9.0.0",
-            "[lib] plugin fork stack",
-            "[lib] plugin rollback stack --to 1.0.0",
-            "[lib] plugin diff stack other",
-            "[lib] plugin doctor stack",
             "[lib] profile publish stack",
-            "[lib] plugin edit stack@1.0.0 --add x --type skill",
-            "[lib] plugin edit stack@1.0.0",
             "[lib] plugin publish stack@1.0.0",
-            "[lib] plugin cut stack@1.0.0 --version 9.0.0",
-            "[lib] plugin fork stack@1.0.0",
-            "[lib] plugin rollback stack@1.0.0 --to 1.0.0",
-            "[lib] plugin diff stack@1.0.0 other",
-            "[lib] plugin doctor stack@1.0.0",
             "[lib] profile publish stack@1.0.0",
-            "[lib] plugin edit stack@^1.0.0 --add x --type skill",
-            "[lib] plugin edit stack@^1.0.0",
             "[lib] plugin publish stack@^1.0.0",
-            "[lib] plugin cut stack@^1.0.0 --version 9.0.0",
-            "[lib] plugin diff stack@^1.0.0 other",
-            "[lib] plugin doctor stack@^1.0.0",
             "[lib] profile publish stack@^1.0.0",
-            "[lib] plugin edit 01J0000000000000000PLUGMIN --add x --type skill",
-            "[lib] plugin edit 01J0000000000000000PLUGMIN",
             "[lib] plugin publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin cut 01J0000000000000000PLUGMIN --version 9.0.0",
-            "[lib] plugin fork 01J0000000000000000PLUGMIN",
-            "[lib] plugin rollback 01J0000000000000000PLUGMIN --to 1.0.0",
-            "[lib] plugin diff 01J0000000000000000PLUGMIN other",
-            "[lib] plugin doctor 01J0000000000000000PLUGMIN",
             "[lib] profile publish 01J0000000000000000PLUGMIN",
-            "[lib] plugin doctor slug",
-            "[lib] plugin doctor acme/internal/slug",
-            "[lib] plugin edit café --add x --type skill",
-            "[lib] plugin edit café",
             "[lib] plugin publish café",
-            "[lib] plugin cut café --version 9.0.0",
-            "[lib] plugin fork café",
-            "[lib] plugin rollback café --to 1.0.0",
-            "[lib] plugin diff café other",
-            "[lib] plugin doctor café",
             "[lib] profile publish café",
-            "[lib] plugin edit nope --add x --type bogus",
-            "[lib] plugin edit nope --type skill",
-            "[lib] plugin edit nope --type plugin",
-            "[lib] plugin edit nope --environment e --clear-environment",
-            "[lib] plugin edit nope --hide skill:x",
-            "[lib] plugin edit nope --unhide skill:x",
-            "[lib] plugin edit",
-            "[lib] plugin edit --add x",
             "[lib] plugin publish plan nope",
             "[lib] plugin cut nope --version 1.0.0 --format xml",
             "[lib] plugin fork nope --as x --format xml",
             "[lib] plugin rollback nope --to 1.0.0 --format xml",
             "[lib] plugin diff nope mine --format xml",
-            "[lib] plugin diff x.AP.json mine",
-            "[lib] plugin diff bundle mine",
-            "[lib] plugin diff file.txt mine",
-            "[lib] plugin diff mine nope",
             "[lib] plugin doctor nope --format xml",
-            "[lib] plugin doctor",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
             "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pkg] plugin doctor nope",
-            "[pkg] plugin edit pkg --add x --type skill",
-            "[pkg] plugin edit pkg",
             "[pkg] plugin publish pkg",
-            "[pkg] plugin cut pkg --version 9.0.0",
-            "[pkg] plugin fork pkg",
-            "[pkg] plugin rollback pkg --to 1.0.0",
-            "[pkg] plugin diff pkg other",
-            "[pkg] plugin doctor pkg",
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 136, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 209, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -5565,7 +5784,11 @@ fn refusal_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // Written by the telemetry prologue, which this host leaves out.
+                if let Some(files) = want["files"].as_object_mut() {
+                    files.remove(".harnesstap/telemetry-state.json");
+                }
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -5588,8 +5811,7 @@ fn refusal_runs_match_the_original() {
         failures.join("\n")
     );
     // A missing name where the original may prompt, an environment or profile the library
-    // holds, a run that would write (a blank or project environment, a registration, a
-    // pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
+    // holds, a run that would write (a blank or project environment, a pull), the catalog past a refused lookup, `--interactive`, a message `failCaught` rewords, an invalid
     // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
     // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
     // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
@@ -5609,6 +5831,7 @@ fn refusal_runs_match_the_original() {
             "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
+            "[nodb] plugin catalog bindings nope --add a/b",
             "[nodb] plugin pull acme/library --format xml",
             "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
@@ -5632,14 +5855,6 @@ fn refusal_runs_match_the_original() {
             "[empty] environment use fatal: x",
             "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] plugin catalog register acme/default",
-            "[empty] plugin catalog register x@acme/default",
-            "[empty] plugin catalog register acme/default --account a",
-            "[empty] plugin catalog register  @acme/default",
-            "[empty] plugin catalog register @acme/default",
-            "[empty] plugin catalog register acme/default --format json",
-            "[empty] plugin catalog register acme//default",
-            "[empty] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
             "[empty] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[empty] profile use  --project ~",
             "[empty] profile use  --project  .",
@@ -5674,7 +5889,6 @@ fn refusal_runs_match_the_original() {
             "[lib] profile use fatal: x --dry-run",
             "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
             "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pkg] profile use nope --dry-run",
             "[apm] profile use  --profile dev",
             "[apm] use",
             "[apm] use --list",
@@ -5687,7 +5901,7 @@ fn refusal_runs_match_the_original() {
             "[apmup] use --list",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 265, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 289, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,

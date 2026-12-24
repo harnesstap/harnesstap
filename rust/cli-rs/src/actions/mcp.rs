@@ -76,11 +76,33 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// Unicode line or paragraph separator, which the original prints raw. The registry is not
 /// trusted: Rust never prints those in human output.
 pub(crate) fn drives_terminal(text: &str) -> bool {
-    text.chars().any(|c| {
-        c.is_control()
-            || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}')
-            || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
-    })
+    text.chars().any(drives)
+}
+
+fn drives(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}')
+        || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+}
+
+/// `text` with each character [`drives_terminal`] looks for written as `\u{..}`. For a name the
+/// library holds where a hand-back would not help: the original prints it as it is.
+pub(crate) fn undriven(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if drives(c) {
+            out.extend(c.escape_unicode());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// [`undriven`] line by line, for a message that has line breaks of its own.
+pub(crate) fn undriven_lines(text: &str) -> String {
+    let lines: Vec<String> = text.split('\n').map(undriven).collect();
+    lines.join("\n")
 }
 
 /// Whether registry text can go in a command to paste, in any shell: only characters that need

@@ -23,18 +23,21 @@
 //! - frontmatter `frontmatter-rs` does not reproduce (JSON errors, the `javascript` engine,
 //!   cyclic aliases, a block that is one `!!binary` value).
 //!
-//! The options' `root` (read by `plugin doctor` only) is not ported.
+//! [`load_spec_package_path`] is `loadSpecPackagePath`, the load report alone. It reads a folder as
+//! its author has it, links included, so it is the only one that passes `loadSpecPackage` a `root`.
 
 use crate::ap_mcp::{STRICTER, SpecMcp, merge_extra, metadata_problem, parse_spec_mcp_json};
 use crate::{
-    ApEncoding, ApPackageFile, ApPackageFiles, BundleError, OBJECT_PROTOTYPE_KEYS, R, js_key_order,
-    js_set, sha256_hex, utf16_cmp,
+    ApEncoding, ApPackageFile, ApPackageFiles, BundleError, OBJECT_PROTOTYPE_KEYS, R, fs_error,
+    is_directory, js_key_order, js_set, load_verified_package_files, read_linked_package_files,
+    sha256_hex, utf16_cmp,
 };
+use apm_rs::path_containment::posix_resolve;
 use emit_rs::js::{ordered_entries, utf16_len};
 use frontmatter_rs::{FrontmatterError, JsValue, parse_frontmatter};
 use fs_layer_rs::js_bytes::{from_base64, utf8_lossy};
 use host_plugins_rs::ap_validate::{
-    ApManifestMode, diagnose_ap_manifest, with_defaulted_ap_schema,
+    ApManifestMode, diagnose_ap_manifest, validate_ap_manifest, with_defaulted_ap_schema,
 };
 use models_rs::resource::UpsertResourceInput;
 use plugin_model_rs::name::is_valid_agent_skill_name;
@@ -450,7 +453,7 @@ struct LoadedMcp {
     disabled: Option<String>,
 }
 
-fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
+fn load_mcp(files: &ApPackageFiles, root: Option<&str>) -> R<LoadedMcp> {
     let mut loaded = LoadedMcp {
         stricter: false,
         resources: Vec::new(),
@@ -488,7 +491,7 @@ fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
     match document.as_object() {
         Some(spec) if host_plugins_rs::spec_mcp::is_spec_mcp_document(&document) => {
             let skipped;
-            (servers, skipped) = match parse_spec_mcp_json(spec) {
+            (servers, skipped) = match parse_spec_mcp_json(spec, root) {
                 SpecMcp::Disabled(reason) => {
                     loaded.disabled = Some(reason);
                     return Ok(loaded);
@@ -519,7 +522,7 @@ fn load_mcp(files: &ApPackageFiles) -> R<LoadedMcp> {
         if let Some(reason) = servers
             .get(&name)
             .and_then(Value::as_object)
-            .and_then(metadata_problem)
+            .and_then(|metadata| metadata_problem(metadata, root))
         {
             servers.shift_remove(&name);
             loaded.stricter = true;
@@ -905,7 +908,65 @@ pub fn parse_ap_package_files(files: &ApPackageFiles) -> R<ParsedApPackage> {
     Ok(parsed)
 }
 
-fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
+/// Why `loadSpecPackage` rejects a package, with the `(field, message)` it reports even so.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RejectedApPackage {
+    /// The line the original prints about `$schema` under `--verbose`, when it got that far.
+    pub schema_notice: Option<String>,
+    pub message: String,
+    pub reported: Vec<(String, String)>,
+}
+
+impl RejectedApPackage {
+    fn new(message: impl Into<String>) -> Self {
+        Self {
+            schema_notice: None,
+            message: message.into(),
+            reported: Vec::new(),
+        }
+    }
+}
+
+/// `SpecPackageLoad` of a package that loads.
+struct SpecPackage {
+    manifest: Map<String, Value>,
+    name: String,
+    version: String,
+    skills: Vec<UpsertResourceInput>,
+    mcp: Vec<UpsertResourceInput>,
+    report: ApLoadReport,
+    stricter: bool,
+    schema_notice: Option<String>,
+}
+
+/// The `com.harnesstap` extension, when it is an object.
+fn ht_extension(manifest: &Map<String, Value>) -> Option<&Value> {
+    manifest
+        .get("extensions")
+        .and_then(|e| e.get(HT_EXTENSION_NAMESPACE))
+        .filter(|e| e.is_object())
+}
+
+/// `locationNotes`.
+fn location_notes(root: &str) -> Vec<(String, String)> {
+    let mut notes = Vec::new();
+    let mut note = |field: &str, message: &str| notes.push((field.into(), message.into()));
+    // Not through a link: `symlink_metadata`.
+    if std::fs::symlink_metadata(format!("{root}/skills")).is_ok_and(|m| m.is_file()) {
+        note("skills", "skills is not a directory; no skills were loaded");
+    }
+    if std::fs::metadata(format!("{root}/mcp.json")).is_ok_and(|m| !m.is_file()) {
+        note("mcp.json", "mcp.json is not a file; MCP is disabled");
+    }
+    notes
+}
+
+/// `loadSpecPackage(files, { root })`.
+fn load_spec_package(
+    files: &ApPackageFiles,
+    root: Option<&str>,
+) -> R<Result<SpecPackage, RejectedApPackage>> {
+    let rejected = |message: &str| Ok(Err(RejectedApPackage::new(message)));
     if let Some((path, _)) = files
         .iter()
         .find(|(p, _)| p == "__proto__" || p.contains('\u{FFFD}'))
@@ -914,30 +975,157 @@ fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
             "a package path this port does not read: {path}"
         )));
     }
-    let error = |message: &str| BundleError::Error(message.to_owned());
     let Some(entry) = get(files, "plugin.json") else {
-        return Err(error("Missing plugin.json: not an Agent Plugins package"));
+        return rejected("Missing plugin.json: not an Agent Plugins package");
     };
     let manifest_text = file_text("plugin.json", entry)?;
     let Some(raw) = json_document("plugin.json", &manifest_text)? else {
-        return Err(error("Invalid plugin.json: expected JSON"));
+        return rejected("Invalid plugin.json: expected JSON");
     };
     let defaulted = with_defaulted_ap_schema(&raw);
     let diagnosis = diagnose_ap_manifest(&defaulted.manifest, ApManifestMode::Import);
-    let Some(manifest) = diagnosis.manifest else {
-        return Err(BundleError::Error(diagnosis.fatal.join("; ")));
-    };
     let mut reported: Vec<(String, String)> = diagnosis
         .reported
         .into_iter()
         .map(|message| (reported_field(&message), message))
         .collect();
-
+    reported.extend(root.map(location_notes).unwrap_or_default());
+    let Some(manifest) = diagnosis.manifest else {
+        return Ok(Err(RejectedApPackage {
+            schema_notice: defaulted.notice,
+            message: diagnosis.fatal.join("; "),
+            reported,
+        }));
+    };
     let text = |key: &str| manifest.get(key).and_then(Value::as_str).map(str::to_owned);
-    let extension = manifest
-        .get("extensions")
-        .and_then(|e| e.get(HT_EXTENSION_NAMESPACE))
-        .filter(|e| e.is_object());
+    let declared_version = text("version");
+    let version = library_version(declared_version.as_deref(), &manifest_text);
+    let (skills, mut skipped) = load_skills(files, ht_extension(&manifest))?;
+    let mcp = load_mcp(files, root)?;
+    if let Some(reason) = &mcp.disabled {
+        reported.push(("mcp.json".into(), reason.clone()));
+    }
+    skipped.extend(mcp.skipped);
+    skipped.extend(unsupported_root_files(files));
+    let names = |resources: &[UpsertResourceInput]| -> Vec<String> {
+        resources.iter().map(|r| r.name.clone()).collect()
+    };
+    Ok(Ok(SpecPackage {
+        name: text("name").unwrap_or_default(),
+        report: ApLoadReport {
+            declared_version: declared_version.filter(|v| !v.is_empty() && *v != version),
+            loaded_skills: names(&skills),
+            loaded_mcp_servers: names(&mcp.resources),
+            skipped,
+            reported,
+            mcp_disabled: mcp.disabled,
+        },
+        version,
+        skills,
+        mcp: mcp.resources,
+        stricter: mcp.stricter,
+        schema_notice: defaulted.notice,
+        manifest,
+    }))
+}
+
+/// `loadSpecPackagePath(filePath)` of a package that loads.
+#[derive(Clone, Debug)]
+pub struct LoadedSpecPackage {
+    pub name: String,
+    pub version: String,
+    pub report: ApLoadReport,
+    /// The line the original writes to stderr under `--verbose`.
+    pub schema_notice: Option<String>,
+}
+
+/// `loadSpecPackagePath(filePath)`. What the import refuses though the original takes it
+/// (ADR-021) is rejected here too, with [`REFUSED`]; any other error of the import is not the
+/// load's, and leaves the report as it is.
+pub fn load_spec_package_path(file_path: &str) -> Result<LoadedSpecPackage, RejectedApPackage> {
+    let rejected = |e: BundleError| {
+        RejectedApPackage::new(match e {
+            e @ (BundleError::Held(_) | BundleError::Yaml(_)) => {
+                format!("{REFUSED}{}", e.message())
+            }
+            e => e.message(),
+        })
+    };
+    let resolved = posix_resolve(&[file_path]);
+    if let Err(e) = std::fs::metadata(&resolved)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(rejected(fs_error(&e, "stat", &resolved)));
+    }
+    let root = is_directory(&resolved).then_some(resolved.as_str());
+    let files = match root {
+        Some(root) => read_linked_package_files(root),
+        None => load_verified_package_files(&resolved),
+    }
+    .map_err(rejected)?;
+    let loaded = load_spec_package(&files, root).map_err(rejected)??;
+    if let Err(BundleError::Error(message)) = parse_ap_package_files(&files)
+        && message.starts_with(REFUSED)
+    {
+        return Err(RejectedApPackage::new(message));
+    }
+    Ok(LoadedSpecPackage {
+        name: loaded.name,
+        version: loaded.version,
+        report: loaded.report,
+        schema_notice: loaded.schema_notice,
+    })
+}
+
+/// `ApPackageValidation`.
+#[derive(Clone, Debug)]
+pub struct ApPackageValidation {
+    pub package: ParsedApPackage,
+    pub schema_defaulted: bool,
+    pub schema_upgraded_from: Option<String>,
+    /// The effective `$schema`.
+    pub schema: String,
+}
+
+/// `validateApPackagePath(filePath, { strict })`. The caller refuses a
+/// [`ParsedApPackage::stricter`] package.
+pub fn validate_ap_package_path(file_path: &str, strict: bool) -> R<ApPackageValidation> {
+    let files = load_verified_package_files(file_path)?;
+    // `parse_ap_package_files` words the error of a manifest that cannot be read.
+    let raw = get(&files, "plugin.json")
+        .and_then(|entry| file_text("plugin.json", entry).ok())
+        .and_then(|text| json_document("plugin.json", &text).ok().flatten());
+    let schema = raw.as_ref().map(with_defaulted_ap_schema);
+    if strict && let (Some(raw), Some(read)) = (&raw, &schema) {
+        validate_ap_manifest(if read.defaulted { raw } else { &read.manifest })
+            .map_err(|e| BundleError::Error(e.to_string()))?;
+    }
+    let package = parse_ap_package_files(&files)?;
+    let read = schema.expect("a package that parses has a manifest");
+    Ok(ApPackageValidation {
+        package,
+        schema: read.manifest["$schema"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        schema_defaulted: read.defaulted,
+        schema_upgraded_from: read.upgraded_from,
+    })
+}
+
+fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
+    let SpecPackage {
+        manifest,
+        name,
+        version,
+        skills: mut resources,
+        mcp,
+        report: load_report,
+        stricter,
+        schema_notice,
+    } = load_spec_package(files, None)?.map_err(|e| BundleError::Error(e.message))?;
+    let text = |key: &str| manifest.get(key).and_then(Value::as_str).map(str::to_owned);
+    let extension = ht_extension(&manifest);
     let field = |key: &str| extension.and_then(|e| e.get(key));
     let non_empty = |key: &str| {
         field(key)
@@ -945,20 +1133,6 @@ fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
             .filter(|s| !s.is_empty())
             .map(str::to_owned)
     };
-    let name = text("name").unwrap_or_default();
-    let declared_version = text("version");
-    let version = library_version(declared_version.as_deref(), &manifest_text);
-
-    let (mut resources, mut skipped) = load_skills(files, extension)?;
-    let loaded_skills = resources.iter().map(|r| r.name.clone()).collect();
-    let mcp = load_mcp(files)?;
-    let loaded_mcp_servers = mcp.resources.iter().map(|r| r.name.clone()).collect();
-    if let Some(reason) = &mcp.disabled {
-        reported.push(("mcp.json".into(), reason.clone()));
-    }
-    skipped.extend(mcp.skipped);
-    skipped.extend(unsupported_root_files(files));
-
     let upstream = field("upstream").and_then(plugin_model_rs::upstream::parse_upstream);
     let exclude = match (&upstream, field("exclude")) {
         (Some(u), Some(raw)) if u.kind == "extends" => {
@@ -969,7 +1143,7 @@ fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
     let overrides = field("overrides");
     let harness_scopes = parse_harness_scopes(record(extension, "harnessScopes"))?;
 
-    resources.extend(mcp.resources);
+    resources.extend(mcp);
     native_markdown("agent", "agents", files, &mut resources)?;
     native_markdown("command", "commands", files, &mut resources)?;
     native_hooks(files, &mut resources)?;
@@ -1001,22 +1175,15 @@ fn parse(files: &ApPackageFiles) -> R<ParsedApPackage> {
         upstream,
         exclude,
         claude,
-        load_report: ApLoadReport {
-            declared_version: declared_version.filter(|v| !v.is_empty() && *v != version),
-            loaded_skills,
-            loaded_mcp_servers,
-            skipped,
-            reported,
-            mcp_disabled: mcp.disabled,
-        },
+        load_report,
         author: spec_author(manifest.get("author")),
         homepage: text("homepage"),
         repository: text("repository"),
         license: text("license"),
         opaque_extensions,
         opaque_files,
-        stricter: mcp.stricter,
-        schema_notice: defaulted.notice,
+        stricter,
+        schema_notice,
         name,
         version,
     })

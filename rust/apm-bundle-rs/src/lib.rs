@@ -540,6 +540,59 @@ fn files_from_zip(archive_path: &str) -> R<Vec<(String, Vec<u8>)>> {
     Ok(js_key_order(files))
 }
 
+/// `readContainedPackageFiles(root)` of a folder without symlinks. The original follows a link
+/// that stays in the folder and leaves out one that does not; here any link is an error.
+pub fn read_contained_package_files(root: &str) -> R<ApPackageFiles> {
+    to_package_files(&files_from_directory(root)?)
+}
+
+/// `readContainedPackageFiles(root)` as the original has it: a file link that stays in the folder
+/// is read, one that leaves it or leads nowhere is left out. A folder link needs no walk: what it
+/// leads to in the folder is read under its own path. For a check of the folder; an import takes
+/// [`read_contained_package_files`].
+pub(crate) fn read_linked_package_files(root: &str) -> R<ApPackageFiles> {
+    fn walk(root: &Path, dir: &Path, files: &mut Vec<(String, Vec<u8>)>) -> R<()> {
+        let scan = |e: std::io::Error| fs_error(&e, "scandir", &dir.to_string_lossy());
+        let mut entries = std::fs::read_dir(dir)
+            .and_then(Iterator::collect::<Result<Vec<_>, _>>)
+            .map_err(scan)?;
+        entries.sort_by_key(std::fs::DirEntry::file_name);
+        for entry in entries {
+            let path = entry.path();
+            // Node decodes a name that is not UTF-8 to one that is not there, and goes on.
+            let Some(relative) = path.strip_prefix(root).ok().and_then(Path::to_str) else {
+                continue;
+            };
+            let Ok(real) = std::fs::canonicalize(&path) else {
+                continue;
+            };
+            let Ok(meta) = std::fs::metadata(&real) else {
+                continue;
+            };
+            if !real.starts_with(root) {
+                continue;
+            }
+            if meta.is_dir() {
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    walk(root, &path, files)?;
+                }
+            } else if meta.is_file() {
+                js_set(files, relative, read_file(&path.to_string_lossy())?)?;
+            } else {
+                // The original waits on a pipe.
+                return Err(BundleError::Held(format!(
+                    "{relative} is not a regular file"
+                )));
+            }
+        }
+        Ok(())
+    }
+    let real = std::fs::canonicalize(root).map_err(|e| fs_error(&e, "realpath", root))?;
+    let mut files = Vec::new();
+    walk(&real, &real, &mut files)?;
+    to_package_files(&files)
+}
+
 /// `loadVerifiedPackageFiles(filePath)`.
 pub fn load_verified_package_files(file_path: &str) -> R<ApPackageFiles> {
     let resolved = posix_resolve(&[file_path]);
