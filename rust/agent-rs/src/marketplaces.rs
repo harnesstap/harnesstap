@@ -601,6 +601,17 @@ fn add_marketplace(
     Ok((entry, true))
 }
 
+/// `addMarketplace` of a marketplace a profile declares for Claude.
+pub(crate) fn register(ctx: &Ctx, dir: &str, name: &str, url: &str) -> Result<(), String> {
+    let entry = PluginMarketplaceEntry {
+        name: name.to_owned(),
+        url: normalize_source(url, ctx),
+        platforms: vec!["claude-code".to_owned()],
+        tracked_branches: None,
+    };
+    add_marketplace(dir, entry, ctx).map(|_| ())
+}
+
 /// `alignImplicitMarketplacePlatforms`: the platforms the catalog's plugins are for.
 fn align_platforms(dir: &str, name: &str) -> Result<(), String> {
     let mut detected: Vec<String> = Vec::new();

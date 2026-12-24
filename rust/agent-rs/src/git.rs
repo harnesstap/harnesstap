@@ -126,7 +126,7 @@ pub(crate) fn check_ref(reference: &str) -> Result<(), String> {
 }
 
 /// `url` as messages show it: without credentials or control characters.
-pub(crate) fn shown(url: &str) -> String {
+pub fn shown(url: &str) -> String {
     let url: String = url.chars().filter(|c| !c.is_control()).collect();
     let Some((scheme, rest)) = url.split_once("://") else {
         return url;

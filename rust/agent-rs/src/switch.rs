@@ -21,7 +21,7 @@ use serializers_rs::profile_apply::{
 };
 
 use crate::state::locked;
-use crate::{Ctx, Request, Response, auth, body, boot, project_use};
+use crate::{Ctx, Request, Response, auth, body, boot, host_pins, project_use};
 
 /// How many finished switches stay readable.
 const KEPT_SESSIONS: usize = 20;
@@ -280,6 +280,7 @@ pub fn use_unlocked(
     selector: &str,
     options: &ProfileApplyOptions,
 ) -> Result<ProfileApply, String> {
+    host_pins::install_for(ctx, mctx, selector, options.any_plugin)?;
     let mut warnings = Vec::new();
     let run = apply_profile(mctx, selector, options, &mut warnings);
     for warning in &warnings {
@@ -387,6 +388,7 @@ fn owned_conflicts(ctx: &Ctx, request: &SwitchRequest) -> Result<Option<Value>, 
     let mctx = boot::model(&db, ctx.env);
     let cwd = cwd();
     let options = replace_options(request.harness.as_deref(), false, &cwd);
+    host_pins::install_for(ctx, &mctx, &request.profile, false)?;
     owned_overwrite(ctx, &mctx, &request.profile, options)
 }
 

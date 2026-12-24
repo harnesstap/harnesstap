@@ -52,7 +52,7 @@ use models_rs::global_apply_snapshot::{
 };
 use models_rs::harness::get_harness_preference;
 use plugin_model_rs::claude_pins::resolve_home_root;
-use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
+
 use plugin_model_rs::profile::{
     active_profile_name, collect_profile_plugin_ids, is_profile_plugin,
 };
@@ -351,24 +351,32 @@ pub fn resolve_previous_tracked_files(
     Ok(tracked)
 }
 
-/// Whether `error`, from [`collect_profile_plugin_ids`], is about a published dependency the
-/// original pulls, or with `pull: false` refuses in its own words.
-fn missing_dependency(message: String, pull: Option<bool>) -> ProfileApplyError {
-    let names = message
+/// The published dependency `message`, from [`collect_profile_plugin_ids`], says is not in the
+/// library, and the profile that has it.
+pub fn missing_published_dependency(message: &str) -> Option<(&str, &str)> {
+    let (dependency, profile) = message
         .strip_prefix("Missing local plugin dependency \"")
-        .and_then(|rest| rest.split_once("\" referenced by profile \""));
-    if let Some((dependency, profile)) = names
-        && let Ok(ParsedPluginSelector::Published { .. }) = parse_plugin_selector(dependency)
-    {
-        if pull != Some(false) {
-            return held("that pulls a dependency from the catalog");
-        }
-        let profile = profile.strip_suffix('"').unwrap_or(profile);
-        return error(format!(
-            "Missing published dependency \"{dependency}\" for profile \"{profile}\". Re-run without --no-pull."
-        ));
-    }
-    error(message)
+        .and_then(|rest| rest.split_once("\" referenced by profile \""))?;
+    let published = matches!(
+        parse_plugin_selector(dependency),
+        Ok(ParsedPluginSelector::Published { .. })
+    );
+    published.then_some((dependency, profile.strip_suffix('"').unwrap_or(profile)))
+}
+
+/// `message` in the words of the original for a published dependency: the callers pull it first.
+fn missing_dependency(message: String, pull: Option<bool>) -> ProfileApplyError {
+    let Some((dependency, profile)) = missing_published_dependency(&message) else {
+        return error(message);
+    };
+    let next = if pull == Some(false) {
+        "Re-run without --no-pull.".to_owned()
+    } else {
+        format!("Pull it first with ht plugin pull {dependency}.")
+    };
+    error(format!(
+        "Missing published dependency \"{dependency}\" for profile \"{profile}\". {next}"
+    ))
 }
 
 /// What a profile emits, before anything is written.
@@ -415,20 +423,9 @@ fn prepare(
     collect_profile_plugin_ids(ctx, &profile).map_err(|e| missing_dependency(e, options.pull))?;
 
     let home_root = resolve_home_root(ctx.env);
-    let pins_host_plugins = |reference: &str| {
-        matches!(
-            parse_dependency_ref(reference).source_kind,
-            "marketplace" | "git"
-        )
-    };
-    let root_pins = list_dependencies(ctx, &profile.id).map_err(error)?;
-    if root_pins.iter().any(|d| pins_host_plugins(&d.reference)) {
-        return Err(held("that pins host plugins"));
-    }
-
     // By its id: another plugin may have the same name.
-    let resolution = resolve_composition(ctx, std::slice::from_ref(&profile.id), None)
-        .map_err(resolve_error)?;
+    let resolution =
+        resolve_composition(ctx, std::slice::from_ref(&profile.id), None).map_err(resolve_error)?;
     warnings.extend(resolution.warnings.iter().cloned());
     // Deeper plugins first, so nearer ones win.
     let mut deepest_first: Vec<_> = resolution.selected.iter().collect();
@@ -446,14 +443,6 @@ fn prepare(
         .iter()
         .map(|p| p.plugin_id.clone())
         .collect();
-    if options.plan_plugin_folders || !dry_run {
-        for id in &configured_plugin_ids {
-            let dependencies = list_dependencies(ctx, id).map_err(error)?;
-            if dependencies.iter().any(|d| pins_host_plugins(&d.reference)) {
-                return Err(held("with a plugin that pins host plugins"));
-            }
-        }
-    }
     let harnesses = resolve_registered_global_apply_harnesses(ctx, options.harness)?;
     let environment =
         resolve_environment_cascade_for_apply(ctx, &configured_plugin_ids).map_err(named)?;

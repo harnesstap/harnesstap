@@ -4,7 +4,7 @@
 use agent_rs::body::request_json;
 use agent_rs::boot::{model, open_library};
 use agent_rs::switch::{self, apply_error, cwd, lock_error, owned_overwrite, replace_options};
-use agent_rs::{Ctx, Request, Response};
+use agent_rs::{Ctx, Request, Response, host_pins};
 use emit_rs::js::trim;
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use js_json_rs::JsonValue;
@@ -159,6 +159,7 @@ fn home(ctx: &Ctx, asked: &Asked) -> Result<Response, Response> {
     } else {
         // Held before the files are looked at: no other apply changes them in between.
         let _lock = ProfileApplyLock::acquire(ctx.env).map_err(|e| refused(lock_error(e)))?;
+        host_pins::install_for(ctx, &mctx, selector, !profile).map_err(refused)?;
         if !asked.skip
             && !asked.confirmed
             && let Some(owned) = owned_overwrite(
