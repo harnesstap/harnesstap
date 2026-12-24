@@ -5,22 +5,14 @@
 //! live harness files for resources that are not in the profile stack, then rescans and reconciles
 //! the library's local snapshot rows.
 //!
-//! Answered: every body check, an unsupported type, a resource in the profile, a profile that is
-//! missing or not tagged `profile`, and the discard itself when the profile's owned paths are
-//! provably empty: a profile with no material resource, or a scan that found no harness.
-//!
-//! Held (`None`, the original answers), all before the first write: a profile whose composed
-//! dependencies stack other plugins (`collectProfilePluginIds`), a composition that fails, a
-//! profile with material resources where the scan found a harness (`profileOwnedPaths` is ported
-//! in `serializers_rs::profile_owned_paths`, but `filterScanResultsToNotStaged` and
-//! `liveDiffersFromTracked` are not), a relative project path or HOME, a name
-//! `decodeURIComponent` rejects, U+FFFD in a string the request sends or the scan finds, a scan
-//! that fails, a library that cannot be read. A rescan or reconcile that fails after the removal
-//! answers 400 with the Rust error text.
+//! Every request is answered. The removal takes the profile apply lock, and what it would refuse is
+//! found before the first file goes: a failure answers 400 in the route's own shape. A file whose
+//! path the scan could not read as text is refused rather than guessed.
 
 use std::collections::HashSet;
 
 use emit_rs::js::trim;
+use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use fs_layer_rs::safe_removal::{RemovalMode, SafeFileRemovalOptions};
 use js_json_rs::JsonValue;
 use serde_json::{Map, Value, json};
@@ -29,11 +21,11 @@ use serializers_rs::scanner::ScanResult;
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
+use crate::profile_add_resource::{self as add, Thrown};
 use crate::{Ctx, Request, Response};
 use serializers_rs::profile_owned_paths::normalize_managed_path;
+use serializers_rs::scan_persist::reconcile_local_snapshot_scan;
 
-/// `PROFILE_PLUGIN_TAG`.
-const PROFILE_PLUGIN_TAG: &str = "profile";
 /// `MATERIAL_RESOURCE_TYPES`: every listable type but `plugin`.
 const MATERIAL_RESOURCE_TYPES: &[&str] = models_rs::resource::LISTABLE_RESOURCE_TYPES
     .split_at(models_rs::resource::LISTABLE_RESOURCE_TYPES.len() - 1)
@@ -163,6 +155,37 @@ fn parse_selectors(body: &JsonValue) -> Result<Option<Vec<String>>, Response> {
     Ok(Some(keys))
 }
 
+/// A failure's text as a route answers it, without the marker of what the CLI hands
+/// back or the error's class.
+pub(crate) fn plain(message: impl std::fmt::Display) -> String {
+    let message = message.to_string();
+    let text = message
+        .strip_prefix(serializers_rs::HELD_PREFIX)
+        .unwrap_or(&message);
+    text.strip_prefix("Error: ").unwrap_or(text).to_owned()
+}
+
+/// The name in the path, after the token: one that does not decode is a 400.
+pub(crate) fn decode_name(request: &Request, segment: &str, ctx: &Ctx) -> Result<String, Response> {
+    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
+        return Err(denied);
+    }
+    crate::library_resource_files::decode_uri_component(segment).ok_or_else(|| {
+        bad_request(
+            "invalid_profile_name",
+            Some("The profile name in the path is not valid"),
+        )
+    })
+}
+
+/// Takes the lock of whatever writes to the home; busy is its message.
+pub(crate) fn lock_home(ctx: &Ctx) -> Thrown<ProfileApplyLock> {
+    ProfileApplyLock::acquire(ctx.env).map_err(|refused| match refused {
+        LockRefused::Busy(message) => message,
+        LockRefused::Io(e) => format!("Cannot take the profile apply lock: {e}"),
+    })
+}
+
 /// What the handlers parsed, past the token and the body checks.
 pub(crate) struct Input {
     pub(crate) selector: String,
@@ -171,89 +194,56 @@ pub(crate) struct Input {
     pub(crate) harness: Option<String>,
 }
 
-/// The route's decode, the token, the JSON body and `parseAddResourceBody`. `None` holds.
+/// The token, the name, the JSON body and `parseAddResourceBody`.
 pub(crate) fn parse_request(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
-) -> Option<Result<(Input, JsonValue), Response>> {
-    // The route decodes the name before the handler checks the token.
-    let selector = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(Err(denied));
-    }
+) -> Result<(Input, JsonValue), Response> {
+    let selector = decode_name(request, segment, ctx)?;
     let Some(body) = request_json(request) else {
-        return Some(Err(bad_request("invalid_json", None)));
+        return Err(bad_request("invalid_json", None));
     };
-    Some(
-        parse_add_resource_body(&body).map(|(project, project_path, harness)| {
-            (
-                Input {
-                    selector,
-                    project,
-                    project_path,
-                    harness,
-                },
-                body,
-            )
-        }),
-    )
+    let (project, project_path, harness) = parse_add_resource_body(&body)?;
+    let input = Input {
+        selector,
+        project,
+        project_path,
+        harness,
+    };
+    Ok((input, body))
 }
 
 pub(crate) fn handle_profile_discard_resource(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
-) -> Option<Response> {
-    let (input, body) = match parse_request(request, segment, ctx)? {
+) -> Response {
+    let (input, body) = match parse_request(request, segment, ctx) {
         Ok(parsed) => parsed,
-        Err(response) => return Some(response),
+        Err(response) => return response,
     };
-    let required = |key: &str, error: &str, message: &str| {
-        Some(trimmed_field(&body, key))
-            .filter(|s| !s.is_empty())
-            .ok_or_else(|| bad_request(error, Some(message)))
-    };
-    let kind = match required(
-        "resourceType",
-        "invalid_resource_type",
-        "resourceType is required",
-    ) {
-        Ok(kind) => kind,
-        Err(response) => return Some(response),
-    };
-    let name = match required(
-        "resourceName",
-        "invalid_resource_name",
-        "resourceName is required",
-    ) {
-        Ok(name) => name,
-        Err(response) => return Some(response),
-    };
-    let failed = |message: String| Some(bad_request("discard_resource_failed", Some(&message)));
-    if [&kind, &name].iter().any(|s| s.contains('\u{FFFD}')) {
-        return None;
+    let kind = trimmed_field(&body, "resourceType");
+    if kind.is_empty() {
+        return bad_request("invalid_resource_type", Some("resourceType is required"));
     }
-    if !is_material(&kind) {
-        return failed(format!("Unsupported resource type: {kind}"));
+    let name = trimmed_field(&body, "resourceName");
+    if name.is_empty() {
+        return bad_request("invalid_resource_name", Some("resourceName is required"));
     }
     let key = format!("{kind}:{name}");
-    let outcome = discard(&input, ctx, Some(&key), Some(std::slice::from_ref(&key)))?;
-    match outcome {
-        Err(message) => failed(message),
-        Ok(done) => {
-            let resource = done
-                .resources
-                .into_iter()
-                .find(|r| r["type"] == kind.as_str() && r["name"] == name.as_str());
-            match resource {
-                Some(resource) => Some(Response::json(
-                    200,
-                    &json!({"removed_paths": done.removed_paths, "resource": resource}),
-                )),
-                None => failed(format!("Could not discard resource: {key}")),
-            }
-        }
+    let outcome = if is_material(&kind) {
+        discard(&input, ctx, Some(&key), Some(std::slice::from_ref(&key)))
+    } else {
+        Err(format!("Unsupported resource type: {kind}"))
+    };
+    // The selection holds one key, so what was discarded is that resource.
+    match outcome.map(|done| (done.removed_paths, done.resources.into_iter().next())) {
+        Ok((removed_paths, resource)) => Response::json(
+            200,
+            &json!({"removed_paths": removed_paths, "resource": resource}),
+        ),
+        Err(message) => bad_request("discard_resource_failed", Some(&message)),
     }
 }
 
@@ -261,28 +251,23 @@ pub(crate) fn handle_profile_discard_all_resources(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
-) -> Option<Response> {
-    let (input, body) = match parse_request(request, segment, ctx)? {
-        Ok(parsed) => parsed,
-        Err(response) => return Some(response),
+) -> Response {
+    let selected = parse_request(request, segment, ctx)
+        .and_then(|(input, body)| Ok((input, parse_selectors(&body)?)));
+    let (input, selectors) = match selected {
+        Ok((input, selectors)) => (input, selectors.filter(|s| !s.is_empty())),
+        Err(response) => return response,
     };
-    let selectors = match parse_selectors(&body) {
-        Ok(selectors) => selectors.filter(|s| !s.is_empty()),
-        Err(response) => return Some(response),
-    };
-    if selectors.iter().flatten().any(|s| s.contains('\u{FFFD}')) {
-        return None;
-    }
-    match discard(&input, ctx, None, selectors.as_deref())? {
-        Err(message) => Some(bad_request("discard_all_resources_failed", Some(&message))),
-        Ok(done) => Some(Response::json(
+    match discard(&input, ctx, None, selectors.as_deref()) {
+        Err(message) => bad_request("discard_all_resources_failed", Some(&message)),
+        Ok(done) => Response::json(
             200,
             &json!({
                 "removed_paths": done.removed_paths,
                 "discarded_count": done.resources.len(),
                 "resources": done.resources,
             }),
-        )),
+        ),
     }
 }
 
@@ -298,164 +283,107 @@ fn discard(
     ctx: &Ctx,
     in_profile: Option<&str>,
     keys: Option<&[String]>,
-) -> Option<Result<Discarded, String>> {
-    let echoed = [Some(input.selector.as_str()), input.project_path.as_deref()];
-    if echoed.into_iter().flatten().any(|s| s.contains('\u{FFFD}')) {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
+) -> Thrown<Discarded> {
+    let _lock = lock_home(ctx)?;
+    let db = open_library(ctx.env).map_err(plain)?;
     let mctx = model(&db, ctx.env);
-    let plugin = plugin_model_rs::resolve_plugin_selector(&mctx, &input.selector).ok()?;
+    let plugin = plugin_model_rs::resolve_plugin_selector(&mctx, &input.selector).map_err(plain)?;
     // `trackedResourceKeys` runs for any plugin the selector resolves, tagged or not.
-    let tracked = match &plugin {
-        Some(plugin) => tracked_keys(&mctx, plugin)?,
+    let tracked: Vec<String> = match &plugin {
+        Some(plugin) => add::stack_resources(&mctx, plugin)?
+            .into_iter()
+            .map(|r| format!("{}:{}", r.resource_type, r.name))
+            .collect(),
         None => Vec::new(),
     };
     if let Some(key) = in_profile
         && tracked.iter().any(|k| k == key)
     {
-        return Some(Err(format!("Resource is in profile: {key}")));
+        return Err(format!("Resource is in profile: {key}"));
     }
-    if !plugin.is_some_and(|p| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG)) {
-        return Some(Err(format!("Profile not found: {}", input.selector)));
-    }
-    let origin = match (&input.project, &input.project_path) {
-        (true, Some(path)) if path.starts_with('/') => db_rs::paths::posix_resolve("/", path),
-        (true, _) => return None,
-        (false, _) => {
-            // The raw HOME, as `resolveHomeRoot()`: one `resolve` would rewrite holds.
-            let home = crate::health::resolve_home_root_in(ctx.env);
-            if !home.starts_with('/') || db_rs::paths::posix_resolve("/", &home) != home {
-                return None;
-            }
-            home
-        }
-    };
-    let scan = |mctx: &models_rs::Ctx| -> Result<Vec<ScanResult>, String> {
-        if input.project {
-            serializers_rs::scanner::scan_project(mctx, &origin, None)
-        } else {
-            let (results, _warnings) =
-                serializers_rs::scanner::scan_home_defaults(mctx, None, &origin)?;
-            Ok(results
-                .into_iter()
-                .map(|r| ScanResult {
-                    platform_id: r.platform_id,
-                    resources: r.resources,
-                })
-                .collect())
-        }
-    };
-    let scanned = scan(&mctx).ok()?;
-    // ponytail: `filterScanResultsToNotStaged` (with `liveDiffersFromTracked`) is not ported, so a
-    // profile with material resources holds once a harness is found; port it to answer those.
-    if !tracked.is_empty() && !scanned.is_empty() {
-        return None;
-    }
+    let profile = plugin
+        .filter(plugin_model_rs::profile::is_profile_plugin)
+        .ok_or_else(|| format!("Profile not found: {}", input.selector))?;
+    let origin = add::origin_for(input, ctx)?;
+    // Every detected harness, whatever `harness` says.
+    let scanned = add::scan(input, &mctx, &origin, None)?;
+    let stack = add::tracked_map(&mctx, &profile)?;
     // `discardableNotInProfileScanResults`, then the `type:name` selection.
-    let mut results: Vec<ScanResult> = Vec::new();
-    for result in scanned.clone() {
+    let results: Vec<ScanResult> = add::not_staged(
+        input,
+        &mctx,
+        &origin,
+        scanned.clone(),
+        &stack,
+        add::Mode::Untracked,
+    )?
+    .into_iter()
+    .filter_map(|result| {
         let resources: Vec<Value> = result
             .resources
             .into_iter()
             .filter(|r| {
                 let key = format!("{}:{}", text(r, "type"), text(r, "name"));
-                is_material(text(r, "type"))
-                    && !serializers_rs::materialize::is_cursor_host_managed_skills_path(text(
-                        r, "source",
-                    ))
-                    && !tracked.contains(&key)
+                !serializers_rs::materialize::is_cursor_host_managed_skills_path(text(r, "source"))
                     && keys.is_none_or(|keys| keys.contains(&key))
             })
             .collect();
-        if !resources.is_empty() {
-            results.push(ScanResult {
-                platform_id: result.platform_id,
-                resources,
-            });
-        }
-    }
+        (!resources.is_empty()).then_some(ScanResult {
+            platform_id: result.platform_id,
+            resources,
+        })
+    })
+    .collect();
     if let Some(key) = in_profile
         && results.is_empty()
     {
-        return Some(Err(format!("Resource not found on disk: {key}")));
+        return Err(format!("Resource not found on disk: {key}"));
     }
     // `discardScanResultsFromHarness`.
     let resources = discarded_contents(&results);
     if resources.is_empty() {
-        return Some(Err("No live resources to discard.".to_owned()));
+        return Err("No live resources to discard.".to_owned());
     }
     let ht_dir = db_rs::paths::harnesstap_dir_for_home_root(ctx.env, &origin);
     let paths = discard_source_paths(&results, &origin, &ht_dir);
     if paths.is_empty() {
-        return Some(Err("No managed files to remove for discard.".to_owned()));
+        return Err("No managed files to remove for discard.".to_owned());
     }
     // A name the scan read lossily would point the removal at another file.
-    if paths.iter().any(|p| p.contains('\u{FFFD}'))
-        || Value::Array(resources.clone())
-            .to_string()
-            .contains('\u{FFFD}')
-    {
-        return None;
+    if let Some(path) = paths.iter().find(|p| p.contains('\u{FFFD}')) {
+        return Err(format!(
+            "The file name is not valid text, so it was left in place: {path}"
+        ));
     }
     // The reconcile that follows the removal, tried first and rolled back: a scan or library
-    // row it would hold holds here, before anything is removed.
+    // row it would refuse is refused here, before anything is removed.
     {
-        let _rollback = db.conn.unchecked_transaction().ok()?;
-        serializers_rs::scan_persist::reconcile_local_snapshot_scan(&mctx, &origin, &scanned, "")
-            .ok()?;
+        let _rollback = db.conn.unchecked_transaction().map_err(plain)?;
+        reconcile_local_snapshot_scan(&mctx, &origin, &scanned, "").map_err(plain)?;
     }
     let options = SafeFileRemovalOptions {
         mode: RemovalMode::Listed,
         ..Default::default()
     };
-    let written = (|| {
-        serializers_rs::materialize::remove_global_materialized_files(
-            &mctx, &origin, &paths, &options,
-        )?;
-        let rescanned = scan(&mctx)?;
-        serializers_rs::scan_persist::reconcile_local_snapshot_scan(
-            &mctx, &origin, &rescanned, "",
-        )?;
-        Ok::<(), String>(())
-    })();
-    Some(written.map(|()| Discarded {
+    let removal = serializers_rs::materialize::remove_global_materialized_files(
+        &mctx, &origin, &paths, &options,
+    )
+    .map_err(plain)?;
+    let rescanned = add::scan(input, &mctx, &origin, None)?;
+    reconcile_local_snapshot_scan(&mctx, &origin, &rescanned, "").map_err(plain)?;
+    // A file that is still there was refused: say so instead of reporting it as removed.
+    if removal.removed.is_empty()
+        && let Some(skip) = removal.skipped.first()
+        && paths
+            .iter()
+            .any(|p| std::fs::symlink_metadata(format!("{origin}/{p}")).is_ok())
+    {
+        return Err(skip.message.clone());
+    }
+    Ok(Discarded {
         removed_paths: paths,
         resources,
-    }))
-}
-
-/// `trackedResourceKeys`: the `type:name` of every material resource `mergePluginsForApply`
-/// gives the profile stack. `None` holds a stack of other plugins or a composition that fails.
-fn tracked_keys(mctx: &models_rs::Ctx, plugin: &plugin_model_rs::Plugin) -> Option<Vec<String>> {
-    if plugin_model_rs::extends::list_composed_dependencies(mctx, &plugin.id)
-        .ok()?
-        .iter()
-        .any(|d| plugin_model_rs::profile::is_profile_stack_dependency(&d.reference))
-    {
-        return None;
-    }
-    let merged = plugin_model_rs::merge_plugins_by_id(mctx, &[&plugin.id]).ok()?;
-    let mut kinds: Vec<(String, String)> = merged
-        .resources
-        .into_iter()
-        .map(|r| (r.resource.resource_type, r.resource.name))
-        .collect();
-    if let Some(environment) = &plugin.default_environment_id {
-        kinds.extend(
-            models_rs::environment::get_environment_resources(mctx, environment)
-                .ok()?
-                .into_iter()
-                .map(|r| (r.resource.resource_type, r.resource.name)),
-        );
-    }
-    Some(
-        kinds
-            .into_iter()
-            .filter(|(kind, _)| is_material(kind))
-            .map(|(kind, name)| format!("{kind}:{name}"))
-            .collect(),
-    )
+    })
 }
 
 pub(crate) fn text<'a>(value: &'a Value, key: &str) -> &'a str {
@@ -647,114 +575,133 @@ mod tests {
             assert_eq!(is_package_cache_path(path, "/h", ht_dir), want, "{path}");
         }
     }
-    fn post(name: &str, route: &str, body: &str) -> Request {
-        Request {
-            method: "POST".into(),
-            target: format!("/v1/profiles/{name}/{route}"),
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            body: body.as_bytes().to_vec(),
-        }
+
+    const HELPER: &str = ".claude/agents/helper.md";
+    const ALPHA: &str = ".claude/skills/alpha/SKILL.md";
+
+    fn home(name: &str) -> crate::test_support::Home {
+        let home = crate::test_support::Home::new(name);
+        home.write(HELPER, "---\nname: helper\n---\nHelp.\n");
+        home.write(ALPHA, "---\nname: alpha\n---\n\nA.\n");
+        home.profile("01JDT000000000000000000001", "work", false);
+        home
     }
 
-    /// Every hold comes before the removal: nothing on disk or in the library changes.
     #[test]
-    fn holds_touch_nothing() {
-        let root = std::env::temp_dir().join(format!("agent-rs-discard-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let home = root.join("home");
-        for (path, text) in [
+    fn a_refusal_touches_nothing() {
+        let home = home("discard-refused");
+        let one = "/v1/profiles/work/discard-resource";
+        let all = "/v1/profiles/work/discard-all-resources";
+        let helper = r#""resourceType":"agent","resourceName":"helper""#;
+        for (target, body) in [
             (
-                ".claude/agents/helper.md",
-                "---\nname: helper\n---\nHelp.\n",
+                one,
+                format!(r#"{{"scope":"project","projectPath":"rel",{helper}}}"#),
             ),
             (
-                ".claude/skills/alpha/SKILL.md",
-                "---\nname: alpha\n---\n\nA.\n",
+                one,
+                r#"{"scope":"home","resourceType":"agent","resourceName":"nope"}"#.into(),
+            ),
+            (
+                one,
+                r#"{"scope":"home","resourceType":"agent","resourceName":"\ud800"}"#.into(),
+            ),
+            (
+                one,
+                r#"{"scope":"home","resourceType":"other","resourceName":"x"}"#.into(),
+            ),
+            (
+                all,
+                r#"{"scope":"home","resources":[{"resourceType":"agent","resourceName":"no"}]}"#
+                    .into(),
+            ),
+            (
+                "/v1/profiles/none/discard-all-resources",
+                r#"{"scope":"home"}"#.into(),
+            ),
+            (
+                "/v1/profiles/%E0/discard-all-resources",
+                r#"{"scope":"home"}"#.into(),
             ),
         ] {
-            std::fs::create_dir_all(home.join(path).parent().unwrap()).unwrap();
-            std::fs::write(home.join(path), text).unwrap();
+            assert_eq!(
+                home.held("POST", target, &body),
+                Some(400),
+                "{target} {body}"
+            );
         }
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        crate::boot::boot(&env).unwrap();
-        let db_path = home.join(".harnesstap/harnesstap.db");
-        let db = rusqlite::Connection::open(&db_path).unwrap();
-        db.execute_batch(
-            "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
-             tags, dirty, created_at, updated_at) VALUES \
-             ('01JDT000000000000000000001', 'work', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000002', 'withrule', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000003', 'stacked', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''); \
-             INSERT INTO resources (id, type, name, description, content, metadata, source, \
-             namespace, origin_kind, origin_ref, created_at, updated_at) VALUES \
-             ('01JDT000000000000000000011', 'rule', 'r', '', 'R', '{}', 'manual', 'team', \
-             'manual', '', '', ''), \
-             ('01JDT000000000000000000012', 'plugin', 'dep', '', '', '{}', '', 'team', \
-             'manual', '', '', ''); \
-             INSERT INTO plugin_resources (plugin_id, resource_id, \"order\", harness_scope) \
-             VALUES ('01JDT000000000000000000002', '01JDT000000000000000000011', 0, 'all'), \
-             ('01JDT000000000000000000003', '01JDT000000000000000000012', 0, 'all');",
-        )
-        .unwrap();
-        let rows = |db: &rusqlite::Connection| -> i64 {
-            db.query_row("SELECT count(*) FROM resources", [], |r| r.get(0))
-                .unwrap()
-        };
-        let before = rows(&db);
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let one = |name: &str, body: &str| post(name, "discard-resource", body);
-        let all = |name: &str, body: &str| post(name, "discard-all-resources", body);
-        let helper = r#""resourceType":"agent","resourceName":"helper""#;
-        let held = [
-            // `profileOwnedPaths` would run `generateFiles`.
-            one("withrule", &format!(r#"{{"scope":"home",{helper}}}"#)),
-            all("withrule", r#"{"scope":"home"}"#),
-            // `collectProfilePluginIds` stacks another plugin.
-            one("stacked", &format!(r#"{{"scope":"home",{helper}}}"#)),
-            all("stacked", r#"{"scope":"home"}"#),
-            one(
-                "work",
-                &format!(r#"{{"scope":"project","projectPath":"rel",{helper}}}"#),
-            ),
-            one(
-                "work",
-                r#"{"scope":"home","resourceType":"agent","resourceName":"\ud800"}"#,
-            ),
-            all(
-                "work",
-                r#"{"scope":"home","resources":[{"resourceType":"agent","resourceName":"\ud800"}]}"#,
-            ),
-            all("work", r#"{"scope":"project","projectPath":"/x/\ud800"}"#),
-            all("w\u{FFFD}", r#"{"scope":"home"}"#),
-            all("%E0", r#"{"scope":"home"}"#),
-        ];
-        for (i, request) in held.iter().enumerate() {
-            assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
-        }
-        let answered = crate::handle(
-            &one(
-                "work",
-                r#"{"scope":"home","resourceType":"agent","resourceName":"nope"}"#,
-            ),
-            &ctx,
-        )
-        .unwrap();
-        assert_eq!(answered.status, 400);
-        assert!(home.join(".claude/agents/helper.md").exists());
-        assert!(home.join(".claude/skills/alpha/SKILL.md").exists());
-        assert!(!home.join(".harnesstap/trash").exists());
-        assert_eq!(rows(&db), before);
-        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(
+            home.json(
+                "POST",
+                one,
+                r#"{"scope":"home","resourceType":"agent","resourceName":"nope"}"#
+            )
+            .1,
+            json!({"error": "discard_resource_failed", "message": "Resource not found on disk: agent:nope"})
+        );
+    }
+
+    #[test]
+    fn a_running_apply_refuses() {
+        let home = home("discard-busy");
+        home.write(
+            ".harnesstap/profile-apply.lock",
+            &format!("{}\n", std::process::id()),
+        );
+        let (status, body) = home.json(
+            "POST",
+            "/v1/profiles/work/discard-all-resources",
+            r#"{"scope":"home"}"#,
+        );
+        assert_eq!(
+            (status, &body["error"]),
+            (400, &json!("discard_all_resources_failed"))
+        );
+        assert!(home.read(HELPER).is_some());
+    }
+
+    #[test]
+    fn discards_what_the_profile_does_not_have() {
+        let home = home("discard-one");
+        let (status, body) = home.json(
+            "POST",
+            "/v1/profiles/work/discard-resource",
+            r#"{"scope":"home","resourceType":"agent","resourceName":"helper"}"#,
+        );
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["removed_paths"], json!([HELPER]));
+        assert!(home.read(HELPER).is_none() && home.read(ALPHA).is_some());
+        let (status, body) = home.json(
+            "POST",
+            "/v1/profiles/work/discard-all-resources",
+            r#"{"scope":"home"}"#,
+        );
+        assert_eq!(
+            (status, &body["discarded_count"]),
+            (200, &json!(1)),
+            "{body}"
+        );
+        assert!(home.read(ALPHA).is_none());
+    }
+
+    /// A folder that leads out of the home keeps its files.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_behind_a_link_is_left_alone() {
+        let home = home("discard-link");
+        let outside =
+            std::env::temp_dir().join(format!("agent-rs-discard-out-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&outside);
+        std::fs::create_dir_all(outside.join("beta")).unwrap();
+        std::fs::write(outside.join("beta/SKILL.md"), "---\nname: beta\n---\nB\n").unwrap();
+        std::fs::remove_dir_all(home.path(".claude/skills")).unwrap();
+        std::os::unix::fs::symlink(&outside, home.path(".claude/skills")).unwrap();
+        home.json(
+            "POST",
+            "/v1/profiles/work/discard-all-resources",
+            r#"{"scope":"home"}"#,
+        );
+        assert!(outside.join("beta/SKILL.md").exists());
+        std::fs::remove_dir_all(&outside).unwrap();
     }
 }

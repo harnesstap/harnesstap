@@ -365,35 +365,35 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_add_resource::add_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::add_segment(path).is_some() => {
             profile_add_resource::handle_profile_add_resource(
                 request,
                 profile_add_resource::add_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::commit_segment(path).is_some() => {
             profile_add_resource::handle_profile_commit_resource(
                 request,
                 profile_add_resource::commit_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_all_segment(path).is_some() => {
             profile_discard::handle_profile_discard_all_resources(
                 request,
                 profile_discard::discard_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_segment(path).is_some() => {
             profile_discard::handle_profile_discard_resource(
                 request,
                 profile_discard::discard_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_remove_resource::remove_resource_segment(path).is_some() => {
             profile_remove_resource::handle_profile_remove_resource(
