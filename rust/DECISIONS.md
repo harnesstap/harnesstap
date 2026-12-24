@@ -154,6 +154,12 @@ Context: A snapshot belongs to one folder.
 Decision: A revert writes, links and removes only inside the snapshot's root, once links are followed. Any other path is skipped with a warning, and the check is repeated right before each write. When the check cannot be made, or the run cannot be answered, the revert ends with an error.
 Consequences: Files outside the root are not reverted, and the warning names their paths.
 
+## ADR-026: Plugin doctor only reads
+Status: proposed (2026-12-23)
+Context: `plugin doctor` is a check. For an upstream or catalog plugin without resources in the library, the original imports what a marketplace folder holds for it before it reports.
+Decision: Rust's `plugin doctor` never writes to the library. It reports such a plugin as the library holds it: `Plugin has no resources`, and no resource counts.
+Consequences: For such a plugin the two answers differ, and the exit code can too. The agent's plugin detail route is not covered here.
+
 ## ADR-027: Mirror stays inside the project and keeps its source
 Status: in force (2026-12-23)
 Context: `mirror` links or copies the files of one harness to the paths of the others, and any of these paths can already be a link.

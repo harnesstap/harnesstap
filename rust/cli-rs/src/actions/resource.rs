@@ -606,30 +606,69 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
-/// `Date.now()` and whether the local time zone is UTC.
-pub(super) struct Clock {
+/// `Date.now()` and the local time zone.
+pub(super) struct Clock<'a> {
     now_ms: i64,
     pub(super) utc: bool,
+    /// Tells the local time when the zone is one the C library reads as V8 does.
+    zone: Option<&'a db_rs::connection::Db>,
 }
 
-impl Clock {
-    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock> {
+impl<'a> Clock<'a> {
+    /// The clock with the machine's time zone, read through SQLite's `localtime` (the C
+    /// library's). A `TZ` that is not the name of a zone file here stays unknown: V8 and the C
+    /// library may read it differently.
+    pub(super) fn local(
+        host: &dyn crate::Host,
+        db: &'a db_rs::connection::Db,
+    ) -> Option<Clock<'a>> {
+        let mut clock = Clock::now(host)?;
+        let known = host.var("TZ").is_none_or(|tz| {
+            tz.starts_with(|c: char| c.is_ascii_alphabetic())
+                && !tz.contains("..")
+                && std::path::Path::new("/usr/share/zoneinfo")
+                    .join(&tz)
+                    .is_file()
+        });
+        clock.zone = known.then_some(db);
+        Some(clock)
+    }
+
+    /// `YYYY-MM-DD HH:MM:SS` in the local time zone. `None` for an unknown zone, and for a year
+    /// SQLite maps to another before asking the C library.
+    fn local_time(&self, ms: i64) -> Option<String> {
+        let (year, ..) = civil_from_days(ms.div_euclid(86_400_000));
+        if !(1971..2037).contains(&year) {
+            return None;
+        }
+        self.zone?
+            .conn
+            .query_row(
+                "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
+                [ms.div_euclid(1000)],
+                |row| row.get(0),
+            )
+            .ok()
+    }
+
+    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock<'a>> {
         Some(Clock {
+            zone: None,
             now_ms: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .ok()?
                 .as_millis()
                 .try_into()
                 .ok()?,
-            utc: matches!(host.var("TZ").as_deref(), Some("UTC" | "Etc/UTC")),
+            utc: matches!(host.var("TZ").as_deref(), Some("" | "UTC" | "Etc/UTC")),
         })
     }
 
-    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` outside UTC.
+    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` in an unknown zone.
     pub(super) fn absolute(&self, ms: i64) -> Option<String> {
         const DAY: i64 = 86_400_000;
         if !self.utc {
-            return None;
+            return self.local_time(ms);
         }
         let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
         let secs = ms.rem_euclid(DAY) / 1000;
@@ -641,8 +680,7 @@ impl Clock {
         ))
     }
 
-    /// `formatRelativeTime`. `None` for an absolute date outside UTC: the original prints
-    /// it in the local time zone, which is not ported.
+    /// `formatRelativeTime`. `None` for an absolute date in an unknown zone.
     pub(super) fn relative(&self, ms: i64) -> Option<String> {
         const MINUTE: i64 = 60_000;
         const HOUR: i64 = 60 * MINUTE;
@@ -661,7 +699,7 @@ impl Clock {
             let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
             format!("{y}-{m:02}-{d:02}")
         } else {
-            return None;
+            self.local_time(ms)?.split(' ').next()?.to_owned()
         })
     }
 }
@@ -857,7 +895,11 @@ mod tests {
     #[test]
     fn relative_time_like_format_ts() {
         let at = parse_iso_ms("2026-03-01T12:00:00.000Z").unwrap();
-        let clock = |now_ms, utc| Clock { now_ms, utc };
+        let clock = |now_ms, utc| Clock {
+            now_ms,
+            utc,
+            zone: None,
+        };
         assert_eq!(
             clock(at - 5_000, true).relative(at).unwrap(),
             "1 second ago"

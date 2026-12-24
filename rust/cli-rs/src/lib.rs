@@ -10,6 +10,7 @@ pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
 pub mod catalog;
+mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;
 mod mcp_registry;
@@ -139,6 +140,13 @@ fn fail(message: &str, hint: &str) -> Outcome {
 }
 
 const ROOT_VERSION_FLAGS: &[&str] = &["-V", "--version", "--harnesstap-version"];
+/// The actions that read verbose themselves and hand back the errors it prints a stack for.
+const VERBOSE_ACTIONS: [&[&str]; 3] = [
+    &["pack"],
+    &["plugin", "validate"],
+    &["plugin", "validate-package"],
+];
+
 const ROOT_PASSTHROUGH_FLAGS: &[&str] = &["-v", "--verbose", "--no-color", "--no-interactive"];
 
 /// `isRootVersionRequest` (`src/cli/root-flags.ts`).
@@ -478,21 +486,86 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
         return Outcome::Original;
     }
     let root = data.root_with(first.and_then(|f| data.catalog_loader(f)));
+    settle(
+        host,
+        &root,
+        commander::parse(&root, args),
+        args,
+        name,
+        version,
+    )
+}
 
-    match commander::parse(&root, args) {
+/// `registerDeprecatedLayerAlias`: the warning, then the program parses `plugin` followed by
+/// what comes after `layer` in argv, which the errors and the theme still read as typed.
+fn layer_alias(
+    host: &mut dyn Host,
+    root: &Node,
+    theme: Option<Theme>,
+    args: &[String],
+    name: &str,
+    version: &str,
+) -> Outcome {
+    let Some(theme) = theme else {
+        return Outcome::Original;
+    };
+    let Some(at) = args.iter().position(|a| a == "layer") else {
+        return Outcome::Original;
+    };
+    // Whether a root option typed before the alias outlives the second parse is not recorded.
+    if at > 0 {
+        return Outcome::Original;
+    }
+    let mut rest = vec!["plugin".to_string()];
+    rest.extend_from_slice(&args[at + 1..]);
+    let warning = ui_rs::render_warn(
+        &theme,
+        "ht layer is now ht plugin. The old spelling works for one release.",
+        None,
+    );
+    let mut outcome = settle(
+        host,
+        root,
+        commander::parse(root, &rest),
+        args,
+        name,
+        version,
+    );
+    match &mut outcome {
+        Outcome::Original => {}
+        Outcome::Answer { stdout, .. } | Outcome::Acted { stdout, .. } => {
+            stdout.insert_str(0, &format!("{warning}\n"));
+        }
+    }
+    outcome
+}
+
+/// What a parse stopped on, answered. `args` is argv as typed.
+fn settle(
+    host: &mut dyn Host,
+    root: &Node,
+    stop: Stop,
+    args: &[String],
+    name: &str,
+    version: &str,
+) -> Outcome {
+    match stop {
         Stop::Unsupported | Stop::Completed => Outcome::Original,
         Stop::Action {
             call,
             group_help: false,
         } => {
-            // `pack` catches its own errors and reads verbose itself (it lists the files).
-            if call.path != ["pack"] && args.iter().any(|a| a == "-v" || a == "--verbose") {
+            let reads_verbose = VERBOSE_ACTIONS.iter().any(|path| call.path == *path);
+            if !reads_verbose && args.iter().any(|a| a == "-v" || a == "--verbose") {
                 return Outcome::Original;
             }
             // Whether output is printed by the Rust answer: themed output only when it
             // would be plain. The update notice now runs after a Rust action
             // (`Outcome::Acted`), so the exit code no longer decides it.
             let theme = action_theme(host, args, &call);
+            if call.path == ["layer"] {
+                return layer_alias(host, root, theme, args, name, version);
+            }
             actions::set_theme(theme);
             let plain = theme.is_some_and(|t| !t.color_enabled());
             let shown = move |_code: u8, themed: bool| !themed || plain;
@@ -517,7 +590,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
         } => {
             let has_colors = commander_has_colors(host, host.stdout_is_tty());
             let Some(stdout) = help_theme(host, args).and_then(|theme| {
-                commander_help(&theme, &root, &call.path, has_colors, name, version)
+                commander_help(&theme, root, &call.path, has_colors, name, version)
             }) else {
                 return Outcome::Original;
             };
@@ -536,7 +609,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             };
             let has_colors = commander_has_colors(host, tty);
             let Some(help) = help_theme(host, args)
-                .and_then(|theme| commander_help(&theme, &root, &path, has_colors, name, version))
+                .and_then(|theme| commander_help(&theme, root, &path, has_colors, name, version))
             else {
                 return Outcome::Original;
             };
@@ -560,7 +633,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             } else {
                 message
             };
-            let path = context_command_path(&root, args);
+            let path = context_command_path(root, args);
             let hint = if path.is_empty() {
                 "Run ht --help to see the options.".to_string()
             } else {

@@ -36,7 +36,14 @@ mod migrate;
 mod mirror;
 mod pack;
 mod plugin;
+mod plugin_add;
+mod plugin_catalog;
+mod plugin_check;
+mod plugin_edit;
+mod plugin_editor;
 mod plugin_from_source;
+mod plugin_origin;
+mod plugin_validate;
 mod plugin_write;
 mod profile;
 pub(crate) mod resource;
@@ -184,6 +191,12 @@ fn answer(
     shown: Shown,
 ) -> Option<Printed> {
     let path: Vec<&str> = call.path.iter().map(String::as_str).collect();
+    if let ["plugin", command] = path[..]
+        && let Err(refusal) = output_format(call)
+        && let Some(refused) = plugin::refuses_format(command, call, host)
+    {
+        return refused.then_some(refusal);
+    }
     match path.as_slice() {
         ["help"] => crate::help_theme(host, args).map(|theme| help::help(call, &theme)),
         ["help", "scenario"] => Some(help::scenario(call)),
@@ -224,14 +237,23 @@ fn answer(
         ["plugin", "show"] => plugin::show(call, &Ctx { host, args, shown }),
         ["plugin", "versions"] => plugin::versions(call, &Ctx { host, args, shown }),
         ["plugin", "doctor"] => plugin::doctor(call, &Ctx { host, args, shown }),
+        ["plugin", "search"] => marketplace::search(call, &Ctx { host, args, shown }),
+        ["plugin", "check"] => plugin_origin::check(call, &Ctx { host, args, shown }),
+        ["plugin", "update"] => plugin_origin::update(call, &Ctx { host, args, shown }),
         ["plugin", "why"] => plugin::why(call, &Ctx { host, args, shown }),
-        ["plugin", "edit"] => plugin::edit(call, &Ctx { host, args, shown }),
+        ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args, shown }),
+        ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args, shown }),
+        ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
         ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
         ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
         ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
         ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args, shown }),
         ["plugin", "rollback"] => plugin_write::rollback(call, &Ctx { host, args, shown }),
-        ["plugin", "diff"] => plugin::diff(call, &Ctx { host, args, shown }),
+        ["plugin", "diff"] => plugin_check::diff(call, &Ctx { host, args, shown }),
+        ["plugin", "validate"] => plugin_validate::validate(call, &Ctx { host, args, shown }),
+        ["plugin", "validate-package"] => {
+            plugin_validate::validate_package(call, &Ctx { host, args, shown })
+        }
         ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
@@ -253,8 +275,24 @@ fn answer(
         ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
         ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),
+        ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
+        ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args, shown }),
+        ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args, shown }),
+        ["plugin", "catalog", "connect"] => plugin_catalog::connect(call),
+        ["plugin", "catalog", "disconnect"] => {
+            plugin_catalog::disconnect(call, &Ctx { host, args, shown })
+        }
         ["plugin", "catalog", "register"] => {
-            plugin::catalog_register(call, &Ctx { host, args, shown })
+            plugin_catalog::register(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "unregister"] => {
+            plugin_catalog::unregister(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "registered"] => {
+            plugin_catalog::registered(call, &Ctx { host, args, shown })
+        }
+        ["plugin", "catalog", "bindings"] => {
+            plugin_catalog::bindings(call, &Ctx { host, args, shown })
         }
         ["environment", "edit"] => environment::edit(call, &Ctx { host, args, shown }),
         ["environment", "create"] => environment::create(call, &Ctx { host, args, shown }),

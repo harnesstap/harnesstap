@@ -2,27 +2,26 @@
 //! (`handlePluginListCommand` in `services/plugin-list.ts`), `show`
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
-//! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why` without a lockfile or a
-//! root (`handlers/plugin-why.ts`). For `edit`, `publish`, `diff` and
-//! `doctor <name>` only the "Plugin not found" refusal, once the
+//! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
+//! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
 //! `list --remote-only` answers a catalog lookup refused before any connection.
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, an invalid `--format`
-//! where the original throws it past the action, a time zone other than UTC, timestamps not in
-//! `toISOString`'s form, table text other than printable ASCII, a `show` the original would
-//! report to telemetry, and a selector the original would match against an installed Agent
-//! Plugins package's display name.
+//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, a `TZ` that names no
+//! zone file, timestamps not in `toISOString`'s form, table text other than printable ASCII and a
+//! `show` the original would report to telemetry.
 
 use std::path::Path;
 
+use apm_bundle_rs::ap_import::plugin_install_root_path;
 use emit_rs::js::{trim, truthy};
 use harness_scope_rs::js::sort as js_sort;
+use lockfile_rs::LockError;
 use models_rs::resource::LISTABLE_RESOURCE_TYPES;
 use node_semver_rs::{Options, rcompare, valid};
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::origin_locator::{OriginLocator, parse_origin_locator};
 use plugin_model_rs::profile::is_profile_plugin as is_profile;
-use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
+use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector, resolve_composition};
 use plugin_model_rs::{
     Plugin, get_plugin, get_plugin_by_id, get_plugin_resources, list_plugin_dependencies,
     list_plugins, resolve_plugin_selector,
@@ -30,18 +29,22 @@ use plugin_model_rs::{
 use serde_json::{Value, json};
 
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::{undriven, undriven_lines};
+use super::plugin_check;
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use crate::Host;
+use crate::apply_resolve::ApplyError;
 use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
 
 /// `listPluginDoctorChecks`: id and description, in registration order.
-const DOCTOR_CHECKS: [(&str, &str); 5] = [
+pub(super) const DOCTOR_CHECKS: [(&str, &str); 5] = [
     (
         "empty-plugin",
         "Detect plugins that do not contain any resources",
@@ -71,7 +74,7 @@ pub(super) fn narrow(s: &str) -> bool {
 }
 
 /// `formatCount`.
-fn count(n: usize, noun: &str) -> String {
+pub(super) fn count(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
@@ -109,8 +112,21 @@ fn origin_display(plugin: &Plugin) -> String {
     }
 }
 
-/// A `--format` the original parses outside the action's `try`: an invalid one is thrown past
-/// it, which this port leaves to the original.
+/// For an invalid `--format`: whether the original refuses it before anything else but opening
+/// the library (`Some(false)` when that fails here), or `None` where `command` parses it later.
+pub(super) fn refuses_format(command: &str, call: &ActionCall, host: &dyn Host) -> Option<bool> {
+    match command {
+        "validate" | "validate-package" => Some(true),
+        // Without a name it may ask for one first.
+        "show" if first_arg(call).is_none_or(str::is_empty) => None,
+        "check" | "cut" | "diff" | "doctor" | "editor" | "fork" | "rollback" | "show"
+        | "update" | "versions" | "why" => Some(open(host).is_some()),
+        _ => None,
+    }
+}
+
+/// A `--format` the original parses outside the action's `try`: an invalid one was answered
+/// already, by [`refuses_format`], for the commands it knows.
 pub(super) fn strict_format(call: &ActionCall) -> Option<Format> {
     output_format(call).ok()
 }
@@ -320,8 +336,6 @@ fn semver_valid(version: &str) -> Option<String> {
 
 /// `findLocalPluginBySelector(selector, { command: "ht plugin show" })`, or with
 /// `preferProfiles` (`profile show`: the ambiguity message is then the original's to throw).
-/// `None` where it would read an installed Agent Plugins package's `plugin.json`
-/// (`installedSourceName`), not ported.
 pub(super) fn find_local(
     mctx: &models_rs::Ctx,
     selector: &str,
@@ -361,10 +375,12 @@ pub(super) fn find_local(
                     .map(|l| l.split('/').collect())
                     .unwrap_or_default();
                 let slug = (segments.len() == 3).then(|| segments[2].to_lowercase());
-                if slug.as_deref() == Some(wanted.as_str()) || p.name.to_lowercase() == wanted {
+                if slug.as_deref() == Some(wanted.as_str())
+                    || p.name.to_lowercase() == wanted
+                    || installed_source_name(mctx, &p)?
+                        .is_some_and(|source| source.to_lowercase() == wanted)
+                {
                     matches.push(p);
-                } else if has_install_rows(mctx, &p)? {
-                    return None;
                 }
             }
             (matches, version)
@@ -415,8 +431,32 @@ pub(super) fn find_local(
     Some(Local::Found(Box::new(pool.swap_remove(0))))
 }
 
+/// `installedSourceName`: the display name in an installed package's `plugin.json`. A file nested
+/// too deep to read has no display name, like one that is no JSON.
+fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Option<String>> {
+    if !has_install_rows(mctx, plugin)? {
+        return Some(None);
+    }
+    let root = plugin_install_root_path(mctx, &plugin.name, &plugin.version);
+    let Ok(bytes) = std::fs::read(Path::new(&root).join("plugin.json")) else {
+        return Some(None);
+    };
+    let Some(Ok(manifest)) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) else {
+        return Some(None);
+    };
+    let name = manifest
+        .get("extensions")
+        .and_then(|e| e.get("com.harnesstap"))
+        .and_then(|e| e.get("sourceName"));
+    let name = match name {
+        Some(js_json_rs::JsonValue::String(name)) => Some(trim(name)).filter(|n| !n.is_empty()),
+        _ => None,
+    };
+    Some(name.map(str::to_owned))
+}
+
 /// Whether `recordedPluginInstallRoot` may find this plugin's install folder.
-fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
+pub(super) fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
     mctx.db
         .conn
         .query_row(
@@ -481,9 +521,14 @@ pub(super) fn show_named(
 ) -> Option<Printed> {
     let host = ctx.host;
     let env = |n: &str| host.var(n);
-    let plugin = match get_plugin(mctx, name).ok()? {
-        Some(p) => p,
-        None => match find_local(mctx, name, false)? {
+    let plugin = match get_plugin(mctx, name) {
+        // `mine@bogus`: the original throws the resolver's message.
+        Err(e) => {
+            let message = undriven_lines(&plugin_check::selector_message(e)?);
+            return Some(super::thrown(&message));
+        }
+        Ok(Some(p)) => p,
+        Ok(None) => match find_local(mctx, name, false)? {
             Local::Found(p) => *p,
             Local::Missing => {
                 return Some(fail(
@@ -491,7 +536,9 @@ pub(super) fn show_named(
                     &[SHOW_HINT],
                 ));
             }
-            Local::Ambiguous(message, hint) => return Some(fail(&message, &[hint.as_str()])),
+            Local::Ambiguous(message, hint) => {
+                return Some(fail(&undriven_lines(&message), &[hint.as_str()]));
+            }
         },
     };
     // trackPluginUsed sends an event when telemetry is on.
@@ -606,7 +653,7 @@ fn render_show(
         .collect();
     let dependencies = list_dependencies(mctx, &plugin.id).ok()?;
     let configured = configured(mctx, selector, plugin)?;
-    let clock = Clock::now(host)?;
+    let clock = Clock::local(host, mctx.db)?;
     let updated = parse_iso_ms(&plugin.updated_at)?;
 
     // summarizeResourceTypes
@@ -690,6 +737,9 @@ fn render_show(
 
     let theme = theme();
     let label = format!("{}@{}", plugin.name, version_label(plugin));
+    // Stored text is printed in escaped form.
+    let label = undriven(&label);
+    let rows: Vec<(&str, String)> = rows.iter().map(|(k, v)| (*k, undriven_lines(v))).collect();
     let rows: Vec<(&str, &str)> = rows.iter().map(|(k, v)| (*k, v.as_str())).collect();
     let mut lines = vec![
         render_panel(&theme, &["PLUGIN", &label], &rows),
@@ -697,7 +747,7 @@ fn render_show(
     ];
     let cells: Vec<[String; 3]> = resources
         .iter()
-        .map(|r| [shorten_id(&r.id), r.resource_type.clone(), r.name.clone()])
+        .map(|r| [&shorten_id(&r.id), &r.resource_type, &r.name].map(|cell| undriven(cell)))
         .collect();
     if cells.iter().flatten().any(|c| !narrow(c)) {
         return None;
@@ -736,7 +786,7 @@ fn render_show(
                     trim(constraint).to_owned()
                 };
                 let source = d.source_kind.as_str()?.to_owned();
-                Some([d.name.clone(), constraint, source])
+                Some([&d.name, &constraint, &source].map(|cell| undriven(cell)))
             })
             .collect::<Option<Vec<[String; 3]>>>()?;
         if rows.iter().flatten().any(|c| !narrow(c)) {
@@ -773,73 +823,6 @@ pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     open(ctx.host)?;
     Some(out)
-}
-
-/// `parsePublishCatalogSelector`: org, catalog and account, or `None` where it throws.
-fn parse_publish_catalog(selector: &str) -> Option<(String, String, Option<String>)> {
-    let trimmed = trim(selector);
-    let mut account = None;
-    let mut path = trimmed;
-    if let Some(at) = trimmed.find('@').filter(|&at| at > 0) {
-        let (before, after) = (&trimmed[..at], &trimmed[at + 1..]);
-        if !before.contains('/') && after.contains('/') {
-            account = Some(trim(before).to_string()).filter(|a| !a.is_empty());
-            path = after;
-        }
-    }
-    let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
-    let [org, catalog] = parts[..] else {
-        return None;
-    };
-    Some((
-        trim(org).to_lowercase(),
-        trim(catalog).to_lowercase(),
-        account,
-    ))
-}
-
-/// `plugin catalog register <selector>` (`handlePluginCatalogRegisterCommand`,
-/// `registerPublishCatalog`): a selector either parse rejects, and the `ENOENT` of
-/// `saveCatalogSettings` when the HarnessTap folder does not exist. The original reaches that
-/// write after its telemetry prologue, so a run where the prologue could make the folder (a
-/// TTY, telemetry on) goes to the original, as does every run that registers.
-pub(super) fn catalog_register(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    const INVALID: &str =
-        "Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.";
-    let selector = call.args.first().and_then(Value::as_str)?;
-    // The action parses --format inside its `try` and prints any error with `fail`.
-    if let Err(printed) = output_format(call) {
-        return Some(printed);
-    }
-    let Some((org, catalog, account)) = parse_publish_catalog(selector) else {
-        return Some(fail(INVALID, &[]));
-    };
-    let account = opt_str(call, "account")
-        .map(trim)
-        .filter(|a| !a.is_empty())
-        .map(str::to_string)
-        .or(account);
-    let formatted = match account {
-        Some(account) => format!("{account}@{org}/{catalog}"),
-        None => format!("{org}/{catalog}"),
-    };
-    // registerPublishCatalog parses the formatted selector again.
-    if parse_publish_catalog(&formatted).is_none() {
-        return Some(fail(INVALID, &[]));
-    }
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    let env = |name: &str| ctx.host.var(name);
-    if std::path::Path::new(&dir).symlink_metadata().is_ok()
-        || ctx.host.stdout_is_tty()
-        || telemetry_rs::is_telemetry_enabled(&env, &dir)
-    {
-        return None;
-    }
-    let path = db_rs::paths::posix_join(&[&dir, "config.jsonc"]);
-    Some(fail(
-        &format!("ENOENT: no such file or directory, open '{path}'"),
-        &[],
-    ))
 }
 
 /// `plugin versions <plugin>`.
@@ -892,24 +875,11 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `plugin doctor --list-checks`, and `plugin doctor <name>` for a plugin not in the library;
-/// the checks themselves stay in the original.
+/// `plugin doctor`: `--list-checks` here, the checks of a plugin in [`plugin_check`].
 pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     if !call.opts().get("listChecks").is_some_and(truthy) {
-        strict_format(call)?;
-        // Without a name (or an empty one) the original may prompt for one.
-        let name = first_arg(call).filter(|n| !n.is_empty())?;
-        let db = open(host)?;
-        let env = |n: &str| host.var(n);
-        let mctx = model_ctx(&db, &env);
-        // `getPlugin(name) ?? findLocalPluginBySelector(name)`, then `runPluginDoctor` throws.
-        if get_plugin(&mctx, name).ok()?.is_some()
-            || !matches!(find_local(&mctx, name, false)?, Local::Missing)
-        {
-            return None;
-        }
-        return Some(fail(&format!("Plugin not found: {name}"), &[]));
+        return plugin_check::doctor(call, ctx);
     }
     let json = matches!(strict_format(call)?, Format::Json);
     if !json && !ctx.answers(uncolored()) {
@@ -937,33 +907,146 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `plugin why <target>` with no lockfile in the project and no `--root`: the error. A root
-/// to resolve stays in the original.
+/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form. Hands back
+/// a lockfile that isn't readable YAML.
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let format = strict_format(call)?;
+    let target = first_arg(call)?;
+    if !ctx.answers(uncolored()) {
+        return None;
+    }
     let host = ctx.host;
-    strict_format(call)?;
-    if opt_str(call, "root").is_some_and(|r| !r.is_empty()) || !ctx.answers(uncolored()) {
-        return None;
-    }
+    let db = open(host)?;
+    let env = |n: &str| host.var(n);
+    let mctx = model_ctx(&db, &env);
     let project = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
-    if lockfile_rs::read_lockfile(&project).ok()?.is_some() {
-        return None;
-    }
-    open(host)?;
-    let mut out = Printed::styled();
-    out.stderr.push_str(&format!(
-        "{}\n",
-        render_danger(
-            &theme(),
+    let told = |message: &str, hints: &[String]| {
+        let message = undriven_lines(message);
+        let hints: Vec<String> = hints.iter().map(|hint| undriven(hint)).collect();
+        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+        (!super::reworded(&message)).then(|| fail(&message, &hints))
+    };
+    let lock = match lockfile_rs::read_lockfile(&project) {
+        Ok(lock) => lock,
+        Err(LockError::Invalid(message)) => return told(&message, &[]),
+        Err(_) => return None,
+    };
+    let refused = |message: &str, hints: Option<&[&str]>| {
+        let mut out = Printed::styled();
+        out.stderr
+            .push_str(&format!("{}\n", render_danger(&theme(), message, None, hints)));
+        out.code = 1;
+        Some(out)
+    };
+    let root = opt_str(call, "root").or(lock.as_ref().map(|l| l.root.as_str()));
+    let Some(root) = root.filter(|r| !r.is_empty()) else {
+        return refused(
             "No lockfile found and no --root given.",
-            None,
             Some(&[
                 "ht apply <plugin>",
-                "ht plugin why <target> --root <plugin>"
+                "ht plugin why <target> --root <plugin>",
             ]),
-        )
+        );
+    };
+    let resolution = match resolve_composition(&mctx, &[root.to_owned()], None) {
+        Ok(resolution) => resolution,
+        Err(error) => {
+            return match ApplyError::from(error) {
+                ApplyError::Thrown { message, hints, .. } => told(&message, &hints),
+                ApplyError::Held(_) => None,
+            };
+        }
+    };
+    let (root_shown, target_shown) = (undriven(root), undriven(target));
+    let json = matches!(format, Format::Json);
+    let muted = |text: &str| theme().style(Token::Muted, &undriven(text));
+    let mut out = Printed::styled();
+    if target.contains(':') {
+        let Some(decision) = resolution.decisions.iter().find(|d| d.key == target) else {
+            return refused(
+                &format!("No resolved resource named {target_shown} in {root_shown}."),
+                None,
+            );
+        };
+        let value = serde_json::to_value(decision).ok()?;
+        if json {
+            let mut printed = json!({ "kind": "resource" });
+            let fields = printed.as_object_mut()?;
+            fields.extend(value.as_object()?.clone());
+            fields.insert("root".into(), json!(root));
+            return Some(print_json(&printed));
+        }
+        let winner = &decision.winner;
+        out.log(&undriven(&format!(
+            "{target} \u{2192} {}@{} ({})",
+            winner.plugin_name,
+            winner.plugin_version,
+            value["reason"].as_str()?
+        )));
+        for loser in &decision.losers {
+            out.log(&muted(&format!(
+                "  lost: {}@{} (depth {})",
+                loser.plugin_name, loser.plugin_version, loser.depth
+            )));
+        }
+        return Some(out);
+    }
+    let Some(plugin) = resolution.selected.iter().find(|p| p.name == target) else {
+        return refused(
+            &format!("{target_shown} is not part of the resolved set for {root_shown}."),
+            None,
+        );
+    };
+    let locked = lock.as_ref().is_some_and(|lock| {
+        if plugin.depth == 0.0 {
+            return lock.root == plugin.name;
+        }
+        let same =
+            |e: &lockfile_rs::LockEntry| e.name == plugin.name && e.version == plugin.version;
+        lock.plugins.iter().any(same)
+    });
+    let value = serde_json::to_value(plugin).ok()?;
+    if json {
+        let constraint = |record: &Value| json!({ "requirer": record["requirer"], "constraint": record["constraint"] });
+        let constraints: Vec<Value> = value["constraints"]
+            .as_array()?
+            .iter()
+            .map(constraint)
+            .collect();
+        return Some(print_json(&json!({
+            "kind": "plugin",
+            "name": plugin.name,
+            "version": plugin.version,
+            "depth": value["depth"],
+            "reason": value["reason"],
+            "path": plugin.path,
+            "constraints": constraints,
+            "locked": locked,
+            "root": root,
+        })));
+    }
+    out.log(&format!(
+        "{}  {}",
+        undriven(&format!("{}@{}", plugin.name, plugin.version)),
+        muted(value["reason"].as_str()?)
     ));
-    out.code = 1;
+    out.log(&muted(&format!(
+        "  path: {}",
+        plugin.path.join(" \u{2192} ")
+    )));
+    for record in &plugin.constraints {
+        let wanted = match record.constraint.as_str() {
+            "" => "*",
+            wanted => wanted,
+        };
+        out.log(&muted(&format!(
+            "  {} \u{2192} {} {wanted}",
+            record.requirer, plugin.name
+        )));
+    }
+    if !locked {
+        out.warn("This selection is not in the lockfile. Run `ht apply` to record it.");
+    }
     Some(out)
 }
 
@@ -1007,65 +1090,6 @@ pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return None;
     }
     Some(danger_not_found(name))
-}
-
-/// `plugin diff <left> <right>` (`handlePluginDiffCommand`, `diffPlugins`) when `left` is
-/// neither a package path nor a plugin in the library. A path that exists is handed back.
-pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let left = first_arg(call)?;
-    strict_format(call)?;
-    // isPackagePath: an `.ap.json` envelope or a folder with a plugin.json.
-    if left.to_lowercase().ends_with(".ap.json")
-        || Path::new(&ctx.resolve(left)?).symlink_metadata().is_ok()
-        || !missing(ctx, left, false)?
-    {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {left}"), &[]))
-}
-
-/// `plugin edit <name>` (`handlePluginEditCommand`) for a plugin not in the library, once the
-/// checks before the lookup pass.
-pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let opts = call.opts();
-    let list = |key: &str| opts.get(key).and_then(Value::as_array).map_or(0, Vec::len);
-    let text = |key: &str| opt_str(call, key).filter(|s| !s.is_empty());
-    // handlePluginHideOptions runs instead of the edit.
-    if list("hide") > 0 || list("unhide") > 0 {
-        return None;
-    }
-    let clear = opts.get("clearEnvironment").is_some_and(truthy);
-    // Conflicting options are rendered with renderCliError.
-    if text("environment").is_some() && clear {
-        return None;
-    }
-    let scripting = list("add") > 0
-        || list("remove") > 0
-        || text("apply").is_some()
-        || text("environment").is_some()
-        || clear
-        || opts.get("profile").is_some_and(Value::is_boolean);
-    match opts.get("type") {
-        None | Some(Value::Null) => {}
-        // validatePluginAttachmentType
-        Some(Value::String(t))
-            if scripting
-                && (t.is_empty()
-                    || t == "plugin_pin"
-                    || LISTABLE_RESOURCE_TYPES.contains(&t.as_str())) => {}
-        Some(_) => return None,
-    }
-    // Without a name the original prompts, or says it is missing; an empty one is missing.
-    let name = first_arg(call).filter(|n| !n.is_empty())?;
-    // The action opens the database, then parses --format inside its `try`.
-    if let Err(printed) = output_format(call) {
-        open(ctx.host)?;
-        return Some(printed);
-    }
-    if !missing(ctx, name, false)? {
-        return None;
-    }
-    Some(fail(&format!("Plugin not found: {name}"), &[]))
 }
 
 /// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup

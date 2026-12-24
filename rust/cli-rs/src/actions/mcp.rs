@@ -111,6 +111,12 @@ pub(super) fn visible(text: &str) -> String {
     })
 }
 
+/// [`undriven`] line by line, for a message that has line breaks of its own.
+pub(crate) fn undriven_lines(text: &str) -> String {
+    let lines: Vec<String> = text.split('\n').map(undriven).collect();
+    lines.join("\n")
+}
+
 /// Whether registry text can go in a command to paste, in any shell: only characters that need
 /// no quotes. What `shellQuote` quotes is not safe everywhere (`$`, a backtick and `!` in a POSIX
 /// shell, `%` in cmd, `\"` and smart quotes in PowerShell).
