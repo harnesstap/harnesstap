@@ -214,7 +214,9 @@ pub fn plan_origins(ctx: &Ctx, name: Option<&str>) -> Result<Option<OriginPlan>>
 
 /// `catalogErrorMessage` and `applyErrorMessage`: `doing` is what needs an account.
 fn catalog_error(message: &str, doing: &str) -> String {
-    if message.contains("401") && !message.to_lowercase().contains("sign in") {
+    // The status, not a number that holds it, such as a port.
+    let mut numbers = message.split(|c: char| !c.is_ascii_alphanumeric());
+    if numbers.any(|n| n == "401") && !message.to_lowercase().contains("sign in") {
         return format!("{message}; sign in required to {doing} this catalog plugin");
     }
     message.to_owned()

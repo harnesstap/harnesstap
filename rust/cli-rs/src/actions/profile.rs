@@ -35,8 +35,7 @@ use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
 use serde_json::{Value, json};
 use serializers_rs::global_profile_drift::{
-    DriftChange, GlobalDrift, MissingRow, check_home_scan_records_nothing, live_plugins_in_home,
-    load_global_drift, missing_harness_rows,
+    DriftChange, GlobalDrift, MissingRow, load_global_drift, missing_harness_rows,
 };
 use serializers_rs::materialize::ConflictPolicy;
 use serializers_rs::profile_apply::{
@@ -48,7 +47,7 @@ use super::apply::on_conflict_error;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
-use super::mcp::{undriven, undriven_lines};
+use super::mcp::{shell_safe, undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::plugin::{Local, filter_local, find_local, show_named, strict_format, version_label};
 use super::plugin_pull::pull_profile;
@@ -144,6 +143,9 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         None,
         "No profile plugins found.",
     ));
+    if let Some(remote) = remote {
+        remote.print(ctx, &mut out, Some(profiles.len()));
+    }
     Some(out)
 }
 
@@ -236,16 +238,12 @@ pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     use_or_switch(call, ctx, false)
 }
 
-/// `profile status`, human output. Nothing is written: a full status that would record what it
-/// finds in HOME is handed back.
+/// `profile status`, human output. Nothing is written.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let full = opt_str(call, "depth") != Some("fast");
     // --format is parsed before the `try`; JSON prints the whole status payload, not ported.
-    if matches!(output_format(call).ok()?, Format::Json)
-        || opt_str(call, "project").is_some()
-        || status_not_ported(call, ctx, full)
-    {
+    if matches!(output_format(call).ok()?, Format::Json) || opt_str(call, "project").is_some() {
         return None;
     }
     let mut out = Printed::styled();
@@ -259,7 +257,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let harness = opt_str(call, "harness");
     let drift = load_global_drift(&mctx, harness, &host.cwd()?, &mut warnings).ok()?;
     let missing = if full {
-        check_home_scan_records_nothing(&mctx, &drift).ok()?;
         missing_harness_rows(&mctx, &drift).ok()?
     } else {
         Vec::new()
@@ -353,27 +350,6 @@ fn print_change(out: &mut Printed, change: &DriftChange) {
         Some("owned_modified") => format!("  {}   you changed it", change.path),
         Some(_) => format!("  {}   not made by HarnessTap", change.path),
     });
-}
-
-/// Whether `detectGlobalProfileStatus` may print or read what is not ported, whatever the
-/// active profile: `HARNESSTAP_STATUS_CACHE_DEBUG`, `--no-color` with `FORCE_COLOR` (it sets
-/// NO_COLOR, and the status worker thread then warns about FORCE_COLOR), and at `full` depth
-/// Claude Code's and Cursor's plugins, Cursor's user data and its own skills, which may print a
-/// collision warning.
-pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> bool {
-    let host = ctx.host;
-    if host.var("HARNESSTAP_STATUS_CACHE_DEBUG").as_deref() == Some("1") {
-        return true;
-    }
-    if call.opts_with_globals().get("color") == Some(&Value::Bool(false))
-        && matches!(
-            host.var("FORCE_COLOR").as_deref(),
-            Some("" | "1" | "2" | "3" | "true")
-        )
-    {
-        return true;
-    }
-    full && live_plugins_in_home(&resolve_home_root(ctx))
 }
 
 /// `profile preview [name]` (`previewProfileApply`) for a profile the library does not hold, or
@@ -528,6 +504,22 @@ struct Pulled<'a> {
     source: &'a str,
 }
 
+/// The answer to a run that pulled its profile and could not go on.
+fn not_applied(pulled: &Pulled, switch: bool) -> Printed {
+    let name = undriven(pulled.plugin_name);
+    let message = format!(
+        "Pulled profile {name} from {}, but did not apply it.",
+        undriven(pulled.source)
+    );
+    let verb = if switch { "switch" } else { "use" };
+    let next = format!("Run it again: ht profile {verb} {name}");
+    let hints: Vec<&str> = Some(next.as_str())
+        .filter(|_| shell_safe(pulled.plugin_name))
+        .into_iter()
+        .collect();
+    fail(&message, &hints)
+}
+
 /// `pullCommand` (`src/services/profile-use-target.ts`).
 fn pull_command(selector: &str) -> String {
     if selector.chars().any(emit_rs::js::is_space) {
@@ -592,7 +584,10 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
                         plugin_name: &profile.name,
                         source: &source,
                     };
-                    return use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
+                    let used =
+                        use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
+                    // The library holds it from here on: a run this port cannot finish says so.
+                    return used.or_else(|| Some(not_applied(&pulled, switch)));
                 }
                 Err((step, refusal)) => {
                     hints = refusal.hints.iter().map(|h| undriven_lines(h)).collect();
@@ -623,7 +618,7 @@ fn sync_before_switch(
     out: &mut Printed,
 ) -> Option<bool> {
     // The full status also reads Claude Code's installed plugins, and throws on odd records.
-    if status_not_ported(call, ctx, false) || !claude_installs_readable(&resolve_home_root(ctx)) {
+    if !claude_installs_readable(&resolve_home_root(ctx)) {
         return None;
     }
     let mut warnings = Vec::new();

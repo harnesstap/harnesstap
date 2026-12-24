@@ -266,7 +266,8 @@ fn a_missing_profile_is_pulled_before_it_is_used() {
     .expect("answered");
     assert_eq!(out.2, 0, "{out:?}");
     assert!(
-        out.0.contains("Pulled profile solo from acme/tools/solo\n"),
+        out.0
+            .contains("Pulled profile solo from acme/tools/solo@1.4.0\n"),
         "{out:?}"
     );
     assert!(
@@ -277,7 +278,7 @@ fn a_missing_profile_is_pulled_before_it_is_used() {
     );
     let out = cli(&mut home, &["profile", "use", "acme/tools/gone@1.4.0"]).expect("answered");
     assert!(
-        out.2 == 1 && out.1.contains("pulling acme/tools/gone failed"),
+        out.2 == 1 && out.1.contains("pulling acme/tools/gone@1.4.0 failed"),
         "{out:?}"
     );
 }
@@ -297,4 +298,59 @@ fn apply_installs_the_plugin_it_names() {
         home.dir.join(".claude/skills/a/SKILL.md").exists(),
         "{out:?}"
     );
+}
+
+/// The files called SKILL.md under `folder`.
+fn skills(folder: &std::path::Path) -> usize {
+    let entries = std::fs::read_dir(folder).unwrap().flatten();
+    entries
+        .map(|entry| match entry.file_type().unwrap().is_dir() {
+            true => skills(&entry.path()),
+            false => usize::from(entry.file_name() == "SKILL.md"),
+        })
+        .sum()
+}
+
+#[test]
+fn an_apply_that_is_handed_back_leaves_nothing_of_what_it_installed() {
+    let stub = json!({ package_url("solo"): package("solo", json!({}), json!({})) });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let args = ["apply", "acme/tools/solo@1.4.0", "--harness", "claude-code"];
+    assert!(cli(&mut home, &[&args[..], &["--explain"]].concat()).is_none());
+    assert_eq!(requests(&seen), [package_url("solo")]);
+    assert_eq!(plugins(&home), json!([]));
+    assert_eq!(skills(&home.dir), 0);
+    // The same install, answered, keeps them: the check above looks in the right place.
+    assert!(cli(&mut home, &args).is_some());
+    assert!(skills(&home.dir) > 1);
+}
+
+#[test]
+fn a_pulled_profile_that_cannot_be_applied_here_says_so() {
+    let pinned = json!({ "name": "linter@market", "constraint": "*", "source": "marketplace" });
+    let needs = json!({ "extensions": { "com.harnesstap": { "dependencies": [pinned] } } });
+    let stub = json!({ package_url("solo"): package("solo", needs, json!({})) });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let args = ["profile", "use", "acme/tools/solo@1.4.0", "--harness"];
+    let args = [&args[..], &["claude-code"]].concat();
+    let out = cli(&mut home, &args).expect("answered: the library has changed");
+    assert!(
+        out.2 == 1
+            && out
+                .1
+                .contains("Pulled profile solo from acme/tools/solo@1.4.0, but")
+            && out.1.contains("ht profile use solo"),
+        "{out:?}"
+    );
+    assert_eq!(plugins(&home).as_array().unwrap().len(), 1);
+    assert_eq!(requests(&seen), [package_url("solo")]);
+    // Asked again, it is a profile of the library: nothing is pulled.
+    assert!(
+        cli(
+            &mut home,
+            &["profile", "use", "solo", "--harness", "claude-code"]
+        )
+        .is_none()
+    );
+    assert_eq!(requests(&seen).len(), 1);
 }

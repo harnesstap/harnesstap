@@ -219,3 +219,17 @@ Decision: Files a user commits, the lockfile, exit codes, `--format json` keys a
 Consequences: The differences decided before are in ADR-020 to ADR-032. The others:
 - Live file routes (file diff, restore, commit of a whole file): a path that leaves the home or project folder, links followed, is refused. A restore writes the bytes of a file kept as base64.
 - Profile stash: an entry is saved before any file is removed, and is dropped only once its files are back. Shared configuration files, files that are not UTF-8 text and files outside the home folder stay in place. `--dry-run` writes nothing, `stash pop` included. A pop leaves the other entries as they are in the file. A stash file that does not parse is an error for the commands that would rewrite it; `stash list` shows nothing.
+- A command stops at the first plugin the catalog cannot give, and does not ask for the next ones.
+- A failed lookup keeps its own reason, also when the reason or the name holds words such as `fatal:`.
+- A base URL that no request can be sent to (not a URL, another scheme, credentials in it) is refused at once: "Not a URL a request can be sent to". There are no retries.
+- A request to this machine never goes through a proxy.
+- A catalog row whose organization, catalog, name or version is missing or is not a plain name is left out. An optional field of the wrong type is ignored. Rows with an unreadable date come last.
+- Control and invisible characters in names and server text are shown escaped.
+- Several plugins of the same name are an error that lists them, on a terminal too.
+- `pull` stops at 200 dependencies and a catalog list at 100 pages. `--as` renames only the plugin asked for, and is refused when the name is taken.
+- `apply` names the dependencies it fetched.
+- `profile use` and `profile switch` of a profile they just pulled end with an error when Rust cannot apply it yet: the profile is in the library, and the next run applies it.
+- `publish` checks the package before it cuts a version: a package that is refused leaves the plugin as it was. `publish plan` follows its own `--format` and `--account`. An empty slug is refused.
+- `update` leaves a resource that another plugin holds as it is, and does not ask whether to keep plugins up to date.
+- An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
+- Network commands send no telemetry event of their own.

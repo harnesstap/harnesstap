@@ -273,6 +273,18 @@ pub(crate) fn parse_request(
 /// An expected file: its path as `generateFiles` gives it, and its text.
 type ExpectedFile = (String, String);
 
+/// The part of a shared config that holds one resource, the whole text for other types. `None`
+/// when it cannot be cut.
+pub(crate) fn scope_to_resource(content: &str, kind: &str, name: &str) -> Option<String> {
+    match kind {
+        "mcp_server" => scope_mcp_config_to_server(content, name),
+        "permission" => scope_to_permission(content, name),
+        "hook" => scope_to_hook(content, name),
+        "env_var" => scope_to_env_var(content, name),
+        _ => Some(content.to_owned()),
+    }
+}
+
 /// `applyResourceScope`: the expected and current text cut down to the resource when the file
 /// is a shared MCP or host config. When either cannot be cut, both stay whole.
 fn apply_resource_scope(
@@ -285,12 +297,7 @@ fn apply_resource_scope(
 ) -> (String, Option<String>) {
     let mcp = kind == "mcp_server" && is_mcp_config_path(relative, root);
     let host = HOST_CONFIG_DIFF_TYPES.contains(&kind) && is_mergeable_host_config_path(relative);
-    let scope = |content: &str| match kind {
-        _ if mcp => scope_mcp_config_to_server(content, name),
-        "permission" => scope_to_permission(content, name),
-        "hook" => scope_to_hook(content, name),
-        _ => scope_to_env_var(content, name),
-    };
+    let scope = |content: &str| scope_to_resource(content, kind, name);
     let scoped = || {
         let current = match &current {
             Some(current) => Some(scope(current)?),
@@ -367,6 +374,22 @@ fn scope_to_permission(content: &str, name: &str) -> Option<String> {
     fragment(&json!({"permissions": {}}))
 }
 
+fn wrap_hooks(document: &Value) -> String {
+    emit_rs::json::stringify(&json!({"hooks": document}), "")
+}
+
+/// `hookResourcesFromContent`: the hooks of a settings file, or of a bare hooks object.
+pub(crate) fn hooks_in(
+    content: &str,
+    document: &Value,
+) -> Vec<apm_rs::hook_serialization::HookResource> {
+    let hooks = parse_hooks_json_content(content, "");
+    if hooks.is_empty() {
+        return parse_hooks_json_content(&wrap_hooks(document), "");
+    }
+    hooks
+}
+
 /// `scopeToHook` (`host-config-resource-detail.ts`), on `hookResourcesFromContent`.
 fn scope_to_hook(content: &str, name: &str) -> Option<String> {
     if parse_json_object(content)?.is_none() {
@@ -380,14 +403,10 @@ fn scope_to_hook(content: &str, name: &str) -> Option<String> {
     // `parseHooksJsonContent` reads with `serde_json`, which refuses some of what `JSON.parse`
     // reads (a lone surrogate escape, a number past `f64`, deep nesting).
     let document = serde_json::from_str::<Value>(content).ok()?;
-    let mut hooks = parse_hooks_json_content(content, "");
-    if hooks.is_empty() {
-        let wrapped = emit_rs::json::stringify(&json!({"hooks": document}), "");
-        // The wrap adds a level: `None` where `serde_json` now refuses the nesting, instead of
-        // reading it as no hooks.
-        serde_json::from_str::<Value>(&wrapped).ok()?;
-        hooks = parse_hooks_json_content(&wrapped, "");
-    }
+    // The wrap adds a level: `None` where `serde_json` now refuses the nesting, instead of
+    // reading it as no hooks.
+    serde_json::from_str::<Value>(&wrap_hooks(&document)).ok()?;
+    let hooks = hooks_in(content, &document);
     let needle = name.to_ascii_lowercase();
     let Some(hook) = hooks.iter().find(|h| h.name.to_lowercase() == needle) else {
         return fragment(&json!({"hooks": {}}));

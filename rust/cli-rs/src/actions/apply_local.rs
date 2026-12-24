@@ -415,15 +415,30 @@ pub(super) fn apply_local(
         let env = |name: &str| host.var(name);
         let mctx = model_ctx(db, &env);
         let tx = db.conn.unchecked_transaction().ok()?;
+        // `apply` has no `--account` or `--base-url`.
+        let mut catalog = Installer::new(ctx, &mctx);
         // Every answered run commits: the original writes as it goes, its errors included.
         let printed = match selectors {
-            Selectors::Given(selectors) => {
-                run(ctx, &mctx, out, root, selectors, opts, &identity, &cwd)?
+            Selectors::Given(selectors) => run(
+                ctx,
+                &mut catalog,
+                out,
+                root,
+                selectors,
+                opts,
+                &identity,
+                &cwd,
+            ),
+            Selectors::Manifest => {
+                from_manifest(ctx, &mut catalog, out, root, opts, &identity, &cwd)
             }
-            Selectors::Manifest => from_manifest(ctx, &mctx, out, root, opts, &identity, &cwd)?,
         };
-        tx.commit().ok()?;
-        Some(printed)
+        let printed = printed.filter(|_| tx.commit().is_ok());
+        if printed.is_none() {
+            // The rows of what was installed are rolled back: its files go too.
+            catalog.undo();
+        }
+        printed
     })
 }
 
@@ -432,13 +447,14 @@ pub(super) fn apply_local(
 /// version flags, then apply what it yields.
 fn from_manifest(
     ctx: &Ctx,
-    mctx: &models_rs::Ctx,
+    catalog: &mut Installer,
     mut out: Printed,
     root: &str,
     opts: &Opts,
     identity: &Identity,
     cwd: &str,
 ) -> Option<Printed> {
+    let mctx = catalog.mctx;
     // The dependency graph reads the lock (not with `--update`); a lock it cannot read throws
     // Node's `EISDIR`/`EACCES` texts, which differ from Rust's, and reaches `fail` below as a
     // plain error. Hand those back.
@@ -488,13 +504,13 @@ fn from_manifest(
             1,
         ));
     }
-    run(ctx, mctx, out, root, &selectors, opts, identity, cwd)
+    run(ctx, catalog, out, root, &selectors, opts, identity, cwd)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn run(
     ctx: &Ctx,
-    mctx: &models_rs::Ctx,
+    catalog: &mut Installer,
     mut out: Printed,
     root: &str,
     selectors: &[String],
@@ -502,6 +518,7 @@ fn run(
     identity: &Identity,
     cwd: &str,
 ) -> Option<Printed> {
+    let mctx = catalog.mctx;
     let host = ctx.host;
     let env = |name: &str| host.var(name);
     let json = matches!(opts.format, Format::Json);
@@ -520,15 +537,18 @@ fn run(
         .filter(|l| lock_is_usable(l, first))
         .map(|l| locked_versions_from(l).into_iter().collect());
 
-    // `apply` has no `--account` or `--base-url`.
-    let mut catalog = Installer::new(ctx, mctx);
-    let roots =
-        match resolve_apply_root_selectors(mctx, selectors, false, Some(&mut catalog), Some(cwd)) {
-            // The explanation (not ported) is printed once the roots resolve.
-            Ok(_) if opts.explain => return None,
-            Ok(roots) => roots,
-            Err(e) => return reported(out, e),
-        };
+    let roots = match resolve_apply_root_selectors(
+        mctx,
+        selectors,
+        false,
+        Some(&mut *catalog),
+        Some(cwd),
+    ) {
+        // The explanation (not ported) is printed once the roots resolve.
+        Ok(_) if opts.explain => return None,
+        Ok(roots) => roots,
+        Err(e) => return reported(out, e),
+    };
     if let Err(message) = catalog.dependencies(&roots.root_plugin_ids) {
         return Some(failed(out, &message, &[], 1));
     }
