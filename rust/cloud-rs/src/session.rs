@@ -115,6 +115,10 @@ impl<'a> Session<'a> {
         &self.account
     }
 
+    pub fn run(&self) -> &Run<'a> {
+        &self.run
+    }
+
     /// `listOrgs`.
     pub fn orgs(&mut self) -> Result<Vec<Value>, String> {
         let body = self.read("/api/me/orgs", "listOrgs")?;
