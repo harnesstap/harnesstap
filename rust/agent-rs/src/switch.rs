@@ -146,6 +146,15 @@ pub(crate) fn in_progress(ctx: &Ctx) -> bool {
     locked(&ctx.state.switches.0).active.is_some()
 }
 
+/// The sidecar is about to stop: the running switch, if any, ends before its next step.
+pub fn stop(ctx: &Ctx) {
+    let mut inner = locked(&ctx.state.switches.0);
+    let active = inner.active.clone();
+    for session in &mut inner.sessions {
+        session.cancel_requested |= active.as_deref() == Some(session.id.as_str());
+    }
+}
+
 /// Sends the events of the switch `id` to `subscriber`: those so far, then each new one until the
 /// `result` event. `false` when there is no such switch.
 pub fn subscribe(ctx: &Ctx, id: &str, subscriber: Subscriber) -> bool {
