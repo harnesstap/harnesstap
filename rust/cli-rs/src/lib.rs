@@ -161,7 +161,7 @@ pub fn ensure_error_prefix(message: &str) -> String {
 }
 
 /// `fail(message, { hint })` (`src/cli/shared.ts`) with exit code 1.
-fn fail(message: &str, hint: &str) -> Outcome {
+pub fn fail(message: &str, hint: &str) -> Outcome {
     let error = ensure_error_prefix(message);
     let mut stderr = format!("{error}\n");
     if !hint.trim_matches(is_js_space).is_empty() && ensure_error_prefix(hint) != error {
@@ -422,7 +422,7 @@ pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -
 
 /// Whether these are the arguments of `__complete` for a shell other than zsh and fish. It is
 /// never handed back: it gets no candidate instead (ADR-025).
-pub fn completes_for_bash(args: &[String]) -> bool {
+fn completes_for_bash(args: &[String]) -> bool {
     let Some(at) = first_positional_index(args).filter(|&i| args[i] == "__complete") else {
         return false;
     };
