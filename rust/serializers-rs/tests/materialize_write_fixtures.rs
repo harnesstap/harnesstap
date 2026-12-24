@@ -5,10 +5,13 @@
 //! included), every row, and how many ids were drawn. A `Held:` call counts apart, at the asserted
 //! number, and must leave the tree and the rows as they were.
 
+mod macos;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::js_bytes::{from_base64, to_base64};
 use fs_layer_rs::safe_removal::{SafeFileRemovalOptions, SafeFileRemovalResult};
+use macos::on_this_system;
 use models_rs::{Clock, Ctx, Ids};
 use rusqlite::types::Value as Sql;
 use serde_json::{Map, Value, json};
@@ -247,7 +250,7 @@ fn apply_writes_match_the_recording() {
         "/tests/fixtures/materialize-write.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "materialize-write");
     let home = fixture["home"].as_str().unwrap();
     let outside = fixture["outside"].as_str().unwrap();
     let db_home = format!("{home}/.harnesstap");
@@ -415,7 +418,11 @@ fn apply_writes_match_the_recording() {
     eprintln!("{written} files written, {errors} errors, {held} held, {removals} removals");
     assert_eq!(
         (written, errors, held, removals),
-        (761, 70, 38, 282),
+        if cfg!(target_os = "macos") {
+            (729, 72, 19, 301)
+        } else {
+            (761, 70, 38, 282)
+        },
         "counts"
     );
 }

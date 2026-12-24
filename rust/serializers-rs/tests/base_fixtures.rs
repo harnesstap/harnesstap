@@ -3,7 +3,10 @@
 //! compare as is; results compare as `JSON.stringify` prints them, errors as
 //! `${name}: ${message}`.
 
+mod macos;
+
 use frontmatter_rs::JsValue;
+use macos::on_this_system;
 use serde_json::{Value, json};
 use serializers_rs::base::{BaseSerializer, SerializeOptions, SerializerTarget};
 use serializers_rs::js::{self, js_from_json};
@@ -185,7 +188,7 @@ fn replays_the_recorded_base_serializer_calls() {
         "/tests/fixtures/base-serializer.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "base-serializer");
     let home = s(&fixture["home"]).to_owned();
     // `resolve` and `relative` read the working folder, as in the recording.
     let cwd = s(&fixture["cwd"]);

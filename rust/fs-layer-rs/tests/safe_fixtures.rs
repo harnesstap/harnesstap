@@ -700,6 +700,11 @@ fn safe_removal_matches_the_original() {
     let mut failures = Vec::new();
     let mut count = 0;
     for scenario in fixture["scenarios"].as_array().unwrap() {
+        // Its second disk is `/dev/shm`, which macOS does not have.
+        if cfg!(target_os = "macos") && scenario["name"] == "another filesystem" {
+            eprintln!("skipped on macOS: {}", scenario["name"]);
+            continue;
+        }
         let _ = fs::remove_dir_all(&home);
         let _ = fs::remove_dir_all(XDEV);
         fs::create_dir_all(&ht).unwrap();
@@ -769,5 +774,6 @@ fn safe_removal_matches_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!(count, 1350);
+    let skipped = if cfg!(target_os = "macos") { 10 } else { 0 };
+    assert_eq!(count + skipped, 1350);
 }
