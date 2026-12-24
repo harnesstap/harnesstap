@@ -3,6 +3,8 @@
 //! by tests/make-native-root-fixtures.mjs: each case's home is rebuilt at its
 //! recorded path and removed after.
 
+mod common;
+
 use host_plugins_rs::install_root::resolve_native_install_root;
 use serde_json::{Value, json};
 use std::fs;
@@ -55,6 +57,9 @@ fn recorded_message(e: &str) -> &str {
 
 #[test]
 fn replays_resolve_native_install_root() {
+    if !common::case_sensitive("ht-native_root") {
+        return;
+    }
     let fixture: Value = serde_json::from_str(include_str!("fixtures/native-root.json")).unwrap();
     let cwd = fixture["cwd"].as_str().unwrap();
     let cases = fixture["cases"].as_array().unwrap();
