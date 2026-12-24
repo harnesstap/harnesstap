@@ -162,6 +162,15 @@ pub(crate) fn ls_remote(env: &dyn Env, url: &str) -> Output {
     )
 }
 
+/// The tags of a repository, `git ls-remote --tags`.
+pub(crate) fn ls_remote_tags(env: &dyn Env, url: &str) -> Output {
+    if let Err(message) = check_url(url) {
+        return Output::failed(&message);
+    }
+    let args = ["ls-remote", "--tags", "--", url];
+    git(env, Some(url), &args, LS_REMOTE_LIMIT)
+}
+
 /// git in the folder `dir`, which reads the disk only.
 pub(crate) fn in_dir(env: &dyn Env, dir: &str, args: &[&str]) -> Output {
     let mut all = vec!["-C", dir];

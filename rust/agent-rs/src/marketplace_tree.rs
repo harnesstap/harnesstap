@@ -146,14 +146,14 @@ fn preview_target(root: &str, plugin: &str) -> Preview {
         .map(|path| contained_relative_dir(root, path));
     match local {
         Some(Some(dir)) => Preview::Dir(dir),
-        _ if source.has_url => Preview::Remote,
+        _ if source.url.is_some() => Preview::Remote,
         Some(None) => Preview::Missing,
         None => by_name(Preview::Remote),
     }
 }
 
 /// Whether `path`, links followed, is inside `root` and not under a `.git` folder of it.
-fn inside(root: &str, path: &str) -> bool {
+pub(crate) fn inside(root: &str, path: &str) -> bool {
     let (Ok(root), Ok(path)) = (std::fs::canonicalize(root), std::fs::canonicalize(path)) else {
         return false;
     };
