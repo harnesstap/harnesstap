@@ -3,11 +3,6 @@
 //! `src/services/marketplace-plugin-tree.ts` and `listPluginsFromMarketplaceRoot` of
 //! `src/services/marketplace-catalog.ts`, names only). Reads only.
 //!
-//! Held (`None`): a marketplace whose stored catalog is missing, stale or not indexed (the
-//! original refreshes it, git over the network), a content root the original resolves against
-//! its own working folder, a plugin name holding U+FFFD, a manifest nested too deep, a folder or
-//! file that cannot be read, and a HOME that is not absolute.
-//!
 //! Only what is inside the marketplace folder, `.git` aside, is shown: anything else is not
 //! found.
 
@@ -20,49 +15,13 @@ use serde_json::{Map, Value, json};
 use crate::auth::require_agent_bearer_auth;
 use crate::health::resolve_home_root_in;
 use crate::marketplaces::{
-    CURSOR_PUBLIC_MARKETPLACE, MANIFEST_PATHS, Visible, bad_request, content_root,
-    fresh_catalog_plugins, has_dot_segment, list_visible_marketplaces,
+    CURSOR_PUBLIC_MARKETPLACE, MANIFEST_PATHS, bad_request, content_root, has_dot_segment,
+    visible_marketplace,
 };
 use crate::plugin_resource_show::{
     is_relative_plugin_source_path, parse_marketplace_plugin_source,
 };
-use crate::{Ctx, Request, Response, Target};
-
-/// `WELL_KNOWN_CLAUDE_MARKETPLACES` (`src/services/builtin-marketplaces.ts`), the names: the
-/// original fetches their catalog.
-const WELL_KNOWN: &[&str] = &[
-    "claude-plugins-official",
-    "karpathy-skills",
-    "addy-agent-skills",
-    "agentic-awesome-skills",
-    "cc-dev-tools",
-    "claude-code-workflows",
-    "claude-orchestration",
-    "ecc",
-    "fullstack-dev-skills",
-    "impeccable",
-    "llm-council",
-    "mempalace",
-    "slidev-plugins",
-    "thedotmack",
-    "ui-ux-pro-max-skill",
-];
-
-/// `Object.prototype`'s keys, which the original finds in that table too.
-const OBJECT_KEYS: [&str; 12] = [
-    "__defineGetter__",
-    "__defineSetter__",
-    "__lookupGetter__",
-    "__lookupSetter__",
-    "__proto__",
-    "constructor",
-    "hasOwnProperty",
-    "isPrototypeOf",
-    "propertyIsEnumerable",
-    "toLocaleString",
-    "toString",
-    "valueOf",
-];
+use crate::{Ctx, Request, Response, Target, marketplace_catalog};
 
 /// `TREE_PATH`: the marketplace and the plugin, still encoded.
 pub(crate) fn tree_segments(pathname: &str) -> Option<(&str, &str)> {
@@ -92,18 +51,15 @@ fn non_empty<'a>(entry: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     entry.get(key)?.as_str().filter(|s| !s.is_empty())
 }
 
-/// A manifest parsed: `Err(())` holds, `Ok(None)` when it cannot be read as JSON.
-fn manifest(path: &str) -> Result<Option<Value>, ()> {
+/// A manifest parsed, `None` when it cannot be read as JSON.
+fn manifest(path: &str) -> Option<Value> {
     if !Path::new(path).is_file() {
-        return Ok(None);
+        return None;
     }
-    let Ok(bytes) = std::fs::read(path) else {
-        return Ok(None);
-    };
-    match js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)).ok_or(())? {
-        Ok(parsed) => parsed.to_value().map(Some).ok_or(()),
-        Err(_) => Ok(None),
-    }
+    let bytes = std::fs::read(path).ok()?;
+    js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?
+        .ok()?
+        .to_value()
 }
 
 /// `plugins` of a manifest, `[]` when it lists none.
@@ -115,64 +71,6 @@ fn listed(manifest: Option<Value>) -> Vec<Value> {
         },
         _ => Vec::new(),
     }
-}
-
-/// `sourcePathLeavesMarketplace(resolveSourcePath(entry))`.
-fn source_leaves_marketplace(entry: &Map<String, Value>) -> bool {
-    let non_blank = |value: Option<&Value>| {
-        value
-            .and_then(Value::as_str)
-            .filter(|s| !trim(s).is_empty())
-            .map(str::to_owned)
-    };
-    let source = match entry.get("source") {
-        Some(Value::Object(source)) => non_blank(source.get("path")),
-        other => non_blank(other),
-    };
-    source
-        .or_else(|| non_blank(entry.get("path")))
-        .is_some_and(|path| trim(&path).split(['/', '\\']).any(|part| part == ".."))
-}
-
-/// The names `listPluginsFromMarketplaceRoot` lists. `None` holds.
-fn names_from_root(root: &str, platforms: &[String]) -> Option<Vec<String>> {
-    let has = |platform: &str| platforms.iter().any(|p| p == platform);
-    let mut names = Vec::new();
-    for relative in MANIFEST_PATHS {
-        let path = join(&[root, relative]);
-        if !Path::new(&path).exists() {
-            continue;
-        }
-        // `resolveManifests`: the one at the root has the flavor of the registered platforms.
-        let cursor = match relative {
-            ".cursor-plugin/marketplace.json" => true,
-            "marketplace.json" if has("claude-code") || has("copilot-cli") => false,
-            "marketplace.json" if has("cursor") => true,
-            "marketplace.json" => continue,
-            _ => false,
-        };
-        let Some(raw) = manifest(&path).ok()? else {
-            // One manifest that does not parse fails the whole catalog.
-            return Some(Vec::new());
-        };
-        for entry in listed(Some(raw)) {
-            let Value::Object(entry) = entry else {
-                continue;
-            };
-            let from_path = || {
-                non_empty(&entry, "path")
-                    .filter(|_| cursor)
-                    .map(basename)
-                    .filter(|name| !name.is_empty())
-            };
-            if let Some(name) = non_empty(&entry, "name").or_else(from_path)
-                && !source_leaves_marketplace(&entry)
-            {
-                names.push(name.to_owned());
-            }
-        }
-    }
-    Some(names)
 }
 
 /// `containedRelativeDir`.
@@ -188,24 +86,19 @@ fn contained_relative_dir(root: &str, source_path: &str) -> Option<String> {
     Some(join(&[root, relative])).filter(|dir| is_dir(dir))
 }
 
-/// `resolvePluginDirectory`. `None` holds: the folder cannot be listed.
-fn resolve_plugin_directory(root: &str, plugin: &str) -> Option<Option<String>> {
+/// `resolvePluginDirectory`.
+fn resolve_plugin_directory(root: &str, plugin: &str) -> Option<String> {
     for dir in [join(&[root, "plugins", plugin]), join(&[root, plugin])] {
         if is_dir(&dir) {
-            return Some(Some(dir));
+            return Some(dir);
         }
     }
-    if !is_dir(root) {
-        return Some(None);
-    }
-    Some(
-        read_dir(root)
-            .ok()?
-            .iter()
-            .filter(|entry| entry.is_dir && entry.name != ".git")
-            .map(|entry| join(&[root, &entry.name, plugin]))
-            .find(|dir| is_dir(dir)),
-    )
+    read_dir(root)
+        .ok()?
+        .iter()
+        .filter(|entry| entry.is_dir && entry.name != ".git")
+        .map(|entry| join(&[root, &entry.name, plugin]))
+        .find(|dir| is_dir(dir))
 }
 
 /// `MarketplacePreviewTarget`.
@@ -226,20 +119,19 @@ fn entry_name(entry: &Value) -> Option<String> {
     (!name.is_empty()).then(|| name.to_owned())
 }
 
-/// `resolvePreviewTarget`. `None` holds.
-fn preview_target(root: &str, plugin: &str) -> Option<Preview> {
+/// `resolvePreviewTarget`.
+fn preview_target(root: &str, plugin: &str) -> Preview {
     // `readMarketplaceManifest`: the first manifest that exists, parsed or not.
     let entries = match MANIFEST_PATHS
         .iter()
         .map(|relative| join(&[root, relative]))
         .find(|path| Path::new(path).exists())
     {
-        Some(path) => listed(manifest(&path).ok()?),
+        Some(path) => listed(manifest(&path)),
         None => Vec::new(),
     };
-    let by_name = |otherwise: Preview| {
-        Some(resolve_plugin_directory(root, plugin)?.map_or(otherwise, Preview::Dir))
-    };
+    let by_name =
+        |otherwise: Preview| resolve_plugin_directory(root, plugin).map_or(otherwise, Preview::Dir);
     let Some(entry) = entries
         .iter()
         .find(|entry| entry_name(entry).as_deref() == Some(plugin))
@@ -253,9 +145,9 @@ fn preview_target(root: &str, plugin: &str) -> Option<Preview> {
         .as_deref()
         .map(|path| contained_relative_dir(root, path));
     match local {
-        Some(Some(dir)) => Some(Preview::Dir(dir)),
-        _ if source.has_url => Some(Preview::Remote),
-        Some(None) => Some(Preview::Missing),
+        Some(Some(dir)) => Preview::Dir(dir),
+        _ if source.has_url => Preview::Remote,
+        Some(None) => Preview::Missing,
         None => by_name(Preview::Remote),
     }
 }
@@ -272,32 +164,31 @@ fn inside(root: &str, path: &str) -> bool {
     })
 }
 
-/// `collectFiles`. `None` holds: a folder that cannot be listed.
-fn collect_files(dir: &str, prefix: &str, files: &mut Vec<String>) -> Option<()> {
-    for entry in read_dir(dir).ok()? {
+/// `collectFiles`. A folder that cannot be listed shows no file.
+fn collect_files(dir: &str, prefix: &str, files: &mut Vec<String>) {
+    for entry in read_dir(dir).unwrap_or_default() {
         if entry.name == ".git" {
             continue;
         }
         let relative = format!("{prefix}{}", entry.name);
         if entry.is_dir {
-            collect_files(&join(&[dir, &entry.name]), &format!("{relative}/"), files)?;
+            collect_files(&join(&[dir, &entry.name]), &format!("{relative}/"), files);
         } else if entry.is_file {
             files.push(relative);
         }
     }
-    Some(())
 }
 
-fn not_found() -> Option<Response> {
-    Some(Response::json(404, &json!({ "error": "not_found" })))
+fn not_found() -> Response {
+    Response::json(404, &json!({ "error": "not_found" }))
 }
 
 /// `previewFromRoot`.
-fn preview_from_root(root: &str, plugin: &str, path: &str) -> Option<Response> {
-    let dir = match preview_target(root, plugin)? {
+fn preview_from_root(root: &str, plugin: &str, path: &str) -> Response {
+    let dir = match preview_target(root, plugin) {
         Preview::Missing => return not_found(),
         Preview::Remote if path.is_empty() => {
-            return Some(Response::json(200, &json!({ "files": [] })));
+            return Response::json(200, &json!({ "files": [] }));
         }
         Preview::Remote => return not_found(),
         Preview::Dir(dir) => dir,
@@ -307,30 +198,32 @@ fn preview_from_root(root: &str, plugin: &str, path: &str) -> Option<Response> {
     }
     if path.is_empty() {
         let mut files = Vec::new();
-        collect_files(&dir, "", &mut files)?;
+        collect_files(&dir, "", &mut files);
         files.sort_by(|a, b| utf16_cmp(a, b));
         let files: Vec<Value> = files
             .iter()
             .map(|path| json!({ "path": path, "kind": "file" }))
             .collect();
-        return Some(Response::json(200, &json!({ "files": files })));
+        return Response::json(200, &json!({ "files": files }));
     }
     // `isInvalidPreviewPath`.
     if path.contains('\0')
         || path.starts_with('/')
         || path.split(['/', '\\']).any(|part| part == "..")
     {
-        return Some(Response::json(400, &json!({ "error": "invalid_path" })));
+        return Response::json(400, &json!({ "error": "invalid_path" }));
     }
     let file = join(&[&dir, path]);
     if !Path::new(&file).is_file() || !inside(root, &file) {
         return not_found();
     }
-    let content = std::fs::read(&file).ok()?;
-    Some(Response::json(
+    let Ok(content) = std::fs::read(&file) else {
+        return not_found();
+    };
+    Response::json(
         200,
         &json!({ "path": path, "content": String::from_utf8_lossy(&content) }),
-    ))
+    )
 }
 
 /// `tryHandle`, with `previewMarketplacePlugin`.
@@ -339,9 +232,9 @@ pub(crate) fn handle_marketplace_tree(
     (marketplace, plugin): (&str, &str),
     target: &Target,
     ctx: &Ctx,
-) -> Option<Response> {
+) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let segment = |raw: &str| {
         crate::library_resource_files::decode_uri_component(raw)
@@ -349,33 +242,31 @@ pub(crate) fn handle_marketplace_tree(
             .filter(|value| !value.is_empty())
     };
     let Some(marketplace) = segment(marketplace) else {
-        return Some(bad_request("invalid_name", "name is required"));
+        return bad_request("invalid_name", "name is required");
     };
     let Some(plugin) = segment(plugin) else {
-        return Some(bad_request("invalid_plugin", "plugin is required"));
+        return bad_request("invalid_plugin", "plugin is required");
     };
     let path = target.param("path").unwrap_or_default();
     let path = trim(&path);
 
     let home_root = resolve_home_root_in(ctx.env);
-    if !home_root.starts_with('/') || plugin.contains('\u{fffd}') {
-        return None;
-    }
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
-    let settings = settings_rs::load_settings(&harnesstap_dir);
-    let visible: Option<Visible> = list_visible_marketplaces(&settings.marketplaces, &home_root)?
-        .into_iter()
-        .find(|entry| entry.name == marketplace);
-    let builtin = marketplace == CURSOR_PUBLIC_MARKETPLACE;
-
+    let visible = visible_marketplace(&harnesstap_dir, &home_root, &marketplace);
+    let lists = |plugins: &[Value]| {
+        plugins
+            .iter()
+            .any(|entry| entry.get("name").and_then(Value::as_str) == Some(plugin.as_str()))
+    };
     if let Some(entry) = visible.as_ref().filter(|entry| !entry.managed) {
-        if let Some(root) = content_root(&home_root, &harnesstap_dir, entry)? {
-            if !names_from_root(&root, &entry.platforms)?.contains(&plugin) {
+        if let Some(root) = content_root(&home_root, &harnesstap_dir, entry) {
+            let plugins = marketplace_catalog::from_root(&root, &entry.name, &entry.platforms);
+            if !lists(&plugins) {
                 return not_found();
             }
             return preview_from_root(&root, &plugin, path);
         }
-        if !builtin {
+        if marketplace != CURSOR_PUBLIC_MARKETPLACE {
             return not_found();
         }
     }
@@ -385,29 +276,16 @@ pub(crate) fn handle_marketplace_tree(
         return not_found();
     }
     let root = join(&[&harnesstap_dir, "cache", "marketplaces", &marketplace]);
-    // Nothing to refresh from: an unknown marketplace, or a Goose-only one.
-    let no_source = visible.as_ref().map_or_else(
-        || {
-            !WELL_KNOWN.contains(&marketplace.as_str())
-                && !OBJECT_KEYS.contains(&marketplace.as_str())
-        },
-        |entry| entry.managed && entry.platforms == ["goose"],
-    );
-    if no_source && !Path::new(&join(&[&root, "catalog.json"])).exists() {
+    if marketplace_catalog::source(&harnesstap_dir, &marketplace).is_none()
+        && !Path::new(&join(&[&root, "catalog.json"])).exists()
+    {
         return not_found();
     }
-    let plugins = fresh_catalog_plugins(
-        &harnesstap_dir,
+    if !lists(&marketplace_catalog::ensure(
+        &ctx.state.catalogs,
+        ctx.env,
         &marketplace,
-        settings.marketplace_refresh_max_age_minutes,
-    )?;
-    let plugins = plugins.as_array()?;
-    // The original looks every listed name up in the folder, and throws on one that is no string.
-    let names: Vec<&str> = plugins
-        .iter()
-        .map(|entry| entry.get("name").and_then(Value::as_str))
-        .collect::<Option<_>>()?;
-    if !names.contains(&plugin.as_str()) {
+    )) {
         return not_found();
     }
     preview_from_root(&root, &plugin, path)
@@ -460,32 +338,27 @@ mod tests {
     }
 
     #[test]
-    fn catalogs_the_original_would_fetch_hold() {
+    fn a_catalog_that_cannot_be_read_or_fetched_shows_nothing() {
         let fresh = home(
-            "tree-holds",
-            r#"{"indexVersion":2,"plugins":[{"name":"p"}]}"#,
+            "tree-catalogs",
+            r#"{"indexVersion":2,"plugins":[{"name":"p"},7]}"#,
         );
         assert_eq!(get(&fresh, "m/plugins/p/tree"), Some(200));
-        assert_eq!(get(&fresh, "m/plugins/%EF%BF%BD/tree"), None);
-        // Built in and well known, never fetched yet; a name the original's table inherits.
-        for name in ["cursor-public", "thedotmack", "constructor"] {
-            assert_eq!(
-                get(&fresh, &format!("{name}/plugins/p/tree")),
-                None,
-                "{name}"
-            );
+        for path in [
+            "m/plugins/%EF%BF%BD/tree",
+            "cursor-public/plugins/p/tree",
+            "thedotmack/plugins/p/tree",
+            "constructor/plugins/p/tree",
+        ] {
+            assert_eq!(get(&fresh, path), Some(404), "{path}");
         }
-        for (n, catalog) in [
-            r#"{"plugins":[{"name":"p"}]}"#,
-            r#"{"indexVersion":2,"plugins":[{"name":"p"},7]}"#,
-            "{",
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let home = home(&format!("tree-holds-{n}"), catalog);
-            assert_eq!(get(&home, "m/plugins/p/tree"), None, "{catalog}");
-        }
+        let broken = home("tree-broken", "{");
+        assert_eq!(get(&broken, "m/plugins/p/tree"), Some(404));
+        let old = home("tree-old", r#"{"plugins":[{"name":"p"}]}"#);
+        assert_eq!(
+            old.call("GET", "/v1/marketplaces/m/plugins/p/tree", ""),
+            Some(200)
+        );
     }
 
     #[test]

@@ -191,7 +191,7 @@ fn show_extras(mctx: &models_rs::Ctx, resource: &Resource, roots: &Roots) -> Opt
         match marketplace_name(resource, origin_ref) {
             None => None,
             Some(name) => {
-                crate::marketplaces::visible_marketplace_url(roots.harnesstap_dir, home, &name)?
+                crate::marketplaces::visible_marketplace_url(roots.harnesstap_dir, home, &name)
             }
         }
     } else {

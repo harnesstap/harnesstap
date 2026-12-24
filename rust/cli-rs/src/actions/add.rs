@@ -33,12 +33,12 @@ use crate::commander::ActionCall;
 const SKILL_ROOTS: [&str; 2] = ["skills", ".agents/skills"];
 
 /// `DiscoveredSkill`.
-pub(super) struct Skill {
-    pub(super) name: String,
-    pub(super) description: String,
-    pub(super) category: String,
+pub struct Skill {
+    pub name: String,
+    pub description: String,
+    pub category: String,
     /// `skillDirRelative`.
-    pub(super) dir: String,
+    pub dir: String,
 }
 
 /// The GitHub shorthand `owner/repo` (a source that is not a path on disk).
@@ -293,7 +293,7 @@ fn has_link(dir: &str, depth: usize) -> Option<bool> {
 /// `readFileSync`), which could lead out of the checkout: Rust never follows one, unless
 /// `within` names the checkout. Then a link that stays inside it is followed and any other
 /// counts as missing.
-pub(super) fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>> {
+pub fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>> {
     let mut found = Vec::new();
     for skill_root in SKILL_ROOTS {
         // `.agents` itself must not be a link either.
@@ -335,14 +335,14 @@ fn is_dir(path: &str, within: Option<&Within>) -> Option<bool> {
 
 /// A checkout whose links are followed, and how much more of it may be read: links can lead
 /// back to a folder above them.
-pub(super) struct Within {
+pub struct Within {
     /// The checkout's real path.
-    pub(super) real: PathBuf,
+    pub real: PathBuf,
     left: Cell<u64>,
 }
 
 impl Within {
-    pub(super) fn new(real: PathBuf) -> Self {
+    pub fn new(real: PathBuf) -> Self {
         Within {
             real,
             left: Cell::new(MAX_STEPS),

@@ -9,6 +9,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 pub struct AgentState {
     /// The profile switches: the running one, and the last finished ones.
     pub(crate) switches: crate::switch::Registry,
+    /// The marketplace refreshes that run.
+    pub(crate) catalogs: crate::marketplace_catalog::Refreshing,
 }
 
 /// The lock of a state field. A request that panicked while holding it left a whole value (every

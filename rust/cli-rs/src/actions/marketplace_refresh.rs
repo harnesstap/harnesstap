@@ -39,14 +39,14 @@ const ROOT_WALK_DEPTH: usize = 6;
 type Plugin = Map<String, Value>;
 
 /// One marketplace after its refresh, before anything is written.
-pub(super) struct Prepared {
-    pub(super) name: String,
+pub struct Prepared {
+    pub name: String,
     /// Why the refresh failed; the cached catalog then stays in use.
-    pub(super) failure: Option<String>,
+    pub failure: Option<String>,
     /// The checkout to put in place, with its catalog when one was built.
     staged: Option<Staged>,
     /// Whether [`Prepared::refuse`] dropped the checkout.
-    pub(super) refused: bool,
+    pub refused: bool,
 }
 
 /// What a checkout this port cannot read as the original does is refused with.
@@ -74,20 +74,25 @@ impl Prepared {
 
     /// The `catalog.json` that will be in the cache after [`Prepared::commit`], when one was
     /// built; `None` when it is the one already there.
-    pub(super) fn catalog(&self) -> Option<String> {
+    pub fn catalog(&self) -> Option<String> {
         let path = posix_join(&[self.staged.as_ref()?.root(), "catalog.json"]);
         Path::new(&path).exists().then_some(path)
     }
 
+    /// The commit of the checkout; empty when there is none.
+    pub fn sha(&self) -> &str {
+        self.staged.as_ref().map_or("", |staged| &staged.sha)
+    }
+
     /// Removes what [`prepare`] made: a hand-back.
-    pub(super) fn discard(&self) {
+    pub fn discard(&self) {
         if let Some(staged) = &self.staged {
             staged.discard();
         }
     }
 
     /// Replaces the cached copy. `None` when it could not, with the cached copy as it was.
-    pub(super) fn commit(&self) -> Option<()> {
+    pub fn commit(&self) -> Option<()> {
         self.staged.as_ref().map_or(Some(()), Staged::swap)
     }
 }
@@ -116,7 +121,7 @@ pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
 
 /// `refreshMarketplaceCatalogNow({ name, force: true })` up to its first write in the cache.
 /// `None` hands back, before a checkout is read and with nothing left of this one's clone.
-pub(super) fn prepare(
+pub fn prepare(
     ctx: &Ctx,
     dir: &str,
     entry: &PluginMarketplaceEntry,
@@ -231,6 +236,29 @@ fn index(
     }
     fs::write(&catalog, text).ok()?;
     Some(Ok(()))
+}
+
+/// The plugins of the marketplace folder `root`, which is no checkout of HarnessTap's
+/// (`listPluginsFromMarketplaceRoot`): none when it has no readable manifest. `None` when it
+/// has something this port does not read as the original does.
+pub fn plugins_in(root: &str, entry: &PluginMarketplaceEntry) -> Option<Vec<Value>> {
+    let Some(checkout) = Checkout::new(root) else {
+        return Some(Vec::new());
+    };
+    let Ok(loaded) = load(&checkout, entry)? else {
+        return Some(Vec::new());
+    };
+    merged(loaded.plugins)?
+        .into_iter()
+        .map(|plugin| enrich(&checkout, plugin).map(Value::Object))
+        .collect()
+}
+
+/// One plugin of a catalog stored before the index, read again in the marketplace folder
+/// `root` (`persistIndexedCatalog`). It needs a string `name`.
+pub fn indexed(root: &str, plugin: Map<String, Value>) -> Option<Value> {
+    plugin.get("name")?.as_str()?;
+    enrich(&Checkout::new(root)?, plugin).map(Value::Object)
 }
 
 /// A checkout, read without leaving it.

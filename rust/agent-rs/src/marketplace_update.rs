@@ -2,15 +2,10 @@
 //! `updateMarketplace` of `src/services/marketplace-registry.ts`). Like every settings write of
 //! the original, it rewrites the file as plain JSON, comments dropped.
 //!
-//! Held (`None`), before anything is written: a new name, URL or list of tracked branches,
-//! which the original follows with a catalog refresh (git over the network), except on a
-//! Goose-only marketplace, which has no catalog; a rename whose old cache folder has to move; a
-//! URL the original resolves against its own working folder; text holding U+FFFD; and a
-//! settings file only `JSON.parse` reads (`dispatch` checks it) or that cannot be written.
+//! A new name, URL or list of tracked branches is followed by a catalog refresh; its failure is part
+//! of the answer and undoes nothing.
 //!
 //! A new name with a `.` or `..` path segment is refused: the name is also a cache folder's.
-
-use std::path::Path;
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
@@ -20,7 +15,7 @@ use settings_rs::PluginMarketplaceEntry;
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::marketplaces::{VALID_PLATFORMS, bad_request, has_dot_segment, normalize_source};
-use crate::{Ctx, Request, Response};
+use crate::{Ctx, Request, Response, marketplace_catalog};
 
 /// The strings of an array, `None` when `value` is no array of strings.
 fn strings(value: &JsonValue) -> Option<Vec<String>> {
@@ -120,50 +115,31 @@ fn parse_body(request: &Request) -> Result<Update, Response> {
 }
 
 /// `tryHandle`.
-pub(crate) fn handle_marketplace_update(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
+pub(crate) fn handle_marketplace_update(request: &Request, segment: &str, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let decoded = crate::library_resource_files::decode_uri_component(segment);
     let current_name = decoded.as_deref().map(trim).unwrap_or_default();
     if current_name.is_empty() {
-        return Some(bad_request("invalid_name", "name is required"));
+        return bad_request("invalid_name", "name is required");
     }
     let input = match parse_body(request) {
         Ok(input) => input,
-        Err(refused) => return Some(refused),
+        Err(refused) => return refused,
     };
-    if input
-        .name
-        .iter()
-        .chain(&input.url)
-        .chain(input.tracked_branches.iter().flatten())
-        .any(|s| s.contains('\u{fffd}'))
-    {
-        return None;
-    }
 
     // `updateMarketplace`.
-    let failed = |message: &str| Some(bad_request("marketplace_update_failed", message));
+    let failed = |message: &str| bad_request("marketplace_update_failed", message);
     let conflict = |error: &str, message: String| {
-        Some(Response::json(
-            409,
-            &json!({ "error": error, "message": message }),
-        ))
+        Response::json(409, &json!({ "error": error, "message": message }))
     };
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
     let mut settings = settings_rs::load_settings(&dir);
     let existing = &settings.marketplaces;
     let Some(index) = existing.iter().position(|e| e.name == current_name) else {
         let message = format!("Marketplace not found: {current_name}");
-        return Some(Response::json(
-            404,
-            &json!({ "error": "not_found", "message": message }),
-        ));
+        return Response::json(404, &json!({ "error": "not_found", "message": message }));
     };
     let current = existing[index].clone();
     let name = match &input.name {
@@ -174,7 +150,7 @@ pub(crate) fn handle_marketplace_update(
         return failed("Marketplace name is required");
     }
     let url = match &input.url {
-        Some(url) => normalize_source(url, ctx)?,
+        Some(url) => normalize_source(url, ctx),
         None => current.url.clone(),
     };
     if url.is_empty() {
@@ -202,16 +178,16 @@ pub(crate) fn handle_marketplace_update(
             );
         }
         if has_dot_segment(&name) {
-            return Some(bad_request(
+            return bad_request(
                 "invalid_name",
                 "name must not contain a . or .. path segment",
-            ));
+            );
         }
     }
     let url_changed = url != current.url;
     if url_changed {
         for other in existing.iter().filter(|e| e.name != current.name) {
-            if normalize_source(&other.url, ctx)? == url {
+            if normalize_source(&other.url, ctx) == url {
                 let message = format!(
                     "Marketplace URL conflict: \"{}\" already points at {}. Pass a different --url or remove it first.",
                     other.name, other.url
@@ -229,15 +205,6 @@ pub(crate) fn handle_marketplace_update(
     let branches_changed = before != branches;
 
     let refreshes = renamed || url_changed || branches_changed;
-    if refreshes && platforms != ["goose"] {
-        return None;
-    }
-    // `relocateMarketplaceCache`.
-    let cache = db_rs::paths::posix_join(&[&dir, "cache", "marketplaces", &current.name]);
-    if renamed && Path::new(&cache).exists() {
-        return None;
-    }
-
     let entry = PluginMarketplaceEntry {
         name,
         url,
@@ -252,22 +219,25 @@ pub(crate) fn handle_marketplace_update(
     }
     answer.insert("urlChanged".into(), json!(url_changed));
     answer.insert("trackedBranchesChanged".into(), json!(branches_changed));
-    if refreshes {
-        answer.insert(
-            "refresh".into(),
-            json!({
-                "ok": false,
-                "message": "Marketplace catalog refresh is not supported for Goose-only marketplaces.",
-            }),
-        );
+    settings.marketplaces[index] = entry.clone();
+    if let Err(message) = settings_rs::save_settings(&dir, &settings) {
+        return failed(&message);
     }
-    settings.marketplaces[index] = entry;
-    settings_rs::save_settings(&dir, &settings).ok()?;
-    Some(Response::json(200, &Value::Object(answer)))
+    if refreshes {
+        let catalogs = &ctx.state.catalogs;
+        if renamed {
+            marketplace_catalog::relocate(catalogs, &dir, &current.name, &entry.name);
+        }
+        let refresh = marketplace_catalog::refresh(catalogs, ctx.env, &entry.name, true);
+        answer.insert("refresh".into(), refresh.to_value());
+    }
+    Response::json(200, &Value::Object(answer))
 }
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use crate::test_support::Home;
 
     fn home(name: &str) -> Home {
@@ -283,31 +253,38 @@ mod tests {
         home
     }
 
+    /// The cache follows the new name, and a refresh that fails is told without undoing the change.
     #[test]
-    fn changes_that_refresh_the_catalog_hold_before_the_write() {
-        let home = home("marketplace-update-holds");
-        for body in [
-            r#"{"name":"b"}"#,
-            r#"{"trackedBranches":[]}"#,
-            r#"{"trackedBranches":["dev","main"]}"#,
-            r#"{"url":"file:///m"}"#,
-            r#"{"url":"./m"}"#,
-            // Compared with `rel`'s URL, which depends on the working folder.
-            r#"{"url":"https://github.com/o/new"}"#,
-            r#"{"name":"\ud800"}"#,
-        ] {
-            assert_eq!(
-                home.held("PATCH", "/v1/marketplaces/a", body),
-                None,
-                "{body}"
-            );
+    fn changes_are_followed_by_a_refresh() {
+        let home = home("marketplace-update-refresh");
+        let cache = home.dot().join("cache/marketplaces");
+        for name in ["a", "b"] {
+            std::fs::create_dir_all(cache.join(name)).unwrap();
+            std::fs::write(cache.join(name).join("from"), name).unwrap();
         }
-        // The old cache folder has to move.
-        std::fs::create_dir_all(home.dot().join("cache/marketplaces/g")).unwrap();
-        assert_eq!(
-            home.held("PATCH", "/v1/marketplaces/g", r#"{"name":"g2"}"#),
-            None
+        let state = Default::default();
+        let patch = |name: &str, body: serde_json::Value| {
+            home.send(&state, "PATCH", &format!("/v1/marketplaces/{name}"), &body)
+        };
+        let (status, body) = patch("a", json!({"name": "b"}));
+        assert_eq!((status, &body["renamedFrom"]), (200, &json!("a")));
+        assert_eq!(body["refresh"]["ok"], json!(false));
+        assert!(!cache.join("a").exists());
+        assert_eq!(std::fs::read_to_string(cache.join("b/from")).unwrap(), "a");
+
+        let manifest = r#"{"name":"m","plugins":[{"name":"p","source":"./p"}]}"#;
+        crate::git::tests::repository(
+            &home.path().join("m"),
+            &[("marketplace.json", manifest), ("p/f", "x")],
         );
+        let (status, body) = patch("b", json!({"url": "~/m", "trackedBranches": []}));
+        assert_eq!(status, 200);
+        assert_eq!(body["refresh"]["ok"], json!(true), "{body}");
+        assert!(cache.join("b/p/f").exists());
+        let (_, body) = patch("b", json!({"trackedBranches": ["gone"]}));
+        assert_eq!(body["trackedBranchesChanged"], json!(true));
+        let (_, body) = patch("b", json!({"platforms": ["claude-code"]}));
+        assert!(body.get("refresh").is_none());
     }
 
     #[test]

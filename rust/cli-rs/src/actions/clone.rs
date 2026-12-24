@@ -48,7 +48,7 @@ const CHILD_ENV: &[&str] = &[
 
 /// `resolveGithubAccessToken().token`: the environment, a usable `github-session.json`, then
 /// `gh auth token`. `None` hands back (a session file `JSON.parse` reads differently).
-pub(super) fn github_token(ctx: &Ctx) -> Option<Option<String>> {
+pub fn github_token(ctx: &Ctx) -> Option<Option<String>> {
     for name in ["HARNESSTAP_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"] {
         if let Some(value) = ctx.host.var(name) {
             let value = trim(&value);
@@ -403,7 +403,7 @@ fn git(
 /// The original's `-c` pairs for the token, appended to `GIT_CONFIG_PARAMETERS` as git itself
 /// appends each `-c` (`git_config_push_parameter`): the same order and meaning, with the
 /// token out of the process list. The empty value first clears an inherited header.
-fn config_parameters(inherited: Option<OsString>, token: &str) -> OsString {
+pub fn config_parameters(inherited: Option<OsString>, token: &str) -> OsString {
     let header = base64(format!("x-access-token:{token}").as_bytes());
     let key = "http.https://github.com/.extraheader";
     let mut out = inherited.filter(|v| !v.is_empty()).unwrap_or_default();

@@ -13,12 +13,14 @@ pub mod auth;
 pub mod body;
 pub mod boot;
 mod bootstrap;
+mod cli;
 mod cloud_auth;
 mod cloud_signed_out;
 pub mod cors;
 mod discover_search;
 mod environments;
 mod executable_grant;
+mod git;
 mod github_auth;
 mod harness;
 mod health;
@@ -34,6 +36,7 @@ mod library_resource_detail;
 mod library_resource_edit;
 mod library_resource_files;
 mod library_resources;
+mod marketplace_catalog;
 mod marketplace_reachability;
 mod marketplace_remove;
 mod marketplace_tree;
@@ -250,22 +253,22 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/bootstrap") => bootstrap::handle_bootstrap(request, ctx)?,
         ("GET", "/v1/discover/search") => {
-            discover_search::handle_discover_search(request, &target, ctx)?
+            discover_search::handle_discover_search(request, &target, ctx)
         }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
         (method, path) if environments::owns(method, path) => {
             environments::handle_environments(request, &target, ctx)?
         }
-        ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
-        ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
+        ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx),
+        ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx),
         ("GET", "/v1/marketplaces/detect") => {
-            marketplaces::handle_marketplaces_detect(request, &target, ctx)?
+            marketplaces::handle_marketplaces_detect(request, &target, ctx)
         }
         ("GET", "/v1/marketplaces/reachability") => {
-            marketplace_reachability::handle_marketplaces_reachability(request, ctx)?
+            marketplace_reachability::handle_marketplaces_reachability(request, ctx)
         }
         ("GET", "/v1/marketplaces/branches") => {
-            marketplaces::handle_marketplaces_branches(request, &target, ctx)?
+            marketplaces::handle_marketplaces_branches(request, &target, ctx)
         }
         ("GET", path) if marketplace_tree::tree_segments(path).is_some() => {
             marketplace_tree::handle_marketplace_tree(
@@ -273,14 +276,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 marketplace_tree::tree_segments(path)?,
                 &target,
                 ctx,
-            )?
+            )
         }
         ("GET", path) if marketplaces::plugins_segment(path).is_some() => {
             marketplaces::handle_marketplace_plugins_list(
                 request,
                 marketplaces::plugins_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", "/v1/migrate/export") => migrate::handle_migrate_export(request, ctx)?,
         ("POST", "/v1/migrate/import") => migrate::handle_migrate_import(request, ctx)?,
@@ -476,7 +479,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 marketplace_remove::name_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("DELETE", path)
             if request.method == "DELETE" && marketplace_remove::name_segment(path).is_some() =>
@@ -485,7 +488,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 marketplace_remove::name_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("DELETE", path)
             if request.method == "DELETE" && profile_detail::detail_segment(path).is_some() =>

@@ -1,19 +1,13 @@
-//! `GET /v1/marketplaces` (`handleMarketplacesList` in `src/agent/marketplace-handlers.ts`, with
-//! `listVisibleMarketplaces` and `toMarketplaceListEntry` from
-//! `src/services/host-marketplaces.ts` and `normalizeMarketplaceUrl` from
-//! `src/services/marketplace-registry.ts`). Reads only. Also `POST /v1/marketplaces`,
-//! `GET /v1/marketplaces/detect` and `GET /v1/marketplaces/branches` up to their hand-backs (see
-//! each handler), and `GET /v1/marketplaces/:name/plugins` up to its hand-backs.
+//! The marketplace routes of `src/agent/marketplace-handlers.ts`: `GET /v1/marketplaces`
+//! (`listVisibleMarketplaces` of `src/services/host-marketplaces.ts`), `POST /v1/marketplaces`,
+//! `/detect`, `/branches` and `/:name/plugins`. The catalogs are [`marketplace_catalog`]'s.
 //!
-//! `contentRoot` is not part of the answer, so only the reads that shape it are ported: a
-//! Claude `directory` marketplace's `repository` URL from its manifest.
-//!
-//! Held (`None`, the original answers): a URL or install location the original resolves
-//! against its own working folder (`./`, `../`, a Windows drive, a relative path), a `file:`
-//! URL (`fileURLToPath`), and an infinite number in `known_marketplaces.json`.
+//! A relative `installLocation`, and a `known_marketplaces.json` or a manifest that cannot be
+//! read, count as absent. Detection clones a GitHub repository instead of asking GitHub's API.
 
 use std::path::Path;
 
+use db_rs::paths::{posix_join, posix_resolve};
 use emit_rs::js::{number_value, ordered_entries, trim};
 use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
@@ -23,11 +17,11 @@ use js_json_rs::JsonValue;
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::health::resolve_home_root_in;
-use crate::{Ctx, Request, Response, Target};
+use crate::{Ctx, Request, Response, Target, git, marketplace_catalog};
 
 pub(crate) const CURSOR_PUBLIC_MARKETPLACE: &str = "cursor-public";
-const CURSOR_PUBLIC_GIT_URL: &str = "https://github.com/cursor/plugins.git";
-const CURSOR_PUBLIC_PLATFORMS: [&str; 2] = ["cursor", "claude-code"];
+pub(crate) const CURSOR_PUBLIC_GIT_URL: &str = "https://github.com/cursor/plugins.git";
+pub(crate) const CURSOR_PUBLIC_PLATFORMS: [&str; 2] = ["cursor", "claude-code"];
 
 /// `MANIFEST_PATHS`, every one readable for the platforms `readMarketplaceManifest` passes.
 pub(crate) const MANIFEST_PATHS: [&str; 5] = [
@@ -65,55 +59,51 @@ fn strip_git_suffix(value: &str) -> String {
     }
 }
 
-/// `normalizeMarketplaceUrl`. `None` holds.
-fn normalize_marketplace_url(url: &str, home_root: &str) -> Option<String> {
+/// Whether `value` starts like `C:\\` or `C:/`.
+fn has_windows_drive(value: &str) -> bool {
+    let b = value.as_bytes();
+    b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && matches!(b[2], b'\\' | b'/')
+}
+
+/// `normalizeMarketplaceUrl`. A relative path is relative to the sidecar's working folder.
+fn normalize_marketplace_url(url: &str, home_root: &str) -> String {
     let trimmed = trim(url);
-    if trimmed.is_empty() {
-        return Some(String::new());
-    }
+    let resolve = |base: &str, path: &str| strip_git_suffix(&posix_resolve(base, path));
     if trimmed.starts_with("file:") {
-        return None;
+        let path = url::Url::parse(trimmed)
+            .ok()
+            .and_then(|url| url.to_file_path().ok())
+            .and_then(|path| path.into_os_string().into_string().ok());
+        return path.map_or_else(|| trimmed.to_owned(), |path| strip_git_suffix(&path));
     }
     if let Some(rest) = trimmed.strip_prefix("~/") {
-        return Some(strip_git_suffix(&db_rs::paths::posix_resolve(
-            home_root, rest,
-        )));
+        return resolve(&posix_resolve(&crate::cli::cwd(), home_root), rest);
     }
-    if trimmed.starts_with('/') {
-        return Some(strip_git_suffix(trimmed));
+    if trimmed.starts_with("./") || trimmed.starts_with("../") || has_windows_drive(trimmed) {
+        return resolve(&crate::cli::cwd(), trimmed);
     }
-    let bytes = trimmed.as_bytes();
-    let windows_drive = bytes.len() >= 3
-        && bytes[0].is_ascii_alphabetic()
-        && bytes[1] == b':'
-        && matches!(bytes[2], b'\\' | b'/');
-    if trimmed.starts_with("./") || trimmed.starts_with("../") || windows_drive {
-        return None;
-    }
-    Some(strip_git_suffix(trimmed))
+    strip_git_suffix(trimmed)
 }
 
-fn url_key(url: &str, home_root: &str) -> Option<String> {
-    Some(strip_trailing_slash(&normalize_marketplace_url(
-        url, home_root,
-    )?))
+fn url_key(url: &str, home_root: &str) -> String {
+    strip_trailing_slash(&normalize_marketplace_url(url, home_root))
 }
 
-/// `readMarketplaceManifest`: the first manifest that exists, parsed, or `None`. `Err(())`
-/// holds.
-fn read_marketplace_manifest(root: &str) -> Result<Option<Value>, ()> {
-    let Some(path) = MANIFEST_PATHS
+/// The JSON of the file `path`, `None` when it cannot be read as such.
+fn read_json(path: &str) -> Option<Value> {
+    let bytes = std::fs::read(path).ok()?;
+    js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?
+        .ok()?
+        .to_value()
+}
+
+/// `readMarketplaceManifest`: the first manifest that exists, parsed.
+fn read_marketplace_manifest(root: &str) -> Option<Value> {
+    MANIFEST_PATHS
         .iter()
-        .map(|p| db_rs::paths::posix_join(&[root, p]))
+        .map(|p| posix_join(&[root, p]))
         .find(|p| Path::new(p).exists())
-    else {
-        return Ok(None);
-    };
-    let Ok(bytes) = std::fs::read(path) else {
-        return Ok(None);
-    };
-    let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)).ok_or(())?;
-    Ok(parsed.ok().and_then(|v| v.to_value()))
+        .and_then(|path| read_json(&path))
 }
 
 fn non_blank(value: Option<&Value>) -> Option<&str> {
@@ -122,33 +112,29 @@ fn non_blank(value: Option<&Value>) -> Option<&str> {
         .filter(|s| !trim(s).is_empty())
 }
 
-/// `repositoryUrlFromManifest`. `Err(())` holds.
-fn repository_url_from_manifest(root: &str, home_root: &str) -> Result<Option<String>, ()> {
-    let Some(Value::Object(raw)) = read_marketplace_manifest(root)? else {
-        return Ok(None);
+/// `repositoryUrlFromManifest`.
+fn repository_url_from_manifest(root: &str, home_root: &str) -> Option<String> {
+    let Value::Object(raw) = read_marketplace_manifest(root)? else {
+        return None;
     };
     let repository = match raw.get("repository") {
         Some(Value::Object(r)) => non_blank(r.get("url")),
         other => non_blank(other),
     };
-    match repository {
-        Some(url) => url_key(url, home_root).map(Some).ok_or(()),
-        None => Ok(None),
+    repository.map(|url| url_key(url, home_root))
+}
+
+fn known_marketplaces(home_root: &str) -> Map<String, Value> {
+    let path = posix_join(&[home_root, ".claude/plugins/known_marketplaces.json"]);
+    match read_json(&path) {
+        Some(Value::Object(known)) => known,
+        _ => Map::new(),
     }
 }
 
-/// `discoverClaudeMarketplaces`. `None` holds.
-fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
-    let path = db_rs::paths::posix_join(&[home_root, ".claude/plugins/known_marketplaces.json"]);
-    let Ok(bytes) = std::fs::read(path) else {
-        return Some(Vec::new());
-    };
-    let Ok(parsed) = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))? else {
-        return Some(Vec::new());
-    };
-    let Value::Object(known) = parsed.to_value()? else {
-        return Some(Vec::new());
-    };
+/// `discoverClaudeMarketplaces`.
+fn discover_claude_marketplaces(home_root: &str) -> Vec<Visible> {
+    let known = known_marketplaces(home_root);
     let empty = Map::new();
     let mut discovered = Vec::new();
     for (name, value) in ordered_entries(&known) {
@@ -163,7 +149,9 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
             Some(Value::Object(s)) => s,
             _ => &empty,
         };
-        let install_location = non_blank(value.get("installLocation")).map(trim);
+        let install_location = non_blank(value.get("installLocation"))
+            .map(trim)
+            .filter(|location| location.starts_with('/'));
         let url = match source.get("source").and_then(Value::as_str) {
             Some("github") => {
                 let Some(repo) = non_blank(source.get("repo")) else {
@@ -171,9 +159,9 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
                 };
                 let repo = trim(repo);
                 if repo.contains("://") {
-                    url_key(repo, home_root)?
+                    url_key(repo, home_root)
                 } else {
-                    url_key(&format!("https://github.com/{repo}"), home_root)?
+                    url_key(&format!("https://github.com/{repo}"), home_root)
                 }
             }
             Some("directory") => {
@@ -183,11 +171,8 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
                 };
                 // `contentRoot` is the install location when it exists; one that does not
                 // has no manifest to read either.
-                let from_manifest = match install_location {
-                    Some(l) if !l.starts_with('/') => return None,
-                    Some(root) => repository_url_from_manifest(root, home_root).ok()?,
-                    None => None,
-                };
+                let from_manifest =
+                    install_location.and_then(|root| repository_url_from_manifest(root, home_root));
                 from_manifest.unwrap_or_else(|| path.to_owned())
             }
             _ => continue,
@@ -201,49 +186,36 @@ fn discover_claude_marketplaces(home_root: &str) -> Option<Vec<Visible>> {
             install_location: install_location.map(str::to_owned),
         });
     }
-    Some(discovered)
+    discovered
 }
 
 /// `listVisibleMarketplaces(getHarnesstapDir(), homeRoot).find((e) => e.name === name)?.url ??
-/// null`. `None` holds.
+/// null`.
 pub(crate) fn visible_marketplace_url(
     harnesstap_dir: &str,
     home_root: &str,
     name: &str,
-) -> Option<Option<String>> {
-    let settings = settings_rs::load_settings(harnesstap_dir);
-    Some(
-        list_visible_marketplaces(&settings.marketplaces, home_root)?
-            .into_iter()
-            .find(|e| e.name == name)
-            .map(|e| e.url),
-    )
+) -> Option<String> {
+    visible_marketplace(harnesstap_dir, home_root, name).map(|e| e.url)
 }
 
-/// The visible marketplace `name`: `Some(None)` when there is none, else whether it is unmanaged
-/// and may have a `contentRoot` (see [`may_have_content_root`]). `None` holds.
-pub(crate) fn visible_marketplace_may_have_content_root(
+/// The visible marketplace `name`.
+pub(crate) fn visible_marketplace(
     harnesstap_dir: &str,
     home_root: &str,
     name: &str,
-) -> Option<Option<bool>> {
+) -> Option<Visible> {
     let settings = settings_rs::load_settings(harnesstap_dir);
-    let Some(entry) = list_visible_marketplaces(&settings.marketplaces, home_root)?
+    list_visible_marketplaces(&settings.marketplaces, home_root)
         .into_iter()
         .find(|e| e.name == name)
-    else {
-        return Some(None);
-    };
-    Some(Some(
-        !entry.managed && may_have_content_root(home_root, &entry.name)?,
-    ))
 }
 
-/// `listVisibleMarketplaces`. `None` holds.
+/// `listVisibleMarketplaces`.
 pub(crate) fn list_visible_marketplaces(
     registered: &[PluginMarketplaceEntry],
     home_root: &str,
-) -> Option<Vec<Visible>> {
+) -> Vec<Visible> {
     let mut listed: Vec<Visible> = registered
         .iter()
         .map(|e| Visible {
@@ -258,10 +230,10 @@ pub(crate) fn list_visible_marketplaces(
     let mut seen_names: Vec<String> = listed.iter().map(|e| e.name.clone()).collect();
     let mut seen_urls = Vec::new();
     for entry in &listed {
-        seen_urls.push(url_key(&entry.url, home_root)?);
+        seen_urls.push(url_key(&entry.url, home_root));
     }
-    for entry in discover_claude_marketplaces(home_root)? {
-        let key = url_key(&entry.url, home_root)?;
+    for entry in discover_claude_marketplaces(home_root) {
+        let key = url_key(&entry.url, home_root);
         if seen_names.contains(&entry.name) || seen_urls.contains(&key) {
             continue;
         }
@@ -298,7 +270,7 @@ pub(crate) fn list_visible_marketplaces(
             install_location: None,
         });
     }
-    Some(listed)
+    listed
 }
 
 /// `toMarketplaceListEntry`.
@@ -314,14 +286,14 @@ fn list_entry(entry: &Visible) -> Value {
     Value::Object(out)
 }
 
-pub(crate) fn handle_marketplaces_list(request: &Request, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_marketplaces_list(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let home_root = resolve_home_root_in(ctx.env);
     let settings = settings_rs::load_settings(&harnesstap_dir);
-    let marketplaces: Vec<Value> = list_visible_marketplaces(&settings.marketplaces, &home_root)?
+    let marketplaces: Vec<Value> = list_visible_marketplaces(&settings.marketplaces, &home_root)
         .iter()
         .map(list_entry)
         .collect();
@@ -329,9 +301,7 @@ pub(crate) fn handle_marketplaces_list(request: &Request, ctx: &Ctx) -> Option<R
         "marketplaces": marketplaces,
         "marketplaceRefreshMaxAgeMinutes": number_value(settings.marketplace_refresh_max_age_minutes),
     });
-    let mut response = Response::json(200, &Value::Null);
-    response.body = emit_rs::json::stringify(&body, "").into_bytes();
-    Some(response)
+    Response::js(&body)
 }
 
 /// `MARKETPLACE_TYPE_CANDIDATES` (`src/services/marketplace-type-detect.ts`): the manifest path
@@ -431,155 +401,332 @@ fn url_param(target: &Target) -> Result<String, Response> {
     }
 }
 
-/// `normalizeMarketplaceUrl` with the home root the original resolves `~/` against. `None`
-/// holds, also for a home root that is not absolute.
-pub(crate) fn normalize_source(source: &str, ctx: &Ctx) -> Option<String> {
-    let home_root = resolve_home_root_in(ctx.env);
-    if !home_root.starts_with('/') {
-        return None;
-    }
-    normalize_marketplace_url(source, &home_root)
+/// `normalizeMarketplaceUrl` with the home root the original resolves `~/` against.
+pub(crate) fn normalize_source(source: &str, ctx: &Ctx) -> String {
+    normalize_marketplace_url(source, &resolve_home_root_in(ctx.env))
+}
+
+/// Whether `source` is `https://github.com/<owner>/<repo>` or its ssh form
+/// (`parseGithubOwnerRepo`).
+fn is_github_repository(source: &str) -> bool {
+    let lower = source.to_ascii_lowercase();
+    let Some(at) = ["github.com/", "github.com:"]
+        .iter()
+        .find_map(|host| Some(lower.find(host)? + host.len()))
+    else {
+        return false;
+    };
+    let before = lower[..at - "github.com/".len()].trim_end_matches("www.");
+    let host = before.is_empty() || before.ends_with("//") || before.ends_with('@');
+    let mut parts = source[at..].split('/').filter(|part| !part.is_empty());
+    let segment = |part: Option<&str>| {
+        part.is_some_and(|part| {
+            part.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+        })
+    };
+    host && segment(parts.next()) && segment(parts.next())
+}
+
+/// The manifests of a remote repository, from a shallow clone thrown away at the end.
+fn remote_manifests(url: &str, ctx: &Ctx) -> Result<Vec<&'static str>, String> {
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let target = posix_join(&[&dir, "cache", "detect", "repository"]);
+    let staged = git::stage(ctx.env, url, None, &dir, &target)?;
+    Ok(manifests_in(&staged.root()))
 }
 
 /// `GET /v1/marketplaces/detect` (`handleMarketplacesDetect`, `detectMarketplaceType`).
-/// Answers a source that normalizes to an absolute path (read from disk) or to nothing. Held: a
-/// GitHub source (`gh` and api.github.com) and any other source whose normalized form is
-/// relative, which the original checks against its own working folder.
 pub(crate) fn handle_marketplaces_detect(
     request: &Request,
     target: &Target,
     ctx: &Ctx,
-) -> Option<Response> {
+) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let trimmed = match url_param(target) {
         Ok(t) => t,
-        Err(response) => return Some(response),
+        Err(response) => return response,
     };
-    let normalized = normalize_source(&trimmed, ctx)?;
-    let body = if normalized.is_empty() {
-        // Only `.git` (any case) normalizes to "": not local, not GitHub.
-        detect_result(
-            "error",
-            &[],
-            &[],
-            "Detection supports a local folder or a GitHub URL.",
-        )
-    } else if !normalized.starts_with('/') {
-        return None;
-    } else if Path::new(&normalized).exists() {
+    let normalized = normalize_source(&trimmed, ctx);
+    let error = |message: &str| detect_result("error", &[], &[], message);
+    let body = if normalized.starts_with('/') && Path::new(&normalized).exists() {
         result_from_manifests(&manifests_in(&normalized))
+    } else if is_local_filesystem_source(&trimmed) {
+        error("Local path not found.")
+    } else if is_github_repository(&normalized) {
+        match remote_manifests(&normalized, ctx) {
+            Ok(manifests) => result_from_manifests(&manifests),
+            Err(_) => {
+                error("Could not read this GitHub repo. For private repos, run gh auth login.")
+            }
+        }
     } else {
-        detect_result("error", &[], &[], "Local path not found.")
+        error("Detection supports a local folder or a GitHub URL.")
     };
-    Some(Response::json(200, &body))
+    Response::json(200, &body)
 }
 
-/// `GET /v1/marketplaces/branches` (`handleMarketplacesBranches`,
-/// `listMarketplaceSourceBranches`). Answers the refusals only. Held: every source that
-/// reaches git (`for-each-ref` on a local checkout, `ls-remote` otherwise, with the GitHub
-/// token the original resolves).
+/// `stderr` trimmed, else `otherwise`.
+fn stderr_or(output: &git::Output, otherwise: &str) -> String {
+    match trim(&output.stderr) {
+        "" => otherwise.to_owned(),
+        stderr => stderr.to_owned(),
+    }
+}
+
+/// `listMarketplaceSourceBranches`: the branches and the default one.
+fn source_branches(source: &str, ctx: &Ctx) -> Result<(Vec<String>, Option<String>), String> {
+    let url = normalize_source(source, ctx);
+    if url.is_empty() {
+        return Err("Marketplace URL or path is required".into());
+    }
+    if url.starts_with('/') && Path::new(&url).exists() {
+        let heads = git::in_dir(
+            ctx.env,
+            &url,
+            &["for-each-ref", "--format=%(refname:short)", "refs/heads"],
+        );
+        if !heads.ok {
+            return Err(stderr_or(&heads, "Could not list local git branches"));
+        }
+        let head = git::in_dir(ctx.env, &url, &["symbolic-ref", "--short", "HEAD"]);
+        let default = trim(&head.stdout);
+        let branches = heads.stdout.lines().map(trim).filter(|b| !b.is_empty());
+        return Ok((
+            branches.map(str::to_owned).collect(),
+            (head.ok && !default.is_empty()).then(|| default.to_owned()),
+        ));
+    }
+    let listed = git::ls_remote(ctx.env, &url);
+    if !listed.ok {
+        return Err(stderr_or(&listed, "Could not list remote git branches"));
+    }
+    let mut branches: Vec<String> = Vec::new();
+    let mut default = None;
+    for line in listed.stdout.lines() {
+        if let Some((_, branch)) = line.split_once("\trefs/heads/") {
+            if !branches.iter().any(|b| b == branch) {
+                branches.push(branch.to_owned());
+            }
+        } else if let Some(rest) = trim(line).strip_prefix("ref:") {
+            default = trim(rest)
+                .strip_prefix("refs/heads/")
+                .and_then(|rest| rest.split_whitespace().next())
+                .map(str::to_owned)
+                .or(default);
+        }
+    }
+    Ok((branches, default))
+}
+
+/// `GET /v1/marketplaces/branches` (`handleMarketplacesBranches`).
 pub(crate) fn handle_marketplaces_branches(
     request: &Request,
     target: &Target,
     ctx: &Ctx,
-) -> Option<Response> {
+) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let trimmed = match url_param(target) {
         Ok(t) => t,
-        Err(response) => return Some(response),
+        Err(response) => return response,
     };
-    if !normalize_source(&trimmed, ctx)?.is_empty() {
-        return None;
+    match source_branches(&trimmed, ctx) {
+        Ok((branches, default)) => {
+            Response::js(&json!({ "branches": branches, "defaultBranch": default }))
+        }
+        Err(message) => bad_request("marketplace_branches_failed", &message),
     }
-    Some(bad_request(
-        "marketplace_branches_failed",
-        "Marketplace URL or path is required",
-    ))
 }
 
 /// `isLocalFilesystemSource` (`src/services/marketplace-validate.ts`).
-fn is_local_filesystem_source(value: &str) -> bool {
-    let b = value.as_bytes();
+pub(crate) fn is_local_filesystem_source(value: &str) -> bool {
     ["file:", "/", "./", "../", "~/"]
         .iter()
         .any(|p| value.starts_with(p))
-        || (b.len() >= 3
-            && b[0].is_ascii_alphabetic()
-            && b[1] == b':'
-            && matches!(b[2], b'\\' | b'/'))
+        || has_windows_drive(value)
 }
 
-/// `POST /v1/marketplaces` (`handleMarketplacesAdd`). Answers every body check and the local
-/// source refusals of `assertMarketplaceSourceReachable` (missing path, no manifest). Held,
-/// before anything is written: a remote source (the reachability check is network), a local
-/// source that passes (`addMarketplace` and `refreshMarketplaceCatalog` are not ported), a
-/// path the original resolves against its working folder, and a path holding U+FFFD.
-pub(crate) fn handle_marketplaces_add(request: &Request, ctx: &Ctx) -> Option<Response> {
+/// `assertMarketplaceSourceReachable`: the message and the hint of a refusal.
+fn assert_source_reachable(source: &str, ctx: &Ctx) -> Result<(), (String, &'static str)> {
+    let url = normalize_source(source, ctx);
+    if is_local_filesystem_source(source) && url.starts_with('/') {
+        let hint = "Nothing was saved.";
+        if !Path::new(&url).exists() {
+            let message = format!("Error: Couldn't find a marketplace at \"{url}\".");
+            return Err((message, hint));
+        }
+        if manifests_in(&url).is_empty() {
+            let message =
+                format!("Error: \"{url}\" is not a marketplace. It needs a marketplace.json file.");
+            return Err((message, hint));
+        }
+        return Ok(());
+    }
+    git::check_url(&url).map_err(|message| (format!("Error: {message}"), "Nothing was saved."))?;
+    if git::ls_remote(ctx.env, &url).ok {
+        return Ok(());
+    }
+    Err((
+        format!("Error: Couldn't reach {}.", git::shown(&url)),
+        "Check the URL, or sign in with ht github login if it's private.\nNothing was saved.",
+    ))
+}
+
+/// `addMarketplace`: the entry, and whether it was added just now.
+fn add_marketplace(
+    dir: &str,
+    entry: PluginMarketplaceEntry,
+    ctx: &Ctx,
+) -> Result<(PluginMarketplaceEntry, bool), String> {
+    let mut settings = settings_rs::load_settings(dir);
+    let existing = &settings.marketplaces;
+    if let Some(known) = existing
+        .iter()
+        .find(|e| normalize_source(&e.url, ctx) == entry.url)
+    {
+        return Ok((known.clone(), false));
+    }
+    if let Some(known) = existing.iter().find(|e| e.name == entry.name) {
+        return Err(format!(
+            "Marketplace name conflict: \"{}\" already points at {}. Pass a different --name or remove it first.",
+            entry.name, known.url
+        ));
+    }
+    settings.marketplaces.push(entry.clone());
+    settings_rs::save_settings(dir, &settings)?;
+    Ok((entry, true))
+}
+
+/// `alignImplicitMarketplacePlatforms`: the platforms the catalog's plugins are for.
+fn align_platforms(dir: &str, name: &str) -> Result<(), String> {
+    let mut detected: Vec<String> = Vec::new();
+    for plugin in marketplace_catalog::list(dir, name) {
+        if let Some(flavor) = plugin.get("flavor").and_then(Value::as_str)
+            && VALID_PLATFORMS.contains(&flavor)
+            && !detected.iter().any(|p| p == flavor)
+        {
+            detected.push(flavor.to_owned());
+        }
+    }
+    let mut settings = settings_rs::load_settings(dir);
+    let Some(entry) = settings.marketplaces.iter_mut().find(|e| e.name == name) else {
+        return Ok(());
+    };
+    if detected.is_empty() || entry.platforms == detected {
+        return Ok(());
+    }
+    entry.platforms = detected;
+    settings_rs::save_settings(dir, &settings)
+}
+
+/// `POST /v1/marketplaces` (`handleMarketplacesAdd`). A marketplace whose first refresh fails is
+/// not kept.
+pub(crate) fn handle_marketplaces_add(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
     let Some(body) = request_json(request) else {
-        return Some(bad_request("invalid_json", "Request body must be JSON"));
+        return bad_request("invalid_json", "Request body must be JSON");
     };
     if !matches!(body, JsonValue::Object(_)) {
-        return Some(bad_request(
-            "invalid_body",
-            "Request body must be an object",
-        ));
+        return bad_request("invalid_body", "Request body must be an object");
     }
     let url = match body.get("url") {
         Some(JsonValue::String(u)) if !trim(u).is_empty() => trim(u),
-        _ => return Some(bad_request("invalid_url", "url is required")),
+        _ => return bad_request("invalid_url", "url is required"),
     };
-    if !matches!(body.get("name"), Some(JsonValue::String(n)) if !trim(n).is_empty()) {
-        return Some(bad_request("invalid_name", "name is required"));
+    let name = match body.get("name") {
+        Some(JsonValue::String(n)) if !trim(n).is_empty() => trim(n),
+        _ => return bad_request("invalid_name", "name is required"),
+    };
+    if has_dot_segment(name) {
+        return bad_request(
+            "invalid_name",
+            "name must not contain a . or .. path segment",
+        );
     }
+    let mut platforms = vec!["claude-code".to_owned()];
     if let Some(JsonValue::Array(items)) = body.get("platforms") {
-        let valid = |item: &JsonValue| matches!(item, JsonValue::String(s) if VALID_PLATFORMS.contains(&s.as_str()));
-        if !items.iter().all(valid) {
-            return Some(bad_request(
-                "invalid_platform",
-                "Each platform must be claude-code, cursor, goose, or copilot-cli",
-            ));
+        let given: Option<Vec<String>> = items
+            .iter()
+            .map(|item| match item {
+                JsonValue::String(s) if VALID_PLATFORMS.contains(&s.as_str()) => Some(s.clone()),
+                _ => None,
+            })
+            .collect();
+        match given {
+            None => {
+                return bad_request(
+                    "invalid_platform",
+                    "Each platform must be claude-code, cursor, goose, or copilot-cli",
+                );
+            }
+            Some(given) if !given.is_empty() => platforms = given,
+            Some(_) => {}
         }
     }
-    match body.get("trackedBranches") {
-        None => {}
+    let tracked = match body.get("trackedBranches") {
+        None => Vec::new(),
         Some(JsonValue::Array(items))
-            if items.iter().all(|i| matches!(i, JsonValue::String(_))) => {}
+            if items.iter().all(|i| matches!(i, JsonValue::String(_))) =>
+        {
+            let value = body.get("trackedBranches").and_then(JsonValue::to_value);
+            settings_rs::parse_tracked_branches(value.as_ref())
+        }
         Some(_) => {
-            return Some(bad_request(
+            return bad_request(
                 "invalid_tracked_branches",
                 "trackedBranches must be an array of branch names",
-            ));
+            );
         }
-    }
-    if !is_local_filesystem_source(url) {
-        return None;
-    }
-    let path = normalize_source(url, ctx)?;
-    if !path.starts_with('/') || path.contains('\u{fffd}') {
-        return None;
-    }
-    let refused = |message: String| {
-        Some(Response::json(
-            400,
-            &json!({ "error": "marketplace_unreachable", "message": message, "hint": "Nothing was saved." }),
-        ))
     };
-    if !Path::new(&path).exists() {
-        return refused(format!("Error: Couldn't find a marketplace at \"{path}\"."));
+    if let Err((message, hint)) = assert_source_reachable(url, ctx) {
+        let body = json!({ "error": "marketplace_unreachable", "message": message, "hint": hint });
+        return Response::json(400, &body);
     }
-    if manifests_in(&path).is_empty() {
-        return refused(format!(
-            "Error: \"{path}\" is not a marketplace. It needs a marketplace.json file."
-        ));
+
+    let dir = db_rs::paths::harnesstap_dir(ctx.env);
+    let entry = PluginMarketplaceEntry {
+        name: name.to_owned(),
+        url: normalize_source(url, ctx),
+        platforms,
+        tracked_branches: (!tracked.is_empty()).then_some(tracked),
+    };
+    let failed = |message: String| bad_request("marketplace_add_failed", &message);
+    let (entry, added) = match add_marketplace(&dir, entry, ctx) {
+        Ok(done) => done,
+        Err(message) => return failed(message),
+    };
+    let refresh = marketplace_catalog::refresh(&ctx.state.catalogs, ctx.env, &entry.name, true);
+    if !refresh.ok {
+        if added {
+            let mut settings = settings_rs::load_settings(&dir);
+            settings.marketplaces.retain(|e| e.name != entry.name);
+            if let Err(message) = settings_rs::save_settings(&dir, &settings) {
+                return failed(message);
+            }
+        }
+        return bad_request("marketplace_unreachable", &refresh.message);
     }
-    None
+    if body.get("platforms").is_none()
+        && let Err(message) = align_platforms(&dir, &entry.name)
+    {
+        return failed(message);
+    }
+    let entry = settings_rs::load_settings(&dir)
+        .marketplaces
+        .into_iter()
+        .find(|e| e.name == entry.name)
+        .unwrap_or(entry);
+    Response::js(&json!({
+        "status": if added { "added" } else { "already_configured" },
+        "entry": entry.to_value(),
+        "refresh": refresh.to_value(),
+    }))
 }
 
 /// The `:name` segment of `GET /v1/marketplaces/:name/plugins`, still encoded.
@@ -590,156 +737,61 @@ pub(crate) fn plugins_segment(pathname: &str) -> Option<&str> {
         .filter(|s| !s.is_empty() && !s.contains('/'))
 }
 
-/// Whether `listVisibleMarketplaces` may give the unmanaged entry `name` a `contentRoot`: an
-/// `installLocation` in Claude's `known_marketplaces.json` that exists, or `cursor-public`'s
-/// default root. Every `installLocation` whose key trims to `name` counts. `None` holds: one
-/// the original resolves against its own working folder.
-fn may_have_content_root(home_root: &str, name: &str) -> Option<bool> {
-    let plugins = db_rs::paths::posix_join(&[home_root, ".claude/plugins"]);
-    let default_root = db_rs::paths::posix_join(&[&plugins, "marketplaces", name]);
-    if name == CURSOR_PUBLIC_MARKETPLACE && Path::new(&default_root).exists() {
-        return Some(true);
-    }
-    let known = match std::fs::read(db_rs::paths::posix_join(&[
-        &plugins,
-        "known_marketplaces.json",
-    ])) {
-        Ok(bytes) => js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok(),
-        Err(_) => None,
-    };
-    let Some(JsonValue::Object(known)) = known else {
-        return Some(false);
-    };
-    for (key, value) in &known {
-        let location = match value.get("installLocation") {
-            Some(JsonValue::String(l)) if trim(key) == name && !trim(l).is_empty() => trim(l),
-            _ => continue,
-        };
-        if !location.starts_with('/') {
-            return None;
-        }
-        if Path::new(location).exists() {
-            return Some(true);
-        }
-    }
-    Some(false)
-}
-
-/// `ensureMarketplaceCatalog` when the stored catalog is fresh and indexed (`listCatalogPlugins`
-/// then reads it as is): its `plugins`. `None` holds: a missing, unreadable or stale catalog
-/// (the original refreshes it, git over the network, ADR-016), one without `indexVersion` 2
-/// (`persistIndexedCatalog` rewrites it), and one that is not UTF-8, holds a `\ud8xx` escape or
-/// an infinite number (as `cli-rs`'s `stored_catalog`).
-pub(crate) fn fresh_catalog_plugins(
-    harnesstap_dir: &str,
-    name: &str,
-    max_age_minutes: f64,
-) -> Option<Value> {
-    let path = db_rs::paths::posix_join(&[
-        harnesstap_dir,
-        "cache",
-        "marketplaces",
-        name,
-        "catalog.json",
-    ]);
-    let modified = std::fs::metadata(&path).ok()?.modified().ok()?;
-    let age_ms = std::time::SystemTime::now()
-        .duration_since(modified)
-        .map_or(0.0, |age| age.as_secs_f64() * 1000.0);
-    if age_ms >= max_age_minutes * 60.0 * 1000.0 {
-        return None;
-    }
-    let text = String::from_utf8(std::fs::read(&path).ok()?).ok()?;
-    let lower = text.to_ascii_lowercase();
-    if [
-        "\\ud8", "\\ud9", "\\uda", "\\udb", "\\udc", "\\udd", "\\ude", "\\udf",
-    ]
-    .iter()
-    .any(|s| lower.contains(s))
-    {
-        return None;
-    }
-    let Value::Object(raw) = js_json_rs::parse_bounded(&text)?.ok()?.to_value()? else {
-        return None;
-    };
-    if raw.get("indexVersion").and_then(Value::as_f64) != Some(2.0) {
-        return None;
-    }
-    raw.get("plugins").filter(|p| p.is_array()).cloned()
-}
-
 /// `GET /v1/marketplaces/:name/plugins` (`handleMarketplacePluginsList`,
-/// `listMarketplacePlugins`). Answers an unknown name (404), an unmanaged marketplace with no
-/// content root that is not built in (`[]`), and a registered or built-in marketplace whose
-/// stored catalog is fresh. Held: a name `decodeURIComponent` rejects, an unmanaged marketplace
-/// with a content root (`listPluginsFromMarketplaceRoot` is not ported), a catalog
-/// [`fresh_catalog_plugins`] does not answer, and a HOME that is not absolute.
+/// `listMarketplacePlugins`).
 pub(crate) fn handle_marketplace_plugins_list(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
-) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
+) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
+        return denied;
     }
+    let Some(name) = crate::library_resource_files::decode_uri_component(segment) else {
+        return bad_request("invalid_name", "name is required");
+    };
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let home_root = resolve_home_root_in(ctx.env);
-    if !home_root.starts_with('/') {
-        return None;
-    }
-    let settings = settings_rs::load_settings(&harnesstap_dir);
-    let Some(entry) = list_visible_marketplaces(&settings.marketplaces, &home_root)?
-        .into_iter()
-        .find(|e| e.name == name)
-    else {
-        return Some(Response::json(
+    let Some(entry) = visible_marketplace(&harnesstap_dir, &home_root, &name) else {
+        return Response::json(
             404,
             &json!({ "error": "not_found", "message": format!("Marketplace not found: {name}") }),
-        ));
+        );
     };
-    let plugins = if !entry.managed && may_have_content_root(&home_root, &entry.name)? {
-        return None;
+    let plugins = if let Some(root) = content_root(&home_root, &harnesstap_dir, &entry) {
+        marketplace_catalog::from_root(&root, &entry.name, &entry.platforms)
     } else if entry.managed || entry.name == CURSOR_PUBLIC_MARKETPLACE {
-        fresh_catalog_plugins(
-            &harnesstap_dir,
-            &entry.name,
-            settings.marketplace_refresh_max_age_minutes,
-        )?
+        marketplace_catalog::ensure(&ctx.state.catalogs, ctx.env, &entry.name)
     } else {
-        Value::Array(Vec::new())
+        Vec::new()
     };
-    let body = json!({ "marketplace": entry.name, "plugins": plugins });
-    let mut response = Response::json(200, &Value::Null);
-    response.body = emit_rs::json::stringify(&body, "").into_bytes();
-    Some(response)
+    Response::js(&json!({ "marketplace": entry.name, "plugins": plugins }))
 }
 
-/// The `contentRoot` of an unmanaged entry. `None` holds, as [`may_have_content_root`].
+/// The `contentRoot` of an unmanaged entry: the folder Claude installed it in.
 pub(crate) fn content_root(
     home_root: &str,
     harnesstap_dir: &str,
     entry: &Visible,
-) -> Option<Option<String>> {
-    if !may_have_content_root(home_root, &entry.name)? {
-        return Some(None);
+) -> Option<String> {
+    if entry.managed {
+        return None;
     }
-    let known = entry
+    entry
         .install_location
         .clone()
-        .filter(|location| Path::new(location).exists());
-    Some(known.or_else(|| {
-        (entry.name == CURSOR_PUBLIC_MARKETPLACE)
-            .then(|| {
-                crate::plugin_resource_show::resolve_marketplace_root(
-                    home_root,
-                    harnesstap_dir,
-                    &entry.name,
-                )
-            })
-            .flatten()
-    }))
+        .filter(|location| Path::new(location).exists())
+        .or_else(|| {
+            (entry.name == CURSOR_PUBLIC_MARKETPLACE)
+                .then(|| {
+                    crate::plugin_resource_show::resolve_marketplace_root(
+                        home_root,
+                        harnesstap_dir,
+                        &entry.name,
+                    )
+                })
+                .flatten()
+        })
 }
 
 /// Whether a marketplace name, which is also the path of its cache folder, has a `.` or `..`
@@ -751,286 +803,235 @@ pub(crate) fn has_dot_segment(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::AgentState;
+    use crate::test_support::Home;
 
-    /// A `known_marketplaces.json`, manifest or catalog nested deeper than the port reads
-    /// (its values drop recursively) holds instead of overflowing the stack.
-    #[test]
-    fn json_nested_too_deep_holds() {
-        let home = std::env::temp_dir().join(format!("agent-rs-mkt-deep-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        let junk = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
-        let known = home.join(".claude/plugins/known_marketplaces.json");
-        std::fs::create_dir_all(home.join(".claude/plugins")).unwrap();
-        std::fs::create_dir_all(home.join("root/.claude-plugin")).unwrap();
-        std::fs::create_dir_all(home.join(".harnesstap/cache/marketplaces/deep")).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let get = |target: &str| {
-            crate::handle(
-                &Request {
-                    method: "GET".into(),
-                    target: target.into(),
-                    headers: vec![("Authorization".into(), "Bearer t".into())],
-                    body: Vec::new(),
-                },
-                &ctx,
-            )
-        };
-        let github = r#"{"x":{"source":{"source":"github","repo":"o/x"}}}"#;
-        std::fs::write(&known, github).unwrap();
-        assert_eq!(get("/v1/marketplaces").unwrap().status, 200);
-        assert_eq!(
-            get("/v1/discover/search?sources=mkt:x").unwrap().status,
-            200
+    const MANIFEST: &str = r#"{"name":"m","plugins":[{"name":"p","source":"./p","description":"d"},{"name":"q","source":"./q"}]}"#;
+
+    /// A repository of the marketplace `m`, with a second branch.
+    fn marketplace(home: &Home) -> std::path::PathBuf {
+        let repo = home.path().join("m");
+        git::tests::repository(
+            &repo,
+            &[
+                (".claude-plugin/marketplace.json", MANIFEST),
+                (
+                    "p/.claude-plugin/plugin.json",
+                    r#"{"name":"p","version":"1.0.0"}"#,
+                ),
+                (
+                    "p/skills/s/SKILL.md",
+                    "---\nname: s\ndescription: d\n---\nx",
+                ),
+                ("q/.claude-plugin/plugin.json", r#"{"name":"q"}"#),
+            ],
         );
-        std::fs::write(
-            &known,
-            format!(r#"{{"x":{{"source":{{"source":"github","repo":"o/x"}},"junk":{junk}}}}}"#),
-        )
-        .unwrap();
-        assert_eq!(get("/v1/discover/search?sources=mkt:x"), None);
-        assert_eq!(get("/v1/marketplaces"), None);
-        // The manifest under a directory marketplace's content root.
-        let root = home.join("root").to_string_lossy().into_owned();
-        std::fs::write(
-            &known,
-            format!(r#"{{"d":{{"source":{{"source":"directory","path":"{root}"}},"installLocation":"{root}"}}}}"#),
-        )
-        .unwrap();
-        std::fs::write(home.join("root/.claude-plugin/marketplace.json"), "{}").unwrap();
-        assert_eq!(get("/v1/marketplaces").unwrap().status, 200);
-        std::fs::write(home.join("root/.claude-plugin/marketplace.json"), &junk).unwrap();
-        assert_eq!(get("/v1/marketplaces"), None);
-        // A registered marketplace's fresh catalog.
-        std::fs::write(&known, "{}").unwrap();
-        std::fs::write(
-            home.join(".harnesstap/config.jsonc"),
-            r#"{"plugins":{"marketplaces":[{"name":"deep","url":"https://github.com/o/deep","platforms":["cursor"]}]}}"#,
-        )
-        .unwrap();
-        let catalog = home.join(".harnesstap/cache/marketplaces/deep/catalog.json");
-        std::fs::write(&catalog, r#"{"indexVersion":2,"plugins":[]}"#).unwrap();
-        assert_eq!(get("/v1/marketplaces/deep/plugins").unwrap().status, 200);
-        std::fs::write(
-            &catalog,
-            format!(r#"{{"indexVersion":2,"plugins":[],"x":{junk}}}"#),
-        )
-        .unwrap();
-        assert_eq!(get("/v1/marketplaces/deep/plugins"), None);
-        std::fs::remove_dir_all(&home).unwrap();
+        git::tests::run(&repo, &["branch", "dev"]);
+        repo
+    }
+
+    fn names(body: &Value) -> Vec<&str> {
+        body["plugins"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["name"].as_str().unwrap())
+            .collect()
+    }
+
+    fn registered(home: &Home) -> Vec<String> {
+        settings_rs::load_settings(&home.dot().to_string_lossy())
+            .marketplaces
+            .into_iter()
+            .map(|e| e.name)
+            .collect()
     }
 
     #[test]
-    fn urls_the_original_resolves_against_its_working_folder_are_held() {
-        for url in ["./m", "../m", "C:\\m", "c:/m", "file:///srv/m.git"] {
-            assert_eq!(normalize_marketplace_url(url, "/home/u"), None, "{url}");
+    fn a_marketplace_is_added_refreshed_and_listed() {
+        let home = Home::new("mkt-add");
+        let repo = marketplace(&home);
+        let state = AgentState::default();
+        let body = json!({"url": "~/m", "name": "m"});
+        let (status, added) = home.send(&state, "POST", "/v1/marketplaces", &body);
+        assert_eq!(
+            (status, &added["status"]),
+            (200, &json!("added")),
+            "{added}"
+        );
+        assert_eq!(added["entry"]["url"], json!(repo.to_string_lossy()));
+        assert_eq!(added["refresh"]["ok"], json!(true));
+        let (_, listed) = home.send(&state, "GET", "/v1/marketplaces/m/plugins", &Value::Null);
+        assert_eq!(names(&listed), ["p", "q"]);
+        let (status, again) = home.send(&state, "POST", "/v1/marketplaces", &body);
+        assert_eq!(
+            (status, &again["status"]),
+            (200, &json!("already_configured"))
+        );
+        let taken = json!({"url": "~/other", "name": "m"});
+        std::fs::create_dir_all(home.path().join("other")).unwrap();
+        std::fs::write(home.path().join("other/marketplace.json"), "{}").unwrap();
+        let (status, taken) = home.send(&state, "POST", "/v1/marketplaces", &taken);
+        assert_eq!(
+            (status, &taken["error"]),
+            (400, &json!("marketplace_add_failed"))
+        );
+        assert_eq!(registered(&home), ["m"]);
+    }
+
+    /// Nothing stays registered after a refusal, before or after the settings were written.
+    #[test]
+    fn a_marketplace_that_cannot_be_fetched_is_not_kept() {
+        let home = Home::new("mkt-add-refused");
+        // It has a manifest and is no repository.
+        std::fs::create_dir_all(home.path().join("m")).unwrap();
+        std::fs::write(home.path().join("m/marketplace.json"), "{}").unwrap();
+        let state = AgentState::default();
+        for (url, name, error) in [
+            ("~/m", "n", "marketplace_unreachable"),
+            ("~/gone", "n", "marketplace_unreachable"),
+            ("http://localhost/r", "n", "marketplace_unreachable"),
+            ("--upload-pack=x", "n", "marketplace_unreachable"),
+            ("https://github.com/o/r", "n", "marketplace_unreachable"),
+            ("~/m", "../n", "invalid_name"),
+        ] {
+            let body = json!({"url": url, "name": name});
+            let (status, answer) = home.send(&state, "POST", "/v1/marketplaces", &body);
+            assert_eq!(
+                (status, &answer["error"]),
+                (400, &json!(error)),
+                "{url}: {answer}"
+            );
+            assert!(registered(&home).is_empty(), "{url}");
         }
-        assert_eq!(normalize_marketplace_url("  ", "/h").as_deref(), Some(""));
+    }
+
+    #[test]
+    fn branches_and_types_are_read_from_a_repository() {
+        let home = Home::new("mkt-branches");
+        let repo = marketplace(&home);
+        let state = AgentState::default();
+        for url in ["~/m".to_owned(), format!("file://{}", repo.display())] {
+            let (_, body) = home.send(
+                &state,
+                "GET",
+                &format!("/v1/marketplaces/branches?url={url}"),
+                &Value::Null,
+            );
+            assert_eq!(
+                body,
+                json!({"branches": ["dev", "main"], "defaultBranch": "main"})
+            );
+            let target = format!("/v1/marketplaces/detect?url={url}");
+            let (_, body) = home.send(&state, "GET", &target, &Value::Null);
+            assert_eq!(body["platforms"], json!(["claude-code"]));
+        }
+        std::fs::create_dir_all(home.path().join("plain")).unwrap();
+        for url in [
+            "~/plain",
+            "https://github.com/o/r",
+            "x",
+            "--output=x",
+            ".git",
+        ] {
+            let target = format!("/v1/marketplaces/branches?url={url}");
+            let (status, body) = home.send(&state, "GET", &target, &Value::Null);
+            assert_eq!(
+                (status, &body["error"]),
+                (400, &json!("marketplace_branches_failed")),
+                "{url}"
+            );
+        }
+        for (url, message) in [
+            ("x", "Detection supports a local folder or a GitHub URL."),
+            ("./no-such-folder", "Local path not found."),
+            (
+                "https://github.com/o/r",
+                "Could not read this GitHub repo. For private repos, run gh auth login.",
+            ),
+        ] {
+            let target = format!("/v1/marketplaces/detect?url={url}");
+            let (_, body) = home.send(&state, "GET", &target, &Value::Null);
+            assert_eq!(body["message"], json!(message), "{url}");
+        }
+    }
+
+    #[test]
+    fn github_repositories() {
+        for (source, expected) in [
+            ("https://github.com/o/r", true),
+            ("https://www.GitHub.com/o/r/tree/main", true),
+            ("git@github.com:o/r", true),
+            ("github.com:o/r", true),
+            ("https://github.com/o", false),
+            ("https://notgithub.com/o/r", false),
+            ("https://host/github.com/o/r", false),
+            ("x", false),
+        ] {
+            assert_eq!(is_github_repository(source), expected, "{source}");
+        }
+    }
+
+    /// An unreadable list of Claude's marketplaces, manifest or catalog counts as none.
+    #[test]
+    fn unreadable_files_count_as_absent() {
+        let home = Home::new("mkt-unreadable");
+        let state = AgentState::default();
+        let junk = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
+        std::fs::create_dir_all(home.path().join(".claude/plugins")).unwrap();
+        std::fs::create_dir_all(home.path().join("root")).unwrap();
+        let known = home.path().join(".claude/plugins/known_marketplaces.json");
+        let root = home.path().join("root").to_string_lossy().into_owned();
+        let list = || {
+            let (status, body) = home.send(&state, "GET", "/v1/marketplaces", &Value::Null);
+            assert_eq!(status, 200);
+            let rows = body["marketplaces"].as_array().unwrap().clone();
+            rows.iter()
+                .map(|m| m["url"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        for text in [junk.as_str(), r#"{"n":1e999}"#, "no json"] {
+            std::fs::write(&known, text).unwrap();
+            assert_eq!(list(), [CURSOR_PUBLIC_GIT_URL]);
+        }
+        std::fs::write(root.clone() + "/marketplace.json", &junk).unwrap();
+        for location in ["rel", root.as_str()] {
+            let entry = json!({"d": {"source": {"source": "directory", "path": root}, "installLocation": location}});
+            std::fs::write(&known, entry.to_string()).unwrap();
+            assert_eq!(list(), [root.as_str(), CURSOR_PUBLIC_GIT_URL]);
+            let (status, body) =
+                home.send(&state, "GET", "/v1/marketplaces/d/plugins", &Value::Null);
+            assert_eq!((status, names(&body).len()), (200, 0));
+        }
+        // The folder Claude installed it in is what is listed.
+        std::fs::write(root + "/marketplace.json", MANIFEST).unwrap();
+        let (_, body) = home.send(&state, "GET", "/v1/marketplaces/d/plugins", &Value::Null);
+        assert_eq!(names(&body), ["p", "q"]);
         assert_eq!(
-            normalize_marketplace_url("~/a/../b.Git", "/h").as_deref(),
-            Some("/h/b")
+            home.held("GET", "/v1/marketplaces/%E0%A4%A/plugins", ""),
+            Some(400)
         );
-        assert_eq!(
-            normalize_marketplace_url("/srv/m.git", "/h").as_deref(),
-            Some("/srv/m")
-        );
-        assert_eq!(
-            normalize_marketplace_url("C:m", "/h").as_deref(),
-            Some("C:m")
-        );
-        assert_eq!(normalize_marketplace_url("x", "/h").as_deref(), Some("x"));
+    }
+
+    #[test]
+    fn urls_are_normalized() {
+        let cwd = crate::cli::cwd();
+        for (url, expected) in [
+            ("  ", String::new()),
+            ("~/a/../b.Git", "/h/b".into()),
+            ("/srv/m.git", "/srv/m".into()),
+            ("file:///srv/a%20b.git", "/srv/a b".into()),
+            ("file://host/m", "file://host/m".into()),
+            ("./m", format!("{cwd}/m")),
+            ("C:m", "C:m".into()),
+            ("x", "x".into()),
+        ] {
+            assert_eq!(normalize_marketplace_url(url, "/h"), expected, "{url}");
+        }
         assert_eq!(strip_git_suffix("é.git"), "é");
         assert_eq!(strip_git_suffix("éé"), "éé");
         assert_eq!(strip_git_suffix("git"), "git");
-        assert_eq!(
-            url_key("https://h/r.git///", "/h").as_deref(),
-            Some("https://h/r.git")
-        );
-    }
-
-    /// Sources that need the network, git or the original's working folder, and an add that
-    /// passes every check, hold; nothing is written under HOME.
-    #[test]
-    fn sources_past_the_ported_checks_hold() {
-        let home = std::env::temp_dir().join(format!("agent-rs-mkt-add-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        std::fs::create_dir_all(home.join("m/.codex-plugin")).unwrap();
-        std::fs::write(home.join("m/.codex-plugin/marketplace.json"), "{}").unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let call = |method: &str, target: &str, body: &str| {
-            crate::handle(
-                &Request {
-                    method: method.into(),
-                    target: target.into(),
-                    headers: vec![("Authorization".into(), "Bearer t".into())],
-                    body: body.as_bytes().to_vec(),
-                },
-                &ctx,
-            )
-        };
-        for url in [
-            "https://github.com/o/r",
-            "github.com:o/r",
-            "x",
-            "./m",
-            "file:///m",
-            "~/m",
-        ] {
-            let q = url.replace(':', "%3A").replace('/', "%2F");
-            assert_eq!(
-                call("GET", &format!("/v1/marketplaces/branches?url={q}"), ""),
-                None,
-                "{url}"
-            );
-            if url != "~/m" {
-                assert_eq!(
-                    call("GET", &format!("/v1/marketplaces/detect?url={q}"), ""),
-                    None,
-                    "{url}"
-                );
-            }
-            let body = format!(r#"{{"url":"{url}","name":"n"}}"#);
-            assert_eq!(call("POST", "/v1/marketplaces", &body), None, "{url}");
-        }
-        for url in ["c:/m", "/m\u{fffd}"] {
-            let body = format!(r#"{{"url":"{url}","name":"n"}}"#);
-            assert_eq!(call("POST", "/v1/marketplaces", &body), None, "{url}");
-        }
-        let relative = |name: &str| (name == "HOME").then(|| "rel".to_owned());
-        let relative_ctx = Ctx {
-            env: &relative,
-            ..ctx
-        };
-        let add = Request {
-            method: "POST".into(),
-            target: "/v1/marketplaces".into(),
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            body: br#"{"url":"~/m","name":"n"}"#.to_vec(),
-        };
-        assert_eq!(crate::handle(&add, &relative_ctx), None);
-        let detect = call("GET", "/v1/marketplaces/detect?url=~%2Fm", "").unwrap();
-        assert_eq!(
-            String::from_utf8(detect.body).unwrap(),
-            r#"{"status":"ambiguous","platforms":[],"manifests":[".codex-plugin/marketplace.json"],"message":"Could not tell marketplace type. Found .codex-plugin/marketplace.json."}"#
-        );
-        let mut left: Vec<_> = std::fs::read_dir(&home)
-            .unwrap()
-            .flatten()
-            .map(|e| e.file_name())
-            .collect();
-        left.sort();
-        assert_eq!(left, ["m"]);
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-
-    /// A content root, a catalog the original would refresh or rewrite, and a name
-    /// `decodeURIComponent` rejects hold; no catalog is written.
-    #[test]
-    fn plugin_lists_the_original_refreshes_or_reads_from_a_root_hold() {
-        let home =
-            std::env::temp_dir().join(format!("agent-rs-mkt-plugins-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        let cache = home.join(".harnesstap/cache/marketplaces");
-        for (name, catalog) in [
-            ("stale", r#"{"indexVersion":2,"plugins":[]}"#),
-            ("v1", r#"{"plugins":[]}"#),
-            ("broken", "{"),
-            ("lone", r#"{"indexVersion":2,"plugins":["\ud800"]}"#),
-        ] {
-            std::fs::create_dir_all(cache.join(name)).unwrap();
-            std::fs::write(cache.join(name).join("catalog.json"), catalog).unwrap();
-        }
-        std::fs::create_dir_all(home.join("root/.claude-plugin")).unwrap();
-        std::fs::create_dir_all(home.join(".claude/plugins")).unwrap();
-        let root = home.join("root").to_string_lossy().into_owned();
-        std::fs::write(
-            home.join(".claude/plugins/known_marketplaces.json"),
-            format!(
-                r#"{{"local":{{"source":{{"source":"directory","path":"{root}"}},"installLocation":"{root}"}},"rel":{{"source":{{"source":"github","repo":"o/rel"}},"installLocation":"x"}}}}"#
-            ),
-        )
-        .unwrap();
-        let registered = ["stale", "v1", "broken", "lone", "missing"]
-            .map(|n| {
-                format!(
-                    r#"{{"name":"{n}","url":"https://github.com/o/{n}","platforms":["cursor"]}}"#
-                )
-            })
-            .join(",");
-        std::fs::write(
-            home.join(".harnesstap/config.jsonc"),
-            format!(r#"{{"plugins":{{"marketplaceRefreshMaxAgeMinutes":1e21,"marketplaces":[{registered}]}}}}"#),
-        )
-        .unwrap();
-        let before = |name: &str| std::fs::read(cache.join(name).join("catalog.json")).ok();
-        let saved: Vec<_> = ["stale", "v1", "broken", "lone"].map(before).into();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let call = |name: &str| {
-            crate::handle(
-                &Request {
-                    method: "GET".into(),
-                    target: format!("/v1/marketplaces/{name}/plugins"),
-                    headers: vec![("Authorization".into(), "Bearer t".into())],
-                    body: Vec::new(),
-                },
-                &ctx,
-            )
-        };
-        // Fresh under the huge refresh age, so only the catalog itself holds these.
-        for name in [
-            "v1",
-            "broken",
-            "lone",
-            "missing",
-            "local",
-            "rel",
-            "%E0%A4%A",
-            "cursor-public",
-        ] {
-            assert_eq!(call(name), None, "{name}");
-        }
-        assert_eq!(
-            fresh_catalog_plugins(&home.join(".harnesstap").to_string_lossy(), "stale", 1e-9),
-            None
-        );
-        assert!(call("stale").is_some());
-        std::fs::create_dir_all(home.join(".claude/plugins/marketplaces/cursor-public")).unwrap();
-        std::fs::create_dir_all(cache.join("cursor-public")).unwrap();
-        std::fs::write(
-            cache.join("cursor-public/catalog.json"),
-            r#"{"indexVersion":2,"plugins":[]}"#,
-        )
-        .unwrap();
-        assert_eq!(call("cursor-public"), None);
-        let after: Vec<_> = ["stale", "v1", "broken", "lone"].map(before).into();
-        assert_eq!(saved, after);
-        std::fs::remove_dir_all(&home).unwrap();
+        assert_eq!(url_key("https://h/r.git///", "/h"), "https://h/r.git");
     }
 
     #[test]
@@ -1044,46 +1045,5 @@ mod tests {
             join_platform_labels(&["claude-code", "cursor", "copilot-cli"]),
             "Claude Code, Cursor, and Copilot CLI"
         );
-    }
-
-    fn visible(
-        home: &Path,
-        known: &str,
-        registered: &[PluginMarketplaceEntry],
-    ) -> Option<Vec<String>> {
-        let plugins = home.join(".claude/plugins");
-        std::fs::create_dir_all(&plugins).unwrap();
-        std::fs::write(plugins.join("known_marketplaces.json"), known).unwrap();
-        list_visible_marketplaces(registered, &home.to_string_lossy())
-            .map(|l| l.iter().map(|v| format!("{} {}", v.name, v.url)).collect())
-    }
-
-    #[test]
-    fn relative_install_locations_relative_urls_and_infinite_numbers_are_held() {
-        let home = std::env::temp_dir().join(format!("agent-rs-mkt-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        let dir = r#"{"d":{"source":{"source":"directory","path":"/p"},"installLocation":"rel"}}"#;
-        assert_eq!(visible(&home, dir, &[]), None);
-        assert_eq!(
-            visible(
-                &home,
-                r#"{"g":{"source":{"source":"github","repo":"file://x"}},"n":1e999}"#,
-                &[]
-            ),
-            None
-        );
-        assert_eq!(visible(&home, r#"{"n":1e999}"#, &[]), None);
-        let rel = PluginMarketplaceEntry {
-            name: "r".into(),
-            url: "./r".into(),
-            platforms: vec!["cursor".into()],
-            tracked_branches: None,
-        };
-        assert_eq!(visible(&home, "{}", &[rel]), None);
-        assert_eq!(
-            visible(&home, "not json", &[]).unwrap(),
-            ["cursor-public https://github.com/cursor/plugins.git"]
-        );
-        std::fs::remove_dir_all(&home).unwrap();
     }
 }
