@@ -436,7 +436,7 @@ fn restore(ctx: &Ctx, mctx: &models_rs::Ctx, remove: bool) -> Result<Value, Stas
     }
     let backup = format!("{}/{}", apply_trash_root(mctx), mctx.ids.ulid());
     for (path, full, content) in &targets {
-        restore_file(&backup, path, Path::new(full), content)
+        restore_file(&backup, path, Path::new(full), content.as_bytes())
             .map_err(|e| other(fs_layer_rs::node_error(&e, "open", full)))?;
     }
     if remove {
@@ -455,10 +455,15 @@ fn restore(ctx: &Ctx, mctx: &models_rs::Ctx, remove: bool) -> Result<Value, Stas
     }))
 }
 
-/// Writes one stashed file, with a copy of a different one it replaces.
-fn restore_file(backup: &str, path: &str, full: &Path, content: &str) -> std::io::Result<()> {
+/// Writes one file back, with a copy of a different one it replaces.
+pub(crate) fn restore_file(
+    backup: &str,
+    path: &str,
+    full: &Path,
+    content: &[u8],
+) -> std::io::Result<()> {
     if full.exists() {
-        if std::fs::read(full)? == content.as_bytes() {
+        if std::fs::read(full)? == content {
             return Ok(());
         }
         let kept = Path::new(backup).join(path);
@@ -472,7 +477,7 @@ fn restore_file(backup: &str, path: &str, full: &Path, content: &str) -> std::io
 
 /// Whether writing `path` plainly succeeds: an existing target is a writable file, else the
 /// nearest existing folder above it is a writable folder. A link is neither.
-fn plainly_writable(path: &Path) -> bool {
+pub(crate) fn plainly_writable(path: &Path) -> bool {
     if let Ok(meta) = std::fs::symlink_metadata(path) {
         return meta.is_file() && !meta.permissions().readonly();
     }

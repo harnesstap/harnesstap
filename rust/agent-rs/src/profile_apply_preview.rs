@@ -23,7 +23,7 @@ use crate::body::request_json;
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
 use crate::inventory::scan_cursor_host_managed_skills;
-use crate::profile_file_diff::{Parsed, project_root_without_expected_files};
+use crate::profile_file_diff::Parsed;
 use crate::{Ctx, Request, Response};
 
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
@@ -133,10 +133,9 @@ pub(crate) fn handle_profile_apply_preview(request: &Request, ctx: &Ctx) -> Opti
     };
     let home = resolve_home_root_in(ctx.env);
     let root = if parsed.project {
-        match project_root_without_expected_files(&parsed, ctx)? {
-            Ok(root) => root,
-            Err(_) => db_rs::paths::posix_resolve("/", parsed.project_path.as_deref()?),
-        }
+        crate::profile_expected::collect(&parsed, ctx, &mctx)
+            .ok()?
+            .root
     } else {
         home.clone()
     };

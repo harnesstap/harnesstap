@@ -54,6 +54,7 @@ mod profile_default_env;
 mod profile_delete;
 mod profile_detail;
 mod profile_discard;
+mod profile_expected;
 mod profile_file_diff;
 mod profile_patch;
 mod profile_plugin_add;
@@ -345,14 +346,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_file_diff::file_diff_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_restore_file::restore_file_segment(path).is_some() => {
             profile_restore_file::handle_profile_restore_file(
                 request,
                 profile_restore_file::restore_file_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_plugin_add::plugins_segment(path).is_some() => {
             profile_plugin_add::handle_profile_plugin_add(
