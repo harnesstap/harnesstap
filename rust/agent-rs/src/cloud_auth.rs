@@ -5,12 +5,12 @@
 //! Answered: the states where `ensureCloudAccountAccess` finds no usable account without the
 //! network (no file, a file that does not parse or is not an object, no default account, a
 //! default naming a missing account, an account with neither token), all
-//! `{"authenticated":false}`; and the logout of a default account with no refresh token (an
-//! access token alone is not revoked), which rewrites the file without it.
+//! `{"authenticated":false}`; and the logout of the default account, which rewrites the file
+//! without it. The original's `client.revokeRefreshToken()` sends no request: it drops the
+//! client's own copy, so a logout is local whatever tokens the account has.
 //!
 //! Held (the original answers), before anything is written: status on an account with either
-//! token (it refreshes or calls `whoami`), logout on one with a refresh token (it revokes it),
-//! a file it cannot read, an `accounts` that is truthy but not an object, a default account that
+//! token (it refreshes or calls `whoami`), a file it cannot read, an `accounts` that is truthy but not an object, a default account that
 //! is truthy but not a string (JavaScript coercion), a `default_account` or account name holding
 //! U+FFFD (lone surrogate escapes such as `\ud800` and `\udbff` read alike, so the wrong account
 //! could be picked), and a logout rewrite holding U+FFFD (the original writes the escape back).
@@ -167,12 +167,8 @@ pub(crate) fn handle_cloud_auth_logout(request: &Request, ctx: &Ctx) -> Option<R
     let path = accounts_path(ctx);
     let store = load_store(&path).ok()?;
     if let Some(store) = &store
-        && let Some((name, account)) = default_account(store)
+        && let Some((name, _)) = default_account(store)
     {
-        // `revokeRefreshToken` calls the cloud.
-        if token_set(account, "refreshToken") {
-            return None;
-        }
         remove_account(&path, store, name)?;
     }
     Some(Response::json(200, &status(&path)?))
@@ -231,31 +227,6 @@ mod tests {
                 "{text}"
             );
         }
-    }
-
-    #[test]
-    fn a_logout_that_would_revoke_writes_nothing() {
-        let text = r#"{"default_account":"a","accounts":{"a":{"refreshToken":"r"}}}"#;
-        let path = temp_file("revoke", text);
-        let request = Request {
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            ..Request::default()
-        };
-        let dir = std::path::Path::new(&path)
-            .parent()
-            .unwrap()
-            .to_string_lossy()
-            .into_owned();
-        let env = |name: &str| (name == "HARNESSTAP_HOME").then(|| dir.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "",
-            first_run: false,
-            env: &env,
-        };
-        assert_eq!(handle_cloud_auth_logout(&request, &ctx), None);
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
     }
 
     #[test]

@@ -3,10 +3,14 @@
 // behind (state.ts) are the same:
 //   bun cross-check.ts seed <base>                        builds the library, once
 //   bun cross-check.ts run <base> <rust binary> <i>/<n>   one shard of the routes
-// Every route starts from a fresh copy of the library, one server process each.
+// Every route starts from a fresh copy of the library, one server process each. With
+// HT_XC_ACCOUNT=valid or =expired both sides are signed in with the made-up accounts of
+// cloud-stub.ts, a loopback server standing in for the cloud: `expired` has access tokens past
+// their date. A route Rust hands back must have written nothing and asked the cloud nothing.
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { Database } from "bun:sqlite";
+import { STUB_URL, signIn, startCloudStub } from "./cloud-stub.ts";
 import { replayState } from "./state.ts";
 
 const BASE = "/tmp/ht-agent-xc";
@@ -14,6 +18,7 @@ const HOME = `${BASE}/home`;
 const PROJECTS = "/tmp/ht-agent-projects";
 const PROJ = `${PROJECTS}/proj`;
 const TOKEN = "ht-replay-token";
+const ACCOUNT = process.env.HT_XC_ACCOUNT ?? "";
 const repo = `${import.meta.dir}/../../..`;
 const version = JSON.parse(readFileSync(`${repo}/package.json`, "utf8")).version as string;
 
@@ -105,6 +110,8 @@ const CASES: Case[] = [
   same("POST /v1/cloud/auth/login/poll", {}),
   same("POST /v1/cloud/auth/login/cancel", {}),
   same("POST /v1/cloud/auth/logout", {}),
+  same("GET /v1/cloud/auth/orgs"),
+  same("POST /v1/cloud/auth/orgs/switch", { slug: "other-org" }),
   same("GET /v1/github/auth"),
   same("POST /v1/github/auth/login", {}),
   same("POST /v1/github/auth/login/poll", {}),
@@ -274,7 +281,9 @@ const CASES: Case[] = [
   same("POST /v1/notifications/read-all", {}),
 ];
 
-const sandboxed = (args: string[]) => ["bash", `${repo}/rust/run-sandboxed.sh`, ...args];
+// Signed in, the stub is the one address either side can reach; everything else stays refused.
+const reach = ACCOUNT ? ["env", `HARNESSTAP_CLOUD_URL=${STUB_URL}`, "NO_PROXY=127.0.0.1", "no_proxy=127.0.0.1"] : [];
+const sandboxed = (args: string[]) => ["bash", `${repo}/rust/run-sandboxed.sh`, ...reach, ...args];
 const env = (extra: Record<string, string>) =>
   ({ ...process.env, HT_RELEASE: "1", HT_SANDBOX_HOME: HOME, ...extra }) as Record<string, string>;
 
@@ -348,6 +357,7 @@ function restore(saved: string): void {
     rmSync(to, { recursive: true, force: true });
     cpSync(`${saved}/${from}`, to, { recursive: true, verbatimSymlinks: true });
   }
+  if (ACCOUNT) signIn(`${HOME}/.harnesstap`, ACCOUNT === "expired");
 }
 
 async function seed(saved: string): Promise<void> {
@@ -413,6 +423,14 @@ function firstDifference(a: string, b: string): string {
 
 async function run(saved: string, binary: string, shard: string): Promise<void> {
   const [index, count] = shard.split("/").map(Number);
+  const stub = ACCOUNT ? startCloudStub() : undefined;
+  // What a start alone leaves (it scans the library): a route handed back leaves the same.
+  restore(saved);
+  writeFileSync(`/tmp/xc-boot-${index}.json`, "[]");
+  const [bootCommand, ...bootArgs] = sandboxed([binary, `/tmp/xc-boot-${index}.json`, version]);
+  const boot = spawnSync(bootCommand, bootArgs, { env: env({}), encoding: "utf8" });
+  if (boot.status !== 0) throw new Error(`boot: ${boot.stderr}`);
+  const booted = replayState(HOME, PROJECTS);
   for (const [at, one] of CASES.entries()) {
     if (at % count !== index) continue;
     restore(saved);
@@ -425,6 +443,7 @@ async function run(saved: string, binary: string, shard: string): Promise<void> 
       original = { status: 0, body: String(error) };
     }
     await server.stop();
+    const asked = stub?.take() ?? [];
     const after = replayState(HOME, PROJECTS);
     restore(saved);
     const file = `/tmp/xc-requests-${index}.json`;
@@ -440,7 +459,15 @@ async function run(saved: string, binary: string, shard: string): Promise<void> 
       ),
     );
     const [command, ...args] = sandboxed([binary, file, version]);
-    const rust = spawnSync(command, args, { env: env({}), encoding: "utf8" });
+    // Not spawnSync: the stub answers from this process.
+    const child = Bun.spawn([command, ...args], { env: env({}), stdout: "pipe", stderr: "pipe" });
+    const [stdout, stderr, status] = await Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+      child.exited,
+    ]);
+    const rust = { status, stdout, stderr };
+    const rustAsked = stub?.take() ?? [];
     let verdict = "";
     let detail = "";
     if (rust.status !== 0) {
@@ -449,7 +476,13 @@ async function run(saved: string, binary: string, shard: string): Promise<void> 
     } else {
       const answers = JSON.parse(rust.stdout) as (Answer | null)[];
       const last = answers[answers.length - 1];
-      if (!last) verdict = "handed-back";
+      if (!last && answers.length === 1 && rustAsked.length) {
+        verdict = "HELD-AFTER-A-REQUEST";
+        detail = rustAsked.join(", ");
+      } else if (!last && answers.length === 1 && replayState(HOME, PROJECTS) !== booted) {
+        verdict = "HELD-AFTER-A-WRITE";
+        detail = firstDifference(booted, replayState(HOME, PROJECTS));
+      } else if (!last) verdict = "handed-back";
       else if (answers.includes(null)) verdict = "setup-handed-back";
       else {
         const [a, b] = [blank(original.body), blank(last.body)];
@@ -460,13 +493,18 @@ async function run(saved: string, binary: string, shard: string): Promise<void> 
         } else if (after !== now) {
           verdict = "STATE-DIFFERS";
           detail = firstDifference(after, now);
+        } else if (asked.join() !== rustAsked.join()) {
+          verdict = "CLOUD-CALLS-DIFFER";
+          detail = `TS ${asked.join(", ")} / RS ${rustAsked.join(", ")}`;
         } else verdict = "same";
       }
     }
     const ts = `${original.status} ${blank(original.body).replace(/\s+/g, " ").slice(0, 110)}`;
     console.log(`${String(at).padStart(3, "0")}\t${verdict}\t${one.route}\t${ts}`);
+    if (asked.length) console.log(`${String(at).padStart(3, "0")}\t  cloud: ${asked.join(", ")}`);
     if (detail) console.log(`${String(at).padStart(3, "0")}\t  ${detail}`);
   }
+  stub?.stop();
 }
 
 const [mode, saved, binary, shard] = process.argv.slice(2);
