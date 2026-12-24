@@ -187,6 +187,7 @@ fn what_cannot_be_published_sends_nothing_and_changes_nothing() {
 #[test]
 fn a_refused_publish_fails_and_is_not_sent_again() {
     let long = "x".repeat(2000);
+    let hidden = json!({ "error": { "code": "invalid_exclude", "entry": "skill:a;touch x" } });
     for (more, args, said, sent) in [
         (
             json!({ CREATE: [refusal(409, &json!({}))] }),
@@ -204,6 +205,12 @@ fn a_refused_publish_fails_and_is_not_sent_again() {
             json!({ PUBLISH: [refusal(400, &json!({ "error": { "code": "c", "message": long } }))] }),
             vec![],
             "xxx...",
+            1,
+        ),
+        (
+            json!({ PUBLISH: [refusal(400, &hidden)] }),
+            vec![],
+            "hidden item",
             1,
         ),
         (
@@ -230,7 +237,7 @@ fn a_refused_publish_fails_and_is_not_sent_again() {
         let run = cli(&mut home, &args).expect("answered");
         assert_eq!(run.2, 1, "{run:?}");
         assert!(
-            run.1.contains(said) && !run.1.contains('\u{1b}'),
+            run.1.contains(said) && !run.1.contains('\u{1b}') && !run.1.contains("--unhide"),
             "{said}: {run:?}"
         );
         let changes = requests(&seen).iter().filter(|r| *r == CREATE).count();
@@ -301,5 +308,21 @@ fn a_profile_is_published_with_a_word_on_what_it_lacks() {
         all.contains("Plugin \"solo\" is not tagged as a profile."),
         "{run:?}"
     );
+    assert_eq!(requests(&seen).len(), 4);
+}
+
+/// A name the package cannot keep is told, and stops a strict publish.
+#[test]
+fn what_a_package_changes_is_told() {
+    let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &cloud(&json!([]), &json!({})));
+    let db = library(&home);
+    db.execute("UPDATE resources SET name = 'My Skill'", [])
+        .unwrap();
+    drop(db);
+    let run = cli(&mut home, &["plugin", "publish", "solo"]).expect("answered");
+    assert_eq!(run.2, 0, "{run:?}");
+    assert!(run.1.contains("was renamed to \"my-skill\""), "{run:?}");
+    let strict = cli(&mut home, &["plugin", "publish", "solo", "--strict"]).expect("answered");
+    assert_eq!(strict.2, 1, "{strict:?}");
     assert_eq!(requests(&seen).len(), 4);
 }

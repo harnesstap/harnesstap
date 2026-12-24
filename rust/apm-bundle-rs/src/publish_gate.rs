@@ -17,8 +17,8 @@ fn document(entry: &Value) -> Option<Value> {
     serde_json::from_str(content).ok()
 }
 
-/// What `envelope` should be told about, or why it cannot be published. `warnings`: what its
-/// build reported, which `strict` refuses as well.
+/// Every warning about `envelope`, those of its build (`warnings`) first, or why it cannot be
+/// published. `strict` refuses a package with a warning.
 pub fn check_publishable(
     envelope: &Value,
     warnings: &[String],
@@ -54,11 +54,11 @@ pub fn check_publishable(
         }
     }
     found.retain(|warning| !warnings.contains(warning));
-    if strict && !(warnings.is_empty() && found.is_empty()) {
-        let all: Vec<&str> = warnings.iter().chain(&found).map(String::as_str).collect();
+    let all = [warnings.to_vec(), found].concat();
+    if strict && !all.is_empty() {
         return Err(all.join("\n"));
     }
-    Ok(found)
+    Ok(all)
 }
 
 #[cfg(test)]
@@ -99,7 +99,7 @@ mod tests {
         assert!(check_publishable(&package, &[], true).is_err());
         let build = ["renamed".to_owned()];
         let sound = self::package(&[PLUGIN]);
-        assert_eq!(check_publishable(&sound, &build, false), Ok(vec![]));
+        assert_eq!(check_publishable(&sound, &build, false), Ok(build.to_vec()));
         assert_eq!(
             check_publishable(&sound, &build, true),
             Err("renamed".to_owned())
