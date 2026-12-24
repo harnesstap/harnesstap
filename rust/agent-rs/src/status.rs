@@ -226,6 +226,7 @@ mod tests {
                 port: 7474,
                 version: "0.0.0",
                 first_run: false,
+                state: &Default::default(),
                 env: &env,
             };
             handle_status(&Target::parse(target).unwrap(), &ctx)

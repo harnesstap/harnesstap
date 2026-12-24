@@ -334,6 +334,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         for body in [
@@ -404,6 +405,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let at = |p: &str| files.join(p).to_string_lossy().into_owned();
@@ -461,6 +463,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let send = |body: Value| {

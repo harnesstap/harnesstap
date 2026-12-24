@@ -68,6 +68,7 @@ mod resolve_order;
 mod resource_directories;
 mod settings_updates;
 mod stash;
+pub mod state;
 mod status;
 mod sync;
 mod telemetry;
@@ -152,6 +153,8 @@ pub struct Ctx<'a> {
     pub version: &'a str,
     /// `getAgentFirstRun`: set once at boot.
     pub first_run: bool,
+    /// What the sidecar remembers between requests.
+    pub state: &'a state::AgentState,
     pub env: &'a dyn Env,
 }
 
@@ -535,6 +538,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = Request {
