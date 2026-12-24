@@ -23,18 +23,16 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `copilot-cli`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/copilot.ts`
-- `src/plugins/providers/copilot-cli.ts`
-- `src/plugins/copilot-installed.ts`
-- `test/platforms/copilot.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `copilot-cli`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/copilot.rs`
+- `rust/host-plugins-rs/src/copilot_installed.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"copilot-cli"' src test
+rg -l '"copilot-cli"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

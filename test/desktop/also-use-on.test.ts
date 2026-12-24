@@ -5,7 +5,7 @@ import {
   alsoUseOnTargets,
   parseStoredHarnessScope,
 } from "../../apps/desktop/src/lib/harness-scope-ui.ts";
-import { SCOPE_COPY } from "../../src/copy/scope.ts";
+import { SCOPE_COPY } from "../../apps/desktop/src/shared/copy/scope.ts";
 
 const desktop = (path: string) =>
   readFileSync(join(import.meta.dir, "../../apps/desktop/src", path), "utf8");

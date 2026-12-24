@@ -22,16 +22,15 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `grok-build`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/grok-build.ts`
-- `test/platforms/grok-build.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `grok-build`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/grok_build.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"grok-build"' src test
+rg -l '"grok-build"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

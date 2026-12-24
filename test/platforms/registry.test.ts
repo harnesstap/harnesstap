@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 describe("platform registry", () => {
   it("returns known platforms and their capabilities", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
 
     const claude = registry.getPlatform("claude-code");
     const cursor = registry.getPlatform("cursor");
@@ -29,12 +29,12 @@ describe("platform registry", () => {
   });
 
   it("returns undefined for unknown platform", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
     expect(registry.getPlatform("unknown-platform")).toBeUndefined();
   });
 
   it("returns an independent copy of platforms", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
     const platforms = registry.getAllPlatforms();
     const ids = platforms.map((p) => p.id);
 
@@ -47,7 +47,7 @@ describe("platform registry", () => {
   });
 
   it("includes opencode and copilot platforms", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
 
     const opencode = registry.getPlatform("opencode");
     expect(opencode).toBeDefined();
@@ -78,7 +78,7 @@ describe("platform registry", () => {
   });
 
   it("includes kiro and pi harness entries", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
 
     const kiro = registry.getPlatform("kiro");
     expect(kiro).toBeDefined();
@@ -98,7 +98,7 @@ describe("platform registry", () => {
   });
 
   it("includes newly added top harnesses", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
 
     const antigravity = registry.getPlatform("antigravity");
     expect(antigravity).toBeDefined();
@@ -214,12 +214,12 @@ describe("platform registry", () => {
   });
 
   it("detectPlatforms returns empty array (stub)", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
     expect(registry.detectPlatforms("/some/path")).toEqual([]);
   });
 
   it("enables host plugin runtime modules only on Claude Code", async () => {
-    const registry = await import("../../src/platforms/registry.ts");
+    const registry = await import("../../apps/desktop/src/shared/platforms/registry.ts");
     expect(registry.getPlatform("claude-code")?.hostPluginRuntimeModules).toBe(true);
     expect(registry.getPlatform("cursor")?.hostPluginRuntimeModules).toBeUndefined();
     expect(registry.getPlatform("codex")?.hostPluginRuntimeModules).toBeUndefined();

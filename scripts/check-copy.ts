@@ -174,7 +174,6 @@ export function scanMarkdownCopy(file: string, contents: string): CopyViolation[
 
 export function collectCopyFiles(root = ROOT): string[] {
   const tsFiles = [
-    ...walkFiles(join(root, "src"), [".ts", ".tsx"]),
     ...walkFiles(join(root, "apps/desktop/src"), [".ts", ".tsx"]),
   ];
   const mdFiles = [

@@ -11,7 +11,7 @@ import {
   unionHarnessScopes,
   type HarnessScope,
   type LinkedHarnessGroup,
-} from "../../../../src/services/harness-scope.ts";
+} from "../shared/services/harness-scope.ts";
 import { harnessDisplayName } from "./harness-meta";
 import {
   alsoUseOnLabel,
@@ -20,7 +20,7 @@ import {
   portableMcpTooltip,
   SCOPE_COPY,
   subsetScopeLine,
-} from "../../../../src/copy/scope";
+} from "../shared/copy/scope";
 
 export type SerializerTarget = "project" | "global";
 

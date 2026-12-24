@@ -4,7 +4,7 @@
  * and report HarnessTap temp dirs a run leaves in the real temp dir.
  *
  * Bun keeps `os.homedir()` from process start, so code that needs the home
- * directory must read `process.env.HOME` (see `src/utils/home-root.ts`).
+ * directory must read `process.env.HOME`.
  */
 import { plugin } from "bun";
 import { afterAll, afterEach } from "bun:test";

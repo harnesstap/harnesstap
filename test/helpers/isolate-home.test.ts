@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { join, sep } from "node:path";
-import { getHarnesstapDir } from "../../src/db/connection.ts";
 import {
   guardedHarnesstapDirs,
   isolatedTempRoot,
@@ -19,9 +18,8 @@ describe("test home isolation preload", () => {
     expect(isolatedTestHome).not.toBe(userInfo().homedir);
   });
 
-  test("the HarnessTap data dir follows the temporary HOME", () => {
+  test("no HARNESSTAP_HOME overrides the temporary HOME", () => {
     expect(process.env.HARNESSTAP_HOME).toBeUndefined();
-    expect(getHarnesstapDir()).toBe(join(isolatedTestHome, ".harnesstap"));
   });
 
   test("the real home's .harnesstap is guarded", () => {

@@ -11,23 +11,23 @@ Agent harness configuration toolkit. Follow these conventions when working in th
 
 ## Code style
 
-- TypeScript strict mode; library code lives in `src/`, tests in `test/`.
+- TypeScript strict mode; the Desktop UI lives in `apps/desktop/src/`, scripts in `scripts/`, tests in `test/`. Rust: `cargo fmt`, and clippy with `-D warnings`.
 - Keep imports at the top of the module — no inline imports in function bodies or types.
 - Use exhaustive `switch` handling: include a `never` check in the `default` case for discriminated unions and enums.
 - Biome handles linting (`bun run lint`); the formatter is disabled — match surrounding style.
-- Harness definitions and paths: `src/platforms/registry.ts` is the source of truth; `docs/supported-harnesses.md` mirrors it for docs.
+- Harness definitions and paths: `apps/desktop/src/shared/platforms/registry.ts` is the source of truth; `docs/supported-harnesses.md` mirrors it for docs.
 
 ## Architecture
 
 - **Resources** are imported into a local library, composed into **plugins**, then **applied** to harness-specific on-disk files.
-- Platform serializers live under `src/platforms/`; shared orchestration under `src/services/`.
+- Platform serializers live in `rust/serializers-rs/`, commands in `rust/cli-rs/`, sidecar routes in `rust/agent-rs/` and `rust/agent-commands-rs/`. `rust/MAP.md` lists the crates.
 - Contributor product spec: `SPEC.md`. Contributing workflow: `CONTRIBUTING.md`.
 
 ## Design system
 
 Read `DESIGN.md` before changing any UI, CLI output or user-facing copy. The top-level `DESIGN.md` wins on tokens, voice and UX rules; `apps/desktop/DESIGN.md` is the per-screen reference (layouts, recipes, exact labels). If they disagree, follow the top-level file and fix the Desktop file in the same PR.
 
-- **Tokens only.** No raw hex, `rgb()`, `font-size` or `z-index` literals outside `apps/desktop/src/styles/tokens.css`, `src/ui/theme.ts` and `design-tokens.json`. If the color you need has no token, stop and propose one.
+- **Tokens only.** No raw hex, `rgb()`, `font-size` or `z-index` literals outside `apps/desktop/src/styles/tokens.css`, `rust/ui-rs/src/theme.rs` and `design-tokens.json`. If the color you need has no token, stop and propose one.
 - **New patterns go to Design first.** A new token, component, icon meaning, a second path for an existing action, or a change to a Locked rule needs a proposal first: a draft PR or an issue with the `design-proposal` label, titled `design-proposal: <short name>`, with the problem, options, a recommendation and screenshots. Do not ship it in the same PR.
 - **Voice.** No em dashes, en dashes or the single-character ellipsis in user-facing text. Tooltips are short and human: not prose, not robot, not condescending. Sentence case.
 - **UX.** One path per action. Destructive actions are a quiet icon that opens a confirm (reason, then confirm). Never hide zero-count types in Library. Every icon-only control has a tooltip and an `aria-label`, and each icon keeps its one meaning.

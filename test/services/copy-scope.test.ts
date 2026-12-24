@@ -5,7 +5,7 @@ import {
   portableScopeTip,
   SCOPE_COPY,
   subsetScopeLine,
-} from "../../src/copy/scope.ts";
+} from "../../apps/desktop/src/shared/copy/scope.ts";
 
 describe("DS-1 scope copy", () => {
   it("joins two and three names with and, not a trailing comma", () => {

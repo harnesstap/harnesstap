@@ -19,11 +19,11 @@ export {
   isPackageEntryFileName,
   packageDirectoryDisplayPath,
   resourceHumanName,
-} from "../../../../src/ui/resource-display.ts";
-export { formatPluginOriginDisplay } from "../../../../src/ui/plugin-origin-display.ts";
+} from "../shared/ui/resource-display.ts";
+export { formatPluginOriginDisplay } from "../shared/ui/plugin-origin-display.ts";
 export type {
   HookDisplayInput,
   HookInventoryWire,
   InstructionHarnessParts,
   PluginDisplayOptions,
-} from "../../../../src/ui/resource-display.ts";
+} from "../shared/ui/resource-display.ts";

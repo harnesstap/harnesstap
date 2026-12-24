@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (a) Raw color lint: fail on hex colors and numeric rgb()/hsl() literals
 // outside the token files. Usage:
-//   node ci/check-raw-hex.mjs [--root .] [--path apps/desktop/src --path src]
+//   node ci/check-raw-hex.mjs [--root .] [--path apps/desktop/src]
 //     [--allow tokens.css ...] [--ignore test/ ...] [--allowlist ci/raw-hex-allowlist.txt]
 //     [--changed-since origin/main] [--json]
 // Inline escape hatch (needs a reason in review): a line containing

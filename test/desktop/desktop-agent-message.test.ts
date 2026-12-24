@@ -14,7 +14,7 @@ import {
   recoveryActionLabel,
 } from "../../apps/desktop/src/lib/desktop-agent-message.ts";
 import type { RecoveryAction } from "../../apps/desktop/src/lib/types.ts";
-import { UnsatisfiableConstraintError } from "../../src/services/resolve/types.ts";
+import unsatisfiable from "../fixtures/desktop/unsatisfiable-constraint.json";
 
 const DESKTOP_SRC = join(import.meta.dir, "../../apps/desktop/src");
 
@@ -23,36 +23,9 @@ function expectNoCommand(text: string): void {
   expect(hit, `${NO_COMMANDS_RULE} Found ${hit ?? ""} in: ${text}`).toBeNull();
 }
 
-const requirers = [{ requirer: "team-profile", constraint: "^1.0.0", path: ["team-profile"] }];
-
-/** Agent and core messages Desktop can show, built by the real code where possible. */
+/** Agent and core messages Desktop can show, recorded from the agent where possible. */
 function agentMessagesShownInDesktop(): { text: string; actions: RecoveryAction[] }[] {
-  const errors = [
-    new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "marketplace",
-      pluginRef: "lint@acme",
-    }),
-    new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "git",
-      pluginRef: "github.com/acme/lint",
-    }),
-    new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "marketplace",
-      rootOverride: "2.0.0",
-    }),
-  ];
+  const errors = [unsatisfiable.marketplace, unsatisfiable.git, unsatisfiable.rootOverride];
   return [
     ...errors.map((error) => ({
       text: error.message,
@@ -88,14 +61,7 @@ describe("agent messages shown in Desktop", () => {
         "Cannot pull lint: multiple catalog dependencies match. Use ht plugin pull with org/catalog/lint.",
       ),
     ).toBe("Cannot pull lint: multiple catalog dependencies match.");
-    const missing = new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "marketplace",
-      pluginRef: "lint@acme",
-    });
+    const missing = unsatisfiable.marketplace;
     const text = desktopAgentText(missing.message);
     expect(text).toContain("No local version of lint is installed.");
     expect(text).toContain("required by: team-profile");
@@ -121,24 +87,11 @@ describe("agent messages shown in Desktop", () => {
   });
 
   it("gives recovery actions UI labels instead of CLI wording", () => {
-    const [marketplace] = new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "marketplace",
-      pluginRef: "lint@acme",
-    }).actions as unknown as RecoveryAction[];
+    const [marketplace] = unsatisfiable.marketplace.actions as unknown as RecoveryAction[];
     expect(marketplace?.label).toContain("ht resource sync");
     if (!marketplace) throw new Error("expected a marketplace action");
     expect(recoveryActionLabel(marketplace)).toBe("Install lint");
-    const [git] = new UnsatisfiableConstraintError({
-      pluginName: "lint",
-      requirers,
-      available: [],
-      rootName: "team-profile",
-      sourceKind: "git",
-    }).actions as unknown as RecoveryAction[];
+    const [git] = unsatisfiable.git.actions as unknown as RecoveryAction[];
     if (!git) throw new Error("expected a git action");
     expect(recoveryActionLabel(git)).toBe("Fetch lint");
     const detach: RecoveryAction = {

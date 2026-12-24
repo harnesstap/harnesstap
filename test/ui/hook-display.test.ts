@@ -5,7 +5,7 @@ import {
   hookCommandShortToken,
   hookInventoryWireFromResource,
   normalizeHookEventName,
-} from "../../src/ui/hook-display.ts";
+} from "../../apps/desktop/src/shared/ui/hook-display.ts";
 
 describe("normalizeHookEventName", () => {
   it("PascalCases camelCase and lowercase Claude events", () => {

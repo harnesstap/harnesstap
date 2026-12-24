@@ -27,7 +27,6 @@ import type {
   ProfileContents,
   ProfileContentsResource,
 } from "../../apps/desktop/src/lib/types.ts";
-import { affectedResourcesForManagedFileDiff } from "../../src/services/scoped-file-content-delta.ts";
 
 function contents(
   overrides: Partial<ProfileContents> = {},
@@ -346,19 +345,6 @@ describe("partitionProfileInventory", () => {
     expect(fileDiffHasContentChange(skillPath, skillCurrent, skillExpected)).toBe(false);
     expect(fileDiffHasContentChange(agentPath, agentCurrent, agentExpected)).toBe(false);
 
-    const skillAffected = affectedResourcesForManagedFileDiff({
-      path: skillPath,
-      expected: skillExpected,
-      current: skillCurrent,
-    });
-    const agentAffected = affectedResourcesForManagedFileDiff({
-      path: agentPath,
-      expected: agentExpected,
-      current: agentCurrent,
-    });
-    expect(skillAffected).toEqual([]);
-    expect(agentAffected).toEqual([]);
-
     const stacked = contents({
       resources: [
         {
@@ -397,13 +383,13 @@ describe("partitionProfileInventory", () => {
           path: skillPath,
           type: "modified",
           resource: { type: "skill", name: "ubiquitous-language" },
-          affected_resources: skillAffected,
+          affected_resources: [],
         },
         {
           path: agentPath,
           type: "modified",
           resource: { type: "agent", name: "code-reviewer" },
-          affected_resources: agentAffected,
+          affected_resources: [],
         },
       ],
     });

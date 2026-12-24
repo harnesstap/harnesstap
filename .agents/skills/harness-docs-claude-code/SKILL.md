@@ -29,22 +29,20 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 Integration tier: dedicated serializer.
 
-- `src/platforms/registry.ts` (entry `claude-code`: supported features and paths)
-- `src/services/platform-serializers.ts` (serializer dispatch)
-- `src/platforms/claude-code.ts`
-- `src/platforms/claude-plugin-extensions.ts`
-- `src/services/claude-local-mcp.ts`
-- `src/services/claude-marketplace-bootstrap.ts`
-- `src/services/hook-serialization.ts`
-- `src/services/host-native-mcp.ts`
-- `test/platforms/claude-code.test.ts`
-- `test/platforms/claude-plugin-extensions.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `claude-code`: supported features and paths)
+- `rust/serializers-rs/src/platform_serializers.rs` (serializer dispatch)
+- `rust/serializers-rs/src/claude_code.rs`
+- `rust/serializers-rs/src/claude_plugin_extensions.rs`
+- `rust/serializer-services-rs/src/mcp_target.rs`
+- `rust/plugin-model-rs/src/claude_pins.rs`
+- `rust/apm-rs/src/hook_serialization.rs`
+- `rust/serializers-rs/src/installed_packages.rs`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"claude-code"' src test
+rg -l '"claude-code"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

@@ -19,19 +19,17 @@ Prefer official vendor pages, the vendor's own repo, and machine-readable schema
 
 ## HarnessTap implementation
 
-Integration tier: generic serializer (src/platforms/generic-agents.ts).
+Integration tier: generic serializer (rust/serializers-rs/src/generic_agents.rs).
 
-- `src/platforms/registry.ts` (entry `pi`: supported features and paths)
-- `src/platforms/generic-agents.ts` (shared serializer for registry-only harnesses)
-- `test/platforms/generic-agents.test.ts`
+- `apps/desktop/src/shared/platforms/registry.ts` (entry `pi`: supported features and paths)
+- `rust/serializers-rs/src/generic_agents.rs` (shared serializer for registry-only harnesses)
 - `test/platforms/registry.test.ts`
-- `src/services/harness-surface-gaps.ts`
 - `docs/supported-harnesses.md` (user-facing mirror of the registry)
 
 The list above can go stale. Refresh it before comparing:
 
 ```sh
-rg -l '"pi"' src test
+rg -l '"pi"' rust/*/src apps/desktop/src/shared
 ```
 
 ## Procedure

@@ -10,10 +10,10 @@ Shared by every `harness-docs-<id>` skill.
 
 ## 2. Read HarnessTap's side
 
-- `src/platforms/registry.ts`: the harness entry lists supported features (`instructions`, `skills`, `rules`, `mcp`, `permissions`, `hooks`, `agents`, `commands`, `env_vars`, `model_config`), project and global paths, `pathAlternates`, `relatedLocations`, `hostManagedPaths`, and `skillEmission`.
-- The serializer: the dedicated file under `src/platforms/` or the generic `src/platforms/generic-agents.ts`. Look at what it scans and what it writes for each feature.
-- Shared services the serializer calls (MCP bridge, hook serialization, agent bridge, plugin providers under `src/plugins/providers/`).
-- Tests under `test/platforms/` show the exact on-disk shapes HarnessTap emits.
+- `apps/desktop/src/shared/platforms/registry.ts`: the harness entry lists supported features (`instructions`, `skills`, `rules`, `mcp`, `permissions`, `hooks`, `agents`, `commands`, `env_vars`, `model_config`), project and global paths, `pathAlternates`, `relatedLocations`, `hostManagedPaths`, and `skillEmission`.
+- The serializer: the dedicated file under `rust/serializers-rs/src/` or the generic `rust/serializers-rs/src/generic_agents.rs`. Look at what it scans and what it writes for each feature.
+- Shared services the serializer calls (MCP bridge, hook serialization, agent bridge, installed plugins under `rust/host-plugins-rs/`).
+- Tests and fixtures under `rust/serializers-rs/tests/` show the exact on-disk shapes HarnessTap emits.
 - `docs/supported-harnesses.md` and `docs/portability-limits.md` describe known limits; a gap already documented there is "known limitation", not new.
 
 ## 3. Classify each feature area

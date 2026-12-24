@@ -3,7 +3,7 @@ import {
   buildUnifiedDiffLines,
   countUnifiedDiffChanges,
   fileDiffHasContentChange,
-} from "../../src/utils/unified-diff.ts";
+} from "../../apps/desktop/src/shared/utils/unified-diff.ts";
 
 describe("buildUnifiedDiffLines", () => {
   it("labels sides as live → after-apply", () => {

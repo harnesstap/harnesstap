@@ -9,7 +9,7 @@ import {
   inferContainedFileType,
   packageDirectoryDisplayPath,
   resourceHumanName,
-} from "../../src/ui/resource-display.ts";
+} from "../../apps/desktop/src/shared/ui/resource-display.ts";
 
 describe("resource display labels", () => {
   it("labels instructions as file plus harness or scope", () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { formatPluginOriginDisplay } from "../../src/ui/plugin-origin-display.ts";
+import { formatPluginOriginDisplay } from "../../apps/desktop/src/shared/ui/plugin-origin-display.ts";
 
-const SRC_ROOT = join(import.meta.dir, "../../src");
+const SRC_ROOT = join(import.meta.dir, "../../apps/desktop/src/shared");
 
 function collectRelativeImports(fromFile: string, seen: Set<string>): void {
   if (seen.has(fromFile)) {

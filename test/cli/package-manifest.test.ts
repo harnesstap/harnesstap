@@ -18,4 +18,9 @@ describe("published CLI bins", () => {
   it("declares the supported Node engine floor", () => {
     expect(pkg.engines.node).toBe(">=22.12.0");
   });
+
+  // 1.4.0 shipped as 1.4.0-dev+9dcdc1f because publishing rebuilt dist/ (#501).
+  it("checks the packed version before publishing, and builds nothing", () => {
+    expect(pkg.scripts.prepublishOnly).toBe("bash scripts/check-npm-package.sh");
+  });
 });
