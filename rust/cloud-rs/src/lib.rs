@@ -13,6 +13,7 @@
 //! [`client`] sends the requests of the network commands, whatever the method and the status.
 
 pub mod account;
+pub mod catalog;
 pub mod client;
 
 use std::thread::sleep;

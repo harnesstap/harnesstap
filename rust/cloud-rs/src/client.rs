@@ -3,7 +3,8 @@
 //! the original's error texts.
 //!
 //! What this client does on its own (ADR-ZZZ):
-//! - only a GET is sent again after a transport error; any other method is sent once;
+//! - only a request that changes nothing is sent again after a transport error: a GET, or one
+//!   its caller marks as [`Request::reads_only`];
 //! - a redirect is followed for a GET only, on the same host, never from `https:` to `http:`;
 //! - a token goes only to the server of its account, over `https:` (or to this machine);
 //! - an answer has a size limit, and its body a time limit of its own.
@@ -53,6 +54,10 @@ pub struct Request<'a> {
     pub token: Option<Token<'a>>,
     /// Sent as `application/json`.
     pub json: Option<&'a Value>,
+    /// A POST that changes nothing on the server.
+    pub reads_only: bool,
+    /// `If-None-Match`.
+    pub etag: Option<&'a str>,
     /// The largest answer, once decoded.
     pub limit: u64,
     pub timeout: Duration,
@@ -66,6 +71,8 @@ impl<'a> Request<'a> {
             accept: None,
             token: None,
             json: None,
+            reads_only: method == Method::Get,
+            etag: None,
             limit: MAX_BODY_BYTES,
             timeout: DEFAULT_TIMEOUT,
         }
@@ -75,6 +82,9 @@ impl<'a> Request<'a> {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Answer {
     pub status: u16,
+    pub etag: Option<String>,
+    /// `x-request-id`.
+    pub request_id: Option<String>,
     pub body: Vec<u8>,
 }
 
@@ -129,9 +139,10 @@ pub fn send(
     {
         return failed(not_its_server(shown));
     }
-    let attempts = match request.method {
-        Method::Get => DEFAULT_RETRIES + 1,
-        _ => 1,
+    let attempts = if request.reads_only {
+        DEFAULT_RETRIES + 1
+    } else {
+        1
     };
     let mut redirects = 0;
     let response = loop {
@@ -254,6 +265,9 @@ fn once(
     if let Some(token) = &request.token {
         out = out.header("authorization", format!("Bearer {}", token.value));
     }
+    if let Some(etag) = request.etag {
+        out = out.header("if-none-match", etag);
+    }
     let sent = match request.json {
         Some(json) => out
             .header("content-type", "application/json")
@@ -310,9 +324,16 @@ fn read(mut response: Response<ureq::Body>, limit: u64) -> Result<Answer, &'stat
     if length.is_some_and(|n| n > limit) {
         return Err(TOO_LARGE);
     }
+    let text = |name: &str| headers.get(name)?.to_str().ok().map(str::to_owned);
+    let (etag, request_id) = (text("etag"), text("x-request-id"));
     let body = response.body_mut().with_config().limit(limit);
     match body.read_to_vec() {
-        Ok(body) => Ok(Answer { status, body }),
+        Ok(body) => Ok(Answer {
+            status,
+            etag,
+            request_id,
+            body,
+        }),
         Err(ureq::Error::BodyExceedsLimit(_)) => Err(TOO_LARGE),
         Err(_) => Err("The server's answer was cut short"),
     }
