@@ -7644,6 +7644,9 @@ impl Host for OnTerminal<'_> {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
+/// The last words of the notice a first run on a terminal starts with.
+const TELEMETRY_NOTICE_END: &str = "in ~/.harnesstap/config.jsonc.\n";
+
 macro_rules! tty_groups {
     ($($name:literal),* $(,)?) => {
         [$((
@@ -7767,12 +7770,28 @@ fn tty_runs_match_the_original() {
                         Some(Value::String(_)) => &recorded["after"],
                         Some(own) => own,
                     };
+                    // `Host::telemetry_prologue` prints the notice and keeps its state file
+                    // (telemetry-rs tests both); this host does neither.
+                    let telemetry = env.get("HARNESSTAP_TELEMETRY") == Some(&"1".into());
+                    let mut own_part = left.clone();
+                    if telemetry && let Some(files) = own_part["files"].as_object_mut() {
+                        files.remove(".harnesstap/telemetry-state.json");
+                    }
+                    let left = &own_part;
                     let shown = |text: &str, state: &Value| {
                         mask_hashes(&mask_import_status_hashes(text), &import_hashes(state))
                     };
                     let got = (shown(&norm(&output, &home, true), &after), code);
                     let output = of_this_binary(&args, &run.output);
-                    let want = (shown(&output, left), run.code);
+                    let output = match output.split_once(TELEMETRY_NOTICE_END) {
+                        Some((notice, rest))
+                            if telemetry && notice.starts_with("Anonymous usage telemetry") =>
+                        {
+                            rest
+                        }
+                        _ => &*output,
+                    };
+                    let want = (shown(output, left), run.code);
                     if run.prompted {
                         fail(format!("answered, but the original prompts: {got:?}"));
                     } else if got != want {
