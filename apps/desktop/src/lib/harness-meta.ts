@@ -28,7 +28,7 @@ const HARNESS_NAMES: Record<string, string> = {
 
 /**
  * Which desktop panel harnesses support each resource type.
- * Derived from `src/platforms/registry.ts` feature sets for claude-code + cursor.
+ * Derived from `src/shared/platforms/registry.ts` feature sets for claude-code + cursor.
  */
 const RELATED_BY_TYPE: Record<string, readonly DesktopHarnessId[]> = {
   instruction: ["claude-code", "cursor"],
