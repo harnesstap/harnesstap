@@ -23,6 +23,8 @@
 //! `preview` lists.
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use apm_rs::project_config::find_project_config;
 use apm_rs::targets::unique_harness_targets;
@@ -543,9 +545,9 @@ fn pull_command(selector: &str) -> String {
 /// a profile the library does not hold, with `--no-pull` or `--dry-run`, or whose bare name's
 /// catalog lookup fails in a way `crate::catalog` answers. `use` reports it with `failCaught`
 /// (the lookup's hints, else one that names `ht profile pull`), `switch` with `fail` (no hint).
-/// Hands back a missing name, an invalid `--format` and an `--on-conflict` (both thrown past the action),
-/// the `empty` profile, a profile the library holds or that is ambiguous, and everything that
-/// would pull. `use` of a profile the library holds goes to [`use_local`].
+/// Hands back a missing name, an invalid `--format` or `--on-conflict` (both thrown past the
+/// action), the `empty` profile, an ambiguous one, and everything that would pull. A profile the
+/// library holds goes to [`use_local`].
 pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Option<Printed> {
     let name = call
         .args
@@ -554,9 +556,7 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         .filter(|n| !n.is_empty())?;
     strict_format(call)?;
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
-    if (switch && call.opts().get("onConflict").is_some_and(|v| !v.is_null()))
-        || trim(name) == "empty"
-    {
+    if trim(name) == "empty" {
         return None;
     }
     let stopped = call.opts().get("pull") == Some(&Value::Bool(false)) || flag("dryRun");
@@ -578,8 +578,9 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
         let mctx = model_ctx(db, &env);
         match find_local(&mctx, name, true)? {
             Local::Missing => {}
-            Local::Found(profile) if !switch => {
-                return use_local(call, ctx, &mctx, &profile, policy);
+            Local::Found(profile) => {
+                let switch_to = switch.then_some(name);
+                return use_local(call, ctx, &mctx, &profile, switch_to, policy);
             }
             _ => return None,
         }
@@ -690,36 +691,26 @@ fn claude_installs_readable(home: &str) -> bool {
     })
 }
 
-/// `profile use <name>` of a profile the library holds: for a real run,
-/// `maybeSyncActiveProfileBeforeSwitch`; then `useProfileCommand` under the apply lock, and its
-/// payload. Hands back, before any write, a conflict policy that prompts, names `failCaught` may
-/// reword, and what [`dry_run_profile`] and [`apply_profile`] hold (host plugin pins, a
-/// dependency to pull).
+/// `profile use <name>` of a profile the library holds, or `profile switch` with the name typed
+/// as `switch_to`: for a real run, `maybeSyncActiveProfileBeforeSwitch`; then
+/// `useProfileCommand` or `switchProfile` under the apply lock, and its payload. Hands back,
+/// before any write, a conflict policy that prompts, names `failCaught` may reword, and what
+/// [`dry_run_profile`] and [`apply_profile`] hold (host plugin pins, a dependency to pull).
 fn use_local(
     call: &ActionCall,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     profile: &Plugin,
+    switch_to: Option<&str>,
     policy: &str,
 ) -> Option<Printed> {
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let dry_run = flag("dryRun");
     let mut out = Printed::ui();
     // Before any write: a colored run goes to the original.
-    if !ctx.answers(out.themed) || reworded(&profile.name) {
+    if !ctx.answers(out.themed) || (switch_to.is_none() && reworded(&profile.name)) {
         return None;
     }
-    let refused = |mut out: Printed, message: &str, hints: &[String]| {
-        // A dry run wrote nothing: the original can still say it.
-        if dry_run && reworded(message) {
-            return None;
-        }
-        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-        let failed = fail(message, &hints);
-        out.stderr.push_str(&failed.stderr);
-        out.code = failed.code;
-        Some(out)
-    };
     let options = ProfileApplyOptions {
         harness: opt_str(call, "harness"),
         conflict_policy: match policy {
@@ -742,17 +733,26 @@ fn use_local(
         out.code = 1;
         return Some(out);
     }
-    let lock = match ProfileApplyLock::acquire(mctx.env) {
+    let sigint = switch_to.map(|_| Sigint::watch());
+    if switch_to.is_some() && !argv_requests_json(ctx.args) {
+        out.hint(
+            "Ctrl-C cancels before apply starts; it is ignored while files are being written.",
+        );
+    }
+    let _lock = match ProfileApplyLock::acquire(mctx.env) {
         Ok(lock) => lock,
-        Err(LockRefused::Busy(message)) => return refused(out, &message, &[]),
+        // A dry run wrote nothing: the original can still say it.
+        Err(LockRefused::Busy(message)) if switch_to.is_none() && dry_run && reworded(&message) => {
+            return None;
+        }
+        Err(LockRefused::Busy(message)) => return Some(failed(out, &message, &[])),
         Err(LockRefused::Io(_)) => return None,
     };
+    if let (Some(selector), Some(sigint)) = (switch_to, sigint) {
+        return switch_local(ctx, mctx, out, selector, &options, json, &sigint);
+    }
     let mut warnings = Vec::new();
-    let run = if dry_run {
-        dry_run_profile(mctx, &profile.id, &options, &mut warnings)
-    } else {
-        apply_profile(mctx, &profile.id, &options, &mut warnings)
-    };
+    let run = apply_or_dry_run(mctx, &profile.id, &options, &mut warnings);
     // The only ways back to the original: nothing is written by a held apply or a dry run.
     let run = match run {
         Err(ProfileApplyError::Held(_)) => return None,
@@ -764,9 +764,271 @@ fn use_local(
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
-    let printed = report_use(ctx, out, run, &options, dry_run, json);
-    drop(lock);
-    Some(printed)
+    Some(report_use(ctx, out, run, &options, dry_run, json))
+}
+
+/// `applyProfilePlugin`: `plan_plugin_folders` is what a dry run of the CLI asks for.
+fn apply_or_dry_run(
+    mctx: &models_rs::Ctx,
+    selector: &str,
+    options: &ProfileApplyOptions,
+    warnings: &mut Vec<String>,
+) -> Result<ProfileApply, ProfileApplyError> {
+    if options.plan_plugin_folders {
+        dry_run_profile(mctx, selector, options, warnings)
+    } else {
+        apply_profile(mctx, selector, options, warnings)
+    }
+}
+
+/// `fail(message, { hints })` after what the run already printed.
+fn failed(mut out: Printed, message: &str, hints: &[String]) -> Printed {
+    let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+    let failed = fail(message, &hints);
+    out.stderr.push_str(&failed.stderr);
+    out.code = failed.code;
+    out
+}
+
+/// `cliArgvRequestsJson`.
+fn argv_requests_json(args: &[String]) -> bool {
+    match args.iter().position(|a| a == "--format" || a == "-f") {
+        Some(i) => args.get(i + 1).is_some_and(|v| v.to_lowercase() == "json"),
+        None => args.iter().any(|a| a == "--format=json" || a == "-f=json"),
+    }
+}
+
+/// `installProfileSwitchSigint`: Ctrl-C during a switch sets a flag instead of ending the
+/// process. Once dropped, Ctrl-C ends the process again.
+struct Sigint;
+
+static SIGINT_WATCH: OnceLock<Option<(Arc<AtomicBool>, Arc<AtomicBool>)>> = OnceLock::new();
+
+impl Sigint {
+    /// The flags: Ctrl-C was pressed, and Ctrl-C ends the process.
+    fn flags() -> Option<&'static (Arc<AtomicBool>, Arc<AtomicBool>)> {
+        SIGINT_WATCH
+            .get_or_init(|| {
+                use signal_hook::{consts::SIGINT, flag};
+                let pressed = Arc::new(AtomicBool::new(false));
+                let ends = Arc::new(AtomicBool::new(false));
+                flag::register_conditional_default(SIGINT, ends.clone()).ok()?;
+                flag::register(SIGINT, pressed.clone()).ok()?;
+                Some((pressed, ends))
+            })
+            .as_ref()
+    }
+
+    fn watch() -> Sigint {
+        if let Some((pressed, ends)) = Self::flags() {
+            pressed.store(false, Ordering::SeqCst);
+            ends.store(false, Ordering::SeqCst);
+        }
+        Sigint
+    }
+
+    /// Whether Ctrl-C was pressed since the last call.
+    fn take(&self) -> bool {
+        Self::flags().is_some_and(|(pressed, _)| pressed.swap(false, Ordering::SeqCst))
+    }
+}
+
+impl Drop for Sigint {
+    fn drop(&mut self) {
+        if let Some((_, ends)) = Self::flags() {
+            ends.store(true, Ordering::SeqCst);
+        }
+    }
+}
+
+/// `useProfileCommandUnlocked`: the apply, its notices, and the active profile it records.
+fn use_unlocked(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    out: &mut Printed,
+    selector: &str,
+    options: &ProfileApplyOptions,
+) -> Result<ProfileApply, ProfileApplyError> {
+    let mut warnings = Vec::new();
+    let run = apply_or_dry_run(mctx, selector, options, &mut warnings);
+    for warning in &warnings {
+        out.stderr.push_str(&format!("{warning}\n"));
+    }
+    let run = run?;
+    record_use(ctx, out, &run, options.plan_plugin_folders)?;
+    Ok(run)
+}
+
+/// The removal notice of a real apply, and `setActiveProfileName`.
+fn record_use(
+    ctx: &Ctx,
+    out: &mut Printed,
+    run: &ProfileApply,
+    dry_run: bool,
+) -> Result<(), ProfileApplyError> {
+    if let Some(notice) = &run.removal_notice {
+        out.info(notice);
+    }
+    if dry_run || run.cancelled {
+        return Ok(());
+    }
+    write_name_file(
+        &harnesstap_dir(ctx),
+        "active-profile.json",
+        &run.profile_name,
+    )
+    .map_err(|e| ProfileApplyError::Thrown {
+        name: "Error".to_owned(),
+        message: e.to_string(),
+        hints: Vec::new(),
+    })
+}
+
+fn apply_error_message(e: ProfileApplyError) -> String {
+    match e {
+        ProfileApplyError::Held(message) | ProfileApplyError::Thrown { message, .. } => message,
+    }
+}
+
+/// `switchProfile` under the apply lock, and what `profile switch` prints of it: the target
+/// is applied by the name typed, as the original does (which refuses a shared profile it finds by
+/// its short name), and the profile active before is applied again when that fails. Hands back
+/// only before the first write: when the target is held, or when the profile to go back to would
+/// be, which a dry run finds out first. A Ctrl-C pressed by then cancels instead: the original
+/// would never hear of it.
+fn switch_local(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    mut out: Printed,
+    selector: &str,
+    options: &ProfileApplyOptions,
+    json: bool,
+    sigint: &Sigint,
+) -> Option<Printed> {
+    let dry_run = options.plan_plugin_folders;
+    let previous = active_profile_name(ctx)?;
+    let back_to = previous.as_deref().filter(|p| *p != selector);
+    let back_to_is_held = back_to.filter(|_| !dry_run).is_some_and(|back_to| {
+        let check = ProfileApplyOptions {
+            plan_plugin_folders: true,
+            ..*options
+        };
+        matches!(
+            dry_run_profile(mctx, back_to, &check, &mut Vec::new()),
+            Err(ProfileApplyError::Held(_))
+        )
+    });
+    let mut events = vec![
+        json!({ "step": "validate_baseline", "status": "started" }),
+        json!({ "step": "validate_baseline", "status": "completed" }),
+    ];
+    let cancelled = |mut out: Printed, events: Vec<Value>| {
+        if json {
+            let result = json!({
+                "ok": false, "cancelled": true, "previous_profile": previous, "events": events,
+            });
+            out.stdout.push_str(&print_json(&result).stdout);
+        } else {
+            out.code = 1;
+            out.warn("Profile switch cancelled.");
+        }
+        Some(out)
+    };
+    if sigint.take() {
+        events.push(json!({ "step": "apply_home", "status": "cancelled" }));
+        return cancelled(out, events);
+    }
+    if back_to_is_held {
+        return None;
+    }
+    events.push(json!({ "step": "apply_home", "status": "started", "profile_name": selector }));
+    let ignored_sigint = |out: &mut Printed| {
+        if sigint.take() {
+            out.stderr
+                .push_str("Cancel is disabled while an apply step is running\n");
+        }
+    };
+    let applied = use_unlocked(ctx, mctx, &mut out, selector, options);
+    if let Err(ProfileApplyError::Held(_)) = applied {
+        // Nothing is written by a held apply, so it can still be cancelled.
+        if sigint.take() {
+            events.push(
+                json!({ "step": "apply_home", "status": "cancelled", "profile_name": selector }),
+            );
+            return cancelled(out, events);
+        }
+        return None;
+    }
+    ignored_sigint(&mut out);
+    let error = match applied {
+        Ok(run) if run.cancelled => {
+            events.push(
+                json!({ "step": "apply_home", "status": "cancelled", "profile_name": selector }),
+            );
+            return cancelled(out, events);
+        }
+        Ok(run) => {
+            events.extend(["apply_home", "complete"].map(
+                |step| json!({ "step": step, "status": "completed", "profile_name": selector }),
+            ));
+            if json {
+                let result = json!({
+                    "ok": true, "cancelled": false, "previous_profile": previous,
+                    "apply": run.to_value(dry_run), "events": events,
+                });
+                out.stdout.push_str(&print_json(&result).stdout);
+                return Some(out);
+            }
+            if let Some(name) = run.default_environment_name.as_ref().filter(|_| !dry_run) {
+                out.info(&format!("Default environment: {name}"));
+            }
+            print_payload(&mut out, &run, options, dry_run);
+            return Some(out);
+        }
+        Err(e) => apply_error_message(e),
+    };
+    events.push(json!({
+        "step": "apply_home", "status": "failed", "profile_name": selector, "error": error,
+    }));
+    let Some(back_to) = back_to else {
+        return Some(failed(out, &error, &[]));
+    };
+    events
+        .push(json!({ "step": "restore_previous", "status": "started", "profile_name": back_to }));
+    let restored = use_unlocked(ctx, mctx, &mut out, back_to, options);
+    ignored_sigint(&mut out);
+    let restored = match restored {
+        Ok(run) if !run.cancelled => run,
+        // A dry run wrote nothing, so the original can still answer.
+        Err(ProfileApplyError::Held(_)) if dry_run => return None,
+        _ => {
+            let message = format!(
+                "Failed to switch to profile \"{selector}\" and could not restore \"{back_to}\"."
+            );
+            return Some(failed(out, &message, &[]));
+        }
+    };
+    events.push(
+        json!({ "step": "restore_previous", "status": "completed", "profile_name": back_to }),
+    );
+    if json {
+        let result = json!({
+            "ok": false, "cancelled": false, "previous_profile": previous,
+            "apply_error": error, "restored": restored.to_value(dry_run), "events": events,
+        });
+        out.stdout.push_str(&print_json(&result).stdout);
+        return Some(out);
+    }
+    let mut out = failed(
+        out,
+        &format!("Failed to switch to profile {selector}: {error}"),
+        &[],
+    );
+    out.info(&format!(
+        "Restored previous profile {}.",
+        restored.profile_name
+    ));
+    Some(out)
 }
 
 /// What `profile use` prints once its apply ran, the active profile recorded first. Files may be
@@ -779,13 +1041,6 @@ fn report_use(
     dry_run: bool,
     json: bool,
 ) -> Printed {
-    let failed = |mut out: Printed, message: &str, hints: &[String]| {
-        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-        let failed = fail(message, &hints);
-        out.stderr.push_str(&failed.stderr);
-        out.code = failed.code;
-        out
-    };
     let run = match run {
         Ok(run) => run,
         Err(ProfileApplyError::Held(message)) => return failed(out, &message, &[]),
@@ -793,18 +1048,8 @@ fn report_use(
             return failed(out, &message, &hints);
         }
     };
-    if let Some(notice) = &run.removal_notice {
-        out.info(notice);
-    }
-    if !dry_run
-        && !run.cancelled
-        && let Err(e) = write_name_file(
-            &harnesstap_dir(ctx),
-            "active-profile.json",
-            &run.profile_name,
-        )
-    {
-        return failed(out, &e.to_string(), &[]);
+    if let Err(e) = record_use(ctx, &mut out, &run, dry_run) {
+        return failed(out, &apply_error_message(e), &[]);
     }
     if run.cancelled {
         out.code = 1;
@@ -828,6 +1073,17 @@ fn report_use(
     if let Some(name) = &run.default_environment_name {
         out.info(&format!("Default environment: {name}"));
     }
+    print_payload(&mut out, &run, options, dry_run);
+    out
+}
+
+/// `printApplyPayload` of an apply that was not cancelled.
+fn print_payload(
+    out: &mut Printed,
+    run: &ProfileApply,
+    options: &ProfileApplyOptions,
+    dry_run: bool,
+) {
     let (removed_files, skipped) = run
         .removal
         .as_ref()
@@ -856,8 +1112,7 @@ fn report_use(
         force_replace: options.force_remove,
         ..HostPluginView::default()
     };
-    super::apply_local::lines(&mut out, apply_payload(&payload, &view));
-    out
+    super::apply_local::lines(out, apply_payload(&payload, &view));
 }
 
 /// `profile stash` up to `resolveStashableActiveProfile`: the lock another apply holds
@@ -884,4 +1139,22 @@ pub(super) fn stash(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     open(ctx.host)?;
     Some(fail(&message, &[]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Sigint;
+
+    /// Ctrl-C during a switch is seen once and does not end the process (this test would die).
+    #[test]
+    fn ctrl_c_during_a_switch_is_flagged() {
+        let sigint = Sigint::watch();
+        assert!(!sigint.take());
+        signal_hook::low_level::raise(signal_hook::consts::SIGINT).unwrap();
+        assert!(sigint.take());
+        assert!(!sigint.take());
+        signal_hook::low_level::raise(signal_hook::consts::SIGINT).unwrap();
+        // A press before the next switch is not one of its own.
+        assert!(!Sigint::watch().take());
+    }
 }
